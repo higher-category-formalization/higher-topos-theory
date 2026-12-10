@@ -23,3 +23,4 @@ public import HigherToposTheory.Chapter1.NerveReconstruction
 public import HigherToposTheory.Chapter1.EdgeHomotopies
 public import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
+public import HigherToposTheory.Chapter2.NerveSourceLifts
