@@ -7,3 +7,4 @@ public import HigherToposTheory.Chapter1.HomotopyClassUnits
 public import HigherToposTheory.Chapter1.MappingCategory
 public import HigherToposTheory.Chapter1.FunctorCategory
 public import HigherToposTheory.Chapter1.FundamentalComponents
+public import HigherToposTheory.Chapter1.CompactlyGeneratedWeakHausdorff
