@@ -30,4 +30,37 @@ theorem targetHomotopic_equivalence {X : SSet.{u}} [SSet.Quasicategory X]
   symm h := SSet.Truncated.HomotopicL.symm h
   trans h₁ h₂ := SSet.Truncated.HomotopicL.trans h₁ h₂
 
+/-- Target-side homotopy as a setoid on edges with fixed endpoints. -/
+def targetHomotopySetoid {X : SSet.{u}} [SSet.Quasicategory X] (x y : X _⦋0⦌) :
+    Setoid (SSet.Edge x y) :=
+  ⟨TargetHomotopic, targetHomotopic_equivalence x y⟩
+
+/-- The homotopy classes of edges from `x` to `y`. -/
+abbrev TargetHomotopyClass {X : SSet.{u}} [SSet.Quasicategory X] (x y : X _⦋0⦌) :=
+  Quotient (targetHomotopySetoid x y)
+
+namespace TargetHomotopyClass
+
+variable {X : SSet.{u}} [SSet.Quasicategory X] {x y z : X _⦋0⦌}
+
+/-- The homotopy class of an edge with specified endpoints. -/
+def ofEdge (f : SSet.Edge x y) : TargetHomotopyClass x y :=
+  Quotient.mk _ f
+
+/-- Compose two homotopy classes via any chosen composite of representatives. -/
+noncomputable def comp : TargetHomotopyClass x y → TargetHomotopyClass y z →
+    TargetHomotopyClass x z :=
+  Quotient.map₂ SSet.Edge.comp (fun f f' hf g g' hg ↦
+    ⟨(f.compStruct g).unique (f'.compStruct g') hf.some hg.some⟩)
+
+/-- HTT Proposition 1.2.3.7. Any composition triangle computes the product
+of the two edge classes, so the operation is independent of the filler. -/
+theorem comp_of_triangle {f : SSet.Edge x y} {g : SSet.Edge y z} {h : SSet.Edge x z}
+    (t : SSet.Edge.CompStruct f g h) :
+    (ofEdge f).comp (ofEdge g) = ofEdge h :=
+  Quotient.sound (show TargetHomotopic (f.comp g) h from
+    ⟨(f.compStruct g).unique t (.compId f) (.compId g)⟩)
+
+end TargetHomotopyClass
+
 end HigherToposTheory
