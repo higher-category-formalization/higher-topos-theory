@@ -12,7 +12,8 @@ import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
 The one-sided horn conditions in HTT Proposition 1.2.5.1 imply the
 quasicategory condition by filling inner horns. The outer 2-horn supplies
 a one-sided inverse triangle, and every morphism in the homotopy category
-has an edge representative.
+has an edge representative. Conversely, groupoid homotopy categories
+give fillers for the two outer 2-horns.
 -/
 
 public section
@@ -141,12 +142,15 @@ private theorem isGroupoid_of_leftInverses {C : Type*} [Category* C]
       _ = h := by rw [Category.assoc, hg, Category.comp_id]
   exact ⟨⟨g, by rw [hEq, hh], hg⟩⟩
 
-private theorem homotopyCategory_isGroupoid_of_edgeCategory [X.Quasicategory]
-    (h : IsGroupoid (EdgeHomotopyCategory X)) : IsGroupoid (SSet.HomotopyCategory X) := by
-  let F := (Cat.equivOfIso (homotopyCategoryIsoEdgeHomotopyCategory X)).functor
+private theorem isGroupoid_of_category_equivalence {C D : Type*} [Category* C] [Category* D]
+    (e : C ≌ D) (h : IsGroupoid D) : IsGroupoid C := by
   refine ⟨fun f => ?_⟩
-  have : IsIso (F.map f) := h.all_isIso _
-  exact isIso_of_reflects_iso f F
+  have : IsIso (e.functor.map f) := h.all_isIso _
+  exact isIso_of_reflects_iso f e.functor
+
+private theorem homotopyCategory_isGroupoid_of_edgeCategory [X.Quasicategory]
+    (h : IsGroupoid (EdgeHomotopyCategory X)) : IsGroupoid (SSet.HomotopyCategory X) :=
+  isGroupoid_of_category_equivalence (Cat.equivOfIso (homotopyCategoryIsoEdgeHomotopyCategory X)) h
 
 /-- Left horn filling implies the quasicategory condition and groupoid
 homotopy category (HTT Proposition 1.2.5.1, (2) implies (1)). -/
@@ -190,5 +194,81 @@ theorem homotopyCategory_isGroupoid_of_kanComplex [X.KanComplex] :
     IsGroupoid (SSet.HomotopyCategory X) :=
   (quasicategory_and_homotopyGroupoid_of_leftHornFilling
     (fun n i _ f => (kanComplex_iff_hornFilling X).mp inferInstance n i f)).2
+
+private theorem leftOuterHorn_edges (top : (Λ[2, 0] : SSet.{u}) ⟶ X) :
+    ∃ (x y z : X _⦋0⦌) (f : SSet.Edge x y) (g : SSet.Edge x z),
+      horn₂₀.ι₀₁ ≫ top = edgeMap f ∧ horn₂₀.ι₀₂ ≫ top = edgeMap g := by
+  let e := SSet.yonedaEquiv (X := X) (n := ⦋1⦌)
+  let p := e (horn₂₀.ι₀₁ ≫ top)
+  let q := e (horn₂₀.ι₀₂ ≫ top)
+  have hp : edgeMap (SSet.Edge.mk' p) = horn₂₀.ι₀₁ ≫ top := e.symm_apply_apply _
+  have hq : edgeMap (SSet.Edge.mk' q) = horn₂₀.ι₀₂ ≫ top := e.symm_apply_apply _
+  have common := congrArg (fun k => k ≫ top) horn₂₀.isPushout.w
+  simp only [Category.assoc] at common
+  rw [← hp, ← hq, edgeMap_src, edgeMap_src] at common
+  have source : X.δ 1 p = X.δ 1 q :=
+    (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)).symm.injective common
+  let g : SSet.Edge (X.δ 1 p) (X.δ 0 q) := SSet.Edge.mk q source.symm rfl
+  exact ⟨_, _, _, SSet.Edge.mk' p, g, hp.symm, hq.symm⟩
+
+private theorem rightOuterHorn_edges (top : (Λ[2, 2] : SSet.{u}) ⟶ X) :
+    ∃ (x y z : X _⦋0⦌) (f : SSet.Edge y z) (g : SSet.Edge x z),
+      horn₂₂.ι₁₂ ≫ top = edgeMap f ∧ horn₂₂.ι₀₂ ≫ top = edgeMap g := by
+  let e := SSet.yonedaEquiv (X := X) (n := ⦋1⦌)
+  let p := e (horn₂₂.ι₁₂ ≫ top)
+  let q := e (horn₂₂.ι₀₂ ≫ top)
+  have hp : edgeMap (SSet.Edge.mk' p) = horn₂₂.ι₁₂ ≫ top := e.symm_apply_apply _
+  have hq : edgeMap (SSet.Edge.mk' q) = horn₂₂.ι₀₂ ≫ top := e.symm_apply_apply _
+  have common := congrArg (fun k => k ≫ top) horn₂₂.isPushout.w
+  simp only [Category.assoc] at common
+  rw [← hp, ← hq, edgeMap_tgt, edgeMap_tgt] at common
+  have target : X.δ 0 q = X.δ 0 p :=
+    (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)).symm.injective common
+  let g : SSet.Edge (X.δ 1 q) (X.δ 0 p) := SSet.Edge.mk q rfl target
+  exact ⟨_, _, _, SSet.Edge.mk' p, g, hp.symm, hq.symm⟩
+
+/-- If a quasicategory has groupoid homotopy category, every left outer 2-horn
+extends. This is the degree-two converse step in HTT Proposition 1.2.5.1. -/
+theorem leftTwoHornFilling_of_homotopyGroupoid [X.Quasicategory]
+    (h : IsGroupoid (SSet.HomotopyCategory X)) (top : (Λ[2, 0] : SSet.{u}) ⟶ X) :
+    ∃ b : Δ[2] ⟶ X, Λ[2, 0].ι ≫ b = top := by
+  obtain ⟨x, y, z, f, g, hf, hg⟩ := leftOuterHorn_edges top
+  have groupoid := isGroupoid_of_category_equivalence
+    (Cat.equivOfIso (homotopyCategoryIsoEdgeHomotopyCategory X)).symm h
+  let a := SSet.Truncated.HomotopyCategory₂.homMk f.toTruncated
+  let b := SSet.Truncated.HomotopyCategory₂.homMk g.toTruncated
+  have : IsIso a := groupoid.all_isIso _
+  obtain ⟨d, hd⟩ := SSet.Truncated.HomotopyCategory₂.homMk_surjective (inv a ≫ b)
+  have hcomp : a ≫ SSet.Truncated.HomotopyCategory₂.homMk d = b := by
+    rw [hd, IsIso.hom_inv_id_assoc]
+  let triangle : SSet.Edge.CompStruct f (SSet.Edge.ofTruncated d) g :=
+    SSet.Edge.CompStruct.ofTruncated (SSet.Truncated.Edge.CompStruct.ofHomotopyCategory₂Fac hcomp)
+  refine ⟨SSet.yonedaEquiv.symm triangle.simplex, horn₂₀.isPushout.hom_ext ?_ ?_⟩
+  · rw [← Category.assoc, horn.ι_ι, stdSimplex.δ_comp_yonedaEquiv_symm, triangle.d₂]
+    exact hf.symm
+  · rw [← Category.assoc, horn.ι_ι, stdSimplex.δ_comp_yonedaEquiv_symm, triangle.d₁]
+    exact hg.symm
+
+/-- If a quasicategory has groupoid homotopy category, every right outer
+2-horn extends. -/
+theorem rightTwoHornFilling_of_homotopyGroupoid [X.Quasicategory]
+    (h : IsGroupoid (SSet.HomotopyCategory X)) (top : (Λ[2, 2] : SSet.{u}) ⟶ X) :
+    ∃ b : Δ[2] ⟶ X, Λ[2, 2].ι ≫ b = top := by
+  obtain ⟨x, y, z, f, g, hf, hg⟩ := rightOuterHorn_edges top
+  have groupoid := isGroupoid_of_category_equivalence
+    (Cat.equivOfIso (homotopyCategoryIsoEdgeHomotopyCategory X)).symm h
+  let a := SSet.Truncated.HomotopyCategory₂.homMk f.toTruncated
+  let b := SSet.Truncated.HomotopyCategory₂.homMk g.toTruncated
+  have : IsIso a := groupoid.all_isIso _
+  obtain ⟨d, hd⟩ := SSet.Truncated.HomotopyCategory₂.homMk_surjective (b ≫ inv a)
+  have hcomp : SSet.Truncated.HomotopyCategory₂.homMk d ≫ a = b := by
+    rw [hd, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  let triangle : SSet.Edge.CompStruct (SSet.Edge.ofTruncated d) f g :=
+    SSet.Edge.CompStruct.ofTruncated (SSet.Truncated.Edge.CompStruct.ofHomotopyCategory₂Fac hcomp)
+  refine ⟨SSet.yonedaEquiv.symm triangle.simplex, horn₂₂.isPushout.hom_ext ?_ ?_⟩
+  · rw [← Category.assoc, horn.ι_ι, stdSimplex.δ_comp_yonedaEquiv_symm, triangle.d₁]
+    exact hg.symm
+  · rw [← Category.assoc, horn.ι_ι, stdSimplex.δ_comp_yonedaEquiv_symm, triangle.d₀]
+    exact hf.symm
 
 end HigherToposTheory
