@@ -10,3 +10,4 @@ public import HigherToposTheory.Chapter1.FundamentalComponents
 public import HigherToposTheory.Chapter1.CompactlyGeneratedWeakHausdorff
 public import HigherToposTheory.Chapter1.WeakHausdorffImages
 public import HigherToposTheory.Chapter1.WeakHausdorffProducts
+public import HigherToposTheory.Chapter1.CompactlyGeneratedProducts
