@@ -54,7 +54,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.3.4,Remark,1.2.3,47,29,planned,,
 1.2.3.5,Proposition,1.2.3,48,30,proved,HigherToposTheory.TargetHomotopic | HigherToposTheory.targetHomotopic_equivalence,Triangles with degenerate target edge give an equivalence relation on parallel edges of every quasicategory.
 1.2.3.6,Remark,1.2.3,48,30,planned,,
-1.2.3.7,Proposition,1.2.3,49,31,planned,,
+1.2.3.7,Proposition,1.2.3,49,31,proved,HigherToposTheory.TargetHomotopyClass.comp | HigherToposTheory.TargetHomotopyClass.comp_of_triangle,Composition respects both representatives. Any triangle composing the two edges gives the same class.
 1.2.3.8,Proposition,1.2.3,49,31,planned,,
 1.2.3.9,Proposition,1.2.3,50,32,planned,,
 1.2.4.1,Proposition,1.2.4,51,33,planned,,
