@@ -19,3 +19,4 @@ public import HigherToposTheory.Chapter1.UniqueHornComparison
 public import HigherToposTheory.Chapter1.UniqueHornHomotopyCategory
 public import HigherToposTheory.Chapter1.Quasicategories
 public import HigherToposTheory.Chapter1.NerveReconstruction
+public import HigherToposTheory.Chapter2.NerveInnerFibrations
