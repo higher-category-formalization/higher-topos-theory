@@ -12,3 +12,4 @@ public import HigherToposTheory.Chapter1.WeakHausdorffImages
 public import HigherToposTheory.Chapter1.WeakHausdorffProducts
 public import HigherToposTheory.Chapter1.CompactlyGeneratedProducts
 public import HigherToposTheory.Chapter1.TopologicalCategories
+public import HigherToposTheory.Chapter1.KanComplexes
