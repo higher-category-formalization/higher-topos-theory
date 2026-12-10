@@ -12,6 +12,7 @@ homotopies in the truncation to dimension two.
 
 @[expose] public section
 
+open CategoryTheory
 open scoped Simplicial
 
 universe u
@@ -62,5 +63,44 @@ theorem comp_of_triangle {f : SSet.Edge x y} {g : SSet.Edge y z} {h : SSet.Edge 
     ⟨(f.compStruct g).unique t (.compId f) (.compId g)⟩)
 
 end TargetHomotopyClass
+
+/-- The category π(C) of HTT Proposition 1.2.3.8. Its vertices and edge
+homotopies are already present in the truncation through dimension two. -/
+abbrev EdgeHomotopyCategory (X : SSet.{u}) :=
+  SSet.Truncated.HomotopyCategory₂ ((SSet.truncation 2).obj X)
+
+namespace EdgeHomotopyCategory
+
+variable {X : SSet.{u}}
+
+/-- Objects of the edge-homotopy category are the vertices of the quasicategory. -/
+def vertexEquiv : EdgeHomotopyCategory X ≃ X _⦋0⦌ where
+  toFun := fun x ↦ x.pt
+  invFun x := ⟨x⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+variable [SSet.Quasicategory X]
+
+/-- Morphisms of the edge-homotopy category are the target-side homotopy classes. -/
+def homEquiv (x y : EdgeHomotopyCategory X) :
+    (x ⟶ y) ≃ TargetHomotopyClass (X := X) x.pt y.pt :=
+  Equiv.refl _
+
+/-- The identity morphism corresponds to the class of the degenerate edge. -/
+theorem homEquiv_id (x : EdgeHomotopyCategory X) :
+    homEquiv x x (𝟙 x) = TargetHomotopyClass.ofEdge (SSet.Edge.id (X := X) x.pt) :=
+  rfl
+
+/-- Categorical composition agrees with composition of edge-homotopy classes. -/
+theorem homEquiv_comp {x y z : EdgeHomotopyCategory X} (f : x ⟶ y) (g : y ⟶ z) :
+    homEquiv x z (f ≫ g) = (homEquiv x y f).comp (homEquiv y z g) := by
+  obtain ⟨f, rfl⟩ := SSet.Truncated.HomotopyCategory₂.homMk_surjective f
+  obtain ⟨g, rfl⟩ := SSet.Truncated.HomotopyCategory₂.homMk_surjective g
+  let t := SSet.Truncated.Edge.compStruct f g
+  rw [t.homotopyCategory₂_fac]
+  exact (TargetHomotopyClass.comp_of_triangle (SSet.Edge.CompStruct.ofTruncated t)).symm
+
+end EdgeHomotopyCategory
 
 end HigherToposTheory
