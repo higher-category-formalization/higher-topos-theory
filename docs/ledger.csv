@@ -10,7 +10,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.2.2,Proposition,1.1.2,27,9,proved,HigherToposTheory.hasUniqueInnerHornFillers_iff_iso_nerve | HigherToposTheory.isIso_homotopyCategoryNerveComparison_of_uniqueInnerHornFillers,The homotopy category reconstructs the ordinary nerve from unique inner horn fillers.
 1.1.2.3,Remark,1.1.2,30,12,proved,HigherToposTheory.nerve_outerTwoHornFilling_iff_triangle | HigherToposTheory.nerve_outerTwoHornFilling_iff_isGroupoid,The ordinary nerve fills all outer horns of the displayed shape exactly for groupoids. The walking arrow gives a counterexample.
 1.1.2.4,Definition,1.1.2,32,14,proved,HigherToposTheory.quasicategory_iff_innerHornFilling,The Mathlib predicate gives existence of a filler for every inner horn with the original strict bounds.
-1.1.2.5,Example,1.1.2,32,14,planned,,
+1.1.2.5,Example,1.1.2,32,14,proved,HigherToposTheory.singularSet_kanComplex | HigherToposTheory.singularSet_quasicategory,Topological horn retractions give the Kan condition for singular simplicial sets. Mathlib supplies the passage from Kan complexes to quasicategories.
 1.1.2.6,Example,1.1.2,32,14,reused,CategoryTheory.Nerve.quasicategory,Mathlib supplies the quasicategory instance for the ordinary nerve of every category.
 1.1.2.7,Notation,1.1.2,32,14,planned,,
 1.1.3.1,Definition,1.1.3,33,15,planned,,
