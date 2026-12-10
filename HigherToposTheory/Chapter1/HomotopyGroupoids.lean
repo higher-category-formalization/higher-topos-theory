@@ -1,0 +1,194 @@
+module
+
+public import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
+public import HigherToposTheory.Chapter1.KanComplexes
+public import Mathlib.CategoryTheory.Groupoid
+
+import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
+
+/-!
+# Groupoid homotopy categories from one-sided horn filling
+
+The one-sided horn conditions in HTT Proposition 1.2.5.1 imply the
+quasicategory condition by filling inner horns. The outer 2-horn supplies
+a one-sided inverse triangle, and every morphism in the homotopy category
+has an edge representative.
+-/
+
+public section
+
+open CategoryTheory Limits Opposite SSet
+open scoped Simplicial
+
+universe u
+
+namespace HigherToposTheory
+
+variable {X : SSet.{u}} {x y z : X _⦋0⦌}
+
+private def edgeMap (f : SSet.Edge x y) : (Δ[1] : SSet.{u}) ⟶ X :=
+  (SSet.yonedaEquiv (X := X) (n := ⦋1⦌)).symm f.edge
+
+private theorem edgeMap_src (f : SSet.Edge x y) :
+    stdSimplex.δ (1 : Fin 2) ≫ edgeMap f =
+      (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)).symm x :=
+  (stdSimplex.δ_comp_yonedaEquiv_symm f.edge (1 : Fin 2)).trans
+    (congrArg (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)).symm f.src_eq)
+
+private theorem edgeMap_tgt (f : SSet.Edge x y) :
+    stdSimplex.δ (0 : Fin 2) ≫ edgeMap f =
+      (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)).symm y :=
+  (stdSimplex.δ_comp_yonedaEquiv_symm f.edge (0 : Fin 2)).trans
+    (congrArg (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)).symm f.tgt_eq)
+
+private theorem triangle_of_leftOuterHorn
+    (fill : ∀ top : (Λ[2, 0] : SSet.{u}) ⟶ X, ∃ b, Λ[2, 0].ι ≫ b = top)
+    (f : SSet.Edge x y) (g : SSet.Edge x z) :
+    ∃ h : SSet.Edge y z, Nonempty (SSet.Edge.CompStruct f h g) := by
+  let hp := horn₂₀.isPushout.{u}
+  let top := hp.desc (edgeMap f) (edgeMap g) ((edgeMap_src f).trans (edgeMap_src g).symm)
+  obtain ⟨b, hb⟩ := fill top
+  let s := (SSet.yonedaEquiv (X := X) (n := ⦋2⦌)) b
+  have hs : (SSet.yonedaEquiv (X := X) (n := ⦋2⦌)).symm s = b :=
+    Equiv.symm_apply_apply _ _
+  have hf : X.δ 2 s = f.edge := by
+    apply (SSet.yonedaEquiv (X := X) (n := ⦋1⦌)).symm.injective
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, hs]
+    change stdSimplex.δ (2 : Fin 3) ≫ b = edgeMap f
+    rw [← horn.ι_ι 0 2 (by decide), Category.assoc, hb]
+    exact hp.inl_desc _ _ _
+  have hg : X.δ 1 s = g.edge := by
+    apply (SSet.yonedaEquiv (X := X) (n := ⦋1⦌)).symm.injective
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, hs]
+    change stdSimplex.δ (1 : Fin 3) ≫ b = edgeMap g
+    rw [← horn.ι_ι 0 1 (by decide), Category.assoc, hb]
+    exact hp.inr_desc _ _ _
+  obtain ⟨a, b', c, p, q, r, face, he⟩ := SSet.Edge.CompStruct.exists_of_simplex s
+  have hpEdge : p.edge = f.edge := by rw [← face.d₂, he, hf]
+  have hrEdge : r.edge = g.edge := by rw [← face.d₁, he, hg]
+  have ha : a = x := by simpa only [SSet.Edge.src_eq] using congrArg (X.δ 1) hpEdge
+  have hb' : b' = y := by simpa only [SSet.Edge.tgt_eq] using congrArg (X.δ 0) hpEdge
+  have hc : c = z := by simpa only [SSet.Edge.tgt_eq] using congrArg (X.δ 0) hrEdge
+  subst a
+  subst b'
+  subst c
+  have hpEq : p = f := SSet.Edge.ext hpEdge
+  have hrEq : r = g := SSet.Edge.ext hrEdge
+  subst p
+  subst r
+  exact ⟨q, ⟨face⟩⟩
+
+private theorem triangle_of_rightOuterHorn
+    (fill : ∀ top : (Λ[2, 2] : SSet.{u}) ⟶ X, ∃ b, Λ[2, 2].ι ≫ b = top)
+    (f : SSet.Edge y z) (g : SSet.Edge x z) :
+    ∃ h : SSet.Edge x y, Nonempty (SSet.Edge.CompStruct h f g) := by
+  let hp := horn₂₂.isPushout.{u}
+  let top := hp.desc (edgeMap g) (edgeMap f) ((edgeMap_tgt g).trans (edgeMap_tgt f).symm)
+  obtain ⟨b, hb⟩ := fill top
+  let s := (SSet.yonedaEquiv (X := X) (n := ⦋2⦌)) b
+  have hs : (SSet.yonedaEquiv (X := X) (n := ⦋2⦌)).symm s = b :=
+    Equiv.symm_apply_apply _ _
+  have hf : X.δ 0 s = f.edge := by
+    apply (SSet.yonedaEquiv (X := X) (n := ⦋1⦌)).symm.injective
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, hs]
+    change stdSimplex.δ (0 : Fin 3) ≫ b = edgeMap f
+    rw [← horn.ι_ι 2 0 (by decide), Category.assoc, hb]
+    exact hp.inr_desc _ _ _
+  have hg : X.δ 1 s = g.edge := by
+    apply (SSet.yonedaEquiv (X := X) (n := ⦋1⦌)).symm.injective
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, hs]
+    change stdSimplex.δ (1 : Fin 3) ≫ b = edgeMap g
+    rw [← horn.ι_ι 2 1 (by decide), Category.assoc, hb]
+    exact hp.inl_desc _ _ _
+  obtain ⟨a, b', c, p, q, r, face, he⟩ := SSet.Edge.CompStruct.exists_of_simplex s
+  have hqEdge : q.edge = f.edge := by rw [← face.d₀, he, hf]
+  have hrEdge : r.edge = g.edge := by rw [← face.d₁, he, hg]
+  have ha : a = x := by simpa only [SSet.Edge.src_eq] using congrArg (X.δ 1) hrEdge
+  have hb' : b' = y := by simpa only [SSet.Edge.src_eq] using congrArg (X.δ 1) hqEdge
+  have hc : c = z := by simpa only [SSet.Edge.tgt_eq] using congrArg (X.δ 0) hqEdge
+  subst a
+  subst b'
+  subst c
+  have hqEq : q = f := SSet.Edge.ext hqEdge
+  have hrEq : r = g := SSet.Edge.ext hrEdge
+  subst q
+  subst r
+  exact ⟨p, ⟨face⟩⟩
+
+private theorem isGroupoid_of_rightInverses {C : Type*} [Category* C]
+    (rightInverse : ∀ {a b : C} (f : a ⟶ b), ∃ g : b ⟶ a, f ≫ g = 𝟙 a) :
+    IsGroupoid C := by
+  constructor
+  intro a b f
+  obtain ⟨g, hg⟩ := rightInverse f
+  obtain ⟨h, hh⟩ := rightInverse g
+  have hEq : f = h := by
+    calc
+      f = f ≫ (g ≫ h) := by rw [hh, Category.comp_id]
+      _ = h := by rw [← Category.assoc, hg, Category.id_comp]
+  exact ⟨⟨g, hg, by rw [hEq, hh]⟩⟩
+
+private theorem isGroupoid_of_leftInverses {C : Type*} [Category* C]
+    (leftInverse : ∀ {a b : C} (f : a ⟶ b), ∃ g : b ⟶ a, g ≫ f = 𝟙 b) :
+    IsGroupoid C := by
+  constructor
+  intro a b f
+  obtain ⟨g, hg⟩ := leftInverse f
+  obtain ⟨h, hh⟩ := leftInverse g
+  have hEq : f = h := by
+    calc
+      f = (h ≫ g) ≫ f := by rw [hh, Category.id_comp]
+      _ = h := by rw [Category.assoc, hg, Category.comp_id]
+  exact ⟨⟨g, by rw [hEq, hh], hg⟩⟩
+
+private theorem homotopyCategory_isGroupoid_of_edgeCategory [X.Quasicategory]
+    (h : IsGroupoid (EdgeHomotopyCategory X)) : IsGroupoid (SSet.HomotopyCategory X) := by
+  let F := (Cat.equivOfIso (homotopyCategoryIsoEdgeHomotopyCategory X)).functor
+  refine ⟨fun f => ?_⟩
+  have : IsIso (F.map f) := h.all_isIso _
+  exact isIso_of_reflects_iso f F
+
+/-- Left horn filling implies the quasicategory condition and groupoid
+homotopy category (HTT Proposition 1.2.5.1, (2) implies (1)). -/
+theorem quasicategory_and_homotopyGroupoid_of_leftHornFilling
+    (fill : ∀ (n : ℕ) (i : Fin (n + 2)), i < Fin.last (n + 1) →
+      ∀ f : (Λ[n + 1, i] : SSet.{u}) ⟶ X, ∃ b, Λ[n + 1, i].ι ≫ b = f) :
+    X.Quasicategory ∧ IsGroupoid (SSet.HomotopyCategory X) := by
+  have : X.Quasicategory := ⟨by
+    intro n i f _ hi
+    obtain ⟨b, hb⟩ := fill (n + 1) i hi f
+    exact ⟨b, hb.symm⟩⟩
+  refine ⟨inferInstance, homotopyCategory_isGroupoid_of_edgeCategory
+    (isGroupoid_of_rightInverses ?_)⟩
+  intro x y f
+  obtain ⟨e, rfl⟩ := SSet.Truncated.HomotopyCategory₂.homMk_surjective f
+  obtain ⟨g, ⟨t⟩⟩ := triangle_of_leftOuterHorn (fill 1 0 (by decide))
+    (SSet.Edge.ofTruncated e) (SSet.Edge.id x.pt)
+  exact ⟨SSet.Truncated.HomotopyCategory₂.homMk g.toTruncated, t.toTruncated.homotopyCategory₂_fac⟩
+
+/-- Right horn filling implies the quasicategory condition and groupoid
+homotopy category (HTT Proposition 1.2.5.1, (3) implies (1)). -/
+theorem quasicategory_and_homotopyGroupoid_of_rightHornFilling
+    (fill : ∀ (n : ℕ) (i : Fin (n + 2)), 0 < i →
+      ∀ f : (Λ[n + 1, i] : SSet.{u}) ⟶ X, ∃ b, Λ[n + 1, i].ι ≫ b = f) :
+    X.Quasicategory ∧ IsGroupoid (SSet.HomotopyCategory X) := by
+  have : X.Quasicategory := ⟨by
+    intro n i f hi _
+    obtain ⟨b, hb⟩ := fill (n + 1) i hi f
+    exact ⟨b, hb.symm⟩⟩
+  refine ⟨inferInstance, homotopyCategory_isGroupoid_of_edgeCategory
+    (isGroupoid_of_leftInverses ?_)⟩
+  intro x y f
+  obtain ⟨e, rfl⟩ := SSet.Truncated.HomotopyCategory₂.homMk_surjective f
+  obtain ⟨g, ⟨t⟩⟩ := triangle_of_rightOuterHorn (fill 1 2 (by decide))
+    (SSet.Edge.ofTruncated e) (SSet.Edge.id y.pt)
+  exact ⟨SSet.Truncated.HomotopyCategory₂.homMk g.toTruncated, t.toTruncated.homotopyCategory₂_fac⟩
+
+/-- The homotopy category of a Kan complex is a groupoid
+(HTT Proposition 1.2.5.1, (4) implies (1)). -/
+theorem homotopyCategory_isGroupoid_of_kanComplex [X.KanComplex] :
+    IsGroupoid (SSet.HomotopyCategory X) :=
+  (quasicategory_and_homotopyGroupoid_of_leftHornFilling
+    (fun n i _ f => (kanComplex_iff_hornFilling X).mp inferInstance n i f)).2
+
+end HigherToposTheory
