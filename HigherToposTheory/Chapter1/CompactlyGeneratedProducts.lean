@@ -55,7 +55,8 @@ private theorem continuous_into_compactGeneration {W Z : Type u} [tW : Topologic
   intro K g
   exact test_continuous_into_compactGeneration K (f.comp g)
 
-private theorem compactGeneration_refines (Z : Type u) [tZ : TopologicalSpace Z] :
+/-- Compact generation gives a topology finer than the original topology. -/
+theorem compactGeneration_refines (Z : Type u) [tZ : TopologicalSpace Z] :
     TopologicalSpace.compactlyGenerated.{u} Z ≤ tZ :=
   continuous_id_iff_le.1 (continuous_from_compactlyGenerated id (fun _ f ↦ f.continuous))
 
@@ -68,13 +69,15 @@ def cgProduct (X Y : CompactlyGeneratedWeakHausdorff.{u}) : CompactlyGeneratedWe
       is_compactly_generated := compactGeneration_isCompactlyGenerated P }
   ObjectProperty.FullSubcategory.mk Q (X.property.prod Y.property).compactlyGenerated
 
-private abbrev cgHom {X Y : CompactlyGeneratedWeakHausdorff.{u}} (f : C(X.obj, Y.obj)) : X ⟶ Y :=
+/-- A continuous map gives a morphism in the full subcategory CG. -/
+abbrev cgHom {X Y : CompactlyGeneratedWeakHausdorff.{u}} (f : C(X.obj, Y.obj)) : X ⟶ Y :=
   ObjectProperty.homMk (ConcreteCategory.ofHom (C := CompactlyGenerated.{u, u}) f)
 
 private abbrev cgMap {X Y : CompactlyGeneratedWeakHausdorff.{u}} (f : X ⟶ Y) : C(X.obj, Y.obj) :=
   ConcreteCategory.hom f.hom
 
 /-- The ordinary coordinate projections are morphisms out of the compactly generated product. -/
+@[expose]
 def cgBinaryFan (X Y : CompactlyGeneratedWeakHausdorff.{u}) : BinaryFan X Y :=
   BinaryFan.mk (P := cgProduct X Y)
     (cgHom ⟨Prod.fst, continuous_le_dom (compactGeneration_refines (X.obj × Y.obj)) continuous_fst⟩)
