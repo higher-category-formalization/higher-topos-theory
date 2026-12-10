@@ -1,3 +1,4 @@
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Basic
+public import HigherToposTheory.Chapter1.ConjugationGroupoid
