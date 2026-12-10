@@ -118,7 +118,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.0.0.7,Remark,2.0.0,73,55,planned,,
 2.1.1.1,Definition,2.1.1,74,56,planned,,
 2.1.1.2,Example,2.1.1,74,56,planned,,
-2.1.1.3,Proposition,2.1.1,75,57,planned,HigherToposTheory.innerFibration_nerveMap | HigherToposTheory.nerveMap_existsUnique_innerHornLift,The inner-horn reduction in the proof is verified. The characterization by left fibrations remains planned.
+2.1.1.3,Proposition,2.1.1,75,57,planned,HigherToposTheory.innerFibration_nerveMap | HigherToposTheory.nerveMap_existsUnique_innerHornLift | HigherToposTheory.nerveMap_lifting_sourceHorn_iff | HigherToposTheory.nerveMap_lifting_sourceHorn_iff_arrowLift,The inner-horn and degree-one left horn steps in the proof are verified. The higher outer horn conditions remain planned.
 2.1.1.4,Lemma,2.1.1,76,58,planned,,
 2.1.1.5,Proposition,2.1.1,77,59,planned,,
 2.1.1.6,Proposition,2.1.1,77,59,planned,,
