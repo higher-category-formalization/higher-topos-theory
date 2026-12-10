@@ -7,7 +7,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.1.6,Definition,1.1.1,25,7,proved,HigherToposTheory.CompactlyGeneratedWeakHausdorff | HigherToposTheory.cgCartesianMonoidal | HigherToposTheory.TopologicalCategory | HigherToposTheory.TopologicalCategory.instCategory,The tensor uses the compactly generated product of weakly Hausdorff spaces. Morphisms are CG-enriched functors.
 1.1.1.7,Remark,1.1.1,25,7,planned,,
 1.1.2.1,Definition,1.1.2,26,8,proved,HigherToposTheory.kanComplex_iff_hornFilling | HigherToposTheory.kanComplex_and_vertex_iff_all_hornFilling,The Kan convention tests positive-dimensional horns. Including dimension zero requires a vertex.
-1.1.2.2,Proposition,1.1.2,27,9,planned,HigherToposTheory.existsUnique_innerHornFiller_of_iso_nerve,The forward implication is proved. Reconstruction of a category from unique fillers remains planned.
+1.1.2.2,Proposition,1.1.2,27,9,proved,HigherToposTheory.hasUniqueInnerHornFillers_iff_iso_nerve | HigherToposTheory.isIso_homotopyCategoryNerveComparison_of_uniqueInnerHornFillers,The homotopy category reconstructs the ordinary nerve from unique inner horn fillers.
 1.1.2.3,Remark,1.1.2,30,12,proved,HigherToposTheory.nerve_outerTwoHornFilling_iff_triangle | HigherToposTheory.nerve_outerTwoHornFilling_iff_isGroupoid,The ordinary nerve fills all outer horns of the displayed shape exactly for groupoids. The walking arrow gives a counterexample.
 1.1.2.4,Definition,1.1.2,32,14,proved,HigherToposTheory.quasicategory_iff_innerHornFilling,The Mathlib predicate gives existence of a filler for every inner horn with the original strict bounds.
 1.1.2.5,Example,1.1.2,32,14,planned,,
