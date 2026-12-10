@@ -25,3 +25,4 @@ public import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
+public import HigherToposTheory.Chapter2.NerveLeftFibrations
