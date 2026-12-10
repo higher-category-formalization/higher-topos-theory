@@ -1,7 +1,7 @@
 ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.1.1,Example,1.1.1,20,2,proved,HigherToposTheory.ConjugationGroupoid | HigherToposTheory.conjugationObjEquiv | HigherToposTheory.conjugationHomEquiv | HigherToposTheory.conjugationIso_iff,The Mathlib action groupoid realizes the example for arbitrary groups.
 1.1.1.2,Example,1.1.1,21,3,proved,HigherToposTheory.MappingCategory | HigherToposTheory.instCategoryMappingCategory | HigherToposTheory.mappingCategoryObjEquiv | HigherToposTheory.mappingCategoryHomEquiv,Composition is concatenation of endpoint-relative homotopy classes.
-1.1.1.3,Example,1.1.1,21,3,planned,,
+1.1.1.3,Example,1.1.1,21,3,reused,CategoryTheory.Functor.category | CategoryTheory.NatTrans | CategoryTheory.NatTrans.naturality | CategoryTheory.NatTrans.id_app | CategoryTheory.NatTrans.comp_app,Mathlib supplies the functor category for arbitrary categories.
 1.1.1.4,Example,1.1.1,21,3,planned,,
 1.1.1.5,Convention,1.1.1,23,5,planned,,
 1.1.1.6,Definition,1.1.1,25,7,planned,,
