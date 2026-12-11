@@ -49,3 +49,4 @@ public import HigherToposTheory.Chapter2.SimplicialJoinPushouts
 public import HigherToposTheory.Chapter2.StandardHornBoundaryJoin
 public import HigherToposTheory.Chapter2.RelativeUndercategories
 public import HigherToposTheory.Chapter2.RelativeUndercategoryLifting
+public import HigherToposTheory.Chapter2.RightHornJoinMonomorphism
