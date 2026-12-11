@@ -20,6 +20,8 @@ by Keima Akasaka uses its degreewise join-extension model. Here the Book's
 arbitrary-probe hom equivalence provides the pullback universal property
 directly. The transport along the pullback functor adapts Akasaka's argument
 under Apache-2.0, with the license in `LICENSES/lean-formalizations-Apache-2.0.txt`.
+
+Copyright (c) 2026 The lean-formalizations contributors
 -/
 
 public section
