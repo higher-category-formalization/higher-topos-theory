@@ -1,29 +1,46 @@
 # HTT Book agent instructions
 
-## One-time report on reuse of `lean-formalizations`
+## Plan from the book and the shared libraries
 
-Before starting the next HTT Book work unit, the lead implementation agent
-(Codex or another automated agent) must check the discussion on
-[Hub issue #580](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/580).
-This report is due **once for the entire repository**. Reviewers and subagents
-leave it to the lead.
+For each definition, construction or theorem, identify the source statement,
+its hypotheses, universe bounds and the later results that need it. Check
+Mathlib, [lean-formalizations](https://github.com/higher-category-formalization/lean-formalizations),
+the [Hub inventory](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/generated/inventory.json)
+and related issues and PRs. Read the actual declarations at the revisions
+available to the Book. Check what is already in progress before starting a
+second implementation.
 
-If the issue is closed or a comment already reports the Book's reuse status,
-skip this step. Otherwise, recheck the latest comments immediately before
-posting and add one short comment on **Hub #580** headed **HTT Book reuse status**.
-Answer the [original questions](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/581#issuecomment-7618772870)
-using existing evidence.
+When choosing work, prioritize shared prerequisites that unblock later results.
+Check [the reuse tracker](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/580)
+for ready integration work before starting another local port.
+Keep deferred examples and other items visible in the [ledger](docs/ledger.csv).
+Follow the [Hub workflow](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/parallel-workflow.md)
+for claims, independent review and integration.
 
-- Which results did the Book import directly, adapt, or use as mathematical
-  references? Cite the relevant declarations or PRs, such as
-  [Book #54](https://github.com/higher-category-formalization/higher-topos-theory/pull/54) and
-  [Book #55](https://github.com/higher-category-formalization/higher-topos-theory/pull/55).
-- Has anyone tested the foundation modules against the Book's Lean and Mathlib
-  pins? Give the first observed failure, if any. Distinguish untested cases
-  from known incompatibilities.
-- Would the join constructions need a comparison theorem even with aligned
-  versions? Which upstream change would help most?
+## Share implementations and preserve the Book API
 
-No extra build or pin change is required. Leave the tracker open.
-If you cannot read the discussion or post the report, mention that in the
-work-unit handoff so the next lead can retry.
+- Import the narrowest suitable module when the statements agree. Keep
+  reusable mathematics in the foundational library and book-specific
+  statements, source references and specializations here. Dependencies run
+  from the Book to the library only.
+- When the same construction already exists in both places, converge on one
+  shared implementation behind the existing Book names, signatures and root
+  imports. Use a thin wrapper when possible. If presentations differ, prove
+  the comparison and the equations used by downstream proofs before switching
+  those proofs over. Preserve genuinely different models and hypotheses.
+- If a shared result is missing, identify the smallest upstream change and
+  link its work unit to the consumer. If reuse is blocked, record the concrete
+  gap and what remains untested. A justified local proof can proceed while
+  the gap is open. Preserve attribution and license notices for adaptations.
+
+## Verify reuse
+
+For dependency changes, test the actual imports in a clean checkout with
+pinned revisions and a committed Lake manifest. For API migrations, check
+representative callers through `import HigherToposTheory` before and after
+the change. Run the [Book checks](README.md#build) and audit axioms.
+
+In the PR, distinguish direct imports, proved comparisons, adapted code and
+mathematical references. Count a ledger item only when the full statement
+checks in the Book. Link shared blockers and completed migrations
+back to the tracker.
