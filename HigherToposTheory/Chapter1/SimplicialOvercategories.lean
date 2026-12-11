@@ -147,6 +147,24 @@ private def sliceHomEquiv {K : SSet.{u}} (L : SSet.{u} ⥤ Under K) (p : Under K
   ((Iso.refl Y).homCongr (slicePresheafComparison L p)).symm.trans
     ((stdJoinAdjunction L).homEquiv Y p).symm
 
+private theorem sliceHomEquiv_stdSimplex {K : SSet.{u}} (L : SSet.{u} ⥤ Under K)
+    [PreservesColimitsOfSize.{0, u} L] (p : Under K) (n : SimplexCategory)
+    (a : L.obj (SSet.stdSimplex.obj n) ⟶ p) :
+    (sliceHomEquiv L p (SSet.stdSimplex.obj n)).symm a = SSet.yonedaEquiv.symm a := by
+  apply SSet.yonedaEquiv.injective
+  let Y := SSet.stdSimplex.{u}.obj n
+  let g := (stdJoinAdjunction L).homEquiv Y p a
+  let e := slicePresheafComparison L p
+  change SSet.yonedaEquiv (𝟙 Y ≫ g ≫ e.hom) = SSet.yonedaEquiv (SSet.yonedaEquiv.symm a)
+  rw [Category.id_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
+  have h := Presheaf.restrictedULiftYonedaAdjunction_homEquiv_app.{u}
+    (𝟙 (stdJoin L)) a (SSet.yonedaEquiv (𝟙 Y))
+  change g.app (op n) (SSet.yonedaEquiv (𝟙 Y)) =
+    ULift.up (𝟙 _ ≫ L.map (SSet.yonedaEquiv.symm (SSet.yonedaEquiv (𝟙 Y))) ≫ a) at h
+  rw [Equiv.symm_apply_apply, CategoryTheory.Functor.map_id, Category.id_comp,
+    Category.id_comp] at h
+  exact congrArg ULift.down h
+
 private theorem sliceHomEquiv_naturality {K : SSet.{u}} (L : SSet.{u} ⥤ Under K) (p : Under K)
     [PreservesColimitsOfSize.{0, u} L] {Y Z : SSet.{u}} (f : Y ⟶ Z)
     (x : Z ⟶ (SSet.stdSimplex ⋙ L).op ⋙ CategoryTheory.yoneda.obj p) :
@@ -179,22 +197,8 @@ theorem simplicialOvercategoryHomEquiv_stdSimplex {K S : SSet.{u}} (p : K ⟶ S)
   apply Equiv.symm_bijective.injective
   apply Equiv.ext
   intro f
-  apply SSet.yonedaEquiv.injective
-  let Y := SSet.stdSimplex.{u}.obj n
-  let a := (simplicialJoinUnderRightHomEquiv p Y).symm f
-  let a' := (simplicialOvercategorySimplexEquiv p n).symm f
-  let g := (stdJoinAdjunction (simplicialJoinUnderRight K)).homEquiv Y (Under.mk p) a
-  let e := slicePresheafComparison (simplicialJoinUnderRight K) (Under.mk p)
-  change SSet.yonedaEquiv (𝟙 Y ≫ g ≫ e.hom) = SSet.yonedaEquiv (SSet.yonedaEquiv.symm a')
-  rw [Category.id_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
-  have h := Presheaf.restrictedULiftYonedaAdjunction_homEquiv_app.{u}
-    (𝟙 (stdJoin (simplicialJoinUnderRight K))) a (SSet.yonedaEquiv (𝟙 Y))
-  change g.app (op n) (SSet.yonedaEquiv (𝟙 Y)) =
-    ULift.up (𝟙 _ ≫ (simplicialJoinUnderRight K).map
-      (SSet.yonedaEquiv.symm (SSet.yonedaEquiv (𝟙 Y))) ≫ a) at h
-  rw [Equiv.symm_apply_apply, CategoryTheory.Functor.map_id, Category.id_comp,
-    Category.id_comp] at h
-  exact congrArg ULift.down h
+  exact sliceHomEquiv_stdSimplex (simplicialJoinUnderRight K) (Under.mk p) n
+    ((simplicialJoinUnderRightHomEquiv p (SSet.stdSimplex.obj n)).symm f)
 
 /-- Join with a fixed left factor, under its canonical inclusion. -/
 def simplicialJoinUnderLeft (K : SSet.{u}) : SSet.{u} ⥤ Under K :=
@@ -267,6 +271,19 @@ theorem simplicialUndercategoryHomEquiv_naturality {K S Y Z : SSet.{u}} (p : K �
     (simplicialUndercategoryHomEquiv p Y (f ≫ x)).val =
       simplicialJoinBifunctor.map (𝟙 K ×ₘ f) ≫ (simplicialUndercategoryHomEquiv p Z x).val := by
   exact congrArg (fun α ↦ α.right) (sliceHomEquiv_naturality (simplicialJoinUnderLeft K) (Under.mk p) f x)
+
+/-- The arbitrary-probe equivalence on a standard simplex is its Yoneda simplex. -/
+theorem simplicialUndercategoryHomEquiv_stdSimplex_right {K C : SSet.{u}}
+    (p : K ⟶ C) (n : SimplexCategory)
+    (f : SSet.stdSimplex.obj n ⟶ simplicialUndercategory p) :
+    (simplicialUndercategoryHomEquiv p (SSet.stdSimplex.obj n) f).val =
+      (SSet.yonedaEquiv f).right := by
+  let l := simplicialJoinUnderLeft K
+  let f' : SSet.stdSimplex.obj n ⟶ (SSet.stdSimplex ⋙ l).op ⋙ yoneda.obj (Under.mk p) := f
+  let e := sliceHomEquiv l (Under.mk p) (SSet.stdSimplex.obj n)
+  have h := sliceHomEquiv_stdSimplex l (Under.mk p) n (e f')
+  have hf := congrArg SSet.yonedaEquiv ((e.symm_apply_apply f').symm.trans h)
+  exact congrArg Under.Hom.right ((Equiv.apply_symm_apply _ _).symm.trans hf.symm)
 
 end
 
