@@ -35,3 +35,4 @@ public import HigherToposTheory.Chapter2.GrothendieckGroupoids
 public import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 public import HigherToposTheory.Chapter2.LeftAnodynePrism
 public import HigherToposTheory.Chapter2.HomotopyExtensionLifting
+public import HigherToposTheory.Chapter2.LeftAnodyneProducts
