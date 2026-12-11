@@ -128,9 +128,9 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.2.4,Lemma,2.1.2,80,62,planned,,
 2.1.2.5,Proposition,2.1.2,80,62,planned,,
 2.1.2.6,Proposition,2.1.2,81,63,proved,HigherToposTheory.isLeftFibration_iff_initialPrism; HigherToposTheory.isLeftFibration_iff_initialEndpoint_pushoutProduct,"Left horns, initial-endpoint prisms, and pushout-products with all monomorphisms have the same right orthogonal."
-2.1.2.7,Corollary,2.1.2,82,64,planned,,
+2.1.2.7,Corollary,2.1.2,82,64,proved,HigherToposTheory.isLeftAnodyne_pushoutProduct,The actual pushout-product of a left anodyne map and a monomorphism is left anodyne.
 2.1.2.8,Remark,2.1.2,83,65,planned,,
-2.1.2.9,Corollary,2.1.2,83,65,planned,,
+2.1.2.9,Corollary,2.1.2,83,65,proved,HigherToposTheory.isLeftFibration_pullbackHom | HigherToposTheory.trivialKanFibrations_pullbackHom,The pullback-hom of a left fibration along a monomorphism is a left fibration and along a left anodyne map is a trivial Kan fibration.
 2.1.2.10,Corollary,2.1.2,83,65,proved,HigherToposTheory.isLeftFibration_iff_initialEndpointComparison,A map is a left fibration exactly when its initial-endpoint pullback-hom comparison lifts against every boundary inclusion.
 2.1.2.11,Proposition,2.1.2,83,65,planned,,
 2.1.3.1,Proposition,2.1.3,84,66,planned,,
