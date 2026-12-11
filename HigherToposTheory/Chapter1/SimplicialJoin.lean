@@ -66,6 +66,20 @@ theorem terminalAugmentation_empty (X : SSet.{u}) :
   unfold terminalAugmentation augmentationFunctor
   rfl
 
+/-- At a nonempty ordinal the augmentation has the original simplices. -/
+theorem terminalAugmentation_obj_of (X : SSet.{u}) (d : SimplexCategory) :
+    (terminalAugmentation.obj X).obj (op (WithInitial.of d)) = X.obj (op d) := by
+  unfold terminalAugmentation augmentationFunctor
+  rfl
+
+/-- At a nonempty ordinal the augmented range is the range of the original map. -/
+theorem terminalAugmentation_mem_range_of {X Y : SSet.{u}} (f : X ⟶ Y) (d : SimplexCategory)
+    (y : (terminalAugmentation.obj Y).obj (op (WithInitial.of d))) :
+    y ∈ Set.range ((terminalAugmentation.map f).app (op (WithInitial.of d))) ↔
+      cast (terminalAugmentation_obj_of Y d) y ∈ Set.range (f.app (op d)) := by
+  unfold terminalAugmentation augmentationFunctor
+  exact Iff.rfl
+
 /-- Singleton augmentation preserves monomorphisms. -/
 theorem mono_terminalAugmentation_map {X Y : SSet.{u}} (f : X ⟶ Y) [Mono f] :
     Mono (terminalAugmentation.map f) := by
