@@ -58,3 +58,4 @@ public import HigherToposTheory.Chapter2.RelativeOvercategoryRightFibration
 public import HigherToposTheory.Chapter2.RightFibrationEquivalences
 public import HigherToposTheory.Chapter2.FirstOuterHornEquivalences
 public import HigherToposTheory.Chapter2.QuasicategoryKanCriterion
+public import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
