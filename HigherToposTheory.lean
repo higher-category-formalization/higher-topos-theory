@@ -64,6 +64,7 @@ public import HigherToposTheory.Chapter2.UndercategoryFibers
 public import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 public import HigherToposTheory.Chapter2.UndercategoryFiberHomotopy
 public import HigherToposTheory.Chapter2.UndercategoryFiberPushoutHomotopy
+public import HigherToposTheory.Chapter2.UndercategoryFiberLimits
 public import HigherToposTheory.Chapter2.LeftMappingSpaces
 public import HigherToposTheory.Chapter2.RightFibrationEquivalences
 public import HigherToposTheory.Chapter2.FirstOuterHornEquivalences
