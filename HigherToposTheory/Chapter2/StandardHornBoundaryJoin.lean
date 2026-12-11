@@ -405,9 +405,22 @@ theorem standardHornBoundaryJoin_range_sup {m n : ℕ} (i : Fin (m + 2)) :
   simp only [← SSet.Subcomplex.range_comp, joinLeftFaceRange, joinRightFaceRange]
   exact faces_sup i
 
-/-- In the standard right-horn case the comparison from the actual joined
-pushout is inner anodyne, including when the boundary has dimension zero. -/
-theorem standardHornBoundaryJoin_innerAnodyne {m n : ℕ} (i : Fin (m + 2)) (hi : 0 < i)
+/-- The free edge in the join with a standard simplex is the first edge. -/
+theorem standardHornBoundaryJoinIso_firstEdge (n : ℕ) :
+    simplicialJoinInl (Δ[1] : SSet.{u}) Δ[n] ≫ (standardHornBoundaryJoinIso 0 n).hom =
+      SSet.stdSimplex.map (SimplexCategory.mkOfLe (0 : Fin (0 + n + 3)) 1 (Fin.zero_le _)) := by
+  simp only [standardHornBoundaryJoinIso, Iso.trans_hom, CategoryTheory.Functor.mapIso_hom,
+    ← Category.assoc, simplicialJoinStdIso_inl, ← CategoryTheory.Functor.map_comp]
+  apply congrArg SSet.stdSimplex.map
+  ext i : 3
+  apply Fin.ext
+  change ((joinLeftCofaceOrdinalIso 0 n).hom.toOrderHom ((inl' ⦋1⦌ ⦋n⦌).toOrderHom i)).val =
+    ((SimplexCategory.mkOfLe (0 : Fin (0 + n + 3)) 1 (Fin.zero_le _)).toOrderHom i).val
+  rw [joinLeftCofaceOrdinalIso_val, inl_val]
+  fin_cases i <;> rfl
+
+/-- The standard joined pushout comparison is isomorphic as an arrow to the actual horn inclusion. -/
+noncomputable def standardHornBoundaryJoinArrowIso {m n : ℕ} (i : Fin (m + 2))
     {Q : SSet.{u}} {s : simplicialJoin (Λ[m + 1, i] : SSet) Δ[n] ⟶ Q}
     {t : simplicialJoin (Δ[m + 1] : SSet) ∂Δ[n] ⟶ Q}
     (po : IsPushout (simplicialJoinBifunctor.map (𝟙 (Λ[m + 1, i] : SSet) ×ₘ (SSet.boundary n).ι))
@@ -415,7 +428,8 @@ theorem standardHornBoundaryJoin_innerAnodyne {m n : ℕ} (i : Fin (m + 2)) (hi 
     {v : Q ⟶ simplicialJoin (Δ[m + 1] : SSet.{u}) Δ[n]}
     (hs : s ≫ v = simplicialJoinBifunctor.map ((SSet.horn (m + 1) i).ι ×ₘ 𝟙 Δ[n]))
     (ht : t ≫ v = simplicialJoinBifunctor.map (𝟙 Δ[m + 1] ×ₘ (SSet.boundary n).ι)) :
-    SSet.innerAnodyneExtensions v := by
+    { e : Arrow.mk v ≅ Arrow.mk (SSet.horn (m + n + 2) (standardHornBoundaryJoinIndex (n := n) i)).ι //
+      e.hom.right = (standardHornBoundaryJoinIso m n).hom } := by
   let k := (SSet.horn.{u} (m + 1) i).ι
   let j := (SSet.boundary.{u} n).ι
   let a := simplicialJoinBifunctor.map (k ×ₘ 𝟙 (Δ[n] : SSet.{u}))
@@ -441,18 +455,30 @@ theorem standardHornBoundaryJoin_innerAnodyne {m n : ℕ} (i : Fin (m + 2)) (hi 
     rw [hG.l_sup, ← SSet.Subcomplex.range_comp, ← SSet.Subcomplex.range_comp]
     exact standardHornBoundaryJoin_range_sup i
   let : Mono v := mono_of_isPushout_join k j po hs ht
-  have hAn : SSet.innerAnodyneExtensions (SSet.Subcomplex.range (v ≫ S.hom)).ι := by
-    rw [hr]
-    apply SSet.innerAnodyneExtensions.horn_ι
-    · exact hi
-    · have hi' := i.isLt
-      change i.val < m + n + 2
-      omega
-  have hAn' : SSet.innerAnodyneExtensions (v ≫ S.hom) := by
-    rw [← SSet.Subcomplex.toRange_ι (v ≫ S.hom),
-      SSet.innerAnodyneExtensions.cancel_left_of_respectsIso]
-    exact hAn
-  rw [SSet.innerAnodyneExtensions.cancel_right_of_respectsIso] at hAn'
-  exact hAn'
+  let eRange := asIso (SSet.Subcomplex.toRange (v ≫ S.hom)) ≪≫ SSet.Subcomplex.eqToIso hr
+  refine ⟨Arrow.isoMk eRange S ?_, rfl⟩
+  change eRange.hom ≫ (SSet.horn (m + n + 2) (standardHornBoundaryJoinIndex (n := n) i)).ι =
+    v ≫ S.hom
+  rw [Iso.trans_hom, asIso_hom, SSet.Subcomplex.eqToIso_hom, Category.assoc,
+    SSet.Subcomplex.homOfLE_ι, SSet.Subcomplex.toRange_ι]
+
+/-- In the standard right-horn case the comparison from the actual joined
+pushout is inner anodyne, including when the boundary has dimension zero. -/
+theorem standardHornBoundaryJoin_innerAnodyne {m n : ℕ} (i : Fin (m + 2)) (hi : 0 < i)
+    {Q : SSet.{u}} {s : simplicialJoin (Λ[m + 1, i] : SSet) Δ[n] ⟶ Q}
+    {t : simplicialJoin (Δ[m + 1] : SSet) ∂Δ[n] ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (𝟙 (Λ[m + 1, i] : SSet) ×ₘ (SSet.boundary n).ι))
+      (simplicialJoinBifunctor.map ((SSet.horn (m + 1) i).ι ×ₘ 𝟙 (∂Δ[n] : SSet))) s t)
+    {v : Q ⟶ simplicialJoin (Δ[m + 1] : SSet.{u}) Δ[n]}
+    (hs : s ≫ v = simplicialJoinBifunctor.map ((SSet.horn (m + 1) i).ι ×ₘ 𝟙 Δ[n]))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (𝟙 Δ[m + 1] ×ₘ (SSet.boundary n).ι)) :
+    SSet.innerAnodyneExtensions v := by
+  apply (SSet.innerAnodyneExtensions.arrow_mk_iso_iff
+    (standardHornBoundaryJoinArrowIso i po hs ht).val).2
+  apply SSet.innerAnodyneExtensions.horn_ι
+  · exact hi
+  · have hi' := i.isLt
+    change i.val < m + n + 2
+    omega
 
 end HigherToposTheory

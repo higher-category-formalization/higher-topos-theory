@@ -23,7 +23,8 @@ universe u v
 
 namespace HigherToposTheory
 
-private noncomputable def sourceHornIso :
+/-- The first one-dimensional horn is the inclusion of the initial vertex. -/
+noncomputable def sourceHornInclusionIso :
     Arrow.mk (SSet.stdSimplex.δ.{u} (1 : Fin 2)) ≅
       Arrow.mk (Λ[1, 0].ι : (Λ[1, 0] : SSet.{u}) ⟶ Δ[1]) := by
   let i : (Δ[0] : SSet.{u}) ⟶ Λ[1, 0] := SSet.horn.ι 0 1 (by decide)
@@ -40,6 +41,15 @@ private noncomputable def sourceHornIso :
     change SSet.stdSimplex.δ.{u} (1 : Fin 2) ≫ 𝟙 _ = i ≫ Λ[1, 0].ι
     rw [Category.comp_id, SSet.horn.ι_ι])
 
+/-- The source-horn comparison identifies its vertex inclusion with the standard initial endpoint. -/
+theorem sourceHornInclusionIso_hom_left_ι :
+    sourceHornInclusionIso.{u}.hom.left ≫ (SSet.horn 1 (0 : Fin 2)).ι =
+      SSet.stdSimplex.δ (1 : Fin 2) := by
+  have h := sourceHornInclusionIso.{u}.hom.w
+  change sourceHornInclusionIso.{u}.hom.left ≫ (SSet.horn 1 (0 : Fin 2)).ι =
+    SSet.stdSimplex.δ (1 : Fin 2) ≫ 𝟙 _ at h
+  simpa only [Category.comp_id] using h
+
 /-- Lifting against the source horn lifts an edge from a prescribed vertex,
 with its image equal to the prescribed edge after identifying the target.
 This is the 1-horn step in HTT Proposition 2.1.1.6. -/
@@ -49,7 +59,7 @@ theorem exists_edge_lift_of_sourceHorn {X Y : SSet.{u}} (p : X ⟶ Y)
     ∃ (x' : X _⦋0⦌) (g : SSet.Edge x x') (hy : p.app (op ⦋0⦌) x' = y),
       (g.map p).ofEq rfl hy = f := by
   have : HasLiftingProperty (SSet.stdSimplex.δ.{u} (1 : Fin 2)) p :=
-    (HasLiftingProperty.iff_of_arrow_iso_left sourceHornIso p).mpr lift
+    (HasLiftingProperty.iff_of_arrow_iso_left sourceHornInclusionIso p).mpr lift
   let top := (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)).symm x
   let bottom := (SSet.yonedaEquiv (X := Y) (n := ⦋1⦌)).symm f.edge
   have sq : CommSq top (SSet.stdSimplex.δ (1 : Fin 2)) p bottom := ⟨by
@@ -135,7 +145,7 @@ theorem nerveMap_lifting_sourceHorn_iff (F : C ⥤ D) :
     HasLiftingProperty (Λ[1, 0].ι : (Λ[1, 0] : SSet.{max u v}) ⟶ Δ[1]) (nerveMap F) ↔
       ∀ (x : C) (s : ComposableArrows D 1), s.obj 0 = F.obj x →
         ∃ t : ComposableArrows C 1, t.obj 0 = x ∧ t ⋙ F = s :=
-  (HasLiftingProperty.iff_of_arrow_iso_left sourceHornIso (nerveMap F)).symm.trans
+  (HasLiftingProperty.iff_of_arrow_iso_left sourceHornInclusionIso (nerveMap F)).symm.trans
     (lifting_sourceCoface_iff F)
 
 /-- The same horn test stated in terms of ordinary morphisms, including the
