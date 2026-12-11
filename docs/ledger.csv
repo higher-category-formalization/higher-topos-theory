@@ -127,7 +127,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.2.3,Lemma,2.1.2,80,62,planned,,
 2.1.2.4,Lemma,2.1.2,80,62,planned,,
 2.1.2.5,Proposition,2.1.2,80,62,planned,,
-2.1.2.6,Proposition,2.1.2,81,63,planned,,
+2.1.2.6,Proposition,2.1.2,81,63,proved,HigherToposTheory.isLeftFibration_iff_initialPrism; HigherToposTheory.isLeftFibration_iff_initialEndpoint_pushoutProduct,"Left horns, initial-endpoint prisms, and pushout-products with all monomorphisms have the same right orthogonal."
 2.1.2.7,Corollary,2.1.2,82,64,planned,,
 2.1.2.8,Remark,2.1.2,83,65,planned,,
 2.1.2.9,Corollary,2.1.2,83,65,planned,,

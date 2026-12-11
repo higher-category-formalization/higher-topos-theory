@@ -30,3 +30,4 @@ public import HigherToposTheory.Chapter2.NerveTriangleLifts
 public import HigherToposTheory.Chapter2.NerveLeftFibrations
 public import HigherToposTheory.Chapter2.GrothendieckGroupoids
 public import HigherToposTheory.Chapter2.LeftFibrationEquivalences
+public import HigherToposTheory.Chapter2.LeftAnodynePrism
