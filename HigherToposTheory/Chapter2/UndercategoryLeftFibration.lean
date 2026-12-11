@@ -141,6 +141,21 @@ theorem quasicategory_simplicialUndercategory {K C : SSet.{u}}
     ⟨fun _ _ _ ⟨i, _, hi⟩ => h _ i hi⟩
   exact SSet.quasicategory_of_innerFibration (simplicialUndercategoryProjection p)
 
+/-- Within a quasicategory, restriction of an undercategory along a monomorphism
+is a left fibration. -/
+theorem isLeftFibration_simplicialUndercategoryRestrict
+    {A B C : SSet.{u}} [SSet.Quasicategory C] (k : A ⟶ B) [Mono k]
+    (p : B ⟶ C) :
+    IsLeftFibration (simplicialUndercategoryChange (r := k ≫ p) p k (𝟙 C) (by simp)) := by
+  let q := terminal.from C
+  let : IsIso (terminalRelativeUndercategoryFst k p) := isIso_terminalRelativeUndercategoryFst k p
+  intro n i hi
+  let j := (horn (n + 1) i).ι
+  let : HasLiftingProperty j (simplicialUndercategoryRelativeComparison k p q) :=
+    isLeftFibration_simplicialUndercategoryRelativeComparison k p q n i hi
+  rw [← simplicialUndercategoryRelativeComparison_fst k p q]
+  infer_instance
+
 /-- A right-anodyne diagram restriction within a quasicategory gives a
 trivial Kan fibration of undercategories. -/
 theorem trivialKanFibrations_simplicialUndercategoryRestrict
