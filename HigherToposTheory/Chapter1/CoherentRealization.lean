@@ -18,6 +18,10 @@ this diagram as a simplicial enrichment and reflects the colimit property.
 The ordinal thickening extends along the standard simplices by the
 pointwise left Kan extension. Its right adjoint is the actual simplicial
 nerve. This formalizes the unnumbered construction before HTT Example 1.1.5.9.
+
+The natural object comparison for the realization extends the identification of
+ordinal labels with the vertices of standard simplices. This supplies the object
+labels used in HTT Definition 1.1.5.14.
 -/
 
 public section
@@ -64,6 +68,7 @@ private theorem catObjectsPreservesColimits :
   objectsCodiscreteAdj.leftAdjoint_preservesColimits
 
 open Opposite
+open scoped Simplicial
 
 section
 
@@ -200,6 +205,101 @@ def coherentRealizationStdSimplexIso :
 /-- The coherent realization preserves small colimits. -/
 instance : PreservesColimits coherentRealization.{u} :=
   coherentRealizationAdjunction.leftAdjoint_preservesColimits
+
+private abbrev std : SimplexCategory ⥤ SSet.{u} := uliftYoneda.{u}
+private abbrev vertices : SSet.{u} ⥤ Type u := (evaluation _ _).obj (op ⦋0⦌)
+private abbrev realizedObjects : SSet.{u} ⥤ Type u := coherentRealization ⋙ simplicialCategoryObjects
+
+private def degreewiseEvalObjectsIso (n : SimplexCategoryᵒᵖ) :
+    degreewiseCategories.{u} ⋙ evalObjects n ≅ simplicialCategoryObjects :=
+  NatIso.ofComponents (fun C ↦ (degreewiseCategoriesObjectsIso.app C).app n)
+    (fun f ↦ NatTrans.congr_app (degreewiseCategoriesObjectsIso.hom.naturality f) n)
+
+private theorem simplicialCategoryObjects_preservesColimits :
+    PreservesColimits simplicialCategoryObjects.{u} := by
+  let := catObjectsPreservesColimits.{u}
+  exact preservesColimits_of_natIso (degreewiseEvalObjectsIso.{u} (op ⦋0⦌))
+
+private theorem preservesColimitsOfSize_zeroHom {C : Type*} {D : Type*} [Category C] [Category D]
+    (F : C ⥤ D) [PreservesColimitsOfSize.{u, u} F] : PreservesColimitsOfSize.{0, u} F where
+  preservesColimitsOfShape {J} _ :=
+    preservesColimitsOfShape_of_equiv
+      (show J ≌ ULiftHom.{u} J from ULiftHom.equiv).symm F
+
+private def stdVerticesEquiv (n : SimplexCategory) :
+    simplicialCategoryObjects.obj (cosimplicialThickening.obj n) ≃
+      vertices.obj (SSet.stdSimplex.{u}.obj n) where
+  toFun x := SSet.stdSimplex.objEquiv.{u}.symm (SimplexCategory.const ⦋0⦌ n x.as.down)
+  invFun y := ⟨⟨(SSet.stdSimplex.objEquiv.{u} y).toOrderHom 0⟩⟩
+  left_inv x := rfl
+  right_inv y := by
+    apply SSet.stdSimplex.objEquiv.{u}.injective
+    rw [Equiv.apply_symm_apply]
+    ext i
+    have hi : i = 0 := Subsingleton.elim (α := Fin 1) _ _
+    subst i
+    rfl
+
+private def stdVerticesIso :
+    cosimplicialThickening.{u} ⋙ simplicialCategoryObjects ≅ SSet.stdSimplex ⋙ vertices :=
+  NatIso.ofComponents (fun n ↦ (stdVerticesEquiv n).toIso) (by
+    intro m n f
+    ext x
+    apply SSet.stdSimplex.objEquiv.{u}.injective
+    change SSet.stdSimplex.objEquiv.{u}
+        (SSet.stdSimplex.objEquiv.{u}.symm (SimplexCategory.const ⦋0⦌ n (f.toOrderHom x.as.down))) =
+      SSet.stdSimplex.objEquiv.{u}
+        ((SSet.stdSimplex.map f).app (op ⦋0⦌)
+          (SSet.stdSimplex.objEquiv.{u}.symm (SimplexCategory.const ⦋0⦌ m x.as.down)))
+    rw [← SSet.stdSimplex.objEquiv_symm_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    ext i
+    rfl)
+
+private def realizedStandardObjectsIso : std ⋙ realizedObjects ≅ std ⋙ vertices :=
+  (CategoryTheory.Functor.associator _ _ _).symm ≪≫
+    CategoryTheory.Functor.isoWhiskerRight coherentRealizationStdSimplexIso simplicialCategoryObjects ≪≫
+    stdVerticesIso
+
+private theorem realizedObjectsIsLeftKanExtension :
+    realizedObjects.{u}.IsLeftKanExtension realizedStandardObjectsIso.{u}.inv := by
+  let := simplicialCategoryObjects_preservesColimits.{u}
+  let : PreservesColimitsOfSize.{0, u} realizedObjects.{u} := preservesColimitsOfSize_zeroHom realizedObjects
+  exact Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits
+    realizedStandardObjectsIso.{u}
+
+private theorem verticesIsLeftKanExtension :
+    vertices.{u}.IsLeftKanExtension (𝟙 (std.{u} ⋙ vertices.{u})) := by
+  let : PreservesColimitsOfSize.{0, u} vertices.{u} := by
+    change PreservesColimitsOfSize.{0, u} ((evaluation SimplexCategoryᵒᵖ (Type u)).obj (op ⦋0⦌))
+    apply preservesColimitsOfSize_zeroHom
+  exact Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits
+    (Iso.refl (std.{u} ⋙ vertices.{u}))
+
+/-- The objects of the coherent realization are naturally the vertices of the
+original simplicial set. -/
+def coherentRealizationObjectsIso :
+    coherentRealization.{u} ⋙ simplicialCategoryObjects ≅
+      ((evaluation SimplexCategoryᵒᵖ (Type u)).obj (op ⦋0⦌)) := by
+  letI := realizedObjectsIsLeftKanExtension.{u}
+  letI := verticesIsLeftKanExtension.{u}
+  exact CategoryTheory.Functor.leftKanExtensionUnique realizedObjects.{u}
+    realizedStandardObjectsIso.{u}.inv vertices.{u} (𝟙 (std.{u} ⋙ vertices.{u}))
+
+/-- On a standard simplex the object comparison reads off the ordinal label
+under the canonical thickening isomorphism. -/
+theorem coherentRealizationObjectsIso_stdSimplex (n : SimplexCategory)
+    (x : coherentRealization.{u}.obj (SSet.stdSimplex.obj n)) :
+    coherentRealizationObjectsIso.{u}.hom.app (SSet.stdSimplex.obj n) x =
+      SSet.stdSimplex.objEquiv.{u}.symm
+        (SimplexCategory.const ⦋0⦌ n ((coherentRealizationStdSimplexIso.{u}.hom.app n).obj x).as.down) := by
+  let := realizedObjectsIsLeftKanExtension.{u}
+  have h := realizedObjects.{u}.descOfIsLeftKanExtension_fac
+    realizedStandardObjectsIso.{u}.inv vertices.{u} (𝟙 (std.{u} ⋙ vertices.{u}))
+  change realizedStandardObjectsIso.{u}.inv ≫
+    CategoryTheory.Functor.whiskerLeft std.{u} coherentRealizationObjectsIso.{u}.hom = _ at h
+  have e := congrArg (realizedStandardObjectsIso.{u}.hom ≫ ·) h
+  rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp, Category.comp_id] at e
+  exact congrArg (fun t : std.{u} ⋙ realizedObjects.{u} ⟶ std.{u} ⋙ vertices.{u} ↦ t.app n x) e
 
 end
 end HigherToposTheory
