@@ -2,7 +2,10 @@ module
 
 public import HigherToposTheory.Chapter2.RightHornJoinMonomorphism
 public import HigherToposTheory.Chapter2.OneSidedFibrationDuality
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackObjObj
+public import HigherToposTheory.Chapter1.SimplicialJoinComparison
+public import LeanFormalizations.Quasicategories.OvercategoryRightFibration
+
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # The overcategory of a simplicial diagram
@@ -12,9 +15,10 @@ simplicial set by a right fibration. This is the dual of HTT Corollary 2.1.2.2
 and proves the first assertion of Proposition 1.2.9.3 (April 9, 2017,
 printed p. 43, PDF p. 61).
 
-The [companion proof](https://github.com/higher-category-formalization/lean-formalizations/blob/4b62365a2b2130cb92820c178226c23c0a58192f/LeanFormalizations/Quasicategories/OvercategoryRightFibration.lean)
-uses opposition. The Book proof fills the joined horn directly using the
-universal property of its overcategory and the comparison with the join.
+The Book and shared overcategories are identified over the ambient simplicial
+set by the comparison of their joins. On probes this passes the join extension
+through the inverse join isomorphism. The projection theorem then reuses
+Keima Akasaka's [shared proof](https://github.com/higher-category-formalization/lean-formalizations/blob/ba4c83f032682e94d5f26aae3cd195a5cb1fcdc8/LeanFormalizations/Quasicategories/OvercategoryRightFibration.lean).
 -/
 
 public section
@@ -44,70 +48,152 @@ theorem simplicialOvercategoryProjection_homEquiv {K C Y : SSet.{u}} (p : K ⟶ 
   rw [h, ← Category.assoc, simplicialJoinInl_naturality, Category.assoc]
   rfl
 
-/-- The overcategory of any diagram in a quasicategory projects by a right fibration. -/
-theorem isRightFibration_simplicialOvercategoryProjection {K C : SSet.{u}}
-    [SSet.Quasicategory C] (p : K ⟶ C) :
-    IsRightFibration (simplicialOvercategoryProjection p) := by
-  intro n i hi
-  refine ⟨fun {a b} sq ↦ ?_⟩
-  let H : SSet.{u} := Λ[n + 1, i]
-  let D : SSet.{u} := Δ[n + 1]
-  let E : SSet.{u} := ((⊥ : K.Subcomplex) : SSet.{u})
-  let k : E ⟶ K := (⊥ : K.Subcomplex).ι
-  let j : H ⟶ D := (SSet.horn (n + 1) i).ι
-  let P := CategoryTheory.Functor.PushoutObjObj.ofHasPushout
-    (CategoryTheory.Functor.curry.obj simplicialJoinBifunctor.{u}) j k
-  let eH := simplicialJoinRightUnitIso (SSet.Subcomplex.isInitialBot (X := K)) H
-  let eD := simplicialJoinRightUnitIso (SSet.Subcomplex.isInitialBot (X := K)) D
-  let x := simplicialOvercategoryHomEquiv p H a
-  let y := eD.inv ≫ b
-  have hn : eH.hom ≫ simplicialJoinBifunctor.map (j ×ₘ 𝟙 E) = j ≫ eD.hom := by
-    simp only [eH, eD, simplicialJoinRightUnitIso_hom]
-    exact simplicialJoinInl_naturality j (𝟙 E)
-  have hk (Z : SSet.{u}) :
-      (simplicialJoinRightUnitIso (SSet.Subcomplex.isInitialBot (X := K)) Z).hom ≫
-        simplicialJoinBifunctor.map (𝟙 Z ×ₘ k) = simplicialJoinInl Z K := by
-    rw [simplicialJoinRightUnitIso_hom, simplicialJoinInl_naturality, Category.id_comp]
-  have agree : simplicialJoinBifunctor.map (j ×ₘ 𝟙 E) ≫ y =
-      simplicialJoinBifunctor.map (𝟙 H ×ₘ k) ≫ x.val := by
-    apply (cancel_epi eH.hom).1
-    calc
-      _ = j ≫ b := by
-        rw [← Category.assoc, hn, Category.assoc]
-        exact congrArg (j ≫ ·) (eD.hom_inv_id_assoc b)
-      _ = a ≫ simplicialOvercategoryProjection p := sq.w.symm
-      _ = simplicialJoinInl H K ≫ x.val := simplicialOvercategoryProjection_homEquiv p a
-      _ = _ := by rw [← Category.assoc, hk H]
-  let z := P.isPushout.desc y x.val agree
-  have hAn : SSet.innerAnodyneExtensions P.ι :=
-    innerAnodyneExtensions_of_isPushout_rightHorn_join k i hi P.isPushout P.inl_ι P.inr_ι
-  let q : C ⟶ ⊤_ SSet.{u} := terminal.from C
-  let ambient : CommSq z P.ι q (terminal.from _) := ⟨Subsingleton.elim _ _⟩
-  let : ambient.HasLift := (hAn q (SSet.mem_innerFibrations q)).sq_hasLift ambient
-  let l := ambient.lift
-  have hHorn : simplicialJoinBifunctor.map (j ×ₘ 𝟙 K) ≫ l = x.val := by
-    have hLeg : P.inr ≫ P.ι = simplicialJoinBifunctor.map (j ×ₘ 𝟙 K) := P.inr_ι
-    rw [← hLeg, Category.assoc, ambient.fac_left]
-    exact P.isPushout.inr_desc _ _ _
-  have hBase : simplicialJoinBifunctor.map (𝟙 D ×ₘ k) ≫ l = y := by
-    have hLeg : P.inl ≫ P.ι = simplicialJoinBifunctor.map (𝟙 D ×ₘ k) := P.inl_ι
-    rw [← hLeg, Category.assoc, ambient.fac_left]
-    exact P.isPushout.inl_desc _ _ _
-  have hp : simplicialJoinInr D K ≫ l = p := by
-    have h := simplicialJoinInr_naturality j (𝟙 K)
-    rw [Category.id_comp] at h
-    rw [← h, Category.assoc, hHorn]
-    exact x.property
-  let f := (simplicialOvercategoryHomEquiv p D).symm ⟨l, hp⟩
-  have hf : (simplicialOvercategoryHomEquiv p D f).val = l := by
-    simp only [f, Equiv.apply_symm_apply]
-  refine CommSq.HasLift.mk' ⟨f, ?_, ?_⟩
-  · apply (simplicialOvercategoryHomEquiv p H).injective
+local notation "sharedUnder" => LeanFormalizations.Quasicategories.simplicialJoinUnderRight
+local notation "sharedOver" => LeanFormalizations.Quasicategories.leftJoinExtensions
+local notation "sharedProjection" => LeanFormalizations.Quasicategories.leftJoinExtensionsProjection
+
+private def sharedUnderHomEquiv {K C : SSet.{u}} (p : K ⟶ C) (T : SSet.{u}) :
+    { f : simplicialJoin T K ⟶ C // simplicialJoinInr T K ≫ f = p } ≃
+      ((sharedUnder K).obj T ⟶ Under.mk p) := by
+  let e := simplicialJoinBifunctorComparison.app (T, K)
+  have h : simplicialJoinInr T K ≫ e.hom =
+      LeanFormalizations.Quasicategories.simplicialJoinInr T K :=
+    simplicialJoinComparison_inr T K
+  refine
+    { toFun := fun f ↦ Under.homMk (e.inv ≫ f.val) ?_
+      invFun := fun f ↦ ⟨e.hom ≫ f.right, ?_⟩
+      left_inv := ?_
+      right_inv := ?_ }
+  · change LeanFormalizations.Quasicategories.simplicialJoinInr T K ≫ (e.inv ≫ f.val) = p
+    rw [← h, Category.assoc, Iso.hom_inv_id_assoc]
+    exact f.property
+  · let r : LeanFormalizations.Quasicategories.simplicialJoin T K ⟶ C := f.right
+    exact (Category.assoc (simplicialJoinInr T K) e.hom r).symm.trans
+      ((congrArg (· ≫ r) h).trans (Under.w f))
+  · intro f
     apply Subtype.ext
-    rw [simplicialOvercategoryHomEquiv_naturality, hf]
-    exact hHorn
-  · rw [simplicialOvercategoryProjection_homEquiv, hf, ← hk D, Category.assoc, hBase]
-    exact eD.hom_inv_id_assoc b
+    change e.hom ≫ e.inv ≫ f.val = f.val
+    exact e.hom_inv_id_assoc _
+  · intro f
+    apply Under.UnderMorphism.ext
+    change e.inv ≫ e.hom ≫ f.right = f.right
+    exact e.inv_hom_id_assoc _
+
+private def sharedOvercategoryHomEquiv {K C : SSet.{u}} (p : K ⟶ C) (T : SSet.{u}) :
+    (T ⟶ simplicialOvercategory p) ≃ (T ⟶ sharedOver p) :=
+  (simplicialOvercategoryHomEquiv p T).trans ((sharedUnderHomEquiv p T).trans
+    ((LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction K).homEquiv T (Under.mk p)))
+
+private theorem sharedOvercategoryHomEquiv_naturality {K C T U : SSet.{u}}
+    (p : K ⟶ C) (k : U ⟶ T) (f : T ⟶ simplicialOvercategory p) :
+    sharedOvercategoryHomEquiv p U (k ≫ f) = k ≫ sharedOvercategoryHomEquiv p T f := by
+  let adj := LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction K
+  let u := sharedUnderHomEquiv p U (simplicialOvercategoryHomEquiv p U (k ≫ f))
+  let t := sharedUnderHomEquiv p T (simplicialOvercategoryHomEquiv p T f)
+  change adj.homEquiv U (Under.mk p) u = k ≫ adj.homEquiv T (Under.mk p) t
+  rw [← adj.homEquiv_naturality_left]
+  apply congrArg (adj.homEquiv U (Under.mk p))
+  apply Under.UnderMorphism.ext
+  let e₁ := simplicialJoinBifunctorComparison.app (U, K)
+  let e₂ := simplicialJoinBifunctorComparison.app (T, K)
+  let v := (simplicialOvercategoryHomEquiv p T f).val
+  change e₁.inv ≫ (simplicialOvercategoryHomEquiv p U (k ≫ f)).val =
+    LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (k ×ₘ 𝟙 K) ≫ e₂.inv ≫ v
+  rw [simplicialOvercategoryHomEquiv_naturality, ← Category.assoc, ← Category.assoc]
+  exact congrArg (· ≫ v) (simplicialJoinBifunctorComparison.inv.naturality (k ×ₘ 𝟙 K)).symm
+
+/-- The overcategories represented by the Book and shared joins are naturally
+identified through the comparison of their join extensions. -/
+def simplicialOvercategoryIsoShared {K C : SSet.{u}} (p : K ⟶ C) :
+    simplicialOvercategory p ≅ sharedOver p where
+  hom := sharedOvercategoryHomEquiv p _ (𝟙 _)
+  inv := (sharedOvercategoryHomEquiv p _).symm (𝟙 _)
+  hom_inv_id := by
+    apply (sharedOvercategoryHomEquiv p _).injective
+    rw [sharedOvercategoryHomEquiv_naturality, Equiv.apply_symm_apply, Category.comp_id]
+  inv_hom_id := by
+    rw [← sharedOvercategoryHomEquiv_naturality, Category.comp_id, Equiv.apply_symm_apply]
+
+/-- On every probe the comparison precomposes the actual join extension
+with the inverse join isomorphism. -/
+theorem simplicialOvercategoryIsoShared_homEquiv {K C T : SSet.{u}} (p : K ⟶ C)
+    (f : T ⟶ simplicialOvercategory p) :
+    (((LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction K).homEquiv T
+      (Under.mk p)).symm (f ≫ (simplicialOvercategoryIsoShared p).hom)).right =
+    (simplicialJoinBifunctorComparison.app (T, K)).inv ≫
+      (simplicialOvercategoryHomEquiv p T f).val := by
+  let e := (LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction K).homEquiv T (Under.mk p)
+  have hf : sharedOvercategoryHomEquiv p T f = f ≫ (simplicialOvercategoryIsoShared p).hom :=
+    (congrArg (sharedOvercategoryHomEquiv p T) (Category.comp_id f).symm).trans
+      (sharedOvercategoryHomEquiv_naturality p f (𝟙 _))
+  refine (congrArg (fun m : T ⟶ sharedOver p ↦ (e.symm m).right) hf.symm).trans ?_
+  change (e.symm (e (sharedUnderHomEquiv p T (simplicialOvercategoryHomEquiv p T f)))).right = _
+  rw [Equiv.symm_apply_apply]
+  rfl
+
+/-- The comparison of overcategories is over their original ambient simplicial set. -/
+theorem simplicialOvercategoryIsoShared_projection {K C : SSet.{u}} (p : K ⟶ C) :
+    (simplicialOvercategoryIsoShared p).hom ≫ sharedProjection p =
+      simplicialOvercategoryProjection p := by
+  let T := simplicialOvercategory p
+  let f := simplicialOvercategoryHomEquiv p T (𝟙 T)
+  let u := sharedUnderHomEquiv p T f
+  change (LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction K).homEquiv
+    T (Under.mk p) u ≫ sharedProjection p = _
+  refine (LeanFormalizations.Quasicategories.simplicialJoinUnderRight_homEquiv_projection u).trans ?_
+  let e := simplicialJoinBifunctorComparison.app (T, K)
+  change LeanFormalizations.Quasicategories.simplicialJoinInl T K ≫ (e.inv ≫ f.val) =
+    simplicialJoinInl T K ≫ f.val
+  have h : simplicialJoinInl T K ≫ e.hom =
+      LeanFormalizations.Quasicategories.simplicialJoinInl T K := simplicialJoinComparison_inl T K
+  rw [← h, Category.assoc, e.hom_inv_id_assoc]
+
+private theorem isPullback_simplicialOvercategoryShared {K C T : SSet.{u}} (p : K ⟶ C)
+    (x : T ⟶ C) :
+    IsPullback (pullback.fst (simplicialOvercategoryProjection p) x ≫
+      (simplicialOvercategoryIsoShared p).hom) (pullback.snd (simplicialOvercategoryProjection p) x)
+      (sharedProjection p) x := by
+  refine (IsPullback.of_hasPullback (simplicialOvercategoryProjection p) x).of_iso
+    (Iso.refl (pullback (simplicialOvercategoryProjection p) x)) (simplicialOvercategoryIsoShared p)
+    (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
+  · exact (Category.id_comp _).symm
+  · exact (Category.comp_id _).trans (Category.id_comp _).symm
+  · exact (Category.comp_id _).trans (simplicialOvercategoryIsoShared_projection p).symm
+  · exact (Category.comp_id _).trans (Category.id_comp _).symm
+
+/-- Pulling back either overcategory projection along the same map gives
+canonically isomorphic simplicial sets. -/
+def simplicialOvercategoryPullbackIsoShared {K C T : SSet.{u}} (p : K ⟶ C)
+    (x : T ⟶ C) :
+    pullback (simplicialOvercategoryProjection p) x ≅ pullback (sharedProjection p) x :=
+  (isPullback_simplicialOvercategoryShared p x).isoPullback
+
+/-- The comparison on pullbacks acts on the overcategory leg by the overcategory comparison. -/
+theorem simplicialOvercategoryPullbackIsoShared_hom_fst {K C T : SSet.{u}} (p : K ⟶ C)
+    (x : T ⟶ C) :
+    (simplicialOvercategoryPullbackIsoShared p x).hom ≫ pullback.fst (sharedProjection p) x =
+      pullback.fst (simplicialOvercategoryProjection p) x ≫ (simplicialOvercategoryIsoShared p).hom :=
+  (isPullback_simplicialOvercategoryShared p x).isoPullback_hom_fst
+
+/-- The comparison on pullbacks fixes the chosen base leg. -/
+theorem simplicialOvercategoryPullbackIsoShared_hom_snd {K C T : SSet.{u}} (p : K ⟶ C)
+    (x : T ⟶ C) :
+    (simplicialOvercategoryPullbackIsoShared p x).hom ≫ pullback.snd (sharedProjection p) x =
+      pullback.snd (simplicialOvercategoryProjection p) x :=
+  (isPullback_simplicialOvercategoryShared p x).isoPullback_hom_snd
+
+/-- The overcategory of any diagram in a quasicategory projects by a right fibration. -/
+theorem isRightFibration_simplicialOvercategoryProjection {K C : SSet.{u}} [C.Quasicategory] (p : K ⟶ C) :
+    IsRightFibration (simplicialOvercategoryProjection p) := by
+  let e : Arrow.mk (simplicialOvercategoryProjection p) ≅ Arrow.mk (sharedProjection p) :=
+    Arrow.isoMk (simplicialOvercategoryIsoShared p) (Iso.refl C)
+      (by
+        change (simplicialOvercategoryIsoShared p).hom ≫ sharedProjection p =
+          simplicialOvercategoryProjection p ≫ 𝟙 C
+        rw [Category.comp_id, simplicialOvercategoryIsoShared_projection])
+  apply (isRightFibration_iff_rightFibrations _).2
+  exact (LeanFormalizations.Quasicategories.rightFibrations.arrow_mk_iso_iff e).2
+    (LeanFormalizations.Quasicategories.rightFibrations_leftJoinExtensionsProjection p)
 
 /-- The overcategory of any simplicial diagram in a quasicategory is a
 quasicategory, as asserted in the first part of HTT Proposition 1.2.9.3. -/
