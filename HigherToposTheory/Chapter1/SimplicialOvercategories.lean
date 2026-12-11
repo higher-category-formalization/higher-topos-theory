@@ -8,7 +8,7 @@ import Mathlib.CategoryTheory.Limits.IsConnected
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Over
 
 /-!
-# Diagram overcategories
+# Diagram overcategories and undercategories
 
 In the standard-simplex case of HTT Proposition 1.2.9.2, a simplex of
 the overcategory of a diagram is a map from a join whose restriction
@@ -19,6 +19,8 @@ restriction maps.
 For arbitrary simplicial sets `Y`, the same equivalence follows from
 the density of standard simplices. Joining on the left with a fixed
 right factor sends colimits into the category under that factor.
+For the undercategory of HTT Remark 1.2.9.5 the specified diagram
+occupies the left factor instead.
 -/
 
 @[expose] public section
@@ -124,39 +126,50 @@ theorem simplicialOvercategoryStdHomEquiv_naturality {K S : SSet.{u}} (p : K ⟶
   rw [← SSet.yonedaEquiv_naturality]
   exact simplicialOvercategorySimplexEquiv_naturality p f (SSet.yonedaEquiv x)
 
-private abbrev stdJoinUnderRight (K : SSet.{u}) :=
-  uliftYoneda.{u} (C := SimplexCategory) ⋙ simplicialJoinUnderRight K
+private abbrev stdJoin {K : SSet.{u}} (L : SSet.{u} ⥤ Under K) :=
+  uliftYoneda.{u} (C := SimplexCategory) ⋙ L
 
 private instance (K : SSet.{u}) : PreservesColimitsOfSize.{0, u} (simplicialJoinUnderRight K) :=
   ⟨fun {J} _ ↦ simplicialJoinUnderRight_preservesColimitsOfShape J K⟩
 
-private def stdJoinAdjunction (K : SSet.{u}) :
-    simplicialJoinUnderRight K ⊣ Presheaf.restrictedULiftYoneda.{u} (stdJoinUnderRight K) :=
-  Presheaf.restrictedULiftYonedaAdjunction.{u} (𝟙 (stdJoinUnderRight K))
+private def stdJoinAdjunction {K : SSet.{u}} (L : SSet.{u} ⥤ Under K)
+    [PreservesColimitsOfSize.{0, u} L] : L ⊣ Presheaf.restrictedULiftYoneda.{u} (stdJoin L) :=
+  Presheaf.restrictedULiftYonedaAdjunction.{u} (𝟙 (stdJoin L))
 
-private def overcategoryComparison {K S : SSet.{u}} (p : K ⟶ S) :
-    (Presheaf.restrictedULiftYoneda.{u} (stdJoinUnderRight K)).obj (Under.mk p) ≅
-      simplicialOvercategory p :=
+private def slicePresheafComparison {K : SSet.{u}} (L : SSet.{u} ⥤ Under K) (p : Under K) :
+    (Presheaf.restrictedULiftYoneda.{u} (stdJoin L)).obj p ≅
+      (SSet.stdSimplex ⋙ L).op ⋙ CategoryTheory.yoneda.obj p :=
   NatIso.ofComponents (fun _ ↦ Equiv.toIso Equiv.ulift) (by intros; rfl)
+
+private def sliceHomEquiv {K : SSet.{u}} (L : SSet.{u} ⥤ Under K) (p : Under K)
+    [PreservesColimitsOfSize.{0, u} L] (Y : SSet.{u}) :
+    (Y ⟶ (SSet.stdSimplex ⋙ L).op ⋙ CategoryTheory.yoneda.obj p) ≃ (L.obj Y ⟶ p) :=
+  ((Iso.refl Y).homCongr (slicePresheafComparison L p)).symm.trans
+    ((stdJoinAdjunction L).homEquiv Y p).symm
+
+private theorem sliceHomEquiv_naturality {K : SSet.{u}} (L : SSet.{u} ⥤ Under K) (p : Under K)
+    [PreservesColimitsOfSize.{0, u} L] {Y Z : SSet.{u}} (f : Y ⟶ Z)
+    (x : Z ⟶ (SSet.stdSimplex ⋙ L).op ⋙ CategoryTheory.yoneda.obj p) :
+    sliceHomEquiv L p Y (f ≫ x) = L.map f ≫ sliceHomEquiv L p Z x := by
+  let adj := stdJoinAdjunction L
+  let e := slicePresheafComparison L p
+  change (adj.homEquiv Y p).symm (𝟙 Y ≫ (f ≫ x) ≫ e.inv) =
+    L.map f ≫ (adj.homEquiv Z p).symm (𝟙 Z ≫ x ≫ e.inv)
+  rw [Category.id_comp, Category.id_comp, Category.assoc, adj.homEquiv_naturality_left_symm]
 
 /-- HTT Proposition 1.2.9.2 for every simplicial test object and every diagram. -/
 @[no_expose]
 def simplicialOvercategoryHomEquiv {K S : SSet.{u}} (p : K ⟶ S) (Y : SSet.{u}) :
     (Y ⟶ simplicialOvercategory p) ≃
       { f : simplicialJoin Y K ⟶ S // simplicialJoinInr Y K ≫ f = p } :=
-  ((Iso.refl Y).homCongr (overcategoryComparison p)).symm.trans
-    (((stdJoinAdjunction K).homEquiv Y (Under.mk p)).symm.trans (simplicialJoinUnderRightHomEquiv p Y))
+  (sliceHomEquiv (simplicialJoinUnderRight K) (Under.mk p) Y).trans (simplicialJoinUnderRightHomEquiv p Y)
 
 /-- Restriction along a map of arbitrary test objects acts on the free join factor. -/
 theorem simplicialOvercategoryHomEquiv_naturality {K S Y Z : SSet.{u}} (p : K ⟶ S)
     (f : Y ⟶ Z) (x : Z ⟶ simplicialOvercategory p) :
     (simplicialOvercategoryHomEquiv p Y (f ≫ x)).val =
       simplicialJoinBifunctor.map (f ×ₘ 𝟙 K) ≫ (simplicialOvercategoryHomEquiv p Z x).val := by
-  let adj := stdJoinAdjunction K
-  let e := overcategoryComparison p
-  change ((adj.homEquiv _ _).symm (𝟙 Y ≫ (f ≫ x) ≫ e.inv)).right =
-    ((simplicialJoinUnderRight K).map f ≫ ((adj.homEquiv _ _).symm (𝟙 Z ≫ x ≫ e.inv))).right
-  rw [Category.id_comp, Category.id_comp, Category.assoc, adj.homEquiv_naturality_left_symm]
+  exact congrArg (fun α ↦ α.right) (sliceHomEquiv_naturality (simplicialJoinUnderRight K) (Under.mk p) f x)
 
 /-- The arbitrary-probe equivalence recovers the original equivalence on each standard simplex. -/
 theorem simplicialOvercategoryHomEquiv_stdSimplex {K S : SSet.{u}} (p : K ⟶ S)
@@ -170,18 +183,90 @@ theorem simplicialOvercategoryHomEquiv_stdSimplex {K S : SSet.{u}} (p : K ⟶ S)
   let Y := SSet.stdSimplex.{u}.obj n
   let a := (simplicialJoinUnderRightHomEquiv p Y).symm f
   let a' := (simplicialOvercategorySimplexEquiv p n).symm f
-  let g := (stdJoinAdjunction K).homEquiv Y (Under.mk p) a
-  let e := overcategoryComparison p
+  let g := (stdJoinAdjunction (simplicialJoinUnderRight K)).homEquiv Y (Under.mk p) a
+  let e := slicePresheafComparison (simplicialJoinUnderRight K) (Under.mk p)
   change SSet.yonedaEquiv (𝟙 Y ≫ g ≫ e.hom) = SSet.yonedaEquiv (SSet.yonedaEquiv.symm a')
   rw [Category.id_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
   have h := Presheaf.restrictedULiftYonedaAdjunction_homEquiv_app.{u}
-    (𝟙 (stdJoinUnderRight K)) a (SSet.yonedaEquiv (𝟙 Y))
+    (𝟙 (stdJoin (simplicialJoinUnderRight K))) a (SSet.yonedaEquiv (𝟙 Y))
   change g.app (op n) (SSet.yonedaEquiv (𝟙 Y)) =
     ULift.up (𝟙 _ ≫ (simplicialJoinUnderRight K).map
       (SSet.yonedaEquiv.symm (SSet.yonedaEquiv (𝟙 Y))) ≫ a) at h
   rw [Equiv.symm_apply_apply, CategoryTheory.Functor.map_id, Category.id_comp,
     Category.id_comp] at h
   exact congrArg ULift.down h
+
+/-- Join with a fixed left factor, under its canonical inclusion. -/
+def simplicialJoinUnderLeft (K : SSet.{u}) : SSet.{u} ⥤ Under K :=
+  Under.lift (simplicialJoinFixedLeft K)
+    { app Y := simplicialJoinInl K Y
+      naturality := by
+        intro X Y f
+        change 𝟙 K ≫ simplicialJoinInl K Y =
+          simplicialJoinInl K X ≫ simplicialJoinBifunctor.map (𝟙 K ×ₘ f)
+        exact (simplicialJoinInl_naturality (𝟙 K) f).symm }
+
+/-- Joining with a fixed left factor preserves colimits under that factor. -/
+theorem simplicialJoinUnderLeft_preservesColimitsOfShape
+    (J : Type u) [Category* J] (K : SSet.{u}) :
+    PreservesColimitsOfShape J (simplicialJoinUnderLeft K) := by
+  let E : SSet.{u} := ⊥_ SSet.{u}
+  let L := simplicialJoinFixedLeft K
+  let e := simplicialJoinRightUnitIso (E := E) initialIsInitial K
+  let A := (Under.equivalenceOfIsInitial (X := E) initialIsInitial).inverse
+  let B := Under.post (X := E) L
+  let C := Under.map e.hom
+  let : IsConnected (WithInitial J) := isConnected_of_isInitial _ WithInitial.starInitial
+  let : PreservesColimitsOfShape (WithInitial J) L :=
+    simplicialJoinFixedLeft_preservesConnectedColimits (WithInitial J) K
+  let i : A ⋙ B ⋙ C ≅ simplicialJoinUnderLeft K :=
+    NatIso.ofComponents (fun U ↦ Under.isoMk (Iso.refl _) (by
+      change e.hom ≫ L.map (initial.to U) ≫ 𝟙 _ = simplicialJoinInl K U
+      simp only [e, simplicialJoinRightUnitIso_hom, Category.comp_id]
+      exact (simplicialJoinInl_naturality (𝟙 K) (initial.to U : E ⟶ U)).trans
+        (Category.id_comp _))) (by
+      intro X Y f
+      apply Under.UnderMorphism.ext
+      change L.map f ≫ 𝟙 (L.obj Y) = 𝟙 (L.obj X) ≫ L.map f
+      rw [Category.comp_id, Category.id_comp])
+  exact preservesColimitsOfShape_of_natIso i
+
+private instance (K : SSet.{u}) : PreservesColimitsOfSize.{0, u} (simplicialJoinUnderLeft K) :=
+  ⟨fun {J} _ ↦ simplicialJoinUnderLeft_preservesColimitsOfShape J K⟩
+
+/-- The undercategory of a diagram as a simplicial presheaf. -/
+def simplicialUndercategory {K S : SSet.{u}} (p : K ⟶ S) : SSet.{u} :=
+  (SSet.stdSimplex.{u} ⋙ simplicialJoinUnderLeft K).op ⋙
+    CategoryTheory.yoneda.obj (Under.mk p)
+
+/-- The undercategory under the diagram classified by a simplex. -/
+abbrev simplicialUndercategoryAtSimplex {S : SSet.{u}} {n : SimplexCategory} (x : S.obj (op n)) :
+    SSet.{u} :=
+  simplicialUndercategory (SSet.yonedaEquiv.symm x)
+
+private def joinUnderLeftHomEquiv {K S : SSet.{u}} (p : K ⟶ S) (Y : SSet.{u}) :
+    ((simplicialJoinUnderLeft K).obj Y ⟶ Under.mk p) ≃
+      { f : simplicialJoin K Y ⟶ S // simplicialJoinInl K Y ≫ f = p } := by
+  change (Under.mk (simplicialJoinInl K Y) ⟶ Under.mk p) ≃ _
+  exact
+    { toFun α := ⟨α.right, Under.w α⟩
+      invFun α := Under.homMk α.val α.property
+      left_inv α := Under.UnderMorphism.ext rfl
+      right_inv α := Subtype.ext rfl }
+
+/-- HTT Remark 1.2.9.5 for every simplicial test object and every diagram. -/
+@[no_expose]
+def simplicialUndercategoryHomEquiv {K S : SSet.{u}} (p : K ⟶ S) (Y : SSet.{u}) :
+    (Y ⟶ simplicialUndercategory p) ≃
+      { f : simplicialJoin K Y ⟶ S // simplicialJoinInl K Y ≫ f = p } :=
+  (sliceHomEquiv (simplicialJoinUnderLeft K) (Under.mk p) Y).trans (joinUnderLeftHomEquiv p Y)
+
+/-- Restriction along a map of test objects acts on the free right join factor. -/
+theorem simplicialUndercategoryHomEquiv_naturality {K S Y Z : SSet.{u}} (p : K ⟶ S)
+    (f : Y ⟶ Z) (x : Z ⟶ simplicialUndercategory p) :
+    (simplicialUndercategoryHomEquiv p Y (f ≫ x)).val =
+      simplicialJoinBifunctor.map (𝟙 K ×ₘ f) ≫ (simplicialUndercategoryHomEquiv p Z x).val := by
+  exact congrArg (fun α ↦ α.right) (sliceHomEquiv_naturality (simplicialJoinUnderLeft K) (Under.mk p) f x)
 
 end
 

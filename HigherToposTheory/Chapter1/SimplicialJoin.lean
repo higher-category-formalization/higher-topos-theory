@@ -110,6 +110,10 @@ private abbrev combinedBlockMap {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶
 abbrev simplicialJoinFixedRight (K : SSet.{u}) : SSet.{u} ⥤ SSet.{u} :=
   (𝟭 SSet.{u}).prod' ((Functor.const SSet.{u}).obj K) ⋙ simplicialJoinBifunctor
 
+/-- The ordinary join with the left factor held fixed. -/
+abbrev simplicialJoinFixedLeft (K : SSet.{u}) : SSet.{u} ⥤ SSet.{u} :=
+  ((Functor.const SSet.{u}).obj K).prod' (𝟭 SSet.{u}) ⋙ simplicialJoinBifunctor
+
 private theorem terminalAugmentation_preservesConnectedColimits
     (J : Type*) [Category* J] [Small.{u} J] [IsConnected J] :
     PreservesColimitsOfShape J (terminalAugmentation.{u}) := by
@@ -166,6 +170,43 @@ theorem simplicialJoinFixedRight_preservesConnectedColimits
       rfl)
   exact preservesColimitsOfShape_of_natIso e.symm
 
+private abbrev augmentedJoinInputFixedLeft (K : AugmentedSSet.{u}) :
+    AugmentedSSet.{u} ⥤ (AugmentedSimplexCategory × AugmentedSimplexCategory)ᵒᵖ ⥤ Type u :=
+  ((Functor.const AugmentedSSet.{u}).obj K).prod' (𝟭 AugmentedSSet.{u}) ⋙
+    externalProductBifunctor _ _ _ ⋙
+    (Functor.whiskeringLeft _ _ _).obj pairOppositeFunctor
+
+private theorem augmentedJoinInputFixedLeft_preservesColimits
+    (J : Type*) [Category* J] [Small.{u} J] (K : AugmentedSSet.{u}) :
+    PreservesColimitsOfShape J (augmentedJoinInputFixedLeft K) := by
+  apply preservesColimitsOfShape_of_evaluation
+  rintro ⟨⟨a, b⟩⟩
+  let e : augmentedJoinInputFixedLeft K ⋙ (evaluation _ _).obj (op (a, b)) ≅
+      (evaluation _ _).obj (op b) ⋙ tensorLeft (K.obj (op a)) :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _) (by intros; rfl)
+  exact preservesColimitsOfShape_of_natIso e.symm
+
+/-- Joining with a fixed left factor preserves connected colimits of simplicial sets. -/
+theorem simplicialJoinFixedLeft_preservesConnectedColimits
+    (J : Type*) [Category* J] [Small.{u} J] [IsConnected J] (K : SSet.{u}) :
+    PreservesColimitsOfShape J (simplicialJoinFixedLeft K) := by
+  let T := terminalAugmentation.{u}
+  let P := augmentedJoinInputFixedLeft (T.obj K)
+  let W := (Functor.whiskeringLeft _ _ (Type u)).obj restrictOrd
+  let : PreservesColimitsOfShape J T := terminalAugmentation_preservesConnectedColimits J
+  let : PreservesColimitsOfShape J P := augmentedJoinInputFixedLeft_preservesColimits J _
+  let e : simplicialJoinFixedLeft K ≅ T ⋙ P ⋙ augmentedOrdinalSum.lan ⋙ W :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _) (by
+      intro X Y f
+      change W.map (augmentedOrdinalSum.lan.map
+        (combinedBlockMap (𝟙 K) f)) ≫ 𝟙 _ =
+          𝟙 _ ≫ W.map (augmentedOrdinalSum.lan.map (P.map (T.map f)))
+      rw [Category.comp_id, Category.id_comp]
+      dsimp only [combinedBlockMap]
+      rw [CategoryTheory.Functor.map_id]
+      rfl)
+  exact preservesColimitsOfShape_of_natIso e.symm
+
 private abbrev leftBlock :=
   (AugmentedSimplexCategory.inclusion.prod'
     ((Functor.const SimplexCategory).obj (WithInitial.star : AugmentedSimplexCategory))).op
@@ -177,6 +218,10 @@ private abbrev rightBlock :=
 private abbrev augmentedRightBlock :=
   (((Functor.const AugmentedSimplexCategory).obj (WithInitial.star : AugmentedSimplexCategory)).prod'
     (𝟭 AugmentedSimplexCategory)).op
+
+private abbrev augmentedLeftBlock :=
+  ((𝟭 AugmentedSimplexCategory).prod'
+    ((Functor.const AugmentedSimplexCategory).obj (WithInitial.star : AugmentedSimplexCategory))).op
 
 private abbrev ordinaryJoinUnit (X Y : SSet.{u}) :=
   augmentedOrdinalSum.lanUnit.app (augmentedJoinInput (terminalAugmentation.obj X) (terminalAugmentation.obj Y))
@@ -311,6 +356,128 @@ theorem simplicialJoinLeftUnitIso_hom {E : SSet.{u}} (hE : IsInitial E) (K : SSe
     (simplicialJoinLeftUnitIso hE K).hom = simplicialJoinInr E K := by
   ext d x
   rfl
+
+private def augmentedLeftBlockSumIso : augmentedLeftBlock ⋙ augmentedOrdinalSum ≅ 𝟭 _ :=
+  NatIso.ofComponents (fun d ↦ (ρ_ d.unop).symm.op) (by
+    intro d e f
+    apply Quiver.Hom.unop_inj
+    exact ((MonoidalCategory.rightUnitorNatIso AugmentedSimplexCategory).inv.naturality f.unop).symm)
+
+private def emptyRightJoinProjection {E K : SSet.{u}} (hE : IsInitial E) :
+    augmentedJoinInput (terminalAugmentation.obj K) (terminalAugmentation.obj E) ⟶
+      augmentedOrdinalSum ⋙ terminalAugmentation.obj K where
+  app := by
+    rintro ⟨⟨a, b⟩⟩
+    cases b with
+    | star =>
+      exact ↾fun p ↦ (terminalAugmentation.obj K).map (augmentedLeftBlockSumIso.inv.app (op a)) p.1
+    | of d => exact ↾fun p ↦ (initial_has_no_simplex hE (op d) p.2).elim
+  naturality := by
+    rintro ⟨⟨a, b⟩⟩ ⟨⟨a', b'⟩⟩ f
+    apply ConcreteCategory.hom_ext
+    intro x
+    cases b with
+    | of d => exact (initial_has_no_simplex hE (op d) x.2).elim
+    | star =>
+      cases b' with
+      | of d => exact (initial_has_no_simplex hE (op d) ((augmentedJoinInput
+          (terminalAugmentation.obj K) (terminalAugmentation.obj E)).map f x).2).elim
+      | star =>
+        let G := terminalAugmentation.obj K
+        have h : augmentedLeftBlock.map f.unop.1.op = f := by
+          apply Quiver.Hom.unop_inj
+          exact Prod.ext rfl (show 𝟙 (WithInitial.star : AugmentedSimplexCategory) = f.unop.2 from
+            Subsingleton.elim _ _)
+        have hh := augmentedLeftBlockSumIso.inv.naturality f.unop.1.op
+        change f.unop.1.op ≫ augmentedLeftBlockSumIso.inv.app (op a') =
+          augmentedLeftBlockSumIso.inv.app (op a) ≫
+            augmentedOrdinalSum.map (augmentedLeftBlock.map f.unop.1.op) at hh
+        rw [h] at hh
+        change (G.map f.unop.1.op ≫ G.map (augmentedLeftBlockSumIso.inv.app (op a'))) x.1 =
+          (G.map (augmentedLeftBlockSumIso.inv.app (op a)) ≫ G.map (augmentedOrdinalSum.map f)) x.1
+        rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp, hh]
+
+private def augmentedJoinInl (K E : SSet.{u}) :
+    terminalAugmentation.obj K ⟶
+      augmentedJoinBifunctor.obj (terminalAugmentation.obj K, terminalAugmentation.obj E) := by
+  let H := augmentedJoinBifunctor.obj (terminalAugmentation.obj K, terminalAugmentation.obj E)
+  let into : terminalAugmentation.obj K ⟶ augmentedLeftBlock ⋙ augmentedJoinInput
+      (terminalAugmentation.obj K) (terminalAugmentation.obj E) :=
+    { app := fun _ ↦ ↾fun x ↦ (x, PUnit.unit)
+      naturality := by intros; rfl }
+  exact into ≫ Functor.whiskerLeft augmentedLeftBlock (ordinaryJoinUnit K E) ≫
+    Functor.whiskerRight augmentedLeftBlockSumIso.hom H ≫ (Functor.leftUnitor H).hom
+
+/-- Joining an initial simplicial set on the right leaves the canonical left factor. -/
+def simplicialJoinRightUnitIso {E : SSet.{u}} (hE : IsInitial E) (K : SSet.{u}) :
+    K ≅ simplicialJoin K E := by
+  let F := augmentedJoinInput (terminalAugmentation.obj K) (terminalAugmentation.obj E)
+  let L := augmentedOrdinalSum
+  let G := terminalAugmentation.obj K
+  let η := L.lanUnit.app F
+  let block := augmentedLeftBlockSumIso
+  let H := L.lan.obj F
+  let inc := augmentedJoinInl K E
+  let back := (L.lan.obj F).descOfIsLeftKanExtension η G (emptyRightJoinProjection hE)
+  have back_fac (d) : η.app d ≫ back.app (L.obj d) = (emptyRightJoinProjection hE).app d :=
+    (L.lan.obj F).descOfIsLeftKanExtension_fac_app η G _ d
+  let e : G ≅ L.lan.obj F :=
+    { hom := inc
+      inv := back
+      hom_inv_id := by
+        ext d x
+        let y := η.app (augmentedLeftBlock.obj d) (x, PUnit.unit)
+        have h := ConcreteCategory.congr_hom (CC := fun X : Type u ↦ X)
+          (back_fac (augmentedLeftBlock.obj d)) (x, PUnit.unit)
+        change back.app ((augmentedLeftBlock ⋙ augmentedOrdinalSum).obj d) y =
+          G.map (block.inv.app d) x at h
+        have hn := ConcreteCategory.congr_hom (CC := fun X : Type u ↦ X)
+          (back.naturality (block.hom.app d)) y
+        change back.app d (H.map (block.hom.app d) y) =
+          G.map (block.hom.app d) (back.app _ y) at hn
+        change back.app d (H.map (block.hom.app d) y) = x
+        rw [hn, h]
+        exact ConcreteCategory.congr_hom (CC := fun X : Type u ↦ X)
+          (show G.map (block.inv.app d) ≫ G.map (block.hom.app d) = 𝟙 _ by
+            rw [← CategoryTheory.Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]) x
+      inv_hom_id := by
+        apply (L.lan.obj F).hom_ext_of_isLeftKanExtension η
+        ext ⟨⟨a, b⟩⟩ x
+        cases b with
+        | of d => exact (initial_has_no_simplex hE (op d) x.2).elim
+        | star =>
+          obtain ⟨x, ⟨⟩⟩ := x
+          let d := op a
+          let y := η.app (augmentedLeftBlock.obj d) (x, PUnit.unit)
+          have h := ConcreteCategory.congr_hom (CC := fun X : Type u ↦ X)
+            (back_fac (augmentedLeftBlock.obj d)) (x, PUnit.unit)
+          change back.app ((augmentedLeftBlock ⋙ augmentedOrdinalSum).obj d) y =
+            G.map (block.inv.app d) x at h
+          have hn := ConcreteCategory.congr_hom (CC := fun X : Type u ↦ X)
+            (inc.naturality (block.inv.app d)) x
+          change inc.app _ (G.map (block.inv.app d) x) =
+            H.map (block.inv.app d) (H.map (block.hom.app d) y) at hn
+          change inc.app ((augmentedLeftBlock ⋙ augmentedOrdinalSum).obj d)
+            (back.app ((augmentedLeftBlock ⋙ augmentedOrdinalSum).obj d) y) = y
+          rw [h, hn]
+          exact ConcreteCategory.congr_hom (CC := fun X : Type u ↦ X)
+            (show H.map (block.hom.app d) ≫ H.map (block.inv.app d) = 𝟙 _ by
+              rw [← CategoryTheory.Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]) y }
+  exact Functor.isoWhiskerLeft restrictOrd e
+
+/-- The forward map of the right-unit isomorphism is the canonical left inclusion. -/
+@[simp]
+theorem simplicialJoinRightUnitIso_hom {E : SSet.{u}} (hE : IsInitial E) (K : SSet.{u}) :
+    (simplicialJoinRightUnitIso hE K).hom = simplicialJoinInl K E := by
+  ext d x
+  obtain ⟨d⟩ := d
+  let H := augmentedJoinBifunctor.obj (terminalAugmentation.obj K, terminalAugmentation.obj E)
+  have h : H.map (augmentedLeftBlockSumIso.hom.app (op (WithInitial.of d))) =
+      𝟙 (H.obj (op (WithInitial.of d))) := by
+    change H.map (𝟙 (op (WithInitial.of d))) = _
+    exact H.map_id _
+  exact ConcreteCategory.congr_hom (CC := fun X : Type u ↦ X) h
+    ((ordinaryJoinUnit K E).app (leftBlock.obj (op d)) (x, PUnit.unit))
 
 private def representableAtEmpty (p : SimplexCategory) :
     IsTerminal ((uliftYoneda.{u}.obj (WithInitial.of p)).obj
