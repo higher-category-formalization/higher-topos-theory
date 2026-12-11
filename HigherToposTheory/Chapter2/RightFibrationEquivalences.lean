@@ -80,6 +80,15 @@ private def restoreInverse {X : SSet.{u}} {x y : X.op _⦋0⦌} {e : X.op.Edge x
   ⟨restoreEdge i.inv, restoreEdge_id y ▸ restoreTriangle i.invHomId,
     restoreEdge_id x ▸ restoreTriangle i.homInvId⟩
 
+open SSet.HomotopyCategory (homMk) in
+/-- If the homotopy category is a groupoid, every edge of the simplicial opposite is an equivalence. -/
+theorem isIso_homMk_of_opposite_of_homotopyGroupoid {X : SSet.{u}} [X.Quasicategory]
+    [IsGroupoid X.HomotopyCategory] {x y : X.op _⦋0⦌} (e : X.op.Edge x y) : IsIso (homMk e) := by
+  let : X.op.Quasicategory := quasicategory_op
+  obtain ⟨i⟩ := (isIso_homMk_iff_nonempty_invStruct (restoreEdge e)).1 inferInstance
+  exact (isIso_homMk_iff_nonempty_invStruct e).2
+    ⟨(reverseInverse i).ofEq (Equiv.symm_apply_apply opObjEquiv e.edge)⟩
+
 private theorem restore_reverseEdge {X : SSet.{u}} {x y : X _⦋0⦌} (e : X.Edge x y) :
     restoreEdge (reverseEdge e) = e := by
   apply Edge.ext
