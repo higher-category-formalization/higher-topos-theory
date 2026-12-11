@@ -231,21 +231,49 @@ def simplicialJoinStdIso (p q : ℕ) :
 theorem simplicialJoinStdIso_inl (p q : ℕ) :
     simplicialJoinInl (Δ[p] : SSet.{u}) Δ[q] ≫ (simplicialJoinStdIso p q).hom =
       SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌) := by
-  apply SSet.yonedaEquiv.injective
-  rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_map]
-  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T)
-    (NatTrans.congr_app (joinedRepresentable_unit.{u} p q) (leftBlock.obj (op ⦋p⦌)))
-    (SSet.yonedaEquiv (𝟙 (Δ[p] : SSet.{u})), PUnit.unit)
+  apply NatTrans.ext
+  funext d
+  apply ConcreteCategory.hom_ext
+  intro z
+  have unitAt := congrArg (fun k ↦ k.app (leftBlock.obj d) (z, PUnit.unit))
+    (joinedRepresentable_unit.{u} p q)
+  refine unitAt.trans ?_
+  apply ULift.ext
+  let f : WithInitial.of d.unop ⟶ WithInitial.of ⦋p⦌ := SSet.stdSimplex.objEquiv z
+  let g : (WithInitial.star : AugmentedSimplexCategory) ⟶ WithInitial.of ⦋q⦌ :=
+    WithInitial.starInitial.to _
+  change (f ⊗ₘ g) = f ≫ AugmentedSimplexCategory.inl _ _
+  have h : AugmentedSimplexCategory.inl (WithInitial.of d.unop) WithInitial.star =
+      𝟙 (WithInitial.of d.unop ⊗ WithInitial.star) := by
+    simp [AugmentedSimplexCategory.inl, AugmentedSimplexCategory.whiskerLeft_id_star]
+    rfl
+  have naturality := AugmentedSimplexCategory.inl_comp_tensorHom f g
+  rw [h] at naturality
+  exact (Category.id_comp (f ⊗ₘ g)).symm.trans naturality
 
 /-- The canonical second inclusion is the second block of the ordered sum. -/
 theorem simplicialJoinStdIso_inr (p q : ℕ) :
     simplicialJoinInr (Δ[p] : SSet.{u}) Δ[q] ≫ (simplicialJoinStdIso p q).hom =
       SSet.stdSimplex.map (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌) := by
-  apply SSet.yonedaEquiv.injective
-  rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_map]
-  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T)
-    (NatTrans.congr_app (joinedRepresentable_unit.{u} p q) (rightBlock.obj (op ⦋q⦌)))
-    (PUnit.unit, SSet.yonedaEquiv (𝟙 (Δ[q] : SSet.{u})))
+  apply NatTrans.ext
+  funext d
+  apply ConcreteCategory.hom_ext
+  intro z
+  have unitAt := congrArg (fun k ↦ k.app (rightBlock.obj d) (PUnit.unit, z))
+    (joinedRepresentable_unit.{u} p q)
+  refine unitAt.trans ?_
+  apply ULift.ext
+  let f : (WithInitial.star : AugmentedSimplexCategory) ⟶ WithInitial.of ⦋p⦌ :=
+    WithInitial.starInitial.to _
+  let g : WithInitial.of d.unop ⟶ WithInitial.of ⦋q⦌ := SSet.stdSimplex.objEquiv z
+  change (f ⊗ₘ g) = g ≫ AugmentedSimplexCategory.inr _ _
+  have h : AugmentedSimplexCategory.inr WithInitial.star (WithInitial.of d.unop) =
+      𝟙 (WithInitial.star ⊗ WithInitial.of d.unop) := by
+    simp [AugmentedSimplexCategory.inr]
+    rfl
+  have naturality := AugmentedSimplexCategory.inr_comp_tensorHom f g
+  rw [h] at naturality
+  exact (Category.id_comp (f ⊗ₘ g)).symm.trans naturality
 
 end
 
