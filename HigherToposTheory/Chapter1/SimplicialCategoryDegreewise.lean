@@ -26,8 +26,9 @@ universe u
 namespace HigherToposTheory
 noncomputable section
 
-@[instance_reducible]
-private def homCategoryAtDegree (C : SmallSimplicialCategory.{u}) (n : SimplexCategoryᵒᵖ) :
+/-- The ordinary category with the original objects and the hom simplices in degree `n`. -/
+@[expose, instance_reducible]
+def homCategoryAtDegree (C : SmallSimplicialCategory.{u}) (n : SimplexCategoryᵒᵖ) :
     Category.{u} C where
   Hom X Y := (X ⟶[SSet.{u}] Y).obj n
   id X := (eId SSet.{u} X).app n PUnit.unit
@@ -36,19 +37,22 @@ private def homCategoryAtDegree (C : SmallSimplicialCategory.{u}) (n : SimplexCa
   comp_id {X Y} f := congr($(e_comp_id SSet.{u} X Y).app n f)
   assoc {W X Y Z} f g h := congr($(e_assoc SSet.{u} W X Y Z).app n ⟨f, g, h⟩)
 
-private abbrev degreeCat (C : SmallSimplicialCategory.{u}) (n : SimplexCategoryᵒᵖ) :
+/-- Bundle the ordinary category in one simplicial degree. -/
+abbrev degreeCat (C : SmallSimplicialCategory.{u}) (n : SimplexCategoryᵒᵖ) :
     Cat.{u, u} :=
   letI := homCategoryAtDegree C n
   Cat.of C
 
-private abbrev degreeFunctor {C D : SmallSimplicialCategory.{u}} (F : C ⟶ D)
+/-- An enriched functor acting on one degree of the hom simplicial sets. -/
+abbrev degreeFunctor {C D : SmallSimplicialCategory.{u}} (F : C ⟶ D)
     (n : SimplexCategoryᵒᵖ) : degreeCat C n ⥤ degreeCat D n where
   obj := F.obj
   map {X Y} f := (F.map X Y).app n f
   map_id X := congr($(F.map_id X).app n PUnit.unit)
   map_comp {X Y Z} f g := congr($(F.map_comp X Y Z).app n ⟨f, g⟩)
 
-private abbrev degreeRestriction (C : SmallSimplicialCategory.{u})
+/-- A simplex operator acting on the homs and fixing every object. -/
+abbrev degreeRestriction (C : SmallSimplicialCategory.{u})
     {m n : SimplexCategoryᵒᵖ} (α : m ⟶ n) : degreeCat C m ⥤ degreeCat C n where
   obj X := X
   map {X Y} f := ((show C from X) ⟶[SSet.{u}] (show C from Y)).map α f
@@ -57,7 +61,8 @@ private abbrev degreeRestriction (C : SmallSimplicialCategory.{u})
     ((eComp SSet.{u} (show C from X) (show C from Y) (show C from Z)).naturality_apply α
       ⟨f, g⟩).symm
 
-private abbrev degreewiseCategory (C : SmallSimplicialCategory.{u}) : SimplexCategoryᵒᵖ ⥤ Cat.{u, u} where
+/-- The simplicial diagram of ordinary categories attached to one simplicial category. -/
+abbrev degreewiseCategory (C : SmallSimplicialCategory.{u}) : SimplexCategoryᵒᵖ ⥤ Cat.{u, u} where
   obj := degreeCat C
   map α := (degreeRestriction C α).toCatHom
   map_id n := by
@@ -75,6 +80,7 @@ private abbrev degreewiseCategory (C : SmallSimplicialCategory.{u}) : SimplexCat
 
 /-- Send a small simplicial category to the categories of its hom simplices in each degree.
 The simplex operators act as the identity on objects. -/
+@[expose]
 def degreewiseCategories :
     SmallSimplicialCategory.{u} ⥤ SimplexCategoryᵒᵖ ⥤ Cat.{u, u} where
   obj := degreewiseCategory
@@ -228,6 +234,7 @@ def degreewiseCategoriesFullyFaithful : degreewiseCategories.{u}.FullyFaithful :
   exact CategoryTheory.Functor.FullyFaithful.ofFullyFaithful _
 
 /-- Forget the enrichment and keep the object type and function on objects. -/
+@[expose]
 def simplicialCategoryObjects : SmallSimplicialCategory.{u} ⥤ Type u where
   obj C := C
   map F := ↾F.obj
@@ -235,6 +242,7 @@ def simplicialCategoryObjects : SmallSimplicialCategory.{u} ⥤ Type u where
   map_comp _ _ := rfl
 
 /-- The diagram of object sets is naturally the constant diagram at the original objects. -/
+@[expose]
 def degreewiseCategoriesObjectsIso :
     degreewiseCategories.{u} ⋙
         (CategoryTheory.Functor.whiskeringRight SimplexCategoryᵒᵖ Cat.{u, u} (Type u)).obj
@@ -243,7 +251,8 @@ def degreewiseCategoriesObjectsIso :
 
 variable {F : SimplexCategoryᵒᵖ ⥤ Cat.{u, u}} (I : FixedObjects F)
 
-private abbrev assembledHom (x y : I.Obj) : SSet.{u} where
+/-- The simplicial hom between two fixed objects, with transport along each object equivalence. -/
+abbrev assembledHom (x y : I.Obj) : SSet.{u} where
   obj n := I.objEquiv n x ⟶ I.objEquiv n y
   map α := ↾fun f ↦ eqToHom (I.naturality α x).symm ≫ (F.map α).toFunctor.map f ≫
     eqToHom (I.naturality α y)
@@ -280,30 +289,27 @@ private abbrev assembledHom (x y : I.Obj) : SSet.{u} where
       ((congrArg (F.map β).toFunctor.obj (I.naturality α x)).trans (I.naturality β x))
       ((congrArg (F.map β).toFunctor.obj (I.naturality α y)).trans (I.naturality β y))
 
-private def assembledId (x : I.Obj) : 𝟙_ SSet.{u} ⟶ assembledHom I x x where
-  app n := ↾fun _ ↦ 𝟙 (I.objEquiv n x)
-  naturality m n α := by
-    ext t
-    change 𝟙 (I.objEquiv n x) =
-      eqToHom _ ≫ (F.map α).toFunctor.map (𝟙 (I.objEquiv m x)) ≫ eqToHom _
-    simp [eqToHom_trans]
-
-private def assembledComp (x y z : I.Obj) :
-    assembledHom I x y ⊗ assembledHom I y z ⟶ assembledHom I x z where
-  app n := ↾fun p ↦ p.1 ≫ p.2
-  naturality m n α := by
-    ext ⟨f, g⟩
-    change (eqToHom _ ≫ (F.map α).toFunctor.map f ≫ eqToHom _) ≫
-        eqToHom _ ≫ (F.map α).toFunctor.map g ≫ eqToHom _ =
-      eqToHom _ ≫ (F.map α).toFunctor.map (f ≫ g) ≫ eqToHom _
-    rw [CategoryTheory.Functor.map_comp]
-    simp [Category.assoc, eqToHom_trans_assoc]
-
-@[instance_reducible]
-private def assembledEnrichment : EnrichedCategory SSet.{u} I.Obj where
+/-- Enrichment on the common object type given by the homs, identities and composition
+in each degree. -/
+@[expose, instance_reducible]
+def assembledEnrichment : EnrichedCategory SSet.{u} I.Obj where
   Hom := assembledHom I
-  id := assembledId I
-  comp := assembledComp I
+  id x := {
+    app n := ↾fun _ ↦ 𝟙 (I.objEquiv n x)
+    naturality m n α := by
+      ext t
+      change 𝟙 (I.objEquiv n x) =
+        eqToHom _ ≫ (F.map α).toFunctor.map (𝟙 (I.objEquiv m x)) ≫ eqToHom _
+      simp [eqToHom_trans] }
+  comp x y z := {
+    app n := ↾fun p ↦ p.1 ≫ p.2
+    naturality m n α := by
+      ext ⟨f, g⟩
+      change (eqToHom _ ≫ (F.map α).toFunctor.map f ≫ eqToHom _) ≫
+          eqToHom _ ≫ (F.map α).toFunctor.map g ≫ eqToHom _ =
+        eqToHom _ ≫ (F.map α).toFunctor.map (f ≫ g) ≫ eqToHom _
+      rw [CategoryTheory.Functor.map_comp]
+      simp [Category.assoc, eqToHom_trans_assoc] }
   id_comp x y := by
     ext n : 2
     ext f
@@ -320,29 +326,36 @@ private def assembledEnrichment : EnrichedCategory SSet.{u} I.Obj where
     change (f ≫ g) ≫ h = f ≫ g ≫ h
     exact Category.assoc _ _ _
 
-private abbrev assembledCategory : SmallSimplicialCategory.{u} :=
+/-- Assemble a simplicial category from a simplicial diagram of categories with fixed objects.
+Its mapping simplicial sets use the hom types in the given degrees. -/
+@[expose]
+def simplicialCategoryOfFixedObjects : SmallSimplicialCategory.{u} :=
   letI := assembledEnrichment I
   EnrichedCat.of SSet.{u} I.Obj
 
-private abbrev assemblyComparison (n : SimplexCategoryᵒᵖ) :
-    degreeCat (assembledCategory I) n ⥤ F.obj n where
+/-- The comparison in a single degree uses the supplied object equivalence and
+is the identity on the corresponding hom types. -/
+abbrev assemblyComparison (n : SimplexCategoryᵒᵖ) :
+    degreeCat (simplicialCategoryOfFixedObjects I) n ⥤ F.obj n where
   obj := I.objEquiv n
   map f := f
   map_id _ := rfl
   map_comp _ _ := rfl
 
-private def assemblyComparisonNat : degreewiseCategory (assembledCategory I) ⟶ F where
+private def assemblyComparisonNat : degreewiseCategory (simplicialCategoryOfFixedObjects I) ⟶ F where
   app n := (assemblyComparison I n).toCatHom
   naturality m n α := by
     apply Cat.Hom.ext
-    change degreeRestriction (assembledCategory I) α ⋙ assemblyComparison I n =
+    change degreeRestriction (simplicialCategoryOfFixedObjects I) α ⋙ assemblyComparison I n =
       assemblyComparison I m ⋙ (F.map α).toFunctor
     refine CategoryTheory.Functor.ext (fun X ↦ (I.naturality α X).symm) ?_
     intro X Y f
     rfl
 
-private abbrev assemblyInverse (n : SimplexCategoryᵒᵖ) :
-    F.obj n ⥤ degreeCat (assembledCategory I) n where
+/-- The inverse comparison in a degree transports morphisms along the inverse
+object equivalence. -/
+abbrev assemblyInverse (n : SimplexCategoryᵒᵖ) :
+    F.obj n ⥤ degreeCat (simplicialCategoryOfFixedObjects I) n where
   obj := (I.objEquiv n).symm
   map {a b} f := show I.objEquiv n ((I.objEquiv n).symm a) ⟶
       I.objEquiv n ((I.objEquiv n).symm b) from
@@ -364,8 +377,11 @@ private theorem assemblyComparisonFaithful (n : SimplexCategoryᵒᵖ) :
     (assemblyComparison I n).Faithful where
   map_injective h := h
 
-private def assemblyDegreeIso (n : SimplexCategoryᵒᵖ) :
-    degreeCat (assembledCategory I) n ≅ F.obj n where
+/-- The comparison functor and its inverse are a strict isomorphism of categories
+in each degree. -/
+@[expose]
+def assemblyDegreeIso (n : SimplexCategoryᵒᵖ) :
+    degreeCat (simplicialCategoryOfFixedObjects I) n ≅ F.obj n where
   hom := (assemblyComparison I n).toCatHom
   inv := (assemblyInverse I n).toCatHom
   hom_inv_id := by
@@ -383,18 +399,28 @@ private def assemblyDegreeIso (n : SimplexCategoryᵒᵖ) :
     intro X Y f
     rfl
 
-private def assemblyIso : degreewiseCategory (assembledCategory I) ≅ F :=
-  NatIso.ofComponents (assemblyDegreeIso I) (fun α ↦ (assemblyComparisonNat I).naturality α)
-
-/-- Assemble a simplicial category from a simplicial diagram of categories with fixed objects.
-Its mapping simplicial sets use the hom types in the given degrees. -/
-def simplicialCategoryOfFixedObjects : SmallSimplicialCategory.{u} :=
-  assembledCategory I
-
 /-- Taking the categories in each degree recovers the original simplicial diagram. -/
+@[expose]
 def degreewiseCategoryOfFixedObjectsIso :
     degreewiseCategories.obj (simplicialCategoryOfFixedObjects I) ≅ F :=
-  assemblyIso I
+  NatIso.ofComponents (assemblyDegreeIso I) (by
+    intro m n α
+    exact (assemblyComparisonNat I).naturality α)
+
+/-- The comparison uses the prescribed identification of objects in each degree. -/
+@[simp]
+theorem degreewiseCategoryOfFixedObjectsIso_hom_obj (n : SimplexCategoryᵒᵖ) (x : I.Obj) :
+    ((degreewiseCategoryOfFixedObjectsIso I).hom.app n).toFunctor.obj x = I.objEquiv n x :=
+  (rfl)
+
+/-- The comparison on morphisms is the identity on the indicated hom type. -/
+@[simp]
+theorem degreewiseCategoryOfFixedObjectsIso_hom_map (n : SimplexCategoryᵒᵖ) (x y : I.Obj)
+    (f : I.objEquiv n x ⟶ I.objEquiv n y) :
+    ((degreewiseCategoryOfFixedObjectsIso I).hom.app n).toFunctor.map
+        (X := x) (Y := y) f ≫ eqToHom (degreewiseCategoryOfFixedObjectsIso_hom_obj I n y) =
+      eqToHom (degreewiseCategoryOfFixedObjectsIso_hom_obj I n x) ≫ f := by
+  exact (Category.comp_id f).trans (Category.id_comp f).symm
 
 end
 end HigherToposTheory
