@@ -51,3 +51,4 @@ public import HigherToposTheory.Chapter2.RelativeUndercategories
 public import HigherToposTheory.Chapter2.RelativeUndercategoryLifting
 public import HigherToposTheory.Chapter2.RightHornJoinMonomorphism
 public import HigherToposTheory.Chapter2.OvercategoryRightFibration
+public import HigherToposTheory.Chapter2.OvercategoryChange
