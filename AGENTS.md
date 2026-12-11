@@ -1,5 +1,18 @@
 # HTT Book agent instructions
 
+## Choose work that advances the whole project
+
+Consider how each Book contribution affects the cost of later proofs here
+and in other books. Give shared definitions, compatibility fixes and the
+consolidation of duplicate proofs the same consideration as new book results.
+When the same obstacle repeatedly prevents reuse, prioritize removing its
+cause before starting another local port. While someone else works on the
+fix, choose independent work that will still be useful once it lands.
+
+At each milestone, review what later proofs can now reuse and where local
+ports are accumulating. Treat ledger and PR counts as partial measures of
+progress.
+
 ## Plan from the book and the shared libraries
 
 For each definition, construction or theorem, identify the source statement,
@@ -28,10 +41,14 @@ for claims, independent review and integration.
   imports. Use a thin wrapper when possible. If presentations differ, prove
   the comparison and the equations used by downstream proofs before switching
   those proofs over. Preserve genuinely different models and hypotheses.
-- If a shared result is missing, identify the smallest upstream change and
-  link its work unit to the consumer. If reuse is blocked, record the concrete
-  gap and what remains untested. A justified local proof can proceed while
-  the gap is open. Preserve attribution and license notices for adaptations.
+- If reuse is blocked, record the evidence and what remains untested. Identify
+  the smallest upstream change and the Book results it would unlock. Link
+  the existing Hub work unit or propose one for the owning lane with a
+  concrete check that would demonstrate reuse.
+- A local implementation is appropriate if it has independent mathematical
+  value or if waiting would materially delay other work. Explain the trade-off
+  in the PR and how to consolidate the implementations later where applicable.
+  Preserve attribution and license notices for adaptations.
 
 ## Verify reuse
 
