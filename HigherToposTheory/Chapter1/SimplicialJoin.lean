@@ -1,7 +1,7 @@
 module
 
-public import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 public import Mathlib.AlgebraicTopology.SimplexCategory.Augmented.Monoidal
+public import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 public import Mathlib.CategoryTheory.Limits.Presheaf
 public import Mathlib.CategoryTheory.Monoidal.ExternalProduct.Basic
 public import Mathlib.CategoryTheory.Monoidal.Types.Basic
@@ -9,21 +9,24 @@ public import Mathlib.CategoryTheory.Monoidal.Types.Basic
 /-!
 # Joins of simplicial sets
 
-The empty finite ordinal is adjoined to the simplex category. Each ordinary
-simplicial set has value a singleton there. The join is the restriction of the
-pointwise left Kan extension of the external product along opposite ordinal
-sum. The two inclusions use the empty ordinal in the other factor.
+The construction extends both inputs to the augmented simplex category,
+where the empty ordinal takes a singleton value. It forms the pointwise
+left Kan extension of their external product along opposite ordinal sum.
+The inclusions specialize the unit of that extension to a block with
+empty complement.
 
-The standard-simplex comparison in HTT Definition 1.2.8.1 identifies the join
-of two nonempty standard simplices with their ordered sum. The comparison
-takes the left and right inclusions to the two ordinal block inclusions.
+For standard simplices the external product is represented by a pair of
+ordinals. The comparison is the representable left Kan extension of this
+pair along opposite ordinal sum. Its two components on the distinguished
+blocks give the comparison of HTT Definition 1.2.8.1 for nonempty standard
+simplices (April 9, 2017, printed page 40, PDF page 58).
 
-The construction and comparison adapt the
-[Apache-2.0 implementation in lean-formalizations](https://github.com/higher-category-formalization/lean-formalizations/blob/65e183689279a388deaae07f6ea64efb4b58df2c/LeanFormalizations/Quasicategories/SimplicialJoin.lean).
-The source is HTT, April 9, 2017, printed page 40 (PDF page 58).
+The representable comparison uses Mathlib's Yoneda left Kan extension
+isomorphism. For a related presentation, see
+[Keima Akasaka's construction in lean-formalizations](https://github.com/higher-category-formalization/lean-formalizations/blob/65e183689279a388deaae07f6ea64efb4b58df2c/LeanFormalizations/Quasicategories/SimplicialJoin.lean).
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory Limits MonoidalCategory Opposite
 open scoped Simplicial CategoryTheory.Prod CategoryTheory.MonoidalCategory.ExternalProduct
@@ -34,201 +37,215 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- Presheaves on the simplex category with its empty ordinal. -/
+/-- Augmented simplicial sets with values in `Type u`. -/
 abbrev AugmentedSSet := AugmentedSimplexCategoryᵒᵖ ⥤ Type u
 
-/-- Extend a simplicial set by a singleton at the empty ordinal. -/
+private def augmentationFunctor : SSet.{u} ⥤ SimplicialObject.Augmented (Type u) where
+  obj X := X.augmentOfIsTerminal Types.isTerminalPUnit
+  map f :=
+    { left := f
+      right := 𝟙 _
+      w := by ext d x; rfl }
+  map_id _ := rfl
+  map_comp _ _ := rfl
+
+/-- Augment an ordinary simplicial set with a singleton at the empty ordinal. -/
 def terminalAugmentation : SSet.{u} ⥤ AugmentedSSet.{u} :=
-  let augment : SSet.{u} ⥤ Comma (𝟭 SSet.{u}) (SimplicialObject.const (Type u)) :=
-    { obj := fun X ↦ X.augmentOfIsTerminal Types.isTerminalPUnit
-      map := fun f ↦ { left := f, right := 𝟙 _, w := by ext d x; rfl } }
-  augment ⋙ AugmentedSimplexCategory.equivAugmentedSimplicialObject.inverse
+  augmentationFunctor ⋙ AugmentedSimplexCategory.equivAugmentedSimplicialObject.inverse
 
-/-- The opposite of ordinal sum on augmented finite ordinals. -/
-def augmentedOrdinalSum :
-    AugmentedSimplexCategoryᵒᵖ × AugmentedSimplexCategoryᵒᵖ ⥤ AugmentedSimplexCategoryᵒᵖ :=
-  (prodOpEquiv (D := AugmentedSimplexCategory) AugmentedSimplexCategory).inverse ⋙
-    (tensor AugmentedSimplexCategory).op
+/-- The empty ordinal contributes exactly one augmented simplex. -/
+theorem terminalAugmentation_empty (X : SSet.{u}) :
+    (terminalAugmentation.obj X).obj (op (WithInitial.star : AugmentedSimplexCategory)) =
+      PUnit.{u + 1} := by
+  unfold terminalAugmentation augmentationFunctor
+  rfl
 
-/-- Day convolution on presheaves on augmented finite ordinals. -/
+/-- Opposite ordinal sum, with the product taken before forming the opposite. -/
+abbrev augmentedOrdinalSum :=
+  (tensor AugmentedSimplexCategory).op
+
+private abbrev pairOppositeFunctor :=
+  (prodOpEquiv (D := AugmentedSimplexCategory) AugmentedSimplexCategory).functor
+
+local notation "restrictOrd" => AugmentedSimplexCategory.inclusion.op
+
+/-- The input presheaf for the join is the external product on opposite pairs. -/
+abbrev augmentedJoinInput (X Y : AugmentedSSet.{u}) :=
+  (prodOpEquiv (D := AugmentedSimplexCategory) AugmentedSimplexCategory).functor ⋙ (X ⊠ Y)
+
+/-- Day convolution of augmented simplicial sets for ordinal sum. -/
+@[expose]
 def augmentedJoinBifunctor : AugmentedSSet.{u} × AugmentedSSet.{u} ⥤ AugmentedSSet.{u} :=
-  externalProductBifunctor _ _ _ ⋙ augmentedOrdinalSum.lan
+  externalProductBifunctor _ _ _ ⋙
+    (Functor.whiskeringLeft _ _ _).obj
+      (prodOpEquiv (D := AugmentedSimplexCategory) AugmentedSimplexCategory).functor ⋙
+    augmentedOrdinalSum.lan
 
-/-- The Day convolution satisfies the pointwise left Kan extension property. -/
+/-- The augmented join is the pointwise left Kan extension of its input diagram. -/
 def augmentedJoinIsPointwiseLeftKanExtension (X Y : AugmentedSSet.{u}) :
-    (Functor.LeftExtension.mk (augmentedJoinBifunctor.obj (X, Y))
-      (augmentedOrdinalSum.lanUnit.app (X ⊠ Y))).IsPointwiseLeftKanExtension :=
+    (Functor.LeftExtension.mk (augmentedJoinBifunctor.obj (X, Y)) (L := augmentedOrdinalSum)
+      (F := augmentedJoinInput X Y)
+      (augmentedOrdinalSum.lanUnit.app (augmentedJoinInput X Y))).IsPointwiseLeftKanExtension :=
   augmentedOrdinalSum.isPointwiseLeftKanExtensionLeftKanExtensionUnit _
 
-/-- The simplicial join, functorial in both inputs. -/
+/-- The ordinary simplicial join, functorial in both factors. -/
 def simplicialJoinBifunctor : SSet.{u} × SSet.{u} ⥤ SSet.{u} :=
   terminalAugmentation.prod terminalAugmentation ⋙ augmentedJoinBifunctor ⋙
-    (Functor.whiskeringLeft _ _ _).obj AugmentedSimplexCategory.inclusion.op
+    (Functor.whiskeringLeft _ _ _).obj restrictOrd
 
-/-- The join of two simplicial sets. -/
-abbrev simplicialJoin (X Y : SSet.{u}) : SSet.{u} :=
-  simplicialJoinBifunctor.obj (X, Y)
+/-- The join of two ordinary simplicial sets. -/
+abbrev simplicialJoin (X Y : SSet.{u}) := simplicialJoinBifunctor.obj (X, Y)
 
-local notation "included" => AugmentedSimplexCategory.inclusion.op
-local notation "emptyOrdinal" => (op WithInitial.star : AugmentedSimplexCategoryᵒᵖ)
-local notation "joinUnit" => augmentedOrdinalSum.lanUnit
+private abbrev leftBlock :=
+  (AugmentedSimplexCategory.inclusion.prod'
+    ((Functor.const SimplexCategory).obj (WithInitial.star : AugmentedSimplexCategory))).op
 
-/-- The left inclusion into the join, obtained by using the empty right ordinal. -/
-def simplicialJoinInl (X Y : SSet.{u}) : X ⟶ simplicialJoin X Y where
-  app d := ↾fun x ↦ ((joinUnit).app (terminalAugmentation.obj X ⊠ terminalAugmentation.obj Y)).app
-    ((included).obj d, emptyOrdinal) (x, PUnit.unit)
-  naturality {d e} f := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    have h := ((joinUnit).app (terminalAugmentation.obj X ⊠ terminalAugmentation.obj Y)).naturality
-      ((included).map f ×ₘ 𝟙 emptyOrdinal)
-    exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h (x, PUnit.unit)
+private abbrev rightBlock :=
+  (((Functor.const SimplexCategory).obj (WithInitial.star : AugmentedSimplexCategory)).prod'
+    AugmentedSimplexCategory.inclusion).op
 
-/-- The right inclusion into the join, obtained by using the empty left ordinal. -/
-def simplicialJoinInr (X Y : SSet.{u}) : Y ⟶ simplicialJoin X Y where
-  app d := ↾fun y ↦ ((joinUnit).app (terminalAugmentation.obj X ⊠ terminalAugmentation.obj Y)).app
-    (emptyOrdinal, (included).obj d) (PUnit.unit, y)
-  naturality {d e} f := by
-    apply ConcreteCategory.hom_ext
-    intro y
-    have h := ((joinUnit).app (terminalAugmentation.obj X ⊠ terminalAugmentation.obj Y)).naturality
-      (𝟙 emptyOrdinal ×ₘ (included).map f)
-    exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h (PUnit.unit, y)
+private abbrev ordinaryJoinUnit (X Y : SSet.{u}) :=
+  augmentedOrdinalSum.lanUnit.app (augmentedJoinInput (terminalAugmentation.obj X) (terminalAugmentation.obj Y))
 
-/-- The left inclusion into the join is natural in both simplicial sets. -/
-theorem simplicialJoinInl_naturality {X X' Y Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
+/-- Include the first factor by adjoining the empty ordinal on the right. -/
+def simplicialJoinInl (X Y : SSet.{u}) : X ⟶ simplicialJoin X Y :=
+  let into : X ⟶ leftBlock ⋙ augmentedJoinInput (terminalAugmentation.obj X) (terminalAugmentation.obj Y) :=
+    { app := fun _ ↦ ↾fun x ↦ (x, PUnit.unit)
+      naturality := by intros; rfl }
+  into ≫ Functor.whiskerLeft leftBlock (ordinaryJoinUnit X Y)
+
+/-- Include the second factor by adjoining the empty ordinal on the left. -/
+def simplicialJoinInr (X Y : SSet.{u}) : Y ⟶ simplicialJoin X Y :=
+  let into : Y ⟶ rightBlock ⋙ augmentedJoinInput (terminalAugmentation.obj X) (terminalAugmentation.obj Y) :=
+    { app := fun _ ↦ ↾fun y ↦ (PUnit.unit, y)
+      naturality := by intros; rfl }
+  into ≫ Functor.whiskerLeft rightBlock (ordinaryJoinUnit X Y)
+
+private abbrev combinedBlockMap {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
+    augmentedJoinInput (terminalAugmentation.obj X) (terminalAugmentation.obj Y) ⟶ augmentedJoinInput (terminalAugmentation.obj X') (terminalAugmentation.obj Y') :=
+  Functor.whiskerLeft pairOppositeFunctor ((externalProductBifunctor _ _ _).map (terminalAugmentation.map f ×ₘ terminalAugmentation.map g))
+
+/-- Inclusion of the first factor commutes with the join of two maps. -/
+theorem simplicialJoinInl_naturality {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
     simplicialJoinInl X Y ≫ simplicialJoinBifunctor.map (f ×ₘ g) =
       f ≫ simplicialJoinInl X' Y' := by
   ext d x
-  let e := (externalProductBifunctor _ _ _).map
-    (terminalAugmentation.map f ×ₘ terminalAugmentation.map g)
-  have h := NatTrans.congr_app ((joinUnit).naturality e) ((included).obj d, emptyOrdinal)
-  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h.symm (x, PUnit.unit)
+  exact (ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T)
+    (NatTrans.congr_app (augmentedOrdinalSum.lanUnit.naturality (combinedBlockMap f g)).symm
+      (leftBlock.obj d))
+    (x, PUnit.unit))
 
-/-- The right inclusion into the join is natural in both simplicial sets. -/
-theorem simplicialJoinInr_naturality {X X' Y Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
+/-- Inclusion of the second factor commutes with the join of two maps. -/
+theorem simplicialJoinInr_naturality {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
     simplicialJoinInr X Y ≫ simplicialJoinBifunctor.map (f ×ₘ g) =
       g ≫ simplicialJoinInr X' Y' := by
   ext d y
-  let e := (externalProductBifunctor _ _ _).map
-    (terminalAugmentation.map f ×ₘ terminalAugmentation.map g)
-  have h := NatTrans.congr_app ((joinUnit).naturality e) (emptyOrdinal, (included).obj d)
-  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h.symm (PUnit.unit, y)
+  exact (ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T)
+    (NatTrans.congr_app (augmentedOrdinalSum.lanUnit.naturality (combinedBlockMap f g)).symm
+      (rightBlock.obj d))
+    (PUnit.unit, y))
 
-/-- The terminal augmentation of a standard simplex is the corresponding augmented representable. -/
-def terminalAugmentationStdIso (p : SimplexCategory) :
-    terminalAugmentation.{u}.obj (SSet.stdSimplex.obj p) ≅
-      uliftYoneda.{u}.obj (WithInitial.of p) := by
-  fapply NatIso.ofComponents
+private def representableAtEmpty (p : SimplexCategory) :
+    IsTerminal ((uliftYoneda.{u}.obj (WithInitial.of p)).obj
+      (op (WithInitial.star : AugmentedSimplexCategory))) := by
+  refine IsTerminal.ofUniqueHom (fun _ ↦ ↾fun _ ↦ ULift.up (WithInitial.starInitial.to _)) ?_
+  intro T f
+  ext x
+  apply ULift.ext
+  exact WithInitial.starInitial.hom_ext _ _
+
+private def augmentedRepresentable (p : SimplexCategory) :
+    terminalAugmentation.{u}.obj (SSet.stdSimplex.obj p) ≅ uliftYoneda.{u}.obj (WithInitial.of p) := by
+  refine NatIso.ofComponents ?_ ?_
   · rintro ⟨d⟩
     cases d with
     | of d => exact Iso.refl _
-    | star =>
-      exact Equiv.toIso
-        { toFun := fun _ ↦ ULift.up (WithInitial.starInitial.to _)
-          invFun := fun _ ↦ PUnit.unit
-          left_inv := fun x ↦ by cases x; rfl
-          right_inv := fun x ↦ by
-            apply ULift.ext
-            exact WithInitial.starInitial.hom_ext _ _ }
+    | star => exact Types.isTerminalPUnit.uniqueUpToIso (representableAtEmpty p)
   · rintro ⟨d⟩ ⟨e⟩ f
-    cases d <;> cases e
-    · rfl
-    · apply ConcreteCategory.hom_ext
-      intro x
-      apply ULift.ext
-      exact WithInitial.starInitial.hom_ext _ _
-    · cases f.unop
-    · apply ConcreteCategory.hom_ext
-      intro x
-      apply ULift.ext
-      exact WithInitial.starInitial.hom_ext _ _
+    cases e with
+    | star => exact (representableAtEmpty p).hom_ext _ _
+    | of e =>
+      cases d with
+      | star => cases f.unop
+      | of d => rfl
 
-local notation "ordSum" => tensor AugmentedSimplexCategory
-local notation "productOpposite" =>
-  Equivalence.inverse (prodOpEquiv (D := AugmentedSimplexCategory) AugmentedSimplexCategory)
+private def pairRepresentable (p q : AugmentedSimplexCategory) :
+    augmentedJoinInput (uliftYoneda.{u}.obj p) (uliftYoneda.{u}.obj q) ≅
+      uliftYoneda.{u}.obj (p, q) :=
+  NatIso.ofComponents
+    (fun _ ↦ Equiv.toIso ((Equiv.prodCongr Equiv.ulift Equiv.ulift).trans Equiv.ulift.symm))
+    (fun _ ↦ rfl)
 
-/-- The external product of the augmented standard simplices is represented by their
-pair in the product category. -/
-def augmentedStdPairIso (p q : SimplexCategory) :
-    terminalAugmentation.{u}.obj (SSet.stdSimplex.obj p) ⊠
-      terminalAugmentation.obj (SSet.stdSimplex.obj q) ≅
-    productOpposite ⋙ uliftYoneda.{u}.obj
+private def joinInputRepresentable (p q : SimplexCategory) :
+    augmentedJoinInput (terminalAugmentation.{u}.obj (SSet.stdSimplex.obj p))
+      (terminalAugmentation.obj (SSet.stdSimplex.obj q)) ≅
+    uliftYoneda.{u}.obj
       ((WithInitial.of p, WithInitial.of q) : AugmentedSimplexCategory × AugmentedSimplexCategory) :=
-  (externalProductBifunctor _ _ _).mapIso
-      ((terminalAugmentationStdIso p).prod (terminalAugmentationStdIso q)) ≪≫
-    NatIso.ofComponents (fun _ ↦ Equiv.toIso
-      { toFun := fun (x, y) ↦ ⟨(x.down, y.down)⟩
-        invFun := fun x ↦ (⟨x.down.1⟩, ⟨x.down.2⟩)
-        left_inv := fun _ ↦ rfl
-        right_inv := fun _ ↦ rfl }) (fun _ ↦ rfl)
+  Functor.isoWhiskerLeft pairOppositeFunctor
+    ((externalProductBifunctor _ _ _).mapIso ((augmentedRepresentable p).prod (augmentedRepresentable q))) ≪≫
+    pairRepresentable _ _
 
-/-- Applying ordinal sum to maps of augmented ordinals gives the comparison unit
-for the join of representables. -/
-def augmentedJoinStdUnit (p q : SimplexCategory) :
-    terminalAugmentation.{u}.obj (SSet.stdSimplex.obj p) ⊠
-      terminalAugmentation.obj (SSet.stdSimplex.obj q) ⟶
-    augmentedOrdinalSum ⋙ uliftYoneda.{u}.obj (WithInitial.of p ⊗ WithInitial.of q) :=
-  (augmentedStdPairIso p q).hom ≫
-    Functor.whiskerLeft productOpposite
-      (uliftYonedaMap.{u} ordSum (WithInitial.of p, WithInitial.of q)) ≫
-      (Functor.associator _ _ _).inv
+private abbrev ordinalTensor := tensor AugmentedSimplexCategory
 
-/-- The augmented join of standard simplices is the representable of their ordinal sum. -/
-def augmentedJoinStdIso (p q : SimplexCategory) :
-    augmentedJoinBifunctor.{u}.obj
-      (terminalAugmentation.obj (SSet.stdSimplex.obj p),
-        terminalAugmentation.obj (SSet.stdSimplex.obj q)) ≅
-    uliftYoneda.{u}.obj (WithInitial.of p ⊗ WithInitial.of q) := by
-  let γ := uliftYonedaMap.{u} ordSum (WithInitial.of p, WithInitial.of q)
-  let β := Functor.whiskerLeft productOpposite γ ≫ (Functor.associator _ _ _).inv
-  have hβ : (uliftYoneda.{u}.obj (WithInitial.of p ⊗ WithInitial.of q)).IsLeftKanExtension β :=
-    (Functor.isLeftKanExtension_iff_precomp _ productOpposite γ).1 inferInstance
-  have : (uliftYoneda.{u}.obj (WithInitial.of p ⊗ WithInitial.of q)).IsLeftKanExtension
-      (augmentedJoinStdUnit p q) :=
-    (Functor.isLeftKanExtension_iff_of_iso₂ (augmentedJoinStdUnit p q) β
-      (augmentedStdPairIso p q) (Iso.refl _) (by
-        simp only [Iso.refl_hom, Functor.whiskerLeft_id', Category.comp_id]
-        rfl)).2 hβ
-  exact Functor.leftKanExtensionUnique _ ((joinUnit).app
-    (terminalAugmentation.obj (SSet.stdSimplex.obj p) ⊠
-      terminalAugmentation.obj (SSet.stdSimplex.obj q))) _ (augmentedJoinStdUnit p q)
+private def joinedRepresentable (p q : SimplexCategory) :
+    augmentedJoinBifunctor.{u}.obj (terminalAugmentation.obj (SSet.stdSimplex.obj p),
+      terminalAugmentation.obj (SSet.stdSimplex.obj q)) ≅
+    uliftYoneda.{u}.obj (WithInitial.of p ⊗ WithInitial.of q) :=
+  augmentedOrdinalSum.lan.mapIso (joinInputRepresentable p q) ≪≫
+    (Presheaf.compULiftYonedaIsoULiftYonedaCompLan.{u} ordinalTensor).symm.app
+      (WithInitial.of p, WithInitial.of q)
 
-/-- The representable comparison commutes with the left Kan extension unit. -/
-theorem augmentedJoinStdIso_fac (p q : SimplexCategory) :
-    (joinUnit).app (terminalAugmentation.{u}.obj (SSet.stdSimplex.obj p) ⊠
-      terminalAugmentation.obj (SSet.stdSimplex.obj q)) ≫
-      Functor.whiskerLeft augmentedOrdinalSum (augmentedJoinStdIso p q).hom =
-        augmentedJoinStdUnit p q := by
-  simp [augmentedJoinStdIso]
+private theorem representableUnit (s : AugmentedSimplexCategory × AugmentedSimplexCategory) :
+    augmentedOrdinalSum.lanUnit.app (uliftYoneda.{u}.obj s) ≫
+        Functor.whiskerLeft augmentedOrdinalSum
+          ((Presheaf.compULiftYonedaIsoULiftYonedaCompLan.{u} ordinalTensor).inv.app s) =
+      uliftYonedaMap.{u} ordinalTensor s := by
+  apply uliftYonedaEquiv.injective
+  change _ = ULift.up (ordinalTensor.map (𝟙 s))
+  rw [CategoryTheory.Functor.map_id ordinalTensor]
+  exact Presheaf.compULiftYonedaIsoULiftYonedaCompLan_inv_app_app_apply_eq_id.{u} ordinalTensor s
 
-/-- Joining two standard simplices gives the standard simplex of their ordered sum. -/
+private theorem joinedRepresentable_unit (p q : ℕ) :
+    ordinaryJoinUnit (Δ[p] : SSet.{u}) Δ[q] ≫
+        Functor.whiskerLeft augmentedOrdinalSum (joinedRepresentable ⦋p⦌ ⦋q⦌).hom =
+      (joinInputRepresentable ⦋p⦌ ⦋q⦌).hom ≫
+        uliftYonedaMap.{u} ordinalTensor (WithInitial.of ⦋p⦌, WithInitial.of ⦋q⦌) := by
+  let k := (joinInputRepresentable.{u} ⦋p⦌ ⦋q⦌).hom
+  have h :
+      ordinaryJoinUnit (Δ[p] : SSet.{u}) Δ[q] ≫
+        Functor.whiskerLeft augmentedOrdinalSum (augmentedOrdinalSum.lan.map k) =
+      k ≫ augmentedOrdinalSum.lanUnit.app (uliftYoneda.{u}.obj (WithInitial.of ⦋p⦌, WithInitial.of ⦋q⦌)) :=
+    (augmentedOrdinalSum.lanUnit.naturality k).symm
+  change ordinaryJoinUnit (Δ[p] : SSet.{u}) Δ[q] ≫
+    Functor.whiskerLeft augmentedOrdinalSum (augmentedOrdinalSum.lan.map k ≫
+      (Presheaf.compULiftYonedaIsoULiftYonedaCompLan.{u} ordinalTensor).inv.app
+        (WithInitial.of ⦋p⦌, WithInitial.of ⦋q⦌)) = _
+  rw [Functor.whiskerLeft_comp, ← Category.assoc, h, Category.assoc, representableUnit]
+
+/-- The join of two nonempty standard simplices is their ordered sum. -/
 def simplicialJoinStdIso (p q : ℕ) :
-    simplicialJoin (Δ[p] : SSet.{u}) (Δ[q] : SSet.{u}) ≅ Δ[p + q + 1] :=
-  ((Functor.whiskeringLeft _ _ _).obj included).mapIso (augmentedJoinStdIso ⦋p⦌ ⦋q⦌)
+    simplicialJoin (Δ[p] : SSet.{u}) Δ[q] ≅ Δ[p + q + 1] :=
+  Functor.isoWhiskerLeft restrictOrd (joinedRepresentable ⦋p⦌ ⦋q⦌)
 
-/-- Under the representable comparison, the left inclusion is the first ordinal block. -/
+/-- The canonical first inclusion is the first block of the ordered sum. -/
 theorem simplicialJoinStdIso_inl (p q : ℕ) :
     simplicialJoinInl (Δ[p] : SSet.{u}) Δ[q] ≫ (simplicialJoinStdIso p q).hom =
       SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋p⦌ ⦋q⦌) := by
   apply SSet.yonedaEquiv.injective
   rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_map]
-  have h := congr_app (augmentedJoinStdIso_fac.{u} ⦋p⦌ ⦋q⦌)
-    ((included).obj (op ⦋p⦌), emptyOrdinal)
-  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h
+  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T)
+    (NatTrans.congr_app (joinedRepresentable_unit.{u} p q) (leftBlock.obj (op ⦋p⦌)))
     (SSet.yonedaEquiv (𝟙 (Δ[p] : SSet.{u})), PUnit.unit)
 
-/-- Under the representable comparison, the right inclusion is the second ordinal block. -/
+/-- The canonical second inclusion is the second block of the ordered sum. -/
 theorem simplicialJoinStdIso_inr (p q : ℕ) :
     simplicialJoinInr (Δ[p] : SSet.{u}) Δ[q] ≫ (simplicialJoinStdIso p q).hom =
       SSet.stdSimplex.map (AugmentedSimplexCategory.inr' ⦋p⦌ ⦋q⦌) := by
   apply SSet.yonedaEquiv.injective
   rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_map]
-  have h := congr_app (augmentedJoinStdIso_fac.{u} ⦋p⦌ ⦋q⦌)
-    (emptyOrdinal, (included).obj (op ⦋q⦌))
-  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h
+  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T)
+    (NatTrans.congr_app (joinedRepresentable_unit.{u} p q) (rightBlock.obj (op ⦋q⦌)))
     (PUnit.unit, SSet.yonedaEquiv (𝟙 (Δ[q] : SSet.{u})))
-
 
 end
 
