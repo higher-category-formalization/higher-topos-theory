@@ -1,6 +1,13 @@
 name = "HigherToposTheory"
 defaultTargets = ["HigherToposTheory"]
+fixedToolchain = true
 
+[[require]]
+name = "lean-formalizations"
+git = "https://github.com/higher-category-formalization/lean-formalizations.git"
+rev = "ba4c83f032682e94d5f26aae3cd195a5cb1fcdc8"
+
+# Lake resolves locked transitive dependencies from later requirements first.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"

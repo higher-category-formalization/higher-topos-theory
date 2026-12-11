@@ -15,6 +15,18 @@
       "configFile": "lakefile.lean"
     },
     {
+      "url": "https://github.com/higher-category-formalization/lean-formalizations.git",
+      "type": "git",
+      "subDir": null,
+      "scope": "",
+      "rev": "ba4c83f032682e94d5f26aae3cd195a5cb1fcdc8",
+      "name": "«lean-formalizations»",
+      "manifestFile": "lake-manifest.json",
+      "inputRev": "ba4c83f032682e94d5f26aae3cd195a5cb1fcdc8",
+      "inherited": false,
+      "configFile": "lakefile.toml"
+    },
+    {
       "url": "https://github.com/leanprover-community/plausible",
       "type": "git",
       "subDir": null,
