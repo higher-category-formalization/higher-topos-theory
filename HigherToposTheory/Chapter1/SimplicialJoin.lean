@@ -5,6 +5,11 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 public import Mathlib.CategoryTheory.Limits.Presheaf
 public import Mathlib.CategoryTheory.Monoidal.ExternalProduct.Basic
 public import Mathlib.CategoryTheory.Monoidal.Types.Basic
+public import Mathlib.CategoryTheory.Limits.Preserves.Basic
+import Mathlib.CategoryTheory.Limits.Connected
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # Joins of simplicial sets
@@ -96,6 +101,71 @@ def simplicialJoinBifunctor : SSet.{u} × SSet.{u} ⥤ SSet.{u} :=
 /-- The join of two ordinary simplicial sets. -/
 abbrev simplicialJoin (X Y : SSet.{u}) := simplicialJoinBifunctor.obj (X, Y)
 
+private abbrev combinedBlockMap {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
+    augmentedJoinInput (terminalAugmentation.obj X) (terminalAugmentation.obj Y) ⟶
+      augmentedJoinInput (terminalAugmentation.obj X') (terminalAugmentation.obj Y') :=
+  Functor.whiskerLeft pairOppositeFunctor ((externalProductBifunctor _ _ _).map (terminalAugmentation.map f ×ₘ terminalAugmentation.map g))
+
+/-- The ordinary join with the right factor held fixed. -/
+abbrev simplicialJoinFixedRight (K : SSet.{u}) : SSet.{u} ⥤ SSet.{u} :=
+  (𝟭 SSet.{u}).prod' ((Functor.const SSet.{u}).obj K) ⋙ simplicialJoinBifunctor
+
+private theorem terminalAugmentation_preservesConnectedColimits
+    (J : Type*) [Category* J] [Small.{u} J] [IsConnected J] :
+    PreservesColimitsOfShape J (terminalAugmentation.{u}) := by
+  apply preservesColimitsOfShape_of_evaluation
+  rintro ⟨d⟩
+  cases d with
+  | star =>
+    let e : terminalAugmentation.{u} ⋙ (evaluation _ _).obj (op WithInitial.star) ≅
+        (Functor.const SSet.{u}).obj PUnit.{u + 1} :=
+      NatIso.ofComponents (fun _ ↦ Iso.refl _) (by intros; rfl)
+    let : PreservesColimitsOfShape J ((Functor.const SSet.{u}).obj PUnit.{u + 1}) :=
+      ⟨fun {F} ↦ ⟨fun {_} _ ↦ ⟨isColimitConstCocone J PUnit.{u + 1}⟩⟩⟩
+    exact preservesColimitsOfShape_of_natIso e.symm
+  | of d =>
+    let e : terminalAugmentation.{u} ⋙ (evaluation _ _).obj (op (WithInitial.of d)) ≅
+        (evaluation _ _).obj (op d) :=
+      NatIso.ofComponents (fun _ ↦ Iso.refl _) (by intros; rfl)
+    exact preservesColimitsOfShape_of_natIso e.symm
+
+private abbrev augmentedJoinInputFixedRight (K : AugmentedSSet.{u}) :
+    AugmentedSSet.{u} ⥤ (AugmentedSimplexCategory × AugmentedSimplexCategory)ᵒᵖ ⥤ Type u :=
+  (𝟭 AugmentedSSet.{u}).prod' ((Functor.const AugmentedSSet.{u}).obj K) ⋙
+    externalProductBifunctor _ _ _ ⋙
+    (Functor.whiskeringLeft _ _ _).obj pairOppositeFunctor
+
+private theorem augmentedJoinInputFixedRight_preservesColimits
+    (J : Type*) [Category* J] [Small.{u} J] (K : AugmentedSSet.{u}) :
+    PreservesColimitsOfShape J (augmentedJoinInputFixedRight K) := by
+  apply preservesColimitsOfShape_of_evaluation
+  rintro ⟨⟨a, b⟩⟩
+  let e : augmentedJoinInputFixedRight K ⋙ (evaluation _ _).obj (op (a, b)) ≅
+      (evaluation _ _).obj (op a) ⋙ tensorRight (K.obj (op b)) :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _) (by intros; rfl)
+  exact preservesColimitsOfShape_of_natIso e.symm
+
+/-- Joining with a fixed right factor preserves connected colimits of simplicial sets. -/
+theorem simplicialJoinFixedRight_preservesConnectedColimits
+    (J : Type*) [Category* J] [Small.{u} J] [IsConnected J] (K : SSet.{u}) :
+    PreservesColimitsOfShape J (simplicialJoinFixedRight K) := by
+  let T := terminalAugmentation.{u}
+  let P := augmentedJoinInputFixedRight (T.obj K)
+  let W := (Functor.whiskeringLeft _ _ (Type u)).obj restrictOrd
+  let : PreservesColimitsOfShape J T := terminalAugmentation_preservesConnectedColimits J
+  let : PreservesColimitsOfShape J P := augmentedJoinInputFixedRight_preservesColimits J _
+  let e : simplicialJoinFixedRight K ≅ T ⋙ P ⋙ augmentedOrdinalSum.lan ⋙ W :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _) (by
+      intro X Y f
+      change W.map (augmentedOrdinalSum.lan.map
+        (combinedBlockMap f (𝟙 K))) ≫ 𝟙 _ =
+          𝟙 _ ≫ W.map (augmentedOrdinalSum.lan.map (P.map (T.map f)))
+      rw [Category.comp_id, Category.id_comp]
+      dsimp only [combinedBlockMap]
+      rw [CategoryTheory.Functor.map_id]
+      rfl)
+  exact preservesColimitsOfShape_of_natIso e.symm
+
 private abbrev leftBlock :=
   (AugmentedSimplexCategory.inclusion.prod'
     ((Functor.const SimplexCategory).obj (WithInitial.star : AugmentedSimplexCategory))).op
@@ -103,6 +173,10 @@ private abbrev leftBlock :=
 private abbrev rightBlock :=
   (((Functor.const SimplexCategory).obj (WithInitial.star : AugmentedSimplexCategory)).prod'
     AugmentedSimplexCategory.inclusion).op
+
+private abbrev augmentedRightBlock :=
+  (((Functor.const AugmentedSimplexCategory).obj (WithInitial.star : AugmentedSimplexCategory)).prod'
+    (𝟭 AugmentedSimplexCategory)).op
 
 private abbrev ordinaryJoinUnit (X Y : SSet.{u}) :=
   augmentedOrdinalSum.lanUnit.app (augmentedJoinInput (terminalAugmentation.obj X) (terminalAugmentation.obj Y))
@@ -120,10 +194,6 @@ def simplicialJoinInr (X Y : SSet.{u}) : Y ⟶ simplicialJoin X Y :=
     { app := fun _ ↦ ↾fun y ↦ (PUnit.unit, y)
       naturality := by intros; rfl }
   into ≫ Functor.whiskerLeft rightBlock (ordinaryJoinUnit X Y)
-
-private abbrev combinedBlockMap {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
-    augmentedJoinInput (terminalAugmentation.obj X) (terminalAugmentation.obj Y) ⟶ augmentedJoinInput (terminalAugmentation.obj X') (terminalAugmentation.obj Y') :=
-  Functor.whiskerLeft pairOppositeFunctor ((externalProductBifunctor _ _ _).map (terminalAugmentation.map f ×ₘ terminalAugmentation.map g))
 
 /-- Inclusion of the first factor commutes with the join of two maps. -/
 theorem simplicialJoinInl_naturality {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
@@ -144,6 +214,103 @@ theorem simplicialJoinInr_naturality {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : 
     (NatTrans.congr_app (augmentedOrdinalSum.lanUnit.naturality (combinedBlockMap f g)).symm
       (rightBlock.obj d))
     (PUnit.unit, y))
+
+private theorem initial_has_no_simplex {E : SSet.{u}} (hE : IsInitial E)
+    (d : SimplexCategoryᵒᵖ) (x : E.obj d) : False :=
+  PEmpty.elim ((hE.to ((Functor.const _).obj PEmpty)).app d x)
+
+private theorem tensorMap_left_empty {a b : AugmentedSimplexCategory} (f : a ⟶ b) :
+    (tensor AugmentedSimplexCategory).map (𝟙 WithInitial.star ×ₘ f) = f := by
+  cases a <;> cases b <;> first | rfl | cases f
+
+private def emptyJoinProjection {E K : SSet.{u}} (hE : IsInitial E) :
+    augmentedJoinInput (terminalAugmentation.obj E) (terminalAugmentation.obj K) ⟶
+      augmentedOrdinalSum ⋙ terminalAugmentation.obj K where
+  app := by
+    rintro ⟨⟨a, b⟩⟩
+    cases a with
+    | star => exact ↾fun p ↦ p.2
+    | of d => exact ↾fun p ↦ (initial_has_no_simplex hE (op d) p.1).elim
+  naturality := by
+    rintro ⟨⟨a, b⟩⟩ ⟨⟨a', b'⟩⟩ f
+    apply ConcreteCategory.hom_ext
+    intro x
+    cases a with
+    | of d => exact (initial_has_no_simplex hE (op d) x.1).elim
+    | star =>
+      cases a' with
+      | of d => exact (initial_has_no_simplex hE (op d) ((augmentedJoinInput
+          (terminalAugmentation.obj E) (terminalAugmentation.obj K)).map f x).1).elim
+      | star =>
+        have h : augmentedOrdinalSum.map f = f.unop.2.op := by
+          apply congrArg Quiver.Hom.op
+          exact (congrArg (tensor AugmentedSimplexCategory).map (show f.unop =
+            𝟙 WithInitial.star ×ₘ f.unop.2 from Prod.ext (Subsingleton.elim _ _) rfl)).trans
+            (tensorMap_left_empty f.unop.2)
+        change (terminalAugmentation.obj K).map f.unop.2.op x.2 =
+          (terminalAugmentation.obj K).map (augmentedOrdinalSum.map f) x.2
+        exact congrArg (fun m ↦ (terminalAugmentation.obj K).map m x.2) h.symm
+
+private def augmentedJoinInr (E K : SSet.{u}) :
+    terminalAugmentation.obj K ⟶
+      augmentedJoinBifunctor.obj (terminalAugmentation.obj E, terminalAugmentation.obj K) where
+  app d := ↾fun y ↦ (ordinaryJoinUnit E K).app (augmentedRightBlock.obj d) (PUnit.unit, y)
+  naturality {d e} f := by
+    apply ConcreteCategory.hom_ext
+    intro y
+    have h := (ordinaryJoinUnit E K).naturality (augmentedRightBlock.map f)
+    have hf : augmentedOrdinalSum.map (augmentedRightBlock.map f) = f := by
+      exact congrArg Quiver.Hom.op (tensorMap_left_empty f.unop)
+    have h' := ConcreteCategory.congr_hom (CC := fun X : Type u ↦ X) h (PUnit.unit, y)
+    change (ordinaryJoinUnit E K).app (augmentedRightBlock.obj e)
+        (PUnit.unit, (terminalAugmentation.obj K).map f y) =
+          (augmentedJoinBifunctor.obj (terminalAugmentation.obj E, terminalAugmentation.obj K)).map
+            (augmentedOrdinalSum.map (augmentedRightBlock.map f))
+            ((ordinaryJoinUnit E K).app (augmentedRightBlock.obj d) (PUnit.unit, y)) at h'
+    rw [hf] at h'
+    exact h'
+
+/-- Joining an initial simplicial set on the left leaves the canonical right factor. -/
+def simplicialJoinLeftUnitIso {E : SSet.{u}} (hE : IsInitial E) (K : SSet.{u}) :
+    K ≅ simplicialJoin E K := by
+  let F := augmentedJoinInput (terminalAugmentation.obj E) (terminalAugmentation.obj K)
+  let L := augmentedOrdinalSum
+  let G := terminalAugmentation.obj K
+  let η := L.lanUnit.app F
+  let back := (L.lan.obj F).descOfIsLeftKanExtension η G (emptyJoinProjection hE)
+  have back_fac (d) : η.app d ≫ back.app (L.obj d) = (emptyJoinProjection hE).app d :=
+    (L.lan.obj F).descOfIsLeftKanExtension_fac_app η G _ d
+  let e : G ≅ L.lan.obj F :=
+    { hom := augmentedJoinInr E K
+      inv := back
+      hom_inv_id := by
+        ext d y
+        have h := ConcreteCategory.congr_hom (CC := fun X : Type u ↦ X)
+          (back_fac (augmentedRightBlock.obj d)) (PUnit.unit, y)
+        change back.app d (η.app (augmentedRightBlock.obj d) (PUnit.unit, y)) = y at h ⊢
+        exact h
+      inv_hom_id := by
+        apply (L.lan.obj F).hom_ext_of_isLeftKanExtension η
+        ext ⟨⟨a, b⟩⟩ x
+        cases a with
+        | of d => exact (initial_has_no_simplex hE (op d) x.1).elim
+        | star =>
+          obtain ⟨⟨⟩, y⟩ := x
+          have h := ConcreteCategory.congr_hom (CC := fun X : Type u ↦ X)
+            (back_fac (op (WithInitial.star, b))) (PUnit.unit, y)
+          change back.app (op b) (η.app (op (WithInitial.star, b)) (PUnit.unit, y)) = y at h
+          change (augmentedJoinInr E K).app (op b)
+              (back.app (op b) (η.app (op (WithInitial.star, b)) (PUnit.unit, y))) = _
+          rw [h]
+          rfl }
+  exact Functor.isoWhiskerLeft restrictOrd e
+
+/-- The forward map of the left-unit isomorphism is the canonical right inclusion. -/
+@[simp]
+theorem simplicialJoinLeftUnitIso_hom {E : SSet.{u}} (hE : IsInitial E) (K : SSet.{u}) :
+    (simplicialJoinLeftUnitIso hE K).hom = simplicialJoinInr E K := by
+  ext d x
+  rfl
 
 private def representableAtEmpty (p : SimplexCategory) :
     IsTerminal ((uliftYoneda.{u}.obj (WithInitial.of p)).obj
