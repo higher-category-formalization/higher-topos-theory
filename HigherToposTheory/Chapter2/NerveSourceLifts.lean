@@ -8,10 +8,10 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 /-!
 # Lifting an arrow from a prescribed source
 
-The first outer horn test in HTT Proposition 2.1.1.3 compares a single
-vertex and an arrow. The left horn of dimension one is the inclusion of
-the source vertex, and Yoneda identifies the bottom arrow with an ordinary
-composable-arrow diagram of length one.
+The left horn of dimension one is the inclusion of the source vertex.
+Its lifting property lifts simplicial edges from a prescribed source.
+For ordinary nerves, Yoneda identifies the bottom arrow with a
+composable-arrow diagram of length one (HTT Proposition 2.1.1.3).
 -/
 
 public section
@@ -39,6 +39,38 @@ private noncomputable def sourceHornIso :
   exact Arrow.isoMk (asIso i) (Iso.refl _) (by
     change SSet.stdSimplex.δ.{u} (1 : Fin 2) ≫ 𝟙 _ = i ≫ Λ[1, 0].ι
     rw [Category.comp_id, SSet.horn.ι_ι])
+
+/-- Lifting against the source horn lifts an edge from a prescribed vertex,
+with its image equal to the prescribed edge after identifying the target.
+This is the 1-horn step in HTT Proposition 2.1.1.6. -/
+theorem exists_edge_lift_of_sourceHorn {X Y : SSet.{u}} (p : X ⟶ Y)
+    (lift : HasLiftingProperty (Λ[1, 0].ι : (Λ[1, 0] : SSet.{u}) ⟶ Δ[1]) p)
+    {x : X _⦋0⦌} {y : Y _⦋0⦌} (f : SSet.Edge (p.app (op ⦋0⦌) x) y) :
+    ∃ (x' : X _⦋0⦌) (g : SSet.Edge x x') (hy : p.app (op ⦋0⦌) x' = y),
+      (g.map p).ofEq rfl hy = f := by
+  have : HasLiftingProperty (SSet.stdSimplex.δ.{u} (1 : Fin 2)) p :=
+    (HasLiftingProperty.iff_of_arrow_iso_left sourceHornIso p).mpr lift
+  let top := (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)).symm x
+  let bottom := (SSet.yonedaEquiv (X := Y) (n := ⦋1⦌)).symm f.edge
+  have sq : CommSq top (SSet.stdSimplex.δ (1 : Fin 2)) p bottom := ⟨by
+    dsimp only [top, bottom]
+    rw [SSet.yonedaEquiv_symm_comp, SSet.stdSimplex.δ_comp_yonedaEquiv_symm,
+      f.src_eq]⟩
+  let s := SSet.yonedaEquiv sq.lift
+  have hs : SSet.yonedaEquiv.symm s = sq.lift := Equiv.symm_apply_apply _ _
+  have hx : X.δ 1 s = x :=
+    (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)).symm.injective (by
+      rw [← SSet.stdSimplex.δ_comp_yonedaEquiv_symm, hs]
+      exact sq.fac_left)
+  let g : SSet.Edge x (X.δ 0 s) := SSet.Edge.mk s hx rfl
+  have hmap : (g.map p).edge = f.edge :=
+    (SSet.yonedaEquiv (X := Y) (n := ⦋1⦌)).symm.injective (by
+      change SSet.yonedaEquiv.symm (p.app (op ⦋1⦌) s) = bottom
+      rw [← SSet.yonedaEquiv_symm_comp, hs]
+      exact sq.fac_right)
+  have hy : p.app (op ⦋0⦌) (X.δ 0 s) = y :=
+    (g.map p).tgt_eq.symm.trans ((congrArg (Y.δ 0) hmap).trans f.tgt_eq)
+  exact ⟨_, g, hy, SSet.Edge.ext hmap⟩
 
 section Nerve
 
