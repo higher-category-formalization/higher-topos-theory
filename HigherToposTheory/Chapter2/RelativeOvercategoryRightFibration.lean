@@ -25,6 +25,9 @@ is an inner fibration. Its terminal-ambient specialization gives the
 right lifting needed on the strict vertex restrictions in the dual of
 Lemma 2.4.5.1.
 
+The lifting transfer adapts [Keima Akasaka's joined undercategory proof](https://github.com/higher-category-formalization/lean-formalizations/blob/4b62365a2b2130cb92820c178226c23c0a58192f/LeanFormalizations/Quasicategories/UndercategoryRelativeLifting.lean)
+through its Book implementation.
+
 The [companion right-fibration theorem](https://github.com/higher-category-formalization/lean-formalizations/blob/4b62365a2b2130cb92820c178226c23c0a58192f/LeanFormalizations/Quasicategories/OvercategoryRelativeRightFibration.lean)
 uses the companion adjunction for the lifting transfer. Here the actual
 relative comparison acts through the Book's hom equivalences and the
