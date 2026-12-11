@@ -31,6 +31,7 @@ public import HigherToposTheory.Chapter1.SliceNerve
 public import HigherToposTheory.Chapter1.NerveReconstruction
 public import HigherToposTheory.Chapter1.SimplicialNerve
 public import HigherToposTheory.Chapter1.SimplicialCategoryDegreewise
+public import HigherToposTheory.Chapter1.CoherentRealization
 public import HigherToposTheory.Chapter1.TopologicalNerve
 public import HigherToposTheory.Chapter1.TopologicalNerveQuasicategory
 public import HigherToposTheory.Chapter1.EdgeHomotopies
