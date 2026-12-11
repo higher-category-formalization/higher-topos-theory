@@ -84,6 +84,17 @@ theorem simplicialUndercategoryFiberRestrict_naturality {A K C D : SSet.{u}}
   rw [simplicialUndercategoryFiberChange_comp, simplicialUndercategoryFiberChange_comp]
   simp only [Category.id_comp, Category.comp_id]
 
+/-- The strict restriction square for a prescribed diagram equality and ambient change. -/
+theorem simplicialUndercategoryFiberRestrictTo_postcomp {A K C D : SSet.{u}}
+    (p : K ⟶ C) {r : A ⟶ C} (k : A ⟶ K) (h : k ≫ p = r)
+    (q : C ⟶ D) (x : (Δ[0] : SSet.{u}) ⟶ C) :
+    simplicialUndercategoryFiberRestrictTo p k h x ≫ simplicialUndercategoryFiberPostcomp r q x =
+      simplicialUndercategoryFiberPostcomp p q x ≫
+        simplicialUndercategoryFiberRestrictTo (p ≫ q) k
+          (by rw [← Category.assoc, h]) (x ≫ q) := by
+  subst r
+  exact simplicialUndercategoryFiberRestrict_naturality p q k x
+
 /-- The point leg of the empty-diagram fiber is the canonical isomorphism with the parameter. -/
 theorem isIso_simplicialUndercategoryFiber_snd_of_isInitial {K C : SSet.{u}}
     (hK : IsInitial K) (p : K ⟶ C) (x : (Δ[0] : SSet.{u}) ⟶ C) :
