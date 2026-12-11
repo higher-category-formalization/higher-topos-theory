@@ -55,3 +55,4 @@ public import HigherToposTheory.Chapter2.OvercategoryChange
 public import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
 public import HigherToposTheory.Chapter2.RelativeOvercategories
 public import HigherToposTheory.Chapter2.RelativeOvercategoryRightFibration
+public import HigherToposTheory.Chapter2.RightFibrationEquivalences
