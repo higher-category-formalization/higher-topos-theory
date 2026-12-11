@@ -25,11 +25,11 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.4.2,Remark,1.1.4,36,18,planned,,
 1.1.4.3,Remark,1.1.4,36,18,planned,,
 1.1.4.4,Definition,1.1.4,37,19,planned,,
-1.1.5.1,Definition,1.1.5,38,20,planned,,
+1.1.5.1,Definition,1.1.5,38,20,reused,CategoryTheory.SimplicialThickening | CategoryTheory.SimplicialThickening.Path | CategoryTheory.SimplicialThickening.compFunctor | HigherToposTheory.simplicialThickening_isInitial_of_lt,Mathlib uses endpoint-containing interval subsets ordered by inclusion and composes by union. The Book checks the empty downward mapping simplicial set.
 1.1.5.2,Remark,1.1.5,39,21,planned,,
-1.1.5.3,Definition,1.1.5,39,21,planned,,
-1.1.5.4,Remark,1.1.5,40,22,planned,,
-1.1.5.5,Definition,1.1.5,40,22,planned,,
+1.1.5.3,Definition,1.1.5,39,21,reused,CategoryTheory.SimplicialThickening.functor | CategoryTheory.SimplicialThickening.functorMap,The object function is the given monotone map and the enriched map is the nerve of its image on subsets.
+1.1.5.4,Remark,1.1.5,40,22,proved,HigherToposTheory.thickeningFunctor_endpointVertex | HigherToposTheory.cosimplicialThickening,The actual hom map preserves the two-endpoint vertex. Mathlib identity and composition give the cosimplicial object.
+1.1.5.5,Definition,1.1.5,40,22,planned,HigherToposTheory.simplicialNerveHomSimplexEquiv | HigherToposTheory.simplicialNerveHomSimplexEquiv_naturality | HigherToposTheory.simplicialNerveFunctorIso,The simplicial nerve formula and its variance in the simplex operator are checked. The topological nerve via singular enrichment remains open.
 1.1.5.6,Remark,1.1.5,40,22,planned,,
 1.1.5.7,Warning,1.1.5,40,22,planned,,
 1.1.5.8,Example,1.1.5,40,22,planned,,
