@@ -422,5 +422,24 @@ theorem degreewiseCategoryOfFixedObjectsIso_hom_map (n : SimplexCategoryᵒᵖ) 
       eqToHom (degreewiseCategoryOfFixedObjectsIso_hom_obj I n x) ≫ f := by
   exact (Category.comp_id f).trans (Category.id_comp f).symm
 
+/-- A simplicial diagram of categories comes from a simplicial category
+exactly when its simplicial set of objects is isomorphic to a constant one
+(HTT Remark 1.1.4.2). -/
+theorem exists_degreewiseCategoriesIso_iff_constantObjects
+    (D : SimplexCategoryᵒᵖ ⥤ Cat.{u, u}) :
+    (∃ C : SmallSimplicialCategory.{u}, Nonempty (degreewiseCategories.obj C ≅ D)) ↔
+    ∃ X : Type u, Nonempty
+      (D ⋙ Cat.objects ≅ (CategoryTheory.Functor.const SimplexCategoryᵒᵖ).obj X) := by
+  constructor
+  · rintro ⟨C, ⟨e⟩⟩
+    exact ⟨simplicialCategoryObjects.obj C, ⟨
+      CategoryTheory.Functor.isoWhiskerRight e.symm Cat.objects ≪≫ degreewiseCategoriesObjectsIso.app C⟩⟩
+  · rintro ⟨X, ⟨e⟩⟩
+    let I : FixedObjects D :=
+      { Obj := X
+        objEquiv := fun n ↦ (e.symm.app n).toEquiv
+        naturality := fun α x ↦ (ConcreteCategory.congr_hom (e.inv.naturality α) x).symm }
+    exact ⟨simplicialCategoryOfFixedObjects I, ⟨degreewiseCategoryOfFixedObjectsIso I⟩⟩
+
 end
 end HigherToposTheory
