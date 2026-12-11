@@ -71,7 +71,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.7.1,Remark,1.2.7,57,39,planned,,
 1.2.7.2,Notation,1.2.7,57,39,proved,HigherToposTheory.functorSimplicialSet | HigherToposTheory.functorSimplicialSetSimplexEquiv | HigherToposTheory.functorSimplicialSetSimplexEquiv_naturality | HigherToposTheory.functorSimplicialSetVertexEquiv,The Cartesian internal hom has the specified product description of its simplices and restrictions. Its vertices correspond to simplicial maps.
 1.2.7.3,Proposition,1.2.7,57,39,planned,HigherToposTheory.functorSimplicialSet_quasicategory,Clause (1) is proved for every simplicial source and quasicategory target. Clauses (2) and (3) remain planned.
-1.2.8.1,Definition,1.2.8,58,40,planned,,
+1.2.8.1,Definition,1.2.8,58,40,planned,HigherToposTheory.simplicialJoinBifunctor | HigherToposTheory.simplicialJoinInl | HigherToposTheory.simplicialJoinInr | HigherToposTheory.simplicialJoinStdIso | HigherToposTheory.simplicialJoinStdIso_inl | HigherToposTheory.simplicialJoinStdIso_inr,The augmented join and the ordered-sum comparison for two nonempty standard simplices are verified. The degreewise cut formula and the empty-unit and monoidal coherence proofs are planned.
 1.2.8.2,Remark,1.2.8,58,40,planned,,
 1.2.8.3,Proposition,1.2.8,59,41,planned,,
 1.2.8.4,Notation,1.2.8,59,41,planned,,
