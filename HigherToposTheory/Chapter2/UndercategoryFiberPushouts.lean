@@ -32,26 +32,10 @@ namespace HigherToposTheory
 
 noncomputable section
 
-private def simplicialJoinUnderLeftIsoShared (K : SSet.{u}) :
-    simplicialJoinUnderLeft K ≅ LeanFormalizations.Quasicategories.simplicialJoinUnderLeft K :=
-  NatIso.ofComponents
-    (fun T => Under.isoMk (simplicialJoinBifunctorComparison.app (K, T))
-      (simplicialJoinComparison_inl K T))
-    (by
-      intro T U f
-      apply Under.UnderMorphism.ext
-      exact simplicialJoinBifunctorComparison.hom.naturality (𝟙 K ×ₘ f))
-
-/-- The Book and shared undercategories agree via the join comparison on each simplex. -/
+/-- Both undercategories use the same join extension on each simplex. -/
 def simplicialUndercategoryIsoShared {K C : SSet.{u}} (p : K ⟶ C) :
     simplicialUndercategory p ≅ LeanFormalizations.Quasicategories.joinExtensions p :=
-  Functor.isoWhiskerRight (NatIso.op (Functor.isoWhiskerLeft SSet.stdSimplex
-    (simplicialJoinUnderLeftIsoShared K)).symm) (CategoryTheory.yoneda.obj (Under.mk p))
-
-private theorem simplicialUndercategoryIsoShared_app_right {K C : SSet.{u}} (p : K ⟶ C)
-    (d : SimplexCategoryᵒᵖ) (f : (simplicialUndercategory p).obj d) :
-    ((simplicialUndercategoryIsoShared p).hom.app d f).right =
-      (simplicialJoinBifunctorComparison.app (K, SSet.stdSimplex.obj d.unop)).inv ≫ f.right := rfl
+  Iso.refl _
 
 /-- The comparison commutes with the target projection to the ambient simplicial set. -/
 theorem simplicialUndercategoryIsoShared_projection
@@ -73,12 +57,7 @@ theorem simplicialUndercategoryIsoShared_projection
     (LeanFormalizations.Quasicategories.simplicialJoinInr K T ≫
       ((simplicialUndercategoryIsoShared p).hom.app d f).right) =
       (simplicialUndercategoryProjection p).app d f
-  rw [simplicialUndercategoryIsoShared_app_right, ← simplicialJoinComparison_inr K T]
-  let e := simplicialJoinBifunctorComparison.app (K, T)
-  let a : simplicialJoin K T ⟶ C := f.right
-  have h : (simplicialJoinInr K T ≫ e.hom) ≫ e.inv ≫ a = simplicialJoinInr K T ≫ a := by
-    rw [Category.assoc, e.hom_inv_id_assoc]
-  exact (congrArg SSet.yonedaEquiv h).trans hx.symm
+  exact hx.symm
 
 private theorem simplicialUndercategoryIsoShared_restrict
     {A K C : SSet.{u}} (p : K ⟶ C) {r : A ⟶ C} (k : A ⟶ K) (h : k ≫ p = r) :
@@ -103,13 +82,8 @@ private theorem simplicialUndercategoryIsoShared_restrict
   change ((simplicialUndercategoryIsoShared r).hom.app d (changeMap.app d f)).right =
     ((LeanFormalizations.Quasicategories.joinExtensionsRestrictTo k h).app d
       ((simplicialUndercategoryIsoShared p).hom.app d f)).right
-  rw [simplicialUndercategoryIsoShared_app_right,
-    LeanFormalizations.Quasicategories.joinExtensionsRestrictTo_app_right,
-    simplicialUndercategoryIsoShared_app_right, ht]
-  let e := simplicialJoinBifunctorComparison
-  let a : simplicialJoin K T ⟶ C := f.right
-  exact (Category.assoc _ _ a).symm.trans
-    ((congrArg (· ≫ a) (e.inv.naturality (k ×ₘ 𝟙 T)).symm).trans (Category.assoc _ _ a))
+  rw [LeanFormalizations.Quasicategories.joinExtensionsRestrictTo_app_right]
+  exact ht
 
 private theorem isPullback_simplicialUndercategoryFiberShared {K C : SSet.{u}} (p : K ⟶ C)
     (x : (Δ[0] : SSet.{u}) ⟶ C) :
@@ -207,9 +181,7 @@ theorem simplicialUndercategoryIsoShared_postcomp {K C D : SSet.{u}}
   have hg' : (g.app d f).right = f.right ≫ q := hg.trans (Category.id_comp _)
   change ((simplicialUndercategoryIsoShared (p ≫ q)).hom.app d (g.app d f)).right =
       ((simplicialUndercategoryIsoShared p).hom.app d f).right ≫ q
-  rw [simplicialUndercategoryIsoShared_app_right, simplicialUndercategoryIsoShared_app_right, hg']
-  let a : simplicialJoin K T ⟶ C := f.right
-  exact (Category.assoc (simplicialJoinBifunctorComparison.app (K, T)).inv a q).symm
+  exact hg'
 
 /-- The shared strict pullback map induced by postcomposition in the ambient simplicial set. -/
 def sharedUndercategoryFiberPostcomp {K C D : SSet.{u}}

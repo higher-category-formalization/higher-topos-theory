@@ -12,8 +12,8 @@ import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackObjObj
 
 HTT Lemmas 2.1.2.3 and 2.1.2.4 (April 9, 2017, printed p. 62, PDF p. 80)
 describe the anodyne classes of the actual comparison from a joined
-pushout. The natural join isomorphism transports both pushout legs and
-the comparison arrow, so the shared results apply to the Book joins.
+pushout. The public Book join now uses the shared bifunctor, so both
+pushout legs and the comparison arrow agree directly.
 
 This reuses Keima Akasaka's pinned
 [inner-anodyne join theorems](https://github.com/higher-category-formalization/lean-formalizations/blob/ba4c83f032682e94d5f26aae3cd195a5cb1fcdc8/LeanFormalizations/Quasicategories/JoinInnerAnodyneExtensions.lean)
@@ -31,19 +31,6 @@ namespace HigherToposTheory
 
 noncomputable section
 
-private theorem joinedPushout_property_of_shared {A B K L : SSet.{u}}
-    {j : A ⟶ B} {k : K ⟶ L} (W : MorphismProperty SSet.{u}) [W.RespectsIso]
-    (P : (CategoryTheory.Functor.curry.obj simplicialJoinBifunctor.{u}).PushoutObjObj j k)
-    (h : ∀ S : (CategoryTheory.Functor.curry.obj
-      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.{u}).PushoutObjObj j k, W S.ι) :
-    W P.ι := by
-  let S := P.ofNatIso (CategoryTheory.Functor.curry.mapIso simplicialJoinBifunctorComparison)
-  let e := simplicialJoinBifunctorComparison.app (B, L)
-  -- Transport keeps the pushout object and changes the ambient join by its comparison.
-  let a : Arrow.mk P.ι ≅ Arrow.mk S.ι :=
-    Arrow.isoMk (Iso.refl _) e (Category.id_comp _)
-  exact (W.arrow_mk_iso_iff a).2 (h S)
-
 /-- A right-anodyne map in the first factor and a monomorphism in the second
 give an inner-anodyne comparison from the actual join pushout (HTT 2.1.2.3). -/
 theorem innerAnodyneExtensions_of_isPushout_rightAnodyne_join
@@ -55,9 +42,8 @@ theorem innerAnodyneExtensions_of_isPushout_rightAnodyne_join
     (hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 B ×ₘ k))
     (ht : t ≫ v = simplicialJoinBifunctor.map (j ×ₘ 𝟙 L)) :
     SSet.innerAnodyneExtensions v := by
-  exact joinedPushout_property_of_shared SSet.innerAnodyneExtensions ⟨Q, s, t, po, v, hs, ht⟩
-    (fun S => LeanFormalizations.Quasicategories.innerAnodyneExtensions_of_isPushout_of_rightAnodyne_join
-      j ((isRightAnodyne_iff_rightAnodyneExtensions j).1 hj) k S.isPushout.flip S.inr_ι S.inl_ι)
+  exact LeanFormalizations.Quasicategories.innerAnodyneExtensions_of_isPushout_of_rightAnodyne_join
+    j ((isRightAnodyne_iff_rightAnodyneExtensions j).1 hj) k po.flip ht hs
 
 /-- A monomorphism in the first factor and a left-anodyne map in the second
 give an inner-anodyne comparison from the actual join pushout (HTT 2.1.2.3). -/
@@ -70,9 +56,8 @@ theorem innerAnodyneExtensions_of_isPushout_join_leftAnodyne
     (hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 B ×ₘ k))
     (ht : t ≫ v = simplicialJoinBifunctor.map (j ×ₘ 𝟙 L)) :
     SSet.innerAnodyneExtensions v := by
-  exact joinedPushout_property_of_shared SSet.innerAnodyneExtensions ⟨Q, s, t, po, v, hs, ht⟩
-    (fun S => LeanFormalizations.Quasicategories.innerAnodyneExtensions_of_isPushout_join_of_leftAnodyne
-      k ((isLeftAnodyne_iff_leftAnodyneExtensions k).1 hk) j S.isPushout S.inl_ι S.inr_ι)
+  exact LeanFormalizations.Quasicategories.innerAnodyneExtensions_of_isPushout_join_of_leftAnodyne
+    k ((isLeftAnodyne_iff_leftAnodyneExtensions k).1 hk) j po hs ht
 
 /-- A left-anodyne map in the first factor and a monomorphism in the second
 give a left-anodyne comparison from the actual join pushout (HTT 2.1.2.4). -/
@@ -86,10 +71,8 @@ theorem isLeftAnodyne_of_isPushout_leftAnodyne_join
     (ht : t ≫ v = simplicialJoinBifunctor.map (j ×ₘ 𝟙 L)) :
     IsLeftAnodyne v := by
   apply (isLeftAnodyne_iff_leftAnodyneExtensions v).2
-  exact joinedPushout_property_of_shared (LeanFormalizations.Quasicategories.leftFibrations.llp)
-    ⟨Q, s, t, po, v, hs, ht⟩
-    (fun S => LeanFormalizations.Quasicategories.leftAnodyneExtensions_of_isPushout_join
-      j ((isLeftAnodyne_iff_leftAnodyneExtensions j).1 hj) k S.isPushout.flip S.inr_ι S.inl_ι)
+  exact LeanFormalizations.Quasicategories.leftAnodyneExtensions_of_isPushout_join
+    j ((isLeftAnodyne_iff_leftAnodyneExtensions j).1 hj) k po.flip ht hs
 
 end
 
