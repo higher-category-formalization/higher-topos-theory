@@ -60,7 +60,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.4.1,Proposition,1.2.4,51,33,planned,,
 1.2.4.2,Example,1.2.4,52,34,planned,,
 1.2.4.3,Proposition,1.2.4,52,34,planned,,
-1.2.5.1,Proposition,1.2.5,53,35,planned,HigherToposTheory.quasicategory_and_homotopyGroupoid_of_leftHornFilling | HigherToposTheory.quasicategory_and_homotopyGroupoid_of_rightHornFilling | HigherToposTheory.homotopyCategory_isGroupoid_of_kanComplex,The implications from the one-sided conditions and from the Kan condition to a groupoid homotopy category are proved. The converse remains planned.
+1.2.5.1,Proposition,1.2.5,53,35,planned,HigherToposTheory.quasicategory_and_homotopyGroupoid_of_leftHornFilling | HigherToposTheory.quasicategory_and_homotopyGroupoid_of_rightHornFilling | HigherToposTheory.homotopyCategory_isGroupoid_of_kanComplex | HigherToposTheory.leftTwoHornFilling_of_homotopyGroupoid | HigherToposTheory.rightTwoHornFilling_of_homotopyGroupoid,The implications to a groupoid homotopy category and the two outer 2-horn tests in the converse are verified. The higher-dimensional converse remains planned.
 1.2.5.2,Remark,1.2.5,53,35,planned,,
 1.2.5.3,Proposition,1.2.5,53,35,planned,,
 1.2.5.4,Remark,1.2.5,54,36,planned,,
