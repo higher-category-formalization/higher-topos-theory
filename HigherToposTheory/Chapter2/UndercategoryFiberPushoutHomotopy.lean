@@ -70,7 +70,8 @@ private theorem hasSimplicialHomotopyInverse_of_kanPullbackSquares
   exact (isIso_classOf_iff_hasSimplicialHomotopyInverse (X := X) (Y := X') f).1
     (IsIso.of_isIso_comp_right _ (classOf (X := X') (Y := Y') e'.hom))
 
-private theorem fibration_fiberRestrictTo
+/-- A prescribed restriction along a monomorphism is a Kan fibration. -/
+theorem fibration_simplicialUndercategoryFiberRestrictTo
     {A K C : SSet.{u}} [C.Quasicategory] (p : K ⟶ C) {r : A ⟶ C}
     (k : A ⟶ K) [Mono k] (h : k ≫ p = r) (x : (Δ[0] : SSet.{u}) ⟶ C) :
     Fibration (simplicialUndercategoryFiberRestrictTo p k h x) := by
@@ -98,9 +99,9 @@ theorem hasSimplicialHomotopyInverse_simplicialUndercategoryFiberPostcomp_of_isP
   let lhs := isPullback_simplicialUndercategoryFiberRestrictTo_of_isPushout h ha hb hi hj x
   let rhs := isPullback_simplicialUndercategoryFiberRestrictTo_of_isPushout h ha' hb' hi' hj' (x ≫ q)
   let : Fibration (simplicialUndercategoryFiberRestrictTo pK i hi x) :=
-    fibration_fiberRestrictTo pK i hi x
+    fibration_simplicialUndercategoryFiberRestrictTo pK i hi x
   let : Fibration (simplicialUndercategoryFiberRestrictTo (pK ≫ q) i hi' (x ≫ q)) :=
-    fibration_fiberRestrictTo (pK ≫ q) i hi' (x ≫ q)
+    fibration_simplicialUndercategoryFiberRestrictTo (pK ≫ q) i hi' (x ≫ q)
   exact hasSimplicialHomotopyInverse_of_kanPullbackSquares lhs rhs
     (simplicialUndercategoryFiberPostcomp pL q x)
     (simplicialUndercategoryFiberPostcomp pK q x)
