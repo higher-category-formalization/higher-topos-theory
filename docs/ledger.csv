@@ -34,9 +34,9 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.5.7,Warning,1.1.5,40,22,planned,,
 1.1.5.8,Example,1.1.5,40,22,planned,,
 1.1.5.9,Example,1.1.5,41,23,planned,,
-1.1.5.10,Proposition,1.1.5,41,23,planned,,
+1.1.5.10,Proposition,1.1.5,41,23,reused,CategoryTheory.SimplicialNerve.quasicategory,The shared TauCeti proof applies to the actual Mathlib nerve of every locally Kan simplicial category.
 1.1.5.11,Remark,1.1.5,42,24,planned,,
-1.1.5.12,Corollary,1.1.5,42,24,planned,,
+1.1.5.12,Corollary,1.1.5,42,24,proved,HigherToposTheory.topologicalNerve_quasicategory,The singular hom comparison transports Kan fibrancy and the locally Kan nerve theorem applies.
 1.1.5.13,Theorem,1.1.5,43,25,planned,,
 1.1.5.14,Definition,1.1.5,43,25,planned,,
 1.1.5.15,Remark,1.1.5,43,25,planned,,
