@@ -76,7 +76,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.8.3,Proposition,1.2.8,59,41,planned,,
 1.2.8.4,Notation,1.2.8,59,41,proved,HigherToposTheory.simplicialLeftCone | HigherToposTheory.simplicialRightCone | HigherToposTheory.simplicialLeftConeVertex | HigherToposTheory.simplicialRightConeVertex,Each cone is the actual join on its specified side and has the vertex supplied by the point factor. The diagram and point inclusions are natural.
 1.2.9.1,Remark,1.2.9,60,42,planned,,
-1.2.9.2,Proposition,1.2.9,60,42,planned,,
+1.2.9.2,Proposition,1.2.9,60,42,planned,HigherToposTheory.simplicialOvercategory | HigherToposTheory.simplicialOvercategorySimplexEquiv | HigherToposTheory.simplicialOvercategoryStdHomEquiv,The overcategory presheaf and the universal property on standard simplices are verified with naturality. The universal property for arbitrary simplicial probes is planned.
 1.2.9.3,Proposition,1.2.9,61,43,planned,,
 1.2.9.4,Remark,1.2.9,61,43,planned,,
 1.2.9.5,Remark,1.2.9,61,43,planned,,
