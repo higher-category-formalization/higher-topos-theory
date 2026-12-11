@@ -268,7 +268,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.4.4.7,Lemma,2.4.4,151,133,planned,,
 2.4.4.8,Lemma,2.4.4,151,133,planned,,
 2.4.4.9,Proposition,2.4.4,151,133,planned,,
-2.4.5.1,Lemma,2.4.5,152,134,planned,HigherToposTheory.simplicialOvercategoryFiber | HigherToposTheory.simplicialOvercategoryFiberChange | HigherToposTheory.simplicialOvercategoryFiberChange_fst | HigherToposTheory.simplicialOvercategoryFiberChange_snd,The dual fixed-vertex pullback fibers and their ambient and restriction maps are constructed in the Book join model. The Kan-complex and homotopy-equivalence claims are planned.
+2.4.5.1,Lemma,2.4.5,152,134,planned,HigherToposTheory.simplicialOvercategoryFiber | HigherToposTheory.simplicialOvercategoryFiberChange | HigherToposTheory.simplicialOvercategoryFiberChange_fst | HigherToposTheory.simplicialOvercategoryFiberChange_snd | HigherToposTheory.isPullback_simplicialOvercategoryRestrict_of_isPushout | HigherToposTheory.isPullback_simplicialOvercategoryFiberRestrict_of_isPushout,The dual fixed-vertex fibers and their maps are constructed in the Book join model. The successor-step pullback calculation is proved for arbitrary pushouts of diagram shapes. The Kan-complex and homotopy-equivalence claims are planned.
 2.4.6.1,Theorem,2.4.6,154,136,planned,,
 2.4.6.2,Lemma,2.4.6,154,136,planned,,
 2.4.6.3,Lemma,2.4.6,154,136,planned,,
