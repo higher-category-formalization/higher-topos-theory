@@ -57,7 +57,8 @@ theorem simplicialUndercategoryChange_projection {K L X Y : SSet.{u}}
   rw [hc, ← Category.assoc, simplicialJoinInr_naturality, Category.id_comp, ← Category.assoc]
   rfl
 
-private theorem isIso_simplicialUndercategoryProjection_of_isInitial {K C : SSet.{u}}
+/-- The undercategory projection of a diagram on an initial shape is an isomorphism. -/
+theorem isIso_simplicialUndercategoryProjection_of_isInitial {K C : SSet.{u}}
     (hK : IsInitial K) (p : K ⟶ C) :
     IsIso (simplicialUndercategoryProjection p) := by
   let e := simplicialJoinLeftUnitIso hK C

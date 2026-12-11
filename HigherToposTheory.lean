@@ -62,6 +62,7 @@ public import HigherToposTheory.Chapter2.RelativeSliceFibrations
 public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter2.UndercategoryFibers
 public import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
+public import HigherToposTheory.Chapter2.UndercategoryFiberHomotopy
 public import HigherToposTheory.Chapter2.RightFibrationEquivalences
 public import HigherToposTheory.Chapter2.FirstOuterHornEquivalences
 public import HigherToposTheory.Chapter2.QuasicategoryKanCriterion
