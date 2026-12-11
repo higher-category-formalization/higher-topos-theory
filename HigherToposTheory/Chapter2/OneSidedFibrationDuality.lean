@@ -11,6 +11,9 @@ Simplicial opposition exchanges the left and right horn inclusions. This
 exchanges the corresponding right lifting tests and their left orthogonals,
 as in HTT Definition 2.0.0.3 and Remark 2.0.0.7.
 
+Keima Akasaka's [companion fibration duality](https://github.com/higher-category-formalization/lean-formalizations/blob/4b62365a2b2130cb92820c178226c23c0a58192f/LeanFormalizations/Quasicategories/FibrationDuality.lean)
+uses the same horn reversal to preserve quasicategories.
+
 -/
 
 @[expose] public section
@@ -62,6 +65,23 @@ private theorem lifts_oppositeHorn_iff {X Y : SSet.{u}} (p : X ⟶ Y)
   (HasLiftingProperty.iff_of_arrow_iso_left (oppositeHornInclusionIso n i) _).symm.trans
     (opEquivalence.functor.hasLiftingProperty_iff_of_isEquivalence _ _)
 
+/-- Reversing simplices preserves quasicategories. -/
+theorem quasicategory_op {X : SSet.{u}} [X.Quasicategory] : X.op.Quasicategory := by
+  let p := Limits.terminal.from X
+  let t := Limits.terminalIsTerminal.isTerminalObj opEquivalence.{u}.functor
+  apply (SSet.quasicategory_iff_of_isTerminal (opFunctor.map p) t).2
+  refine ⟨?_⟩
+  rintro _ _ _ @⟨n, i, hi, hj⟩
+  have hir : 0 < i.rev := by
+    rw [← Fin.rev_last, Fin.rev_lt_rev]
+    exact hj
+  have hjr : i.rev < Fin.last (n + 2) := by
+    rw [← Fin.rev_zero, Fin.rev_lt_rev]
+    exact hi
+  rw [← Fin.rev_rev i]
+  exact (lifts_oppositeHorn_iff p (n + 2) i.rev).2
+    (SSet.mem_innerFibrations p _ (.intro i.rev hir hjr))
+
 /-- Simplicial opposition exchanges left fibrations and right fibrations
 (HTT Remark 2.0.0.7). -/
 theorem isLeftFibration_iff_op_isRightFibration {X Y : SSet.{u}} (p : X ⟶ Y) :
@@ -79,7 +99,8 @@ theorem isLeftFibration_iff_op_isRightFibration {X Y : SSet.{u}} (p : X ⟶ Y) :
       exact hi
     exact (lifts_oppositeHorn_iff p (n + 1) i).1 (h n i.rev hrev)
 
-private theorem isLeftFibration_op_of_isRightFibration {X Y : SSet.{u}} {p : X ⟶ Y}
+/-- Simplicial opposition sends a right fibration to a left fibration. -/
+theorem isLeftFibration_op_of_isRightFibration {X Y : SSet.{u}} {p : X ⟶ Y}
     (h : IsRightFibration p) : IsLeftFibration (opFunctor.map p) := by
   intro n i hi
   have hrev : 0 < i.rev := by
