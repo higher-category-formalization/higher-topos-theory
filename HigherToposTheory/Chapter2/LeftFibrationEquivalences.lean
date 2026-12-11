@@ -4,17 +4,21 @@ public import HigherToposTheory.Chapter1.HomotopyGroupoids
 public import HigherToposTheory.Chapter2.NerveLeftFibrations
 
 /-!
-# Left fibrations reflect equivalences
+# Equivalences and left fibrations
 
 An edge of a quasicategory represents an isomorphism in the homotopy category
 exactly when a single reverse edge admits both inverse triangles. For a left
 fibration, two lifts of left outer 2-horns give the inverse equations upstairs
 (HTT Proposition 2.1.1.5).
+
+A left fibration also lifts a base equivalence to any prescribed vertex over
+its target. One lifts the inverse out of that vertex and then lifts an inverse
+triangle to recover the original edge (HTT Proposition 2.1.1.6).
 -/
 
 public section
 
-open CategoryTheory SSet
+open CategoryTheory Opposite SSet
 open scoped Simplicial
 
 universe u
@@ -80,5 +84,26 @@ theorem isIso_homMk_of_isLeftFibration [X.Quasicategory] [Y.Quasicategory]
     homMk k = (homMk f ≫ homMk g) ≫ homMk k := by rw [hfg, Category.id_comp]
     _ = homMk f := by rw [Category.assoc, hgk, Category.comp_id]
   exact ⟨⟨homMk g, hfg, by simpa only [hk] using hgk⟩⟩
+
+/-- A base equivalence admits an equivalence lift with a prescribed target.
+The lifted edge maps to the given base edge after identifying their
+source vertices (HTT Proposition 2.1.1.6). -/
+theorem exists_equivalence_lift_at_target_of_isLeftFibration [X.Quasicategory] [Y.Quasicategory]
+    (p : X ⟶ Y) (hp : IsLeftFibration p) {d : Y _⦋0⦌} {y : X _⦋0⦌}
+    (f : SSet.Edge d (p.app (op ⦋0⦌) y)) (hf : IsIso (homMk f)) :
+    ∃ (x' : X _⦋0⦌) (g : SSet.Edge x' y) (hd : p.app (op ⦋0⦌) x' = d),
+      (g.map p).ofEq hd rfl = f ∧ IsIso (homMk g) := by
+  obtain ⟨e⟩ := (isIso_homMk_iff_nonempty_invStruct f).mp hf
+  obtain ⟨x', k, hd, hk⟩ := exists_edge_lift_of_sourceHorn p (hp 0 0 (by decide)) e.inv
+  subst d
+  have hk' : k.map p = e.inv := SSet.Edge.ext (congrArg SSet.Edge.edge hk)
+  have triangle : SSet.Edge.CompStruct (k.map p) f ((SSet.Edge.id y).map p) := by
+    rw [hk', SSet.Edge.map_id]
+    exact e.invHomId
+  obtain ⟨g, hg, _⟩ := exists_edge_lift_of_leftTwoHorn p (hp 1 0 (by decide))
+    k (SSet.Edge.id y) f triangle
+  have hIso : IsIso (homMk (g.map p)) := by rwa [hg]
+  exact ⟨x', g, rfl, SSet.Edge.ext (congrArg SSet.Edge.edge hg),
+    isIso_homMk_of_isLeftFibration p hp g hIso⟩
 
 end HigherToposTheory
