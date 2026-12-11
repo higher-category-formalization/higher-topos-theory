@@ -120,7 +120,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.1.2,Example,2.1.1,74,56,proved,HigherToposTheory.cofiberedInGroupoids_grothendieck_forget | HigherToposTheory.isLeftFibration_nerveMap_grothendieck_forget,The actual projection from the ordinary Grothendieck construction of a groupoid-valued diagram is cofibered in groupoids and induces a left fibration on nerves.
 2.1.1.3,Proposition,2.1.1,75,57,proved,HigherToposTheory.cofiberedInGroupoids_iff_isLeftFibration_nerveMap | HigherToposTheory.nerveMap_hasLiftingProperty_horn_of_three_lt,The full equivalence uses the actual ordinary nerve and every left horn. Lifting in dimensions above three follows by truncation and coskeleton.
 2.1.1.4,Lemma,2.1.1,76,58,planned,,
-2.1.1.5,Proposition,2.1.1,77,59,planned,,
+2.1.1.5,Proposition,2.1.1,77,59,proved,HigherToposTheory.isIso_homMk_of_isLeftFibration | HigherToposTheory.isIso_homMk_iff_nonempty_invStruct,An edge over an equivalence under a left fibration of quasicategories is an equivalence. Two relative left outer 2-horn lifts give the inverse equations in the actual homotopy category.
 2.1.1.6,Proposition,2.1.1,77,59,planned,,
 2.1.2.1,Proposition,2.1.2,78,60,planned,,
 2.1.2.2,Corollary,2.1.2,79,61,planned,,
