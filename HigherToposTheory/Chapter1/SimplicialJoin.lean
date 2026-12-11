@@ -362,6 +362,61 @@ private def joinedRepresentable (p q : SimplexCategory) :
     (Presheaf.compULiftYonedaIsoULiftYonedaCompLan.{u} ordinalTensor).symm.app
       (WithInitial.of p, WithInitial.of q)
 
+private theorem augmentedRepresentable_naturality {p p' : SimplexCategory} (f : p ⟶ p') :
+    terminalAugmentation.{u}.map (SSet.stdSimplex.map f) ≫ (augmentedRepresentable p').hom =
+      (augmentedRepresentable p).hom ≫ uliftYoneda.map (AugmentedSimplexCategory.inclusion.map f) := by
+  apply NatTrans.ext
+  funext d
+  apply ConcreteCategory.hom_ext
+  intro x
+  obtain ⟨d⟩ := d
+  cases d with
+  | star =>
+    apply ULift.ext
+    exact WithInitial.starInitial.hom_ext _ _
+  | of d => rfl
+
+private theorem joinInputRepresentable_naturality {p q p' q' : SimplexCategory}
+    (f : p ⟶ p') (g : q ⟶ q') :
+    combinedBlockMap (SSet.stdSimplex.{u}.map f) (SSet.stdSimplex.map g) ≫
+        (joinInputRepresentable p' q').hom =
+      (joinInputRepresentable p q).hom ≫ uliftYoneda.map
+        (AugmentedSimplexCategory.inclusion.map f ×ₘ AugmentedSimplexCategory.inclusion.map g) := by
+  apply NatTrans.ext
+  funext d
+  apply ConcreteCategory.hom_ext
+  rintro ⟨x, y⟩
+  apply ULift.ext
+  apply Prod.ext
+  · exact congrArg ULift.down (ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T)
+      (NatTrans.congr_app (augmentedRepresentable_naturality.{u} f) (op d.unop.1)) x)
+  · exact congrArg ULift.down (ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T)
+      (NatTrans.congr_app (augmentedRepresentable_naturality.{u} g) (op d.unop.2)) y)
+
+private theorem joinedRepresentable_naturality {p q p' q' : SimplexCategory}
+    (f : p ⟶ p') (g : q ⟶ q') :
+    augmentedOrdinalSum.lan.map (combinedBlockMap (SSet.stdSimplex.{u}.map f) (SSet.stdSimplex.map g)) ≫
+        (joinedRepresentable p' q').hom =
+      (joinedRepresentable p q).hom ≫ uliftYoneda.map
+        (ordinalTensor.map
+          (AugmentedSimplexCategory.inclusion.map f ×ₘ AugmentedSimplexCategory.inclusion.map g)) := by
+  let k : ((WithInitial.of p, WithInitial.of q) : AugmentedSimplexCategory × AugmentedSimplexCategory) ⟶
+      ((WithInitial.of p', WithInitial.of q') : AugmentedSimplexCategory × AugmentedSimplexCategory) :=
+    AugmentedSimplexCategory.inclusion.map f ×ₘ AugmentedSimplexCategory.inclusion.map g
+  let j := (Presheaf.compULiftYonedaIsoULiftYonedaCompLan.{u} ordinalTensor).inv
+  change augmentedOrdinalSum.lan.map
+      (combinedBlockMap (SSet.stdSimplex.{u}.map f) (SSet.stdSimplex.map g)) ≫
+        (augmentedOrdinalSum.lan.map (joinInputRepresentable p' q').hom ≫ j.app _) =
+      (augmentedOrdinalSum.lan.map (joinInputRepresentable p q).hom ≫ j.app _) ≫
+        uliftYoneda.map (ordinalTensor.map k)
+  rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, joinInputRepresentable_naturality]
+  change augmentedOrdinalSum.lan.map ((joinInputRepresentable p q).hom ≫ uliftYoneda.map k) ≫
+      j.app _ = (augmentedOrdinalSum.lan.map (joinInputRepresentable p q).hom ≫ j.app _) ≫
+        uliftYoneda.map (ordinalTensor.map k)
+  rw [CategoryTheory.Functor.map_comp, Category.assoc, Category.assoc]
+  exact congrArg (fun h ↦ augmentedOrdinalSum.lan.map (joinInputRepresentable p q).hom ≫ h)
+    (j.naturality k)
+
 private theorem representableUnit (s : AugmentedSimplexCategory × AugmentedSimplexCategory) :
     augmentedOrdinalSum.lanUnit.app (uliftYoneda.{u}.obj s) ≫
         Functor.whiskerLeft augmentedOrdinalSum
@@ -393,6 +448,14 @@ private theorem joinedRepresentable_unit (p q : ℕ) :
 def simplicialJoinStdIso (p q : ℕ) :
     simplicialJoin (Δ[p] : SSet.{u}) Δ[q] ≅ Δ[p + q + 1] :=
   Functor.isoWhiskerLeft restrictOrd (joinedRepresentable ⦋p⦌ ⦋q⦌)
+
+/-- The comparison with ordered sum intertwines the two simplex operators. -/
+theorem simplicialJoinStdIso_naturality {p q p' q' : ℕ}
+    (f : ⦋p⦌ ⟶ ⦋p'⦌) (g : ⦋q⦌ ⟶ ⦋q'⦌) :
+    simplicialJoinBifunctor.{u}.map (SSet.stdSimplex.map f ×ₘ SSet.stdSimplex.map g) ≫
+        (simplicialJoinStdIso p' q').hom =
+      (simplicialJoinStdIso p q).hom ≫ SSet.stdSimplex.map (AugmentedSimplexCategory.tensorHomOf f g) := by
+  exact congrArg (Functor.whiskerLeft restrictOrd) (joinedRepresentable_naturality.{u} f g)
 
 /-- The canonical first inclusion is the first block of the ordered sum. -/
 theorem simplicialJoinStdIso_inl (p q : ℕ) :
