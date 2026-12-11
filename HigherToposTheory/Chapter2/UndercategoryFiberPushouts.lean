@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.UndercategoryFibers
 public import LeanFormalizations.Quasicategories.CoconeFibersPushouts
+public import LeanFormalizations.Quasicategories.UndercategoryRelativeComparison
 
 /-!
 # Strict undercategory fibers over diagram pushouts
@@ -9,7 +10,8 @@ public import LeanFormalizations.Quasicategories.CoconeFibersPushouts
 This is the successor-step pullback calculation of HTT Lemma 2.4.5.1
 (April 9, 2017, printed p. 135, PDF p. 153). The Book and shared undercategories
 agree over the ambient simplicial set. The comparison respects the two strict
-pullback legs and commutes with same-ambient diagram restriction.
+pullback legs and commutes with same-ambient diagram restriction and
+ambient postcomposition.
 
 We transport [the shared pullback theorem](https://github.com/higher-category-formalization/lean-formalizations/blob/ba4c83f032682e94d5f26aae3cd195a5cb1fcdc8/LeanFormalizations/Quasicategories/CoconeFibersPushouts.lean)
 by Keima Akasaka at the existing compatible pin. The homotopy-equivalence
@@ -22,7 +24,7 @@ open CategoryTheory Limits Opposite SSet
 open scoped CategoryTheory.Prod Simplicial
 open LeanFormalizations.Quasicategories (joinExtensionsProjection joinExtensionsRestrictTo
   coconeFiberRestrictTo coconeFiberRestrictTo_fst coconeFiberRestrictTo_snd
-  isPullback_coconeFiberRestrictTo_of_isPushout)
+  isPullback_coconeFiberRestrictTo_of_isPushout joinExtensionsPostcomp joinExtensionsPostcomp_projection)
 
 universe u
 
@@ -180,6 +182,78 @@ theorem isPullback_simplicialUndercategoryFiberRestrictTo_of_isPushout
     (simplicialUndercategoryFiberIsoShared_restrict p b hb y)
     (simplicialUndercategoryFiberIsoShared_restrict pK i hi y)
     (simplicialUndercategoryFiberIsoShared_restrict pL j hj y)
+
+/-- The undercategory comparison commutes with postcomposition in the ambient simplicial set. -/
+theorem simplicialUndercategoryIsoShared_postcomp {K C D : SSet.{u}}
+    (p : K ⟶ C) (q : C ⟶ D) :
+    simplicialUndercategoryChange (r := p ≫ q) p (𝟙 K) q (by simp) ≫
+        (simplicialUndercategoryIsoShared (p ≫ q)).hom =
+      (simplicialUndercategoryIsoShared p).hom ≫ joinExtensionsPostcomp p q := by
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  intro f
+  apply Under.UnderMorphism.ext
+  let T := SSet.stdSimplex.obj d.unop
+  let x : T ⟶ simplicialUndercategory p := SSet.yonedaEquiv.symm f
+  let g := simplicialUndercategoryChange (r := p ≫ q) p (𝟙 K) q (by simp)
+  have hg := simplicialUndercategoryHomEquiv_change p (𝟙 K) q
+    (r := p ≫ q) (by simp) x
+  rw [simplicialUndercategoryHomEquiv_stdSimplex_right, simplicialUndercategoryHomEquiv_stdSimplex_right,
+    SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at hg
+  have hmap : simplicialJoinBifunctor.map (𝟙 K ×ₘ 𝟙 T) = 𝟙 _ :=
+    CategoryTheory.Functor.map_id simplicialJoinBifunctor (K, T)
+  rw [hmap] at hg
+  have hg' : (g.app d f).right = f.right ≫ q := hg.trans (Category.id_comp _)
+  change ((simplicialUndercategoryIsoShared (p ≫ q)).hom.app d (g.app d f)).right =
+      ((simplicialUndercategoryIsoShared p).hom.app d f).right ≫ q
+  rw [simplicialUndercategoryIsoShared_app_right, simplicialUndercategoryIsoShared_app_right, hg']
+  let a : simplicialJoin K T ⟶ C := f.right
+  exact (Category.assoc (simplicialJoinBifunctorComparison.app (K, T)).inv a q).symm
+
+/-- The shared strict pullback map induced by postcomposition in the ambient simplicial set. -/
+def sharedUndercategoryFiberPostcomp {K C D : SSet.{u}}
+    (p : K ⟶ C) (q : C ⟶ D) (x : (Δ[0] : SSet.{u}) ⟶ C) :
+    pullback (joinExtensionsProjection p) x ⟶ pullback (joinExtensionsProjection (p ≫ q)) (x ≫ q) :=
+  pullback.lift (pullback.fst (joinExtensionsProjection p) x ≫ joinExtensionsPostcomp p q)
+    (pullback.snd (joinExtensionsProjection p) x) (by
+      rw [Category.assoc, joinExtensionsPostcomp_projection, ← Category.assoc, pullback.condition,
+        Category.assoc])
+
+/-- The strict-fiber comparison commutes with actual ambient postcomposition. -/
+theorem simplicialUndercategoryFiberIsoShared_postcomp {K C D : SSet.{u}}
+    (p : K ⟶ C) (q : C ⟶ D) (x : (Δ[0] : SSet.{u}) ⟶ C) :
+    simplicialUndercategoryFiberChange (r := p ≫ q) p (𝟙 K) q (by simp) x rfl ≫
+        (simplicialUndercategoryFiberIsoShared (p ≫ q) (x ≫ q)).hom =
+      (simplicialUndercategoryFiberIsoShared p x).hom ≫ sharedUndercategoryFiberPostcomp p q x := by
+  apply pullback.hom_ext
+  · rw [Category.assoc, simplicialUndercategoryFiberIsoShared_fst,
+      simplicialUndercategoryFiberChange_fst_assoc, simplicialUndercategoryIsoShared_postcomp,
+      Category.assoc, sharedUndercategoryFiberPostcomp, pullback.lift_fst,
+      simplicialUndercategoryFiberIsoShared_fst_assoc]
+  · rw [Category.assoc, simplicialUndercategoryFiberIsoShared_snd, simplicialUndercategoryFiberChange_snd,
+      Category.assoc, sharedUndercategoryFiberPostcomp, pullback.lift_snd,
+      simplicialUndercategoryFiberIsoShared_snd]
+
+/-- Shared postcomposition with identified target diagram and parameter. -/
+def sharedUndercategoryFiberPostcompTo {K C D : SSet.{u}} (p : K ⟶ C) (q : C ⟶ D)
+    (x : (Δ[0] : SSet.{u}) ⟶ C) {r : K ⟶ D} {y : (Δ[0] : SSet.{u}) ⟶ D}
+    (hr : p ≫ q = r) (hy : x ≫ q = y) :
+    pullback (joinExtensionsProjection p) x ⟶ pullback (joinExtensionsProjection r) y := by
+  subst r
+  subst y
+  exact sharedUndercategoryFiberPostcomp p q x
+
+/-- The strict-fiber comparison commutes with postcomposition after identifying the target. -/
+theorem simplicialUndercategoryFiberIsoShared_postcompTo {K C D : SSet.{u}}
+    (p : K ⟶ C) (q : C ⟶ D) (x : (Δ[0] : SSet.{u}) ⟶ C)
+    {r : K ⟶ D} {y : (Δ[0] : SSet.{u}) ⟶ D} (hr : p ≫ q = r) (hy : x ≫ q = y) :
+    simplicialUndercategoryFiberChange (r := r) p (𝟙 K) q (by rw [Category.id_comp, hr]) x hy ≫
+        (simplicialUndercategoryFiberIsoShared r y).hom =
+      (simplicialUndercategoryFiberIsoShared p x).hom ≫ sharedUndercategoryFiberPostcompTo p q x hr hy := by
+  subst r
+  subst y
+  exact simplicialUndercategoryFiberIsoShared_postcomp p q x
 
 end
 
