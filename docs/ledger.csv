@@ -45,7 +45,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.5.18,Remark,1.1.5,43,25,planned,,
 1.2.2.1,Definition,1.2.2,44,26,planned,,
 1.2.2.2,Warning,1.2.2,45,27,planned,,
-1.2.2.3,Proposition,1.2.2,45,27,planned,,
+1.2.2.3,Proposition,1.2.2,45,27,proved,HigherToposTheory.rightMappingSpace | HigherToposTheory.rightMappingSpaceStdSimplexEquiv | HigherToposTheory.rightMappingSpaceStdSimplexEquiv_naturality | HigherToposTheory.rightMappingSpace_kanComplex | HigherToposTheory.kanComplex_simplicialOvercategoryFiber,"The right mapping space of any two vertices of a quasicategory is Kan. The strict-fiber model has exactly the source simplices and operators: the prefix is constant at the source and the appended last vertex is the target. The comparison with coherent mapping spaces is a separate assertion in §2.2."
 1.2.2.4,Remark,1.2.2,45,27,planned,,
 1.2.2.5,Remark,1.2.2,46,28,planned,,
 1.2.3.1,Proposition,1.2.3,46,28,reused,CategoryTheory.nerveAdjunction,The ordinary nerve is right adjoint to the homotopy category functor on all simplicial sets.
