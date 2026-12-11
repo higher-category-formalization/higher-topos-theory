@@ -23,6 +23,7 @@ public import HigherToposTheory.Chapter1.FunctorSimplicialSets
 public import HigherToposTheory.Chapter1.SimplicialJoin
 public import HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 public import HigherToposTheory.Chapter1.SimplicialJoinDegreewise
+public import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 public import HigherToposTheory.Chapter1.SimplicialCones
 public import HigherToposTheory.Chapter1.SimplicialOvercategories
 public import HigherToposTheory.Chapter1.SliceNerve

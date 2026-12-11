@@ -7,6 +7,7 @@ public import Mathlib.CategoryTheory.Monoidal.ExternalProduct.Basic
 public import Mathlib.CategoryTheory.Monoidal.Types.Basic
 public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 import Mathlib.CategoryTheory.Limits.Connected
+import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
@@ -64,6 +65,19 @@ theorem terminalAugmentation_empty (X : SSet.{u}) :
       PUnit.{u + 1} := by
   unfold terminalAugmentation augmentationFunctor
   rfl
+
+/-- Singleton augmentation preserves monomorphisms. -/
+theorem mono_terminalAugmentation_map {X Y : SSet.{u}} (f : X ⟶ Y) [Mono f] :
+    Mono (terminalAugmentation.map f) := by
+  apply (NatTrans.mono_iff_mono_app _).2
+  rintro ⟨d⟩
+  cases d with
+  | star =>
+    change Mono (𝟙 PUnit.{u + 1})
+    infer_instance
+  | of d =>
+    change Mono (f.app (op d))
+    infer_instance
 
 /-- Opposite ordinal sum, with the product taken before forming the opposite. -/
 abbrev augmentedOrdinalSum :=
