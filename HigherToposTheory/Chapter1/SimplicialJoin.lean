@@ -94,6 +94,7 @@ def augmentedJoinIsPointwiseLeftKanExtension (X Y : AugmentedSSet.{u}) :
   augmentedOrdinalSum.isPointwiseLeftKanExtensionLeftKanExtensionUnit _
 
 /-- The ordinary simplicial join, functorial in both factors. -/
+@[expose]
 def simplicialJoinBifunctor : SSet.{u} × SSet.{u} ⥤ SSet.{u} :=
   terminalAugmentation.prod terminalAugmentation ⋙ augmentedJoinBifunctor ⋙
     (Functor.whiskeringLeft _ _ _).obj restrictOrd
