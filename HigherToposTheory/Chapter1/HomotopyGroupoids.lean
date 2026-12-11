@@ -42,13 +42,22 @@ private theorem edgeMap_tgt (f : SSet.Edge x y) :
   (stdSimplex.δ_comp_yonedaEquiv_symm f.edge (0 : Fin 2)).trans
     (congrArg (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)).symm f.tgt_eq)
 
-private theorem triangle_of_leftOuterHorn
-    (fill : ∀ top : (Λ[2, 0] : SSet.{u}) ⟶ X, ∃ b, Λ[2, 0].ι ≫ b = top)
-    (f : SSet.Edge x y) (g : SSet.Edge x z) :
-    ∃ h : SSet.Edge y z, Nonempty (SSet.Edge.CompStruct f h g) := by
-  let hp := horn₂₀.isPushout.{u}
-  let top := hp.desc (edgeMap f) (edgeMap g) ((edgeMap_src f).trans (edgeMap_src g).symm)
-  obtain ⟨b, hb⟩ := fill top
+private noncomputable def leftOuterHornMap (f : SSet.Edge x y) (g : SSet.Edge x z) :
+    (Λ[2, 0] : SSet.{u}) ⟶ X :=
+  horn₂₀.isPushout.desc (edgeMap f) (edgeMap g) ((edgeMap_src f).trans (edgeMap_src g).symm)
+
+private theorem leftOuterHornMap_first (f : SSet.Edge x y) (g : SSet.Edge x z) :
+    horn₂₀.ι₀₁ ≫ leftOuterHornMap f g = edgeMap f :=
+  horn₂₀.isPushout.inl_desc _ _ _
+
+private theorem leftOuterHornMap_second (f : SSet.Edge x y) (g : SSet.Edge x z) :
+    horn₂₀.ι₀₂ ≫ leftOuterHornMap f g = edgeMap g :=
+  horn₂₀.isPushout.inr_desc _ _ _
+
+private theorem triangle_of_leftOuterHornFiller (f : SSet.Edge x y) (g : SSet.Edge x z)
+    (b : (Δ[2] : SSet.{u}) ⟶ X) (hb : Λ[2, 0].ι ≫ b = leftOuterHornMap f g) :
+    ∃ (h : SSet.Edge y z) (t : SSet.Edge.CompStruct f h g),
+      t.simplex = (SSet.yonedaEquiv (X := X) (n := ⦋2⦌)) b := by
   let s := (SSet.yonedaEquiv (X := X) (n := ⦋2⦌)) b
   have hs : (SSet.yonedaEquiv (X := X) (n := ⦋2⦌)).symm s = b :=
     Equiv.symm_apply_apply _ _
@@ -57,13 +66,13 @@ private theorem triangle_of_leftOuterHorn
     rw [← stdSimplex.δ_comp_yonedaEquiv_symm, hs]
     change stdSimplex.δ (2 : Fin 3) ≫ b = edgeMap f
     rw [← horn.ι_ι 0 2 (by decide), Category.assoc, hb]
-    exact hp.inl_desc _ _ _
+    exact leftOuterHornMap_first f g
   have hg : X.δ 1 s = g.edge := by
     apply (SSet.yonedaEquiv (X := X) (n := ⦋1⦌)).symm.injective
     rw [← stdSimplex.δ_comp_yonedaEquiv_symm, hs]
     change stdSimplex.δ (1 : Fin 3) ≫ b = edgeMap g
     rw [← horn.ι_ι 0 1 (by decide), Category.assoc, hb]
-    exact hp.inr_desc _ _ _
+    exact leftOuterHornMap_second f g
   obtain ⟨a, b', c, p, q, r, face, he⟩ := SSet.Edge.CompStruct.exists_of_simplex s
   have hpEdge : p.edge = f.edge := by rw [← face.d₂, he, hf]
   have hrEdge : r.edge = g.edge := by rw [← face.d₁, he, hg]
@@ -77,7 +86,48 @@ private theorem triangle_of_leftOuterHorn
   have hrEq : r = g := SSet.Edge.ext hrEdge
   subst p
   subst r
-  exact ⟨q, ⟨face⟩⟩
+  exact ⟨q, face, he⟩
+
+private theorem triangle_of_leftOuterHorn
+    (fill : ∀ top : (Λ[2, 0] : SSet.{u}) ⟶ X, ∃ b, Λ[2, 0].ι ≫ b = top)
+    (f : SSet.Edge x y) (g : SSet.Edge x z) :
+    ∃ h : SSet.Edge y z, Nonempty (SSet.Edge.CompStruct f h g) := by
+  obtain ⟨b, hb⟩ := fill (leftOuterHornMap f g)
+  obtain ⟨h, t, _⟩ := triangle_of_leftOuterHornFiller f g b hb
+  exact ⟨h, ⟨t⟩⟩
+
+private theorem edgeMap_map {Y : SSet.{u}} (f : SSet.Edge x y) (p : X ⟶ Y) :
+    edgeMap f ≫ p = edgeMap (f.map p) :=
+  SSet.yonedaEquiv_symm_comp f.edge p
+
+/-- A lift against the left outer 2-horn gives a triangle above a prescribed
+triangle, with its missing edge mapping to the specified edge. This is the
+relative triangle step used in HTT Propositions 2.1.1.5 and 2.1.1.6. -/
+theorem exists_edge_lift_of_leftTwoHorn {Y : SSet.{u}} (p : X ⟶ Y)
+    (lift : HasLiftingProperty (Λ[2, 0].ι : (Λ[2, 0] : SSet.{u}) ⟶ Δ[2]) p)
+    (f : SSet.Edge x y) (g : SSet.Edge x z)
+    (k : SSet.Edge (p.app (op ⦋0⦌) y) (p.app (op ⦋0⦌) z))
+    (triangle : SSet.Edge.CompStruct (f.map p) k (g.map p)) :
+    ∃ h : SSet.Edge y z, h.map p = k ∧ Nonempty (SSet.Edge.CompStruct f h g) := by
+  let bottom := (SSet.yonedaEquiv (X := Y) (n := ⦋2⦌)).symm triangle.simplex
+  have sq : CommSq (leftOuterHornMap f g) Λ[2, 0].ι p bottom := ⟨by
+    apply horn₂₀.isPushout.hom_ext
+    · simp only [← Category.assoc, leftOuterHornMap_first, edgeMap_map, horn.ι_ι,
+        bottom, stdSimplex.δ_comp_yonedaEquiv_symm, triangle.d₂]
+      rfl
+    · simp only [← Category.assoc, leftOuterHornMap_second, edgeMap_map, horn.ι_ι,
+        bottom, stdSimplex.δ_comp_yonedaEquiv_symm, triangle.d₁]
+      rfl⟩
+  obtain ⟨h, t, ht⟩ := triangle_of_leftOuterHornFiller f g sq.lift sq.fac_left
+  have himage : (SSet.yonedaEquiv (X := X) (n := ⦋2⦌)).symm t.simplex ≫ p = bottom := by
+    rw [ht, Equiv.symm_apply_apply]
+    exact sq.fac_right
+  have he := congrArg (stdSimplex.δ (0 : Fin 3) ≫ ·) himage
+  simp only [← Category.assoc, bottom, stdSimplex.δ_comp_yonedaEquiv_symm, t.d₀, triangle.d₀]
+    at he
+  change edgeMap h ≫ p = edgeMap k at he
+  rw [edgeMap_map] at he
+  exact ⟨h, SSet.Edge.ext ((SSet.yonedaEquiv (X := Y) (n := ⦋1⦌)).symm.injective he), ⟨t⟩⟩
 
 private theorem triangle_of_rightOuterHorn
     (fill : ∀ top : (Λ[2, 2] : SSet.{u}) ⟶ X, ∃ b, Λ[2, 2].ι ≫ b = top)
