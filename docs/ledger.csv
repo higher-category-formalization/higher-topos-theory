@@ -111,11 +111,11 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.16.4,Remark,1.2.16,70,52,planned,,
 2.0.0.1,Example,2.0.0,71,53,planned,,
 2.0.0.2,Example,2.0.0,71,53,planned,,
-2.0.0.3,Definition,2.0.0,71,53,planned,,
+2.0.0.3,Definition,2.0.0,71,53,proved,HigherToposTheory.IsLeftFibration | HigherToposTheory.IsRightFibration | SSet.InnerFibration | HigherToposTheory.IsLeftAnodyne | HigherToposTheory.IsRightAnodyne | SSet.innerAnodyneExtensions,The three fibration classes lift against their corresponding horns and the anodyne classes are their left orthogonals.
 2.0.0.4,Remark,2.0.0,72,54,planned,,
 2.0.0.5,Remark,2.0.0,72,54,planned,,
 2.0.0.6,Remark,2.0.0,72,54,planned,,
-2.0.0.7,Remark,2.0.0,73,55,planned,,
+2.0.0.7,Remark,2.0.0,73,55,proved,HigherToposTheory.isLeftFibration_iff_op_isRightFibration | HigherToposTheory.isLeftAnodyne_iff_op_isRightAnodyne,Simplicial opposition exchanges the left and right fibration classes and exchanges the left and right anodyne classes.
 2.1.1.1,Definition,2.1.1,74,56,proved,HigherToposTheory.CofiberedInGroupoids | HigherToposTheory.nerveArrowFactorizationMap,Ordinary arrow lifts from a prescribed source and bijectivity of the comparison to the fiber product of hom sets.
 2.1.1.2,Example,2.1.1,74,56,proved,HigherToposTheory.cofiberedInGroupoids_grothendieck_forget | HigherToposTheory.isLeftFibration_nerveMap_grothendieck_forget,The actual projection from the ordinary Grothendieck construction of a groupoid-valued diagram is cofibered in groupoids and induces a left fibration on nerves.
 2.1.1.3,Proposition,2.1.1,75,57,proved,HigherToposTheory.cofiberedInGroupoids_iff_isLeftFibration_nerveMap | HigherToposTheory.nerveMap_hasLiftingProperty_horn_of_three_lt,The full equivalence uses the actual ordinary nerve and every left horn. Lifting in dimensions above three follows by truncation and coskeleton.
