@@ -124,7 +124,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.1.6,Proposition,2.1.1,77,59,proved,HigherToposTheory.exists_equivalence_lift_at_target_of_isLeftFibration,A base equivalence lifts to any prescribed vertex over its target. The lifted edge has the specified image after source transport and is invertible in the source homotopy category.
 2.1.2.1,Proposition,2.1.2,78,60,planned,,
 2.1.2.2,Corollary,2.1.2,79,61,planned,,
-2.1.2.3,Lemma,2.1.2,80,62,planned,,
+2.1.2.3,Lemma,2.1.2,80,62,planned,HigherToposTheory.simplicialJoin_range_inf | HigherToposTheory.simplicialJoin_isPushout | HigherToposTheory.mono_of_isPushout_join,The actual joined ranges intersect in the range of the join of both maps. For monomorphisms their union exhibits the joined pushout and the comparison is monic. Both inner-anodyne implications are planned.
 2.1.2.4,Lemma,2.1.2,80,62,planned,,
 2.1.2.5,Proposition,2.1.2,80,62,planned,,
 2.1.2.6,Proposition,2.1.2,81,63,proved,HigherToposTheory.isLeftFibration_iff_initialPrism; HigherToposTheory.isLeftFibration_iff_initialEndpoint_pushoutProduct,"Left horns, initial-endpoint prisms, and pushout-products with all monomorphisms have the same right orthogonal."

@@ -45,3 +45,4 @@ public import HigherToposTheory.Chapter2.LeftAnodynePrism
 public import HigherToposTheory.Chapter2.HomotopyExtensionLifting
 public import HigherToposTheory.Chapter2.LeftAnodyneProducts
 public import HigherToposTheory.Chapter2.OrdinaryAnodyneProducts
+public import HigherToposTheory.Chapter2.SimplicialJoinPushouts
