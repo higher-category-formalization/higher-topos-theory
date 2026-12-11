@@ -109,6 +109,16 @@ theorem isLeftFibration_op_of_isRightFibration {X Y : SSet.{u}} {p : X ⟶ Y}
   rw [← Fin.rev_rev i]
   exact (lifts_oppositeHorn_iff p (n + 1) i.rev).2 (h n i.rev hrev)
 
+/-- Right fibrations are exactly the maps whose simplicial opposites are left fibrations. -/
+theorem isRightFibration_iff_op_isLeftFibration {X Y : SSet.{u}} (p : X ⟶ Y) :
+    IsRightFibration p ↔ IsLeftFibration (opFunctor.map p) := by
+  refine ⟨isLeftFibration_op_of_isRightFibration, ?_⟩
+  intro h n i hi
+  have hrev : i.rev < Fin.last (n + 1) := by
+    rw [← Fin.rev_zero, Fin.rev_lt_rev]
+    exact hi
+  exact (lifts_oppositeHorn_iff p (n + 1) i).1 (h n i.rev hrev)
+
 private def doubleOppositeArrowIso {X Y : SSet.{u}} (p : X ⟶ Y) :
     Arrow.mk (opFunctor.map (opFunctor.map p)) ≅ Arrow.mk p :=
   Arrow.isoMk (opFunctorCompOpFunctorIso.app X) (opFunctorCompOpFunctorIso.app Y)
