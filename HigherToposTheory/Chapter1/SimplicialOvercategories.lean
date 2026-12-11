@@ -74,6 +74,11 @@ def simplicialOvercategory {K S : SSet.{u}} (p : K ⟶ S) : SSet.{u} :=
   (SSet.stdSimplex.{u} ⋙ simplicialJoinUnderRight K).op ⋙
     CategoryTheory.yoneda.obj (Under.mk p)
 
+/-- The overcategory over the diagram classified by a simplex. -/
+abbrev simplicialOvercategoryAtSimplex {S : SSet.{u}} {n : SimplexCategory} (x : S.obj (op n)) :
+    SSet.{u} :=
+  simplicialOvercategory (SSet.yonedaEquiv.symm x)
+
 /-- Morphisms under the fixed right factor are join maps with the specified restriction. -/
 def simplicialJoinUnderRightHomEquiv {K S : SSet.{u}} (p : K ⟶ S) (Y : SSet.{u}) :
     ((simplicialJoinUnderRight K).obj Y ⟶ Under.mk p) ≃
