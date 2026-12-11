@@ -11,7 +11,7 @@ import all LeanFormalizations.Quasicategories.JoinCutIndex
 /-!
 # Comparison with the shared simplicial join
 
-The Book and the [shared join](https://github.com/higher-category-formalization/lean-formalizations/blob/ba4c83f032682e94d5f26aae3cd195a5cb1fcdc8/LeanFormalizations/Quasicategories/SimplicialJoin.lean)
+The original Book construction and the [shared join](https://github.com/higher-category-formalization/lean-formalizations/blob/ba4c83f032682e94d5f26aae3cd195a5cb1fcdc8/LeanFormalizations/Quasicategories/SimplicialJoin.lean)
 both implement the ordered cuts of HTT Definition 1.2.8.1 (April 9, 2017,
 printed p. 40, PDF p. 58). The Book takes the opposite of the product
 before the left Kan extension. Keima Akasaka's shared construction takes
@@ -132,7 +132,7 @@ def augmentedJoinBifunctorComparison : augmentedJoinBifunctor.{u} ≅
     (fun f ↦ augmentedJoinComparison_naturality f.1 f.2)
 
 /-- The comparison restricts to the ordinary joins of simplicial sets. -/
-def simplicialJoinBifunctorComparison : simplicialJoinBifunctor.{u} ≅
+def simplicialJoinBifunctorComparison : LegacyJoin.simplicialJoinBifunctor.{u} ≅
     LeanFormalizations.Quasicategories.simplicialJoinBifunctor.{u} :=
   CategoryTheory.Functor.isoWhiskerRight
     (CategoryTheory.Functor.isoWhiskerLeft (terminalAugmentation.prod terminalAugmentation)
@@ -141,7 +141,7 @@ def simplicialJoinBifunctorComparison : simplicialJoinBifunctor.{u} ≅
 
 /-- The comparison preserves the actual first inclusion. -/
 theorem simplicialJoinComparison_inl (X Y : SSet.{u}) :
-    simplicialJoinInl X Y ≫ simplicialJoinBifunctorComparison.hom.app (X, Y) =
+    LegacyJoin.simplicialJoinInl X Y ≫ simplicialJoinBifunctorComparison.hom.app (X, Y) =
       LeanFormalizations.Quasicategories.simplicialJoinInl X Y := by
   ext d x
   exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T)
@@ -150,7 +150,7 @@ theorem simplicialJoinComparison_inl (X Y : SSet.{u}) :
 
 /-- The comparison preserves the actual second inclusion. -/
 theorem simplicialJoinComparison_inr (X Y : SSet.{u}) :
-    simplicialJoinInr X Y ≫ simplicialJoinBifunctorComparison.hom.app (X, Y) =
+    LegacyJoin.simplicialJoinInr X Y ≫ simplicialJoinBifunctorComparison.hom.app (X, Y) =
       LeanFormalizations.Quasicategories.simplicialJoinInr X Y := by
   ext d y
   exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T)
@@ -173,10 +173,10 @@ theorem simplicialJoinCutTerms_eq_shared (X Y : SSet.{u}) (d : SimplexCategory�
 to the same simplex under the comparison. This includes either empty block. -/
 theorem simplicialJoinComparison_degreeEquiv_mk (X Y : SSet.{u}) (d : SimplexCategoryᵒᵖ)
     (k : Fin (augmentedOrdinalSize (WithInitial.of d.unop) + 1)) (z : simplicialJoinCutTerms X Y d k) :
-    (simplicialJoinBifunctorComparison.hom.app (X, Y)).app d (simplicialJoinDegreeEquiv X Y d ⟨k, z⟩) =
+    (simplicialJoinBifunctorComparison.hom.app (X, Y)).app d (LegacyJoin.simplicialJoinDegreeEquiv X Y d ⟨k, z⟩) =
       LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv X Y d
         ⟨simplicialJoinSharedCutIndex d k, cast (simplicialJoinCutTerms_eq_shared X Y d k) z⟩ := by
-  have hBook := simplicialJoinDegreeEquiv_mk X Y d k z
+  have hBook := LegacyJoin.simplicialJoinDegreeEquiv_mk X Y d k z
   have hLib := LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv_mk X Y d
     (simplicialJoinSharedCutIndex d k) (cast (simplicialJoinCutTerms_eq_shared X Y d k) z)
   let D : AugmentedSimplexCategory := WithInitial.of d.unop

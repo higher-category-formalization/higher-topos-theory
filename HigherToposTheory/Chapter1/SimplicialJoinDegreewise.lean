@@ -3,6 +3,10 @@ module
 public import HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 public import HigherToposTheory.Chapter1.SimplicialJoin
 public import Mathlib.CategoryTheory.Limits.Final
+public import LeanFormalizations.Quasicategories.SimplicialJoinDegreewise
+import all HigherToposTheory.Chapter1.AugmentedOrdinalCuts
+import all HigherToposTheory.Chapter1.SimplicialJoin
+import all LeanFormalizations.Quasicategories.JoinCutIndex
 import Mathlib.CategoryTheory.Limits.Types.Coproducts
 
 /-!
@@ -72,6 +76,8 @@ abbrev simplicialJoinCutTerms (X Y : SSet.{u}) (d : SimplexCategoryᵒᵖ)
   let p := augmentedOrdinalCutBlocks (WithInitial.of d.unop) k
   (terminalAugmentation.obj X).obj (op p.1) × (terminalAugmentation.obj Y).obj (op p.2)
 
+namespace LegacyJoin
+
 private abbrev joinDegreeExtension (X Y : SSet.{u}) :
     augmentedOrdinalSum.LeftExtension
       (augmentedJoinInput (terminalAugmentation.obj X) (terminalAugmentation.obj Y)) :=
@@ -129,6 +135,29 @@ theorem simplicialJoinDegreeEquiv_mk (X Y : SSet.{u}) (d : SimplexCategoryᵒᵖ
   change CofanTypes.equivOfIsColimit hc ⟨k, z⟩ = C.inj k z
   exact CofanTypes.equivOfIsColimit_apply hc k z
 
+end LegacyJoin
+
+/-- The canonical Kan extension leg for a cut of an ordinary degree. -/
+def simplicialJoinCutLeg (X Y : SSet.{u}) (d : SimplexCategoryᵒᵖ)
+    (k : Fin (augmentedOrdinalSize (WithInitial.of d.unop) + 1)) :
+    simplicialJoinCutTerms X Y d k ⟶ (simplicialJoin X Y).obj d :=
+  let j := LeanFormalizations.Quasicategories.joinCutObject (WithInitial.of d.unop) k
+  let U := LeanFormalizations.Quasicategories.terminalAugmentation.obj X
+  let V := LeanFormalizations.Quasicategories.terminalAugmentation.obj Y
+  (LeanFormalizations.Quasicategories.augmentedOrdinalSum.lanUnit.app (U ⊠ V)).app j.left ≫
+    (LeanFormalizations.Quasicategories.augmentedJoinBifunctor.obj (U, V)).map j.hom
+
+/-- Each ordinary degree of the actual join is the coproduct over ordered cuts. -/
+def simplicialJoinDegreeEquiv (X Y : SSet.{u}) (d : SimplexCategoryᵒᵖ) :
+    (Σ k, simplicialJoinCutTerms X Y d k) ≃ (simplicialJoin X Y).obj d :=
+  LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv X Y d
+
+/-- Every summand is included by its actual pointwise Kan extension leg. -/
+theorem simplicialJoinDegreeEquiv_mk (X Y : SSet.{u}) (d : SimplexCategoryᵒᵖ)
+    (k : Fin (augmentedOrdinalSize (WithInitial.of d.unop) + 1)) (z : simplicialJoinCutTerms X Y d k) :
+    simplicialJoinDegreeEquiv X Y d ⟨k, z⟩ = simplicialJoinCutLeg X Y d k z := by
+  exact LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv_mk X Y d k z
+
 /-- Input maps act on the two values of a summand and preserve its cut. -/
 theorem simplicialJoinDegreeEquiv_map {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y')
     (d : SimplexCategoryᵒᵖ) (k : Fin (augmentedOrdinalSize (WithInitial.of d.unop) + 1))
@@ -138,29 +167,7 @@ theorem simplicialJoinDegreeEquiv_map {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g :
       simplicialJoinDegreeEquiv X' Y' d ⟨k,
         ((terminalAugmentation.map f).app (op p.1) z.1,
          (terminalAugmentation.map g).app (op p.2) z.2)⟩ := by
-  rw [simplicialJoinDegreeEquiv_mk, simplicialJoinDegreeEquiv_mk]
-  let j := (augmentedJoinCutIndex (ordinaryOrdinal d)).obj ⟨k⟩
-  let F := augmentedJoinInput (terminalAugmentation.obj X) (terminalAugmentation.obj Y)
-  let F' := augmentedJoinInput (terminalAugmentation.obj X') (terminalAugmentation.obj Y')
-  let P := (prodOpEquiv (D := AugmentedSimplexCategory) AugmentedSimplexCategory).functor
-  let α : F ⟶ F' := Functor.whiskerLeft P ((externalProductBifunctor _ _ _).map
-    (terminalAugmentation.map f ×ₘ terminalAugmentation.map g))
-  let L := augmentedOrdinalSum
-  let T := L.lan.map α
-  let s := (joinDegreeExtension X Y).coconeAt (op (ordinaryOrdinal d))
-  let t := (joinDegreeExtension X' Y').coconeAt (op (ordinaryOrdinal d))
-  change T.app _ (s.ι.app j z) = t.ι.app j (α.app j.left z)
-  have h : s.ι.app j ≫ T.app _ = α.app j.left ≫ t.ι.app j := by
-    let J := L.lan.obj F
-    let J' := L.lan.obj F'
-    let η : F ⟶ L ⋙ J := L.lanUnit.app F
-    let η' : F' ⟶ L ⋙ J' := L.lanUnit.app F'
-    have hη : α.app j.left ≫ η'.app j.left = η.app j.left ≫ T.app (L.obj j.left) :=
-      NatTrans.congr_app (L.lanUnit.naturality α) j.left
-    change (η.app j.left ≫ J.map j.hom) ≫ T.app _ =
-      α.app j.left ≫ (η'.app j.left ≫ J'.map j.hom)
-    rw [Category.assoc, T.naturality, ← Category.assoc, ← hη, Category.assoc]
-  exact ConcreteCategory.congr_hom (CC := fun U : Type u ↦ U) h z
+  exact LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv_map f g d k z
 
 end
 
