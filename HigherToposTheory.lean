@@ -29,6 +29,7 @@ public import HigherToposTheory.Chapter1.SimplicialCones
 public import HigherToposTheory.Chapter1.SimplicialOvercategories
 public import HigherToposTheory.Chapter1.SliceNerve
 public import HigherToposTheory.Chapter1.NerveReconstruction
+public import HigherToposTheory.Chapter1.SimplicialNerve
 public import HigherToposTheory.Chapter1.EdgeHomotopies
 public import HigherToposTheory.Chapter1.OppositeEdgeHomotopies
 public import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
