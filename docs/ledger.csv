@@ -86,7 +86,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.11.1,Remark,1.2.11,62,44,planned,,
 1.2.12.1,Definition,1.2.12,62,44,planned,,
 1.2.12.2,Remark,1.2.12,63,45,planned,,
-1.2.12.3,Definition,1.2.12,63,45,planned,,
+1.2.12.3,Definition,1.2.12,63,45,reused,HigherToposTheory.isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection,For every simplicial set and vertex the shared boundary-filling predicate is equivalent to trivial Kan lifting for the Book overcategory projection of the constant point. The comparison is over the original base and requires no quasicategory hypothesis.
 1.2.12.4,Proposition,1.2.12,63,45,planned,,
 1.2.12.5,Corollary,1.2.12,63,45,planned,,
 1.2.12.6,Remark,1.2.12,63,45,planned,,
