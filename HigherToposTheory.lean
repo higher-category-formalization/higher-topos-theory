@@ -38,6 +38,7 @@ public import HigherToposTheory.Chapter1.SimplicialCategoryDegreewise
 public import HigherToposTheory.Chapter1.CoherentRealization
 public import HigherToposTheory.Chapter1.TopologicalNerve
 public import HigherToposTheory.Chapter1.NerveJoin
+public import HigherToposTheory.Chapter1.CoherentRealizationJoin
 public import HigherToposTheory.Chapter1.TopologicalNerveQuasicategory
 public import HigherToposTheory.Chapter1.TopologicalStrongEquivalence
 public import HigherToposTheory.Chapter1.EdgeHomotopies
