@@ -59,6 +59,7 @@ public import HigherToposTheory.Chapter1.CoherentRealizationHoms
 public import HigherToposTheory.Chapter1.MonotoneCoupling
 public import HigherToposTheory.Chapter1.RealizedStandardProducts
 public import HigherToposTheory.Chapter1.RealizationProductProbes
+public import HigherToposTheory.Chapter1.SimplicialGeometricEnrichment
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
