@@ -68,6 +68,7 @@ public import HigherToposTheory.Chapter2.RelativeUndercategoryLifting
 public import HigherToposTheory.Chapter2.JoinedAnodyneExtensions
 public import HigherToposTheory.Chapter2.RightHornJoinMonomorphism
 public import HigherToposTheory.Chapter2.OvercategoryRightFibration
+public import HigherToposTheory.Chapter2.StrongFinality
 public import HigherToposTheory.Chapter2.StrictSliceComparison
 public import HigherToposTheory.Chapter2.OvercategoryChange
 public import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
