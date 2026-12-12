@@ -50,6 +50,7 @@ public import HigherToposTheory.Chapter1.FundamentalGroupoidComparison
 public import HigherToposTheory.Chapter1.WeakHomotopyEquivalences
 public import HigherToposTheory.Chapter1.GeometricHomotopyEnrichment
 public import HigherToposTheory.Chapter1.GeometricHomotopyPoints
+public import HigherToposTheory.Chapter1.TopologicalEquivalenceCriterion
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
