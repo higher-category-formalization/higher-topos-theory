@@ -16,7 +16,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.3.1,Definition,1.1.3,33,15,proved,HigherToposTheory.TopologicalCategory.IsStrongEquivalence | HigherToposTheory.TopologicalCategory.isStrongEquivalence_iff,The actual enriched hom maps are homeomorphisms and each target object is isomorphic to an image in the underlying ordinary category.
 1.1.3.2,Definition,1.1.3,34,16,proved,HigherToposTheory.TopologicalCategory.HomotopyCategory | HigherToposTheory.TopologicalCategory.homotopyCategoryCategory | HigherToposTheory.TopologicalCategory.toHomotopyCategory,Objects are unchanged and composition on path components is induced by the enriched composition on points.
 1.1.3.3,Example,1.1.3,34,16,planned,,
-1.1.3.4,Definition,1.1.3,34,16,planned,,
+1.1.3.4,Definition,1.1.3,34,16,proved,HigherToposTheory.IsWeakHomotopyEquivalence | HigherToposTheory.zerothHomotopyMap | HigherToposTheory.homotopyGroupMap,Bijective on path components and inducing group isomorphisms in each positive degree at every source point.
 1.1.3.5,Remark,1.1.3,35,17,planned,,
 1.1.3.6,Definition,1.1.3,35,17,planned,,
 1.1.3.7,Remark,1.1.3,35,17,planned,,

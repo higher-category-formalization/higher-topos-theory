@@ -44,6 +44,7 @@ public import HigherToposTheory.Chapter1.OppositeEdgeHomotopies
 public import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
 public import HigherToposTheory.Chapter1.HomotopyGroupoids
 public import HigherToposTheory.Chapter1.FundamentalGroupoidComparison
+public import HigherToposTheory.Chapter1.WeakHomotopyEquivalences
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
