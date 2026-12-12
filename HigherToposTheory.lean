@@ -38,6 +38,7 @@ public import HigherToposTheory.Chapter1.SimplicialCategoryDegreewise
 public import HigherToposTheory.Chapter1.CoherentRealization
 public import HigherToposTheory.Chapter1.TopologicalNerve
 public import HigherToposTheory.Chapter1.NerveJoin
+public import HigherToposTheory.Chapter1.StrictOvercategory
 public import HigherToposTheory.Chapter1.CoherentRealizationJoin
 public import HigherToposTheory.Chapter1.TopologicalNerveQuasicategory
 public import HigherToposTheory.Chapter1.TopologicalStrongEquivalence
@@ -67,6 +68,7 @@ public import HigherToposTheory.Chapter2.RelativeUndercategoryLifting
 public import HigherToposTheory.Chapter2.JoinedAnodyneExtensions
 public import HigherToposTheory.Chapter2.RightHornJoinMonomorphism
 public import HigherToposTheory.Chapter2.OvercategoryRightFibration
+public import HigherToposTheory.Chapter2.StrictSliceComparison
 public import HigherToposTheory.Chapter2.OvercategoryChange
 public import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
 public import HigherToposTheory.Chapter2.RelativeOvercategories
