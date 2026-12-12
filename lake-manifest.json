@@ -19,10 +19,10 @@
       "type": "git",
       "subDir": null,
       "scope": "",
-      "rev": "4b705cc53fbc54097a383a3d16ab191866d7d42d",
+      "rev": "a74fbc34a255140d6dacd508375800179ddf182b",
       "name": "«lean-formalizations»",
       "manifestFile": "lake-manifest.json",
-      "inputRev": "4b705cc53fbc54097a383a3d16ab191866d7d42d",
+      "inputRev": "a74fbc34a255140d6dacd508375800179ddf182b",
       "inherited": false,
       "configFile": "lakefile.toml"
     },
