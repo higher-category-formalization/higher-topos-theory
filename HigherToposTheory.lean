@@ -25,6 +25,7 @@ public import HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 public import HigherToposTheory.Chapter1.SimplicialJoinDegreewise
 public import HigherToposTheory.Chapter1.SimplicialJoinComparison
 public import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
+public import HigherToposTheory.Chapter1.SimplicialJoinStructure
 public import HigherToposTheory.Chapter1.SimplicialCones
 public import HigherToposTheory.Chapter1.SimplicialOvercategories
 public import HigherToposTheory.Chapter1.SliceNerve
