@@ -2,10 +2,15 @@ module
 
 public import HigherToposTheory.Chapter1.SimplicialOvercategories
 public import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
+public import Mathlib.CategoryTheory.Join.Basic
+import LeanFormalizations.Quasicategories.JoinWithTerminal
 import Mathlib.CategoryTheory.WithTerminal.Cone
 
 /-!
-# The nerve of an ordinary slice
+# The universal property and nerve of an ordinary slice
+
+The opening paragraph on p. 42 of HTT identifies diagrams in the ordinary
+slice with functors on the join with a point having fixed right restriction.
 
 In HTT Remark 1.2.9.6, a simplex of the overcategory over a vertex
 of an ordinary nerve is a chain terminating at the chosen object.
@@ -232,6 +237,81 @@ private theorem sliceFromTerminating_naturality {I J C : Type*} [Category* I] [C
     [Category* C] {X : C} (f : I ⥤ J) (F : WithTerminal J ⥤ C) (h : F.obj WithTerminal.star = X) :
     sliceFromTerminating (WithTerminal.map f ⋙ F) h = f ⋙ sliceFromTerminating F h :=
   rfl
+
+section Ordinary
+
+open scoped CategoryTheory.Join
+open LeanFormalizations.Quasicategories.JoinWithTerminal
+
+variable {I J C : Type*} [Category* I] [Category* J] [Category* C]
+
+private def fixedRightAt (J : Type*) [Category* J] (x : Fin 1 ⥤ C) :
+    FixedRight J (x.obj 0) (Fin 1) ≃
+      { F : J ⋆ Fin 1 ⥤ C // Join.inclRight J (Fin 1) ⋙ F = x } where
+  toFun F := ⟨F.val, F.property.trans (nerveEquiv.symm_apply_apply x)⟩
+  invFun F := ⟨F.val, F.property.trans (nerveEquiv.symm_apply_apply x).symm⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- The ordinary universal property at the start of HTT §1.2.9 (p. 42).
+The category [0] is `Fin 1`. The right restriction equals the entire functor `x`. -/
+def ordinaryOvercategoryHomEquiv (J : Type*) [Category* J] (x : Fin 1 ⥤ C) :
+    (J ⥤ Over (x.obj 0)) ≃
+      { F : J ⋆ Fin 1 ⥤ C // Join.inclRight J (Fin 1) ⋙ F = x } :=
+  (terminatingSliceEquiv (x.obj 0)).symm.trans
+    ((fixedEquiv J (0 : Fin 1) (x.obj 0)).trans (fixedRightAt J x))
+
+/-- The object formulation, with the unique functor from [0] at `X`. -/
+def ordinaryOvercategoryAtHomEquiv (J : Type*) [Category* J] (X : C) :
+    (J ⥤ Over X) ≃
+      { F : J ⋆ Fin 1 ⥤ C //
+        Join.inclRight J (Fin 1) ⋙ F = (Functor.const (Fin 1)).obj X } :=
+  ordinaryOvercategoryHomEquiv J ((Functor.const (Fin 1)).obj X)
+
+variable (x : Fin 1 ⥤ C)
+
+/-- The left block is the underlying diagram in C. -/
+theorem ordinaryOvercategoryHomEquiv_inclLeft (F : J ⥤ Over (x.obj 0)) :
+    Join.inclLeft J (Fin 1) ⋙ (ordinaryOvercategoryHomEquiv J x F).val =
+      F ⋙ Over.forget (x.obj 0) := by
+  rfl
+
+/-- Each mixed edge is the corresponding structure arrow over the chosen object,
+with endpoints identified by the two restrictions. -/
+theorem ordinaryOvercategoryHomEquiv_edge (F : J ⥤ Over (x.obj 0)) (j : J) :
+    (ordinaryOvercategoryHomEquiv J x F).val.map (Join.edge j (0 : Fin 1)) ≫
+        eqToHom (CategoryTheory.Functor.congr_obj (ordinaryOvercategoryHomEquiv J x F).property 0) =
+      eqToHom (CategoryTheory.Functor.congr_obj (ordinaryOvercategoryHomEquiv_inclLeft x F) j) ≫
+        (F.obj j).hom := by
+  change (F.obj j).hom ≫ 𝟙 _ = 𝟙 _ ≫ (F.obj j).hom
+  rw [Category.comp_id, Category.id_comp]
+
+/-- Restricting the joined diagram amounts to restricting the corresponding
+diagram of arrows into the base object. -/
+theorem ordinaryOvercategoryHomEquiv_symm_naturality (f : I ⥤ J)
+    (G : { F : J ⋆ Fin 1 ⥤ C // Join.inclRight J (Fin 1) ⋙ F = x }) :
+    (ordinaryOvercategoryHomEquiv I x).symm
+        ⟨Join.mapPair f (𝟭 (Fin 1)) ⋙ G.val, G.property⟩ =
+      f ⋙ (ordinaryOvercategoryHomEquiv J x).symm G := by
+  let H := (fixedRightAt J x).symm G
+  have e :
+      (fixedEquiv I (0 : Fin 1) (x.obj 0)).symm
+          ⟨Join.mapPair f (𝟭 (Fin 1)) ⋙ H.val, H.property⟩ =
+        ⟨WithTerminal.map f ⋙ ((fixedEquiv J (0 : Fin 1) (x.obj 0)).symm H).val,
+          ((fixedEquiv J (0 : Fin 1) (x.obj 0)).symm H).property⟩ :=
+    Subtype.ext (fixedEquiv_symm_naturality (0 : Fin 1) f H)
+  exact (congrArg (terminatingSliceEquiv (x.obj 0)) e).trans
+    (sliceFromTerminating_naturality f _ _)
+
+/-- Strict naturality in every test category. -/
+theorem ordinaryOvercategoryHomEquiv_naturality (f : I ⥤ J) (F : J ⥤ Over (x.obj 0)) :
+    (ordinaryOvercategoryHomEquiv I x (f ⋙ F)).val =
+      Join.mapPair f (𝟭 (Fin 1)) ⋙ (ordinaryOvercategoryHomEquiv J x F).val := by
+  have e := ordinaryOvercategoryHomEquiv_symm_naturality x f (ordinaryOvercategoryHomEquiv J x F)
+  rw [Equiv.symm_apply_apply] at e
+  exact congrArg Subtype.val ((ordinaryOvercategoryHomEquiv I x).eq_symm_apply.mp e.symm)
+
+end Ordinary
 
 private theorem nerveSliceSimplexEquiv_naturality {C : Type u} [Category.{v} C] (X : C)
     {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌)
