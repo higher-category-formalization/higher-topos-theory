@@ -28,6 +28,7 @@ public import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 public import HigherToposTheory.Chapter1.SimplicialJoinStructure
 public import HigherToposTheory.Chapter1.SimplicialCones
 public import HigherToposTheory.Chapter1.SimplicialOvercategories
+public import HigherToposTheory.Chapter1.SimplicialJoinDetermination
 public import HigherToposTheory.Chapter1.SliceNerve
 public import HigherToposTheory.Chapter1.NerveReconstruction
 public import HigherToposTheory.Chapter1.SimplicialNerve
