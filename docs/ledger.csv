@@ -13,7 +13,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.2.5,Example,1.1.2,32,14,proved,HigherToposTheory.singularSet_kanComplex | HigherToposTheory.singularSet_quasicategory,Topological horn retractions give the Kan condition for singular simplicial sets. Mathlib supplies the passage from Kan complexes to quasicategories.
 1.1.2.6,Example,1.1.2,32,14,reused,CategoryTheory.Nerve.quasicategory,Mathlib supplies the quasicategory instance for the ordinary nerve of every category.
 1.1.2.7,Notation,1.1.2,32,14,planned,,
-1.1.3.1,Definition,1.1.3,33,15,planned,,
+1.1.3.1,Definition,1.1.3,33,15,proved,HigherToposTheory.TopologicalCategory.IsStrongEquivalence | HigherToposTheory.TopologicalCategory.isStrongEquivalence_iff,The actual enriched hom maps are homeomorphisms and each target object is isomorphic to an image in the underlying ordinary category.
 1.1.3.2,Definition,1.1.3,34,16,planned,,
 1.1.3.3,Example,1.1.3,34,16,planned,,
 1.1.3.4,Definition,1.1.3,34,16,planned,,
