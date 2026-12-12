@@ -55,6 +55,7 @@ public import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 public import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 public import HigherToposTheory.Chapter1.SimplicialOrdinaryAction
 public import HigherToposTheory.Chapter1.CoherentRealizationComponents
+public import HigherToposTheory.Chapter1.CoherentRealizationHoms
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
