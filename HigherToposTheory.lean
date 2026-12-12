@@ -86,3 +86,4 @@ public import HigherToposTheory.Chapter2.FirstOuterHornEquivalences
 public import HigherToposTheory.Chapter2.QuasicategoryKanCriterion
 public import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
 public import HigherToposTheory.Chapter2.RightMappingSpaces
+public import HigherToposTheory.Chapter2.RightMappingComparison
