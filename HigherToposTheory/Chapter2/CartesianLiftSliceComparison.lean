@@ -1,7 +1,8 @@
 module
 public import HigherToposTheory.Chapter1.SimplicialJoin
-public import HigherToposTheory.Chapter2.OvercategoryChangeBasic
+public import HigherToposTheory.Chapter2.OvercategoryRelativeBasic
 public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
+public import Mathlib.CategoryTheory.LiftingProperties.Basic
 public import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 public import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 
@@ -11,8 +12,8 @@ public import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 A prerequisite for HTT Remark 2.4.1.9 (April 9, 2017, printed p. 119).
 The construction identifies the iterated target slice with the overcategory
 of the edge and checks the target restriction and source-repeating
-degeneracy. It does not yet identify the strict-fiber pullback or prove
-finality in that fiber.
+degeneracy. It identifies the strict-fiber pullback. Finality in that fiber is not
+proved in this module.
 -/
 
 public section
@@ -374,6 +375,257 @@ theorem cartesianLiftNestedSliceIso_ambient {X Y : SSet.{u}} (e : (Δ[1] : SSet.
   simpa only [Category.id_comp] using
     cartesianLiftNestedSliceHomEquiv_ambient e p (𝟙 (simplicialOvercategory (cartesianLiftSlicePoint e)))
 
+
+section StrictFiber
+
+open CategoryTheory Limits
+
+variable {X Y : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X) (p : X ⟶ Y)
+
+abbrev cartesianLiftStrictFiber : SSet.{u} :=
+  pullback (cartesianLiftTargetSliceChange e p) (cartesianLiftSlicePoint (e ≫ p))
+
+def cartesianLiftStrictPoint : (Δ[0] : SSet.{u}) ⟶ cartesianLiftStrictFiber e p :=
+  pullback.lift (cartesianLiftSlicePoint e) (𝟙 _) (by
+    rw [Category.id_comp, cartesianLiftSlicePoint_postcomp])
+
+private theorem cartesianLiftStrictPoint_fst :
+    cartesianLiftStrictPoint e p ≫ pullback.fst _ _ = cartesianLiftSlicePoint e :=
+  pullback.lift_fst _ _ _
+
+private abbrev edgeTarget {X : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X) :=
+  SSet.stdSimplex.δ (0 : Fin 2) ≫ e
+
+abbrev targetFace : (Δ[0] : SSet.{u}) ⟶ Δ[1] :=
+  SSet.stdSimplex.δ (0 : Fin 2)
+
+private theorem cartesianLiftTargetSliceChange_eq_change :
+    cartesianLiftTargetSliceChange e p =
+      simplicialOvercategoryChange (targetFace ≫ e) (𝟙 _) p (by
+        rw [Category.id_comp, Category.assoc]) := rfl
+
+private def strictTopChange :
+    simplicialOvercategory (cartesianLiftStrictPoint e p) ⟶
+      simplicialOvercategory (cartesianLiftSlicePoint e) :=
+  simplicialOvercategoryChange (cartesianLiftStrictPoint e p) (𝟙 _) (pullback.fst _ _)
+    (by rw [Category.id_comp, cartesianLiftStrictPoint_fst])
+
+def cartesianLiftStrictSliceComparison :
+    simplicialOvercategory (cartesianLiftStrictPoint e p) ⟶ simplicialOvercategory e :=
+  strictTopChange e p ≫ (cartesianLiftNestedSliceIso e).hom
+
+private def sourceRepeat {Y : SSet.{u}} (g : (Δ[1] : SSet.{u}) ⟶ Y) :
+    (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory g :=
+  cartesianLiftDoubleSlicePoint g ≫ (cartesianLiftNestedSliceIso g).hom
+
+private theorem sourceRepeat_restrict {Y : SSet.{u}} (g : (Δ[1] : SSet.{u}) ⟶ Y) :
+    sourceRepeat g ≫ simplicialOvercategoryRestrict targetFace rfl = cartesianLiftSlicePoint g := by
+  apply (simplicialOvercategoryHomEquiv (targetFace ≫ g) Δ[0]).injective
+  apply Subtype.ext
+  rw [simplicialOvercategoryHomEquiv_restrict, sourceRepeat, cartesianLiftNestedSliceIso_hom_comp,
+    cartesianLiftNestedSliceHomEquiv_target]
+  -- This projection is the constant point of the nested slice.
+  have h :
+      (simplicialOvercategoryHomEquiv (cartesianLiftSlicePoint g) Δ[0]
+        (cartesianLiftDoubleSlicePoint g)).val =
+        SSet.stdSimplex.isTerminalObj₀.from _ ≫ cartesianLiftSlicePoint g := by
+    unfold cartesianLiftDoubleSlicePoint
+    rw [Equiv.apply_symm_apply]
+  rw [h, ← Category.assoc, SSet.stdSimplex.isTerminalObj₀.hom_ext
+    (simplicialJoinInl _ _ ≫ SSet.stdSimplex.isTerminalObj₀.from _) (𝟙 _), Category.id_comp]
+
+def cartesianLiftStrictFiberToRelative :
+    cartesianLiftStrictFiber e p ⟶ relativeSimplicialOvercategory targetFace e p :=
+  pullback.lift (pullback.fst (cartesianLiftTargetSliceChange e p) (cartesianLiftSlicePoint (e ≫ p)))
+    (pullback.snd (cartesianLiftTargetSliceChange e p) (cartesianLiftSlicePoint (e ≫ p)) ≫
+      sourceRepeat (e ≫ p)) (by
+    rw [Category.assoc, sourceRepeat_restrict]
+    exact pullback.condition)
+
+
+private theorem strictTopChange_homEquiv {T : SSet.{u}}
+    (f : T ⟶ simplicialOvercategory (cartesianLiftStrictPoint e p)) :
+    (simplicialOvercategoryHomEquiv (cartesianLiftSlicePoint e) T (f ≫ strictTopChange e p)).val =
+      (simplicialOvercategoryHomEquiv (cartesianLiftStrictPoint e p) T f).val ≫ pullback.fst _ _ := by
+  rw [strictTopChange, simplicialOvercategoryHomEquiv_change,
+    ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
+
+private theorem strictTop_restrict :
+    cartesianLiftStrictSliceComparison e p ≫ simplicialOvercategoryRestrict targetFace rfl =
+      simplicialOvercategoryProjection (cartesianLiftStrictPoint e p) ≫
+        pullback.fst (cartesianLiftTargetSliceChange e p) (cartesianLiftSlicePoint (e ≫ p)) := by
+  let T := simplicialOvercategory (cartesianLiftStrictPoint e p)
+  apply (simplicialOvercategoryHomEquiv (targetFace ≫ e) T).injective
+  apply Subtype.ext
+  rw [simplicialOvercategoryHomEquiv_restrict, cartesianLiftStrictSliceComparison, cartesianLiftNestedSliceIso_hom_comp,
+    cartesianLiftNestedSliceHomEquiv_target]
+  congr 1
+  have h₁ := strictTopChange_homEquiv e p (𝟙 T)
+  have h₂ := simplicialOvercategoryProjection_homEquiv (cartesianLiftStrictPoint e p) (𝟙 T)
+  rw [Category.id_comp] at h₁ h₂
+  rw [h₁, ← Category.assoc, ← h₂]
+
+private theorem strictTopChange_ambient :
+    strictTopChange e p ≫ cartesianLiftNestedSliceChange e p =
+      (simplicialOvercategoryProjection (cartesianLiftStrictPoint e p) ≫
+        pullback.snd (cartesianLiftTargetSliceChange e p) (cartesianLiftSlicePoint (e ≫ p))) ≫
+          cartesianLiftDoubleSlicePoint (e ≫ p) := by
+  let a := cartesianLiftStrictPoint e p
+  let T := simplicialOvercategory a
+  let g := e ≫ p
+  let b := cartesianLiftSlicePoint g
+  let v : T ⟶ Δ[0] := simplicialOvercategoryProjection a ≫
+    pullback.snd (cartesianLiftTargetSliceChange e p) b
+  change _ = v ≫ _
+  apply (simplicialOvercategoryHomEquiv b T).injective
+  apply Subtype.ext
+  rw [cartesianLiftNestedSliceChange_homEquiv, simplicialOvercategoryHomEquiv_naturality]
+  have h₁ := strictTopChange_homEquiv e p (𝟙 T)
+  rw [Category.id_comp] at h₁
+  rw [h₁, Category.assoc]
+  refine (congrArg (fun k => (simplicialOvercategoryHomEquiv a T (𝟙 T)).val ≫ k)
+    (pullback.condition (f := cartesianLiftTargetSliceChange e p) (g := b))).trans ?_
+  have hc : (simplicialOvercategoryHomEquiv b Δ[0] (cartesianLiftDoubleSlicePoint g)).val =
+      SSet.stdSimplex.isTerminalObj₀.from _ ≫ b := by
+    unfold cartesianLiftDoubleSlicePoint
+    rw [Equiv.apply_symm_apply]
+  rw [hc]
+  have ht :
+      (simplicialOvercategoryHomEquiv a T (𝟙 T)).val ≫ pullback.snd (cartesianLiftTargetSliceChange e p) b =
+        simplicialJoinBifunctor.map (v ×ₘ 𝟙 _) ≫ SSet.stdSimplex.isTerminalObj₀.from _ :=
+    SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+  simpa only [Category.assoc] using congrArg (fun k => k ≫ b) ht
+
+private theorem strictTop_postcomp :
+    cartesianLiftStrictSliceComparison e p ≫ simplicialOvercategoryPostcomp e p =
+      (simplicialOvercategoryProjection (cartesianLiftStrictPoint e p) ≫
+        pullback.snd (cartesianLiftTargetSliceChange e p)
+          (cartesianLiftSlicePoint (e ≫ p))) ≫ sourceRepeat (e ≫ p) := by
+  rw [cartesianLiftStrictSliceComparison, Category.assoc, ← cartesianLiftNestedSliceIso_ambient, ← Category.assoc,
+    strictTopChange_ambient, Category.assoc, sourceRepeat]
+
+private theorem strictSquare_comm :
+    cartesianLiftStrictSliceComparison e p ≫ simplicialOvercategoryRelativeComparison targetFace e p =
+      simplicialOvercategoryProjection (cartesianLiftStrictPoint e p) ≫ cartesianLiftStrictFiberToRelative e p := by
+  apply pullback.hom_ext
+  · rw [Category.assoc, simplicialOvercategoryRelativeComparison_fst, strictTop_restrict,
+      Category.assoc, cartesianLiftStrictFiberToRelative, pullback.lift_fst]
+  · simp only [Category.assoc, simplicialOvercategoryRelativeComparison_snd, strictTop_postcomp,
+      cartesianLiftStrictFiberToRelative, pullback.lift_snd]
+
+
+private theorem strictTop_injective {T : SSet.{u}}
+    {f g : T ⟶ simplicialOvercategory (cartesianLiftStrictPoint e p)}
+    (h : f ≫ cartesianLiftStrictSliceComparison e p = g ≫ cartesianLiftStrictSliceComparison e p) : f = g := by
+  apply (simplicialOvercategoryHomEquiv (cartesianLiftStrictPoint e p) T).injective
+  apply Subtype.ext
+  apply pullback.hom_ext
+  · have h' : f ≫ strictTopChange e p = g ≫ strictTopChange e p := by
+      apply (cancel_mono (cartesianLiftNestedSliceIso e).hom).mp
+      simpa only [cartesianLiftStrictSliceComparison, Category.assoc] using h
+    rw [← strictTopChange_homEquiv, ← strictTopChange_homEquiv, h']
+  · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+
+private def strictProbeExtension {T : SSet.{u}}
+    (f : T ⟶ simplicialOvercategory e) (k : T ⟶ cartesianLiftStrictFiber e p)
+    (w : f ≫ simplicialOvercategoryRelativeComparison targetFace e p = k ≫ cartesianLiftStrictFiberToRelative e p) :
+    {l : T ⟶ simplicialOvercategory (cartesianLiftStrictPoint e p) //
+      l ≫ cartesianLiftStrictSliceComparison e p = f ∧ l ≫ simplicialOvercategoryProjection (cartesianLiftStrictPoint e p) = k} := by
+  let g := e ≫ p
+  let b := cartesianLiftSlicePoint g
+  let A := cartesianLiftStrictFiber e p
+  let a := cartesianLiftStrictPoint e p
+  let F : A ⟶ simplicialOvercategory (edgeTarget e) := pullback.fst _ _
+  let G : A ⟶ Δ[0] := pullback.snd _ _
+  let n := f ≫ (cartesianLiftNestedSliceIso e).inv
+  let h := simplicialOvercategoryHomEquiv (cartesianLiftSlicePoint e) T n
+  have hn : n ≫ (cartesianLiftNestedSliceIso e).hom = f := by simp [n]
+  have hpost : f ≫ simplicialOvercategoryPostcomp e p = k ≫ G ≫ sourceRepeat g := by
+    have hh := congrArg (fun m : T ⟶ relativeSimplicialOvercategory targetFace e p =>
+      m ≫ pullback.snd _ _) w
+    simpa only [Category.assoc, simplicialOvercategoryRelativeComparison_snd, cartesianLiftStrictFiberToRelative,
+      pullback.lift_snd, G] using hh
+  have hN : n ≫ cartesianLiftNestedSliceChange e p = (k ≫ G) ≫ cartesianLiftDoubleSlicePoint g := by
+    apply (cancel_mono (cartesianLiftNestedSliceIso g).hom).mp
+    have hA := cartesianLiftNestedSliceIso_ambient e p
+    change cartesianLiftNestedSliceChange e p ≫ (cartesianLiftNestedSliceIso g).hom =
+      (cartesianLiftNestedSliceIso e).hom ≫ simplicialOvercategoryPostcomp e p at hA
+    rw [Category.assoc, hA, ← Category.assoc n, hn]
+    simpa only [sourceRepeat, Category.assoc] using hpost
+  have hconst :
+      (simplicialOvercategoryHomEquiv b Δ[0] (cartesianLiftDoubleSlicePoint g)).val =
+        SSet.stdSimplex.isTerminalObj₀.from _ ≫ b := by
+    unfold cartesianLiftDoubleSlicePoint
+    rw [Equiv.apply_symm_apply]
+  have hp : h.val ≫ cartesianLiftTargetSliceChange e p = SSet.stdSimplex.isTerminalObj₀.from _ ≫ b := by
+    rw [← cartesianLiftNestedSliceChange_homEquiv, hN, simplicialOvercategoryHomEquiv_naturality, hconst]
+    have ht : simplicialJoinBifunctor.map (k ≫ G ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+        SSet.stdSimplex.isTerminalObj₀.from _ = SSet.stdSimplex.isTerminalObj₀.from _ :=
+      SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+    simpa only [Category.assoc] using congrArg (fun m => m ≫ b) ht
+  let L : simplicialJoin T Δ[0] ⟶ A :=
+    pullback.lift h.val (SSet.stdSimplex.isTerminalObj₀.from _) hp
+  have hLF : L ≫ F = h.val := pullback.lift_fst _ _ _
+  have hLG : L ≫ G = SSet.stdSimplex.isTerminalObj₀.from _ := pullback.lift_snd _ _ _
+  have hL : simplicialJoinInr T Δ[0] ≫ L = a := by
+    apply pullback.hom_ext
+    · rw [Category.assoc, hLF, h.property, cartesianLiftStrictPoint_fst]
+    · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+  let l := (simplicialOvercategoryHomEquiv a T).symm ⟨L, hL⟩
+  have hl : (simplicialOvercategoryHomEquiv a T l).val = L :=
+    congrArg Subtype.val (Equiv.apply_symm_apply _ _)
+  have hlTop : l ≫ cartesianLiftStrictSliceComparison e p = f := by
+    have hh : l ≫ strictTopChange e p = n := by
+      apply (simplicialOvercategoryHomEquiv (cartesianLiftSlicePoint e) T).injective
+      apply Subtype.ext
+      rw [strictTopChange_homEquiv, hl, hLF]
+    rw [cartesianLiftStrictSliceComparison, ← Category.assoc, hh, hn]
+  refine ⟨l, hlTop, ?_⟩
+  apply pullback.hom_ext
+  · have hk := congrArg (fun m : T ⟶ relativeSimplicialOvercategory targetFace e p =>
+      m ≫ pullback.fst _ _) w
+    have hk' : f ≫ simplicialOvercategoryRestrict targetFace rfl = k ≫ F := by
+      simpa only [Category.assoc, simplicialOvercategoryRelativeComparison_fst, cartesianLiftStrictFiberToRelative,
+        pullback.lift_fst, F] using hk
+    rw [Category.assoc, ← strictTop_restrict e p, ← Category.assoc, hlTop, hk']
+  · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+
+/-- The overcategory projection in the strict target-slice fiber is the
+base change of the Cartesian-edge comparison along the source-repeating point. -/
+theorem cartesianLiftStrictFiber_isPullback :
+    IsPullback (cartesianLiftStrictSliceComparison e p) (simplicialOvercategoryProjection (cartesianLiftStrictPoint e p))
+      (simplicialOvercategoryRelativeComparison targetFace e p) (cartesianLiftStrictFiberToRelative e p) := by
+  apply IsPullback.of_isLimit' ⟨strictSquare_comm e p⟩
+  apply PullbackCone.isLimitAux'
+  intro q
+  obtain ⟨l, hl, hr⟩ := strictProbeExtension e p q.fst q.snd q.condition
+  refine ⟨l, ?_, ?_, ?_⟩
+  · exact hl
+  · exact hr
+  · intro m hm _
+    apply strictTop_injective e p
+    exact hm.trans hl.symm
+
+
+/-- Every testing map which lifts against the Cartesian-edge comparison also lifts against
+the actual strict target-slice projection, by the strict-fiber pullback square. -/
+theorem cartesianLiftStrictProjection_hasLiftingProperty {U V : SSet.{u}} (j : U ⟶ V)
+    (hj : HasLiftingProperty j (simplicialOvercategoryRelativeComparison targetFace e p)) :
+    HasLiftingProperty j (simplicialOvercategoryProjection (cartesianLiftStrictPoint e p)) := by
+  constructor
+  intro f g sq
+  let sq' : CommSq (f ≫ cartesianLiftStrictSliceComparison e p) j
+      (simplicialOvercategoryRelativeComparison targetFace e p)
+      (g ≫ cartesianLiftStrictFiberToRelative e p) :=
+    ⟨by rw [Category.assoc, strictSquare_comm, ← Category.assoc, sq.w, Category.assoc]⟩
+  let _ := hj.sq_hasLift sq'
+  let P := cartesianLiftStrictFiber_isPullback e p
+  refine CommSq.HasLift.mk' ⟨P.lift sq'.lift g sq'.fac_right, ?_, P.lift_snd _ _ _⟩
+  apply P.hom_ext
+  · rw [Category.assoc, P.lift_fst, sq'.fac_left]
+  · rw [Category.assoc, P.lift_snd, sq.w]
+
+end StrictFiber
 end
 end HigherToposTheory.CartesianLiftSliceComparison
 end

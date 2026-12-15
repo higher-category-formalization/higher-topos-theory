@@ -38,6 +38,27 @@ example :
       (cartesianLiftNestedSliceIso e).hom ≫ simplicialOvercategoryPostcomp e p :=
   cartesianLiftNestedSliceIso_ambient _ _
 
+/-- Check the actual strict-fiber pullback over a nonconstant lifted edge. -/
+example :
+    let e : (Δ[1] : SSet.{0}) ⟶ Δ[2] := SSet.stdSimplex.δ (2 : Fin 3)
+    let p : (Δ[2] : SSet.{0}) ⟶ Δ[1] := SSet.stdSimplex.map (SimplexCategory.σ 0)
+    IsPullback (cartesianLiftStrictSliceComparison e p)
+      (simplicialOvercategoryProjection (cartesianLiftStrictPoint e p))
+      (simplicialOvercategoryRelativeComparison targetFace e p) (cartesianLiftStrictFiberToRelative e p) :=
+  cartesianLiftStrictFiber_isPullback _ _
+
+
+/-- The same nonconstant lifted edge uses the actual strict projection in the lifting theorem. -/
+example {U V : SSet.{0}} (j : U ⟶ V) :
+    let e : (Δ[1] : SSet.{0}) ⟶ Δ[2] := SSet.stdSimplex.δ (2 : Fin 3)
+    let p : (Δ[2] : SSet.{0}) ⟶ Δ[1] := SSet.stdSimplex.map (SimplexCategory.σ 0)
+    HasLiftingProperty j (simplicialOvercategoryRelativeComparison targetFace e p) →
+      HasLiftingProperty j (simplicialOvercategoryProjection (cartesianLiftStrictPoint e p)) :=
+  cartesianLiftStrictProjection_hasLiftingProperty _ _ j
+
+#print axioms cartesianLiftStrictProjection_hasLiftingProperty
+
+#print axioms cartesianLiftStrictFiber_isPullback
 #print axioms cartesianLiftSlicePoint_postcomp
 #print axioms cartesianLiftNestedSliceIso_ambient
 #print axioms cartesianLiftNestedSliceIso
