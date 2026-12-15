@@ -56,6 +56,21 @@ example {U V : SSet.{0}} (j : U ⟶ V) :
       HasLiftingProperty j (simplicialOvercategoryProjection (cartesianLiftStrictPoint e p)) :=
   cartesianLiftStrictProjection_hasLiftingProperty _ _ j
 
+
+/-- The strict comparison also specializes over the genuinely nondegenerate identity base edge. -/
+example :
+    let e : (Δ[1] : SSet.{0}) ⟶ Δ[2] := SSet.stdSimplex.δ (1 : Fin 3)
+    let p : (Δ[2] : SSet.{0}) ⟶ Δ[1] := SSet.stdSimplex.map (SimplexCategory.σ 0)
+    e ≫ p = 𝟙 (Δ[1] : SSet.{0}) ∧
+      IsPullback (cartesianLiftStrictSliceComparison e p)
+        (simplicialOvercategoryProjection (cartesianLiftStrictPoint e p))
+        (simplicialOvercategoryRelativeComparison targetFace e p) (cartesianLiftStrictFiberToRelative e p) := by
+  refine ⟨?_, cartesianLiftStrictFiber_isPullback _ _⟩
+  change SSet.stdSimplex.map (SimplexCategory.δ (1 : Fin 3)) ≫
+      SSet.stdSimplex.map (SimplexCategory.σ (0 : Fin 2)) = _
+  rw [← SSet.stdSimplex.map_comp, SimplexCategory.δ_comp_σ_succ' (by decide)]
+  exact CategoryTheory.Functor.map_id SSet.stdSimplex _
+
 #print axioms cartesianLiftStrictProjection_hasLiftingProperty
 
 #print axioms cartesianLiftStrictFiber_isPullback

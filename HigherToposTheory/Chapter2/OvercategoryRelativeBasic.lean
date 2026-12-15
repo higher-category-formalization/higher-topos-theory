@@ -20,6 +20,7 @@ namespace HigherToposTheory
 noncomputable section
 
 /-- The overcategory projection retains the free left factor of a join extension. -/
+@[expose]
 def simplicialOvercategoryProjection {K C : SSet.{u}} (p : K ⟶ C) :
     simplicialOvercategory p ⟶ C :=
   simplicialJoinInl (simplicialOvercategory p) K ≫
@@ -36,6 +37,7 @@ theorem simplicialOvercategoryProjection_homEquiv {K C Y : SSet.{u}} (p : K ⟶ 
   rfl
 
 /-- Restriction of the fixed diagram under an unchanged ambient simplicial set. -/
+@[expose]
 def simplicialOvercategoryRestrict {A B C : SSet.{u}} {p : B ⟶ C} {r : A ⟶ C}
     (i : A ⟶ B) (hi : i ≫ p = r) : simplicialOvercategory p ⟶ simplicialOvercategory r :=
   simplicialOvercategoryChange p i (𝟙 C) (by simpa only [Category.comp_id] using hi)
