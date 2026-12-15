@@ -26,19 +26,6 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- Postcomposition on overcategories with the diagram shape fixed. -/
-abbrev simplicialOvercategoryPostcomp {B X S : SSet.{u}} (p : B ⟶ X) (q : X ⟶ S) :
-    simplicialOvercategory p ⟶ simplicialOvercategory (p ≫ q) :=
-  simplicialOvercategoryChange p (𝟙 B) q (Category.id_comp _)
-
-/-- Postcomposition on overcategories acts by postcomposition of the actual join extension. -/
-theorem simplicialOvercategoryHomEquiv_postcomp {B X S Y : SSet.{u}}
-    (p : B ⟶ X) (q : X ⟶ S) (z : Y ⟶ simplicialOvercategory p) :
-    (simplicialOvercategoryHomEquiv (p ≫ q) Y (z ≫ simplicialOvercategoryPostcomp p q)).val =
-      (simplicialOvercategoryHomEquiv p Y z).val ≫ q := by
-  rw [simplicialOvercategoryPostcomp, simplicialOvercategoryHomEquiv_change,
-    ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
-
 /-- The pullback in the overcategory assertion of HTT Proposition 2.1.2.1. -/
 abbrev relativeSimplicialOvercategory {A B X S : SSet.{u}}
     (k : A ⟶ B) (p : B ⟶ X) (q : X ⟶ S) : SSet.{u} :=

@@ -1,6 +1,6 @@
 module
 public import HigherToposTheory.Chapter1.SimplicialJoin
-public import HigherToposTheory.Chapter1.SimplicialOvercategories
+public import HigherToposTheory.Chapter2.OvercategoryChangeBasic
 public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 public import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 public import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
@@ -308,6 +308,71 @@ theorem cartesianLiftNestedSliceIso_constant {X : SSet.{u}} (e : (Δ[1] : SSet.{
   unfold cartesianLiftSlicePoint
   rw [Equiv.apply_symm_apply]
   simpa only [Category.assoc] using (congrArg (fun k => k ≫ e) cartesianLiftPointCollapse)
+
+/-- Change the ambient simplicial set in the target slice of an edge, with
+its target written as the target of the postcomposed edge. -/
+def cartesianLiftTargetSliceChange {X Y : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X) (p : X ⟶ Y) :
+    simplicialOvercategory (SSet.stdSimplex.δ (0 : Fin 2) ≫ e) ⟶
+      simplicialOvercategory (SSet.stdSimplex.δ (0 : Fin 2) ≫ (e ≫ p)) :=
+  simplicialOvercategoryChange (SSet.stdSimplex.δ (0 : Fin 2) ≫ e) (𝟙 _) p (by
+    rw [Category.id_comp, Category.assoc])
+
+private theorem cartesianLiftTargetSliceChange_homEquiv {X Y T : SSet.{u}}
+    (e : (Δ[1] : SSet.{u}) ⟶ X) (p : X ⟶ Y)
+    (f : T ⟶ simplicialOvercategory (SSet.stdSimplex.δ (0 : Fin 2) ≫ e)) :
+    (simplicialOvercategoryHomEquiv (SSet.stdSimplex.δ (0 : Fin 2) ≫ (e ≫ p)) T
+      (f ≫ cartesianLiftTargetSliceChange e p)).val =
+      (simplicialOvercategoryHomEquiv (SSet.stdSimplex.δ (0 : Fin 2) ≫ e) T f).val ≫ p := by
+  rw [cartesianLiftTargetSliceChange, simplicialOvercategoryHomEquiv_change,
+    ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
+
+/-- Ambient postcomposition sends the chosen vertex in the target slice to
+the vertex classified by the postcomposed edge. -/
+theorem cartesianLiftSlicePoint_postcomp {X Y : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X) (p : X ⟶ Y) :
+    cartesianLiftSlicePoint e ≫ cartesianLiftTargetSliceChange e p =
+      cartesianLiftSlicePoint (e ≫ p) := by
+  apply (simplicialOvercategoryHomEquiv _ Δ[0]).injective
+  apply Subtype.ext
+  rw [cartesianLiftTargetSliceChange_homEquiv]
+  unfold cartesianLiftSlicePoint
+  simp only [Equiv.apply_symm_apply, Category.assoc]
+
+/-- Change the ambient simplicial set in the iterated target slice. -/
+def cartesianLiftNestedSliceChange {X Y : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X) (p : X ⟶ Y) :
+    simplicialOvercategory (cartesianLiftSlicePoint e) ⟶
+      simplicialOvercategory (cartesianLiftSlicePoint (e ≫ p)) :=
+  simplicialOvercategoryChange (cartesianLiftSlicePoint e) (𝟙 _) (cartesianLiftTargetSliceChange e p)
+    (by rw [Category.id_comp, cartesianLiftSlicePoint_postcomp])
+
+private theorem cartesianLiftNestedSliceChange_homEquiv {X Y T : SSet.{u}}
+    (e : (Δ[1] : SSet.{u}) ⟶ X) (p : X ⟶ Y) (f : T ⟶ simplicialOvercategory (cartesianLiftSlicePoint e)) :
+    (simplicialOvercategoryHomEquiv (cartesianLiftSlicePoint (e ≫ p)) T
+      (f ≫ cartesianLiftNestedSliceChange e p)).val =
+      (simplicialOvercategoryHomEquiv (cartesianLiftSlicePoint e) T f).val ≫ cartesianLiftTargetSliceChange e p := by
+  rw [cartesianLiftNestedSliceChange, simplicialOvercategoryHomEquiv_change,
+    ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
+
+private theorem cartesianLiftNestedSliceHomEquiv_ambient {X Y T : SSet.{u}}
+    (e : (Δ[1] : SSet.{u}) ⟶ X) (p : X ⟶ Y) (f : T ⟶ simplicialOvercategory (cartesianLiftSlicePoint e)) :
+    cartesianLiftNestedSliceHomEquiv (e ≫ p) T (f ≫ cartesianLiftNestedSliceChange e p) =
+      cartesianLiftNestedSliceHomEquiv e T f ≫ simplicialOvercategoryPostcomp e p := by
+  apply (simplicialOvercategoryHomEquiv (e ≫ p) T).injective
+  apply Subtype.ext
+  rw [simplicialOvercategoryHomEquiv_postcomp, cartesianLiftNestedSliceHomEquiv_val,
+    cartesianLiftNestedSliceHomEquiv_val, cartesianLiftNestedSliceChange_homEquiv,
+    cartesianLiftTargetSliceChange_homEquiv, Category.assoc]
+
+/-- The iterated-slice comparison is natural in the ambient simplicial set,
+for the actual Book postcomposition map on the slice over the edge. -/
+theorem cartesianLiftNestedSliceIso_ambient {X Y : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X) (p : X ⟶ Y) :
+    cartesianLiftNestedSliceChange e p ≫ (cartesianLiftNestedSliceIso (e ≫ p)).hom =
+      (cartesianLiftNestedSliceIso e).hom ≫ simplicialOvercategoryPostcomp e p := by
+  rw [cartesianLiftNestedSliceIso_hom_comp]
+  have h := cartesianLiftNestedSliceIso_hom_comp e (𝟙 (simplicialOvercategory (cartesianLiftSlicePoint e)))
+  rw [Category.id_comp] at h
+  rw [h]
+  simpa only [Category.id_comp] using
+    cartesianLiftNestedSliceHomEquiv_ambient e p (𝟙 (simplicialOvercategory (cartesianLiftSlicePoint e)))
 
 end
 end HigherToposTheory.CartesianLiftSliceComparison

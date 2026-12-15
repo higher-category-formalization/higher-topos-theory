@@ -30,6 +30,16 @@ example : SimplexCategory.σ (0 : Fin 2) ≠ SimplexCategory.σ (1 : Fin 2) := b
   have hh := congrArg (fun f : (⦋2⦌ ⟶ ⦋1⦌) => f.toOrderHom (1 : Fin 3)) h
   exact (by decide : (0 : Fin 2) ≠ 1) hh
 
+/-- Ambient postcomposition through the collapse of the first edge of Δ². -/
+example :
+    let e : (Δ[1] : SSet.{0}) ⟶ Δ[2] := SSet.stdSimplex.δ (2 : Fin 3)
+    let p : (Δ[2] : SSet.{0}) ⟶ Δ[1] := SSet.stdSimplex.map (SimplexCategory.σ 0)
+    cartesianLiftNestedSliceChange e p ≫ (cartesianLiftNestedSliceIso (e ≫ p)).hom =
+      (cartesianLiftNestedSliceIso e).hom ≫ simplicialOvercategoryPostcomp e p :=
+  cartesianLiftNestedSliceIso_ambient _ _
+
+#print axioms cartesianLiftSlicePoint_postcomp
+#print axioms cartesianLiftNestedSliceIso_ambient
 #print axioms cartesianLiftNestedSliceIso
 #print axioms cartesianLiftNestedSliceHomEquiv_naturality
 #print axioms cartesianLiftNestedSliceHomEquiv_target
