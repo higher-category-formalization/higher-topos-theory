@@ -35,19 +35,6 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- Restriction of the fixed diagram under an unchanged ambient simplicial set. -/
-def simplicialOvercategoryRestrict {A B C : SSet.{u}} {p : B ⟶ C} {r : A ⟶ C}
-    (i : A ⟶ B) (hi : i ≫ p = r) : simplicialOvercategory p ⟶ simplicialOvercategory r :=
-  simplicialOvercategoryChange p i (𝟙 C) (by simpa only [Category.comp_id] using hi)
-
-/-- Restriction of overcategories precomposes in the fixed factor of each probe's join. -/
-theorem simplicialOvercategoryHomEquiv_restrict {A B C Y : SSet.{u}}
-    {p : B ⟶ C} {r : A ⟶ C} (i : A ⟶ B) (hi : i ≫ p = r)
-    (z : Y ⟶ simplicialOvercategory p) :
-    (simplicialOvercategoryHomEquiv r Y (z ≫ simplicialOvercategoryRestrict i hi)).val =
-      simplicialJoinBifunctor.map (𝟙 Y ×ₘ i) ≫ (simplicialOvercategoryHomEquiv p Y z).val := by
-  rw [simplicialOvercategoryRestrict, simplicialOvercategoryHomEquiv_change, Category.comp_id]
-
 /-- Restriction of overcategories leaves the projection to the ambient simplicial set unchanged. -/
 theorem simplicialOvercategoryRestrict_projection {A B C : SSet.{u}} {p : B ⟶ C} {r : A ⟶ C}
     (i : A ⟶ B) (hi : i ≫ p = r) :

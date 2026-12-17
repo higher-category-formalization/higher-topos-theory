@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter2.OvercategoryRightFibration
+public import HigherToposTheory.Chapter2.OvercategoryChangeBasic
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
 
 /-!
@@ -27,37 +28,6 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
-
-/-- Restrict the fixed diagram and postcompose with an ambient simplicial map. -/
-def simplicialOvercategoryChange {A K C D : SSet.{u}} (p : K ⟶ C) {r : A ⟶ D}
-    (i : A ⟶ K) (q : C ⟶ D) (h : i ≫ p ≫ q = r) :
-    simplicialOvercategory p ⟶ simplicialOvercategory r := by
-  let U := simplicialOvercategory p
-  let z := simplicialOvercategoryHomEquiv p U (𝟙 U)
-  refine (simplicialOvercategoryHomEquiv r U).symm
-    ⟨simplicialJoinBifunctor.map (𝟙 U ×ₘ i) ≫ z.val ≫ q, ?_⟩
-  rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc,
-    ← Category.assoc (simplicialJoinInr U K), z.property, h]
-
-/-- On each simplicial probe, change of diagram and ambient simplicial set
-acts on the actual join extension. -/
-theorem simplicialOvercategoryHomEquiv_change {A K C D Y : SSet.{u}}
-    (p : K ⟶ C) {r : A ⟶ D} (i : A ⟶ K) (q : C ⟶ D) (h : i ≫ p ≫ q = r)
-    (x : Y ⟶ simplicialOvercategory p) :
-    (simplicialOvercategoryHomEquiv r Y (x ≫ simplicialOvercategoryChange p i q h)).val =
-      simplicialJoinBifunctor.map (𝟙 Y ×ₘ i) ≫
-        (simplicialOvercategoryHomEquiv p Y x).val ≫ q := by
-  let U := simplicialOvercategory p
-  let z := simplicialOvercategoryHomEquiv p U (𝟙 U)
-  have hc : (simplicialOvercategoryHomEquiv r U (simplicialOvercategoryChange p i q h)).val =
-      simplicialJoinBifunctor.map (𝟙 U ×ₘ i) ≫ z.val ≫ q := by
-    unfold simplicialOvercategoryChange
-    rw [Equiv.apply_symm_apply]
-  have hx := simplicialOvercategoryHomEquiv_naturality p x (𝟙 U)
-  rw [Category.comp_id] at hx
-  rw [simplicialOvercategoryHomEquiv_naturality, hc, hx]
-  simp only [U, z, ← Category.assoc, ← Functor.map_comp, prod_comp,
-    Category.id_comp, Category.comp_id]
 
 /-- Projection of an overcategory change is the ambient map on the projection. -/
 theorem simplicialOvercategoryChange_projection {A K C D : SSet.{u}}

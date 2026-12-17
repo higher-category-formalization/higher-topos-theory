@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter2.RightHornJoinMonomorphism
+public import HigherToposTheory.Chapter2.OvercategoryRelativeBasic
 public import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 public import HigherToposTheory.Chapter1.SimplicialJoinComparison
 public import LeanFormalizations.Quasicategories.OvercategoryRightFibration
@@ -30,22 +31,6 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
-
-/-- The overcategory projection retains the free left factor of a join extension. -/
-def simplicialOvercategoryProjection {K C : SSet.{u}} (p : K ⟶ C) :
-    simplicialOvercategory p ⟶ C :=
-  simplicialJoinInl (simplicialOvercategory p) K ≫
-    (simplicialOvercategoryHomEquiv p _ (𝟙 _)).val
-
-/-- Projecting any probe of the overcategory restricts its extension to the free factor. -/
-theorem simplicialOvercategoryProjection_homEquiv {K C Y : SSet.{u}} (p : K ⟶ C)
-    (x : Y ⟶ simplicialOvercategory p) :
-    x ≫ simplicialOvercategoryProjection p =
-      simplicialJoinInl Y K ≫ (simplicialOvercategoryHomEquiv p Y x).val := by
-  have h := simplicialOvercategoryHomEquiv_naturality p x (𝟙 (simplicialOvercategory p))
-  rw [Category.comp_id] at h
-  rw [h, ← Category.assoc, simplicialJoinInl_naturality, Category.assoc]
-  rfl
 
 local notation "sharedUnder" => LeanFormalizations.Quasicategories.simplicialJoinUnderRight
 local notation "sharedOver" => LeanFormalizations.Quasicategories.leftJoinExtensions
