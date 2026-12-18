@@ -1,0 +1,104 @@
+name: One-off Book 315 exact-head build
+
+on:
+  push:
+    branches: [ci/book-315-hosted-pilot]
+    paths: ['.github/workflows/book-315-hosted-pilot.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: book-315-hosted-pilot
+  cancel-in-progress: false
+
+jobs:
+  exact-head:
+    if: github.repository == 'higher-category-formalization/higher-topos-theory'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      LEAN_NUM_THREADS: '4'
+    steps:
+      - name: Record resources and check out the published draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h .
+          free -h
+          test "$(df -Pk . | awk 'NR==2 {print $4}')" -ge 8388608
+          git init -q book
+          git -C book remote add origin https://github.com/higher-category-formalization/higher-topos-theory.git
+          git -C book fetch -q --depth=1 origin ccbe1cb532a3baf10d806b2d5bbeff84a7592dc3
+          git -C book checkout -q --detach FETCH_HEAD
+          test "$(git -C book rev-parse HEAD)" = ccbe1cb532a3baf10d806b2d5bbeff84a7592dc3
+          git -C book rev-parse HEAD
+          sha256sum book/lean-toolchain book/lake-manifest.json
+      - name: Install Lean and resolve the checked-in package locks
+        working-directory: book
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends elan
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
+          lake env lean --version | tee /tmp/book-pilot-version
+          grep -F 'version 4.36.0,' /tmp/book-pilot-version
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import subprocess
+          manifest = json.loads(Path('lake-manifest.json').read_text())
+          packages = {p['name'].strip('«»'): p for p in manifest['packages']}
+          assert manifest['packagesDir'] == '.lake/packages'
+          assert packages['mathlib']['rev'] == 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+          assert packages['lean-formalizations']['rev'] == '6e96c78fe982b6fe0a0d54042403859fd87e27f4'
+          for name, p in packages.items():
+              assert p['type'] == 'git'
+              out = subprocess.check_output(['git', '-C', f'.lake/packages/{name}', 'rev-parse', 'HEAD'], text=True).strip()
+              assert out == p['rev'], (name, out, p['rev'])
+              print(name, out)
+          PY
+          test -z "$(git status --porcelain --untracked-files=no)"
+          df -h .
+      - name: Fetch only the Mathlib cache used by these source trees
+        working-directory: book
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          roots = ['HigherToposTheory.lean', 'HigherToposTheory', 'Examples', 'tests',
+                   '.lake/packages/lean-formalizations/LeanFormalizations.lean',
+                   '.lake/packages/lean-formalizations/LeanFormalizations']
+          modules = set()
+          for root in map(Path, roots):
+              for file in ([root] if root.is_file() else root.rglob('*.lean')):
+                  modules.update(re.findall(r'^(?:(?:public|private|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?(Mathlib\.[\w.]+)', file.read_text(), re.M))
+          if not modules:
+              raise RuntimeError('no project Mathlib imports found')
+          print(f'{len(modules)} direct Mathlib imports', flush=True)
+          subprocess.run(['lake', 'exe', 'cache', 'get', *sorted(modules)], check=True)
+          PY
+          df -h .
+          free_kib=$(df -Pk . | awk 'NR==2 {print $4}')
+          if (( free_kib < 3670016 )); then
+            echo 'Not enough free space after the selected cache; stopping before the full build.'
+            exit 70
+          fi
+      - name: Run the default full Book build and root axiom audit
+        working-directory: book
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=30s 50m lake --wfail build
+          timeout --kill-after=30s 7m lake env lean -DwarningAsError=true tests/AxiomAudit.lean
+          test "$(git rev-parse HEAD)" = ccbe1cb532a3baf10d806b2d5bbeff84a7592dc3
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Record remaining disk
+        if: always()
+        shell: bash
+        run: df -h .
