@@ -1017,7 +1017,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.1.1.5,Remark,6.1.1,552,534,planned,,
 6.1.1.6,Fact,6.1.1,553,535,proved,HigherToposTheory.effectiveTypeEquivalenceRelation | HigherToposTheory.effectiveEpi_iff_surjective_types,Every internal equivalence relation on a type is the kernel pair of its ordinary quotient and the quotient is its coequalizer. A map of types is an effective epimorphism exactly when it is surjective.
 6.1.2.1,Example,6.1.2,554,536,proved,HigherToposTheory.GroupoidObjectsInSets.groupoidsEquivGroupoidObjects | HigherToposTheory.GroupoidObjectsInSets.evaluationIso | HigherToposTheory.GroupoidObjectsInSets.families_objectsRepresentedBy | HigherToposTheory.GroupoidObjectsInSets.families_arrowsRepresentedBy,"The ordinary groupoid objects are groupoid-valued presheaves on sets with representable object and total-arrow presheaves. Evaluation along the points of each probe gives an isomorphism to the families in the groupoid at a singleton. Families are represented by the literal object and total-arrow sets. The two constructions give an equivalence of categories with natural transformations as morphisms."
-6.1.2.2,Definition,6.1.2,554,536,planned,,
+6.1.2.2,Definition,6.1.2,554,536,proved,HigherToposTheory.SimplicialObjectIn | HigherToposTheory.AugmentedSimplicialObjectIn | HigherToposTheory.simplicialObjectCategory | HigherToposTheory.augmentedSimplicialObjectCategory | HigherToposTheory.AugmentedSimplicialObjectIn.forget_degree,Uses the literal opposite simplex and augmented simplex nerves and their function quasicategories. Restriction preserves each original degree.
 6.1.2.3,Remark,6.1.2,555,537,proved,HigherToposTheory.ordinarySimplicialObjectNerveIso | HigherToposTheory.uncurry_ordinarySimplicialObjectNerveIso | HigherToposTheory.ordinarySimplicialObjectNerveIso_natural,For an ordinary small category D in any universe the actual function simplicial set from the opposite nerve of the simplex category to the nerve of D is isomorphic to the nerve of Mathlib’s ordinary simplicial object category. The domain is raised with AsSmall and the comparison preserves evaluation and commutes with postcomposition in D.
 6.1.2.4,Lemma,6.1.2,555,537,proved,HigherToposTheory.trivialKanFibrations_of_bijective_vertices_of_higher_horn_lifts,"Actual lifting in dimensions at least two, vertex bijectivity, a Kan target and geometric weak equivalence imply an actual trivial Kan fibration. The proof derives a Kan source, then recovers the exact lifts of both one-dimensional horns."
 6.1.2.5,Notation,6.1.2,556,538,planned,,
@@ -1027,7 +1027,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.1.2.9,Proposition,6.1.2,559,541,planned,,
 6.1.2.10,Notation,6.1.2,559,541,planned,,
 6.1.2.11,Proposition,6.1.2,559,541,planned,,
-6.1.2.12,Notation,6.1.2,561,543,planned,,
+6.1.2.12,Notation,6.1.2,561,543,proved,HigherToposTheory.simplicialObjectAugmentationIso | HigherToposTheory.augmentedSimplicialObjectConeEquiv | HigherToposTheory.IsGeometricRealization,The opposite augmented simplex nerve is the right cone on the ordinary index. Its base inclusion and empty-ordinal vertex identify an augmented colimit extension with a geometric realization.
 6.1.2.13,Remark,6.1.2,561,543,planned,,
 6.1.2.14,Definition,6.1.2,561,543,planned,,
 6.1.2.15,Remark,6.1.2,561,543,planned,,
