@@ -275,7 +275,7 @@ private theorem enrichedHomCongr_eqToHom {A : SmallSimplicialCategory.{u}}
   exact congrArg (fun e ↦ e.hom)
     (Iso.eHomCongr_refl (C := ForgetEnrichment SSet.{u} A) SSet.{u} x y)
 
-private theorem homMap_congr_functor {A C : SmallSimplicialCategory.{u}}
+theorem homMap_congr_functor {A C : SmallSimplicialCategory.{u}}
     {g k : A ⟶ C} (h : g = k) {x y : A} {a b : C}
     (hgx : g.obj x = a) (hgy : g.obj y = b) (hkx : k.obj x = a) (hky : k.obj y = b) :
     homMap g hgx hgy = homMap k hkx hky := by
@@ -298,8 +298,8 @@ private theorem strictEnrichedSection_comp {A C : SmallSimplicialCategory.{u}} (
   rw [inverseHom_map, enrichedHomCongr_eqToHom, eqToHom_trans, eqToHom_refl]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem mono_of_enrichedFullyFaithful_obj_injective {A C : SmallSimplicialCategory.{u}}
-    (f : A ⟶ C) (hf : FullyFaithful f) (hi : Function.Injective f.obj) : Mono f where
+theorem mono_of_enrichedFullyFaithful_obj_injective {A C : SmallSimplicialCategory.{u}}
+    (f : A ⟶ C) (hf : ∀ a b, IsIso (f.map a b)) (hi : Function.Injective f.obj) : Mono f where
   right_cancellation {T} g k h := by
     let e (x : T) : g.obj x = k.obj x := hi (congrArg (fun t : T ⟶ C ↦ t.obj x) h)
     refine EnrichedFunctor.ext SSet.{u} e ?_
@@ -330,7 +330,10 @@ private def joinEvaluationIso (X : SSet.{u}) : asSCat (joinHomPresheaf X) ≅ re
   refine ⟨f, g, (cancel_mono f).mp ?_, hgf⟩
   rw [Category.assoc, hgf, Category.comp_id, Category.id_comp]
 
-private def correspondenceMapAlong {A B : SmallSimplicialCategory.{u}}
+/-- A map of presheaves over an enriched functor induces the map of their
+one-apex correspondences. -/
+@[expose]
+def correspondenceMapAlong {A B : SmallSimplicialCategory.{u}}
     {P : SimplicialPresheaf A} {Q : SimplicialPresheaf B} (g : A ⟶ B)
     (m : ∀ x, P.value x ⟶ Q.value (g.obj x))
     (hm : ∀ x y, P.action x y ≫ m x =
@@ -429,7 +432,7 @@ private def homPresheafCorrespondenceMap :
 end
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem correspondenceMapAlong_inclusion {A B : SmallSimplicialCategory.{u}}
+theorem correspondenceMapAlong_inclusion {A B : SmallSimplicialCategory.{u}}
     {P : SimplicialPresheaf A} {Q : SimplicialPresheaf B} (g : A ⟶ B)
     (m : ∀ x, P.value x ⟶ Q.value (g.obj x))
     (hm : ∀ x y, P.action x y ≫ m x =
