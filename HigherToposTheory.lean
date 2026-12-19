@@ -264,6 +264,7 @@ public import HigherToposTheory.Chapter5.CoherentCollageCylinder
 public import HigherToposTheory.Chapter2.PointBaseStraightening
 public import HigherToposTheory.Chapter2.PointBaseTopologicalStraightening
 public import HigherToposTheory.Chapter2.OrdinalStraightening
+public import HigherToposTheory.Chapter2.OrdinaryCoherentBase
 public import HigherToposTheory.Chapter2.CoherentUnstraighteningFiber
 public import HigherToposTheory.Chapter2.CoherentPresheafCorrespondence
 public import HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
@@ -324,6 +325,9 @@ public import HigherToposTheory.Chapter3.MarkedSliceAdjunctions
 public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter3.MarkedHornSliceGenerators
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
+public import HigherToposTheory.Chapter3.RelativeNerve
+public import HigherToposTheory.Chapter3.RelativeNerveMixedHoms
+public import HigherToposTheory.Chapter3.RelativeNerveUnstraightening
 public import HigherToposTheory.Chapter3.MarkedCartesianRecognition
 public import HigherToposTheory.Chapter3.CountableKanGenerators
 public import HigherToposTheory.Chapter3.MarkedMappingOverPoint
