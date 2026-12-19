@@ -434,6 +434,7 @@ public import HigherToposTheory.Chapter6.EffectiveRelationsInSets
 public import HigherToposTheory.Chapter6.GroupoidObjectsInSets
 public import HigherToposTheory.Chapter6.SemiSimplexCofinality
 public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
+public import HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
 public import HigherToposTheory.Chapter4.CategoryOfSimplices
 public import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
 public import HigherToposTheory.Chapter4.OrdinaryNerveUniverse
