@@ -642,7 +642,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.3.6,Remark,5.2.3,368,350,planned,,
 5.2.4.1,Lemma,5.2.4,368,350,planned,,
 5.2.4.2,Proposition,5.2.4,368,350,planned,,
-5.2.4.3,Proposition,5.2.4,369,351,planned,,
+5.2.4.3,Proposition,5.2.4,369,351,proved,HigherToposTheory.isQuasicategoryLeftAdjoint_of_fiberInitialSection,A section of a Cartesian fibration of quasicategories that is initial in its strict fibers is left adjoint to the given projection. The Cartesian interval correspondence of the projection has an associated left cylinder whose first-horn lift uses fiber-initial boundary lifting.
 5.2.4.4,Proposition,5.2.4,370,352,proved,HigherToposTheory.isCartesianFibration_simplicialCorrespondenceProjection_iff,"The coherent nerve projection of a locally Kan simplicial correspondence is Cartesian exactly when postcomposition by a chosen arrow into each target object induces homotopy equivalences on the original simplicial Homs. Apply HTT Proposition 2.4.1.10 to the actual enriched Hom square over the discrete interval."
 5.2.4.5,Corollary,5.2.4,370,352,planned,,The coherent nerve of the enriched collage has a cylinder with both endpoint maps and the native vertical arrows. The Cartesian and coCartesian comparison for the enriched adjunction remains open.
 5.2.4.6,Proposition,5.2.4,371,353,planned,,
