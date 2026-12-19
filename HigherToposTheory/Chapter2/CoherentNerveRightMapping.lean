@@ -358,7 +358,7 @@ theorem coherentNerveRightMappingIso_naturality (F : C ⟶ D) :
 
 /-- HTT Proposition 2.2.2.13 for the actual nerve vertices of two given objects
 of a small simplicial category in a common object and Hom universe. -/
-def coherentNerveRightMappingIsoOfObjects (X Y : C) :
+@[expose] def coherentNerveRightMappingIsoOfObjects (X Y : C) :
     rightMappingSpace ((coherentNerveVertexEquiv C).symm X) ((coherentNerveVertexEquiv C).symm Y) ≅
       (rightMappingSingular v).obj (X ⟶[SSet.{u}] Y) := by
   let E := coherentNerveVertexEquiv C
@@ -366,6 +366,18 @@ def coherentNerveRightMappingIsoOfObjects (X Y : C) :
     (rightMappingSingular v).mapIso (eqToIso (by
       change (E (E.symm X) ⟶[SSet.{u}] E (E.symm Y)) = _
       rw [E.apply_symm_apply, E.apply_symm_apply]))
+
+/-- The comparison at specified objects is the transpose after transporting
+the two actual counit labels to those objects. -/
+theorem coherentNerveRightMappingIsoOfObjects_hom (X Y : C) :
+    (coherentNerveRightMappingIsoOfObjects X Y).hom =
+      coherentRightMappingAdjunction.homEquiv _ _
+        (coherentNerveRightMappingComposite ((coherentNerveVertexEquiv C).symm X)
+          ((coherentNerveVertexEquiv C).symm Y) ≫
+          eqToHom (by simp only [Equiv.apply_symm_apply])) := by
+  unfold coherentNerveRightMappingIsoOfObjects
+  rw [Iso.trans_hom, coherentNerveRightMappingIso_hom]
+  exact (coherentRightMappingAdjunction.homEquiv_naturality_right _ _).symm
 
 /-- On a Kan Hom the strict comparison followed by the coherent counit is
 a geometric weak equivalence, through the actual Q-counit. -/
