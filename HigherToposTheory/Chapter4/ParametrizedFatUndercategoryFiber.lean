@@ -73,7 +73,9 @@ private theorem terminalComparison_spec (p : K ⟶ Y) {Z : SSet.{u}} (f : Z ⟶ 
   simp only [Equiv.coe_fn_mk, homEquiv_apply_val]
   rfl
 
-private theorem mapRight_terminal (K : Over S) {A B : Over S} (f : A ⟶ B) :
+/-- Over a terminal base, the comparison of fat joins is natural in the free variable. -/
+@[reassoc]
+theorem mapRight_terminalIso (K : Over S) {A B : Over S} (f : A ⟶ B) :
     (RelativeFatJoin.mapRight K A f).left ≫ (RelativeFatJoin.terminalIso K B hS).hom =
       (RelativeFatJoin.terminalIso K A hS).hom ≫ fatJoin.map (𝟙 K.left) f.left := by
   apply RelativeFatJoin.hom_ext
@@ -109,7 +111,7 @@ private theorem terminalComparison_naturality (p : K ⟶ Y) {Z Z' : SSet.{u}}
     Over.OverMorphism.ext rfl
   rw [hcomp, extend_naturality, Over.comp_left, ← Category.assoc, ← Category.assoc]
   congr 1
-  have h := mapRight_terminal hS K f'
+  have h := mapRight_terminalIso hS K f'
   have invEq := congrArg (fun α => (RelativeFatJoin.terminalIso K (unitOver hS Z) hS).inv ≫
     α ≫ (RelativeFatJoin.terminalIso K (unitOver hS Z') hS).inv) h
   simpa only [Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id, Category.comp_id,
@@ -138,6 +140,17 @@ theorem terminalIso_projection (p : K ⟶ Y) :
   have hr := congrArg (·.left) (inr_extend p (liftOver hS (𝟙 (obj p).left) : unitOver hS _ ⟶ obj p))
   rw [← Category.id_comp (projection p).left]
   exact hr
+
+/-- The terminal comparison intertwines the universal bijections: a map into the relative fat
+undercategory, followed by `terminalIso`, corresponds to the restriction of its relative fat join
+extension along the comparison of fat joins over a terminal base. -/
+theorem homEquiv_terminalIso (p : K ⟶ Y) {Z : SSet.{u}} (f : Z ⟶ (obj p).left) :
+    (fatUndercategoryHomEquiv p.left Z (f ≫ (terminalIso hS p).hom)).val =
+      (RelativeFatJoin.terminalIso K (Over.mk (hS.from Z)) hS).inv ≫
+        (extend p (Over.homMk f (hS.hom_ext _ _) : Over.mk (hS.from Z) ⟶ obj p)).left := by
+  change (fatUndercategoryHomEquiv p.left Z (f ≫ terminalComparison hS p _ (𝟙 _))).val = _
+  rw [← terminalComparison_naturality, Category.comp_id, terminalComparison_spec]
+  rfl
 
 /-- The strict fiber over a vertex is the absolute fat slice of the pulled-back diagram. -/
 def vertexIso (p : K ⟶ Y) (s : (Δ[0] : SSet.{u}) ⟶ S) :
