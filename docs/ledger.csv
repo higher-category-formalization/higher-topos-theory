@@ -1536,7 +1536,7 @@ A.1.5.6,Lemma,A.1.5,818,800,planned,,
 A.1.5.7,Lemma,A.1.5,819,801,planned,,
 A.1.5.8,Lemma,A.1.5,820,802,planned,,
 A.1.5.9,Lemma,A.1.5,821,803,planned,,
-A.1.5.10,Lemma,A.1.5,823,805,planned,,
+A.1.5.10,Lemma,A.1.5,823,805,proved,HigherToposTheory.exists_compact_pushout_of_retract,"For a retract in the arrow category of a pushout of a compact arrow, constructs a compact arrow in its weak saturation and an actual pushout square giving the retract. Only the source of the retract needs a filtered presentation by compact objects."
 A.1.5.11,Lemma,A.1.5,824,806,planned,,
 A.1.5.12,Proposition,A.1.5,826,808,planned,,
 A.1.5.13,Corollary,A.1.5,827,809,planned,,
