@@ -345,6 +345,7 @@ public import HigherToposTheory.Chapter3.MarkedPrismGenerators
 public import HigherToposTheory.Chapter3.SimplicialCylinderPrismComparison
 public import HigherToposTheory.Chapter3.MarkedMappingSimplexGluing
 public import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
+public import HigherToposTheory.Chapter3.EnrichedHomWordComparison
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts
 public import HigherToposTheory.Chapter3.FinalVertexMarkedPrism
 public import HigherToposTheory.Chapter3.MarkedInternalHom

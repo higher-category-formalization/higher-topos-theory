@@ -1629,7 +1629,7 @@ A.3.1.12,Corollary,A.3.1,874,856,planned,,
 A.3.2.1,Definition,A.3.2,875,857,planned,,
 A.3.2.2,Remark,A.3.2,875,857,planned,,
 A.3.2.3,Remark,A.3.2,875,857,planned,,
-A.3.2.4,Proposition,A.3.2,876,858,planned,,
+A.3.2.4,Proposition,A.3.2,876,858,planned,HigherToposTheory.EnrichedHomWordComparison.isGeometricEquivalence_of_walkingArrowCobaseChange,"The single walking-arrow attachment case of left properness is proved for the actual enriched pushout. The attaching map of simplicial sets is an arbitrary subcomplex inclusion. The comparison preserves the two original legs and is a geometric equivalence by the finite word pushouts and their sequential colimit. The full model structure remains planned."
 A.3.2.5,Remark,A.3.2,879,861,planned,,
 A.3.2.6,Remark,A.3.2,879,861,planned,,
 A.3.2.7,Definition,A.3.2,879,861,planned,,
