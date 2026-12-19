@@ -1515,7 +1515,7 @@ A.1.2.5,Proposition,A.1.2,808,790,planned,,
 A.1.2.6,Remark,A.1.2,809,791,planned,,
 A.1.2.7,Corollary,A.1.2,809,791,planned,,
 A.1.2.8,Remark,A.1.2,810,792,planned,,
-A.1.3.1,Example,A.1.3,811,793,planned,,
+A.1.3.1,Example,A.1.3,811,793,proved,HigherToposTheory.CartesianMonoidalChoices.cartesianMonoidalCategory_ofHasFiniteProducts | HigherToposTheory.CartesianMonoidalChoices.tensorObj_eq_product | HigherToposTheory.CartesianMonoidalChoices.tensorUnit_eq_terminal | HigherToposTheory.CartesianMonoidalChoices.associator_hom_fst | HigherToposTheory.CartesianMonoidalChoices.associator_hom_snd_fst | HigherToposTheory.CartesianMonoidalChoices.associator_hom_snd_snd | HigherToposTheory.CartesianMonoidalChoices.leftUnitor_hom | HigherToposTheory.CartesianMonoidalChoices.rightUnitor_hom | HigherToposTheory.CartesianMonoidalChoices.comparison | HigherToposTheory.CartesianMonoidalChoices.comparisonIsMonoidal | HigherToposTheory.CartesianMonoidalChoices.tensorComparison_hom_unique | HigherToposTheory.CartesianMonoidalChoices.unitComparison_hom_unique | HigherToposTheory.CartesianMonoidalChoices.comparisonInverse_μ | HigherToposTheory.CartesianMonoidalChoices.comparisonInverse_ε,Mathlib gives the Cartesian monoidal structure on chosen finite products. The identity comparison between two choices is a monoidal equivalence with the unique product and terminal comparison maps. The example checks reversed product factors and distinct terminal object choices in Type.
 A.1.3.2,Remark,A.1.3,812,794,planned,,
 A.1.3.3,Remark,A.1.3,812,794,planned,,
 A.1.3.4,Definition,A.1.3,812,794,planned,,
