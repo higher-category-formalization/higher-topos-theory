@@ -323,7 +323,8 @@ theorem simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence (F : C ⥤
 section Opposite
 
 /-- Reversal of the ordinal `[n]`, as a functor to its opposite category. -/
-private def revFunctor (n : ℕ) : Fin (n + 1) ⥤ (Fin (n + 1))ᵒᵖ where
+@[expose]
+def revFunctor (n : ℕ) : Fin (n + 1) ⥤ (Fin (n + 1))ᵒᵖ where
   obj i := op i.rev
   map h := (homOfLE (Fin.rev_le_rev.2 (leOfHom h))).op
 
@@ -349,10 +350,15 @@ private theorem revFunctor_comp_op {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) :
 
 variable (A : Type*) [Category* A]
 
+/-- Read an ordinary chain backwards as a chain in its opposite category. -/
+@[expose]
+def reverseNerveChain {n : ℕ} (x : ComposableArrows A n) : ComposableArrows Aᵒᵖ n :=
+  ((revFunctor n).leftOp ⋙ x).rightOp
+
 /-- A chain of `Aᵒᵖ`, read backwards, is a chain of `A`. -/
 private def nerveOpObjEquiv (n : ℕ) : ComposableArrows Aᵒᵖ n ≃ ComposableArrows A n where
   toFun x := revFunctor n ⋙ x.leftOp
-  invFun y := ((revFunctor n).leftOp ⋙ y).rightOp
+  invFun := reverseNerveChain A
   left_inv x := by
     change (((revFunctor n).leftOp ⋙ revFunctor n) ⋙ x.leftOp).rightOp = x
     rw [leftOp_comp_revFunctor]
@@ -376,6 +382,11 @@ def nerveOpIso : nerve Aᵒᵖ ≅ (nerve A).op :=
     rintro ⟨⟨m⟩⟩ ⟨⟨n⟩⟩ ⟨f⟩
     ext x
     exact nerveOpObjEquiv_map A f x)
+
+/-- The inverse comparison on a simplex is reversal of its ordinary chain. -/
+theorem nerveOpIso_inv_app {n : ℕ} (x : ComposableArrows A n) :
+    (nerveOpIso A).inv.app (op ⦋n⦌) (opObjEquiv.symm x) = reverseNerveChain A x := by
+  rfl
 
 /-- Vertex `i` of the reversed chain is vertex `i.rev` of the chain in `Aᵒᵖ`. -/
 @[simp]
