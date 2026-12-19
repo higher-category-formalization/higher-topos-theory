@@ -304,6 +304,7 @@ public import HigherToposTheory.Chapter4.RightAnodyneJoins
 public import HigherToposTheory.Chapter5.FilteredContractible
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
 public import HigherToposTheory.Chapter5.DiagonalCofinal
+public import HigherToposTheory.Chapter5.FilteredPosetTestConverse
 public import HigherToposTheory.Chapter4.IntervalMappingSpaces
 public import HigherToposTheory.Chapter4.IntervalNecklaceReplacement
 public import HigherToposTheory.Chapter4.CategoricalIntervals
