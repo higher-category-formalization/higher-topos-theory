@@ -14,7 +14,7 @@ filtered colimits, at a cardinal in an independent universe. -/
 open CategoryTheory Opposite SSet HigherToposTheory
 open LeanFormalizations.Quasicategories
   (isInitial_iff_boundary pointUndercategoryIdentity isInitial_pointUndercategoryIdentity)
-open scoped CategoryTheory.Prod Simplicial
+open scoped Cardinal CategoryTheory.Prod Simplicial
 
 universe u v
 
@@ -65,7 +65,7 @@ private theorem restrict_walkingArrowColimit :
   rw [stdSimplex.δ_zero_eq_const]
   exact SSet.comp_const _ _
 
-example {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
+private theorem walkingArrow_isFilteredColimit {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
     IsKappaFiltered (Δ[1] : SSet.{u}) κ ∧
       IsColimitDiagram walkingArrowColimit.{u} ∧
       IsColimitDiagram (simplicialRightConeFunctor.map (stdSimplex.δ (0 : Fin 2)) ≫
@@ -93,6 +93,27 @@ private theorem point_has_filtered_colimits {κ : Cardinal.{v}} (hκ : κ.IsRegu
 
 example : IsKappaContinuous (𝟙 (Δ[0] : SSet.{0})) (Cardinal.aleph0.{1}) :=
   IsKappaContinuous.id (point_has_filtered_colimits Cardinal.isRegular_aleph0)
+
+-- A pair of witnesses at distinct regular cardinals composes at the larger one.
+example : IsKappaContinuous (𝟙 (Δ[0] : SSet.{0})) (ℵ₁ : Cardinal.{1}) := by
+  have h₀ : IsKappaContinuous (𝟙 (Δ[0] : SSet.{0})) Cardinal.aleph0.{1} :=
+    IsKappaContinuous.id (point_has_filtered_colimits Cardinal.isRegular_aleph0)
+  have h₁ : IsKappaContinuous (𝟙 (Δ[0] : SSet.{0})) (ℵ₁ : Cardinal.{1}) :=
+    IsKappaContinuous.id (point_has_filtered_colimits Cardinal.isRegular_aleph_one)
+  simpa only [Category.comp_id, max_eq_right Cardinal.aleph0_lt_aleph_one.le] using
+    h₀.comp_max h₁
+
+-- Enlarging the bound still preserves the original colimit of a diagram with
+-- a nondegenerate edge.
+example {D : SSet.{0}} {F : (Δ[1] : SSet.{0}) ⟶ D}
+    (hF : IsKappaContinuous F Cardinal.aleph0.{1}) :
+    IsColimitDiagram (walkingArrowColimit ≫ F) := by
+  have hShape : IsKappaFiltered (Δ[1] : SSet.{0}) (ℵ₁ : Cardinal.{1}) :=
+    (walkingArrow_isFilteredColimit Cardinal.isRegular_aleph_one).1
+  have hCone : IsColimitDiagram walkingArrowColimit.{0} :=
+    (walkingArrow_isFilteredColimit Cardinal.isRegular_aleph_one.{1}).2.1
+  exact (hF.of_le Cardinal.isRegular_aleph_one Cardinal.aleph0_lt_aleph_one.le).preserves_colimit
+    hShape walkingArrowColimit hCone
 
 end
 

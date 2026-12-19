@@ -16,7 +16,10 @@ right cone and agrees with printed initiality in a quasicategory by
 `isColimitDiagram_iff_isHInitial` in `Chapter4.InfinityColimitComparison`.
 
 The diagram shapes and ambient quasicategories are in a common simplicial
-universe, while the regular cardinal has its own universe. The preservation
+universe, while the regular cardinal has its own universe. Enlarging the
+regular cardinal preserves continuity, as in
+[HTT Definition 5.4.2.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=443)
+(April 2017, printed p. 425). The preservation
 test reduces to nerves of `κ`-filtered posets given the supply of cofinal maps
 asserted by Proposition 5.3.1.18. The reduction uses Proposition 4.1.1.8 on
 both the original and the postcomposed cocone.
@@ -43,6 +46,19 @@ structure HasKappaFilteredColimits (C : SSet.{u}) (κ : Cardinal.{v}) : Prop whe
     ∃ c : simplicialRightCone K ⟶ C,
       simplicialRightConeDiagram.app K ≫ c = p ∧ IsColimitDiagram c
 
+/-- A `τ`-filtered shape is `κ`-filtered for every regular `κ ≤ τ`. -/
+theorem IsKappaFiltered.of_le {K : SSet.{u}} {κ τ : Cardinal.{v}}
+    (hK : IsKappaFiltered K τ) (hκ : κ.IsRegular) (h : κ ≤ τ) : IsKappaFiltered K κ :=
+  (isKappaFiltered_iff_shared K κ).2 (((isKappaFiltered_iff_shared K τ).1 hK).of_le hκ h)
+
+/-- The same colimit cones suffice at a larger regular cardinal. -/
+theorem HasKappaFilteredColimits.of_le {C : SSet.{u}} {κ τ : Cardinal.{v}}
+    (hC : HasKappaFilteredColimits C κ) (hτ : τ.IsRegular) (h : κ ≤ τ) :
+    HasKappaFilteredColimits C τ where
+  quasicategory := hC.quasicategory
+  isRegular := hτ
+  exists_colimit hK p := hC.exists_colimit (hK.of_le hC.isRegular h) p
+
 /-- A functor with domain admitting small `κ`-filtered colimits is
 `κ`-continuous when it preserves every such colimit. -/
 structure IsKappaContinuous {C D : SSet.{u}} (F : C ⟶ D) (κ : Cardinal.{v}) : Prop where
@@ -53,6 +69,14 @@ structure IsKappaContinuous {C D : SSet.{u}} (F : C ⟶ D) (κ : Cardinal.{v}) :
   /-- Postcomposition preserves `κ`-filtered colimit diagrams. -/
   preserves_colimit {K : SSet.{u}} (hK : IsKappaFiltered K κ)
     (c : simplicialRightCone K ⟶ C) (hc : IsColimitDiagram c) : IsColimitDiagram (c ≫ F)
+
+/-- A `κ`-continuous functor is continuous at every larger regular cardinal. -/
+theorem IsKappaContinuous.of_le {C D : SSet.{u}} {F : C ⟶ D} {κ τ : Cardinal.{v}}
+    (hF : IsKappaContinuous F κ) (hτ : τ.IsRegular) (h : κ ≤ τ) :
+    IsKappaContinuous F τ where
+  domain := hF.domain.of_le hτ h
+  codomain := hF.codomain
+  preserves_colimit hK c hc := hF.preserves_colimit (hK.of_le hF.domain.isRegular h) c hc
 
 /-- The identity functor preserves small `κ`-filtered colimits. -/
 theorem IsKappaContinuous.id {C : SSet.{u}} {κ : Cardinal.{v}}
@@ -71,6 +95,16 @@ theorem IsKappaContinuous.comp {C D E : SSet.{u}} {κ : Cardinal.{v}}
   preserves_colimit {K} hK c hc :=
     (congrArg (IsColimitDiagram (K := K)) (Category.assoc c F G)).mp
       (hG.preserves_colimit hK _ (hF.preserves_colimit hK c hc))
+
+/-- Functors with different continuity cardinals compose at their maximum. -/
+theorem IsKappaContinuous.comp_max {C D E : SSet.{u}} {κ τ : Cardinal.{v}}
+    {F : C ⟶ D} {G : D ⟶ E} (hF : IsKappaContinuous F κ) (hG : IsKappaContinuous G τ) :
+    IsKappaContinuous (F ≫ G) (max κ τ) := by
+  rcases le_total κ τ with h | h
+  · rw [max_eq_right h]
+    exact (hF.of_le hG.domain.isRegular h).comp hG
+  · rw [max_eq_left h]
+    exact hF.comp (hG.of_le hF.domain.isRegular h)
 
 /-- Cofinal reindexing preserves and detects colimit diagrams on the actual
 right cones, with the same cone point. -/

@@ -787,7 +787,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.2.2,Proposition,5.4.2,441,423,planned,,
 5.4.2.3,Example,5.4.2,442,424,planned,,
 5.4.2.4,Lemma,5.4.2,442,424,planned,,
-5.4.2.5,Definition,5.4.2,443,425,planned,,
+5.4.2.5,Definition,5.4.2,443,425,planned,HigherToposTheory.HasKappaFilteredColimits.of_le | HigherToposTheory.IsKappaContinuous.of_le | HigherToposTheory.IsKappaContinuous.comp_max,Continuity at a regular cardinal implies continuity at every larger regular cardinal on the original colimit diagrams. Functors continuous at different regular cardinals compose at their maximum. The accessibility definition remains planned.
 5.4.2.6,Remark,5.4.2,443,425,planned,,
 5.4.2.7,Example,5.4.2,443,425,planned,,
 5.4.2.8,Lemma,5.4.2,443,425,proved,HigherToposTheory.smallFilteredSubposet_exhaustion_of_isCardinalFiltered | HigherToposTheory.exists_small_filtered_superset | HigherToposTheory.isCardinalFiltered_smallFilteredSubposet | HigherToposTheory.iUnion_smallFilteredSubposet | HigherToposTheory.isColimit_smallFilteredSubposetCocone,"The printed cardinal-power hypothesis yields a small filtered enlargement of every small subset. All such subsets form a filtered inclusion poset at the larger cardinal and cover the original poset. The inclusion cocone on underlying types is colimiting. The two regular cardinals may be equal. The general construction only requires filteredness at the smaller cardinal. The source theorem specializes it to the printed larger-cardinal assumption."
