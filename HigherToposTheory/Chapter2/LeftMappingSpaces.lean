@@ -30,7 +30,7 @@ namespace HigherToposTheory
 
 noncomputable section
 
-open LeanFormalizations.Quasicategories (leftMappingSpace leftMappingSpaceMap leftMappingSpaceHomEquiv
+open LeanFormalizations.Quasicategories (joinExtensionsProjection leftMappingSpace leftMappingSpaceMap leftMappingSpaceHomEquiv
   leftMappingSpaceMap_homEquiv leftMappingSpaceHomEquiv_standard_val)
 
 /-- The strict cocone fiber of a single vertex is the shared left mapping space. -/
@@ -39,6 +39,16 @@ def simplicialUndercategoryPointFiberIsoLeftMappingSpace {C : SSet.{u}} (a x : C
       leftMappingSpace a x :=
   simplicialUndercategoryFiberIsoShared (SSet.const a) (SSet.const x)
 
+
+/-- The left mapping-space comparison retains the actual undercategory leg. -/
+@[reassoc]
+theorem simplicialUndercategoryPointFiberIsoLeftMappingSpace_fst {C : SSet.{u}}
+    (a x : C _⦋0⦌) :
+    (simplicialUndercategoryPointFiberIsoLeftMappingSpace a x).hom ≫
+        pullback.fst (joinExtensionsProjection (SSet.const a : Δ[0] ⟶ C)) (SSet.const x) =
+      pullback.fst (simplicialUndercategoryProjection (SSet.const a : Δ[0] ⟶ C)) (SSet.const x) ≫
+        (simplicialUndercategoryIsoShared (SSet.const a : Δ[0] ⟶ C)).hom :=
+  simplicialUndercategoryFiberIsoShared_fst _ _
 
 /-- The actual ambient-change map of the shared left mapping spaces. -/
 def leftMappingSpacePostcomp {C D : SSet.{u}} (q : C ⟶ D) (a x : C _⦋0⦌) :

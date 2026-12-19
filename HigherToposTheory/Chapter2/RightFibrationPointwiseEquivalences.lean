@@ -11,6 +11,7 @@ public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 public import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import LeanFormalizations.Quasicategories.RightAnodyneCylinderEndpoint
 import all LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
+import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import all LeanFormalizations.Quasicategories.CylinderEndpointInnerFibration
 import LeanFormalizations.Quasicategories.TrivialVertexFiberCriterion
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
@@ -88,6 +89,51 @@ private theorem rlp_monomorphisms_sectionSpacePostcompose {A X Y S : SSet.{u}}
 has the original constant base projection. -/
 @[expose] def SimplicialHomotopicOver {S : SSet.{u}} {P Q : Over S} (f g : P ⟶ Q) : Prop :=
   ∃ H : SSet.Homotopy f.left g.left, H.h ≫ Q.hom = fst P.left Δ[1] ≫ P.hom
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Precomposition by a map over the base preserves a homotopy over the base. -/
+theorem SimplicialHomotopicOver.precomp {S : SSet.{u}} {P Q R : Over S}
+    {f g : Q ⟶ R} (h : SimplicialHomotopicOver f g) (a : P ⟶ Q) :
+    SimplicialHomotopicOver (a ≫ f) (a ≫ g) := by
+  obtain ⟨H, hH⟩ := h
+  refine ⟨simplicialHomotopyOfCylinder ((a.left ▷ Δ[1]) ≫ H.h) ?_ ?_, ?_⟩
+  · rw [SSet.ι₀_comp_assoc, H.h₀, Over.comp_left]
+  · rw [SSet.ι₁_comp_assoc, H.h₁, Over.comp_left]
+  · change ((a.left ▷ Δ[1]) ≫ H.h) ≫ R.hom = _
+    rw [Category.assoc, hH, CartesianMonoidalCategory.whiskerRight_fst_assoc, Over.w a]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A simplicial homotopy over the base pulls back along any base map. -/
+theorem SimplicialHomotopicOver.baseChange {S T : SSet.{u}} {P Q : Over S}
+    {f g : P ⟶ Q} (h : SimplicialHomotopicOver f g) (p : T ⟶ S) :
+    SimplicialHomotopicOver ((Over.pullback p).map f) ((Over.pullback p).map g) := by
+  obtain ⟨H, hH⟩ := h
+  let A := pullback P.hom p
+  let B := pullback Q.hom p
+  let w : A ⊗ Δ[1] ⟶ B :=
+    pullback.lift ((pullback.fst P.hom p ▷ Δ[1]) ≫ H.h)
+      (fst A Δ[1] ≫ pullback.snd P.hom p) (by
+        rw [Category.assoc, hH, CartesianMonoidalCategory.whiskerRight_fst_assoc,
+          pullback.condition, Category.assoc])
+  refine ⟨simplicialHomotopyOfCylinder w ?_ ?_, pullback.lift_snd _ _ _⟩
+  · apply pullback.hom_ext
+    · rw [Category.assoc, show w ≫ pullback.fst _ _ = _ from pullback.lift_fst _ _ _,
+        SSet.ι₀_comp_assoc, H.h₀]
+      exact (pullback.lift_fst _ _ _).symm
+    · rw [Category.assoc, show w ≫ pullback.snd Q.hom p =
+          fst A Δ[1] ≫ pullback.snd P.hom p from pullback.lift_snd _ _ _,
+        ← Category.assoc]
+      exact (congrArg (fun m : A ⟶ A ↦ m ≫ pullback.snd P.hom p) (SSet.ι₀_fst A)).trans
+        ((Category.id_comp _).trans (pullback.lift_snd _ _ _).symm)
+  · apply pullback.hom_ext
+    · rw [Category.assoc, show w ≫ pullback.fst _ _ = _ from pullback.lift_fst _ _ _,
+        SSet.ι₁_comp_assoc, H.h₁]
+      exact (pullback.lift_fst _ _ _).symm
+    · rw [Category.assoc, show w ≫ pullback.snd Q.hom p =
+          fst A Δ[1] ≫ pullback.snd P.hom p from pullback.lift_snd _ _ _,
+        ← Category.assoc]
+      exact (congrArg (fun m : A ⟶ A ↦ m ≫ pullback.snd P.hom p) (SSet.ι₁_fst A)).trans
+        ((Category.id_comp _).trans (pullback.lift_snd _ _ _).symm)
 
 /-- A homotopy inverse in the simplicial slice reverses the original map over the same base. -/
 @[expose] def HasSimplicialHomotopyInverseOver {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q) : Prop :=

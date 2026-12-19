@@ -127,44 +127,6 @@ theorem isIso_simplicialOvercategoryProjection_nerve_of_isTerminal
       ((isIso_iff_bijective _).1
         (inferInstance : IsIso ((nerveOvercategoryIso D y).hom.app (op ⦋n⦌))))
 
-private theorem isColimitDiagram_restrict_iff {A B C : SSet.{u}} [C.Quasicategory]
-    {f : A ⟶ B} (hf : IsCofinal f) (g : simplicialJoin B (Δ[0] : SSet.{u}) ⟶ C) :
-    IsColimitDiagram g ↔ IsColimitDiagram (simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ g) := by
-  let p := simplicialJoinInl B Δ[0] ≫ g
-  let u := (simplicialUndercategoryHomEquiv p Δ[0]).symm ⟨g, rfl⟩
-  let c := SSet.yonedaEquiv u
-  let changeMap := simplicialUndercategoryChange (r := f ≫ p) p f (𝟙 C) (by simp)
-  have h := hf.isInitial_simplicialUndercategoryRestrict_iff p c
-  change IsInfinityColimit p c ↔ IsInfinityColimit (f ≫ p)
-    (changeMap.app (op ⦋0⦌) c) at h
-  rw [isInfinityColimit_iff_isColimitDiagram, isInfinityColimit_iff_isColimitDiagram] at h
-  have hleft : (simplicialUndercategoryVertexEquiv p c).val = g := by
-    change (simplicialUndercategoryVertexEquiv p (SSet.yonedaEquiv
-      ((simplicialUndercategoryHomEquiv p Δ[0]).symm ⟨g, rfl⟩))).val = _
-    rw [← simplicialUndercategoryVertexEquiv_symm_apply, Equiv.apply_symm_apply]
-  have hright : (simplicialUndercategoryVertexEquiv (f ≫ p)
-      (changeMap.app (op ⦋0⦌) c)).val =
-      simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ g := by
-    have hc : changeMap.app (op ⦋0⦌) c = SSet.yonedaEquiv (u ≫ changeMap) :=
-      (SSet.yonedaEquiv_comp u changeMap).symm
-    have hc' : ∃ h', u ≫ changeMap = (simplicialUndercategoryHomEquiv (f ≫ p) Δ[0]).symm
-        ⟨simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ g, h'⟩ := by
-      have he := simplicialUndercategoryHomEquiv_change (r := f ≫ p) p f (𝟙 C) (by simp) u
-      have hr : (simplicialUndercategoryHomEquiv p Δ[0] u).val = g := by
-        dsimp only [u]
-        rw [Equiv.apply_symm_apply]
-      have he' := he.trans (congrArg
-        (simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ ·) (Category.comp_id _))
-      rw [hr] at he'
-      refine ⟨he' ▸ ((simplicialUndercategoryHomEquiv (f ≫ p) Δ[0])
-        (u ≫ changeMap)).property, ?_⟩
-      apply (simplicialUndercategoryHomEquiv (f ≫ p) Δ[0]).injective
-      rw [Equiv.apply_symm_apply]
-      exact Subtype.ext he'
-    obtain ⟨h', hu⟩ := hc'
-    rw [hc, hu, ← simplicialUndercategoryVertexEquiv_symm_apply, Equiv.apply_symm_apply]
-  rwa [hleft, hright] at h
-
 private theorem isColimitDiagram_constPoint {C : SSet.{u}} [C.Quasicategory]
     (c : C _⦋0⦌) :
     IsColimitDiagram (SSet.const c : simplicialJoin (Δ[0] : SSet.{u}) Δ[0] ⟶ C) := by

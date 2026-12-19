@@ -17,6 +17,7 @@ module
 
 public import HigherToposTheory.Chapter4.Cofinality
 public import HigherToposTheory.Chapter2.UndercategoryFibers
+public import HigherToposTheory.Chapter2.InfinityColimits
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import LeanFormalizations.Quasicategories.InitialObjects
 import HigherToposTheory.Chapter2.UndercategoryFiberHomotopy
@@ -122,7 +123,7 @@ open CategoryTheory Limits MorphismProperty Opposite SSet
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse KanHomotopyCategory
   IsInitial joinExtensionsRestrict joinExtensionsRestrictTo
   hasSimplicialHomotopyInverse_of_rlp_monomorphisms rightAnodyneExtensions_of_section)
-open scoped Simplicial
+open scoped Simplicial CategoryTheory.Prod
 
 universe u
 
@@ -310,6 +311,36 @@ theorem IsCofinal.isInitial_simplicialUndercategoryRestrict_iff
         ((simplicialUndercategoryChange (r := v ≫ p) p v (𝟙 C) (by simp)).app _ c) := by
   rw [simplicialUndercategoryChange_app_eq_joinExtensionsRestrict]
   exact ((isCofinal_iff_isRightCofinal v).1 hv).isColimitCocone_iff p c
+
+/-- Cofinal restriction preserves and reflects the colimit property of the
+specified cone, using the actual map on joins. -/
+theorem isColimitDiagram_restrict_iff {L K C : SSet.{u}} [C.Quasicategory]
+    {v : L ⟶ K} (hv : IsCofinal v) (c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) :
+    IsColimitDiagram c ↔
+      IsColimitDiagram (simplicialJoinBifunctor.map (v ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ c) := by
+  let p := simplicialJoinInl K Δ[0] ≫ c
+  let x := (simplicialUndercategoryVertexEquiv p).symm ⟨c, rfl⟩
+  let r := simplicialUndercategoryChange (r := v ≫ p) p v (𝟙 C) (by simp)
+  have h := hv.isInitial_simplicialUndercategoryRestrict_iff p x
+  change IsInfinityColimit p x ↔ IsInfinityColimit (v ≫ p) (r.app (op ⦋0⦌) x) at h
+  let c' := simplicialJoinBifunctor.map (v ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ c
+  have hbase : simplicialJoinInl L Δ[0] ≫ c' = v ≫ p := by
+    simp only [c', p, ← Category.assoc, simplicialJoinInl_naturality]
+  have e : (simplicialUndercategoryVertexEquiv (v ≫ p) (r.app (op ⦋0⦌) x)) =
+      ⟨c', hbase⟩ := by
+    apply (simplicialUndercategoryVertexEquiv (v ≫ p)).symm.injective
+    rw [Equiv.symm_apply_apply]
+    dsimp only [x]
+    simp only [simplicialUndercategoryVertexEquiv_symm_apply, ← SSet.yonedaEquiv_comp]
+    congr 1
+    apply (simplicialUndercategoryHomEquiv (v ≫ p) Δ[0]).injective
+    apply Subtype.ext
+    dsimp only [r]
+    rw [simplicialUndercategoryHomEquiv_change, Equiv.apply_symm_apply, Equiv.apply_symm_apply,
+      Category.comp_id]
+  have h' := isInfinityColimit_iff_isColimitDiagram (v ≫ p) (r.app (op ⦋0⦌) x)
+  rw [e] at h'
+  exact h.trans h'
 
 end
 

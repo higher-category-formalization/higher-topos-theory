@@ -419,13 +419,6 @@ theorem simplicialOvercategoryFiberHomEquiv_congr_hom {r r' : K ⟶ C}
   subst hr hz
   simp [simplicialOvercategoryFiberCongr]
 
-/-- The join extension of a probe of a Book right mapping space is that of the strict
-fiber it is defined as. -/
-theorem rightMappingSpaceHomEquiv_val {x y : C _⦋0⦌} (f : T ⟶ rightMappingSpace x y) :
-    (rightMappingSpaceHomEquiv T x y f).val =
-      (simplicialOvercategoryFiberHomEquiv (SSet.const y) (SSet.const x) T f).val := by
-  simp only [rightMappingSpaceHomEquiv, Equiv.trans_apply]
-  rfl
 
 end Probes
 
