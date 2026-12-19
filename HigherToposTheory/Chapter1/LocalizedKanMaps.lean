@@ -78,7 +78,8 @@ private theorem surjective_toKanHomotopyCategory_map {X Y : SSet.{u}} [Y.KanComp
   change Quot.mk _ t ≫ (kanReplacementClassIso B).hom = k
   rw [ht, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-private theorem toKanHomotopyCategory_map_eq_iff_homotopy {X Y : SSet.{u}} [Y.KanComplex]
+/-- Equality in the Kan homotopy category is simplicial homotopy for maps into a Kan complex. -/
+theorem toKanHomotopyCategory_map_eq_iff_homotopy {X Y : SSet.{u}} [Y.KanComplex]
     (f g : X ⟶ Y) :
     toKanHomotopyCategory.map f = toKanHomotopyCategory.map g ↔
       Nonempty (SSet.Homotopy f g) := by
