@@ -493,9 +493,9 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.1.3,Example,4.3.1,279,261,planned,,
 4.3.1.4,Example,4.3.1,279,261,planned,,
 4.3.1.5,Proposition,4.3.1,279,261,planned,,
-4.3.1.6,Proposition,4.3.1,280,262,planned,,
-4.3.1.7,Proposition,4.3.1,281,263,planned,,
-4.3.1.8,Proposition,4.3.1,281,263,planned,,
+4.3.1.6,Proposition,4.3.1,280,262,proved,HigherToposTheory.trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCategoricalEquivalence | HigherToposTheory.trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_categoricalEquivalences,Invariance of relative colimit diagrams under categorical equivalences of inner fibrations of ∞-categories.
+4.3.1.7,Proposition,4.3.1,281,263,proved,HigherToposTheory.trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCofinal | HigherToposTheory.isCofinal_simplicialJoin_map_id_point,Invariance of relative colimit diagrams under precomposition with cofinal maps.
+4.3.1.8,Proposition,4.3.1,281,263,proved,HigherToposTheory.exists_relativeColimit_of_isCofinal_of_isCocartesianFibration | HigherToposTheory.IsCocartesianFibration.isCocartesianFibration_simplicialUndercategoryPostcomp | HigherToposTheory.simplicialUndercategoryOpIso | HigherToposTheory.simplicialUndercategoryOpIso_postcomp | HigherToposTheory.IsCocartesianFibration.quasicategoryIsofibrations | HigherToposTheory.isRightAnodyne_simplicialJoin_map_id,Existence of relative colimit lifts along cofinal maps for coCartesian fibrations of ∞-categories.
 4.3.1.9,Proposition,4.3.1,282,264,planned,,
 4.3.1.10,Proposition,4.3.1,283,265,planned,,
 4.3.1.11,Corollary,4.3.1,284,266,planned,,
