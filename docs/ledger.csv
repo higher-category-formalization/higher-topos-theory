@@ -346,9 +346,9 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.2.1.14,Proposition,3.2.1,195,177,planned,,
 3.2.1.15,Corollary,3.2.1,196,178,planned,,
 3.2.1.16,Corollary,3.2.1,196,178,planned,,
-3.2.2.1,Remark,3.2.2,197,179,planned,,
-3.2.2.2,Remark,3.2.2,197,179,planned,,
-3.2.2.3,Notation,3.2.2,197,179,planned,,
+3.2.2.1,Remark,3.2.2,197,179,proved,HigherToposTheory.cartesianMappingSimplex | HigherToposTheory.cartesianMappingSimplexProjection | HigherToposTheory.cartesianMappingSimplexVertexFiberIso | HigherToposTheory.cartesianMappingSimplexVertexFiberIso_inv_fst_app,The printed maximum-vertex model projects to its original base simplex. Its strict fiber over a vertex is the diagram value there and its inverse comparison inserts the original fiber coordinate.
+3.2.2.2,Remark,3.2.2,197,179,proved,HigherToposTheory.cartesianMappingSimplexMap | HigherToposTheory.isPullback_cartesianMappingSimplexMap,Restriction along any simplex operator has the actual pullback universal property. The map postcomposes the base coordinate and retains the fiber coordinate.
+3.2.2.3,Notation,3.2.2,197,179,proved,HigherToposTheory.cartesianMappingSimplexMarkedEdges | HigherToposTheory.cartesianMappingSimplexMarkedEdges_yonedaEquiv_symm | HigherToposTheory.markedCartesianMappingSimplex | HigherToposTheory.markedCartesianMappingSimplexOppositeIso,"A marked edge has a degenerate coordinate in the fiber over the last base vertex. Reversal of the base and the fibers identifies this marking with the opposite of the pinned covariant marking."
 3.2.2.4,Remark,3.2.2,197,179,planned,,
 3.2.2.5,Remark,3.2.2,198,180,planned,,
 3.2.2.6,Definition,3.2.2,198,180,planned,,
