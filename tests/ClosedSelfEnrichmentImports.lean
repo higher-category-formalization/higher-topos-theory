@@ -5,6 +5,12 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 open CategoryTheory MonoidalCategory HigherToposTheory Opposite
 
+example : List Lean.Name := [
+  ``tensorRightAdjunctionOfMonoidalOpposite,
+  ``tensorRightAdjunctionOfMonoidalOpposite_homEquiv,
+  ``monoidalClosed_iff_tensorLeft_isLeftAdjoint,
+  ``monoidalClosed_mop_iff_tensorRight_isLeftAdjoint]
+
 -- Choose the function object explicitly so its carrier can be evaluated from a module.
 local instance (priority := high) : MonoidalClosed (Type 0) where
   closed X := ⟨coyoneda.obj (Opposite.op X), Types.tensorProductAdjunction X⟩

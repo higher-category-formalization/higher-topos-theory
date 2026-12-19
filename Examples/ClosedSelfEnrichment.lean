@@ -34,3 +34,26 @@ example (f : Bool ⟶ (Bool ⟶ Bool)) :
   have h := selfEnrichmentCotensorIso_uncurry rightBoolAdj (homOfElement f)
   exact congrArg (fun g : ((Bool : Type) ⊗ ((PUnit : Type) ⊗ Bool)) ⟶ Bool ↦
     g (false, (PUnit.unit, true))) h
+
+section OppositeClosure
+
+local instance : MonoidalClosed (Type 0)ᴹᵒᵖ where
+  closed a := by
+    let e := MonoidalOpposite.unmopEquiv (Type 0)
+    let adj := (Types.tensorProductAdjunction a.unmop).ofNatIsoLeft
+      (BraidedCategory.tensorLeftIsoTensorRight a.unmop)
+    exact ⟨_, (e.toAdjunction.comp (adj.comp e.symm.toAdjunction)).ofNatIsoLeft
+      (MonoidalOpposite.tensorLeftIso a).symm⟩
+
+/-- Transposing a map out of `Fin 3 ⊗ Bool` preserves both coordinates when
+recovering the right tensor adjunction from the monoidal opposite. -/
+example :
+    let f : (Fin 3 : Type) ⊗ (Bool : Type) ⟶ Nat := ↾fun p ↦ if p.2 then p.1.val else 0
+    let mate : Fin 3 ⟶ (Bool ⟶ Nat) := (tensorRightAdjunctionOfMonoidalOpposite Bool).homEquiv
+      (Fin 3) Nat f
+    mate 2 true = 2 ∧ mate 2 false = 0 := by
+  dsimp only
+  rw [tensorRightAdjunctionOfMonoidalOpposite_homEquiv]
+  exact ⟨rfl, rfl⟩
+
+end OppositeClosure

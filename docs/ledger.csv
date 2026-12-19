@@ -1517,8 +1517,8 @@ A.1.2.7,Corollary,A.1.2,809,791,planned,,
 A.1.2.8,Remark,A.1.2,810,792,planned,,
 A.1.3.1,Example,A.1.3,811,793,planned,,
 A.1.3.2,Remark,A.1.3,812,794,planned,,
-A.1.3.3,Remark,A.1.3,812,794,planned,,
-A.1.3.4,Definition,A.1.3,812,794,planned,,
+A.1.3.3,Remark,A.1.3,812,794,reused,CategoryTheory.monoidalCategoryMop | CategoryTheory.unmop_tensorObj | CategoryTheory.unmop_tensorHom | CategoryTheory.unmop_associator | CategoryTheory.unmop_leftUnitor | CategoryTheory.unmop_rightUnitor | CategoryTheory.MonoidalOpposite.tensorIso,"The monoidal opposite keeps the underlying category. It reverses factors on objects and arrows, swaps unitors, and uses the inverse associator in reversed order."
+A.1.3.4,Definition,A.1.3,812,794,proved,HigherToposTheory.monoidalClosed_iff_tensorLeft_isLeftAdjoint | HigherToposTheory.monoidalClosed_mop_iff_tensorRight_isLeftAdjoint | HigherToposTheory.closedMonoidalOppositeOfRightClosure | HigherToposTheory.tensorRightAdjunctionOfMonoidalOpposite | HigherToposTheory.tensorRightAdjunctionOfMonoidalOpposite_homEquiv,"Left closure uses Mathlib closedness on the original tensor, and right closure uses closedness of the monoidal opposite. The transported mate identifies the right tensor adjunction. Closedness in the source is the conjunction."
 A.1.3.5,Definition,A.1.3,812,794,planned,,
 A.1.3.6,Remark,A.1.3,813,795,planned,,
 A.1.3.7,Example,A.1.3,813,795,planned,,

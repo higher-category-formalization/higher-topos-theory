@@ -5,11 +5,19 @@ public import Mathlib.CategoryTheory.Monoidal.Closed.Enrichment
 public import Mathlib.CategoryTheory.Monoidal.Opposite
 
 /-!
-# Tensors and cotensors of a closed self-enrichment
+# Monoidal closure and closed self-enrichment
+
+[HTT A.1.3.3–A.1.3.4, April 2017, printed p. 794](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=812).
+The Mathlib monoidal opposite reverses the tensor, swaps the unitors and
+inverts the associator with its arguments reversed. With the original
+source tensor, left closure is `Nonempty (MonoidalClosed C)` and right
+closure is `Nonempty (MonoidalClosed Cᴹᵒᵖ)`. Closedness in the source means
+both conditions. The adjunction comparison below transports the right
+internal hom back to the original category.
 
 [HTT Example A.1.4.5, April 2017, printed p. 799](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=817).
 
-We use Mathlib's tensor convention throughout: the tensor in `V` is the reverse
+For the self-enrichment below, the tensor in `V` is the reverse
 of the tensor in HTT's category. Thus Mathlib's `MonoidalClosed V` is HTT right
 closure, and HTT left closure is existence of right adjoints to `tensorRight a`.
 The scoped `MonoidalClosed.enrichedOrdinaryCategorySelf` supplies the actual
@@ -43,6 +51,68 @@ therefore uses the right internal hom of the original category. -/
     let adj := e.toAdjunction.comp ((Adjunction.ofIsLeftAdjoint
       (tensorRight (MonoidalOpposite.unmop x))).comp e.symm.toAdjunction)
     exact ⟨_, adj.ofNatIsoLeft (MonoidalOpposite.tensorLeftIso x).symm⟩
+
+/-- The right adjoint to tensoring on the right, obtained from the chosen
+internal hom in the monoidal opposite. -/
+noncomputable def tensorRightAdjunctionOfMonoidalOpposite {C : Type u} [Category.{v} C]
+    [MonoidalCategory C] [MonoidalClosed Cᴹᵒᵖ] (a : C) :
+    tensorRight a ⊣ mopFunctor C ⋙
+      ihom (MonoidalOpposite.mop a) ⋙ unmopFunctor C := by
+  let e := MonoidalOpposite.mopEquiv C
+  exact (e.toAdjunction.comp ((ihom.adjunction (MonoidalOpposite.mop a)).comp
+    e.symm.toAdjunction)).ofNatIsoLeft
+    (MonoidalOpposite.tensorRightUnmopIso (MonoidalOpposite.mop a)).symm
+
+/-- The right tensor adjunction takes the internal-hom mate in the monoidal
+opposite and transports the resulting morphism back. -/
+theorem tensorRightAdjunctionOfMonoidalOpposite_homEquiv {C : Type u} [Category.{v} C]
+    [MonoidalCategory C] [MonoidalClosed Cᴹᵒᵖ] (a : C) {X Y : C} (f : X ⊗ a ⟶ Y) :
+    (tensorRightAdjunctionOfMonoidalOpposite a).homEquiv X Y f =
+      ((ihom.adjunction (MonoidalOpposite.mop a)).homEquiv
+        (MonoidalOpposite.mop X) (MonoidalOpposite.mop Y) f.mop).unmop := by
+  unfold tensorRightAdjunctionOfMonoidalOpposite
+  erw [Adjunction.homEquiv_ofNatIsoLeft_apply, Adjunction.comp_homEquiv, Equiv.trans_apply,
+    Adjunction.comp_homEquiv, Equiv.trans_apply]
+  have mopMate {U V : C} (g : U ⟶ V) :
+      ((MonoidalOpposite.mopEquiv C).symm.toAdjunction.homEquiv
+        (MonoidalOpposite.mop U) V) g = g.mop := by
+    erw [Adjunction.homEquiv_unit]
+    exact Category.id_comp _
+  have unmopMate {U V : Cᴹᵒᵖ} (g : U ⟶ V) :
+      ((MonoidalOpposite.mopEquiv C).toAdjunction.homEquiv U.unmop V) g = g.unmop := by
+    erw [Adjunction.homEquiv_unit]
+    exact Category.id_comp _
+  change ((MonoidalOpposite.mopEquiv C).toAdjunction.homEquiv X
+      ((ihom (MonoidalOpposite.mop a)).obj (MonoidalOpposite.mop Y)))
+    (((ihom.adjunction (MonoidalOpposite.mop a)).homEquiv
+      (MonoidalOpposite.mop X) (MonoidalOpposite.mop Y))
+      (((MonoidalOpposite.mopEquiv C).symm.toAdjunction.homEquiv
+        (MonoidalOpposite.mop (X ⊗ a)) Y) (𝟙 _ ≫ f))) = _
+  erw [Category.id_comp, mopMate, unmopMate]
+
+/-- HTT A.1.3.4, left closure in the original tensor order. -/
+theorem monoidalClosed_iff_tensorLeft_isLeftAdjoint (C : Type u) [Category.{v} C]
+    [MonoidalCategory C] :
+    Nonempty (MonoidalClosed C) ↔ ∀ a : C, (tensorLeft a).IsLeftAdjoint := by
+  constructor
+  · rintro ⟨h⟩ a
+    let := h
+    exact (ihom.adjunction a).isLeftAdjoint
+  · intro h
+    refine ⟨{ closed := ?_ }⟩
+    intro a
+    let := h a
+    exact ⟨_, Adjunction.ofIsLeftAdjoint (tensorLeft a)⟩
+
+/-- HTT A.1.3.4, right closure in the original tensor order. -/
+theorem monoidalClosed_mop_iff_tensorRight_isLeftAdjoint (C : Type u) [Category.{v} C]
+    [MonoidalCategory C] :
+    Nonempty (MonoidalClosed Cᴹᵒᵖ) ↔ ∀ a : C, (tensorRight a).IsLeftAdjoint := by
+  constructor
+  · rintro ⟨h⟩ a
+    let := h
+    exact (tensorRightAdjunctionOfMonoidalOpposite a).isLeftAdjoint
+  · exact fun h ↦ ⟨closedMonoidalOppositeOfRightClosure C h⟩
 
 variable {V : Type u} [Category.{v} V] [MonoidalCategory V] [MonoidalClosed V]
 
