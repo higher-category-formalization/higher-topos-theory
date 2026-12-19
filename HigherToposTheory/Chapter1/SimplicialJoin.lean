@@ -207,6 +207,29 @@ theorem simplicialJoinStdIso_naturality {p q p' q' : ℕ}
       (simplicialJoinStdIso p q).hom ≫ SSet.stdSimplex.map (AugmentedSimplexCategory.tensorHomOf f g) :=
   LeanFormalizations.Quasicategories.simplicialJoinStdIso_naturality f g
 
+/-- An ordinal map joined with the identity of a point acts on the prefix by the original map. -/
+theorem joinPointMap_castSucc {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) (i : Fin (m + 1)) :
+    (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌)).toOrderHom i.castSucc =
+      (f.toOrderHom i).castSucc := by
+  have h := congrArg WithInitial.down (AugmentedSimplexCategory.inl_comp_tensorHom
+    (AugmentedSimplexCategory.inclusion.map f) (𝟙 (WithInitial.of ⦋0⦌)))
+  change AugmentedSimplexCategory.inl' ⦋m⦌ ⦋0⦌ ≫
+      AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌) =
+      f ≫ AugmentedSimplexCategory.inl' ⦋n⦌ ⦋0⦌ at h
+  exact congrArg (fun a ↦ SimplexCategory.Hom.toOrderHom a i) h
+
+/-- An ordinal map joined with the identity of a point preserves the final vertex. -/
+theorem joinPointMap_last {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) :
+    (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌)).toOrderHom (Fin.last (m + 1)) =
+      Fin.last (n + 1) := by
+  have h := congrArg WithInitial.down (AugmentedSimplexCategory.inr_comp_tensorHom
+    (AugmentedSimplexCategory.inclusion.map f) (𝟙 (WithInitial.of ⦋0⦌)))
+  change AugmentedSimplexCategory.inr' ⦋m⦌ ⦋0⦌ ≫
+      AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌) =
+      𝟙 _ ≫ AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌ at h
+  rw [Category.id_comp] at h
+  exact congrArg (fun a ↦ SimplexCategory.Hom.toOrderHom a 0) h
+
 /-- The canonical first inclusion is the first block of the ordered sum. -/
 theorem simplicialJoinStdIso_inl (p q : ℕ) :
     simplicialJoinInl (Δ[p] : SSet.{u}) Δ[q] ≫ (simplicialJoinStdIso p q).hom =
