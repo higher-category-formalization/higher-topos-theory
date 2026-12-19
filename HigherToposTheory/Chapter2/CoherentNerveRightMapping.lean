@@ -367,6 +367,18 @@ def coherentNerveRightMappingIsoOfObjects (X Y : C) :
       change (E (E.symm X) ⟶[SSet.{u}] E (E.symm Y)) = _
       rw [E.apply_symm_apply, E.apply_symm_apply]))
 
+/-- The comparison at specified objects is the transpose after transporting
+the two actual counit labels to those objects. -/
+theorem coherentNerveRightMappingIsoOfObjects_hom (X Y : C) :
+    (coherentNerveRightMappingIsoOfObjects X Y).hom =
+      coherentRightMappingAdjunction.homEquiv _ _
+        (coherentNerveRightMappingComposite ((coherentNerveVertexEquiv C).symm X)
+          ((coherentNerveVertexEquiv C).symm Y) ≫
+          eqToHom (by simp only [Equiv.apply_symm_apply])) := by
+  unfold coherentNerveRightMappingIsoOfObjects
+  rw [Iso.trans_hom, coherentNerveRightMappingIso_hom]
+  exact (coherentRightMappingAdjunction.homEquiv_naturality_right _ _).symm
+
 /-- On a Kan Hom the strict comparison followed by the coherent counit is
 a geometric weak equivalence, through the actual Q-counit. -/
 theorem coherentNerveRightMappingComposite_geometricWeakEquivalence
