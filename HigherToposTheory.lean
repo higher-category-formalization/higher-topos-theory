@@ -51,9 +51,11 @@ public import HigherToposTheory.Chapter1.NerveReconstruction
 public import HigherToposTheory.Chapter1.SimplicialNerve
 public import HigherToposTheory.Chapter1.EnrichedOrdinalTail
 public import HigherToposTheory.Chapter1.SimplicialCategoryProducts
+public import HigherToposTheory.Chapter1.SimplicialCategoryCoproducts
 public import HigherToposTheory.Chapter1.SimplicialNerveFibrations
 public import HigherToposTheory.Chapter1.OrdinalThickeningUniverseTransport
 public import HigherToposTheory.Chapter1.SimplicialCategoryDegreewise
+public import HigherToposTheory.Chapter1.SimplicialCategoryFilteredColimits
 public import HigherToposTheory.Chapter1.CoherentRealization
 public import HigherToposTheory.Chapter1.CoherentBoundaryImage
 public import HigherToposTheory.Chapter1.CoherentHornFactorization
@@ -96,6 +98,7 @@ public import HigherToposTheory.Chapter1.CoherentTriangleHom
 public import HigherToposTheory.Chapter1.MonotoneCoupling
 public import HigherToposTheory.Chapter1.RealizedStandardProducts
 public import HigherToposTheory.Chapter1.RealizedCWComplexes
+public import HigherToposTheory.Chapter1.FinitePartialCellAttachments
 public import HigherToposTheory.Chapter1.RealizationProductProbes
 public import HigherToposTheory.Chapter1.RealizedRelativePathLifting
 public import HigherToposTheory.Chapter1.RealizedHomotopyExtension
@@ -112,6 +115,7 @@ public import HigherToposTheory.Chapter1.CubeBoundarySphere
 public import HigherToposTheory.Chapter1.CubeBoundaryExtension
 public import HigherToposTheory.Chapter1.CoherentBoundaryPaths
 public import HigherToposTheory.Chapter5.RealizedCoherentBoundary
+public import HigherToposTheory.Chapter5.CoherentBoundaryAttachment
 public import HigherToposTheory.Chapter5.CoherentNerveBoundaryFillers
 public import HigherToposTheory.Chapter1.RelativeCubicalLifting
 public import HigherToposTheory.Chapter1.LabeledCubicalPrism
@@ -332,6 +336,7 @@ public import HigherToposTheory.Chapter3.MarkedSmallObject
 public import HigherToposTheory.Chapter3.MarkedAnodyneReplacement
 public import HigherToposTheory.Chapter3.FiniteMarkedPresentability
 public import HigherToposTheory.Chapter3.TransfiniteCoproducts
+public import HigherToposTheory.Chapter3.CoherentRealizationCobaseChange
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.MarkedCartesianBaseChange
 public import HigherToposTheory.Chapter3.MarkedCofibrations
@@ -345,6 +350,8 @@ public import HigherToposTheory.Chapter3.MarkedPrismGenerators
 public import HigherToposTheory.Chapter3.SimplicialCylinderPrismComparison
 public import HigherToposTheory.Chapter3.MarkedMappingSimplexGluing
 public import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
+public import HigherToposTheory.Chapter3.CovariantMappingSimplexMixedHoms
+public import HigherToposTheory.Chapter3.EnrichedHomWordComparison
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts
 public import HigherToposTheory.Chapter3.FinalVertexMarkedPrism
 public import HigherToposTheory.Chapter3.MarkedInternalHom
@@ -420,6 +427,7 @@ public import HigherToposTheory.Chapter5.FibrantSimplicialCorrespondence
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
 public import HigherToposTheory.Chapter5.FilteredSimplicialSets
 public import HigherToposTheory.Chapter5.FilteredColimitQuasicategoryReplacement
+public import HigherToposTheory.Chapter5.FilteredGeometricWeakEquivalences
 public import HigherToposTheory.Chapter5.DiagonalCofinal
 public import HigherToposTheory.Chapter5.KanHomotopyProducts
 public import HigherToposTheory.Chapter5.FilteredPosetTestConverse
