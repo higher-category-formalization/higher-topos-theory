@@ -473,6 +473,7 @@ public import HigherToposTheory.Chapter4.FlankedNecklaces
 public import HigherToposTheory.Chapter4.Necklaces
 public import HigherToposTheory.Chapter4.NecklaceWedges
 public import HigherToposTheory.Chapter4.FatJoin
+public import HigherToposTheory.Chapter4.FatJoinFibres
 public import HigherToposTheory.Chapter4.FatJoinSimplices
 public import HigherToposTheory.Chapter4.FatJoinGeneral
 public import HigherToposTheory.Chapter4.RelativeFatJoin
