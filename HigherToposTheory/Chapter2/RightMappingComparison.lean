@@ -38,6 +38,14 @@ def rightMappingSpaceHomEquiv (T : SSet.{u}) (x y : X _⦋0⦌) :
   (simplicialOvercategoryFiberHomEquiv (SSet.const y) (SSet.const x) T).trans
     ((Equiv.refl _).subtypeEquiv (fun a ↦ by simp only [Equiv.refl_apply, SSet.comp_const]))
 
+/-- The join extension of a probe of a Book right mapping space is that of the strict
+fiber it is defined as. -/
+theorem rightMappingSpaceHomEquiv_val {x y : C _⦋0⦌} (f : T ⟶ rightMappingSpace x y) :
+    (rightMappingSpaceHomEquiv T x y f).val =
+      (simplicialOvercategoryFiberHomEquiv (SSet.const y) (SSet.const x) T f).val := by
+  simp only [rightMappingSpaceHomEquiv, Equiv.trans_apply]
+  rfl
+
 /-- Ambient postcomposition on the actual Book pullback. -/
 def rightMappingSpaceMap (f : X ⟶ Y) (x y : X _⦋0⦌) :
     rightMappingSpace x y ⟶ rightMappingSpace (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y) :=
