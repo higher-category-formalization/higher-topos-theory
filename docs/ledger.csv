@@ -1509,7 +1509,7 @@ A.1.1.3,Remark,A.1.1,806,788,planned,,
 A.1.1.4,Remark,A.1.1,806,788,planned,,
 A.1.2.1,Remark,A.1.2,807,789,planned,,
 A.1.2.2,Definition,A.1.2,807,789,proved,HigherToposTheory.IsSourceWeaklySaturated | HigherToposTheory.IsStableUnderSourceTransfiniteComposition | HigherToposTheory.isStableUnderSourceTransfiniteComposition_iff | HigherToposTheory.isWeaklySaturated_iff_sourceWeaklySaturated,Uses actual earlier-stage colimits in the undercategory of the starting object. Non-invertible limit-stage comparison maps are allowed. The lexical refinement gives the comparison with well-order-continuous transfinite compositions in the same index universe.
-A.1.2.3,Proposition,A.1.2,808,790,planned,,
+A.1.2.3,Proposition,A.1.2,808,790,proved,HigherToposTheory.IsSourceWeaklySaturated.of_isIso | HigherToposTheory.IsSourceWeaklySaturated.comp_mem,The empty undercategory diagram gives isomorphism closure. The two-step chain gives composition closure through the transfinite comparison.
 A.1.2.4,Remark,A.1.2,808,790,planned,,
 A.1.2.5,Proposition,A.1.2,808,790,planned,,
 A.1.2.6,Remark,A.1.2,809,791,planned,,

@@ -6,6 +6,11 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- SourceWeakSaturation
+example : List Lean.Name := [
+  ``IsSourceWeaklySaturated.of_isIso,
+  ``IsSourceWeaklySaturated.comp_mem]
+
 -- ClassicalCWSkeleta
 example : List Lean.Name := [
   ``classicalCWSkeletonDiagram,

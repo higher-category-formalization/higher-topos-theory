@@ -153,6 +153,20 @@ private theorem sourceComposition_to_continuous {W : MorphismProperty C}
   exact ⟨s, hs, hW⟩
 
 
+/-- HTT Proposition A.1.2.3 (1): a weakly saturated class contains every isomorphism,
+by applying transfinite closure to the empty diagram under the source. -/
+theorem IsSourceWeaklySaturated.of_isIso {W : MorphismProperty C}
+    (h : IsSourceWeaklySaturated.{w} W) {X Y : C} (f : X ⟶ Y) [IsIso f] : W f :=
+  sourceComposition_iso h.2.1 (asIso f)
+
+/-- HTT Proposition A.1.2.3 (2): a weakly saturated class is closed under composition,
+by transfinite closure for the chain of two arrows. -/
+theorem IsSourceWeaklySaturated.comp_mem {W : MorphismProperty C}
+    (h : IsSourceWeaklySaturated.{w} W) {X Y Z : C} {f : X ⟶ Y} {g : Y ⟶ Z}
+    (hf : W f) (hg : W g) : W (f ≫ g) := by
+  let _ : W.IsStableUnderTransfiniteComposition.{w} := sourceComposition_to_continuous h.2.1
+  exact W.comp_mem f g hf hg
+
 private noncomputable instance underColimitOfLinearOrder
     {J : Type w} [LinearOrder J] [HasColimitsOfShape J C] {X : C} (F : J ⥤ Under X) :
     HasColimit F := by

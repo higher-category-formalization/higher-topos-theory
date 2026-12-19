@@ -1,15 +1,17 @@
 module
 
-import HigherToposTheory
+import HigherToposTheory.Chapter3.MarkedCofibrations
 import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 A chain in the category under a point. Its finite stages are points, but at the
 limit it acquires a second element. The earlier-stage colimit map is a proper
-monomorphism, as allowed in HTT Definition A.1.2.2.
+monomorphism, as allowed in HTT Definition A.1.2.2. In simplicial sets the two-face
+composite illustrates Proposition A.1.2.3 for the class of monomorphisms.
 -/
 
-open CategoryTheory Limits
+open CategoryTheory Limits MorphismProperty
+open scoped Simplicial
 
 namespace HigherToposTheory.SourceWeakSaturationExample
 
@@ -72,5 +74,12 @@ example : Order.IsSuccLimit (⊤ : WithTop ℕ) ∧
     change false = true at hx
     contradiction
   exact ⟨by simp [WithTop.isSuccLimit_iff], he.symm ▸ hm, he.symm ▸ hn⟩
+
+/-- The vertex inclusion obtained by composing two proper face inclusions is monic. -/
+example : Mono (SSet.stdSimplex.δ.{0} (1 : Fin 2) ≫ SSet.stdSimplex.δ (0 : Fin 3)) := by
+  have h : IsSourceWeaklySaturated.{0} (monomorphisms SSet.{0}) :=
+    (isWeaklySaturated_iff_sourceWeaklySaturated _).mp inferInstance
+  exact h.comp_mem (show Mono (SSet.stdSimplex.δ.{0} (1 : Fin 2)) by infer_instance)
+    (show Mono (SSet.stdSimplex.δ.{0} (0 : Fin 3)) by infer_instance)
 
 end HigherToposTheory.SourceWeakSaturationExample
