@@ -41,7 +41,8 @@ private theorem eqToHom_comp_map (F : CategoryTheory.EnrichedFunctor V A B)
   subst y'
   simp
 
-private theorem comp_assoc (F : CategoryTheory.EnrichedFunctor V A B)
+/-- Composition of enriched functors is associative across object universes. -/
+theorem comp_assoc (F : CategoryTheory.EnrichedFunctor V A B)
     (G : CategoryTheory.EnrichedFunctor V B C) (H : CategoryTheory.EnrichedFunctor V C D) :
     (F.comp V G).comp V H = F.comp V (G.comp V H) := by
   refine CategoryTheory.EnrichedFunctor.ext V (fun _ ↦ rfl) fun x y ↦ ?_

@@ -71,12 +71,18 @@ theorem coherentRightMappingProjection_generator {d : SimplexCategory} {X : SSet
       simpa only [coherentRightMappingWeightIso, p, NatTrans.comp_app, Category.assoc] using
         congrArg (· ≫ a) h
 
+/-- The actual Q-realization projection is invertible in the Kan homotopy category. -/
+theorem isIso_map_coherentRightMappingProjection (X : SSet.{u}) :
+    IsIso (toKanHomotopyCategory.map (coherentRightMappingProjection.app X)) :=
+  isIso_map_rightMappingRealizationProjection coherentRealizationObjectsIso qOrdinals
+    coherentRightMapping_preserves X
+
 /-- HTT Proposition 2.2.2.7. Projection from actual Q-realization is a geometric
 weak equivalence on every simplicial set. -/
 theorem coherentRightMappingProjection_geometricWeakEquivalence (X : SSet.{u}) :
     simplicialGeometricWeakEquivalences (coherentRightMappingProjection.app X) :=
   simplicialGeometricWeakEquivalences_of_isIso_toKanHomotopyCategory_map _
-    (isIso_map_rightMappingRealizationProjection coherentRealizationObjectsIso qOrdinals coherentRightMapping_preserves X)
+    (isIso_map_coherentRightMappingProjection X)
 
 /-- The Q-realization and Q-singular adjunction of the actual Book coherent
 right mapping weight. -/
