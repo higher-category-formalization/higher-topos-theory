@@ -137,7 +137,7 @@ variable {C : SSet.{u}}
 
 /-- The inclusion `Hom^R_C(x, y) ⟶ Hom_C(x, y)` of HTT Remark 1.2.2.5 on the Book right mapping
 space: Keima Akasaka's shared comparison after `rightMappingSpaceIso`. -/
-def rightMappingSpaceCylinderInclusion (x y : C _⦋0⦌) :
+@[expose] def rightMappingSpaceCylinderInclusion (x y : C _⦋0⦌) :
     rightMappingSpace x y ⟶ cylinderMappingFiber x y :=
   (rightMappingSpaceIso x y).hom ≫ rightMappingSpaceToCylinderFiber x y
 
