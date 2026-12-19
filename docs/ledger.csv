@@ -533,7 +533,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.3.9,Lemma,4.3.3,307,289,planned,,
 4.3.3.10,Proposition,4.3.3,308,290,planned,,
 4.4.1.1,Proposition,4.4.1,312,294,planned,,
-4.4.2.1,Lemma,4.4.2,313,295,planned,,
+4.4.2.1,Lemma,4.4.2,313,295,proved,IsPushoutSquare; IsPullbackSquare; horn20RightConeIsoSquare; horn22LeftConeIsoSquare; leftSquareInclusion; rightSquareInclusion; outerSquareInclusion; isPushoutSquare_right_iff_outer_of_left; isPullbackSquare_left_iff_outer_of_right; isPullbackSquare_iff_isPushoutSquare_op,"Pushout pasting law in HigherToposTheory.Chapter4.PushoutPasting (isPushoutSquare_right_iff_outer_of_left) and dual pullback pasting law (isPullbackSquare_left_iff_outer_of_right) via isPullbackSquare_iff_isPushoutSquare_op. Note two minor typos in the printed April 9, 2017 proof on p. 295: the display prints C_{\sigma({x,y,x'})/} for the codomain of \psi where the next sentence uses C_{\sigma({y,z,y'})/}, and the text writes 'left anodyne' where right anodyne is required for undercategory restriction; right anodyneness of both full subposet inclusions is proved via Galois connections and Quillen Theorem A."
 4.4.2.2,Proposition,4.4.2,314,296,planned,,
 4.4.2.3,Remark,4.4.2,314,296,planned,,
 4.4.2.4,Corollary,4.4.2,314,296,planned,,

@@ -208,6 +208,22 @@ def simplicialOvercategoryVertexEquiv {K C : SSet.{u}} (p : K ⟶ C) :
       { f : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C // simplicialJoinInr Δ[0] K ≫ f = p } :=
   SSet.yonedaEquiv.symm.trans (simplicialOvercategoryHomEquiv p Δ[0])
 
+/-- The vertex of `C_{/p}` given by an extension over `Δ⁰ ⋆ K` is the vertex of the
+corresponding map `Δ⁰ ⟶ C_{/p}`. -/
+theorem simplicialOvercategoryVertexEquiv_symm_apply {K C : SSet.{u}} (p : K ⟶ C)
+    (f : { f : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C // simplicialJoinInr Δ[0] K ≫ f = p }) :
+    (simplicialOvercategoryVertexEquiv p).symm f =
+      SSet.yonedaEquiv ((simplicialOvercategoryHomEquiv p Δ[0]).symm f) := by
+  simp only [simplicialOvercategoryVertexEquiv, Equiv.symm_trans_apply, Equiv.symm_symm]
+
+/-- Evaluating `simplicialOvercategoryVertexEquiv` on a vertex agrees with
+`simplicialOvercategoryHomEquiv` on the corresponding map from `Δ⁰`. -/
+theorem simplicialOvercategoryVertexEquiv_apply {K C : SSet.{u}} (p : K ⟶ C)
+    (c : (simplicialOvercategory p) _⦋0⦌) :
+    simplicialOvercategoryVertexEquiv p c =
+      simplicialOvercategoryHomEquiv p Δ[0] (SSet.yonedaEquiv.symm c) := by
+  rfl
+
 /-- **HTT Remark 1.2.13.5.** A map `f : K ⋆ Δ⁰ ⟶ C` is a colimit diagram when, as a vertex of
 the undercategory of its restriction to `K`, it is a colimit of that restriction. -/
 @[expose]
