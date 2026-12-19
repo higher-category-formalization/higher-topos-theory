@@ -81,6 +81,14 @@ def simplicialOvercategoryFiberHomEquiv {K C : SSet.{u}} (p : K ⟶ C)
     dsimp only
     rw [pullback.lift_fst, Equiv.apply_symm_apply]
 
+/-- The representing join of a strict-fiber probe is the join of its
+projection to the overcategory. -/
+theorem simplicialOvercategoryFiberHomEquiv_val {K C : SSet.{u}} (p : K ⟶ C)
+    (x : (Δ[0] : SSet.{u}) ⟶ C) (T : SSet.{u}) (f : T ⟶ simplicialOvercategoryFiber p x) :
+    (simplicialOvercategoryFiberHomEquiv p x T f).val =
+      (simplicialOvercategoryHomEquiv p T (f ≫ pullback.fst _ _)).val := by
+  rfl
+
 /-- Precomposition of a probe acts by the join map on its free factor. -/
 theorem simplicialOvercategoryFiberHomEquiv_naturality {K C T U : SSet.{u}} (p : K ⟶ C)
     (x : (Δ[0] : SSet.{u}) ⟶ C) (k : U ⟶ T) (f : T ⟶ simplicialOvercategoryFiber p x) :
@@ -113,6 +121,17 @@ def rightMappingSpaceStdSimplexEquiv {C : SSet.{u}} (x y : C _⦋0⦌) (n : ℕ)
     stdSimplex.map (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌) ≫ (e.inv ≫ f ≫ 𝟙 C) = SSet.const y)
   rw [← simplicialJoinStdIso_inl, ← simplicialJoinStdIso_inr]
   simp only [e, Category.comp_id, Category.assoc, Iso.hom_inv_id_assoc, SSet.comp_const]
+
+/-- The simplex in the ambient nerve is the join extension expressed in
+standard-simplex coordinates. -/
+theorem rightMappingSpaceStdSimplexEquiv_val {C : SSet.{u}} (x y : C _⦋0⦌) (n : ℕ)
+    (f : (Δ[n] : SSet.{u}) ⟶ rightMappingSpace x y) :
+    (rightMappingSpaceStdSimplexEquiv x y n f).val =
+      (simplicialJoinStdIso n 0).inv ≫
+        (simplicialOvercategoryFiberHomEquiv (SSet.const y) (SSet.const x) Δ[n] f).val := by
+  change (simplicialJoinStdIso n 0).inv ≫
+    (simplicialOvercategoryFiberHomEquiv (SSet.const y) (SSet.const x) Δ[n] f).val ≫ 𝟙 C = _
+  rw [Category.comp_id]
 
 /-- A simplex operator acts on the first block and fixes the last vertex. -/
 theorem rightMappingSpaceStdSimplexEquiv_naturality {C : SSet.{u}} (x y : C _⦋0⦌)
