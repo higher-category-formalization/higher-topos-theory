@@ -5,14 +5,16 @@ public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter2.SimplicialBaseChangeComposition
-import LeanFormalizations.Quasicategories.SimplicialPullbackComparisonSimplexTests
+import LeanFormalizations.Quasicategories.SimplicialPullbackComparisonSimplexCriterion
 
 /-!
-# Categorical-equivalence tests over a product
+# Categorical-equivalence tests after base change
 
+[HTT Proposition 3.2.2.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=199)
+detects categorical equivalences after arbitrary base change on standard simplices.
 The reduction to pairs of simplices in the proof of
-[HTT Proposition 2.4.7.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=159),
-April 2017, printed pp. 140–141.
+[HTT Proposition 2.4.7.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=159)
+uses this test twice. Source pages refer to the April 2017 edition.
 -/
 
 public section
@@ -52,6 +54,24 @@ private theorem categoricalEquivalence_baseChangeMap_iff_shared {X Y Z W : SSet.
     simp only [Category.assoc, hc₂, pullbackSymmetry_hom_comp_snd,
       pullbackSymmetry_hom_comp_snd_assoc, hf₁]
 
+/-- **HTT Proposition 3.2.2.8.** The induced map between pullbacks is a categorical
+equivalence for every base change if and only if it is one for every standard
+simplex of the base. -/
+theorem categoricalEquivalence_baseChangeMap_iff_simplex_tests {X Y Z : SSet.{u}}
+    (r : X ⟶ Y) (q : Y ⟶ Z) :
+    (∀ ⦃T : SSet.{u}⦄ (v : T ⟶ Z),
+      SimplicialMap.IsCategoricalEquivalence (baseChangeMap (r := r) (p := r ≫ q) rfl v)) ↔
+    (∀ (n : ℕ) (v : (Δ[n] : SSet.{u}) ⟶ Z),
+      SimplicialMap.IsCategoricalEquivalence (baseChangeMap (r := r) (p := r ≫ q) rfl v)) := by
+  constructor
+  · intro h n v
+    exact h v
+  · intro h T v
+    have hAll := (categoricalEquivalences_simplicialPullbackComparison_iff_simplex_tests r
+      (p := r ≫ q) rfl).2
+        (fun n b ↦ (categoricalEquivalence_baseChangeMap_iff_shared r q b).1 (h n b))
+    exact (categoricalEquivalence_baseChangeMap_iff_shared r q v).2 (hAll (Over.mk v))
+
 /-- A comparison over a simplicial set is a categorical equivalence whenever all of its
 actual base changes along standard simplices are categorical equivalences. -/
 theorem categoricalEquivalence_of_baseChangeMap_simplex_tests {X Y Z : SSet.{u}}
@@ -59,9 +79,7 @@ theorem categoricalEquivalence_of_baseChangeMap_simplex_tests {X Y Z : SSet.{u}}
     (h : ∀ (n : ℕ) (v : (Δ[n] : SSet.{u}) ⟶ Z),
       SimplicialMap.IsCategoricalEquivalence (baseChangeMap (r := r) (p := r ≫ q) rfl v)) :
     SimplicialMap.IsCategoricalEquivalence r := by
-  have hAll := (categoricalEquivalences_simplicialPullbackComparison_iff_simplex_tests r
-    (p := r ≫ q) rfl).2 (fun n v ↦ (categoricalEquivalence_baseChangeMap_iff_shared r q v).1 (h n v))
-  have hc := (categoricalEquivalence_baseChangeMap_iff_shared r q (𝟙 Z)).2 (hAll (Over.mk (𝟙 Z)))
+  have hc := (categoricalEquivalence_baseChangeMap_iff_simplex_tests r q).2 h (𝟙 Z)
   have : IsIso (pullback.fst (r ≫ q) (𝟙 Z)) :=
     (IsPullback.of_hasPullback _ _).isIso_fst_of_isIso
   have : IsIso (pullback.fst q (𝟙 Z)) := (IsPullback.of_hasPullback _ _).isIso_fst_of_isIso

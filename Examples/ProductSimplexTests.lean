@@ -42,3 +42,17 @@ example : SimplicialMap.IsCategoricalEquivalence projection ∧
     simp only [SSet.yonedaEquiv_const] at hz
     exact Bool.false_ne_true (congrArg (fun v : coherentIso.{0} _⦋0⦌ ↦
       WalkingIso.equivBool (v.obj 0)) hz)
+
+-- The test applies to the pullback of an interval cylinder along a horn inclusion.
+example :
+    SimplicialMap.IsCategoricalEquivalence (baseChangeMap
+      (r := fst (Δ[2] : SSet.{0}) coherentIso.{0})
+      (q := 𝟙 (Δ[2] : SSet.{0})) rfl (horn 2 (2 : Fin 3)).ι) := by
+  let Z := (Δ[2] : SSet.{0})
+  let r := fst Z coherentIso.{0}
+  apply (categoricalEquivalence_baseChangeMap_iff_simplex_tests r (𝟙 Z)).2
+  intro n v
+  apply SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences
+  apply categoricalEquivalence_of_rlp_monomorphisms
+  exact (monomorphisms SSet.{0}).rlp.of_isPullback
+    (isPullback_baseChangeMap (p := r ≫ 𝟙 Z) rfl v) (coherentIso.rlp_cylinder_fst Z)

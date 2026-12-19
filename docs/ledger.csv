@@ -353,7 +353,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.2.2.5,Remark,3.2.2,198,180,planned,,
 3.2.2.6,Definition,3.2.2,198,180,planned,,
 3.2.2.7,Proposition,3.2.2,198,180,planned,,
-3.2.2.8,Proposition,3.2.2,199,181,planned,,
+3.2.2.8,Proposition,3.2.2,199,181,proved,HigherToposTheory.categoricalEquivalence_baseChangeMap_iff_simplex_tests,"Both directions hold for the actual induced pullback maps and categorical equivalences of Definition 1.1.5.14 in an arbitrary common simplicial-set universe. The Book comparison is identified with the pinned Shared simplex criterion by pullback symmetry on both projections."
 3.2.2.9,Lemma,3.2.2,200,182,planned,,
 3.2.2.10,Proposition,3.2.2,201,183,planned,,
 3.2.2.11,Proposition,3.2.2,202,184,planned,HigherToposTheory.MarkedSSet.exists_covariantMappingSimplexApproximation | HigherToposTheory.MarkedSSet.exists_markedFamilyExtension_initialFiber,"The coCartesian dual is proved for every standard simplex and arbitrary simplicial parameter in one universe. The given marked family factors strictly through the initial product of the actual marked covariant mapping simplex. Factoring at the initial vertex gives a monic parameter inclusion and a trivial Kan fibration to the literal initial fiber. The marked first-coface pushout extends the induction, and the canonical restriction isomorphisms give the categorical equivalences on the other literal vertex fibers. The printed Cartesian orientation remains planned."
