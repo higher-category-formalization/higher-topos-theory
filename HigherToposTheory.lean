@@ -54,6 +54,7 @@ public import HigherToposTheory.Chapter1.SimplicialCategoryProducts
 public import HigherToposTheory.Chapter1.SimplicialNerveFibrations
 public import HigherToposTheory.Chapter1.OrdinalThickeningUniverseTransport
 public import HigherToposTheory.Chapter1.SimplicialCategoryDegreewise
+public import HigherToposTheory.Chapter1.SimplicialCategoryFilteredColimits
 public import HigherToposTheory.Chapter1.CoherentRealization
 public import HigherToposTheory.Chapter1.CoherentBoundaryImage
 public import HigherToposTheory.Chapter1.CoherentHornFactorization
@@ -420,6 +421,7 @@ public import HigherToposTheory.Chapter5.FibrantSimplicialCorrespondence
 public import HigherToposTheory.Chapter5.FilteredInitialFiber
 public import HigherToposTheory.Chapter5.FilteredSimplicialSets
 public import HigherToposTheory.Chapter5.FilteredColimitQuasicategoryReplacement
+public import HigherToposTheory.Chapter5.FilteredGeometricWeakEquivalences
 public import HigherToposTheory.Chapter5.DiagonalCofinal
 public import HigherToposTheory.Chapter5.KanHomotopyProducts
 public import HigherToposTheory.Chapter5.FilteredPosetTestConverse
