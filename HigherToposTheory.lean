@@ -241,6 +241,7 @@ public import HigherToposTheory.Chapter3.MarkedSliceAdjunctions
 public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter3.MarkedHornSliceGenerators
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
+public import HigherToposTheory.Chapter3.RelativeNerve
 public import HigherToposTheory.Chapter3.MarkedCartesianRecognition
 public import HigherToposTheory.Chapter3.CountableKanGenerators
 public import HigherToposTheory.Chapter3.MarkedMappingOverPoint
@@ -324,6 +325,9 @@ public import HigherToposTheory.Chapter4.DiagramDecompositionOrdinalJoin
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexJoin
 public import HigherToposTheory.Chapter4.DiagramDecompositionTrivialFibration
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
+public import HigherToposTheory.Chapter4.FilteredDiagramSimplices
+public import HigherToposTheory.Chapter4.RelativeNerveComparison
+public import HigherToposTheory.Chapter4.FilteredGeometricColimits
 public import HigherToposTheory.Chapter4.RightMappingLeftColumn
 public import HigherToposTheory.Chapter4.RightMappingComparisonSquare
 public import HigherToposTheory.Chapter2.SimplicialBaseChangeComposition
