@@ -1,7 +1,5 @@
 /-
-The proof of `leftFibrations_ihomMap` follows the proof of
-`LeanFormalizations.Quasicategories.kanComplex_sectionSpace_left` at
-add9228c0df77a23adcc9653d123929c556bdde1. The Yoneda construction of
+The Yoneda construction of
 `fatJoinOppositeMap` follows `oppositeCylinderHom` and
 `isIso_of_oppositeTestEquivs` in `MappingSpaceCylinderOpposite` at that revision.
 Copyright (c) 2026 The lean-formalizations contributors.
@@ -16,7 +14,7 @@ import HigherToposTheory.Chapter4.FatUndercategoryEquivalence
 import LeanFormalizations.Quasicategories.CategoricalProducts
 import LeanFormalizations.InfinityCosmos.QuasicategoryRepresentableEquivalences
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
-import LeanFormalizations.Quasicategories.LeftAnodyneCartesianProduct
+import HigherToposTheory.Chapter3.LeftFibrationCotensor
 -- The opposite transport of simplicial homotopy inverses is private in Shared.
 import all LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 import LeanFormalizations.Quasicategories.SimplicialJoinOpposite
@@ -51,18 +49,6 @@ namespace HigherToposTheory
 
 noncomputable section
 
-private theorem leftFibrations_ihomMap (A : SSet.{u}) {E D : SSet.{u}} {f : E ⟶ D}
-    (hf : leftFibrations f) : leftFibrations ((ihom A).map f) := by
-  rintro _ _ _ @⟨n, k, hk⟩
-  let j := (horn.{u} (n + 1) k).ι
-  let i := initial.to A
-  let : Mono i := inferInstanceAs (Mono (initial.to A))
-  have hj : leftAnodyneExtensions j := fun _ _ q hq ↦
-    hq _ (leftHornInclusions.intro k hk)
-  apply ((ihom.adjunction A).hasLiftingProperty_iff j f).1
-  exact leftAnodyneExtensions_cartesianPushoutProduct hj
-    (.ofIsInitialLeft (curriedTensor _) i j initialIsInitial) _ hf
-
 variable {K L C : SSet.{u}} (p : K ⟶ C) (q : L ⟶ C)
 
 /-- The mapping object with the free parameter on the right factor of the join. -/
@@ -94,9 +80,9 @@ theorem hasSimplicialHomotopyInverse_joinRightMappingComparison [C.Quasicategory
   let : (simplicialUndercategory p).Quasicategory := quasicategory_simplicialUndercategory p
   let : (fatUndercategory p).Quasicategory := quasicategory_fatUndercategory p
   have h := core_fiber_comparison_homotopyEquivalence
-    (leftFibrations_ihomMap L
+    (leftFibrations_ihom_map L
       ((isLeftFibration_iff_leftFibrations _).1 (isLeftFibration_simplicialUndercategoryProjection p)))
-    (leftFibrations_ihomMap L
+    (leftFibrations_ihom_map L
       ((isLeftFibration_iff_leftFibrations _).1 (isLeftFibration_fatUndercategoryProjection p)))
     ((ihom L).map (fatUndercategoryComparison p))
     (by rw [← Functor.map_comp, fatUndercategoryComparison_projection])

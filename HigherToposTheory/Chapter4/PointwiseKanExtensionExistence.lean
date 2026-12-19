@@ -153,29 +153,7 @@ theorem isColimitDiagram_restrict_left {L K C : SSet.{u}} [C.Quasicategory]
     {v : L ⟶ K} (hv : IsCofinal v) {c : simplicialJoin K Δ[0] ⟶ C}
     (hc : IsColimitDiagram c) :
     IsColimitDiagram (simplicialJoinBifunctor.map (v ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ c) := by
-  let p := simplicialJoinInl K Δ[0] ≫ c
-  let x := (simplicialUndercategoryVertexEquiv p).symm ⟨c, rfl⟩
-  let r := simplicialUndercategoryChange (r := v ≫ p) p v (𝟙 C) (by simp)
-  have h := (hv.isInitial_simplicialUndercategoryRestrict_iff p x).1 hc
-  change IsInfinityColimit (v ≫ p) (r.app (op ⦋0⦌) x) at h
-  have h' := (isInfinityColimit_iff_isColimitDiagram _ _).1 h
-  let c' := simplicialJoinBifunctor.map (v ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ c
-  have hbase : simplicialJoinInl L Δ[0] ≫ c' = v ≫ p := by
-    simp only [c', p, ← Category.assoc, simplicialJoinInl_naturality]
-  have e : (simplicialUndercategoryVertexEquiv (v ≫ p) (r.app (op ⦋0⦌) x)) =
-      ⟨c', hbase⟩ := by
-    apply (simplicialUndercategoryVertexEquiv (v ≫ p)).symm.injective
-    rw [Equiv.symm_apply_apply]
-    dsimp only [x]
-    simp only [simplicialUndercategoryVertexEquiv_symm_apply, ← SSet.yonedaEquiv_comp]
-    congr 1
-    apply (simplicialUndercategoryHomEquiv (v ≫ p) Δ[0]).injective
-    apply Subtype.ext
-    dsimp only [r]
-    rw [simplicialUndercategoryHomEquiv_change, Equiv.apply_symm_apply, Equiv.apply_symm_apply,
-      Category.comp_id]
-  rw [e] at h'
-  exact h'
+  exact (isColimitDiagram_restrict_iff hv c).1 hc
 
 /-- The first vertex of the boundary of a positive-dimensional simplex. -/
 abbrev boundaryFirstVertexMap (n : ℕ) : (Δ[0] : SSet.{u}) ⟶ (∂Δ[n + 1] : SSet.{u}) :=
