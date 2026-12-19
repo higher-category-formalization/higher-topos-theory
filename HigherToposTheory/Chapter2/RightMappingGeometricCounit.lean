@@ -52,6 +52,11 @@ def coherentRightMappingProjection : rightMappingRealization.{u} ⟶ 𝟭 SSet.{
   LeanFormalizations.Quasicategories.rightMappingRealizationProjection
     coherentRealizationObjectsIso qOrdinals coherentRightMapping_preserves
 
+theorem coherentRightMappingProjection_eq :
+    coherentRightMappingProjection.{u} = rightMappingRealizationProjection
+      coherentRealizationObjectsIso coherentRealizationStdSimplexIso coherentRightMapping_preserves := by
+  rfl
+
 /-- On each subdivided generator the actual projection takes maxima and applies
 the indexing simplex. -/
 theorem coherentRightMappingProjection_generator {d : SimplexCategory} {X : SSet.{u}}
