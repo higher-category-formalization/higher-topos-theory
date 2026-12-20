@@ -451,6 +451,46 @@ theorem relativeSimplexCoherentCone_restrict {F : C ⥤ SSet.{u}} {m n : ℕ}
     (relativeSimplexCoherentCone_mixed x (a.toOrderHom i))).trans
       ((mixedHomEvaluation_restrict a x i).symm.trans (relativeSimplexCoherentCone_mixed y i).symm))
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The cone of an original relative simplex commutes with a transformation
+of its strict diagram via the original opposed value components. -/
+theorem relativeSimplexCoherentCone_map {F G : C ⥤ SSet.{u}} (η : F ⟶ G)
+    (a : (ordinaryOppositePresheaf F).Transformation (ordinaryOppositePresheaf G))
+    (ha : ∀ c : C, SimplicialPresheaf.Transformation.mapValue a (op c) = opFunctor.map (η.app c))
+    {n : ℕ} (x : Simplex F n) :
+    relativeSimplexCoherentCone x ≫ SimplicialPresheaf.Correspondence.map a =
+      relativeSimplexCoherentCone ((relativeNerveMap η).app (op ⦋n⦌) x) := by
+  let P := ordinaryOppositePresheaf F
+  let Q := ordinaryOppositePresheaf G
+  let A := SimplicialPresheaf.Correspondence.map a
+  let y : Simplex G n := (relativeNerveMap η).app (op ⦋n⦌) x
+  have h₀ : relativeConeOldInclusion n ≫ (relativeSimplexCoherentCone x ≫ A) =
+      relativeConeOldInclusion n ≫ relativeSimplexCoherentCone y := by
+    rw [← Category.assoc, relativeSimplexCoherentCone_old, Category.assoc,
+      SimplicialPresheaf.Correspondence.inclusion_map, relativeSimplexCoherentCone_old]
+    rfl
+  have h₁ : (relativeSimplexCoherentCone x ≫ A).obj (tip n) =
+      (relativeSimplexCoherentCone y).obj (tip n) := by
+    change A.obj ((relativeSimplexCoherentCone x).obj (tip n)) = _
+    rw [relativeSimplexCoherentCone_tip, relativeSimplexCoherentCone_tip]
+    rfl
+  apply coneOrdinal_hom_ext h₀ h₁
+  intro t
+  obtain ⟨i, rfl⟩ : ∃ i, i.rev = t := ⟨t.rev, Fin.rev_rev t⟩
+  apply homMap_cancel_transport _ h₁ (relativeSimplexCoherentCone_old_obj y i)
+    (relativeSimplexCoherentCone_tip y)
+  have h := homMap_comp (F := relativeSimplexCoherentCone x) (G := A)
+    (H := relativeSimplexCoherentCone x ≫ A) rfl
+    (relativeSimplexCoherentCone_old_obj x i) (relativeSimplexCoherentCone_tip x)
+    (c := old P (op (x.base.obj i))) (d := apex P) (s := old Q (op (x.base.obj i))) (t := apex Q)
+    rfl rfl
+    ((congrArg A.obj (relativeSimplexCoherentCone_old_obj x i)).trans rfl)
+    ((congrArg A.obj (relativeSimplexCoherentCone_tip x)).trans rfl)
+  rw [relativeSimplexCoherentCone_mixed] at h
+  change (mixedHomEvaluation x i ≫ SimplicialPresheaf.Transformation.mapValue a (op (x.base.obj i))) = _ at h
+  rw [ha, mixedHomEvaluation_map] at h
+  exact h.symm.trans (relativeSimplexCoherentCone_mixed y i).symm
+
 private theorem nerveConeSimplex_map {D : SmallSimplicialCategory.{u}} {m n : ℕ}
     (a : ⦋m⦌ ⟶ ⦋n⦌) (G : cosimplicialThickening.{u}.obj ⦋n⦌ ⟶ D) :
     SSet.yonedaEquiv (stdSimplex.{u}.map a ≫ SSet.yonedaEquiv.symm

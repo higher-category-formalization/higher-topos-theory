@@ -839,7 +839,9 @@ private def postcomposeMarked {C : SmallSimplicialCategory.{u}}
       rw [← Category.assoc, g.property.1, inclusion_map],
     congrArg (Correspondence.map a).obj g.property.2⟩
 
-private theorem classifyUnstraighteningMap {C : SmallSimplicialCategory.{u}} (p : X ⟶ S)
+/-- The relative-cone classification of an unstraightening map postcomposes with
+the actual map of presheaf correspondences. -/
+theorem classifyUnstraighteningMap {C : SmallSimplicialCategory.{u}} (p : X ⟶ S)
     (label : coherentRealization.obj S ⟶ C) {P Q : SimplicialPresheaf C}
     (m : Over.mk p ⟶ P.unstraightening label)
     (a : SimplicialPresheafDiagram.mk P ⟶ SimplicialPresheafDiagram.mk Q) :
