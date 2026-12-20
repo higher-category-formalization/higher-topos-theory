@@ -312,6 +312,7 @@ public import HigherToposTheory.Chapter2.CovariantSimplicialModel
 public import HigherToposTheory.Chapter2.ContravariantModelCategory
 public import HigherToposTheory.Chapter2.ContravariantSimplicialModel
 public import HigherToposTheory.Chapter2.SliceSectionRestriction
+public import HigherToposTheory.Chapter2.SimplicialSetInduction
 public import HigherToposTheory.Chapter2.RealizedRightMappingWeight
 public import HigherToposTheory.Chapter2.OrdinalFirstFiberMate
 public import HigherToposTheory.Chapter2.CoherentStraighteningChangeOfBase
