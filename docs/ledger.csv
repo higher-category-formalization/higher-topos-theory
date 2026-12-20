@@ -690,7 +690,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.8.17,Proposition,5.2.8,391,373,planned,,
 5.2.8.18,Corollary,5.2.8,392,374,planned,,
 5.2.8.19,Lemma,5.2.8,392,374,planned,,
-5.2.8.20,Lemma,5.2.8,393,375,planned,,
+5.2.8.20,Lemma,5.2.8,393,375,planned,HigherToposTheory.productJoinCollapse | HigherToposTheory.isPushout_productFatJoinCollapse | HigherToposTheory.isCategoricalEquivalence_productJoinPushoutComparison,The actual product–join collapse and both leg equations are proved. The fat-join square is an actual pushout and the induced map from the ordinary pushout is a categorical equivalence. The ambient homotopy-pushout statement still requires the Joyal model structure and the general pushout theorem from Book #860.
 5.2.8.21,Notation,5.2.8,394,376,planned,,
 5.2.8.22,Lemma,5.2.8,394,376,planned,,
 5.3.0.1,Example,5.3.0,398,380,planned,,
