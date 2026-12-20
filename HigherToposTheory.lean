@@ -828,6 +828,7 @@ public import HigherToposTheory.Chapter4.RelativeColimitOverCone
 public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter4.NatSpineCofinality
 public import HigherToposTheory.Chapter5.ArrowLimits
+public import HigherToposTheory.Chapter5.FactorizationLocalization
 public import HigherToposTheory.Chapter5.FactorizationSystems
 public import HigherToposTheory.Chapter5.ProductJoinPushout
 public import HigherToposTheory.Chapter4.RelativeInitialityComparison

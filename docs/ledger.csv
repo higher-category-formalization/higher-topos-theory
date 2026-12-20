@@ -689,7 +689,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.8.16,Example,5.2.8,391,373,planned,,
 5.2.8.17,Proposition,5.2.8,391,373,planned,,
 5.2.8.18,Corollary,5.2.8,392,374,planned,,
-5.2.8.19,Lemma,5.2.8,392,374,planned,,
+5.2.8.19,Lemma,5.2.8,392,374,proved,HigherToposTheory.IsFactorizationSystem.rightClassLocalization | HigherToposTheory.isIso_map_edgePrecomp_arrowVertex_of_orthogonal,"For any factorization system on a quasicategory, the full subcategory of right-class arrows is reflective. The localization criterion applies to the given square in the original arrow quasicategory. It requires a right-class target arrow, a left-class source component, and an equivalence as target component."
 5.2.8.20,Lemma,5.2.8,393,375,planned,HigherToposTheory.productJoinCollapse | HigherToposTheory.isPushout_productFatJoinCollapse | HigherToposTheory.isCategoricalEquivalence_productJoinPushoutComparison,The actual product–join collapse and both leg equations are proved. The fat-join square is an actual pushout and the induced map from the ordinary pushout is a categorical equivalence. The ambient homotopy-pushout statement still requires the Joyal model structure and the general pushout theorem from Book #860.
 5.2.8.21,Notation,5.2.8,394,376,planned,,
 5.2.8.22,Lemma,5.2.8,394,376,planned,,
