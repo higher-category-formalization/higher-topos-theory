@@ -23,9 +23,9 @@ The printed proof replaces condition (2) by the requirement that each of these c
 is also a coCartesian fibration, so that it underlies an adjunction in the sense of
 Definition 5.2.2.1 (`QuasicategoryAdjunction`). This module proves the corollary in that
 printed-proof form. Condition (2) as printed asks for a left adjoint of `f^*`
-(`IsQuasicategoryLeftAdjoint`) and is not proved here. That reading also needs
-Proposition 5.2.1.4, its dual for the left functor, and transport of coCartesian fibrations
-along the comparisons of Proposition 5.2.1.3.
+(`IsQuasicategoryLeftAdjoint`). The literal criterion is established in
+`Chapter5.EdgeFunctorAdjoints` using Proposition 5.2.1.4, its dual, and the
+endpoint-preserving cylinder comparison of Proposition 5.2.1.3.
 
 ## Main results
 

@@ -1,6 +1,8 @@
 module
 
-import HigherToposTheory.Chapter5.CartesianCocartesianAdjoints
+import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
+import LeanFormalizations.Quasicategories.CocartesianComposition
+import LeanFormalizations.Quasicategories.CocartesianBaseChange
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
@@ -16,11 +18,11 @@ Witnesses for HTT Corollary 5.2.2.5.
   between the two strict fibers.
 * The inclusion `{0} ⊆ Δ¹` is a Cartesian fibration that is not a coCartesian fibration. The
   corollary then yields an edge of `Δ¹` whose correspondence is not an adjunction. The edge
-  functor there goes from the empty fiber over `1` to the point. Informally, such a functor
-  has no left adjoint; this is not proved in Lean.
+  functor there goes from the empty fiber over `1` to the point and has no left adjoint,
+  as checked below at the nondegenerate edge.
 -/
 
-open CategoryTheory Limits SSet
+open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory SSet
 open HigherToposTheory
 open scoped Simplicial
 
@@ -87,5 +89,50 @@ example : ∃ f : (Δ[1] : SSet.{u}) ⟶ Δ[1],
   not_forall.1 fun h ↦ not_isCocartesianFibration_vertexZero
     ((IsCartesianFibration.isCocartesianFibration_iff_forall_exists_quasicategoryAdjunction
       isCartesianFibration_vertexZero).2 h)
+
+/-! ### The literal conclusion for associated edge functors -/
+
+private abbrev I : SSet.{0} := Δ[1]
+private abbrev forward : I ⟶ I := 𝟙 I
+private abbrev productProjection : I ⊗ I ⟶ I := snd _ _
+private abbrev toPoint : I ⟶ (Δ[0] : SSet.{0}) := stdSimplex.isTerminalObj₀.from _
+
+-- Both factors and the base have a nondegenerate edge. The identity edge of
+-- the base has an actual associated right functor with a left adjoint.
+example : ∃ g, (IntervalCorrespondence.ofEdge productProjection forward).IsAssociatedRight g ∧
+    ∃ f, IsQuasicategoryLeftAdjoint f g := by
+  have pb : IsPullback (fst I I) productProjection toPoint toPoint :=
+    IsPullback.of_is_product' (tensorProductIsBinaryProduct I I) stdSimplex.isTerminalObj₀
+  have hc : IsCocartesianFibration productProjection := (isCocartesianFibration_iff_shared _).2
+    (LeanFormalizations.Quasicategories.cocartesianFibrations_of_isPullback pb
+      (LeanFormalizations.Quasicategories.cocartesianFibrations_of_isTerminal _ stdSimplex.isTerminalObj₀))
+  have hp := isCartesianFibration_of_isPullback pb (MarkedSSet.isCartesianFibration_toPoint I)
+  exact (hp.isCocartesianFibration_iff_forall_exists_associatedRight_hasLeftAdjoint.1 hc) forward
+
+-- On the original nondegenerate edge of the base, the pullback of the
+-- inclusion of vertex zero has an associated right functor but no left adjoint.
+example : ∃ g, (IntervalCorrespondence.ofEdge vertexZero.{0} forward).IsAssociatedRight g ∧
+    ¬ ∃ f, IsQuasicategoryLeftAdjoint f g := by
+  let M := IntervalCorrespondence.ofEdge vertexZero.{0} forward
+  have hp := isCartesianFibration_vertexZero.{0}
+  let : InnerFibration vertexZero.{0} := hp.innerFibration
+  let : (pullback vertexZero.{0} (SSet.const (forward.app _ (stdSimplex.obj₀Equiv.symm 0)) : Δ[0] ⟶ I)).Quasicategory :=
+    inferInstance
+  let : (pullback vertexZero.{0} (SSet.const (forward.app _ (stdSimplex.obj₀Equiv.symm 1)) : Δ[0] ⟶ I)).Quasicategory :=
+    inferInstance
+  let : IsIso M.source := inferInstanceAs (IsIso (SimplicialCorrespondence.edgeEndpointFiberIso vertexZero forward 0).inv)
+  have hM := isCartesianFibration_of_isPullback (IsPullback.of_hasPullback vertexZero forward) hp
+  obtain ⟨g, hg⟩ := M.exists_isAssociatedRight hM
+  refine ⟨g, hg, fun ha ↦ ?_⟩
+  have hc := (M.isCocartesianFibration_iff_exists_leftAdjoint hM hg).2 ha
+  have h : inv (pullback.fst vertexZero forward) ≫ pullback.snd vertexZero forward = vertexZero.{0} := by
+    rw [← Category.comp_id (pullback.snd vertexZero forward), ← pullback.condition,
+      IsIso.inv_hom_id_assoc]
+  apply not_isCocartesianFibration_vertexZero.{0}
+  apply (isCocartesianFibration_iff_shared _).2
+  rw [← h]
+  exact LeanFormalizations.Quasicategories.cocartesianFibrations_comp _ _
+    (LeanFormalizations.Quasicategories.cocartesianFibrations_of_isIso _)
+    ((isCocartesianFibration_iff_shared _).1 hc)
 
 end CartesianCocartesianAdjointsExamples
