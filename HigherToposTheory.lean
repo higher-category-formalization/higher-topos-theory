@@ -109,6 +109,7 @@ public import HigherToposTheory.Chapter1.CompactlyGeneratedExponentials
 public import HigherToposTheory.Chapter1.GeometricHomotopyPoints
 public import HigherToposTheory.Chapter1.TopologicalEquivalenceCriterion
 public import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
+public import HigherToposTheory.Chapter1.EnrichedQuillenEquivalence
 public import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 public import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 public import HigherToposTheory.Chapter1.SimplicialOrdinaryAction

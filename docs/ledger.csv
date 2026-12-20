@@ -1623,7 +1623,7 @@ A.3.1.6,Remark,A.3.1,869,851,planned,,
 A.3.1.7,Proposition,A.3.1,870,852,proved,HigherToposTheory.isSimplicialModelCategory_iff,"Uses the enriched tensor and cotensor adjunctions and the actual tensor pushout-product and simplex projection. The proof only needs countable filtered-colimit stability, via the sequential skeletal filtration."
 A.3.1.8,Remark,A.3.1,872,854,planned,,
 A.3.1.9,Remark,A.3.1,873,855,planned,,
-A.3.1.10,Proposition,A.3.1,873,855,planned,,
+A.3.1.10,Proposition,A.3.1,873,855,planned,HigherToposTheory.quillenEquivalence_iff_bifibrantEnrichedWeakEquivalence | HigherToposTheory.enrichedTensorMate_comp_homEquiv,"Both directions are proved for the corrected variance in Hub #2938. The actual enriched right adjoint induces the canonical mate from F(S ⊗ X) to S ⊗ F(X) and the point-set hom test is precomposition by that mate. The equivalence tests the actual enriched hom maps and essential surjectivity on bifibrant objects in the model localization. The printed arrow remains under erratum review."
 A.3.1.11,Remark,A.3.1,873,855,planned,,
 A.3.1.12,Corollary,A.3.1,874,856,planned,,
 A.3.2.1,Definition,A.3.2,875,857,planned,,
