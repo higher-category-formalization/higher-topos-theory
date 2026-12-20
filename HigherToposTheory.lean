@@ -366,6 +366,7 @@ public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
 public import HigherToposTheory.Chapter2.LocallyCartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter2.FiberInitialSubcomplex
 public import HigherToposTheory.Chapter2.FiberInitialSections
+public import HigherToposTheory.Chapter5.InitialSections
 public import HigherToposTheory.Chapter3.MarkedSimplicialSets
 public import HigherToposTheory.Chapter3.MarkedSliceAdjunctions
 public import HigherToposTheory.Chapter3.MarkedAnodyne
