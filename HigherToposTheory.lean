@@ -754,6 +754,7 @@ public import HigherToposTheory.Chapter5.FilteredHFinal
 public import HigherToposTheory.Chapter5.CompatibleKanFibrationReplacement
 public import HigherToposTheory.Chapter5.EnrichedFilteredness
 public import HigherToposTheory.Chapter5.FilteredStageUnion
+public import HigherToposTheory.Chapter5.FilteredSimplicialSetCharacterization
 public import HigherToposTheory.Chapter5.ConeCylinderComparison
 public import HigherToposTheory.Chapter5.NonsingularRealizationComparison
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
