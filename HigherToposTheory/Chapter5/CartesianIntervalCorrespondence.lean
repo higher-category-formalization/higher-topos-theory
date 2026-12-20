@@ -876,6 +876,66 @@ theorem isCartesianEdge_iff_of_equivalence_over {X Y S : SSet.{u}}
   have hCart := isCartesianEdge_image_of_rlp_monomorphisms r p hr (e ≫ i) hLift
   rwa [Category.assoc, hi] at hCart
 
+private theorem isCartesianFibration_precomp_of_equivalence {X Y S : SSet.{u}}
+    (s : X ⟶ Y) (p : Y ⟶ S) (hp : categoricalFibrations p)
+    (hsp : categoricalFibrations (s ≫ p)) (hs : categoricalEquivalences s)
+    (h : IsCartesianFibration p) : IsCartesianFibration (s ≫ p) := by
+  refine ⟨((quasicategoryIsofibrations_iff _).1
+    (categoricalFibrations_le_quasicategoryIsofibrations _ hsp)).1, ?_⟩
+  intro f x hx
+  obtain ⟨e, heTarget, heBase, he⟩ := h.2 f (x ≫ s) (by simpa [Category.assoc] using hx)
+  obtain ⟨W, i, r, v, hi, hiEquiv, hr, hiv, hv⟩ := exists_retractedFactorization s p hsp hs
+  let d : (Δ[0] : SSet.{u}) ⟶ Δ[1] := stdSimplex.δ (0 : Fin 2)
+  have sq : CommSq (x ≫ i) d r e := ⟨by rw [Category.assoc, hi, heTarget]⟩
+  obtain ⟨l⟩ := ((hr d (monomorphisms.infer_property d)).sq_hasLift sq).exists_lift
+  have hrFib : categoricalFibrations (r ≫ p) :=
+    categoricalFibrations.comp_mem _ _ (fun _ _ k hk ↦ hr k hk.1) hp
+  have hvFib : categoricalFibrations (v ≫ s ≫ p) := hv.symm ▸ hrFib
+  have hvEquiv : categoricalEquivalences v :=
+    categoricalEquivalences.of_precomp i v hiEquiv (hiv.symm ▸ categoricalEquivalences.id_mem _)
+  have hl : IsCartesianEdge (r ≫ p) l.l :=
+    (isCartesianEdge_iff_of_equivalence_over r p hp hrFib
+      (categoricalEquivalence_of_rlp_monomorphisms hr) l.l).2 (l.fac_right.symm ▸ he)
+  refine ⟨l.l ≫ v, ?_, ?_, ?_⟩
+  · change d ≫ (l.l ≫ v) = x
+    rw [← Category.assoc, l.fac_left, Category.assoc, hiv, Category.comp_id]
+  · rw [Category.assoc, hv, ← Category.assoc, l.fac_right, heBase]
+  · exact (isCartesianEdge_iff_of_equivalence_over v (s ≫ p) hsp hvFib hvEquiv l.l).1
+      (hv.symm ▸ hl)
+
+/-- A categorical equivalence over the base between categorical fibrations
+transports Cartesian fibrations. The transported lifts are edges over the original base edges. -/
+theorem isCartesianFibration_iff_of_equivalence_over {X Y S : SSet.{u}}
+    (s : X ⟶ Y) (p : Y ⟶ S) (hp : categoricalFibrations p)
+    (hsp : categoricalFibrations (s ≫ p)) (hs : categoricalEquivalences s) :
+    IsCartesianFibration (s ≫ p) ↔ IsCartesianFibration p := by
+  refine ⟨?_, isCartesianFibration_precomp_of_equivalence s p hp hsp hs⟩
+  intro h
+  obtain ⟨W, i, r, v, _, hiEquiv, hr, hiv, hv⟩ := exists_retractedFactorization s p hsp hs
+  obtain ⟨j, _, hj, _⟩ := exists_coherentSection_of_rlp_monomorphisms hr
+  have hjEquiv : categoricalEquivalences j := categoricalEquivalences.of_postcomp j r
+    (categoricalEquivalence_of_rlp_monomorphisms hr) (hj.symm ▸ categoricalEquivalences.id_mem _)
+  have hvEquiv : categoricalEquivalences v :=
+    categoricalEquivalences.of_precomp i v hiEquiv (hiv.symm ▸ categoricalEquivalences.id_mem _)
+  have hw : (j ≫ v) ≫ (s ≫ p) = p := by
+    rw [Category.assoc, hv, ← Category.assoc, hj, Category.id_comp]
+  exact hw ▸ isCartesianFibration_precomp_of_equivalence (j ≫ v) (s ≫ p) hsp
+    (hw.symm ▸ hp) (categoricalEquivalences.comp_mem _ _ hjEquiv hvEquiv) h
+
+/-- A categorical equivalence over the base between categorical fibrations
+transports coCartesian fibrations. For interval correspondences, this supplies the
+transport of the coCartesian structure used in HTT Corollary 5.2.2.5. -/
+theorem isCocartesianFibration_iff_of_equivalence_over {X Y S : SSet.{u}}
+    (s : X ⟶ Y) (p : Y ⟶ S) (hp : categoricalFibrations p)
+    (hsp : categoricalFibrations (s ≫ p)) (hs : categoricalEquivalences s) :
+    IsCocartesianFibration (s ≫ p) ↔ IsCocartesianFibration p := by
+  unfold IsCocartesianFibration
+  rw [Functor.map_comp]
+  exact isCartesianFibration_iff_of_equivalence_over (opFunctor.map s) (opFunctor.map p)
+    ((categoricalFibrations_op_iff p).2 hp)
+    (by simpa only [Functor.map_comp] using (categoricalFibrations_op_iff (s ≫ p)).2 hsp)
+    ((categoricalEquivalences_op_iff s).2 hs)
+
 /-- A categorical equivalence over the base between categorical fibrations
 preserves and reflects coCartesian edges, by opposition. -/
 theorem isCocartesianEdge_iff_of_equivalence_over {X Y S : SSet.{u}}
