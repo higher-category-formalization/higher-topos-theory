@@ -946,3 +946,9 @@ example : List Lean.Name := [
   ``simplicialUndercategoryIteratedIso_postcomp,
   ``simplicialUndercategoryJoinRightRestrict_commSq,
   ``exists_edge_lift_of_trivialKanFibrations]
+
+-- Finite limits and the two terminal axes (HTT 7.3.3.4)
+example : List Lean.Name := [
+  ``FiniteLimitProductKan.finiteLimitProductKan_tfae,
+  ``FiniteLimitProductKan.productCone_legs,
+  ``FiniteLimitProductKan.cornerToComma_evaluation]

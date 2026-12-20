@@ -1467,7 +1467,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.3.3.1,Definition,7.3.3,781,763,planned,,
 7.3.3.2,Remark,7.3.3,782,764,planned,,
 7.3.3.3,Remark,7.3.3,782,764,planned,,
-7.3.3.4,Lemma,7.3.3,782,764,planned,,
+7.3.3.4,Lemma,7.3.3,782,764,proved,HigherToposTheory.FiniteLimitProductKan.finiteLimitProductKan_tfae | HigherToposTheory.FiniteLimitProductKan.productCone_legs | HigherToposTheory.FiniteLimitProductKan.cornerToComma_isLeftCofinal | HigherToposTheory.FiniteLimitProductKan.cornerToComma_evaluation,"All three printed conditions hold at the common simplicial universe. The two restrictions use the full final-vertex subcategories and the right Kan extension uses their literal simplicial union. The actual outgoing comma cone is limiting exactly when the supplied terminal-arrow square is a pullback, via its coinitial corner map. The two original square legs then give the product condition. Conversely, coherent terminal homotopies and pointwise tests for a rectangle of cones prove preservation of arbitrary finite limits. The walking-arrow square checks both product legs and the outgoing comma at the pair of nonidentity terminal arrows."
 7.3.3.5,Lemma,7.3.3,783,765,planned,,
 7.3.3.6,Notation,7.3.3,784,766,planned,,
 7.3.3.7,Lemma,7.3.3,784,766,planned,,
