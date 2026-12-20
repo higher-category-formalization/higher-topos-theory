@@ -48,6 +48,7 @@ public import HigherToposTheory.Chapter1.SimplicialJoinStructure
 public import HigherToposTheory.Chapter1.SimplicialCones
 public import HigherToposTheory.Chapter1.MatchingFilteredSubcolimits
 public import HigherToposTheory.Chapter1.SmallLowerSets
+public import HigherToposTheory.Chapter1.CellTreeSingleVertexExtension
 public import HigherToposTheory.Chapter1.SimplicialOvercategories
 public import HigherToposTheory.Chapter1.SimplicialJoinDetermination
 public import HigherToposTheory.Chapter1.SliceNerve
