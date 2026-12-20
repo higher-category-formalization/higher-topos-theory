@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter1.AccessibleSubcategories
 public import HigherToposTheory.Chapter1.PerfectIsomorphisms
 public import HigherToposTheory.Chapter1.ProperModelCategories
 public import HigherToposTheory.Chapter1.SmallObjectPreservation
@@ -16,12 +17,17 @@ import Mathlib.CategoryTheory.Presentable.Comma
 import Mathlib.CategoryTheory.Presentable.SharplyLT.Lemmas
 
 /-!
-# Model structures from perfect morphism classes
+# Recognition of combinatorial model structures
 
 [HTT Proposition A.2.6.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=843),
 April 9, 2017, printed pp. 825–827.
 
-A perfect class gives a small solution set for squares from the generating
+[HTT Proposition A.2.6.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=841),
+April 9, 2017, printed pp. 823–824, uses an accessible class of weak
+equivalences and weak saturation of the trivial cofibrations. Both
+recognition results use the same solution-set argument.
+
+A small presentation of the weak equivalences gives a solution set for squares from the generating
 cofibrations. The construction replaces each directed presentation by a
 filtered colimit over bounded directed subdiagrams. Pushing out the generating
 cofibrations along the representative squares and factoring supplies the small
@@ -152,12 +158,12 @@ filtered subsets of stages. The singleton-and-pair construction adapts
 to presentations with arbitrary stages. The adapted proof is copyright (c) 2026
 Joël Riou and licensed under Apache-2.0, reproduced in `LICENSES/Mathlib-Apache-2.0.txt`. -/
 private theorem exists_bounded_filtered_colimit [HasColimitsOfSize.{w, w} C]
-    {κ : Cardinal.{w}} [Fact κ.IsRegular]
+    {σ κ : Cardinal.{w}} [Fact σ.IsRegular] [Fact κ.IsRegular]
     {J : Type w} [PartialOrder J] {D : J ⥤ C} {c : Cocone D} (hc : IsColimit c) :
-    ∃ (L : Subtype (IsCardinalFilteredAndHasCardinalLT Cardinal.aleph0.{w} κ J) ⥤ C)
+    ∃ (L : Subtype (IsCardinalFilteredAndHasCardinalLT σ κ J) ⥤ C)
       (s : Cocone L) (_ : IsColimit s), s.pt = c.pt ∧
       ∀ A, L.obj A = colimit (A.val.mono_coe.functor ⋙ D) := by
-  let K := Subtype (IsCardinalFilteredAndHasCardinalLT Cardinal.aleph0.{w} κ J)
+  let K := Subtype (IsCardinalFilteredAndHasCardinalLT σ κ J)
   let E (A : K) := A.val.mono_coe.functor ⋙ D
   let ι (A : K) (j : A.val) := colimit.ι (E A) j
   have hι (A : K) {a b : A.val} (f : a ⟶ b) :
@@ -233,22 +239,32 @@ private theorem exists_bounded_filtered_colimit [HasColimitsOfSize.{w, w} C]
   rw [← Category.assoc, hπ] at h
   exact h
 
+private abbrev HasArrowSolutionSet (I W : MorphismProperty C) : Prop :=
+  ∃ (B : ObjectProperty (Arrow C)) (_ : ObjectProperty.Small.{w} B),
+    (∀ b, B b → W b.hom) ∧
+    ∀ (i : I.toSet) (A : Arrow C), W A.hom → ∀ f : i.val ⟶ A,
+      ∃ (b : Subtype B) (l : i.val ⟶ b.val) (r : b.val ⟶ A), l ≫ r = f
+
 /-- Every square from a member of the small class `I` to a weak equivalence
 factors through a weak equivalence in one small family. -/
-theorem IsPerfectMorphismClass.exists_arrow_solutionSet [IsLocallyPresentable.{w} C]
-    {W : MorphismProperty C} (hW : IsPerfectMorphismClass.{w} W)
-    (I : MorphismProperty C) [IsSmall.{w} I] :
-    ∃ (B : ObjectProperty (Arrow C)) (_ : ObjectProperty.Small.{w} B),
-      (∀ b, B b → W b.hom) ∧
-      ∀ (i : I.toSet) (A : Arrow C), W A.hom → ∀ f : i.val ⟶ A,
-        ∃ (b : Subtype B) (l : i.val ⟶ b.val) (r : b.val ⟶ A), l ≫ r = f := by
+private theorem exists_arrow_solutionSet_of_presentations [IsLocallyPresentable.{w} C]
+    {σ : Cardinal.{w}} [Fact σ.IsRegular] {W : MorphismProperty C}
+    (I : MorphismProperty C) [IsSmall.{w} I]
+    (hW : ∀ (J : Type w) [PartialOrder J] [IsCardinalFiltered J σ]
+      {D : J ⥤ Arrow C} {c : Cocone D}, IsColimit c →
+        (∀ j, W (D.obj j).hom) → W c.pt.hom)
+    (Q : ObjectProperty (Arrow C)) [ObjectProperty.Small.{w} Q]
+    (hQW : Q ≤ fun b ↦ W b.hom)
+    (hQ : ∀ A : Arrow C, W A.hom →
+      ∃ (J : Type w) (_ : PartialOrder J) (_ : IsCardinalFiltered J σ),
+        Q.colimitsOfShape J A) :
+    HasArrowSolutionSet.{w} I W := by
   let : HasColimitsOfSize.{w, w} (Arrow C) := ⟨fun _ _ ↦ Arrow.hasColimitsOfShape⟩
-  obtain ⟨Q, _, hQW, hQ⟩ := hW.smallGenerator
   let P : ObjectProperty (Arrow C) := fun a ↦ a ∈ I.toSet
   let : ObjectProperty.Small.{w} P := inferInstanceAs (Small.{w} I.toSet)
   obtain ⟨κ₀, _, hκ₀⟩ := ObjectProperty.le_isCardinalPresentable.{w} (P ⊔ Q)
   obtain ⟨κ₁, _, _⟩ := IsAccessibleCategory.exists_cardinal.{w} (Arrow C)
-  obtain ⟨κ, _, hκ, hκ₀κ, hκ₁κ⟩ := Cardinal.SharplyLT.exists_of_triple Cardinal.aleph0.{w} κ₀ κ₁
+  obtain ⟨κ, _, hκ, hκ₀κ, hκ₁κ⟩ := Cardinal.SharplyLT.exists_of_triple σ κ₀ κ₁
   let : IsCardinalAccessibleCategory (Arrow C) κ := hκ₁κ.isCardinalAccessibleCategory _
   let S := isCardinalPresentable (Arrow C) κ ⊓ (fun a : Arrow C ↦ W a.hom)
   let : ObjectProperty.EssentiallySmall.{w} S := .of_le inf_le_left
@@ -256,28 +272,58 @@ theorem IsPerfectMorphismClass.exists_arrow_solutionSet [IsLocallyPresentable.{w
   refine ⟨B, hB, fun b hb ↦ (hBS b hb).2, ?_⟩
   intro i A hA f
   obtain ⟨J, _, _, ⟨p⟩⟩ := hQ A hA
-  let : IsCardinalFiltered J Cardinal.aleph0.{w} := (isCardinalFiltered_aleph0_iff J).2 inferInstance
-  let K := Subtype (IsCardinalFilteredAndHasCardinalLT Cardinal.aleph0.{w} κ J)
+  let K := Subtype (IsCardinalFilteredAndHasCardinalLT σ κ J)
   let : IsCardinalFiltered K κ :=
     IsCardinalFilteredAndHasCardinalLT.isCardinalFiltered_subtype (fun _ ↦ hκ.exists_isCardinalFiltered_set _)
-  obtain ⟨L, s, hs, hpt, hL⟩ := exists_bounded_filtered_colimit (κ := κ) p.isColimit
+  obtain ⟨L, s, hs, hpt, hL⟩ := exists_bounded_filtered_colimit (σ := σ) (κ := κ) p.isColimit
   let : IsCardinalPresentable i.val κ :=
     isCardinalPresentable_monotone _ hκ₀κ.le _ (hκ₀ i.val (Or.inl i.prop))
   obtain ⟨k, a, ha⟩ := IsCardinalPresentable.exists_hom_of_isColimit κ hs (f ≫ eqToHom hpt.symm)
   have hk : S (L.obj k) := by
     rw [hL]
     let E := k.val.mono_coe.functor ⋙ p.diag
-    let : IsCardinalFiltered k.val Cardinal.aleph0.{w} := k.prop.1
-    let : IsFiltered k.val := isFiltered_of_isCardinalFiltered _ Cardinal.aleph0.{w}
-    refine ⟨?_, hW.filteredColimits (colimit.isColimit E) (fun j ↦ hQW _ (p.prop_diag_obj j.val))⟩
+    let : IsCardinalFiltered k.val σ := k.prop.1
+    refine ⟨?_, hW k.val (colimit.isColimit E) (fun j ↦ hQW _ (p.prop_diag_obj j.val))⟩
     let (j : k.val) : IsCardinalPresentable (E.obj j) κ :=
       isCardinalPresentable_monotone _ hκ₀κ.le _ (hκ₀ _ (Or.inr (p.prop_diag_obj j.val)))
     exact isCardinalPresentable_of_isColimit _ (colimit.isColimit E) κ
-      ((hasCardinalLT_arrow_iff_of_isThin _ _ hκ.le).2 k.prop.2)
+      ((hasCardinalLT_arrow_iff_of_isThin _ _
+        ((Cardinal.IsRegular.aleph0_le (Fact.out : σ.IsRegular)).trans hκ.le)).2 k.prop.2)
   obtain ⟨b, hb, ⟨e⟩⟩ := hSB _ hk
   exact ⟨⟨b, hb⟩, a ≫ e.hom, e.inv ≫ s.ι.app k ≫ eqToHom hpt, by
     simp only [Category.assoc, Iso.hom_inv_id_assoc, reassoc_of% ha, eqToHom_trans, eqToHom_refl,
       Category.comp_id]⟩
+
+/-- Every square from a generator to a member of a perfect class factors
+through one small family of weak equivalences. -/
+theorem IsPerfectMorphismClass.exists_arrow_solutionSet [IsLocallyPresentable.{w} C]
+    {W : MorphismProperty C} (hW : IsPerfectMorphismClass.{w} W)
+    (I : MorphismProperty C) [IsSmall.{w} I] :
+    ∃ (B : ObjectProperty (Arrow C)) (_ : ObjectProperty.Small.{w} B),
+      (∀ b, B b → W b.hom) ∧
+      ∀ (i : I.toSet) (A : Arrow C), W A.hom → ∀ f : i.val ⟶ A,
+        ∃ (b : Subtype B) (l : i.val ⟶ b.val) (r : b.val ⟶ A), l ≫ r = f := by
+  obtain ⟨Q, _, hQW, hQ⟩ := hW.smallGenerator
+  refine exists_arrow_solutionSet_of_presentations (σ := Cardinal.aleph0.{w}) I
+    (fun J _ _ _ _ hc h ↦ ?_) Q hQW (fun A hA ↦ ?_)
+  · let : IsFiltered J := isFiltered_of_isCardinalFiltered _ Cardinal.aleph0.{w}
+    exact hW.filteredColimits hc h
+  · obtain ⟨J, _, _, h⟩ := hQ A hA
+    exact ⟨J, inferInstance, (isCardinalFiltered_aleph0_iff J).2 inferInstance, h⟩
+
+/-- Every square from a generator to an accessible class of weak
+equivalences factors through one small family of weak equivalences. -/
+private theorem exists_arrow_solutionSet_of_accessible [IsLocallyPresentable.{w} C]
+    {W : MorphismProperty C} (hW : IsAccessibleSubcategory.{w} (fun a : Arrow C ↦ W a.hom))
+    (I : MorphismProperty C) [IsSmall.{w} I] :
+    HasArrowSolutionSet.{w} I W := by
+  let P : ObjectProperty (Arrow C) := fun a ↦ W a.hom
+  obtain ⟨σ, _, hσ⟩ := hW
+  obtain ⟨hClosed, Q, _, hQW, hQ⟩ := (isKappaAccessibleSubcategory_iff_posets P σ).1 hσ
+  refine exists_arrow_solutionSet_of_presentations (σ := σ) I
+    (fun J _ _ _ _ hc h ↦ ?_) Q hQW hQ
+  let := hClosed J
+  exact P.prop_of_isColimit hc h
 
 end SolutionSet
 
@@ -500,14 +546,14 @@ private theorem inf_weakSaturation_isWeaklySaturated [IsLocallyPresentable.{w} C
 map from the pushout. A lift against this new generator yields a lift against
 the original square. -/
 private theorem exists_small_trivialGenerators [IsLocallyPresentable.{w} C]
-    {W I : MorphismProperty C} (hW : IsPerfectMorphismClass.{w} W) [IsSmall.{w} I]
+    {W I : MorphismProperty C} [W.HasTwoOutOfThreeProperty] [IsSmall.{w} I]
+    (hW : HasArrowSolutionSet.{w} I W)
     [HasFactorization (weakSaturation.{w} I) I.rlp] (hIR : I.rlp ≤ W)
     [IsWeaklySaturated.{w} (weakSaturation.{w} I ⊓ W)] :
     ∃ (J : MorphismProperty C) (_ : IsSmall.{w} J),
       weakSaturation.{w} J = weakSaturation.{w} I ⊓ W ∧ J.rlp ⊓ W ≤ I.rlp := by
   let cof := weakSaturation.{w} I
-  let : W.HasTwoOutOfThreeProperty := hW.twoOutOfThree
-  obtain ⟨B, _, hBW, hB⟩ := hW.exists_arrow_solutionSet I
+  obtain ⟨B, _, hBW, hB⟩ := hW
   let K := Σ (i : I.toSet) (b : Subtype B), i.val ⟶ b.val
   let p (k : K) : pushout k.1.val.hom k.2.2.left ⟶ k.2.1.val.right :=
     pushout.desc k.2.2.right k.2.1.val.hom (Arrow.w k.2.2).symm
@@ -566,14 +612,12 @@ private theorem exists_small_trivialGenerators [IsLocallyPresentable.{w} C]
   let : HasLiftingProperty f d.p := weakSaturation_le_llp_rlp I f hf.1 _ (hJr _ ⟨d.hp, hW₂⟩)
   exact (weakSaturation.{w} J).of_retract (RetractArrow.ofLeftLiftingProperty d.fac) d.hi
 
-/-- HTT Proposition A.2.6.15. The displayed classes define a left proper
-model structure. The two small generating families exhibit its combinatorial
-structure in the locally presentable category `C`. -/
-theorem exists_leftProper_combinatorialModelCategory_of_perfect [IsLocallyPresentable.{w} C]
-    (W I : MorphismProperty C) [IsSmall.{w} I] (hW : IsPerfectMorphismClass.{w} W)
-    (hI : I ≤ preservesWeakEquivalencesAfterPushout W) (hIR : I.rlp ≤ W) :
+private theorem exists_combinatorialModelCategory_of_solutionSet [IsLocallyPresentable.{w} C]
+    (W I : MorphismProperty C) [IsSmall.{w} I] [W.HasTwoOutOfThreeProperty]
+    [IsWeaklySaturated.{w} (weakSaturation.{w} I ⊓ W)]
+    (hW : HasArrowSolutionSet.{w} I W) (hIR : I.rlp ≤ W) :
     ∃ M : ModelCategory C, letI := M
-      IsLeftProper C ∧ cofibrations C = weakSaturation.{w} I ∧ weakEquivalences C = W ∧
+      cofibrations C = weakSaturation.{w} I ∧ weakEquivalences C = W ∧
         fibrations C = (weakSaturation.{w} I ⊓ W).rlp ∧
         ∃ (J : MorphismProperty C) (_ : IsSmall.{w} J),
           trivialCofibrations C = weakSaturation.{w} J := by
@@ -583,9 +627,6 @@ theorem exists_leftProper_combinatorialModelCategory_of_perfect [IsLocallyPresen
   let : HasLimitsOfSize.{w, w} C := hasLimitsOfSize_of_isLocallyPresentable
   let : HasFiniteLimits C := hasFiniteLimits_of_hasLimitsOfSize.{w, w} C
   let : HasFunctorialFactorization cof I.rlp := hasFunctorialFactorization_smallObject I
-  let : W.HasTwoOutOfThreeProperty := hW.twoOutOfThree
-  have hP := hW.isStableUnderCobaseChangeAgainst_weakSaturation hI
-  let : IsWeaklySaturated.{w} ac := inf_weakSaturation_isWeaklySaturated hW hIR hP
   obtain ⟨J, _, hJ, hJR⟩ := exists_small_trivialGenerators hW hIR
   let : IsWeakFactorizationSystem cof I.rlp :=
     .mk' _ _ (fun i p hi hp ↦ weakSaturation_le_llp_rlp I i hi p hp)
@@ -608,11 +649,53 @@ theorem exists_leftProper_combinatorialModelCategory_of_perfect [IsLocallyPresen
     infer_instance
   let : IsWeakFactorizationSystem (trivialCofibrations C) (fibrations C) :=
     inferInstanceAs (IsWeakFactorizationSystem ac fib)
-  let : (weakEquivalences C).HasTwoOutOfThreeProperty := hW.twoOutOfThree
+  let : (weakEquivalences C).HasTwoOutOfThreeProperty :=
+    inferInstanceAs W.HasTwoOutOfThreeProperty
   let M := ModelCategory.mk' C
   refine ⟨M, ?_⟩
-  change W.IsStableUnderCobaseChangeAgainst cof ∧ cof = cof ∧ W = W ∧ fib = fib ∧ _
-  exact ⟨hP, rfl, rfl, rfl, J, inferInstance, hJ.symm⟩
+  change cof = cof ∧ W = W ∧ fib = fib ∧ _
+  exact ⟨rfl, rfl, rfl, J, inferInstance, hJ.symm⟩
+
+/-- HTT Proposition A.2.6.10. In a locally presentable category, a small
+family generating the cofibrations and accessibility of the weak
+equivalences give a small family generating the trivial cofibrations, and
+the stated classes form a combinatorial model structure. -/
+theorem exists_combinatorialModelCategory_of_accessible [IsLocallyPresentable.{w} C]
+    (cof W I : MorphismProperty C) [IsSmall.{w} I]
+    (hcof : cof = weakSaturation.{w} I) [IsWeaklySaturated.{w} (cof ⊓ W)]
+    (hW : IsAccessibleSubcategory.{w} (fun a : Arrow C ↦ W a.hom))
+    [W.HasTwoOutOfThreeProperty] (hR : cof.rlp ≤ W) :
+    ∃ M : ModelCategory C, letI := M
+      cofibrations C = cof ∧ weakEquivalences C = W ∧
+        fibrations C = (cof ⊓ W).rlp ∧
+        ∃ (J : MorphismProperty C) (_ : IsSmall.{w} J),
+          trivialCofibrations C = weakSaturation.{w} J := by
+  subst cof
+  exact exists_combinatorialModelCategory_of_solutionSet W I
+    (exists_arrow_solutionSet_of_accessible hW I) (by simpa only [rlp_weakSaturation] using hR)
+
+/-- HTT Proposition A.2.6.15. The displayed classes define a left proper
+model structure. The two small generating families exhibit its combinatorial
+structure in the locally presentable category `C`. -/
+theorem exists_leftProper_combinatorialModelCategory_of_perfect [IsLocallyPresentable.{w} C]
+    (W I : MorphismProperty C) [IsSmall.{w} I] (hW : IsPerfectMorphismClass.{w} W)
+    (hI : I ≤ preservesWeakEquivalencesAfterPushout W) (hIR : I.rlp ≤ W) :
+    ∃ M : ModelCategory C, letI := M
+      IsLeftProper C ∧ cofibrations C = weakSaturation.{w} I ∧ weakEquivalences C = W ∧
+        fibrations C = (weakSaturation.{w} I ⊓ W).rlp ∧
+        ∃ (J : MorphismProperty C) (_ : IsSmall.{w} J),
+          trivialCofibrations C = weakSaturation.{w} J := by
+  let : HasFunctorialFactorization (weakSaturation.{w} I) I.rlp :=
+    hasFunctorialFactorization_smallObject I
+  let : W.HasTwoOutOfThreeProperty := hW.twoOutOfThree
+  have hP := hW.isStableUnderCobaseChangeAgainst_weakSaturation hI
+  let : IsWeaklySaturated.{w} (weakSaturation.{w} I ⊓ W) :=
+    inf_weakSaturation_isWeaklySaturated hW hIR hP
+  obtain ⟨M, hc, hw, hf, hJ⟩ :=
+    exists_combinatorialModelCategory_of_solutionSet W I (hW.exists_arrow_solutionSet I) hIR
+  refine ⟨M, ?_, hc, hw, hf, hJ⟩
+  change (weakEquivalences C).IsStableUnderCobaseChangeAgainst (cofibrations C)
+  rwa [hw, hc]
 
 end
 

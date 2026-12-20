@@ -1560,7 +1560,7 @@ A.2.6.6,Lemma,A.2.6,837,819,proved,HigherToposTheory.exists_matching_filtered_su
 A.2.6.7,Corollary,A.2.6,838,820,planned,,
 A.2.6.8,Corollary,A.2.6,838,820,planned,,
 A.2.6.9,Lemma,A.2.6,839,821,planned,,
-A.2.6.10,Proposition,A.2.6,841,823,planned,,
+A.2.6.10,Proposition,A.2.6,841,823,proved,HigherToposTheory.exists_combinatorialModelCategory_of_accessible,"Constructs the model structure with the three specified classes from the five source hypotheses. A small solution set of squares from generating cofibrations supplies the small generating family for trivial cofibrations."
 A.2.6.11,Corollary,A.2.6,843,825,planned,,
 A.2.6.12,Definition,A.2.6,843,825,proved,HigherToposTheory.IsPerfectMorphismClass,"Inclusion of isomorphisms, two-out-of-three, closure under directed colimits of arrows, and a fixed small subset supplying actual filtered colimit presentations."
 A.2.6.13,Example,A.2.6,843,825,proved,HigherToposTheory.isPerfectMorphismClass_isomorphisms,"In any locally presentable ordinary category, identities of a small generator supply the fixed generating family of isomorphisms."
