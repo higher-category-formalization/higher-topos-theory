@@ -26,6 +26,8 @@ example : List Lean.Name := [
   ``IsFactorizationSystem.rightClassLocalization,
   ``IsFactorizationSystem.rightClassLocalization_of_orthogonalPrecomp,
   ``arrowOvercategoryIso_hom_projection]
+-- IdempotentCompleteSlices
+example : List Lean.Name := [``idempotentComplete_slices]
 
 -- SourceWeakSaturation
 example : List Lean.Name := [
