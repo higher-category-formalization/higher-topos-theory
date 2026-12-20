@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter1.AccessibleSubcategoryLocalGeneration
+import HigherToposTheory.Chapter1.AccessibleSubcategoryCriterion
 import Mathlib.CategoryTheory.Presentable.Type
 
 /-!
@@ -44,16 +44,44 @@ private theorem nonemptyTypes_local :
   exact ⟨colimit.ι (CellTree.restrict F B)
     ⟨a, Set.mem_insert_of_mem _ (Set.mem_insert _ _)⟩ x⟩
 
-/-- Nonempty types form a proper full subcategory generated under filtered colimits
-by small representatives of its finitely presentable members. -/
-example : IsKappaAccessibleSubcategory nonemptyTypes Cardinal.aleph0 ∧
-    ¬ nonemptyTypes PEmpty := by
-  refine ⟨isKappaAccessibleSubcategory_of_containsSmallFilteredSubcolimits le_rfl ?_
-    nonemptyTypes_local, fun ⟨x⟩ ↦ PEmpty.elim x⟩
-  intro J _ _
+private theorem nonemptyTypes_closed (J : Type) [SmallCategory J]
+    [IsCardinalFiltered J Cardinal.aleph0] :
+    nonemptyTypes.IsClosedUnderColimitsOfShape J := by
   have := isFiltered_of_isCardinalFiltered J Cardinal.aleph0
   refine ⟨fun X ⟨p⟩ ↦ ?_⟩
   let j : J := Classical.choice IsFiltered.nonempty
   exact ⟨p.ι.app j (Classical.choice (p.prop_diag_obj j))⟩
+
+/-- Nonempty types form a proper full subcategory generated under filtered colimits
+by small representatives of its finitely presentable members. -/
+example : IsKappaAccessibleSubcategory nonemptyTypes Cardinal.aleph0 ∧
+    ¬ nonemptyTypes PEmpty :=
+  ⟨isKappaAccessibleSubcategory_of_containsSmallFilteredSubcolimits le_rfl
+    nonemptyTypes_closed nonemptyTypes_local, fun ⟨x⟩ ↦ PEmpty.elim x⟩
+
+/-- For all sufficiently large regular sharp cardinals, a diagram of two-element types
+on a three-element chain has a nonempty small filtered subcolimit containing both
+prescribed indices. -/
+example :
+    let F := (Functor.const (Fin 3)).obj (Bool : Type)
+    ∃ θ : Cardinal.{0}, Cardinal.aleph0 ≤ θ ∧
+      ∀ (τ : Cardinal.{0}) [Fact τ.IsRegular], θ < τ →
+        HasSharpCardinalBound Cardinal.aleph0 τ →
+        ∃ B : Set (Fin 3), ({0, 1} : Set (Fin 3)) ⊆ B ∧ HasCardinalLT B τ ∧
+          IsCardinalFiltered B Cardinal.aleph0 ∧ Nonempty (colimit (CellTree.restrict F B)) := by
+  dsimp only
+  let F := (Functor.const (Fin 3)).obj (Bool : Type)
+  have hAccessible := isKappaAccessibleSubcategory_of_containsSmallFilteredSubcolimits le_rfl
+    nonemptyTypes_closed nonemptyTypes_local
+  obtain ⟨θ, hθ, hLocal⟩ :=
+    (isKappaAccessibleSubcategory_iff_eventually_containsSmallFilteredSubcolimits
+      nonemptyTypes_closed).mp hAccessible
+  refine ⟨θ, hθ, fun τ _ hτ hSharp ↦ ?_⟩
+  let : IsCardinalFiltered (Fin 3) τ := isCardinalFiltered_of_hasTerminal _ _
+  exact hLocal τ hτ hSharp _ F
+    (fun _ ↦ (Types.isCardinalPresentable_iff τ (X := Bool)).2
+      (hasCardinalLT_of_finite Bool τ (Fact.out : τ.IsRegular).aleph0_le))
+    (colimit.cocone F) (colimit.isColimit F) ⟨colimit.ι F 0 true⟩ {0, 1}
+    (hasCardinalLT_of_finite _ τ (Fact.out : τ.IsRegular).aleph0_le)
 
 end HigherToposTheory.Examples

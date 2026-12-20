@@ -6,6 +6,11 @@ import HigherToposTheory
 
 open CategoryTheory HigherToposTheory SSet
 
+-- AccessibleSubcategoryLocalGeneration
+example : List Lean.Name := [
+  ``IsKappaAccessibleSubcategory.eventually_containsSmallFilteredSubcolimits,
+  ``isKappaAccessibleSubcategory_iff_eventually_containsSmallFilteredSubcolimits]
+
 -- SourceWeakSaturation
 example : List Lean.Name := [
   ``IsSourceWeaklySaturated.of_isIso,
