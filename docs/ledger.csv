@@ -781,7 +781,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.1.4,Proposition,5.4.1,439,421,planned,,
 5.4.1.5,Corollary,5.4.1,439,421,planned,,
 5.4.1.6,Remark,5.4.1,440,422,planned,,
-5.4.1.7,Proposition,5.4.1,441,423,planned,,
+5.4.1.7,Proposition,5.4.1,441,423,proved,HigherToposTheory.locallySmallQuasicategory_iff_fullSubcategory_essentiallySmall,Uses degreewise small representatives of right mapping spaces and the actual full subcategory on each small set of vertices. The forward implication closes a sequential union under ambient inner horn fillings and fixed mapping space homotopies. The converse uses the full subcategory on each pair of vertices. The small and ambient universes are independent.
 5.4.1.8,Example,5.4.1,441,423,planned,,
 5.4.2.1,Definition,5.4.2,441,423,planned,,
 5.4.2.2,Proposition,5.4.2,441,423,planned,,
