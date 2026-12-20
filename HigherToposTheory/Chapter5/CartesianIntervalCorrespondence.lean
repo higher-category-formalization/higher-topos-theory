@@ -217,7 +217,9 @@ private theorem color_apply {K : SSet.{u}} (i : Fin 2) {n : ℕ} (z : K _⦋n⦌
     (j : Fin (n + 1)) : ((color K i).app (op ⦋n⦌) z) j = i := by
   rfl
 
-private theorem colored_zero (K : SSet.{u}) : colored (Over.mk (color K 0)) = ⊥ := by
+/-- A probe over the zero endpoint has empty final-color subcomplex. -/
+theorem colored_zero (K : SSet.{u}) :
+    colored (Over.mk (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : K ⟶ I)) = ⊥ := by
   ext ⟨⟨n⟩⟩ z
   change (color K 0).app (op ⦋n⦌) z ∈ final.obj (op ⦋n⦌) ↔ False
   rw [stdSimplex.mem_face_iff]
@@ -663,6 +665,12 @@ def associatedRightCylinder {C D : SSet.{u}} (g : D ⟶ C) :
   over := Over.w _
   atSource := congrArg Over.Hom.left (cylinderOver_atSource g)
   atTarget := congrArg Over.Hom.left (cylinderOver_atTarget g)
+
+/-- The associated right cylinder has the underlying map of the universal probe. -/
+theorem associatedRightCylinder_hom {C D : SSet.{u}} (g : D ⟶ C) :
+    (associatedRightCylinder g).hom = (cylinderOver g).left := by
+  unfold associatedRightCylinder
+  rfl
 
 /-- The actual component of the universal cylinder is its specified cross edge. -/
 theorem associatedRightCylinder_edge {C D : SSet.{u}} (g : D ⟶ C) (y : D _⦋0⦌) :

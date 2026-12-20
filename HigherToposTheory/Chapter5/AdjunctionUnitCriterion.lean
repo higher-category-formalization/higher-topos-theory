@@ -274,7 +274,9 @@ private theorem oppositeIntervalEdge_eq_opEdge {X : SSet.{u}} {x y : X _⦋0⦌}
     opFunctor.map (SSet.yonedaEquiv.symm e.edge)) = opObjEquiv.symm e.edge
   rw [LeanFormalizations.Quasicategories.yonedaEquiv_opEdgeMap, Equiv.apply_symm_apply]
 
-private theorem isUnit_iff_cylinderComponent_isCocartesian
+/-- A unit triangle identifies the mapping-space criterion for its unit with
+coCartesianity of the long cylinder's components. -/
+theorem isUnit_iff_cylinderComponent_isCocartesian
     {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
     (η : AdjunctionUnitTransformation f g)
     (F : (correspondence g).Cylinder (correspondence g).sourceInclusion

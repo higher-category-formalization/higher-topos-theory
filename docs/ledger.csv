@@ -657,7 +657,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.6.3,Proposition,5.2.6,379,361,planned,,
 5.2.6.4,Remark,5.2.6,380,362,planned,,
 5.2.6.5,Corollary,5.2.6,381,363,planned,,
-5.2.6.6,Lemma,5.2.6,381,363,planned,,
+5.2.6.6,Lemma,5.2.6,381,363,proved,HigherToposTheory.IsQuasicategoryLeftAdjoint.exists_leftKanExtension | HigherToposTheory.AdjunctionUnitTransformation.IsUnit.isLeftKanExtension,"For quasicategories in a common simplicial universe, the original adjunction supplies a unit whose postcomposition with any T exhibits g ≫ T as the left Kan extension along f. The chosen Cartesian edge is final in the actual comma simplicial set and maps to an identity. Proof continues on printed p. 364."
 5.2.6.7,Lemma,5.2.6,382,364,planned,,
 5.2.7.1,Example,5.2.7,383,365,planned,,
 5.2.7.2,Definition,5.2.7,383,365,proved,HigherToposTheory.IsLocalizationFunctor | HigherToposTheory.isLocalizationFunctor_of_leftAdjoint_fullSubcategory,"A functor f : C → D between quasicategories is a localization if it admits a fully faithful right adjoint g : D → C (IsLocalizationFunctor f). Every left adjoint to the inclusion of a full subcategory of a quasicategory is a localization functor (isLocalizationFunctor_of_leftAdjoint_fullSubcategory)."

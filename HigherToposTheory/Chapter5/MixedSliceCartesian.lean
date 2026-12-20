@@ -214,6 +214,30 @@ private theorem edgeVertex_inclusion {M : SSet.{u}} (p : M ⟶ I) (e : I ⟶ M) 
     (SSet.const (edgeVertex p e he) : P ⟶ _) ≫ pullback.fst _ _ = SSet.const (coneVertex e) := by
   rw [← SSet.yonedaEquiv_symm_zero, edgeVertex, Equiv.symm_apply_apply, pullback.lift_fst]
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Evaluating the corresponding point of the Book overcategory recovers the original edge. -/
+theorem edgeVertex_evaluation {M : SSet.{u}} (p : M ⟶ Δ[1]) (e : Δ[1] ⟶ M)
+    (he : e ≫ p = 𝟙 (Δ[1] : SSet.{u})) :
+    (simplicialOvercategoryHomEquiv (edgeTarget e) Δ[0]
+      (SSet.const (edgeVertex p e he) ≫ (sourceSliceIsoMixedSlice p (edgeTarget e)).hom ≫
+        pullback.fst _ _)).val = (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom ≫ e := by
+  rw [sourceSliceIsoMixedSlice_hom_fst, ← Category.assoc, edgeVertex_inclusion,
+    ← simplicialOvercategoryIsoShared_homEquiv]
+  let adj := (LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction P).homEquiv P
+    (Under.mk (edgeTarget e))
+  let v : P ⟶ leftJoinExtensions (edgeTarget e) := SSet.const (coneVertex e)
+  let iso := simplicialOvercategoryIsoShared (edgeTarget e)
+  change (adj.symm ((v ≫ iso.inv) ≫ iso.hom)).right = _
+  have hcomp : (v ≫ iso.inv) ≫ iso.hom = v := by simp
+  rw [hcomp]
+  have h := LeanFormalizations.Quasicategories.simplicialJoinUnderRight_homEquiv_app_right
+    (adj.symm v) (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 P))
+  rw [Equiv.apply_symm_apply, Equiv.symm_apply_apply, ← prod_id,
+    LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map_id, Category.id_comp] at h
+  have hv : v.app (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 P)) = coneVertex e := by
+    rw [← SSet.yonedaEquiv_comp, Category.id_comp, SSet.yonedaEquiv_const]
+  exact h.symm.trans (congrArg (fun w : (leftJoinExtensions (edgeTarget e)) _⦋0⦌ ↦ w.right) hv)
+
 -- Taking the overcategory of a vertex over zero is unaffected by restricting
 -- its ambient simplicial set to the strict zero fiber.
 set_option backward.isDefEq.respectTransparency false in
