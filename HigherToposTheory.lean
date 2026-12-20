@@ -849,6 +849,7 @@ public import HigherToposTheory.Chapter4.CofinalPushouts
 public import HigherToposTheory.Chapter4.FiniteColimits
 public import HigherToposTheory.Chapter4.KappaSmallColimits
 public import HigherToposTheory.Chapter4.FullKappaSmallColimits
+public import HigherToposTheory.Chapter4.FullKappaSmallColimitPreservation
 public import HigherToposTheory.Chapter4.RelativeColimitBaseChange
 public import HigherToposTheory.Chapter5.LocallyCocartesianCriterion
 public import HigherToposTheory.Chapter5.ConsecutiveCocartesianLifts
