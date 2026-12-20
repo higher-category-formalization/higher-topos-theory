@@ -101,28 +101,6 @@ private theorem foldPointJoin_apex (A : SSet.{u}) :
 private abbrev universalJoinMap {S : SSet.{u}} (y : S _⦋0⦌) :=
   (simplicialOvercategoryHomEquiv (point y) _ (𝟙 (O y))).val
 
-private theorem actualIdentity_joinMap {S : SSet.{u}} (y : S _⦋0⦌) :
-    (simplicialOvercategoryHomEquiv (point y) Δ[0] (actualPointOvercategoryIdentity y)).val =
-      SSet.const y := by
-  let adj := (simplicialJoinUnderRightAdjunction (Δ[0] : SSet.{u})).homEquiv Δ[0] (Under.mk (point y))
-  let f := adj.symm (SSet.const (pointOvercategoryIdentity y))
-  have h := simplicialOvercategoryIsoShared_homEquiv (point y) (actualPointOvercategoryIdentity y)
-  erw [actualPointOvercategoryIdentity_shared y] at h
-  have h' := simplicialJoinUnderRight_homEquiv_app_right f (op ⦋0⦌)
-    (SSet.stdSimplex.obj₀Equiv.symm 0)
-  rw [show adj f = SSet.const (pointOvercategoryIdentity y) from Equiv.apply_symm_apply _ _] at h'
-  have hv : SSet.yonedaEquiv.symm (SSet.stdSimplex.obj₀Equiv.symm 0) = 𝟙 (Δ[0] : SSet.{u}) :=
-    SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
-  erw [hv, ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp] at h'
-  have hv' : (SSet.const (X := Δ[0]) (pointOvercategoryIdentity y)).app (op ⦋0⦌)
-      (SSet.stdSimplex.obj₀Equiv.symm 0) = pointOvercategoryIdentity y := by
-    change (leftJoinExtensions (point y)).map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op
-      (pointOvercategoryIdentity y) = pointOvercategoryIdentity y
-    rw [SimplexCategory.const_eq_id, op_id, CategoryTheory.Functor.map_id]
-    rfl
-  erw [hv'] at h'
-  exact h.symm.trans (h'.symm.trans (pointOvercategoryIdentity_right y))
-
 private def pointOvercategoryCone {S : SSet.{u}} (y : S _⦋0⦌) :
     simplicialJoin (O y) (Δ[0] : SSet.{u}) ⟶ O y :=
   (simplicialOvercategoryHomEquiv (point y) _).symm
@@ -147,7 +125,7 @@ private theorem pointOvercategoryCone_one {S : SSet.{u}} (y : S _⦋0⦌) :
   apply (simplicialOvercategoryHomEquiv (point y) _).injective
   apply Subtype.ext
   rw [simplicialOvercategoryHomEquiv_naturality, pointOvercategoryCone_probe,
-    ← Category.assoc, foldPointJoin_right, Category.assoc, actualIdentity_joinMap]
+    ← Category.assoc, foldPointJoin_right, Category.assoc, actualPointOvercategoryIdentity_evaluation]
   have h := (simplicialOvercategoryHomEquiv (point y) _ (𝟙 (O y))).property
   change simplicialJoinInr (O y) Δ[0] ≫ universalJoinMap y = point y at h
   rw [h, SSet.comp_const]
