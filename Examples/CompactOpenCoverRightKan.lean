@@ -1,5 +1,5 @@
 module
-import HigherToposTheory
+import HigherToposTheory.Chapter7.CompactOpenCoverRightKan
 
 /-! The two singletons cover the discrete two-point space. The identity presheaf on the
 opposite compact-open nerve restricts from the whole space to each singleton. -/
@@ -143,9 +143,6 @@ example :
       inducedRightCommaCone P (𝟙 B) (point wholeOpen) = restrictionJoin) ∧
     SSet.stdSimplex.δ (1 : Fin 2) ≫ restriction ≠ SSet.stdSimplex.δ (0 : Fin 2) ≫ restriction :=
   ⟨isRightKan (point wholeOpen), commaCone_uses_restriction, restriction_moves⟩
-
-#print axioms isPointwiseRightKan_compactOpenCover
-#print axioms commaCone_uses_restriction
 
 end
 
