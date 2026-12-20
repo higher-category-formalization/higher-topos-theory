@@ -2,12 +2,14 @@ module
 
 public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 public import HigherToposTheory.Chapter4.FunctorialCofinalPoset
+public import Mathlib.AlgebraicTopology.ModelCategory.IsCofibrant
 public import Mathlib.Order.Extension.Linear
 
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import HigherToposTheory.Chapter5.FilteredContractible
 import HigherToposTheory.Chapter7.CoveringNervePresheaf
 import Mathlib.AlgebraicTopology.SimplicialSet.NerveAdjunction
+import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 import Mathlib.CategoryTheory.Category.GaloisConnection
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 import Mathlib.CategoryTheory.MorphismProperty.FunctorCategory
@@ -31,8 +33,10 @@ gives the ambient ordered simplex. Completion at bottom is the source
 pushout along the free presheaf on the least object. This gives principal
 supports for nonempty finite subsets and a comparison in the projective
 homotopy category. The completion arrow belongs to the weak saturation of the
-projective boundary generators. The projective cofibrancy of the stages
-would require a cellular presentation starting at the initial presheaf.
+projective boundary generators. The dimension filtration starts at the
+initial presheaf and attaches one free boundary cell for each nondegenerate
+simplex, at the base of its last vertex. This gives the projective cofibrancy
+required by the corrected statement.
 -/
 
 public section
@@ -334,6 +338,409 @@ theorem stage_simplex_support {n : SimplexCategoryᵒᵖ} (σ : (nerve (Total P)
     change (τ.obj j).val.base = (σ.obj j).base at he
     exact he ▸ (τ.obj j).property
 
+open MorphismProperty in
+omit [OrderBot B] in
+private theorem free_map_mem_weakSaturation {X Y : SSet.{u}} (i : X ⟶ Y) [Mono i] (b : Bᵒᵖ) :
+    weakSaturation.{u} (projectiveGenerators Bᵒᵖ SSet.modelCategoryQuillen.I)
+      ((evaluationLeftAdjoint SSet.{u} b).map i) := by
+  let := kanQuillenModelCategory.{u}
+  let : Fact Cardinal.aleph0.{u}.IsRegular := Cardinal.fact_isRegular_aleph0
+  let : IsLocallyPresentable.{u} SSet.{u} := ⟨Cardinal.aleph0, inferInstance, inferInstance⟩
+  let : IsLocallyPresentable.{u} (Bᵒᵖ ⥤ SSet.{u}) := projectiveDiagram_isLocallyPresentable _ _
+  let : IsSmall.{u} SSet.modelCategoryQuillen.I.{u} := isSmall_ofHoms _
+  rw [weakSaturation_eq_llp_rlp_of_isLocallyPresentable, projectiveGenerators_rlp,
+    ← rlp_monomorphisms]
+  intro U V p hp
+  exact ((evaluationAdjunctionRight SSet.{u} b).hasLiftingProperty_iff i p).2
+    (hp b i (show monomorphisms SSet.{u} i from inferInstance))
+
+namespace StageFiltration
+
+omit [OrderBot B]
+
+private def ambientInclusion : nerve (Total P) ⟶ nerve (Vertex P) :=
+  nerveMap (toLinearExtension (α := Total P)).monotone.functor
+
+private def toTotal (b : Bᵒᵖ) : (stages P).obj b ⟶ nerve (Total P) :=
+  nerveMap (show Monotone (Subtype.val : Stage P b.unop → Total P) from fun _ _ h ↦ h).functor
+
+private theorem toTotal_ambient (b : Bᵒᵖ) :
+    toTotal P b ≫ ambientInclusion P = (stageInclusion P).app b := rfl
+
+private instance (b : Bᵒᵖ) : Mono (toTotal P b) := by
+  have : Mono (toTotal P b ≫ ambientInclusion P) := by
+    rw [toTotal_ambient]
+    infer_instance
+  exact mono_of_mono (toTotal P b) (ambientInclusion P)
+
+private theorem restrict_toTotal {a b : Bᵒᵖ} (f : a ⟶ b) :
+    (stages P).map f ≫ toTotal P b = toTotal P a := rfl
+
+private abbrev Cell (d : ℕ) := (nerve (Total P)).nonDegenerate d
+
+private def support {d : ℕ} (c : Cell P d) : Bᵒᵖ :=
+  op (c.val.obj (Fin.last d)).base
+
+private abbrev emptyInclusion (b : Bᵒᵖ) :
+    ((⊥ : ((stages P).obj b).Subcomplex) : SSet) ⟶ (stages P).obj b :=
+  Subcomplex.ι ⊥
+
+private abbrev EvalCell (b : Bᵒᵖ) (d : ℕ) :=
+  relativeCellComplexOfMono.Cell (emptyInclusion P b) d
+
+private theorem exists_evalCell {d : ℕ} (c : Cell P d) {b : Bᵒᵖ} (f : support P c ⟶ b) :
+    ∃ e : EvalCell P b d, (toTotal P b).app _ e.simplex = c.val := by
+  obtain ⟨τ, hτ⟩ := (stage_simplex_support P c.val b.unop).1 (le_of_op_hom f)
+  have h : (toTotal P b).app _ τ = c.val := by
+    have hv (j : Fin (d + 1)) : (τ.obj j).val = c.val.obj j :=
+      congrArg (fun z : (nerve (Vertex P)).obj (op ⦋d⦌) ↦ (show Total P from z.obj j)) hτ
+    exact Functor.ext_of_iso (NatIso.ofComponents (fun j ↦ eqToIso (hv j))
+      (fun _ ↦ Subsingleton.elim _ _)) hv
+  exact ⟨⟨τ, (((stages P).obj b).nonDegenerate_iff_of_mono (toTotal P b) τ).1
+    (h.symm ▸ c.property), by simp⟩, h⟩
+
+private def evalCell {d : ℕ} (c : Cell P d) {b : Bᵒᵖ} (f : support P c ⟶ b) :
+    EvalCell P b d :=
+  (exists_evalCell P c f).choose
+
+private theorem evalCell_toTotal {d : ℕ} (c : Cell P d) {b : Bᵒᵖ} (f : support P c ⟶ b) :
+    (toTotal P b).app _ (evalCell P c f).simplex = c.val :=
+  (exists_evalCell P c f).choose_spec
+
+private theorem evalCell_naturality {d : ℕ} (c : Cell P d) {a b : Bᵒᵖ}
+    (f : support P c ⟶ a) (g : a ⟶ b) :
+    ((stages P).map g).app _ (evalCell P c f).simplex = (evalCell P c (f ≫ g)).simplex := by
+  apply injective_of_mono ((toTotal P b).app (op ⦋d⦌))
+  change ((stages P).map g ≫ toTotal P b).app _ _ = _
+  rw [restrict_toTotal, evalCell_toTotal, evalCell_toTotal]
+
+private def evalCellEquiv (b : Bᵒᵖ) (d : ℕ) :
+    (Σ c : Cell P d, support P c ⟶ b) ≃ EvalCell P b d :=
+  Equiv.ofBijective (fun p ↦ evalCell P p.1 p.2) ⟨by
+    rintro ⟨c, f⟩ ⟨c', f'⟩ h
+    change evalCell P c f = evalCell P c' f' at h
+    have hc : c = c' := Subtype.ext (by
+      rw [← evalCell_toTotal P c f, ← evalCell_toTotal P c' f', h])
+    subst c'
+    exact congrArg (Sigma.mk c) (Subsingleton.elim f f'), by
+    intro e
+    let c : Cell P d := ⟨(toTotal P b).app _ e.simplex,
+      ((stages P).obj b).nonDegenerate_iff_of_mono (toTotal P b) e.simplex |>.2 e.nonDegenerate⟩
+    have f : support P c ⟶ b := (homOfLE (e.simplex.obj (Fin.last d)).property).op
+    refine ⟨⟨c, f⟩, relativeCellComplexOfMono.Cell.ext ?_⟩
+    exact injective_of_mono ((toTotal P b).app (op ⦋d⦌)) (evalCell_toTotal P c f)⟩
+
+private abbrev skeleton (b : Bᵒᵖ) (d : ℕ) :=
+  skeletonOfMono (emptyInclusion P b) d
+
+private theorem skeleton_eq (b : Bᵒᵖ) (d : ℕ) :
+    skeleton P b d = ((stages P).obj b).skeleton d := by
+  change (Subfunctor.range (Subcomplex.ι (⊥ : ((stages P).obj b).Subcomplex)) ⊔
+    ((stages P).obj b).skeleton d) = _
+  change Subfunctor.range (Subfunctor.ι (⊥ : ((stages P).obj b).Subcomplex)) ⊔
+    ((stages P).obj b).skeleton d = _
+  rw [Subfunctor.range_ι, bot_sup_eq]
+
+private theorem skeleton_map {a b : Bᵒᵖ} (f : a ⟶ b) (d : ℕ) :
+    (skeleton P a d).image ((stages P).map f) ≤ skeleton P b d := by
+  rw [skeleton_eq, skeleton_eq]
+  change (⨆ (k : Fin d) (x : ((stages P).obj a).nonDegenerate k),
+    Subcomplex.ofSimplex x.val).image ((stages P).map f) ≤ _
+  simp only [Subcomplex.image_iSup, iSup_le_iff, Subcomplex.image_ofSimplex]
+  exact fun k _ ↦ SSet.ofSimplex_le_skeleton _ _ k.isLt
+
+private abbrev dimension (d : ℕ) : Bᵒᵖ ⥤ SSet.{u} where
+  obj b := skeleton P b d
+  map f := Subcomplex.lift ((skeleton P _ d).ι ≫ (stages P).map f)
+    (by rw [← Subcomplex.image_eq_range]; exact skeleton_map P f d)
+  map_id b := by
+    apply (cancel_mono (skeleton P b d).ι).mp
+    rw [Subcomplex.lift_ι, (stages P).map_id, Category.comp_id, Category.id_comp]
+  map_comp f g := by
+    apply (cancel_mono (skeleton P _ d).ι).mp
+    simp only [Category.assoc, Subcomplex.lift_ι, Subcomplex.lift_ι_assoc, Functor.map_comp]
+
+private abbrev inclusion (d : ℕ) : dimension P d ⟶ stages P where
+  app b := (skeleton P b d).ι
+
+private abbrev skeletonHom (b : Bᵒᵖ) {d e : ℕ} (h : d ≤ e) :
+    (skeleton P b d : SSet) ⟶ skeleton P b e :=
+  Subcomplex.homOfLE ((skeletonOfMono (emptyInclusion P b)).monotone h)
+
+private abbrev filtration : ℕ ⥤ (Bᵒᵖ ⥤ SSet.{u}) where
+  obj := dimension P
+  map f :=
+    { app := fun b ↦ skeletonHom P b (leOfHom f)
+      naturality := fun _ b _ ↦ by
+        apply (cancel_mono (skeleton P b _).ι).mp
+        simp only [dimension, Category.assoc, Subcomplex.homOfLE_ι, Subcomplex.lift_ι,
+          Subcomplex.homOfLE_ι_assoc] }
+  map_id d := NatTrans.ext (funext fun b ↦ by
+    apply (cancel_mono (skeleton P b d).ι).mp
+    dsimp only [NatTrans.id_app]
+    erw [Subcomplex.homOfLE_ι])
+  map_comp {d e k} f g := NatTrans.ext (funext fun b ↦ by
+    apply (cancel_mono (skeleton P b k).ι).mp
+    change skeletonHom P b (leOfHom (f ≫ g)) ≫ (skeleton P b k).ι =
+      (skeletonHom P b (leOfHom f) ≫ skeletonHom P b (leOfHom g)) ≫ (skeleton P b k).ι
+    exact (Subcomplex.homOfLE_ι _).trans ((Category.assoc _ _ _).trans
+      ((congrArg (skeletonHom P b (leOfHom f) ≫ ·) (Subcomplex.homOfLE_ι _)).trans
+        (Subcomplex.homOfLE_ι _))).symm)
+
+private def inclusions : filtration P ⟶ (Functor.const ℕ).obj (stages P) where
+  app := inclusion P
+  naturality _ _ _ := NatTrans.ext (funext fun _ ↦ by
+    dsimp only [NatTrans.comp_app, Functor.const_obj_map, NatTrans.id_app, filtration, inclusion]
+    erw [Category.comp_id, Subcomplex.homOfLE_ι])
+
+private abbrev freeSummand {d : ℕ} (X : SSet.{u}) (c : Cell P d) :=
+  (evaluationLeftAdjoint SSet.{u} (support P c)).obj X
+
+private abbrev freeSum (d : ℕ) (X : SSet.{u}) := ∐ freeSummand P (d := d) X
+
+private abbrev evalSum (b : Bᵒᵖ) (d : ℕ) (X : SSet.{u}) :=
+  ∐ fun _ : EvalCell P b d ↦ X
+
+private def evalIso (b : Bᵒᵖ) (d : ℕ) (X : SSet.{u}) :
+    (freeSum P d X).obj b ≅ evalSum P b d X :=
+  (asIso (sigmaComparison ((evaluation _ _).obj b) (freeSummand P (d := d) X))).symm ≪≫
+    sigmaSigmaIso (fun c : Cell P d ↦ support P c ⟶ b) (fun _ _ ↦ X) ≪≫
+    Sigma.reindex (evalCellEquiv P b d) (fun _ ↦ X)
+
+private abbrev evalι {d : ℕ} (X : SSet.{u}) {b : Bᵒᵖ}
+    (c : Cell P d) (f : support P c ⟶ b) : X ⟶ (freeSum P d X).obj b :=
+  Sigma.ι (fun _ : support P c ⟶ b ↦ X) f ≫ (Sigma.ι (freeSummand P X) c).app b
+
+@[reassoc]
+private theorem evalι_evalIso {d : ℕ} (X : SSet.{u}) {b : Bᵒᵖ}
+    (c : Cell P d) (f : support P c ⟶ b) :
+    evalι P X c f ≫ (evalIso P b d X).hom = Sigma.ι (fun _ ↦ X) (evalCell P c f) := by
+  let E := (evaluation Bᵒᵖ SSet.{u}).obj b
+  change (Sigma.ι _ f ≫ E.map (Sigma.ι (freeSummand P X) c)) ≫ _ = _
+  unfold evalIso
+  erw [Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, asIso_inv, Category.assoc,
+    ← ι_comp_sigmaComparison E, Category.assoc, IsIso.hom_inv_id_assoc,
+    sigmaSigmaIso_hom, Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc_assoc]
+  exact Sigma.ι_reindex_hom (evalCellEquiv P b d) (fun _ ↦ X) ⟨c, f⟩
+
+private theorem eval_hom_ext {d : ℕ} {X Y : SSet.{u}} {b : Bᵒᵖ}
+    {f g : (freeSum P d X).obj b ⟶ Y}
+    (h : ∀ (c : Cell P d) (k : support P c ⟶ b), evalι P X c k ≫ f = evalι P X c k ≫ g) :
+    f = g := by
+  apply (cancel_epi (evalIso P b d X).inv).mp
+  apply Sigma.hom_ext
+  intro e
+  obtain ⟨⟨c, k⟩, he⟩ := (evalCellEquiv P b d).surjective e
+  have he' : evalCell P c k = e := he
+  simpa only [← he', ← evalι_evalIso_assoc, Iso.hom_inv_id_assoc] using h c k
+
+private theorem evalι_restrict {d : ℕ} (X : SSet.{u}) {a b : Bᵒᵖ}
+    (c : Cell P d) (k : support P c ⟶ a) (f : a ⟶ b) :
+    evalι P X c k ≫ (freeSum P d X).map f = evalι P X c (k ≫ f) := by
+  let ι := Sigma.ι (freeSummand P X) c
+  have hk : Sigma.ι (fun _ : support P c ⟶ a ↦ X) k ≫ (freeSummand P X c).map f =
+      Sigma.ι (fun _ : support P c ⟶ b ↦ X) (k ≫ f) :=
+    Sigma.ι_comp_desc (fun j : support P c ⟶ a ↦
+      Sigma.ι (fun _ : support P c ⟶ b ↦ X) (j ≫ f)) k
+  calc
+    _ = Sigma.ι _ k ≫ ι.app a ≫ (freeSum P d X).map f := Category.assoc _ _ _
+    _ = Sigma.ι _ k ≫ (freeSummand P X c).map f ≫ ι.app b :=
+      congrArg (Sigma.ι _ k ≫ ·) (ι.naturality f).symm
+    _ = _ := (Category.assoc _ _ _).symm.trans (congrArg (· ≫ ι.app b) hk)
+
+private def evalRestrict {d : ℕ} (X : SSet.{u}) {a b : Bᵒᵖ} (f : a ⟶ b) :
+    evalSum P a d X ⟶ evalSum P b d X :=
+  Sigma.desc (fun e ↦
+    let p := (evalCellEquiv P a d).symm e
+    Sigma.ι (fun _ ↦ X) (evalCell P p.1 (p.2 ≫ f)))
+
+/-- Restriction on the evaluated coproduct carries the summand of a simplex to the
+summand of its restricted simplex, with the same total-space cell. -/
+private theorem evalIso_naturality {d : ℕ} (X : SSet.{u}) {a b : Bᵒᵖ} (f : a ⟶ b) :
+    (freeSum P d X).map f ≫ (evalIso P b d X).hom =
+      (evalIso P a d X).hom ≫ evalRestrict P X f := by
+  apply eval_hom_ext P
+  intro c k
+  rw [← Category.assoc, evalι_restrict, evalι_evalIso, evalι_evalIso_assoc]
+  unfold evalRestrict
+  rw [Sigma.ι_comp_desc]
+  change Sigma.ι (fun _ ↦ X) (evalCell P c (k ≫ f)) =
+    Sigma.ι (fun _ ↦ X)
+      (evalCell P ((evalCellEquiv P a d).symm ((evalCellEquiv P a d) ⟨c, k⟩)).1
+        (((evalCellEquiv P a d).symm ((evalCellEquiv P a d) ⟨c, k⟩)).2 ≫ f))
+  rw [Equiv.symm_apply_apply]
+
+private def freeSumDesc {d : ℕ} {X : SSet.{u}} {G : Bᵒᵖ ⥤ SSet.{u}}
+    (f : ∀ c : Cell P d, X ⟶ G.obj (support P c)) : freeSum P d X ⟶ G :=
+  Sigma.desc (fun c ↦ ((evaluationAdjunctionRight SSet.{u} (support P c)).homEquiv X G).symm (f c))
+
+@[reassoc]
+private theorem evalι_freeSumDesc {d : ℕ} {X : SSet.{u}} {G : Bᵒᵖ ⥤ SSet.{u}}
+    (f : ∀ c : Cell P d, X ⟶ G.obj (support P c)) {b : Bᵒᵖ}
+    (c : Cell P d) (k : support P c ⟶ b) :
+    evalι P X c k ≫ (freeSumDesc P f).app b = f c ≫ G.map k := by
+  let g := fun c ↦ ((evaluationAdjunctionRight SSet.{u} (support P c)).homEquiv X G).symm (f c)
+  have h : (Sigma.ι (freeSummand P X) c).app b ≫ (freeSumDesc P f).app b = (g c).app b :=
+    NatTrans.congr_app (Sigma.ι_comp_desc g c) b
+  refine (Category.assoc _ _ _).trans ((congrArg (Sigma.ι _ k ≫ ·) h).trans ?_)
+  let adj := evaluationAdjunctionRight SSet.{u} (support P c)
+  have hAdj : adj.homEquiv X G (g c) = f c := Equiv.apply_symm_apply _ _
+  rw [Adjunction.homEquiv_unit] at hAdj
+  have hk : adj.unit.app X ≫ ((evaluationLeftAdjoint SSet.{u} (support P c)).obj X).map k =
+      Sigma.ι (fun _ : support P c ⟶ b ↦ X) k := by
+    change Sigma.ι (fun _ : support P c ⟶ support P c ↦ X) (𝟙 _) ≫
+      Sigma.desc (fun j : support P c ⟶ support P c ↦
+        Sigma.ι (fun _ : support P c ⟶ b ↦ X) (j ≫ k)) = _
+    exact (Sigma.ι_comp_desc _ _).trans (congrArg (Sigma.ι _) (Category.id_comp k))
+  calc
+    _ = (adj.unit.app X ≫ ((evaluationLeftAdjoint SSet.{u} (support P c)).obj X).map k) ≫
+        (g c).app b := congrArg (· ≫ (g c).app b) hk.symm
+    _ = (adj.unit.app X ≫ (g c).app (support P c)) ≫ G.map k :=
+      (Category.assoc _ _ _).trans ((congrArg (adj.unit.app X ≫ ·) ((g c).naturality k)).trans
+        (Category.assoc _ _ _).symm)
+    _ = _ := congrArg (· ≫ G.map k) hAdj
+
+private abbrev boundaryMap (d : ℕ) :
+    freeSum P d (∂Δ[d] : SSet.{u}) ⟶ freeSum P d (Δ[d] : SSet.{u}) :=
+  Limits.Sigma.map (fun c ↦ (evaluationLeftAdjoint SSet.{u} (support P c)).map ∂Δ[d].ι)
+
+@[reassoc]
+private theorem evalι_boundaryMap {d : ℕ} {b : Bᵒᵖ}
+    (c : Cell P d) (k : support P c ⟶ b) :
+    evalι P (∂Δ[d] : SSet.{u}) c k ≫ (boundaryMap P d).app b =
+      ∂Δ[d].ι ≫ evalι P (Δ[d] : SSet.{u}) c k := by
+  let f := fun c : Cell P d ↦ (evaluationLeftAdjoint SSet.{u} (support P c)).map ∂Δ[d].ι
+  have h : (Sigma.ι (freeSummand P (∂Δ[d] : SSet.{u})) c).app b ≫
+      (boundaryMap P d).app b = (f c).app b ≫ (Sigma.ι (freeSummand P (Δ[d] : SSet.{u})) c).app b :=
+    NatTrans.congr_app (Sigma.ι_map f c) b
+  refine (Category.assoc _ _ _).trans ((congrArg (Sigma.ι _ k ≫ ·) h).trans ?_)
+  refine (Category.assoc _ _ _).symm.trans ?_
+  exact (congrArg (· ≫ (Sigma.ι (freeSummand P (Δ[d] : SSet.{u})) c).app b)
+    (Sigma.ι_comp_desc (fun j : support P c ⟶ b ↦ ∂Δ[d].ι ≫ Sigma.ι (fun _ ↦ Δ[d]) j) k)).trans
+    (Category.assoc _ _ _)
+
+open relativeCellComplexOfMono in
+private def attachBoundary (d : ℕ) : freeSum P d (∂Δ[d] : SSet.{u}) ⟶ dimension P d :=
+  freeSumDesc P (fun c ↦ (evalCell P c (𝟙 _)).ιSigmaBoundary ≫ t (emptyInclusion P _) d)
+
+open relativeCellComplexOfMono in
+private def attachSimplex (d : ℕ) : freeSum P d (Δ[d] : SSet.{u}) ⟶ dimension P (d + 1) :=
+  freeSumDesc P (fun c ↦ (evalCell P c (𝟙 _)).ιSigmaStdSimplex ≫ b (emptyInclusion P _) d)
+
+private theorem evalMap_naturality {d : ℕ} {b : Bᵒᵖ} (c : Cell P d)
+    (k : support P c ⟶ b) :
+    (evalCell P c (𝟙 _)).map ≫ (stages P).map k = (evalCell P c k).map := by
+  change yonedaEquiv.symm _ ≫ _ = yonedaEquiv.symm _
+  rw [yonedaEquiv_symm_comp]
+  exact congrArg yonedaEquiv.symm (by
+    simpa only [Category.id_comp] using evalCell_naturality P c (𝟙 _) k)
+
+open relativeCellComplexOfMono in
+private theorem attachSimplex_app (d : ℕ) (a : Bᵒᵖ) :
+    (attachSimplex P d).app a = (evalIso P a d (Δ[d] : SSet.{u})).hom ≫
+      b (emptyInclusion P a) d := by
+  apply eval_hom_ext P
+  intro c k
+  apply (cancel_mono ((inclusion P (d + 1)).app a)).mp
+  have h := (inclusion P (d + 1)).naturality k
+  rw [Category.assoc, Category.assoc, attachSimplex, evalι_freeSumDesc_assoc,
+    h]
+  simp only [Category.assoc, evalι_evalIso_assoc]
+  change _ ≫ _ ≫ (skeleton P (support P c) (d + 1)).ι ≫ (stages P).map k =
+    (evalCell P c k).ιSigmaStdSimplex ≫ b (emptyInclusion P a) d ≫ (skeleton P a (d + 1)).ι
+  rw [Cell.ι_b_ι_assoc, Cell.ι_b_ι, evalMap_naturality]
+
+open relativeCellComplexOfMono in
+private theorem attachBoundary_app (d : ℕ) (a : Bᵒᵖ) :
+    (attachBoundary P d).app a = (evalIso P a d (∂Δ[d] : SSet.{u})).hom ≫
+      t (emptyInclusion P a) d := by
+  apply eval_hom_ext P
+  intro c k
+  apply (cancel_mono ((inclusion P d).app a)).mp
+  have h := (inclusion P d).naturality k
+  rw [Category.assoc, Category.assoc, attachBoundary, evalι_freeSumDesc_assoc,
+    h]
+  simp only [Category.assoc, evalι_evalIso_assoc]
+  change _ ≫ _ ≫ (skeleton P (support P c) d).ι ≫ (stages P).map k =
+    (evalCell P c k).ιSigmaBoundary ≫ t (emptyInclusion P a) d ≫ (skeleton P a d).ι
+  simp only [Cell.ι_t_ι_eq_ι_l_b_ι_assoc, Cell.ι_t_ι_eq_ι_l_b_ι,
+    Cell.ι_b_ι_assoc, Cell.ι_b_ι, evalMap_naturality]
+
+open relativeCellComplexOfMono in
+private theorem boundaryMap_app (d : ℕ) (a : Bᵒᵖ) :
+    (boundaryMap P d).app a ≫ (evalIso P a d (Δ[d] : SSet.{u})).hom =
+      (evalIso P a d (∂Δ[d] : SSet.{u})).hom ≫ l (emptyInclusion P a) d := by
+  apply eval_hom_ext P
+  intro c k
+  rw [evalι_boundaryMap_assoc, evalι_evalIso_assoc, evalι_evalIso, Cell.ι_l]
+
+private abbrev successor (d : ℕ) : dimension P d ⟶ dimension P (d + 1) :=
+  (filtration P).map (homOfLE (Nat.le_succ d))
+
+open relativeCellComplexOfMono in
+private theorem evaluatedPushout (d : ℕ) (a : Bᵒᵖ) :
+    IsPushout ((attachBoundary P d).app a) ((boundaryMap P d).app a)
+      ((successor P d).app a) ((attachSimplex P d).app a) := by
+  refine (isPushout (emptyInclusion P a) d).of_iso'
+    (evalIso P a d (∂Δ[d] : SSet.{u})) (Iso.refl _) (evalIso P a d (Δ[d] : SSet.{u}))
+    (Iso.refl _) ?_ (boundaryMap_app P d a).symm ?_ ?_
+  · rw [Iso.refl_hom, Category.comp_id, attachBoundary_app]
+  · simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
+  · rw [Iso.refl_hom, Category.comp_id, attachSimplex_app]
+
+private theorem attachmentPushout (d : ℕ) :
+    IsPushout (attachBoundary P d) (boundaryMap P d) (successor P d) (attachSimplex P d) := by
+  have h : CommSq (attachBoundary P d) (boundaryMap P d) (successor P d) (attachSimplex P d) :=
+    ⟨NatTrans.ext (funext fun a ↦ (evaluatedPushout P d a).w)⟩
+  exact ⟨h, ⟨evaluationJointlyReflectsColimits _ (fun a ↦
+    (isColimitMapCoconePushoutCoconeEquiv _ _).2 (evaluatedPushout P d a).isColimit)⟩⟩
+
+private def dimensionZeroInitial : IsInitial (dimension P 0) :=
+  Functor.isInitial (fun a ↦ Subcomplex.isInitialBot.ofIso
+    (Subcomplex.eqToIso (by rw [skeleton_eq, SSet.skeleton_zero])))
+
+private def colimitOfFiltration : IsColimit (Cocone.mk (stages P) (inclusions P)) :=
+  evaluationJointlyReflectsColimits _ (fun a ↦
+    (relativeCellComplex ((stages P).obj a)).isColimit)
+
+open MorphismProperty
+
+private abbrev saturation :=
+  weakSaturation.{u} (projectiveGenerators Bᵒᵖ SSet.modelCategoryQuillen.I)
+
+private theorem boundaryMap_mem (d : ℕ) : saturation (B := B) (boundaryMap P d) := by
+  refine MorphismProperty.colimMap (W := saturation (B := B))
+    (Discrete.natTrans
+      (F := Discrete.functor (freeSummand P (d := d) (∂Δ[d] : SSet.{u})))
+      (G := Discrete.functor (freeSummand P (d := d) (Δ[d] : SSet.{u})))
+      (fun ⟨c⟩ ↦ (evaluationLeftAdjoint SSet.{u} (support P c)).map ∂Δ[d].ι)) ?_
+  rintro ⟨c⟩
+  exact free_map_mem_weakSaturation (∂Δ[d].ι : _ ⟶ (Δ[d] : SSet.{u})) (support P c)
+
+private def transfiniteComposition :
+    (saturation (B := B)).TransfiniteCompositionOfShape ℕ
+      (initial.to (stages P)) where
+  F := filtration P
+  isoBot := (dimensionZeroInitial P).uniqueUpToIso initialIsInitial
+  incl := inclusions P
+  isColimit := colimitOfFiltration P
+  fac := initialIsInitial.hom_ext _ _
+  map_mem d _ := (saturation (B := B)).of_isPushout
+    (attachmentPushout P d) (boundaryMap_mem P d)
+
+end StageFiltration
+
+omit [OrderBot B] in
+/-- Starting at the initial presheaf, the stage diagram is built by free boundary attachments
+indexed by the nondegenerate simplices in each dimension of the ordered total space. -/
+theorem initialToStages_mem_weakSaturation :
+    weakSaturation.{u} (projectiveGenerators Bᵒᵖ SSet.modelCategoryQuillen.I)
+      (initial.to (stages P)) := by
+  let e : ℕ ≃o ULift.{u} ℕ := ULift.orderIso.symm
+  let : SuccOrder (ULift.{u} ℕ) := SuccOrder.ofOrderIso e
+  exact (StageFiltration.saturation (B := B)).transfiniteCompositionsOfShape_le (ULift.{u} ℕ) _
+    ((StageFiltration.transfiniteComposition P).ofOrderIso e.symm).mem
+
 omit [OrderBot B] in
 private theorem stage_factors_iff (b : B) (s : Finset (Vertex P)) :
     OrderedSimplexFactors (stageInclusion P) s b ↔
@@ -580,21 +987,6 @@ theorem completed_bottom_pushout :
 
 open MorphismProperty
 
-omit [OrderBot B] in
-private theorem free_map_mem_weakSaturation {X Y : SSet.{u}} (i : X ⟶ Y) [Mono i] (b : Bᵒᵖ) :
-    weakSaturation.{u} (projectiveGenerators Bᵒᵖ SSet.modelCategoryQuillen.I)
-      ((evaluationLeftAdjoint SSet.{u} b).map i) := by
-  let := kanQuillenModelCategory.{u}
-  let : Fact Cardinal.aleph0.{u}.IsRegular := Cardinal.fact_isRegular_aleph0
-  let : IsLocallyPresentable.{u} SSet.{u} := ⟨Cardinal.aleph0, inferInstance, inferInstance⟩
-  let : IsLocallyPresentable.{u} (Bᵒᵖ ⥤ SSet.{u}) := projectiveDiagram_isLocallyPresentable _ _
-  let : IsSmall.{u} SSet.modelCategoryQuillen.I.{u} := isSmall_ofHoms _
-  rw [weakSaturation_eq_llp_rlp_of_isLocallyPresentable, projectiveGenerators_rlp,
-    ← rlp_monomorphisms]
-  intro U V p hp
-  exact ((evaluationAdjunctionRight SSet.{u} b).hasLiftingProperty_iff i p).2
-    (hp b i (show monomorphisms SSet.{u} i from inferInstance))
-
 /-- The bottom completion map is a pushout of a free boundary-generated map. -/
 theorem stageToCompleted_mem_weakSaturation :
     weakSaturation.{u} (projectiveGenerators Bᵒᵖ SSet.modelCategoryQuillen.I)
@@ -603,22 +995,61 @@ theorem stageToCompleted_mem_weakSaturation :
     (completed_bottom_pushout P).flip
     (free_map_mem_weakSaturation ((stageInclusion P).app (op ⊥)) _)
 
-/-- The bottom completion map is a projective cofibration in the mounted model structure. -/
-theorem stageToCompleted_projectiveCofibration :
+omit [OrderBot B] in
+private theorem cofibration_of_mem_weakSaturation {G H : Bᵒᵖ ⥤ SSet.{u}} {i : G ⟶ H}
+    (hi : weakSaturation.{u} (projectiveGenerators Bᵒᵖ SSet.modelCategoryQuillen.I) i) :
     letI := projectiveKanQuillenModelCategory Bᵒᵖ
-    Cofibration (stageToCompleted P) := by
+    Cofibration i := by
   let := kanQuillenModelCategory.{u}
   let := projectiveKanQuillenModelCategory Bᵒᵖ
   apply (cofibration_iff _).2
   rw [projectiveKanQuillenModelCategory_cofibrations]
   intro X Y f hf
-  apply (weakSaturation_le_llp_rlp _ _ (stageToCompleted_mem_weakSaturation P)) f
+  apply (weakSaturation_le_llp_rlp _ _ hi) f
   rw [projectiveGenerators_rlp, ← rlp_monomorphisms]
-  intro b A C i hi
+  intro b A C j hj
   have hfib : Fibration (f.app b) := (fibration_iff _).2 (hf.1 b)
   have hweak : WeakEquivalence (f.app b) := (weakEquivalence_iff _).2 (hf.2 b)
-  have hcof : Cofibration i := (SSet.modelCategoryQuillen.cofibration_iff _).2 hi
+  have hcof : Cofibration j := (SSet.modelCategoryQuillen.cofibration_iff _).2 hj
   infer_instance
+
+/-- The bottom completion map is a projective cofibration in the mounted model structure. -/
+theorem stageToCompleted_projectiveCofibration :
+    letI := projectiveKanQuillenModelCategory Bᵒᵖ
+    Cofibration (stageToCompleted P) :=
+  cofibration_of_mem_weakSaturation (stageToCompleted_mem_weakSaturation P)
+
+omit [OrderBot B] in
+/-- The actual map from the initial presheaf to the stage diagram is a projective cofibration. -/
+theorem initialToStages_projectiveCofibration :
+    letI := projectiveKanQuillenModelCategory Bᵒᵖ
+    Cofibration (initial.to (stages P)) :=
+  cofibration_of_mem_weakSaturation (initialToStages_mem_weakSaturation P)
+
+/-- Completing the bottom value preserves projective cofibrancy of the stage diagram. -/
+theorem completed_projectivelyCofibrant :
+    letI := projectiveKanQuillenModelCategory Bᵒᵖ
+    IsCofibrant (completed P) := by
+  let := projectiveKanQuillenModelCategory Bᵒᵖ
+  have : Cofibration (initial.to (stages P)) := initialToStages_projectiveCofibration P
+  have : Cofibration (stageToCompleted P) := stageToCompleted_projectiveCofibration P
+  exact isCofibrant_of_cofibration (stageToCompleted P)
+
+/-- HTT 7.1.4.1 with clause (2) restricted to nonempty finite subsets.
+The comparison is an isomorphism in the projective Kan–Quillen localization
+of simplicial presheaves on the original poset. -/
+theorem exists_cellularSimplicialPresheaf (hF : IsWeaklyContractible (F.obj (op (⊥ : B)))) :
+    letI := projectiveKanQuillenModelCategory Bᵒᵖ
+    ∃ (V : Type u) (_ : LinearOrder V) (G : Bᵒᵖ ⥤ SSet.{u})
+        (i : G ⟶ (Functor.const Bᵒᵖ).obj (nerve V)),
+      Mono i ∧
+        (∀ s : Finset V, s.Nonempty → ∃ b : B, ∀ a : B, a ≤ b ↔ OrderedSimplexFactors i s a) ∧
+        IsCofibrant G ∧
+        Nonempty ((weakEquivalences (Bᵒᵖ ⥤ SSet.{u})).Q.obj G ≅
+          (weakEquivalences (Bᵒᵖ ⥤ SSet.{u})).Q.obj F) := by
+  let P := approximation F
+  exact ⟨Vertex P, inferInstance, completed P, completedInclusion P, inferInstance,
+    completed_principalSupport P, completed_projectivelyCofibrant P, ⟨completedHomotopyIso F hF⟩⟩
 
 end
 

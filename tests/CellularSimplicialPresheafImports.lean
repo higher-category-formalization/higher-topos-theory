@@ -14,4 +14,8 @@ example : List Lean.Name := [
   ``completed_allFinsets_iff,
   ``completed_bottom_pushout,
   ``stageToCompleted_projectiveCofibration,
-  ``completedHomotopyIso]
+  ``initialToStages_mem_weakSaturation,
+  ``initialToStages_projectiveCofibration,
+  ``completed_projectivelyCofibrant,
+  ``completedHomotopyIso,
+  ``exists_cellularSimplicialPresheaf]

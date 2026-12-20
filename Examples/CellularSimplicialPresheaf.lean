@@ -10,7 +10,7 @@ import HigherToposTheory.Chapter5.FilteredContractible
 nonconstant input and a counterexample to support of the empty simplex. -/
 
 open CategoryTheory CategoryTheory.Limits HigherToposTheory Opposite SSet
-open HigherToposTheory.CellularPresheaf
+open HigherToposTheory.CellularPresheaf HomotopicalAlgebra
 open scoped Simplicial
 
 namespace CellularSimplicialPresheafExamples
@@ -60,15 +60,17 @@ example :
     completed_singleton_support P supportedVertex b
   exact ⟨h, (h 0).1 (Nat.zero_le 1), fun h₂ ↦ (by decide : ¬ (2 : ℕ) ≤ 1) ((h 2).2 h₂)⟩
 
--- The supported vertex retains its ambient image when restricted to the
--- completed bottom object of the pushout.
+-- The projectively cofibrant completion retains the supported vertex and its
+-- ambient image under restriction from 1 to 0.
 example :
-    ∃ f : nerve {v : Vertex P // v ∈ ({supportedVertex} : Finset (Vertex P))} ⟶
-        (completed P).obj (op 1),
-      f ≫ (completed P).map (homOfLE (Nat.zero_le 1)).op ≫ (completedBottomIso P).hom =
-        orderedSubsetSimplex {supportedVertex} := by
+    letI := projectiveKanQuillenModelCategory ℕᵒᵖ
+    IsCofibrant (completed P) ∧
+      ∃ f : nerve {v : Vertex P // v ∈ ({supportedVertex} : Finset (Vertex P))} ⟶
+          (completed P).obj (op 1),
+        f ≫ (completed P).map (homOfLE (Nat.zero_le 1)).op ≫ (completedBottomIso P).hom =
+          orderedSubsetSimplex {supportedVertex} := by
   obtain ⟨f, hf⟩ := (completed_singleton_support P supportedVertex 1).1 le_rfl
-  refine ⟨f, ?_⟩
+  refine ⟨completed_projectivelyCofibrant P, f, ?_⟩
   rw [completedBottomIso_hom]
   have h : (completed P).map (homOfLE (Nat.zero_le 1)).op ≫
       (completedInclusion P).app (op (⊥ : ℕ)) = (completedInclusion P).app (op 1) :=

@@ -926,3 +926,8 @@ example : List Lean.Name := [
   ``RelativeNerve.strictFiberToLeftAdjointValueNatTrans,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_strictFiberToLeftAdjointValue,
   ``RelativeNerve.simplicialGeometricWeakEquivalences_counit_app]
+
+-- Cellular simplicial presheaves (HTT 7.1.4.1 with nonempty supports)
+example : List Lean.Name := [
+  ``CellularPresheaf.initialToStages_projectiveCofibration,
+  ``CellularPresheaf.exists_cellularSimplicialPresheaf]
