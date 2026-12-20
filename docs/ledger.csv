@@ -1586,7 +1586,7 @@ A.2.8.12,Example,A.2.8,852,834,planned,,
 A.2.9.1,Definition,A.2.9,853,835,proved,HigherToposTheory.ReedyCategory | HigherToposTheory.IsOrthogonalFactorizationSystem | HigherToposTheory.reedyStep_iff | HigherToposTheory.wellFounded_reedyStep_iff,The factorization classes are characterized by unique lifts. Isomorphisms are transported identities. Well-foundedness of the strict step is equivalent to the absence of an infinite descending chain.
 A.2.9.2,Remark,A.2.9,853,835,planned,,
 A.2.9.3,Remark,A.2.9,853,835,planned,,
-A.2.9.4,Warning,A.2.9,853,835,planned,,
+A.2.9.4,Warning,A.2.9,853,835,proved,HigherToposTheory.nonempty_reedyCategory_iff_skeletal | HigherToposTheory.ReedyCategory.ofSkeletalEquivalence,A category equivalent to a Reedy category admits a Reedy structure exactly when it is skeletal. The transported classes are the inverse images under the original equivalence functor.
 A.2.9.5,Example,A.2.9,853,835,proved,HigherToposTheory.simplexReedyCategory | HigherToposTheory.simplexReedyCategory_left_iff | HigherToposTheory.simplexReedyCategory_right_iff,The actual simplex category carries the Book Reedy structure with surjections as its left class and injections as its right class. The comparison with the Mathlib structure preserves the original classes and uses actual unique lifts.
 A.2.9.6,Example,A.2.9,853,835,proved,HigherToposTheory.ReedyCategory.op | HigherToposTheory.ReedyCategory.op_left | HigherToposTheory.ReedyCategory.op_right | HigherToposTheory.reedyStep_op_iff,The actual opposite category has the same strict step on unop objects and the two opposite factorization classes exchanged. Unique lifts transport along opposite commutative squares with their diagonals.
 A.2.9.7,Notation,A.2.9,854,836,planned,,
