@@ -366,6 +366,7 @@ public import HigherToposTheory.Chapter3.CoherentSliceBaseChange
 public import HigherToposTheory.Chapter3.StrongInverseStrictFibers
 public import HigherToposTheory.Chapter5.CardinalPowerBounds
 public import HigherToposTheory.Chapter2.LocallyCartesianCriterion
+public import HigherToposTheory.Chapter2.LocallyCartesianTriangle
 public import HigherToposTheory.Chapter2.LocallyCartesianFiberwiseEquivalence
 public import HigherToposTheory.Chapter2.FiberInitialSubcomplex
 public import HigherToposTheory.Chapter2.FiberInitialSections
