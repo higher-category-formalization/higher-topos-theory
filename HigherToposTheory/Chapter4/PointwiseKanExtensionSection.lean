@@ -63,7 +63,9 @@ def commaColimitDiagramsIso (h : HasPointwiseExtensions P p G) :
   hom_inv_id := (cancel_mono (commaColimitDiagrams P p G).ι).1 (by
     rw [Category.assoc, SSet.Subcomplex.lift_ι, Category.comp_id, Category.id_comp])
 
-private theorem strictSectionVertex_projection (x : (sectionSpace p G) _⦋0⦌) :
+/-- The diagram represented by a strict section vertex is its image under the
+first pullback projection, expressed as a vertex of the function space. -/
+theorem strictSectionVertex_projection (x : (sectionSpace p G) _⦋0⦌) :
     SSet.functionSpaceVertexEquiv B D (strictSectionVertexEquiv p G x).val =
       (pullback.fst ((ihom B).map p) (functionSpaceDiagramPoint G)).app (op ⦋0⦌) x := by
   let e := CartesianMonoidalCategory.isTerminalTensorUnit.uniqueUpToIso

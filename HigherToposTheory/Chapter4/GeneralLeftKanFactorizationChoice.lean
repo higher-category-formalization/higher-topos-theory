@@ -26,7 +26,9 @@ namespace HigherToposTheory
 
 open LeftKanExtension PointwiseKanExtension
 
-private theorem isLeftKanFromZeroFiber_iff_of_equivalence
+/-- A categorical equivalence of quasicategories over the interval preserves and
+reflects the pointwise left Kan condition from the strict zero fiber. -/
+theorem isLeftKanFromZeroFiber_iff_of_equivalence
     {Q Q' D : SSet.{u}} [Q.Quasicategory] [Q'.Quasicategory] [D.Quasicategory]
     {p : Q ⟶ Δ[1]} {q : Q' ⟶ Δ[1]} {r : Q ⟶ Q'} (over : r ≫ q = p)
     (hr : categoricalEquivalences r) (G : Q' ⟶ D) :
