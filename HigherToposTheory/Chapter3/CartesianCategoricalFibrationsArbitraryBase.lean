@@ -257,12 +257,16 @@ private theorem categoricalEquivalences_of_absolute_naturalPoint
   apply hX.of_precomp
   exact (baseChangeMap_fst w a) ▸ hv.comp hY
 
-private theorem categoricalFibrations_of_cartesian_map_over_innerAnodyne
+private theorem exists_comparison_of_cartesian_map_over_innerAnodyne
     {X Y S T : SSet.{u}} {i : S ⟶ T} [T.Quasicategory] (hi : innerAnodyneExtensions i)
     {p : X ⟶ S} {q : Y ⟶ T} (hp : IsCartesianFibration p) (hq : IsCartesianFibration q)
     (u : natural p hp ⟶ natural q hq) (hu : markedAnodyne u)
     (h : u ≫ naturalHom q hq = naturalHom p hp ≫ sharp.map i) :
-    SSet.categoricalFibrations p := by
+    ∃ (hqS : IsCartesianFibration (pullback.snd q i))
+      (f : MarkedSSetOver.mk (natural p hp) p ⟶
+        MarkedSSetOver.mk (natural (pullback.snd q i) hqS) (pullback.snd q i)),
+      ∀ a : (Δ[0] : SSet.{u}) ⟶ S, SimplicialMap.IsCategoricalEquivalence
+        (baseChangeMap (r := f.left.hom) (congrArg Hom.hom (Over.w f)) a) := by
   let s0 := IsPullback.of_hasPullback q i
   let qS := pullback.snd q i
   let hqS := isCartesianFibration_of_isPullback s0 hq
@@ -304,9 +308,7 @@ private theorem categoricalFibrations_of_cartesian_map_over_innerAnodyne
       · exact (congrArg Hom.hom htP).trans (baseChangeMap_snd _ _).symm
     rw [← hUnd]
     exact categoricalEquivalences_of_absolute_naturalPoint hpx hpy (Over.homMk t htP) hPoint
-  obtain ⟨r, hr, _⟩ := exists_strongInverse_of_vertexFibers hp hqS f hFib
-  exact categoricalFibrations_of_strongLeftInverse hp hqS
-    (SSet.categoricalFibrations.of_isPullback s0 hq.categoricalFibrations) hr
+  exact ⟨hqS, f, hFib⟩
 
 end HigherToposTheory.MarkedSSet
 
@@ -314,13 +316,17 @@ namespace HigherToposTheory
 
 open MarkedSSet
 
-/-- **HTT Proposition 3.3.1.7.** A Cartesian fibration is a categorical fibration over its
-original simplicial base. -/
-theorem IsCartesianFibration.categoricalFibrations_of_arbitrary_base
-    {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) :
-    SSet.categoricalFibrations p := by
-  let T := quasicategoryReplacement.obj S
-  let i := quasicategoryReplacementUnit.app S
+/-- Along an inner-anodyne inclusion into a quasicategory, a Cartesian fibration admits an
+extension with a naturally marked comparison inducing equivalences on all strict vertex fibers. -/
+theorem IsCartesianFibration.exists_extension_of_innerAnodyne
+    {X S T : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) {i : S ⟶ T}
+    [T.Quasicategory] (hi : innerAnodyneExtensions i) :
+    ∃ (Y : SSet.{u}) (q : Y ⟶ T) (_ : IsCartesianFibration q)
+      (hqS : IsCartesianFibration (pullback.snd q i))
+      (f : MarkedSSetOver.mk (natural p hp) p ⟶
+        MarkedSSetOver.mk (natural (pullback.snd q i) hqS) (pullback.snd q i)),
+      ∀ a : (Δ[0] : SSet.{u}) ⟶ S, SimplicialMap.IsCategoricalEquivalence
+        (baseChangeMap (r := f.left.hom) (congrArg Hom.hom (Over.w f)) a) := by
   let pT := naturalHom p hp ≫ sharp.map i
   let P := Over.mk pT
   let Q := (markedAnodyneReplacement T).obj P
@@ -342,8 +348,21 @@ theorem IsCartesianFibration.categoricalFibrations_of_arbitrary_base
   have h : u ≫ naturalHom q hq = pT := by
     rw [Category.assoc, he]
     exact Over.w ((markedAnodyneReplacementUnit T).app P)
-  exact categoricalFibrations_of_cartesian_map_over_innerAnodyne
-    (innerAnodyneExtensions_quasicategoryReplacementUnit S) hp hq u hU h
+  obtain ⟨hqS, f, hFib⟩ := exists_comparison_of_cartesian_map_over_innerAnodyne hi hp hq u hU h
+  exact ⟨_, q, hq, hqS, f, hFib⟩
+
+/-- **HTT Proposition 3.3.1.7.** A Cartesian fibration is a categorical fibration over its
+original simplicial base. -/
+theorem IsCartesianFibration.categoricalFibrations_of_arbitrary_base
+    {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCartesianFibration p) :
+    SSet.categoricalFibrations p := by
+  let i := quasicategoryReplacementUnit.app S
+  obtain ⟨Y, q, hq, hqS, f, hFib⟩ := hp.exists_extension_of_innerAnodyne
+    (innerAnodyneExtensions_quasicategoryReplacementUnit S)
+  obtain ⟨r, hr, _⟩ := exists_strongInverse_of_vertexFibers hp hqS f hFib
+  exact categoricalFibrations_of_strongLeftInverse hp hqS
+    (SSet.categoricalFibrations.of_isPullback (IsPullback.of_hasPullback q i)
+      hq.categoricalFibrations) hr
 
 end HigherToposTheory
 
