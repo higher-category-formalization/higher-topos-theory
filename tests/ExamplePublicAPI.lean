@@ -10,6 +10,13 @@ open CategoryTheory HigherToposTheory SSet
 example : List Lean.Name := [
   ``IsKappaAccessibleSubcategory.eventually_containsSmallFilteredSubcolimits,
   ``isKappaAccessibleSubcategory_iff_eventually_containsSmallFilteredSubcolimits]
+-- EffectiveIdempotentRestriction
+example : List Lean.Name := [
+  ``Idempotent.IsEffective,
+  ``effectiveIdempotentCategory,
+  ``strongRetractionToEffectiveIdempotent_ι,
+  ``trivialKanFibrations_strongRetractionToEffectiveIdempotent,
+  ``trivialKanFibrations_strongRetractionRestrictions]
 
 -- SourceWeakSaturation
 example : List Lean.Name := [
