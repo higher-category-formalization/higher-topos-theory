@@ -343,7 +343,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.2.1.11,Proposition,3.2.1,192,174,planned,,
 3.2.1.12,Notation,3.2.1,194,176,planned,,
 3.2.1.13,Proposition,3.2.1,194,176,planned,,
-3.2.1.14,Proposition,3.2.1,195,177,planned,,
+3.2.1.14,Proposition,3.2.1,195,177,proved,HigherToposTheory.markedPointStraighteningComparisonNat | HigherToposTheory.markedPointStraighteningComparison_cartesianEquivalence | HigherToposTheory.pointQIso_mem_marked_iff,The actual marked straightening over the point is identified with Q-realization and its joined edges give exactly the source marking. The maximum projection is natural and is a Cartesian equivalence by sharp mapping-space pullback along the common marking inclusion. It is an isomorphism on the point and on the edge with either marking.
 3.2.1.15,Corollary,3.2.1,196,178,planned,,
 3.2.1.16,Corollary,3.2.1,196,178,planned,,
 3.2.2.1,Remark,3.2.2,197,179,proved,HigherToposTheory.cartesianMappingSimplex | HigherToposTheory.cartesianMappingSimplexProjection | HigherToposTheory.cartesianMappingSimplexVertexFiberIso | HigherToposTheory.cartesianMappingSimplexVertexFiberIso_inv_fst_app,The printed maximum-vertex model projects to its original base simplex. Its strict fiber over a vertex is the diagram value there and its inverse comparison inserts the original fiber coordinate.
