@@ -811,7 +811,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.4.2,Lemma,5.4.4,450,432,planned,,
 5.4.4.3,Proposition,5.4.4,452,434,planned,,
 5.4.5.1,Remark,5.4.5,453,435,planned,,
-5.4.5.2,Lemma,5.4.5,453,435,planned,,
+5.4.5.2,Lemma,5.4.5,453,435,proved,HigherToposTheory.IsJoyalHomotopyCartesian.initialObjects,"For a Joyal homotopy Cartesian square of quasicategories, assume X and Y′ have initial vertices and the original maps p and q preserve them. Initiality of each vertex of X′ is equivalent to initiality of its two original projections, and X′ has an initial vertex. The categorical-fibration replacement comparison preserves the two legs. The strict step uses right mapping spaces and lifts an equivalence between the images of initial vertices."
 5.4.5.3,Lemma,5.4.5,454,436,planned,,
 5.4.5.4,Lemma,5.4.5,454,436,planned,,
 5.4.5.5,Lemma,5.4.5,454,436,planned,,
