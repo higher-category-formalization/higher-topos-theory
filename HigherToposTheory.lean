@@ -294,6 +294,7 @@ public import HigherToposTheory.Chapter2.PointBaseTopologicalStraightening
 public import HigherToposTheory.Chapter2.StandardSimplexRealization
 public import HigherToposTheory.Chapter2.OrdinalStraightening
 public import HigherToposTheory.Chapter2.OrdinaryCoherentBase
+public import HigherToposTheory.Chapter2.OrdinaryCategoricalRealization
 public import HigherToposTheory.Chapter2.CoherentUnstraighteningFiber
 public import HigherToposTheory.Chapter2.CoherentPresheafCorrespondence
 public import HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
