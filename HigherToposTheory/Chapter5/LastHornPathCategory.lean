@@ -130,6 +130,27 @@ private theorem lt_penultimate_of_lt_top {m : ℕ} {y : Vertex.{u} m}
   change y.down.val < m + 1
   omega
 
+/-- A genuine composite from the first vertex to the apex has an earlier fixed coordinate.
+A composite through the penultimate vertex inherits that coordinate from the incoming
+boundary path. -/
+theorem extreme_comp_earlier (m : ℕ) {y : Vertex.{u} m} {q : SimplexCategoryᵒᵖ}
+    (hy₀ : ⊥ < y) (hy₁ : y < ⊤)
+    (s : (pathHom ⊥ y).toSSet.obj q) (t : (pathHom y ⊤).toSSet.obj q) :
+    let w := (eComp SSet.{u} (SimplicialThickening.mk (⊥ : Vertex.{u} m)) (.mk y) (.mk ⊤)).app
+      q (s.val, t.val)
+    ∃ k, (⊥ : Vertex.{u} m) < k ∧ k < penultimate m ∧
+      (k ∉ (w.obj (Fin.last _)).I ∨ k ∈ (w.obj 0).I) := by
+  dsimp only
+  by_cases hy : y = penultimate m
+  · subst y
+    rcases (mem_pathHom_penultimate_iff m s.val).1 s.prop with ⟨k, h₁, h₂, hn | hp⟩
+    · refine ⟨k, h₁, h₂, Or.inl ?_⟩
+      rintro (hk | hk)
+      · exact hn hk
+      · exact (not_le_of_gt h₂) ((t.val.obj _).left_le k hk)
+    · exact ⟨k, h₁, h₂, Or.inr (Or.inl hp)⟩
+  · exact ⟨y, hy₀, lt_penultimate_of_lt_top hy₁ hy, Or.inr (Or.inl (s.val.obj 0).right)⟩
+
 /-- The ambient composition preserves the two restricted path homs. -/
 theorem range_comp_le_pathHom {m : ℕ} (x y z : Vertex.{u} m) :
     Subcomplex.range (((pathHom x y).ι ⊗ₘ (pathHom y z).ι) ≫
@@ -160,18 +181,8 @@ theorem range_comp_le_pathHom {m : ℕ} (x y z : Vertex.{u} m) :
   · rw [pathHom_eq_top (fun h ↦ hz h.2) (fun h ↦ hz' h.2)]
     trivial
   subst z
-  apply (mem_pathHom_extreme_iff m _).2
-  apply Or.inl
-  by_cases hy : y = penultimate m
-  · subst y
-    rcases (mem_pathHom_penultimate_iff m s).1 hs with ⟨k, h₁, h₂, hn | hp⟩
-    · refine ⟨k, h₁, h₂, Or.inl ?_⟩
-      rintro (hk | hk)
-      · exact hn hk
-      · exact (not_le_of_gt h₂) ((t.obj _).left_le k hk)
-    · exact ⟨k, h₁, h₂, Or.inr (Or.inl hp)⟩
-  · exact ⟨y, hlow, lt_penultimate_of_lt_top hupp hy, Or.inr (Or.inl (s.obj 0).right)⟩
-
+  exact (mem_pathHom_extreme_iff m _).2 <|
+    Or.inl (extreme_comp_earlier m hlow hupp ⟨s, hs⟩ ⟨t, ht⟩)
 
 /-- The identity of an ambient object is admitted by the restricted hom. -/
 theorem range_id_le_pathHom {m : ℕ} (x : Vertex.{u} m) :

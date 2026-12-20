@@ -190,6 +190,25 @@ def homeo (d : ℕ) : |simplicialCube.{u} d| ≃ₜ (Fin d → I) := by
 theorem homeo_apply (z : |simplicialCube.{u} d|) (i : Fin d) :
     homeo d z i = interval (toTop.map (projection i) z) := by rfl
 
+/-- Forget the last coordinate of the simplicial Boolean cube. -/
+def init (d : ℕ) : simplicialCube.{u} (d + 1) ⟶ simplicialCube d :=
+  nerveMap (Monotone.functor (f := fun s => {i | ULift.up i.down.castSucc ∈ s})
+    (fun _ _ h _ ht => h ht))
+
+theorem init_app_mem {q : SimplexCategoryᵒᵖ} (x : (simplicialCube.{u} (d + 1)).obj q)
+    (j : Fin (q.unop.len + 1)) (i : Fin d) :
+    ULift.up i ∈ ((init d).app q x).obj j ↔ ULift.up i.castSucc ∈ x.obj j :=
+  Iff.rfl
+
+/-- The simplicial projection realizes to the projection on the earlier coordinates. -/
+theorem homeo_init (x : |simplicialCube.{u} (d + 1)|) :
+    homeo d (toTop.map (init d) x) = Fin.init (homeo (d + 1) x) := by
+  funext i
+  rw [homeo_apply, ← toTop.map_comp_apply]
+  change interval (toTop.map (init d ≫ projection i) x) = homeo (d + 1) x i.castSucc
+  rw [homeo_apply]
+  rfl
+
 /-- The actual lower or upper subcomplex in a specified coordinate. -/
 def face (i : Fin d) (b : Bool) : (simplicialCube.{u} d).Subcomplex :=
   if b then simplicialCubeUpperFace i else simplicialCubeLowerFace i
