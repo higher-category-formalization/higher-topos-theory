@@ -819,7 +819,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.5.7,Lemma,5.4.5,455,437,planned,,
 5.4.5.8,Definition,5.4.5,457,439,planned,,
 5.4.5.9,Example,5.4.5,457,439,planned,,
-5.4.5.10,Lemma,5.4.5,457,439,planned,,
+5.4.5.10,Lemma,5.4.5,457,439,proved,HigherToposTheory.isCategoricalEquivalence_simplicialJoinGluingMap | HigherToposTheory.simplicialJoinGluingMap | HigherToposTheory.simplicialJoinGluingMap_inl | HigherToposTheory.simplicialJoinGluingMap_inr | HigherToposTheory.innerAnodyneExtensions_simplicialJoinGluingMap,"For arbitrary A, B and C in the same simplicial-set universe, the canonical map from the pushout over B to the left-associated triple join is a Book categorical equivalence when B is geometrically weakly contractible. Both gluing leg equations hold on the actual pushout map. Lemma 4.2.3.6 makes B ⟶ A ⋆ B right anodyne, and Lemma 2.1.2.3 applied against the inclusion of the empty simplicial set into C shows that the map is inner anodyne."
 5.4.5.11,Lemma,5.4.5,458,440,planned,,
 5.4.5.12,Lemma,5.4.5,459,441,planned,,
 5.4.5.13,Lemma,5.4.5,459,441,planned,,
