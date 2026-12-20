@@ -132,7 +132,8 @@ theorem markedCoreMap_ι {X Y : MarkedSSet.{u}} (p : X ⟶ Y) :
   rw [markedCoreMap]
   rfl
 
-private noncomputable def markedCoreFunctor : MarkedSSet.{u} ⥤ SSet.{u} where
+/-- The simplicial subset of simplices whose edges are marked is functorial. -/
+@[expose, reducible] noncomputable def markedCoreFunctor : MarkedSSet.{u} ⥤ SSet.{u} where
   obj X := markedCore X
   map := markedCoreMap
   map_id _ := by
@@ -143,7 +144,8 @@ private noncomputable def markedCoreFunctor : MarkedSSet.{u} ⥤ SSet.{u} where
     rw [markedCoreMap_ι, Category.assoc, markedCoreMap_ι, markedCoreMap_ι_assoc,
       comp_hom]
 
-private noncomputable def sharpCoreAdjunction : sharp.{u} ⊣ markedCoreFunctor.{u} :=
+/-- Maximal marking is left adjoint to taking the marked core. -/
+noncomputable def sharpCoreAdjunction : sharp.{u} ⊣ markedCoreFunctor.{u} :=
   Adjunction.mkOfHomEquiv
     { homEquiv := sharpHomEquivMarkedCore
       homEquiv_naturality_left_symm f g := by
