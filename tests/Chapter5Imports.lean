@@ -4,6 +4,7 @@ import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter5.FilteredBoundaryHorns
 import HigherToposTheory.Chapter5.FilteredContractible
 import HigherToposTheory.Chapter5.FilteredHFinal
+import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter5.RightExactColimits
 import HigherToposTheory.Chapter5.RightExactInvariance
 
@@ -43,3 +44,14 @@ example : List Lean.Name := [
   ``HigherToposTheory.quasicategoryIsofibrations_of_isRightFibration,
   ``HigherToposTheory.categoricalEquivalences_of_pullbackMap,
   ``IsKappaRightExact.of_functionSpaceIsoClass_eq]
+
+-- PresheafSequentialColimitsImports
+example : List Lean.Name := [
+  ``functorFatUndercategorySectionIso,
+  ``isColimitDiagram_functorSimplicialSet_iff,
+  ``exists_colimitDiagram_functorSimplicialSet,
+  ``exists_colimitDiagram_functorSpaces,
+  ``isColimitDiagram_functorSpaces_iff,
+  ``small_nerve_uliftNat,
+  ``exists_sequentialColimit_presheavesWith,
+  ``exists_sequentialColimit_presheaves]
