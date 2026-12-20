@@ -793,26 +793,6 @@ private def ordinalBlocksIso {J : Type u} [LinearOrder J] (r : J) :
   have hfg : f ≫ g = 𝟙 _ := hh.unique hcomp hid
   exact ⟨f, g, hfg, hg⟩
 
-theorem coherentRealizationAdjunction_generator {X : SSet.{u}} {C : SmallSimplicialCategory.{u}}
-    (F : coherentRealization.obj X ⟶ C) {d : SimplexCategory} (a : SSet.stdSimplex.obj d ⟶ X) :
-    (coherentRealizationAdjunction.homEquiv X C F).app (op d) (SSet.yonedaEquiv a) =
-      (coherentRealizationStdSimplexIso.app d).inv ≫ coherentRealization.map a ≫ F := by
-  let adj := Presheaf.restrictedULiftYonedaAdjunction.{0}
-    (uliftYoneda.{u}.leftKanExtensionUnit cosimplicialThickening.{u})
-  have he := congrArg (fun g : X ⟶ smallNerve.obj C ↦ g.app (op d) (SSet.yonedaEquiv a))
-    (Adjunction.homEquiv_ofNatIsoRight_apply adj restrictedNerveIso F)
-  change (coherentRealizationAdjunction.homEquiv X C F).app (op d) (SSet.yonedaEquiv a) =
-    ((adj.homEquiv X C F).app (op d) (SSet.yonedaEquiv a)).down at he
-  let L := uliftYoneda.{u}.leftKanExtension cosimplicialThickening.{u}
-  let F' : L.obj X ⟶ C := F
-  have h := Presheaf.restrictedULiftYonedaAdjunction_homEquiv_app.{0}
-    (uliftYoneda.{u}.leftKanExtensionUnit cosimplicialThickening.{u}) F' (SSet.yonedaEquiv a)
-  have hh := congrArg ULift.down h
-  change _ = (coherentRealizationStdSimplexIso.app d).inv ≫
-    L.map (uliftYonedaEquiv.symm (SSet.yonedaEquiv a)) ≫ F' at hh
-  rw [show uliftYonedaEquiv.symm (SSet.yonedaEquiv a) = a from SSet.yonedaEquiv.symm_apply_apply a] at hh
-  exact he.trans hh
-
 private theorem discreteOrdinalNerveIso_naturality {J K : Type u} [LinearOrder J] [LinearOrder K]
     (f : J ⥤ K) :
     smallNerve.map (discreteSimplicialMap f.toCatHom) ≫ (discreteOrdinalNerveIso K).hom =

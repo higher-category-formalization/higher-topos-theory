@@ -18,6 +18,10 @@ this diagram as a simplicial enrichment and reflects the colimit property.
 The ordinal thickening extends along the standard simplices by the
 pointwise left Kan extension. Its right adjoint is the actual simplicial
 nerve. This formalizes the unnumbered construction before HTT Example 1.1.5.9.
+The restricted Yoneda comparison identifies the singular functor for the
+coherent-simplex weights in
+[HTT Example 2.2.2.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=93)
+(April 2017, printed p. 75).
 
 The natural object comparison for the realization extends the identification of
 ordinal labels with the vertices of standard simplices. This supplies the object
@@ -184,23 +188,63 @@ standard-simplex functor. -/
 def coherentRealization : SSet.{u} ⥤ SmallSimplicialCategory.{u} :=
   (uliftYoneda.{u} : SimplexCategory ⥤ SSet.{u}).leftKanExtension cosimplicialThickening.{u}
 
-private def restrictedNerveIso :
+/-- The singular functor for the coherent-simplex weights is the simplicial nerve
+(HTT Example 2.2.2.5). -/
+def coherentSimplexSingularIso :
     Presheaf.restrictedULiftYoneda.{0} cosimplicialThickening.{u} ≅
       simplicialNerveFunctor.{u} :=
   CategoryTheory.Functor.isoWhiskerRight
     (uliftYonedaIsoYoneda (C := SmallSimplicialCategory.{u})) _
 
+/-- In each degree the comparison removes the universe lift on the enriched functor. -/
+theorem coherentSimplexSingularIso_hom_app (C : SmallSimplicialCategory.{u})
+    (n : SimplexCategory) (f : cosimplicialThickening.obj n ⟶ C) :
+    (coherentSimplexSingularIso.hom.app C).app (op n) (ULift.up f) = f := by
+  unfold coherentSimplexSingularIso
+  rfl
+
 /-- Coherent realization is left adjoint to the actual simplicial nerve. -/
 def coherentRealizationAdjunction :
     coherentRealization.{u} ⊣ simplicialNerveFunctor.{u} :=
   (Presheaf.restrictedULiftYonedaAdjunction.{0}
-    (uliftYoneda.{u}.leftKanExtensionUnit cosimplicialThickening.{u})).ofNatIsoRight restrictedNerveIso
+    (uliftYoneda.{u}.leftKanExtensionUnit cosimplicialThickening.{u})).ofNatIsoRight
+    coherentSimplexSingularIso
 
 /-- On standard simplices, coherent realization agrees naturally with the ordinal
 thickening. -/
 def coherentRealizationStdSimplexIso :
     SSet.stdSimplex.{u} ⋙ coherentRealization.{u} ≅ cosimplicialThickening.{u} :=
   (asIso (uliftYoneda.{u}.leftKanExtensionUnit cosimplicialThickening.{u})).symm
+
+/-- The inverse comparison on standard simplices is the chosen left Kan extension unit. -/
+theorem coherentRealizationStdSimplexIso_inv :
+    coherentRealizationStdSimplexIso.{u}.inv =
+      (uliftYoneda.{u} : SimplexCategory ⥤ SSet.{u}).leftKanExtensionUnit
+        cosimplicialThickening.{u} := by
+  unfold coherentRealizationStdSimplexIso
+  rfl
+
+/-- The realization adjunction transposes a simplex by composing the left Kan
+extension unit, the realization of the simplex map, and the enriched functor. -/
+theorem coherentRealizationAdjunction_generator {X : SSet.{u}} {C : SmallSimplicialCategory.{u}}
+    (F : coherentRealization.obj X ⟶ C) {d : SimplexCategory} (a : SSet.stdSimplex.obj d ⟶ X) :
+    (coherentRealizationAdjunction.homEquiv X C F).app (op d) (SSet.yonedaEquiv a) =
+      (coherentRealizationStdSimplexIso.app d).inv ≫ coherentRealization.map a ≫ F := by
+  let adj := Presheaf.restrictedULiftYonedaAdjunction.{0}
+    (uliftYoneda.{u}.leftKanExtensionUnit cosimplicialThickening.{u})
+  have he := congrArg (fun g : X ⟶ simplicialNerveFunctor.obj C ↦ g.app (op d) (SSet.yonedaEquiv a))
+    (Adjunction.homEquiv_ofNatIsoRight_apply adj coherentSimplexSingularIso F)
+  change (coherentRealizationAdjunction.homEquiv X C F).app (op d) (SSet.yonedaEquiv a) =
+    ((adj.homEquiv X C F).app (op d) (SSet.yonedaEquiv a)).down at he
+  let L := uliftYoneda.{u}.leftKanExtension cosimplicialThickening.{u}
+  let F' : L.obj X ⟶ C := F
+  have h := Presheaf.restrictedULiftYonedaAdjunction_homEquiv_app.{0}
+    (uliftYoneda.{u}.leftKanExtensionUnit cosimplicialThickening.{u}) F' (SSet.yonedaEquiv a)
+  have hh := congrArg ULift.down h
+  change _ = (coherentRealizationStdSimplexIso.app d).inv ≫
+    L.map (uliftYonedaEquiv.symm (SSet.yonedaEquiv a)) ≫ F' at hh
+  rw [show uliftYonedaEquiv.symm (SSet.yonedaEquiv a) = a from SSet.yonedaEquiv.symm_apply_apply a] at hh
+  exact he.trans hh
 
 /-- The coherent realization preserves small colimits. -/
 instance : PreservesColimits coherentRealization.{u} :=
