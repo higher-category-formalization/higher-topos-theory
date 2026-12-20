@@ -3,6 +3,10 @@ module
 public import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter3.MarkedAnodyne
 import LeanFormalizations.Quasicategories.FilteredUniverse
+public import LeanFormalizations.Quasicategories.CategoricalEquivalences
+import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
+import LeanFormalizations.Quasicategories.QuasicategoryReplacement
+import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 import Mathlib.CategoryTheory.Limits.Preserves.Ulift
 
 /-!
@@ -12,7 +16,9 @@ The simplicial universe lift carries horn inclusions to horn inclusions
 and preserves the colimits in anodyne extensions. For Kan complexes it
 preserves and reflects simplicial homotopy inverses, since maps and
 cylinder maps between lifted simplicial sets descend. Kan replacement
-then transfers the result to arbitrary simplicial sets.
+then transfers the result to arbitrary simplicial sets. For categorical
+equivalences, the lift preserves inner anodyne replacements and carries
+coherent homotopy inverses to coherent homotopy inverses.
 -/
 
 public section
@@ -29,32 +35,36 @@ noncomputable section
 
 private abbrev L : SSet.{u} ⥤ SSet.{max u v} := SSet.uliftFunctor.{v, u}
 
-private theorem anodyneExtensions_ulift (A B : SSet.{u}) (f : A ⟶ B) (hf : anodyneExtensions f) :
-    anodyneExtensions (L.{u, v}.map f) := by
-  let W := anodyneExtensions.{max u v}.inverseImage L.{u, v}
+private theorem uliftWeaklySaturated (P : MorphismProperty SSet.{max u v})
+    [P.IsStableUnderCobaseChange] [P.IsStableUnderRetracts]
+    [IsStableUnderTransfiniteComposition.{u} P] [IsStableUnderCoproducts.{u} P] : IsWeaklySaturated.{u} (P.inverseImage L.{u, v}) := by
   let : PreservesColimitsOfSize.{u, u} L.{u, v} := by
     unfold L SSet.uliftFunctor
     infer_instance
   let : PreservesColimitsOfSize.{0, 0} L.{u, v} := by
     unfold L SSet.uliftFunctor
     infer_instance
-  let : IsWeaklySaturated.{u} W :=
-    { of_isPushout := fun sq h ↦ anodyneExtensions.of_isPushout (sq.map L) h
+  exact
+    { of_isPushout := fun sq h ↦ P.of_isPushout (sq.map L) h
       isStableUnderTransfiniteCompositionOfShape := fun J _ _ _ _ ↦ by
         let : PreservesWellOrderContinuousOfShape J L.{u, v} := ⟨fun _ _ ↦ inferInstance⟩
         rw [isStableUnderTransfiniteCompositionOfShape_iff]
         intro _ _ g hg
-        exact anodyneExtensions.transfiniteCompositionsOfShape_le J _
+        exact P.transfiniteCompositionsOfShape_le J _
           (transfiniteCompositionsOfShape_map_of_preserves J L g hg)
-      of_retract := fun h hg ↦ anodyneExtensions.of_retract (h.map L) hg
+      of_retract := fun h hg ↦ P.of_retract (h.map L) hg
       isStableUnderCoproductsOfShape := fun J ↦ by
         constructor
         intro X Y c₁ c₂ h₁ h₂ g hg φ hφ
-        exact IsStableUnderColimitsOfShape.condition (W := anodyneExtensions) (X ⋙ L) (Y ⋙ L)
+        exact IsStableUnderColimitsOfShape.condition (W := P) (X ⋙ L) (Y ⋙ L)
           (L.mapCocone c₁) (L.mapCocone c₂) (isColimitOfPreserves L h₁)
           (isColimitOfPreserves L h₂) (Functor.whiskerRight g L) (fun j ↦ hg j) (L.map φ)
           (fun j ↦ by
             simp only [Functor.mapCocone_ι_app, Functor.whiskerRight_app, ← L.map_comp, hφ]) }
+private theorem anodyneExtensions_ulift (A B : SSet.{u}) (f : A ⟶ B) (hf : anodyneExtensions f) :
+    anodyneExtensions (L.{u, v}.map f) := by
+  let W := anodyneExtensions.{max u v}.inverseImage L.{u, v}
+  let : IsWeaklySaturated.{u} W := uliftWeaklySaturated anodyneExtensions
   have hJ : SSet.modelCategoryQuillen.J.{u} ≤ W := by
     intro _ _ g hg
     simp only [SSet.modelCategoryQuillen.J, iSup_iff] at hg
@@ -67,6 +77,104 @@ private theorem anodyneExtensions_ulift (A B : SSet.{u}) (f : A ⟶ B) (hf : ano
     rw [anodyneExtensions_eq_retracts_transfiniteCompositions]
     exact retracts_le_iff.mpr (transfiniteCompositions_le_iff.mpr (pushouts_le_iff.mpr (coproducts_le_iff.mpr hJ)))
   exact h f hf
+
+private theorem innerAnodyneExtensions_ulift {A B : SSet.{u}} {f : A ⟶ B}
+    (hf : innerAnodyneExtensions f) : innerAnodyneExtensions (L.{u, v}.map f) := by
+  let W := innerAnodyneExtensions.{max u v}.inverseImage L.{u, v}
+  let : IsWeaklySaturated.{u} W := uliftWeaklySaturated innerAnodyneExtensions
+  have hI : innerHornInclusions.{u} ≤ W := by
+    intro _ _ g hg
+    simp only [innerHornInclusions_eq_iSup, iSup_iff] at hg
+    obtain ⟨n, ⟨i, hi, hj⟩⟩ := hg
+    let e : Arrow.mk (L.{u, v}.map (SSet.horn.{u} (n + 2) i).ι) ≅
+        Arrow.mk (SSet.horn.{max u v} (n + 2) i).ι :=
+      Arrow.isoMk (uliftHornIso.{u, v} (n + 2) i) (uliftStdIso.{u, v} ⦋n + 2⦌)
+        (uliftHornIso_ι (n + 2) i).symm
+    exact (innerAnodyneExtensions.arrow_mk_iso_iff e).2 (innerAnodyneExtensions.horn_ι hi hj)
+  have h : innerAnodyneExtensions.{u} ≤ W := by
+    rw [innerAnodyneExtensions_eq_retracts_transfiniteCompositions]
+    exact retracts_le_iff.mpr (transfiniteCompositions_le_iff.mpr (pushouts_le_iff.mpr (coproducts_le_iff.mpr hI)))
+  exact h f hf
+
+private def liftCoherentIso : L.{u, v}.obj coherentIso.{u} ≅ coherentIso.{max u v} := by
+  let equiv := WalkingIso.equivBool.{u}.trans (WalkingIso.equivBool.{max u v}).symm
+  let forward : WalkingIso.{u} ⥤ WalkingIso.{max u v} :=
+    { obj := equiv
+      map := fun _ ↦ ⟨⟩ }
+  let backward : WalkingIso.{max u v} ⥤ WalkingIso.{u} :=
+    { obj := equiv.symm
+      map := fun _ ↦ ⟨⟩ }
+  refine NatIso.ofComponents (fun d ↦ Equiv.toIso
+    { toFun := fun x ↦ x.down ⋙ forward
+      invFun := fun x ↦ ULift.up (x ⋙ backward)
+      left_inv := ?_
+      right_inv := ?_ }) (by intros; rfl)
+  · intro x
+    apply ULift.ext
+    exact nerve.ext_of_isThin (funext fun j ↦ equiv.symm_apply_apply (x.down.obj j))
+  · intro x
+    exact nerve.ext_of_isThin (funext fun j ↦ equiv.apply_symm_apply (x.obj j))
+
+open CartesianMonoidalCategory (lift) in
+set_option backward.isDefEq.respectTransparency false in
+private theorem functionSpaceIsoClass_ulift_eq {X Y : SSet.{u}} [Y.Quasicategory]
+    {f g : X ⟶ Y} (h : functionSpaceIsoClass f = functionSpaceIsoClass g) :
+    functionSpaceIsoClass (L.{u, v}.map f) = functionSpaceIsoClass (L.{u, v}.map g) := by
+  let : (L.{u, v}.obj Y).Quasicategory := (quasicategory_ulift_iff Y).2 inferInstance
+  obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq h
+  let D := Functor.OplaxMonoidal.δ L.{u, v} X coherentIso.{u}
+  let T := liftCoherentIso.{u, v}
+  let e : L.{u, v}.obj (X ⊗ coherentIso.{u}) ≅ L.{u, v}.obj X ⊗ coherentIso.{max u v} :=
+    (Functor.Monoidal.μIso L.{u, v} X coherentIso.{u}).symm ≪≫ (Iso.refl _ ⊗ᵢ T)
+  have endpoint (a : coherentIso.{u} _⦋0⦌) (b : coherentIso.{max u v} _⦋0⦌)
+      (hab : T.hom.app (op ⦋0⦌) (ULift.up a) = b) :
+      L.{u, v}.map (lift (𝟙 X) (SSet.const a)) ≫ e.hom = lift (𝟙 _) (SSet.const b) := by
+    change (L.{u, v}.map (lift (𝟙 X) (SSet.const a)) ≫ D) ≫ (𝟙 _ ⊗ₘ T.hom) = _
+    rw [Functor.OplaxMonoidal.lift_δ]
+    apply CartesianMonoidalCategory.hom_ext
+    · simp only [Category.assoc, CartesianMonoidalCategory.tensorHom_fst,
+        Category.comp_id, CartesianMonoidalCategory.lift_fst, CategoryTheory.Functor.map_id]
+    · rw [Category.assoc, CartesianMonoidalCategory.tensorHom_snd,
+        CartesianMonoidalCategory.lift_snd_assoc, CartesianMonoidalCategory.lift_snd]
+      apply SSet.hom_ext
+      intro d
+      apply ConcreteCategory.hom_ext
+      intro x
+      change T.hom.app d (ULift.up ((SSet.const a).app d x.down)) = _
+      let k : op ⦋0⦌ ⟶ d := (d.unop.const ⦋0⦌ 0).op
+      let a' : (L.{u, v}.obj coherentIso.{u}).obj (op ⦋0⦌) := ULift.up a
+      have hn := ConcreteCategory.congr_hom (T.hom.naturality k) a'
+      change T.hom.app d (ULift.up ((SSet.const a).app d x.down)) =
+        (coherentIso.{max u v}.map k) (T.hom.app (op ⦋0⦌) a') at hn
+      exact hn.trans (congrArg (fun y ↦ (coherentIso.{max u v}.map k) y) hab)
+  refine functionSpaceIsoClass_eq_of_coherentCylinder (e.inv ≫ L.{u, v}.map H) ?_ ?_
+  · rw [← endpoint coherentIso.x₀ coherentIso.x₀ rfl, Category.assoc, e.hom_inv_id_assoc,
+      ← L.map_comp, h₀]
+  · rw [← endpoint coherentIso.x₁ coherentIso.x₁ rfl, Category.assoc, e.hom_inv_id_assoc,
+      ← L.map_comp, h₁]
+
+/-- The simplicial universe lift preserves categorical equivalences. -/
+theorem categoricalEquivalences_uliftFunctor_map {X Y : SSet.{u}} {f : X ⟶ Y}
+    (hf : SSet.categoricalEquivalences f) :
+    SSet.categoricalEquivalences ((SSet.uliftFunctor.{v, u}).map f) := by
+  let R := quasicategoryReplacement.{u}
+  let i := quasicategoryReplacementUnit.{u}
+  have hX := (innerAnodyneExtensions_ulift.{u, v} (innerAnodyneExtensions_quasicategoryReplacementUnit X)).categoricalEquivalence
+  have hY := (innerAnodyneExtensions_ulift.{u, v} (innerAnodyneExtensions_quasicategoryReplacementUnit Y)).categoricalEquivalence
+  have hR : categoricalEquivalences (L.{u, v}.map (R.map f)) := by
+    let : (L.{u, v}.obj (R.obj X)).Quasicategory := (quasicategory_ulift_iff (R.obj X)).2 inferInstance
+    let : (L.{u, v}.obj (R.obj Y)).Quasicategory := (quasicategory_ulift_iff (R.obj Y)).2 inferInstance
+    obtain ⟨g, hg, hg'⟩ := (categoricalEquivalences_iff_exists_inverse _).1
+      ((categoricalEquivalences_quasicategoryReplacement_map_iff f).2 hf)
+    refine (categoricalEquivalences_iff_exists_inverse _).2 ⟨L.{u, v}.map g, ?_, ?_⟩
+    · rw [← L.map_comp, ← L.map_id]
+      exact functionSpaceIsoClass_ulift_eq hg
+    · rw [← L.map_comp, ← L.map_id]
+      exact functionSpaceIsoClass_ulift_eq hg'
+  apply categoricalEquivalences.of_postcomp _ _ hY
+  have h : f ≫ i.app Y = i.app X ≫ R.map f := i.naturality f
+  rw [← L.map_comp, h, L.map_comp]
+  exact categoricalEquivalences.comp_mem _ _ hX hR
 
 private def liftCylinderIso (X : SSet.{u}) :
     L.{u, v}.obj (X ⊗ Δ[1]) ≅ L.{u, v}.obj X ⊗ Δ[1] :=
