@@ -620,6 +620,7 @@ public import HigherToposTheory.Chapter4.DiagramDecompositionPrefixFiltration
 public import HigherToposTheory.Chapter4.DiagramDecompositionRightAnodyneAssembly
 public import HigherToposTheory.Chapter4.DiagramDecompositionDegenerateAttachment
 public import HigherToposTheory.Chapter4.DiagramDecompositionRightAnodyne
+public import HigherToposTheory.Chapter4.DiagramDecompositionColimitComparison
 public import HigherToposTheory.Chapter4.GrothendieckSimplices
 public import HigherToposTheory.Chapter4.FilteredDiagramSimplices
 public import HigherToposTheory.Chapter4.RelativeNerveComparison
@@ -841,6 +842,7 @@ public import HigherToposTheory.Chapter4.WeaklyContractibleColimits
 public import HigherToposTheory.Chapter4.CofinalPushouts
 public import HigherToposTheory.Chapter4.FiniteColimits
 public import HigherToposTheory.Chapter4.KappaSmallColimits
+public import HigherToposTheory.Chapter4.FullKappaSmallColimits
 public import HigherToposTheory.Chapter4.RelativeColimitBaseChange
 public import HigherToposTheory.Chapter5.LocallyCocartesianCriterion
 public import HigherToposTheory.Chapter5.ConsecutiveCocartesianLifts

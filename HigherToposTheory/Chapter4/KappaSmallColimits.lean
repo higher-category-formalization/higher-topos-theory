@@ -38,9 +38,9 @@ and their preservation.
   `isColimitDiagram_postcomp_sigma_of_preservesKappaSmallCoproducts`: the existence and the
   preservation of colimits over a coproduct of fewer than `κ` shapes, from Proposition 4.4.1.1.
 
-The unqualified names are left for the full propositions. For an infinite-dimensional shape the
-printed proof compares the colimit with a sequential colimit along the skeleta by
-Corollary 4.2.3.10, which is not yet available.
+`HigherToposTheory.Chapter4.FullKappaSmallColimits` proves the full existence statement by
+comparing an arbitrary diagram with the sequence of its skeletal colimits via Corollary
+4.2.3.10.
 
 `κ`-small means having fewer than `κ` nondegenerate simplices (`HasCardinalLT K.N κ`), the
 unfolding of the shared `LeanFormalizations.Quasicategories.IsKappaSmall` used by

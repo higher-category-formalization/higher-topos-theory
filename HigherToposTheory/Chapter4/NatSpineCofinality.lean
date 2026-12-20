@@ -16,9 +16,9 @@ The last step of the proof of
 (April 9, 2017, printed p. 297) replaces a sequential diagram `N(ℤ≥0) ⟶ C` by its restriction
 to the simplicial subset `L` spanned by the vertices and the edges `n → n + 1`. The source
 asserts that `L ⊆ N(ℤ≥0)` is a categorical equivalence, hence cofinal, and that `L` has
-dimension one and is `κ`-small for `κ > ω`. This module proves these facts. Corollary 4.2.3.10,
-which the preceding reduction from `K` to `N(ℤ≥0)` uses and which is not formalized yet, is
-not needed here.
+dimension one and is `κ`-small for `κ > ω`.
+`HigherToposTheory.Chapter4.FullKappaSmallColimits` uses these facts after reducing from `K`
+to `N(ℤ≥0)` by Corollary 4.2.3.10.
 
 We model `ℤ≥0` by `ULift.{u} ℕ`, as in Remark 4.4.5.18
 (`HigherToposTheory.natToIdemMap`), so that `N(ℤ≥0)` lies in `SSet.{u}`.
