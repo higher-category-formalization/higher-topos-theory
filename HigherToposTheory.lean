@@ -707,6 +707,7 @@ public import HigherToposTheory.Chapter5.PresheafSequentialColimits
 public import HigherToposTheory.Chapter5.TopologicalNerveCommonTarget
 public import HigherToposTheory.Chapter5.TopologicalNerveSpherePostcomposition
 public import HigherToposTheory.Chapter5.TopologicalNerveFilteredness
+public import HigherToposTheory.Chapter5.AbelianRepresentability
 public import HigherToposTheory.Chapter5.CompactGroups
 public import HigherToposTheory.Chapter3.MarkedOppositeFamily
 public import HigherToposTheory.Chapter3.MarkedOppositeMappingSpaces
