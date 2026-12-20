@@ -951,3 +951,4 @@ public import HigherToposTheory.Chapter7.HeytingDimension
 public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.CoveringNervePresheaf
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
+public import HigherToposTheory.Chapter7.GroupObjects

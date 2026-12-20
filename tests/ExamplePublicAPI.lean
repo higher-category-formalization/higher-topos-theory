@@ -26,6 +26,16 @@ example : List Lean.Name := [
   ``IsFactorizationSystem.rightClassLocalization,
   ``IsFactorizationSystem.rightClassLocalization_of_orthogonalPrecomp,
   ``arrowOvercategoryIso_hom_projection]
+-- GroupObjects
+example : List Lean.Name := [
+  ``IsGroupObject,
+  ``IsPointedObject,
+  ``groupObjects,
+  ``mem_groupObjects_obj_zero_iff,
+  ``faceProductDiagram,
+  ``isGroupObject_iff_isProductDiagram,
+  ``IsGroupObject.comp_of_preservesFiniteProductDiagrams,
+  ``SimplicialObjectIn.degree_const]
 -- IdempotentCompleteSlices
 example : List Lean.Name := [``idempotentComplete_slices]
 -- InitialObjectsHomotopyPullbacks
