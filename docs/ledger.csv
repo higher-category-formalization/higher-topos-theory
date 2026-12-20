@@ -1595,7 +1595,7 @@ A.2.9.9,Remark,A.2.9,854,836,planned,,
 A.2.9.10,Remark,A.2.9,854,836,planned,,
 A.2.9.11,Notation,A.2.9,855,837,planned,,
 A.2.9.12,Remark,A.2.9,855,837,planned,,
-A.2.9.13,Remark,A.2.9,855,837,planned,,
+A.2.9.13,Remark,A.2.9,855,837,proved,HigherToposTheory.ReedyCategory.orthogonalFactorizationSystem_sublevel | HigherToposTheory.ReedyCategory.restrictFactorizationData,Every stage of a good filtration inherits the original orthogonal factorization classes. Restricting an ambient factorization retains the original middle object and both factor maps.
 A.2.9.14,Proposition,A.2.9,855,837,planned,,
 A.2.9.15,Corollary,A.2.9,855,837,planned,,
 A.2.9.16,Remark,A.2.9,856,838,planned,,
