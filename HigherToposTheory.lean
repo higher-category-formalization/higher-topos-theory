@@ -89,6 +89,7 @@ public import HigherToposTheory.Chapter1.EdgeHomotopies
 public import HigherToposTheory.Chapter1.EquivalenceCore
 public import HigherToposTheory.Chapter1.OppositeEdgeHomotopies
 public import HigherToposTheory.Chapter1.ProperModelCategories
+public import HigherToposTheory.Chapter1.AllCofibrantLeftProper
 public import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
 public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter2.FullSubcategoryBoundarySections

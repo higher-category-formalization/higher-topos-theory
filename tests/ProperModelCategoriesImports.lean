@@ -17,4 +17,4 @@ example (C : Type u) [Category.{v} C] [ModelCategory C] (h : IsLeftProper C)
   rw [isRightProper_iff] at hOp
   exact ⟨h sq hi hj, hOp sq.op ((fibration_op_iff i).2 hi) ((weakEquivalences_op_iff j).2 hj)⟩
 
-example : List Lean.Name := [``isLeftProper_op_iff]
+example : List Lean.Name := [``isLeftProper_op_iff, ``isLeftProper_of_all_cofibrant]

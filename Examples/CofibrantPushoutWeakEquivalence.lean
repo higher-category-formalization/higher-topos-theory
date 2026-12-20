@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter1.AllCofibrantLeftProper
 import HigherToposTheory.Chapter1.CofibrantPushoutWeakEquivalence
 import Mathlib.CategoryTheory.Limits.Lattice
 import Mathlib.Order.BooleanAlgebra.Set
@@ -68,6 +69,10 @@ private theorem isPushout_of_corners : IsPushout i j j' i' := by
     (fun _ _ _ _ ↦ Subsingleton.elim _ _))
   rw [← hUnion]
   exact sup_le (leOfHom s.inl) (leOfHom s.inr)
+
+example : WeakEquivalence j' := by
+  have h := HigherToposTheory.isLeftProper_of_all_cofibrant Square (fun _ ↦ ⟨trivial⟩)
+  exact (HigherToposTheory.isLeftProper_iff Square).1 h isPushout_of_corners ⟨trivial⟩ ⟨trivial⟩
 
 example : WeakEquivalence j' ∧ ¬ IsIso j ∧ ¬ IsIso j' := by
   have : IsCofibrant a := ⟨trivial⟩
