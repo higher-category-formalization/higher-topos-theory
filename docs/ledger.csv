@@ -549,7 +549,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.4.4.2,Remark,4.4.4,318,300,planned,,
 4.4.4.3,Remark,4.4.4,318,300,planned,,
 4.4.4.4,Definition,4.4.4,318,300,planned,,
-4.4.4.5,Proposition,4.4.4,318,300,planned,,
+4.4.4.5,Proposition,4.4.4,318,300,proved,HigherToposTheory.representableRightFibration_ambient_tfae_of_categoricalEquivalence | HigherToposTheory.representableRightFibration_ambient_tfae | HigherToposTheory.representableRightFibration_tfae | HigherToposTheory.rightFibrationClassifierRepresentingMap_eq_action | HigherToposTheory.rightFibrationClassifierValuePoint_comp_fiberComparison,"In the common ambient universe, uses the original right fibration and the actual spaces-valued classifier with its categorical equivalence over the same base to the ambient universal pullback, identified with the pointed pullback. The coherent Hom action and the strict-fiber comparison identify the representing map at the selected component. The other clauses are finality of the original vertex and contravariant equivalence of its inclusion."
 4.4.4.6,Remark,4.4.4,319,301,planned,,
 4.4.4.7,Remark,4.4.4,319,301,planned,,
 4.4.4.8,Notation,4.4.4,319,301,planned,,

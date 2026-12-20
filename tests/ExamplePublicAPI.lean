@@ -890,3 +890,11 @@ example : List Lean.Name :=
   , ``HigherToposTheory.CoequalizerCoproductColimits.admitsPushouts_of_admitsCoequalizers
   , ``HigherToposTheory.isKappaClosed_iff_admitsCoequalizers_and_admitsKappaSmallCoproducts
   ]
+-- Representable right fibrations (HTT 4.4.4.5)
+example : List Lean.Name := [
+  ``representableRightFibration_ambient_tfae,
+  ``representableRightFibration_ambient_tfae_of_categoricalEquivalence,
+  ``representableRightFibration_tfae,
+  ``isHFinal_iff_contravariantHEquivalences_rightFibrationPointInclusion,
+  ``rightFibrationClassifierRepresentingMap_eq_action,
+  ``rightFibrationClassifierValuePoint_comp_fiberComparison]
