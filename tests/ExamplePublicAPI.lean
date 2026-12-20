@@ -35,7 +35,10 @@ example : List Lean.Name := [
   ``faceProductDiagram,
   ``isGroupObject_iff_isProductDiagram,
   ``IsGroupObject.comp_of_preservesFiniteProductDiagrams,
-  ``SimplicialObjectIn.degree_const]
+  ``SimplicialObjectIn.degree_const,
+  ``AdmitsFiniteProducts,
+  ``IsStableUnderFiniteProductDiagrams,
+  ``isGroupObject_fullSubcategory_iff]
 -- IdempotentCompleteSlices
 example : List Lean.Name := [``idempotentComplete_slices]
 -- InitialObjectsHomotopyPullbacks

@@ -16,6 +16,10 @@ the ordinal `0 < 1`, whose final object is `1`.
    degree-zero term is not final, so clause (1) of Proposition 7.2.2.4 is needed.
 3. The edge `0 ⟶ 1` is not a pointed object, since its source `0` is not final, and the identity
    of `1` is one.
+4. In the terminal ∞-category `Δ[0]` every cone is a limit diagram, so `Δ[0]` admits finite
+   products and its full subcategory on all objects is stable under finite products. Corollary
+   7.2.2.6 applies to it, and the map `N(0 < 1) ⟶ Δ[0]` preserves finite products, so
+   Corollary 7.2.2.5 applies to a map other than the identity.
 -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
@@ -94,6 +98,52 @@ example : ¬ IsPointedObject edgeZeroOne := by
     ComposableArrows.ext₀ rfl
   rw [IsPointedObject, h]
   exact not_isFinal_zero
+
+/-! ### 4. The terminal ∞-category -/
+
+private abbrev Pt : SSet.{0} := Δ[0]
+
+/-- Every cone in `Δ[0]` is a limit diagram, since the overcategory of every diagram in `Δ[0]`
+is terminal. -/
+private theorem isLimitDiagram_pt {K : SSet.{0}} (g : simplicialJoin (Δ[0] : SSet.{0}) K ⟶ Pt) :
+    IsLimitDiagram g := by
+  let p := simplicialJoinInr _ _ ≫ g
+  have hT : IsTerminal (simplicialOvercategory p) :=
+    IsTerminal.ofUniqueHom
+      (fun Y ↦ (simplicialOvercategoryHomEquiv p Y).symm
+        ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _⟩)
+      (fun Y _ ↦ (simplicialOvercategoryHomEquiv p Y).injective
+        (Subtype.ext (stdSimplex.isTerminalObj₀.hom_ext _ _)))
+  intro n f _
+  exact ⟨hT.from _, hT.hom_ext _ _⟩
+
+private theorem isFinal_pt (x : Pt _⦋0⦌) : IsFinal Pt x := fun _ _ _ ↦
+  ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _⟩
+
+example : AdmitsFiniteProducts Pt := fun _ _ _ ↦
+  ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _, isLimitDiagram_pt _⟩
+
+private theorem isStable_top : IsStableUnderFiniteProductDiagrams (C := Pt) ⊤ := fun _ _ _ _ ↦
+  ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _, isLimitDiagram_pt _,
+    trivial⟩
+
+private def ptVertex : (fullSubcategory Pt ⊤ : SSet.{0}) _⦋0⦌ :=
+  ⟨SSet.yonedaEquiv (𝟙 Pt), (mem_fullSubcategory_obj_zero _ _).2 trivial⟩
+
+/-- The constant simplicial object of the full subcategory is a group object there, because its
+image in `Δ[0]` is one (Corollary 7.2.2.6). -/
+example : IsGroupObject (SSet.const ptVertex : SimplicialObjectIn (fullSubcategory Pt ⊤)) := by
+  refine (isGroupObject_fullSubcategory_iff isStable_top _).2 ?_
+  rw [SSet.const_comp]
+  exact ⟨isGroupoidObject_const _, by
+    rw [SimplicialObjectIn.degree_const, SSet.yonedaEquiv_const]
+    exact isFinal_pt _⟩
+
+/-- The terminal map `N(0 < 1) ⟶ Δ[0]` preserves finite products, so it carries the group
+object at `1` to a group object (Corollary 7.2.2.5). -/
+example : IsGroupObject (constAt 1 ≫ stdSimplex.isTerminalObj₀.from (nerve Two)) :=
+  isGroupObject_constAt_one.comp_of_preservesFiniteProductDiagrams
+    (fun _ _ _ _ ↦ isLimitDiagram_pt _)
 
 end
 
