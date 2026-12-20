@@ -365,7 +365,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.2.3.3,Lemma,3.2.3,207,189,planned,,
 3.2.3.4,Proposition,3.2.3,209,191,planned,,
 3.2.4.1,Lemma,3.2.4,210,192,planned,,
-3.2.4.2,Lemma,3.2.4,211,193,planned,,
+3.2.4.2,Lemma,3.2.4,211,193,proved,HigherToposTheory.MarkedSSet.fibration_sharpMapOverRestriction | HigherToposTheory.MarkedSSet.sharpMapOverNaturalRestriction,Restriction along any simplicial monomorphism is a Kan fibration on the sharp mapping spaces between the naturally marked Cartesian fibrations and their actual pullbacks. The slice pullback adjunction identifies this restriction with precomposition by the marked source projection on every simplicial parameter.
 3.2.5.1,Remark,3.2.5,213,195,planned,,
 3.2.5.2,Definition,3.2.5,213,195,planned,,
 3.2.5.3,Remark,3.2.5,214,196,planned,,
