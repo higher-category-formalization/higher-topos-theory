@@ -879,3 +879,14 @@ example : List Lean.Name :=
   , ``DiagramDecomposition.trivialKanFibrations_colimitComparison_of_simplexLiftConditions
   , ``DiagramDecomposition.exists_colimit_at_iff_of_simplexLiftConditions
   ]
+
+-- CoequalizerCoproductColimits
+example : List Lean.Name :=
+  [ ``HigherToposTheory.AdmitsCoequalizers
+  , ``HigherToposTheory.hasCardinalLT_coequalizerShape
+  , ``HigherToposTheory.CoequalizerCoproductColimits.ι_quotientπ_hornQuotientIso
+  , ``HigherToposTheory.CoequalizerCoproductColimits.join_ι_quotientπ_hornQuotientIso
+  , ``HigherToposTheory.CoequalizerCoproductColimits.exists_pushoutConeComparison
+  , ``HigherToposTheory.CoequalizerCoproductColimits.admitsPushouts_of_admitsCoequalizers
+  , ``HigherToposTheory.isKappaClosed_iff_admitsCoequalizers_and_admitsKappaSmallCoproducts
+  ]
