@@ -1589,7 +1589,7 @@ A.2.9.3,Remark,A.2.9,853,835,planned,,
 A.2.9.4,Warning,A.2.9,853,835,planned,,
 A.2.9.5,Example,A.2.9,853,835,planned,,
 A.2.9.6,Example,A.2.9,853,835,planned,,
-A.2.9.7,Notation,A.2.9,854,836,planned,,
+A.2.9.7,Notation,A.2.9,854,836,proved,HigherToposTheory.ReedyCategory.LatchingIndex | HigherToposTheory.ReedyCategory.MatchingIndex | HigherToposTheory.ReedyCategory.latchingIndex_hom_right | HigherToposTheory.ReedyCategory.matchingIndex_hom_left | HigherToposTheory.ReedyCategory.latchingObject | HigherToposTheory.ReedyCategory.matchingObject | HigherToposTheory.ReedyCategory.latchingMap_ι | HigherToposTheory.ReedyCategory.matchingMap_π,The proper right-arrow slice and left-arrow coslice exclude the object at the endpoint. Orthogonality puts every triangle map in the same distinguished class. The canonical colimit and limit maps have the original diagram legs.
 A.2.9.8,Example,A.2.9,854,836,planned,,
 A.2.9.9,Remark,A.2.9,854,836,planned,,
 A.2.9.10,Remark,A.2.9,854,836,planned,,

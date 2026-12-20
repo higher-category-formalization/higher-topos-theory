@@ -78,6 +78,7 @@ public import HigherToposTheory.Chapter1.TopologicalNerve
 public import HigherToposTheory.Chapter1.NerveJoin
 public import HigherToposTheory.Chapter1.OrderedSimplex
 public import HigherToposTheory.Chapter1.StrictOvercategory
+public import HigherToposTheory.Chapter1.ReedyLatchingMatching
 public import HigherToposTheory.Chapter1.CoherentRealizationJoin
 public import HigherToposTheory.Chapter1.TopologicalNerveQuasicategory
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
