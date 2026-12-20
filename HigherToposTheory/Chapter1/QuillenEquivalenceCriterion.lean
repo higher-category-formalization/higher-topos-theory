@@ -85,7 +85,9 @@ private theorem weakEquivalence_of_localization_isIso_of_bifibrant_source {X Y :
   rw [← fac.fac]
   infer_instance
 
-private theorem weakEquivalence_iff_localization_isIso {X Y : C} (f : X ⟶ Y) :
+/-- A map in a model category is a weak equivalence precisely when its image in the
+    weak-equivalence localization is invertible. -/
+theorem weakEquivalence_iff_localization_isIso {X Y : C} (f : X ⟶ Y) :
     WeakEquivalence f ↔ IsIso ((Q[C]).map f) := by
   refine ⟨fun _ => localization_isIso f, fun hf => ?_⟩
   let p := CofibrantObject.HoCat.pResolutionObj X
