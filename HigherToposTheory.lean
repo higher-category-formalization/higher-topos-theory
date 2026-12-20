@@ -16,6 +16,7 @@ public import HigherToposTheory.Chapter1.PerfectIsomorphisms
 public import HigherToposTheory.Chapter1.PerfectModelRecognition
 public import HigherToposTheory.Chapter1.AccessibleSubcategories
 public import HigherToposTheory.Chapter1.AccessibleSurjectivitySubcategories
+public import HigherToposTheory.Chapter1.OrdinaryLiftingTestFunctor
 public import HigherToposTheory.Chapter1.AccessibleGeometricEquivalences
 public import HigherToposTheory.Chapter1.CompactlyGeneratedWeakHausdorff
 public import HigherToposTheory.Chapter1.WeakHausdorffImages
