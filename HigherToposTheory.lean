@@ -774,6 +774,7 @@ public import HigherToposTheory.Chapter4.IdemCofinalApproximation
 public import HigherToposTheory.Chapter4.RelativeColimitCocartesianHomotopy
 public import HigherToposTheory.Chapter5.RightExactInvariance
 public import HigherToposTheory.Chapter4.SmoothMaps
+public import HigherToposTheory.Chapter4.SmoothContravariantBaseChange
 public import HigherToposTheory.Chapter4.CovariantOvercategoryBaseChange
 public import HigherToposTheory.Chapter4.SmoothCovariantFiberEquivalence
 public import HigherToposTheory.Chapter4.SmoothFilteredColimits
