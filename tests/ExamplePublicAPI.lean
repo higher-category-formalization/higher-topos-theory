@@ -804,3 +804,10 @@ example : List Lean.Name := [
   ``TopologicalCategory.HomotopyFiberProduct.fromStrictCone_unique,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_fst,
   ``TopologicalCategory.HomotopyFiberProduct.toHomotopyCategoryPullback_snd]
+
+-- LocalizationColimits
+example : List Lean.Name := [
+  ``AdjunctionUnitTransformation.opCounit,
+  ``AdjunctionUnitTransformation.isEquivalenceCylinder_whisker_opCounit,
+  ``IsQuasicategoryLeftAdjoint.localizationColimit,
+  ``IsLocalizationFunctor.hasColimitsOfShape]
