@@ -1587,7 +1587,7 @@ A.2.9.1,Definition,A.2.9,853,835,proved,HigherToposTheory.ReedyCategory | Higher
 A.2.9.2,Remark,A.2.9,853,835,planned,,
 A.2.9.3,Remark,A.2.9,853,835,planned,,
 A.2.9.4,Warning,A.2.9,853,835,planned,,
-A.2.9.5,Example,A.2.9,853,835,planned,,
+A.2.9.5,Example,A.2.9,853,835,proved,HigherToposTheory.simplexReedyCategory | HigherToposTheory.simplexReedyCategory_left_iff | HigherToposTheory.simplexReedyCategory_right_iff,The actual simplex category carries the Book Reedy structure with surjections as its left class and injections as its right class. The comparison with the Mathlib structure preserves the original classes and uses actual unique lifts.
 A.2.9.6,Example,A.2.9,853,835,planned,,
 A.2.9.7,Notation,A.2.9,854,836,planned,,
 A.2.9.8,Example,A.2.9,854,836,planned,,
