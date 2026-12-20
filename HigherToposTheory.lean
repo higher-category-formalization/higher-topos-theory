@@ -672,6 +672,7 @@ public import HigherToposTheory.Chapter3.CartesianInversePreservation
 public import HigherToposTheory.Chapter3.MarkedOpposite
 public import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 public import HigherToposTheory.Chapter3.CartesianCategoricalFibrationsArbitraryBase
+public import HigherToposTheory.Chapter3.RightFibrationEquivalenceTests
 public import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
 public import HigherToposTheory.Chapter3.MarkedTriangleRestrictions
 public import HigherToposTheory.Chapter3.MarkedStrongHomotopy

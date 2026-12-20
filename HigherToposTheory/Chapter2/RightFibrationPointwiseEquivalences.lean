@@ -679,8 +679,9 @@ private theorem pointwise_of_slice_homotopyInverse {S : SSet.{u}} {P Q : Over S}
   · rw [strictFiberMap_comp, ← strictFiberMap_id Q v]
     exact homotopicOver_strictFiber K v
 
-private theorem slice_homotopyInverse_of_pointwise {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
-    (hp : rightFibrations P.hom) (hq : rightFibrations Q.hom) (hf : RightFibrationPointwiseEquivalence f) :
+private theorem slice_homotopyInverse_of_pathToTarget_rlp_monos
+    {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
+    (hq : rightFibrations Q.hom) (ht : (monomorphisms SSet.{u}).rlp (pathToTarget f)) :
     HasSimplicialHomotopyInverseOver f := by
   let a := constantOver f
   let r := mapToSource f
@@ -688,7 +689,6 @@ private theorem slice_homotopyInverse_of_pointwise {S : SSet.{u}} {P Q : Over S}
   have har : a ≫ r = 𝟙 P := constantOver_comp_toSource f
   have hat : a ≫ t = f := constantOver_comp_toTarget f
   have hr : (monomorphisms SSet.{u}).rlp r.left := pathToSource_rlp_monos f hq
-  have ht : (monomorphisms SSet.{u}).rlp t.left := pathToTarget_rlp_monos f hp hq hf
   obtain ⟨b, hb⟩ := trivialMapOver_section t ht
   refine ⟨b ≫ r, ?_, ?_⟩
   · have H := homotopicOver_whisker a r (trivialMapOver_retraction_homotopy t ht b hb)
@@ -698,6 +698,22 @@ private theorem slice_homotopyInverse_of_pointwise {S : SSet.{u}} {P Q : Over S}
     rw [Category.id_comp, hb, Category.assoc r a t, hat, ← Category.assoc b r f] at K
     exact K
 
+/-- The relative mapping-path factorization of a map between right fibrations.
+The projection to the source is a trivial Kan fibration, and the projection to
+the target is a right fibration that is trivial precisely when the original
+map is a pointwise equivalence. -/
+theorem exists_rightFibration_mappingPath_factorization
+    {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q)
+    (hp : rightFibrations P.hom) (hq : rightFibrations Q.hom) :
+    ∃ (R : Over S) (a : P ⟶ R) (r : R ⟶ P) (t : R ⟶ Q),
+      a ≫ r = 𝟙 P ∧ a ≫ t = f ∧ (monomorphisms SSet.{u}).rlp r.left ∧
+      rightFibrations t.left ∧
+      (RightFibrationPointwiseEquivalence f ↔ (monomorphisms SSet.{u}).rlp t.left) :=
+  ⟨mappingPathOver f, constantOver f, mapToSource f, mapToTarget f,
+    constantOver_comp_toSource f, constantOver_comp_toTarget f,
+    pathToSource_rlp_monos f hq, pathToTarget_rightFibration f hp hq,
+    ⟨pathToTarget_rlp_monos f hp hq, fun ht ↦
+      pointwise_of_slice_homotopyInverse (slice_homotopyInverse_of_pathToTarget_rlp_monos f hq ht)⟩⟩
 
 /-- Postcomposition is an equivalence on actual simplicial mapping spaces out of every slice object. -/
 @[expose] def RightFibrationSectionEquivalence {S : SSet.{u}} {P Q : Over S} (f : P ⟶ Q) : Prop :=
@@ -791,7 +807,8 @@ theorem rightFibrationPointwiseEquivalence_tfae {S : SSet.{u}} {P Q : Over S} (f
     (hp : rightFibrations P.hom) (hq : rightFibrations Q.hom) :
     List.TFAE [RightFibrationPointwiseEquivalence f, HasSimplicialHomotopyInverseOver f,
       RightFibrationSectionEquivalence f] := by
-  tfae_have 1 → 2 := slice_homotopyInverse_of_pointwise f hp hq
+  tfae_have 1 → 2 := fun hf ↦
+    slice_homotopyInverse_of_pathToTarget_rlp_monos f hq (pathToTarget_rlp_monos f hp hq hf)
   tfae_have 2 → 1 := pointwise_of_slice_homotopyInverse
   tfae_have 1 → 3 := section_equivalence_of_pointwise f hp hq
   tfae_have 3 → 1 := pointwise_of_section_equivalence f hp hq
