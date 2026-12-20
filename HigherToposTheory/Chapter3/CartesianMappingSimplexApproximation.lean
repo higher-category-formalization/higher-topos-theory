@@ -116,7 +116,8 @@ namespace MarkedSSet
 
 end MarkedSSet
 
-private def reverseFromOpposite (n : ℕ) : (Fin (n + 1))ᵒᵖ ⥤ Fin (n + 1) where
+/-- Reverse the opposite finite ordinal to recover an ordinary ordinal diagram. -/
+@[expose] def reverseFromOpposite (n : ℕ) : (Fin (n + 1))ᵒᵖ ⥤ Fin (n + 1) where
   obj i := i.unop.rev
   map f := homOfLE (Fin.rev_le_rev.mpr (leOfHom f.unop))
 
@@ -151,7 +152,8 @@ private theorem cocartesianEdge_comp_iso_iff {X S T : SSet.{u}} (p : X ⟶ S)
     exact isCocartesianEdge_comp p b.hom e h
       (isCocartesianEdge_of_leftFibrations _ (MorphismProperty.rlp_of_isIso _ _) _)
 
-private theorem opEdgeMap_unopEdge {X : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X.op) :
+/-- Opposing the edge obtained by undoing simplicial opposition recovers the original edge. -/
+theorem opEdgeMap_unopEdge {X : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X.op) :
     opEdgeMap (MarkedSSet.unopEdge e) = e := by
   apply SSet.yonedaEquiv.injective
   rw [opEdgeMap, SSet.yonedaEquiv_comp, SSet.opFunctor_map]

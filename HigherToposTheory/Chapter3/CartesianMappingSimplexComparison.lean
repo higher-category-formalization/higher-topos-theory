@@ -82,13 +82,14 @@ abbrev cartesianMappingSimplexOppositeBaseMap (p : X ⟶ Δ[n]) : X.op ⟶ Δ[n]
   SSet.opFunctor.map p ≫ (stdSimplex.opIso ⦋n⦌).hom
 
 /-- The actual comparison map viewed in the covariant opposite model. -/
-def cartesianMappingSimplexOppositeComparison (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u})
+@[expose] def cartesianMappingSimplexOppositeComparison (D : (Fin (n + 1))ᵒᵖ ⥤ SSet.{u})
     (q : cartesianMappingSimplex D ⟶ X) :
     covariantMappingSimplex (cartesianMappingSimplexCovariantDiagram D) ⟶ X.op :=
   SSet.opFunctorCompOpFunctorIso.inv.app _ ≫
     SSet.opFunctor.map ((cartesianMappingSimplexOppositeIso D).inv ≫ q)
 
-private theorem oppositeStandardSimplex_involutive (m : ℕ) :
+/-- Reversing the standard simplex twice gives the canonical double-opposite comparison. -/
+theorem oppositeStandardSimplex_involutive (m : ℕ) :
     SSet.opFunctor.map (stdSimplex.opIso.{u} ⦋m⦌).hom ≫
       (stdSimplex.opIso ⦋m⦌).hom = SSet.opFunctorCompOpFunctorIso.hom.app (Δ[m] : SSet.{u}) := by
   apply NatTrans.ext
