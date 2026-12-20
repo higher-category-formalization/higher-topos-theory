@@ -287,6 +287,7 @@ public import HigherToposTheory.Chapter2.CoherentNerveEdge
 public import HigherToposTheory.Chapter5.CoherentCollageCylinder
 public import HigherToposTheory.Chapter2.PointBaseStraightening
 public import HigherToposTheory.Chapter2.PointBaseTopologicalStraightening
+public import HigherToposTheory.Chapter2.StandardSimplexRealization
 public import HigherToposTheory.Chapter2.OrdinalStraightening
 public import HigherToposTheory.Chapter2.OrdinaryCoherentBase
 public import HigherToposTheory.Chapter2.CoherentUnstraighteningFiber
