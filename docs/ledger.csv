@@ -778,7 +778,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.4.1.1,Lemma,5.4.1,437,419,planned,,
 5.4.1.2,Proposition,5.4.1,437,419,planned,,
 5.4.1.3,Definition,5.4.1,439,421,planned,,
-5.4.1.4,Proposition,5.4.1,439,421,planned,,
+5.4.1.4,Proposition,5.4.1,439,421,proved,HigherToposTheory.exists_smallCategoricalModel_of_cartesianFibration,"The base and actual strict fibers have κ-small quasicategorical models. Pull back to the small base model and take the relative minimal inner fibration, which remains Cartesian by its explicit deformation. Its strict fibers are literally κ-small by comparison to minimal models of the given small fiber models. The countable closure of their union gives a κ-small Cartesian subfibration with isomorphisms on all strict fibers. Its inclusion is a categorical equivalence by the fiber criterion, and composition gives the original total-space comparison. The proof keeps the same uncountable regular κ in an independent cardinal universe."
 5.4.1.5,Corollary,5.4.1,439,421,planned,,
 5.4.1.6,Remark,5.4.1,440,422,planned,,
 5.4.1.7,Proposition,5.4.1,441,423,proved,HigherToposTheory.locallySmallQuasicategory_iff_fullSubcategory_essentiallySmall,Uses degreewise small representatives of right mapping spaces and the actual full subcategory on each small set of vertices. The forward implication closes a sequential union under ambient inner horn fillings and fixed mapping space homotopies. The converse uses the full subcategory on each pair of vertices. The small and ambient universes are independent.
