@@ -813,6 +813,16 @@ example : List Lean.Name := [
   ``HigherToposTheory.toKanHomotopyCategory_map_forget_comp_shapedSimplicesZigzagIso_hom,
   ``HigherToposTheory.shapedSimplicesCocone_app_comp_rightMappingComparison]
 
+-- FatSliceEndpointPullbacks
+example : List Lean.Name := [
+  ``fatSliceEndpointRestrictions,
+  ``fatUndercategoryEndpointValues,
+  ``fatUndercategoryCylinder,
+  ``isPullback_fatUndercategoryEndpoints,
+  ``fatOvercategoryEndpointValues,
+  ``fatOvercategoryCylinder,
+  ``isPullback_fatOvercategoryEndpoints]
+
 -- TopologicalHomotopyFiberProducts
 example : List Lean.Name := [
   ``PathSpacePullback.ofStrict,
