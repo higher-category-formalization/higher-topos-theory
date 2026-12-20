@@ -698,6 +698,25 @@ example : List Lean.Name := [
 example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.markedAnodyne_pushoutObjObj_ι]
 
+-- MarkedRelativeNerve
+example : List Lean.Name := [
+  ``HigherToposTheory.markedRelativeNerve,
+  ``HigherToposTheory.markedRelativeNerve_obj,
+  ``HigherToposTheory.markedRelativeNerve_edgeTargetValue_const_mem,
+  ``HigherToposTheory.mem_markedRelativeNerve_iff,
+  ``HigherToposTheory.markedRelativeNerveProjection,
+  ``HigherToposTheory.markedRelativeNerveProjection_hom,
+  ``HigherToposTheory.markedRelativeNerveProjection_edge,
+  ``HigherToposTheory.markedRelativeNerveMap,
+  ``HigherToposTheory.markedRelativeNerveMap_hom,
+  ``HigherToposTheory.markedRelativeNerveMap_projection,
+  ``HigherToposTheory.markedRelativeNerveMap_id,
+  ``HigherToposTheory.markedRelativeNerveMap_comp,
+  ``HigherToposTheory.markedRelativeNerve_edgeTargetValue_naturality,
+  ``HigherToposTheory.markedRelativeNerveFunctor,
+  ``HigherToposTheory.markedRelativeNerveFunctor_obj_hom,
+  ``HigherToposTheory.markedRelativeNerveFunctor_map_left]
+
 -- MarkedSimplicialSets
 example : List Lean.Name := [
   ``HigherToposTheory.MarkedSSet.rlp_markedAnodyne_iff,

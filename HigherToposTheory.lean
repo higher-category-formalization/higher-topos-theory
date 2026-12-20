@@ -387,6 +387,7 @@ public import HigherToposTheory.Chapter3.RelativeNerve
 public import HigherToposTheory.Chapter3.RelativeNerveBaseChange
 public import HigherToposTheory.Chapter3.RelativeNerveCocartesian
 public import HigherToposTheory.Chapter3.RelativeNerveFibrations
+public import HigherToposTheory.Chapter3.MarkedRelativeNerve
 public import HigherToposTheory.Chapter3.MappingSimplexRelativeNerve
 public import HigherToposTheory.Chapter3.PrescribedMappingSimplexComparison
 public import HigherToposTheory.Chapter3.RelativeNerveMixedHoms
