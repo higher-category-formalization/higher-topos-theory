@@ -1535,7 +1535,7 @@ A.1.5.5,Remark,A.1.5,818,800,proved,HigherToposTheory.CellTree.residual | Higher
 A.1.5.6,Lemma,A.1.5,818,800,proved,HigherToposTheory.CellTree.inclusion_mem_weakSaturation | HigherToposTheory.CellTree.root_mem_weakSaturation,"The canonical colimit map of an arbitrary inclusion of lower sets of a well-founded cell tree, including the root-to-total map, belongs to the Book weak saturation of the generators. Colimits are computed in the undercategory of the root. A well-order on the difference gives pushout successor steps and genuine colimits at limit stages."
 A.1.5.7,Lemma,A.1.5,819,801,planned,,
 A.1.5.8,Lemma,A.1.5,820,802,planned,,
-A.1.5.9,Lemma,A.1.5,821,803,planned,,
+A.1.5.9,Lemma,A.1.5,821,803,proved,HigherToposTheory.CellTree.IsKappaGood.exists_idempotent_pair_descent,"The original compatible idempotents descend under the root to a single small lower support containing the seed. The three squares use the actual inclusions on the intersection and the support. The ambient assumptions are local smallness and colimits at the index universe."
 A.1.5.10,Lemma,A.1.5,823,805,proved,HigherToposTheory.exists_compact_pushout_of_retract,"For a retract in the arrow category of a pushout of a compact arrow, constructs a compact arrow in its weak saturation and an actual pushout square giving the retract. Only the source of the retract needs a filtered presentation by compact objects."
 A.1.5.11,Lemma,A.1.5,824,806,planned,,
 A.1.5.12,Proposition,A.1.5,826,808,planned,,

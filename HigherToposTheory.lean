@@ -395,6 +395,7 @@ public import HigherToposTheory.Chapter3.CoherentRealizationCobaseChange
 public import HigherToposTheory.Chapter1.CompactUnderAttachments
 public import HigherToposTheory.Chapter1.CompactCellSubtrees
 public import HigherToposTheory.Chapter1.UnderPushoutCoherence
+public import HigherToposTheory.Chapter1.CellTreePairDescent
 public import HigherToposTheory.Chapter3.MarkedLimits
 public import HigherToposTheory.Chapter3.MarkedCartesianBaseChange
 public import HigherToposTheory.Chapter3.MarkedCofibrations
