@@ -40,6 +40,7 @@ example : List Lean.Name := [
 -- CovariantModelCategory
 example : List Lean.Name := [
   ``exists_covariantSimplicialModelCategory,
+  ``isSimplicialModelCategory_iff,
   ``sliceSimplicialTensorEnrichedHomIso,
   ``sliceSimplicialCotensorEnrichedHomIso,
   ``isPushout_sliceSimplicialPushoutProduct]
