@@ -47,6 +47,15 @@ noncomputable def thinningLatchingMap (r : R) :
   colimit.desc _ (thinningCocone e he F G η (fun _ (hs : _ ∈ Set.Iio r) ↦
     lt_of_le_of_ne (he hs.le) (fun h ↦ hs.ne (e.injective h))))
 
+/-- The latching comparison acts on each colimit leg by the given vertex comparison. -/
+@[reassoc (attr := simp)]
+theorem ι_thinningLatchingMap (r : R) (b : Set.Iio r) :
+    colimit.ι (restrict G (Set.Iio r)) b ≫ thinningLatchingMap e he F G η r =
+      η.app b.val ≫ colimit.ι (restrict F (Set.Iio (e r)))
+        ⟨e b.val, lt_of_le_of_ne (he b.property.le) (fun h ↦ b.property.ne (e.injective h))⟩ := by
+  unfold thinningLatchingMap
+  exact colimit.ι_desc _ _
+
 private structure Legs {B : Set A} (s : Cocone (restrict G (e ⁻¹' B)))
     (D : Set A) (hD : D ⊆ B) where
   app (a : A) (ha : a ∈ D) : F.obj a ⟶ s.pt
@@ -111,7 +120,7 @@ private noncomputable def Legs.adjoin {B : Set A}
     rw [ι_latchingMap_assoc, ← Category.assoc]
     change G.map (homOfLE b.property.le) ≫ t =
       (colimit.ι _ b ≫ thinningLatchingMap e he F G η r) ≫ d
-    rw [thinningLatchingMap, colimit.ι_desc, Category.assoc]
+    rw [ι_thinningLatchingMap, Category.assoc]
     dsimp only [d]
     rw [colimit.ι_desc]
     change G.map (homOfLE b.property.le) ≫ t =
