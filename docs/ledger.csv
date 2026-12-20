@@ -376,7 +376,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.2.5.8,Remark,3.2.5,215,197,planned,,
 3.2.5.9,Notation,3.2.5,215,197,planned,,
 3.2.5.10,Remark,3.2.5,215,197,planned,,
-3.2.5.11,Lemma,3.2.5,216,198,planned,,
+3.2.5.11,Lemma,3.2.5,216,198,proved,HigherToposTheory/Chapter3/RelativeNerveFibrations.lean,All three clauses for the original relative nerve map over the indexing nerve.
 3.2.5.12,Definition,3.2.5,217,199,planned,,
 3.2.5.13,Remark,3.2.5,217,199,planned,,
 3.2.5.14,Remark,3.2.5,217,199,planned,,
