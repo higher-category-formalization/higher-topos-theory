@@ -133,6 +133,7 @@ public import HigherToposTheory.Chapter1.RealizedSimplexBoundaryCoordinates
 public import HigherToposTheory.Chapter1.SingularSphereComparison
 public import HigherToposTheory.Chapter1.GridPrismKanLift
 public import HigherToposTheory.Chapter1.GeometricKanComparison
+public import HigherToposTheory.Chapter1.LowerStageDiagramAssembly
 public import HigherToposTheory.Chapter1.GeometricKanLifting
 public import HigherToposTheory.Chapter1.LocalizedKanMaps
 public import HigherToposTheory.Chapter1.WeakContractibility
