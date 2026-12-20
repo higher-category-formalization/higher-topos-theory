@@ -2,6 +2,8 @@ module
 
 import HigherToposTheory.Chapter4.StrictFilteredRightCones
 import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
+import HigherToposTheory.Chapter4.FilteredPointedRightCones
+import HigherToposTheory.Chapter4.NativeClassifiedLeftFibrationColimits
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
 open LeanFormalizations.Quasicategories
@@ -49,6 +51,48 @@ example : colimit stages ≅ pullback (relativeNerveRightConeProjection c)
 
 example : simplicialGeometricWeakEquivalences (relativeNerveRightConeBaseToApex c) :=
   simplicialGeometricWeakEquivalences_relativeNerveRightConeBaseToApex_colimit stages
+
+private theorem cocone_kan : c.pt.KanComplex :=
+  kanComplex_colimit_of_filtered stages stages_kan
+
+private abbrev nativeProjection :=
+  coherentUnstraighteningRightConeProjection (opFunctor.mapCocone c)
+
+-- Classify the nonconstant cone using the strict pointed pullback, then
+-- test the inclusion of the actual restriction of the native projection.
+set_option backward.isDefEq.respectTransparency false in
+example : simplicialGeometricWeakEquivalences
+    (pullback.fst nativeProjection (simplicialRightConeDiagram.app (nerve ℕ))) := by
+  let q := strictKanCoconeNerve c stages_kan cocone_kan
+  let lifted := Over.mk (uliftRightConeProjection.{0, 1} nativeProjection)
+  let canonical := Over.mk (strictKanCoconePointedProjection c stages_kan cocone_kan)
+  have hp : leftFibrations nativeProjection := by
+    apply leftFibrations_coherentUnstraighteningRightConeProjection
+    · intro a
+      let : (stages.obj a).KanComplex := stages_kan a
+      change (stages.obj a).op.KanComplex
+      infer_instance
+    · let : c.pt.KanComplex := cocone_kan
+      change c.pt.op.KanComplex
+      infer_instance
+  let e : lifted ≅ canonical := Over.isoMk (strictKanCoconePointedIso c stages_kan cocone_kan)
+    (strictKanCoconePointedIso_projection c stages_kan cocone_kan)
+  have classified : LeftFibrationCovariantZigzag lifted canonical :=
+    LeftFibrationCovariantZigzag.of_vertexFibres e.hom
+      (leftFibrations_uliftRightConeProjection nativeProjection hp)
+      (leftFibrations_strictKanCoconePointedProjection c stages_kan cocone_kan)
+      (fun v ↦ simplicialGeometricWeakEquivalences.of_isIso ((Over.pullback v).map e.hom).left)
+  apply ((classifiedLeftFibrationColimitConditions_native_tfae q nativeProjection hp
+    classified).out 1 3).1
+  apply (isColimitDiagram_strictKanCoconeNerve_iff_geometric c stages_kan cocone_kan).2
+  change simplicialGeometricWeakEquivalences (colimit.desc stages c)
+  have h : colimit.desc stages c = 𝟙 _ := by
+    apply colimit.hom_ext
+    intro j
+    rw [colimit.ι_desc, Category.comp_id]
+    rfl
+  rw [h]
+  exact simplicialGeometricWeakEquivalences.id_mem _
 
 private abbrev emptyStages : ℕ ⥤ SSet.{0} :=
   (Functor.const ℕ).obj ((SimplicialObject.const Type).obj Empty)
