@@ -109,6 +109,91 @@ private theorem markedAnodyne_opposite_markedInitialVertex (n : ℕ) :
   exact (markedAnodyne.arrow_mk_iso_iff (Arrow.isoMk e₀ e w.symm)).2
     (markedAnodyne_markedFinalVertex n)
 
+/-- A coCartesian fibration lifts marked maps whose opposites are marked anodyne. -/
+private theorem hasLiftingProperty_naturalCocartesianHom_of_markedAnodyne_opposite
+    {X S : SSet.{u}} {p : X ⟶ S} (hp : IsCocartesianFibration p)
+    {A B : MarkedSSet.{u}} (f : A ⟶ B) (hf : markedAnodyne (oppositeFunctor.map f)) :
+    HasLiftingProperty f (naturalCocartesianHom p hp) := by
+  let F := oppositeFunctor.{u}
+  let q := naturalCocartesianHom p hp
+  let ap := naturalCocartesianOppositeIso p hp
+  let ab := sharpOppositeIso S
+  have wb : F.map q ≫ ab.hom = ap.hom ≫ naturalHom (SSet.opFunctor.map p) hp := by
+    apply hom_ext
+    change SSet.opFunctor.map p ≫ 𝟙 _ = 𝟙 _ ≫ SSet.opFunctor.map p
+    rw [Category.comp_id, Category.id_comp]
+  have L : HasLiftingProperty (F.map f) (F.map q) :=
+    (HasLiftingProperty.iff_of_arrow_iso_right _ (Arrow.isoMk ap ab wb.symm)).2
+      (rlp_markedAnodyne_naturalHom hp _ hf)
+  have L' := (hasLiftingProperty_oppositeFunctor_map_iff f (F.map q)).1 L
+  have wq : F.map (F.map q) ≫ (opOpIso _).hom = (opOpIso _).hom ≫ q :=
+    oppositeFunctorCompIso.hom.naturality q
+  exact (HasLiftingProperty.iff_of_arrow_iso_right _
+    (Arrow.isoMk (opOpIso _) (opOpIso _) wq.symm)).1 L'
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A diagram over the first endpoint of a base cylinder extends to a
+cylinder whose time-direction edges are coCartesian. -/
+theorem exists_cocartesian_lift_leftCylinder {K X S : SSet.{u}} {p : X ⟶ S}
+    (hp : IsCocartesianFibration p) (a : K ⟶ X)
+    (b : (Δ[1] : SSet.{u}) ⊗ K ⟶ S)
+    (w : a ≫ p = lift (stdSimplex.isTerminalObj₀.from K ≫ stdSimplex.δ (1 : Fin 2))
+      (𝟙 K) ≫ b) :
+    ∃ c : (Δ[1] : SSet.{u}) ⊗ K ⟶ X,
+      lift (stdSimplex.isTerminalObj₀.from K ≫ stdSimplex.δ (1 : Fin 2)) (𝟙 K) ≫ c = a ∧
+      c ≫ p = b ∧ ∀ x : K _⦋0⦌,
+        IsCocartesianEdge p (lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const x) ≫ c) := by
+  let A := flat.obj (Δ[0] : SSet.{u})
+  let B := sharp.obj (Δ[1] : SSet.{u})
+  let Z := flat.obj K
+  let v : A ⟶ B := markedInitialVertex 1
+  let j := v ▷ Z
+  let F := oppositeFunctor.{u}
+  let : F.IsEquivalence := oppositeEquivalence.isEquivalence_functor
+  let eA := CartesianMonoidalCategory.prodComparisonIso F A Z
+  let eB := CartesianMonoidalCategory.prodComparisonIso F B Z
+  have hj : markedAnodyne (F.map j) := by
+    refine (markedAnodyne.arrow_mk_iso_iff (Arrow.isoMk eA eB ?_)).2
+      (markedAnodyne_whiskerRight (markedAnodyne_opposite_markedInitialVertex 1) (F.obj Z))
+    change F.map (v ▷ Z) ≫ eB.hom = eA.hom ≫ (F.map v ▷ F.obj Z)
+    have hn := CartesianMonoidalCategory.prodComparison_natural F v (𝟙 Z)
+    rw [F.map_id Z, tensorHom_id, tensorHom_id] at hn
+    exact hn
+  let A' := naturalCocartesian p hp
+  let top : A ⊗ Z ⟶ A' := snd A Z ≫ (flatHomEquiv K A').symm a
+  let base : B ⊗ Z ⟶ sharp.obj S := (sharpHomEquiv _ _).symm b
+  let i : K ⟶ (Δ[0] : SSet.{u}) ⊗ K :=
+    lift (stdSimplex.isTerminalObj₀.from K) (𝟙 K)
+  have hi : i ≫ j.hom =
+      lift (stdSimplex.isTerminalObj₀.from K ≫ stdSimplex.δ (1 : Fin 2)) (𝟙 K) := by
+    change i ≫ (v.hom ▷ K) = _
+    rw [lift_whiskerRight]
+    rfl
+  have htop : top.hom = snd (Δ[0] : SSet.{u}) K ≫ a := rfl
+  have sq : CommSq top j (naturalCocartesianHom p hp) base := by
+    apply CommSq.mk
+    apply hom_ext
+    change top.hom ≫ p = j.hom ≫ b
+    have hi' : snd (Δ[0] : SSet.{u}) K ≫ i = 𝟙 _ := by
+      apply CartesianMonoidalCategory.hom_ext
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+      · simp [i]
+    calc top.hom ≫ p = snd (Δ[0] : SSet.{u}) K ≫ (a ≫ p) := by
+          exact congrArg (· ≫ p) htop |>.trans (Category.assoc _ _ _)
+      _ = snd (Δ[0] : SSet.{u}) K ≫ (i ≫ j.hom) ≫ b := by rw [hi, w]
+      _ = j.hom ≫ b := by
+        rw [show j.hom = (v.hom ▷ K) from rfl]
+        simp only [← Category.assoc, hi', Category.id_comp]
+  obtain ⟨l⟩ :=
+    ((hasLiftingProperty_naturalCocartesianHom_of_markedAnodyne_opposite hp j hj).sq_hasLift
+      sq).exists_lift
+  refine ⟨l.l.hom, ?_, congrArg MarkedSSet.Hom.hom l.fac_right, ?_⟩
+  · rw [← hi, Category.assoc, show j.hom ≫ l.l.hom = top.hom from
+      congrArg MarkedSSet.Hom.hom l.fac_left, htop, lift_snd_assoc, Category.id_comp]
+  · intro x
+    exact l.l.map_mem ((mem_tensorObj_marked_iff B Z _).2
+      ⟨trivial, ⟨x, (lift_snd _ _).symm⟩⟩)
+
 private def oppositePushoutProduct {A B X Y : MarkedSSet.{u}} {i : A ⟶ B} {j : X ⟶ Y}
     (P : (curriedTensor MarkedSSet.{u}).PushoutObjObj i j) :
     (curriedTensor MarkedSSet.{u}).PushoutObjObj (oppositeFunctor.map i) (oppositeFunctor.map j) := by
@@ -149,7 +234,6 @@ private theorem hasLiftingProperty_initialVertexProduct {X : SSet.{u}} {n : ℕ}
     HasLiftingProperty
       (Functor.PushoutObjObj.ofHasPushout (curriedTensor MarkedSSet.{u}) (flat.map i)
         (markedInitialVertex n)).ι (naturalCocartesianHom p hp) := by
-  let q := naturalCocartesianHom p hp
   let P := Functor.PushoutObjObj.ofHasPushout (curriedTensor MarkedSSet.{u}) (flat.map i)
     (markedInitialVertex n)
   let Q := oppositePushoutProduct P
@@ -167,20 +251,7 @@ private theorem hasLiftingProperty_initialVertexProduct {X : SSet.{u}} {n : ℕ}
       markedAnodyne.comp_mem _ _ hQ (markedAnodyne.of_isIso e.inv)
     change markedAnodyne ((F.map P.ι ≫ e.hom) ≫ e.inv) at h
     simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using h
-  let ap := naturalCocartesianOppositeIso p hp
-  let ab := sharpOppositeIso (Δ[n] : SSet.{u})
-  have wb : F.map q ≫ ab.hom = ap.hom ≫ naturalHom (SSet.opFunctor.map p) hp := by
-    apply hom_ext
-    change SSet.opFunctor.map p ≫ 𝟙 _ = 𝟙 _ ≫ SSet.opFunctor.map p
-    rw [Category.comp_id, Category.id_comp]
-  have L : HasLiftingProperty (F.map P.ι) (F.map q) :=
-    (HasLiftingProperty.iff_of_arrow_iso_right _ (Arrow.isoMk ap ab wb.symm)).2
-      (rlp_markedAnodyne_naturalHom hp _ hmap)
-  have L' := (hasLiftingProperty_oppositeFunctor_map_iff P.ι (F.map q)).1 L
-  have wq : F.map (F.map q) ≫ (opOpIso _).hom = (opOpIso _).hom ≫ q :=
-    oppositeFunctorCompIso.hom.naturality q
-  exact (HasLiftingProperty.iff_of_arrow_iso_right _
-    (Arrow.isoMk (opOpIso _) (opOpIso _) wq.symm)).1 L'
+  exact hasLiftingProperty_naturalCocartesianHom_of_markedAnodyne_opposite hp P.ι hmap
 
 /-- The initial-fiber factorization and extension of a marked coCartesian
 family. The evaluation map uses the actual chosen pullback. -/
