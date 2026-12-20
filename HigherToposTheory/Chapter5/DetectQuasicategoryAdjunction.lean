@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter5.CartesianCorrespondenceRepresentability
 import all HigherToposTheory.Chapter5.CartesianCorrespondenceRepresentability
 
 import HigherToposTheory.Chapter1.GeometricKanComparison
+import HigherToposTheory.Chapter5.AssociatedIntervalFunctors
 import all HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import all HigherToposTheory.Chapter5.AdjunctionUnitCriterion
 import LeanFormalizations.Quasicategories.CocartesianComposition
@@ -733,28 +734,6 @@ theorem isCartesianFibration_cocartesianIntervalCorrespondence_of_homotopyEnrich
   let := hv
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
-private theorem exists_associatedRight_of_cartesian [C.Quasicategory] [D.Quasicategory]
-    (hp : IsCartesianFibration (M).projection) : ∃ g : D ⟶ C, (M).IsAssociatedRight g := by
-  let p := (M).projection
-  let s := sourceFiberComparison f
-  let t := (targetFiberComparison f).hom
-  obtain ⟨g, V, hover, h₀, h₁, hv⟩ := exists_cartesianCorrespondenceCylinder p hp
-  have hs : s.inv ≫ i = correspondenceSourceInclusion p := by
-    rw [← sourceFiberComparison_inclusion f]
-    exact s.inv_hom_id_assoc _
-  refine ⟨t ≫ g ≫ s.inv, ⟨t ▷ I ≫ V, ?_, ?_, ?_⟩, ?_⟩
-  · rw [Category.assoc, hover]
-    exact CartesianMonoidalCategory.whiskerRight_snd t I
-  · rw [← Category.assoc, intervalFace_whiskerRight, Category.assoc, h₀]
-    simp only [Category.assoc, hs]
-  · rw [← Category.assoc, intervalFace_whiskerRight, Category.assoc, h₁]
-    exact targetFiberComparison_inclusion f
-  · intro y
-    change IsCartesianEdge p (IntervalCorrespondence.intervalEdge y ≫ t ▷ I ≫ V)
-    rw [← Category.assoc, intervalEdge_whiskerRight]
-    exact hv (t.app (op ⦋0⦌) y)
-
 /-- **HTT Proposition 5.2.2.12.** If the actual H-enriched homotopy functor
 of a simplicial map has an enriched right adjoint, the original simplicial
 map is left adjoint to a simplicial map of the original quasicategories. -/
@@ -762,7 +741,7 @@ theorem exists_quasicategoryRightAdjoint_of_homotopyEnrichedAdjunction [C.Quasic
     {G : EnrichedFunctor H (hC D) (hC C)} (adj : HomotopyEnrichedAdjunction (hF f) G) :
     ∃ g : D ⟶ C, IsQuasicategoryLeftAdjoint f g := by
   have hcart := isCartesianFibration_cocartesianIntervalCorrespondence_of_homotopyEnrichedAdjunction f adj
-  obtain ⟨g, hg⟩ := exists_associatedRight_of_cartesian f hcart
+  obtain ⟨g, hg⟩ := (cocartesianIntervalCorrespondence f).exists_isAssociatedRight_of_isIso_source hcart
   exact ⟨g, ⟨(M), inferInstance, inferInstance, hcart, isCocartesianFibration_cocartesianIntervalCorrespondence f⟩,
     cocartesianIntervalCorrespondence_isAssociatedLeft f, hg⟩
 

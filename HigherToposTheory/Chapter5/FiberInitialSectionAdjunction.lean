@@ -311,6 +311,20 @@ private def sectionCylinder {X S : SSet.{u}} {p : X ⟶ S} (s : S ⟶ X) (hs : s
   atTarget := by
     rw [← Category.assoc, section_whisker_face, Category.assoc, (associatedRightCylinder p).atTarget]
 
+/-- A fiber-initial section is associated to the coCartesian structure on
+the interval correspondence of the original projection. -/
+theorem isAssociatedLeft_of_fiberInitialSection {X S : SSet.{u}} [S.Quasicategory]
+    {p : X ⟶ S} (hp : IsCartesianFibration p) (s : S ⟶ X) (hs : s ≫ p = 𝟙 S)
+    (hInitial : ∀ x : S _⦋0⦌, IsFiberInitial p (s.app (op ⦋0⦌) x)) :
+    (correspondence p).IsAssociatedLeft s := by
+  let : InnerFibration p := hp.innerFibration
+  let : X.Quasicategory := SSet.quasicategory_of_innerFibration p
+  refine ⟨sectionCylinder s hs, fun x ↦ ?_⟩
+  change HigherToposTheory.IsCocartesianEdge (correspondence p).projection
+    (intervalEdge x ≫ (s ▷ I) ≫ (associatedRightCylinder p).hom)
+  rw [← Category.assoc (intervalEdge x) (s ▷ I), section_whisker_edge, associatedRightCylinder_edge]
+  exact fiberInitialCrossEdge_isCocartesian hp _ (hInitial x)
+
 /-- HTT Proposition 5.2.4.3. A section of a Cartesian fibration that is initial
 in each of its strict fibers is left adjoint to the original fibration. -/
 theorem isQuasicategoryLeftAdjoint_of_fiberInitialSection {X S : SSet.{u}} [S.Quasicategory]
@@ -319,12 +333,7 @@ theorem isQuasicategoryLeftAdjoint_of_fiberInitialSection {X S : SSet.{u}} [S.Qu
     IsQuasicategoryLeftAdjoint s p := by
   let : InnerFibration p := hp.innerFibration
   let : X.Quasicategory := SSet.quasicategory_of_innerFibration p
-  have hl : (correspondence p).IsAssociatedLeft s := by
-    refine ⟨sectionCylinder s hs, fun x ↦ ?_⟩
-    change HigherToposTheory.IsCocartesianEdge (correspondence p).projection
-      (intervalEdge x ≫ (s ▷ I) ≫ (associatedRightCylinder p).hom)
-    rw [← Category.assoc (intervalEdge x) (s ▷ I), section_whisker_edge, associatedRightCylinder_edge]
-    exact fiberInitialCrossEdge_isCocartesian hp _ (hInitial x)
+  have hl := isAssociatedLeft_of_fiberInitialSection hp s hs hInitial
   let : InnerFibration (correspondence p).projection := innerFibration_totalOver p
   exact ⟨⟨correspondence p, inferInstance, inferInstance, isCartesianFibration_correspondence p,
     isCocartesianFibration_of_associatedLeft _ hl⟩, hl, isAssociatedRight p⟩

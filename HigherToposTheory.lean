@@ -521,6 +521,7 @@ public import HigherToposTheory.Chapter5.FilteredContractible
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 public import HigherToposTheory.Chapter5.IntervalCorrespondenceOpposite
 public import HigherToposTheory.Chapter5.CocartesianCylinderComposition
+public import HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
 public import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
 public import HigherToposTheory.Chapter5.AssociatedIntervalComposition
 public import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
