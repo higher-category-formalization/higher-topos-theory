@@ -788,3 +788,4 @@ public import HigherToposTheory.Chapter5.ArrowLimits
 public import HigherToposTheory.Chapter5.FactorizationSystems
 public import HigherToposTheory.Chapter4.RelativeInitialityComparison
 public import HigherToposTheory.Chapter5.Localizations
+public import HigherToposTheory.Chapter5.TruncatedMorphisms
