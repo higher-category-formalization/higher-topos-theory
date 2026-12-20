@@ -1098,6 +1098,12 @@ def component {F G : MarkedSimplicialPresheafDiagram B} (a : F ⟶ G) (x : B) :
     F.value x ⟶ G.value x :=
   ⟨SimplicialPresheafDiagram.component ((forget (B := B)).map a) x, fun h ↦ a.map_mem x h⟩
 
+/-- Forgetting the marked component gives the original simplicial component. -/
+@[simp] theorem component_hom {F G : MarkedSimplicialPresheafDiagram B} (a : F ⟶ G) (x : B) :
+    (component a x).hom = SimplicialPresheafDiagram.component a.hom x := by
+  unfold component forget
+  rfl
+
 end MarkedSimplicialPresheafDiagram
 
 /-- HTT Definition 3.2.1.2. Give each actual straightened value exactly the translated
