@@ -590,7 +590,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.1.4.2,Proposition,5.1.4,339,321,planned,,
 5.1.4.3,Lemma,5.1.4,340,322,planned,,
 5.1.4.4,Lemma,5.1.4,340,322,planned,,
-5.1.4.5,Lemma,5.1.4,340,322,planned,,
+5.1.4.5,Lemma,5.1.4,340,322,proved,HigherToposTheory.isWeaklyContractible_of_fullyFaithful_of_retractDense,Retract density supplies an actual edge to the initial vertex and the projection factors through a contractible point undercategory in the full image.
 5.1.4.6,Lemma,5.1.4,341,323,planned,,
 5.1.4.7,Lemma,5.1.4,341,323,planned,,
 5.1.4.8,Lemma,5.1.4,341,323,planned,,
