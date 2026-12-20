@@ -80,6 +80,14 @@ def simplicialObjectAugmentationInclusion :
     (simplexCategoryNerve.{u}).op ⟶ augmentedSimplicialObjectIndex.{u} :=
   (nerveOpIso (AsSmall.{u} SimplexCategory)).inv ≫ nerveMap raisedInclusion
 
+/-- Explicit formula for `simplicialObjectAugmentationInclusion` as the opposite nerve of
+`Δ ↪ Δ_+`. -/
+theorem simplicialObjectAugmentationInclusion_eq :
+    simplicialObjectAugmentationInclusion.{u} =
+      (nerveOpIso (AsSmall.{u} SimplexCategory)).inv ≫
+        nerveMap (AsSmall.down ⋙ AugmentedSimplexCategory.inclusion ⋙ AsSmall.up).op := by
+  rfl
+
 /-- The vertex of the augmented index belonging to the empty ordinal. -/
 @[expose] def simplicialObjectAugmentationPoint :
     (Δ[0] : SSet.{u}) ⟶ augmentedSimplicialObjectIndex.{u} :=
@@ -161,6 +169,11 @@ def AugmentedSimplicialObjectIn.forget {C : SSet.{u}} (V : AugmentedSimplicialOb
     SimplicialObjectIn C :=
   simplicialObjectAugmentationInclusion ≫ V
 
+/-- Explicit formula for forgetting the augmentation. -/
+theorem AugmentedSimplicialObjectIn.forget_eq {C : SSet.{u}} (V : AugmentedSimplicialObjectIn C) :
+    V.forget = simplicialObjectAugmentationInclusion ≫ V := by
+  rfl
+
 /-- Restricting the diagram leaves each ordinary degree at its original ordinal. -/
 theorem AugmentedSimplicialObjectIn.forget_degree {C : SSet.{u}} (V : AugmentedSimplicialObjectIn C)
     (n : ℕ) : V.forget.degree n =
@@ -188,6 +201,12 @@ def augmentedSimplicialObjectConeEquiv (C : SSet.{u}) :
   invFun p := simplicialObjectAugmentationIso.inv ≫ p
   left_inv V := by simp [← Category.assoc]
   right_inv p := by simp [← Category.assoc]
+
+/-- Explicit formula for the cone associated to an augmented simplicial object. -/
+theorem augmentedSimplicialObjectConeEquiv_apply {C : SSet.{u}}
+    (V : AugmentedSimplicialObjectIn C) :
+    augmentedSimplicialObjectConeEquiv C V = simplicialObjectAugmentationIso.hom ≫ V := by
+  rfl
 
 /-- The base of the converted cone is the underlying simplicial object. -/
 @[reassoc]
