@@ -51,6 +51,23 @@ structure IsOrthogonalFactorizationSystem (left right : MorphismProperty J) : Pr
   right_iff {X Y : J} (p : X ⟶ Y) :
     right p ↔ ∀ ⦃A B : J⦄ (i : A ⟶ B), left i → HasUniqueLiftingProperty i p
 
+/-- All maps and the isomorphisms form an orthogonal factorization system. -/
+theorem IsOrthogonalFactorizationSystem.top_isomorphisms :
+    IsOrthogonalFactorizationSystem (⊤ : MorphismProperty J) (MorphismProperty.isomorphisms J) := by
+  have liftIso {A B X Y : J} (i : A ⟶ B) (p : X ⟶ Y) [IsIso p] :
+      HasUniqueLiftingProperty i p := by
+    refine hasUniqueLiftingProperty_iff.mpr fun {f g} sq ↦ ⟨g ≫ inv p, ⟨?_, by simp⟩, ?_⟩
+    · rw [← Category.assoc, ← sq.w, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
+    · intro d hd
+      rw [← hd.2, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
+  refine ⟨⟨fun f ↦ ⟨⟨_, f, 𝟙 _, Category.comp_id _, trivial, inferInstance⟩⟩⟩, ?_, ?_⟩
+  · exact fun i ↦ ⟨fun _ {_ _} p hp ↦ @liftIso _ _ _ _ i p hp, fun _ ↦ trivial⟩
+  · intro X Y p
+    refine ⟨fun hp {_ _} i _ ↦ @liftIso _ _ _ _ i p hp, fun h ↦ ?_⟩
+    obtain ⟨d, hd, _⟩ := hasUniqueLiftingProperty_iff.mp (h p trivial)
+      (show CommSq (𝟙 _) p p (𝟙 _) from ⟨by simp⟩)
+    exact ⟨⟨d, hd.1, hd.2⟩⟩
+
 /-- The strict step `X ≺′ Y` of HTT Definition A.2.9.1. -/
 def reedyStep (left right : MorphismProperty J) (X Y : J) : Prop :=
   X ≠ Y ∧ ((∃ f : X ⟶ Y, right f) ∨ ∃ g : Y ⟶ X, left g)
