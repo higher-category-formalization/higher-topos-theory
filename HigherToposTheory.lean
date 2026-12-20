@@ -697,6 +697,7 @@ public import HigherToposTheory.Chapter3.MarkingEnlargement
 public import HigherToposTheory.Chapter3.CartesianEquivalences
 public import HigherToposTheory.Chapter3.CartesianEquivalenceClosure
 public import HigherToposTheory.Chapter3.CartesianEquivalenceExteriorProduct
+public import HigherToposTheory.Chapter3.CartesianPushoutProducts
 public import HigherToposTheory.Chapter3.MarkedMappingCoreCriterion
 public import HigherToposTheory.Chapter3.FiniteEquivalenceDetector
 public import HigherToposTheory.Chapter3.CartesianFiberwiseCounterexample
