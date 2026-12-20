@@ -443,6 +443,7 @@ public import HigherToposTheory.Chapter4.CofinalCategoricalHomotopy
 public import HigherToposTheory.Chapter4.RightAnodyneFilteredColimits
 public import HigherToposTheory.Chapter4.SectionSpaceGluing
 public import HigherToposTheory.Chapter4.FiniteNonsingularGraphAttachment
+public import HigherToposTheory.Chapter4.FiniteCofinalDesingularization
 public import HigherToposTheory.Chapter4.SkeletalCofinality
 public import HigherToposTheory.Chapter4.CofinalNerve
 public import HigherToposTheory.Chapter4.FiniteNonsingularCofinalPoset
