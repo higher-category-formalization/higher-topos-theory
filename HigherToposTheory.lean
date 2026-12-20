@@ -195,6 +195,7 @@ public import HigherToposTheory.Chapter1.EnrichedFinality
 public import HigherToposTheory.Chapter2.NerveInnerFibrations
 public import HigherToposTheory.Chapter2.UnequalStrictFibers
 public import HigherToposTheory.Chapter2.OrdinaryCorrespondences
+public import HigherToposTheory.Chapter2.OrdinaryCorrespondenceJoin
 public import HigherToposTheory.Chapter2.NerveSimplices
 public import HigherToposTheory.Chapter2.NerveSourceLifts
 public import HigherToposTheory.Chapter2.NerveTriangleLifts
