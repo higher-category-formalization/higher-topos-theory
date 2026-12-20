@@ -258,18 +258,18 @@ theorem commaSubcategoryIso_inducedCone {B D : SSet.{u}} {P₀ P₁ : ObjectProp
   simp only [inducedCommaCone, ← Category.assoc, linkEvaluation_on_probe,
     commaSubcategoryIso, IsPullback.isoPullback_hom_fst]
 
-/-- Transitivity of the pointwise condition at the specified original vertex,
-with the original base map and colimit apex at each restriction. -/
-private theorem isRelativeColimitDiagram_inducedCommaCone_iff_of_middleExtension
+/-- Transitivity at a specified vertex requires the middle extension only at
+objects in its incoming comma. The outer tests use the original colimit cone. -/
+theorem isRelativeColimitDiagram_inducedCommaCone_iff_of_middleExtensionAt
     {B D E : SSet.{u}} [B.Quasicategory] [D.Quasicategory] [E.Quasicategory]
     {P₀ P₁ : ObjectProperty B.HomotopyCategory} (h : P₀ ≤ P₁) (F : B ⟶ D)
     (p : D ⟶ E) [InnerFibration p]
-    {F₀ : (fullSubcategory (fullSubcategory B P₁ : SSet.{u})
-      (pullProperty (fullSubcategory B P₁).ι P₀) : SSet.{u}) ⟶ D}
-    {G₁ : (fullSubcategory B P₁ : SSet.{u}) ⟶ E}
-    (h₁ : IsPointwiseRelativeLeftKanExtension
-      (pullProperty (fullSubcategory B P₁).ι P₀) F₀ p G₁ ((fullSubcategory B P₁).ι ≫ F))
-    (x : B _⦋0⦌) :
+    (x : B _⦋0⦌)
+    (h₁ : ∀ f : (commaLink P₁ x) _⦋0⦌,
+      IsRelativeColimitDiagram p (inducedCommaCone
+        (P₀.inverseImage (SSet.mapHomotopyCategory (fullSubcategory B P₁).ι))
+        ((fullSubcategory B P₁).ι ≫ F)
+        ((linkProjection (fullSubcategory B P₁).ι (SSet.yonedaEquiv.symm x)).app _ f))) :
     IsRelativeColimitDiagram p (inducedCommaCone P₁ F x) ↔
       IsRelativeColimitDiagram p (inducedCommaCone P₀ F x) := by
   let i₁ := (fullSubcategory B P₁).ι
@@ -287,7 +287,7 @@ private theorem isRelativeColimitDiagram_inducedCommaCone_iff_of_middleExtension
   have hG : IsPointwiseRelativeLeftKanExtension R ((fullSubcategory (commaLink P₁ x) R).ι ≫ G)
       p (G ≫ p) G := by
     refine ⟨rfl, rfl, fun f ↦ ?_⟩
-    exact isRelativeColimitDiagram_commaProjection π hπ Q (i₁ ≫ F) p f (h₁.pointwise _)
+    exact isRelativeColimitDiagram_commaProjection π hπ Q (i₁ ≫ F) p f (h₁ f)
   have hc : simplicialJoinInl (commaLink P₁ x) Δ[0] ≫ c = G := by
     simp only [c, inducedCommaCone, linkEvaluation_inl_assoc, G, π, i₁]
   apply (relativeColimit_iff_actual _ _).trans
@@ -315,7 +315,8 @@ theorem isPointwiseRelativeLeftKanExtension_iff_of_middleExtension
       ((fullSubcategory B P₁).ι ≫ G) ((fullSubcategory B P₁).ι ≫ F)) :
     IsPointwiseRelativeLeftKanExtension P₁ ((fullSubcategory B P₁).ι ≫ F) p G F ↔
       IsPointwiseRelativeLeftKanExtension P₀ ((fullSubcategory B P₀).ι ≫ F) p G F := by
-  have hh := isRelativeColimitDiagram_inducedCommaCone_iff_of_middleExtension h F p h₁
+  have hh := fun x ↦ isRelativeColimitDiagram_inducedCommaCone_iff_of_middleExtensionAt
+    h F p x (fun f ↦ h₁.pointwise _)
   exact ⟨fun t ↦ ⟨rfl, t.base_eq, fun x ↦ (hh x).1 (t.pointwise x)⟩,
     fun t ↦ ⟨rfl, t.base_eq, fun x ↦ (hh x).2 (t.pointwise x)⟩⟩
 

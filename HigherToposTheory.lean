@@ -978,4 +978,5 @@ public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter7.HeytingDimension
 public import HigherToposTheory.Chapter7.CoveringDimension
 public import HigherToposTheory.Chapter7.CoveringNervePresheaf
+public import HigherToposTheory.Chapter7.CompactOpenCoverRightKan
 public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation

@@ -1486,7 +1486,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.3.4.11,Corollary,7.3.4,792,774,planned,,
 7.3.4.12,Corollary,7.3.4,794,776,planned,,
 7.3.4.13,Remark,7.3.4,795,777,planned,,
-7.3.5.1,Lemma,7.3.5,795,777,planned,,
+7.3.5.1,Lemma,7.3.5,795,777,proved,HigherToposTheory.CompactOpenCover.isPointwiseRightKan_compactOpenCover,"The original presheaf is the pointwise right Kan extension along the subordinate compact-open inclusion. The binary hypothesis uses the contravariant square in the printed proof, with the union as source and the intersection as target."
 7.3.5.2,Theorem,7.3.5,796,778,planned,,
 7.3.5.3,Corollary,7.3.5,798,780,planned,,
 7.3.5.4,Corollary,7.3.5,798,780,planned,,
