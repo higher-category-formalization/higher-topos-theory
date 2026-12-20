@@ -90,6 +90,7 @@ public import HigherToposTheory.Chapter1.TopologicalStrongEquivalence
 public import HigherToposTheory.Chapter1.EdgeHomotopies
 public import HigherToposTheory.Chapter1.EquivalenceCore
 public import HigherToposTheory.Chapter1.OppositeEdgeHomotopies
+public import HigherToposTheory.Chapter1.ReedyOpposite
 public import HigherToposTheory.Chapter1.ProperModelCategories
 public import HigherToposTheory.Chapter1.AllCofibrantLeftProper
 public import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
