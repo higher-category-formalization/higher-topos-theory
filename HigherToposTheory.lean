@@ -126,6 +126,7 @@ public import HigherToposTheory.Chapter1.RealizedKanComparison
 public import HigherToposTheory.Chapter1.SimplicialExponentialHomotopy
 public import HigherToposTheory.Chapter1.RelativeKanHomotopy
 public import HigherToposTheory.Chapter1.CofibrantPushoutWeakEquivalence
+public import HigherToposTheory.Chapter1.HomotopyPushout
 public import HigherToposTheory.Chapter1.CubicalBoundaryLifting
 public import HigherToposTheory.Chapter1.CubeBoundarySphere
 public import HigherToposTheory.Chapter1.CubeBoundaryExtension

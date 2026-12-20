@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter1.HomotopyPushout
 import HigherToposTheory.Chapter1.ModelCategoryHomotopyExtension
 import Mathlib.CategoryTheory.Limits.Types.Coproducts
 import Mathlib.CategoryTheory.Limits.Types.Products
@@ -103,5 +104,76 @@ example :
   have h := ConcreteCategory.congr_hom he PUnit.unit
   change false = true at h
   contradiction
+
+/-!
+For HTT Proposition A.2.4.4, push out the fold `Bool → PUnit` along the inclusion
+`Bool → Bool ⊕ PUnit`. The pushout identifies the two points of the left summand
+and keeps the extra point. Resolving the fold by `𝟙 Bool` keeps all three points
+in the resolved pushout, so the comparison identifies two distinct points.
+-/
+
+section HomotopyPushout
+
+private def fold : Bool ⟶ (PUnit : Type) := TypeCat.ofHom fun _ ↦ PUnit.unit
+private def inclusion : Bool ⟶ Bool ⊕ PUnit := TypeCat.ofHom Sum.inl
+private def point : (PUnit : Type) ⟶ Bool := TypeCat.ofHom fun _ ↦ false
+private def collapse : Bool ⊕ PUnit ⟶ Bool :=
+  TypeCat.ofHom (Sum.elim (fun _ ↦ false) (fun _ ↦ true))
+
+private theorem foldPushout : IsPushout fold inclusion point collapse := by
+  refine IsPushout.of_isColimit <| PushoutCocone.IsColimit.mk (inl := point) (inr := collapse) rfl
+    (fun s ↦ TypeCat.ofHom fun b ↦ if b then s.inr (Sum.inr PUnit.unit) else s.inl PUnit.unit)
+    ?_ ?_ ?_
+  · intro s
+    ext ⟨⟩
+    rfl
+  · intro s
+    ext x
+    cases x with
+    | inl b => exact ConcreteCategory.congr_hom s.condition b
+    | inr x => cases x; rfl
+  · intro s m hl hr
+    ext b
+    cases b with
+    | false => exact ConcreteCategory.congr_hom hl PUnit.unit
+    | true => exact ConcreteCategory.congr_hom hr (show Bool ⊕ PUnit from Sum.inr PUnit.unit)
+
+example :
+    ∃ (sq : IsPushout fold inclusion point collapse) (R : CofibrantSpanResolution fold inclusion),
+      ¬ Cofibration fold ∧ WeakEquivalence (R.comparison sq.toCommSq) ∧
+        ¬ IsIso (R.comparison sq.toCommSq) := by
+  have : Cofibration inclusion := ⟨(mono_iff_injective _).2 Sum.inl_injective⟩
+  let R : CofibrantSpanResolution fold inclusion :=
+    { apex := Bool
+      left := Bool
+      right := Bool ⊕ PUnit
+      i := 𝟙 Bool
+      j := inclusion
+      π := 𝟙 Bool
+      π₀ := fold
+      π₁ := 𝟙 _
+      i_π₀ := by simp
+      j_π₁ := by simp
+      cofibrant_apex := inferInstance
+      cofibration_i := inferInstance
+      cofibration_j := inferInstance
+      weakEquivalence_π := inferInstance
+      weakEquivalence_π₀ := ⟨trivial⟩
+      weakEquivalence_π₁ := inferInstance }
+  have h := isHomotopyPushout_of_isPushout foldPushout (Or.inl ⟨inferInstance, inferInstance⟩)
+  refine ⟨foldPushout, R, ?_, (isHomotopyPushout_iff _ R).1 h, ?_⟩
+  · intro hf
+    exact Bool.false_ne_true ((mono_iff_injective fold).1 hf.mem rfl)
+  · intro hIso
+    have : Cofibration R.j := R.cofibration_j
+    have hInl : Cofibration (pushout.inl R.i R.j) := inferInstance
+    have hCollapsed : (pushout.inl R.i R.j ≫ R.comparison foldPushout.toCommSq) false =
+        (pushout.inl R.i R.j ≫ R.comparison foldPushout.toCommSq) true := by
+      rw [CofibrantSpanResolution.inl_comparison]
+      rfl
+    have hComparison := ((isIso_iff_bijective _).1 hIso).1
+    exact Bool.false_ne_true ((mono_iff_injective _).1 hInl.mem (hComparison hCollapsed))
+
+end HomotopyPushout
 
 end HigherToposTheory
