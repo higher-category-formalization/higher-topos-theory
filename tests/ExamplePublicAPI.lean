@@ -57,6 +57,14 @@ example : List Lean.Name := [
   ``AdmitsFiniteProducts,
   ``IsStableUnderFiniteProductDiagrams,
   ``isGroupObject_fullSubcategory_iff]
+-- OrdinaryGroupObjects
+example : List Lean.Name := [
+  ``nerveSimplicialObject,
+  ``isGroupObject_nerveSimplicialObject_iff,
+  ``joinCone_pt,
+  ``faceFanFunctor_obj_left,
+  ``faceFanFunctor_obj_left_face,
+  ``faceFanFunctor_obj_right_face]
 -- OrdinaryNerveCones
 example : List Lean.Name := [
   ``nerveConeDiagram,

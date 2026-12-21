@@ -651,6 +651,7 @@ public import HigherToposTheory.Chapter5.InitialObjectsHomotopyPullbacks
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 public import HigherToposTheory.Chapter4.OrdinaryNerveCocones
 public import HigherToposTheory.Chapter4.OrdinaryNerveCones
+public import HigherToposTheory.Chapter4.OrdinaryNerveJoinCones
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexLiftJoin
 public import HigherToposTheory.Chapter4.DiagramDecompositionNondegenerateAttachment
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
@@ -1035,4 +1036,5 @@ public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter4.FiniteProductDiagrams
 public import HigherToposTheory.Chapter6.SimplicialObjectDegrees
 public import HigherToposTheory.Chapter7.GroupObjects
+public import HigherToposTheory.Chapter7.OrdinaryGroupObjects
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
