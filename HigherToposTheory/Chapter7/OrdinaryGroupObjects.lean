@@ -30,7 +30,14 @@ ordinary limit conditions in `C`.
 * `isGroupObject_nerveSimplicialObject_iff`: it is a group object exactly when `V([0])` is
   terminal and the fans `V(S) ← V([n]) → V(S′)` are products in `C`.
 * `mem_groupObjects_ordinarySimplicialObjectNerveIso_iff`: the same criterion for membership of
-  the vertex named by `V` in `Grp(N(C))`.
+  the vertex named by `V` in `Grp(N(C))`. Writing `IsOrdinaryGroupObject` for that criterion,
+  `groupObjectsNerveIso` identifies `Grp(N(C))` with the nerve of the full subcategory of
+  `Fun(Δᵒᵖ, C)` on the simplicial objects satisfying it: an `m`-simplex of `N(Fun(Δᵒᵖ, C))` lies
+  in `Grp(N(C))` exactly when each of its vertices does
+  (`ordinarySimplicialObjectNerveIso_app_mem_groupObjects_iff`).
+
+What remains of Example 7.2.2.2 is ordinary category theory: an equivalence between `Grp C` and
+that full subcategory (the bar construction), whose nerve is then a categorical equivalence.
 
 Universe scope: `C : Type u` with `SmallCategory C`, as for `ordinarySimplicialObjectNerveIso`.
 -/
@@ -268,6 +275,113 @@ theorem mem_groupObjects_ordinarySimplicialObjectNerveIso_iff (V : SimplicialObj
           ∀ h : S ∩ T = {s}, Nonempty (IsLimit (joinCone (faceFanFunctor V S T s h))) := by
   rw [mem_groupObjects_obj_zero_iff, simplicialObjectVertexEquiv_ordinarySimplicialObjectNerveIso,
     isGroupObject_nerveSimplicialObject_iff]
+
+/-! ### `Grp(N(C))` as the nerve of a full subcategory of simplicial objects -/
+
+/-- Ordinary simplicial objects `V` of `C` whose degree-zero term is terminal and whose face fans
+`V(S) ← V([n]) → V(S′)` (for `[n] = S ∪ S′`, `S ∩ S′ = {s}`) are products. -/
+@[expose] def IsOrdinaryGroupObject : ObjectProperty (SimplicialObject C) := fun V ↦
+  Nonempty (IsTerminal (V.obj (op ⦋0⦌))) ∧
+    ∀ (n : ℕ) (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)), S ∪ T = Finset.univ →
+      ∀ h : S ∩ T = {s}, Nonempty (IsLimit (joinCone (faceFanFunctor V S T s h)))
+
+/-- `nerveSimplicialObject V` is a group object of `N(C)` exactly when `V` satisfies
+`IsOrdinaryGroupObject`. -/
+theorem isGroupObject_nerveSimplicialObject_iff_isOrdinaryGroupObject (V : SimplicialObject C) :
+    IsGroupObject (nerveSimplicialObject V) ↔ IsOrdinaryGroupObject V :=
+  isGroupObject_nerveSimplicialObject_iff V
+
+private theorem vertex_ordinarySimplicialObjectNerveIso {m : ℕ}
+    (y : ComposableArrows (SimplicialObject C) m) (v : ⦋0⦌ ⟶ ⦋m⦌) :
+    (simplicialObjectCategory (nerve C)).map v.op
+        ((ordinarySimplicialObjectNerveIso C).hom.app (op ⦋m⦌) y) =
+      (ordinarySimplicialObjectNerveIso C).hom.app (op ⦋0⦌)
+        (nerveEquiv.symm (y.obj (v.toOrderHom 0))) := by
+  have h := ConcreteCategory.congr_hom ((ordinarySimplicialObjectNerveIso C).hom.naturality v.op) y
+  refine h.symm.trans ?_
+  exact congrArg ((ordinarySimplicialObjectNerveIso C).hom.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
+
+/-- An `m`-simplex of `N(Fun(Δᵒᵖ, C))`, a chain of ordinary simplicial objects, lies in
+`Grp(N(C))` under `ordinarySimplicialObjectNerveIso` exactly when every simplicial object in the
+chain satisfies `IsOrdinaryGroupObject`. -/
+theorem ordinarySimplicialObjectNerveIso_app_mem_groupObjects_iff {m : ℕ}
+    (y : ComposableArrows (SimplicialObject C) m) :
+    (ordinarySimplicialObjectNerveIso C).hom.app (op ⦋m⦌) y ∈
+        (groupObjects (nerve C)).obj (op ⦋m⦌) ↔
+      ∀ i, IsOrdinaryGroupObject (y.obj i) := by
+  have hP (x : (simplicialObjectCategory (nerve C)) _⦋0⦌) :
+      groupObjectProperty (nerve C) (SSet.HomotopyCategory.mk x) ↔
+        x ∈ (groupObjects (nerve C)).obj (op ⦋0⦌) := by
+    rw [groupObjects, mem_fullSubcategory_obj_zero]
+  rw [groupObjects, mem_fullSubcategory_obj]
+  constructor
+  · intro hy i
+    have := hy (SimplexCategory.const ⦋0⦌ ⦋m⦌ i)
+    rw [vertex_ordinarySimplicialObjectNerveIso, hP,
+      mem_groupObjects_ordinarySimplicialObjectNerveIso_iff] at this
+    exact this
+  · intro hy v
+    rw [vertex_ordinarySimplicialObjectNerveIso, hP,
+      mem_groupObjects_ordinarySimplicialObjectNerveIso_iff]
+    exact hy _
+
+private theorem range_le_groupObjects :
+    Subcomplex.range (nerveMap (IsOrdinaryGroupObject (C := C)).ι ≫
+      (ordinarySimplicialObjectNerveIso C).hom) ≤ groupObjects (nerve C) := by
+  rintro ⟨⟨m⟩⟩ _ ⟨x, rfl⟩
+  exact (ordinarySimplicialObjectNerveIso_app_mem_groupObjects_iff (x ⋙ ObjectProperty.ι _)).2
+    fun i ↦ (x.obj i).property
+
+/-- The map from the nerve of the full subcategory `IsOrdinaryGroupObject` of `Fun(Δᵒᵖ, C)` to
+`Grp(N(C))`, the restriction of `ordinarySimplicialObjectNerveIso`. -/
+def groupObjectsNerveHom :
+    nerve (IsOrdinaryGroupObject (C := C)).FullSubcategory ⟶ (groupObjects (nerve C) : SSet.{u}) :=
+  Subcomplex.lift _ range_le_groupObjects
+
+/-- The restriction of `ordinarySimplicialObjectNerveIso` to `groupObjectsNerveHom`. -/
+@[reassoc]
+theorem groupObjectsNerveHom_ι :
+    groupObjectsNerveHom (C := C) ≫ (groupObjects (nerve C)).ι =
+      nerveMap (IsOrdinaryGroupObject (C := C)).ι ≫ (ordinarySimplicialObjectNerveIso C).hom := by
+  unfold groupObjectsNerveHom
+  exact Subcomplex.lift_ι _ _
+
+private theorem lift_eq_of_eq {m : ℕ} {F G : ComposableArrows (SimplicialObject C) m}
+    (h : F = G) (hF : ∀ i, IsOrdinaryGroupObject (F.obj i))
+    (hG : ∀ i, IsOrdinaryGroupObject (G.obj i)) :
+    IsOrdinaryGroupObject.lift F hF = IsOrdinaryGroupObject.lift G hG := by
+  subst h
+  rfl
+
+instance : IsIso (groupObjectsNerveHom (C := C)) := by
+  refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ ?_
+  rintro ⟨⟨m⟩⟩
+  have hb := (CategoryTheory.isIso_iff_bijective _).1
+    (inferInstance : IsIso ((ordinarySimplicialObjectNerveIso C).hom.app (op ⦋m⦌)))
+  apply (CategoryTheory.isIso_iff_bijective _).2
+  constructor
+  · intro x x' hx
+    have h1 := congrArg Subtype.val hx
+    change (ordinarySimplicialObjectNerveIso C).hom.app (op ⦋m⦌) (x ⋙ ObjectProperty.ι _) =
+      (ordinarySimplicialObjectNerveIso C).hom.app (op ⦋m⦌) (x' ⋙ ObjectProperty.ι _) at h1
+    exact lift_eq_of_eq (hb.1 h1) (fun i ↦ (x.obj i).property) (fun i ↦ (x'.obj i).property)
+  · rintro ⟨w, hw⟩
+    obtain ⟨y, hy⟩ := hb.2 w
+    have hP : ∀ i, IsOrdinaryGroupObject (y.obj i) :=
+      (ordinarySimplicialObjectNerveIso_app_mem_groupObjects_iff y).1 (hy ▸ hw)
+    exact ⟨IsOrdinaryGroupObject.lift y hP, Subtype.ext hy⟩
+
+/-- `Grp(N(C))` is isomorphic to the nerve of the full subcategory of `Fun(Δᵒᵖ, C)` on the
+simplicial objects satisfying `IsOrdinaryGroupObject`. -/
+def groupObjectsNerveIso :
+    nerve (IsOrdinaryGroupObject (C := C)).FullSubcategory ≅ (groupObjects (nerve C) : SSet.{u}) :=
+  asIso groupObjectsNerveHom
+
+/-- The forward map of `groupObjectsNerveIso` is `groupObjectsNerveHom`. -/
+theorem groupObjectsNerveIso_hom :
+    (groupObjectsNerveIso (C := C)).hom = groupObjectsNerveHom := by
+  unfold groupObjectsNerveIso
+  rfl
 
 end
 

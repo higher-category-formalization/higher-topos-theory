@@ -38,7 +38,19 @@ example : List Lean.Name :=
   , ``HigherToposTheory.isGroupObject_nerveSimplicialObject_iff
   , ``HigherToposTheory.simplicialObjectVertexEquiv_ordinarySimplicialObjectNerveIso
   , ``HigherToposTheory.mem_groupObjects_ordinarySimplicialObjectNerveIso_iff
+  , ``HigherToposTheory.IsOrdinaryGroupObject
+  , ``HigherToposTheory.isGroupObject_nerveSimplicialObject_iff_isOrdinaryGroupObject
+  , ``HigherToposTheory.ordinarySimplicialObjectNerveIso_app_mem_groupObjects_iff
+  , ``HigherToposTheory.groupObjectsNerveHom
+  , ``HigherToposTheory.groupObjectsNerveHom_ι
+  , ``HigherToposTheory.groupObjectsNerveIso
+  , ``HigherToposTheory.groupObjectsNerveIso_hom
   ]
+
+-- Every simplicial object in the full subcategory gives a group object of `N(C)`.
+example {C : Type u} [SmallCategory C] (V : (IsOrdinaryGroupObject (C := C)).FullSubcategory) :
+    IsGroupObject (nerveSimplicialObject V.obj) :=
+  (isGroupObject_nerveSimplicialObject_iff_isOrdinaryGroupObject V.obj).2 V.property
 
 -- The degree-zero term of a group object given by an ordinary simplicial object is terminal.
 example {C : Type u} [SmallCategory C] (V : SimplicialObject C)
