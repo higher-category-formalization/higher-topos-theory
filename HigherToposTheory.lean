@@ -1037,4 +1037,6 @@ public import HigherToposTheory.Chapter4.FiniteProductDiagrams
 public import HigherToposTheory.Chapter6.SimplicialObjectDegrees
 public import HigherToposTheory.Chapter7.GroupObjects
 public import HigherToposTheory.Chapter7.OrdinaryGroupObjects
+public import HigherToposTheory.Chapter7.GroupNerves
+public import HigherToposTheory.Chapter7.OrdinaryGroupObjectsEquivalence
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
