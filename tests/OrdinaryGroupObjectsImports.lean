@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter7.OrdinaryGroupObjects
 import HigherToposTheory.Chapter4.OrdinaryNerveJoinCones
+import HigherToposTheory.Chapter5.TruncatedObjects
 
 /-!
 Import regression test for `HigherToposTheory.Chapter7.OrdinaryGroupObjects` and
@@ -45,6 +46,12 @@ example : List Lean.Name :=
   , ``HigherToposTheory.groupObjectsNerveHom_ι
   , ``HigherToposTheory.groupObjectsNerveIso
   , ``HigherToposTheory.groupObjectsNerveIso_hom
+  , ``HigherToposTheory.faceInclusion
+  , ``HigherToposTheory.faceBinaryFan
+  , ``HigherToposTheory.isIso_faceInclusion_univ
+  , ``HigherToposTheory.nonempty_isLimit_joinCone_faceFanFunctor_iff
+  , ``HigherToposTheory.isCategoricalEquivalence_nerveMap_comp_groupObjectsNerveIso
+  , ``HigherToposTheory.isCategoricalEquivalence_nerveMap_of_isEquivalence
   ]
 
 -- Every simplicial object in the full subcategory gives a group object of `N(C)`.

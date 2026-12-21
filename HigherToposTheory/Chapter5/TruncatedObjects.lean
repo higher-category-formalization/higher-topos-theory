@@ -1700,7 +1700,7 @@ private def nerveRightMappingSpaceEquiv {𝒜 : Type u} [SmallCategory 𝒜]
     simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
 
 /-- A functor equivalence between small categories induces a categorical equivalence on nerves. -/
-private theorem isCategoricalEquivalence_nerveMap_of_isEquivalence
+theorem isCategoricalEquivalence_nerveMap_of_isEquivalence
     {𝒜 ℬ : Type u} [SmallCategory 𝒜] [SmallCategory ℬ]
     (F : 𝒜 ⥤ ℬ) [F.IsEquivalence] :
     SimplicialMap.IsCategoricalEquivalence (nerveMap F) := by

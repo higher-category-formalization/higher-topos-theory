@@ -3,7 +3,10 @@ module
 public import HigherToposTheory.Chapter7.GroupObjects
 public import HigherToposTheory.Chapter4.OrdinaryNerveJoinCones
 import all HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
+import all HigherToposTheory.Chapter6.SimplexFaceDiagrams
+import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
 import HigherToposTheory.Chapter2.InitialFinalObjects
+import HigherToposTheory.Chapter5.TruncatedObjects
 
 /-!
 # Group objects of the nerve of an ordinary category
@@ -28,7 +31,9 @@ ordinary limit conditions in `C`.
 * `isGroupoidObject_nerveSimplicialObject_iff`: `nerveSimplicialObject V` is a groupoid object
   exactly when these ordinary squares are pullbacks.
 * `isGroupObject_nerveSimplicialObject_iff`: it is a group object exactly when `V([0])` is
-  terminal and the fans `V(S) ← V([n]) → V(S′)` are products in `C`.
+  terminal and the fans `V(S) ← V([n]) → V(S′)` are products in `C`. The legs of these fans are
+  the face maps of `V` along the order-preserving enumerations `faceInclusion S` and
+  `faceInclusion S′` (`faceBinaryFan`, `nonempty_isLimit_joinCone_faceFanFunctor_iff`).
 * `mem_groupObjects_ordinarySimplicialObjectNerveIso_iff`: the same criterion for membership of
   the vertex named by `V` in `Grp(N(C))`. Writing `IsOrdinaryGroupObject` for that criterion,
   `groupObjectsNerveIso` identifies `Grp(N(C))` with the nerve of the full subcategory of
@@ -36,8 +41,10 @@ ordinary limit conditions in `C`.
   in `Grp(N(C))` exactly when each of its vertices does
   (`ordinarySimplicialObjectNerveIso_app_mem_groupObjects_iff`).
 
-What remains of Example 7.2.2.2 is ordinary category theory: an equivalence between `Grp C` and
-that full subcategory (the bar construction), whose nerve is then a categorical equivalence.
+`isCategoricalEquivalence_nerveMap_comp_groupObjectsNerveIso` turns any equivalence of ordinary
+categories onto that full subcategory into a categorical equivalence with `Grp(N(C))`. What
+remains of Example 7.2.2.2 is ordinary category theory: such an equivalence from `Grp C` (the bar
+construction).
 
 Universe scope: `C : Type u` with `SmallCategory C`, as for `ordinarySimplicialObjectNerveIso`.
 -/
@@ -276,20 +283,148 @@ theorem mem_groupObjects_ordinarySimplicialObjectNerveIso_iff (V : SimplicialObj
   rw [mem_groupObjects_obj_zero_iff, simplicialObjectVertexEquiv_ordinarySimplicialObjectNerveIso,
     isGroupObject_nerveSimplicialObject_iff]
 
+/-! ### Explicit face maps -/
+
+/-- The order-preserving enumeration `[|D| - 1] ⟶ [n]` of a nonempty set of vertices `D`. -/
+@[expose] def faceInclusion {n : ℕ} (D : Finset (Fin (n + 1))) (hD : D.Nonempty) : ⦋D.card - 1⦌ ⟶ ⦋n⦌ :=
+  SimplexCategory.mkHom (D.orderEmbOfFin (by have := Finset.card_pos.2 hD; omega)).toOrderHom
+
+-- `faceLift` and `orderedFaceIso` are private to `SimplexFaceDiagrams`; read through `import all`.
+private theorem faceLift_id_eq {n : ℕ} (D : Finset (Fin (n + 1))) (hD : D.Nonempty)
+    (h : stdSimplex.face.{u} D ≤ Subcomplex.range (𝟙 (Δ[n] : SSet.{u}))) :
+    faceLift (𝟙 (Δ[n] : SSet.{u})) D hD h = stdSimplex.map (faceInclusion D hD) := by
+  have h1 := faceLift_comp (𝟙 (Δ[n] : SSet.{u})) D hD h
+  rw [Category.comp_id] at h1
+  rw [h1]
+  apply SSet.yonedaEquiv.injective
+  apply SSet.stdSimplex.ext
+  intro k
+  rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_map, SSet.stdSimplex.objEquiv_symm_apply]
+  have hcard : D.card = D.card - 1 + 1 := by have := Finset.card_pos.2 hD; omega
+  have hcard' : Fintype.card D = D.card - 1 + 1 := by rw [Fintype.card_coe]; exact hcard
+  let e := monoEquivOfFin D hcard'
+  have hu := Finset.orderEmbOfFin_unique hcard (f := fun i ↦ (e i).val) (fun i ↦ (e i).property)
+    (fun _ _ hij ↦ e.strictMono hij)
+  refine Eq.trans ?_ (congrFun hu k)
+  rfl
+
+private theorem squareLabel_nonempty' {n : ℕ} (S T : Finset (Fin (n + 1))) (s : Fin (n + 1))
+    (h : S ∩ T = {s}) (v : (Join (ULift.{u} (Fin 1)) FaceCospan.{u})ᵒᵖ) :
+    (squareLabel S T s v).Nonempty := by
+  have hs : s ∈ S ∩ T := h.symm ▸ Finset.mem_singleton_self s
+  exact squareLabel_nonempty S T s (Finset.mem_inter.1 hs).1 (Finset.mem_inter.1 hs).2 v
+
+private theorem faceSquareFunctor_map_spec (V : SimplicialObject C) {n : ℕ}
+    (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s})
+    {a b : Join (ULift.{u} (Fin 1)) FaceCospan.{u}} (e : a ⟶ b) :
+    V.map (faceInclusion (squareLabel S T s (op a)) (squareLabel_nonempty' S T s h _)).op ≫
+        (faceSquareFunctor V S T s h).map e =
+      V.map (faceInclusion (squareLabel S T s (op b)) (squareLabel_nonempty' S T s h _)).op := by
+  have hs : s ∈ S ∩ T := h.symm ▸ Finset.mem_singleton_self s
+  let m := (squareData.{u} S T s (Finset.mem_inter.1 hs).1 (Finset.mem_inter.1 hs).2).map e.op
+  let g : ⦋(squareLabel S T s (op b)).card - 1⦌ ⟶ ⦋(squareLabel S T s (op a)).card - 1⦌ :=
+    ((CategoryOfSimplices.toComma _).map m).left
+  have hw0 : stdSimplex.map g ≫ faceLift (𝟙 (Δ[n] : SSet.{u})) (squareLabel S T s (op a))
+      (squareLabel_nonempty' S T s h _) ((le_top : _ ≤ ⊤).trans (Subfunctor.range_eq_top _).ge) =
+      faceLift (𝟙 (Δ[n] : SSet.{u})) (squareLabel S T s (op b)) (squareLabel_nonempty' S T s h _)
+        ((le_top : _ ≤ ⊤).trans (Subfunctor.range_eq_top _).ge) :=
+    (congrArg (· ≫ _) (CategoryOfSimplices.stdSimplex_map_toComma_map_left m)).trans
+      (CategoryOfSimplices.w m)
+  rw [faceLift_id_eq, faceLift_id_eq] at hw0
+  have hg : g ≫ faceInclusion (squareLabel S T s (op a)) (squareLabel_nonempty' S T s h _) =
+      faceInclusion (squareLabel S T s (op b)) (squareLabel_nonempty' S T s h _) :=
+    stdSimplex.fullyFaithful.map_injective ((Functor.map_comp _ _ _).trans hw0)
+  change V.map _ ≫ V.map g.op = _
+  rw [← V.map_comp, ← op_comp, hg]
+
+private theorem nonempty_left {n : ℕ} {S T : Finset (Fin (n + 1))} {s : Fin (n + 1)}
+    (h : S ∩ T = {s}) : S.Nonempty :=
+  ⟨s, (Finset.mem_inter.1 (h.symm ▸ Finset.mem_singleton_self s)).1⟩
+
+private theorem nonempty_right {n : ℕ} {S T : Finset (Fin (n + 1))} {s : Fin (n + 1)}
+    (h : S ∩ T = {s}) : T.Nonempty :=
+  ⟨s, (Finset.mem_inter.1 (h.symm ▸ Finset.mem_singleton_self s)).2⟩
+
+/-- The ordinary binary fan `V(S) ← V([n]) → V(S′)` of face maps of `V`, along the
+enumerations of `S` and `S′`. -/
+def faceBinaryFan (V : SimplicialObject C) {n : ℕ} (S T : Finset (Fin (n + 1)))
+    (s : Fin (n + 1)) (h : S ∩ T = {s}) :
+    BinaryFan (V.obj (op ⦋S.card - 1⦌)) (V.obj (op ⦋T.card - 1⦌)) :=
+  BinaryFan.mk (P := V.obj (op ⦋n⦌)) (V.map (faceInclusion S (nonempty_left h)).op)
+    (V.map (faceInclusion T (nonempty_right h)).op)
+
+/-- The enumeration of all vertices of `[n]` is an isomorphism. -/
+instance isIso_faceInclusion_univ (n : ℕ) :
+    IsIso (faceInclusion (Finset.univ : Finset (Fin (n + 1))) Finset.univ_nonempty) := by
+  apply SimplexCategory.isIso_of_bijective
+  constructor
+  · exact (Finset.univ.orderEmbOfFin _).injective
+  · intro y
+    have hk : (Finset.univ : Finset (Fin (n + 1))).card =
+        (Finset.univ : Finset (Fin (n + 1))).card - 1 + 1 := by
+      have := Finset.card_pos.2 (Finset.univ_nonempty (α := Fin (n + 1))); omega
+    have hy : y ∈ Set.range ((Finset.univ : Finset (Fin (n + 1))).orderEmbOfFin hk) := by
+      rw [Finset.range_orderEmbOfFin]
+      exact Finset.mem_coe.2 (Finset.mem_univ y)
+    obtain ⟨x, hx⟩ := hy
+    exact ⟨x, hx⟩
+
+/-- The fan `faceFanFunctor V S T s h` is a product exactly when the ordinary binary fan of face
+maps `V(S) ← V([n]) → V(S′)` is. -/
+theorem nonempty_isLimit_joinCone_faceFanFunctor_iff (V : SimplicialObject C) {n : ℕ}
+    (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s}) :
+    Nonempty (IsLimit (joinCone (faceFanFunctor V S T s h))) ↔
+      Nonempty (IsLimit (faceBinaryFan V S T s h)) := by
+  let e : Discrete (ULift.{u} WalkingPair) ≌ Discrete WalkingPair :=
+    Discrete.equivalence Equiv.ulift
+  let α : e.functor ⋙ pair (V.obj (op ⦋S.card - 1⦌)) (V.obj (op ⦋T.card - 1⦌)) ≅
+      Join.inclRight _ _ ⋙ faceFanFunctor V S T s h :=
+    Discrete.natIso fun j ↦ match j with
+      | ⟨⟨WalkingPair.left⟩⟩ => Iso.refl _
+      | ⟨⟨WalkingPair.right⟩⟩ => Iso.refl _
+  let φ := V.mapIso (asIso (faceInclusion (Finset.univ : Finset (Fin (n + 1)))
+    Finset.univ_nonempty)).op
+  let i : joinCone (faceFanFunctor V S T s h) ≅
+      (Cone.postcompose α.hom).obj ((faceBinaryFan V S T s h).whisker e.functor) :=
+    Cone.ext φ.symm (fun j ↦ by
+      obtain ⟨⟨j⟩⟩ := j
+      have key := faceSquareFunctor_map_spec V S T s h
+        (Join.edge (ULift.up 0 : ULift.{u} (Fin 1)) (facePairInclusion.obj ⟨ULift.up j⟩))
+      cases j
+      · change (faceSquareFunctor V S T s h).map (Join.edge (ULift.up 0)
+            (facePairInclusion.obj ⟨ULift.up WalkingPair.left⟩)) =
+          φ.inv ≫ V.map (faceInclusion S (nonempty_left h)).op ≫ 𝟙 _
+        rw [Category.comp_id]
+        exact (Iso.eq_inv_comp φ).2 key
+      · change (faceSquareFunctor V S T s h).map (Join.edge (ULift.up 0)
+            (facePairInclusion.obj ⟨ULift.up WalkingPair.right⟩)) =
+          φ.inv ≫ V.map (faceInclusion T (nonempty_right h)).op ≫ 𝟙 _
+        rw [Category.comp_id]
+        exact (Iso.eq_inv_comp φ).2 key)
+  exact ⟨fun ⟨l⟩ ↦ ⟨(IsLimit.whiskerEquivalenceEquiv e).symm
+      ((IsLimit.postcomposeHomEquiv α _) ((IsLimit.equivIsoLimit i) l))⟩,
+    fun ⟨l⟩ ↦ ⟨(IsLimit.equivIsoLimit i).symm ((IsLimit.postcomposeHomEquiv α _).symm
+      ((IsLimit.whiskerEquivalenceEquiv e) l))⟩⟩
+
 /-! ### `Grp(N(C))` as the nerve of a full subcategory of simplicial objects -/
 
-/-- Ordinary simplicial objects `V` of `C` whose degree-zero term is terminal and whose face fans
-`V(S) ← V([n]) → V(S′)` (for `[n] = S ∪ S′`, `S ∩ S′ = {s}`) are products. -/
+/-- Ordinary simplicial objects `V` of `C` whose degree-zero term is terminal and whose fans of
+face maps `V(S) ← V([n]) → V(S′)` (`faceBinaryFan`, for `[n] = S ∪ S′`, `S ∩ S′ = {s}`) are
+products. -/
 @[expose] def IsOrdinaryGroupObject : ObjectProperty (SimplicialObject C) := fun V ↦
   Nonempty (IsTerminal (V.obj (op ⦋0⦌))) ∧
     ∀ (n : ℕ) (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)), S ∪ T = Finset.univ →
-      ∀ h : S ∩ T = {s}, Nonempty (IsLimit (joinCone (faceFanFunctor V S T s h)))
+      ∀ h : S ∩ T = {s}, Nonempty (IsLimit (faceBinaryFan V S T s h))
 
 /-- `nerveSimplicialObject V` is a group object of `N(C)` exactly when `V` satisfies
-`IsOrdinaryGroupObject`. -/
+`IsOrdinaryGroupObject`: `V([0])` is terminal and each fan of face maps
+`V(S) ← V([n]) → V(S′)` is a product. -/
 theorem isGroupObject_nerveSimplicialObject_iff_isOrdinaryGroupObject (V : SimplicialObject C) :
-    IsGroupObject (nerveSimplicialObject V) ↔ IsOrdinaryGroupObject V :=
-  isGroupObject_nerveSimplicialObject_iff V
+    IsGroupObject (nerveSimplicialObject V) ↔ IsOrdinaryGroupObject V := by
+  rw [isGroupObject_nerveSimplicialObject_iff]
+  exact and_congr Iff.rfl (forall_congr' fun n ↦ forall_congr' fun S ↦ forall_congr' fun T ↦
+    forall_congr' fun s ↦ forall_congr' fun _ ↦ forall_congr' fun h ↦
+      nonempty_isLimit_joinCone_faceFanFunctor_iff V S T s h)
 
 private theorem vertex_ordinarySimplicialObjectNerveIso {m : ℕ}
     (y : ComposableArrows (SimplicialObject C) m) (v : ⦋0⦌ ⟶ ⦋m⦌) :
@@ -317,12 +452,14 @@ theorem ordinarySimplicialObjectNerveIso_app_mem_groupObjects_iff {m : ℕ}
   constructor
   · intro hy i
     have := hy (SimplexCategory.const ⦋0⦌ ⦋m⦌ i)
-    rw [vertex_ordinarySimplicialObjectNerveIso, hP,
-      mem_groupObjects_ordinarySimplicialObjectNerveIso_iff] at this
+    rw [vertex_ordinarySimplicialObjectNerveIso, hP, mem_groupObjects_obj_zero_iff,
+      simplicialObjectVertexEquiv_ordinarySimplicialObjectNerveIso,
+      isGroupObject_nerveSimplicialObject_iff_isOrdinaryGroupObject] at this
     exact this
   · intro hy v
-    rw [vertex_ordinarySimplicialObjectNerveIso, hP,
-      mem_groupObjects_ordinarySimplicialObjectNerveIso_iff]
+    rw [vertex_ordinarySimplicialObjectNerveIso, hP, mem_groupObjects_obj_zero_iff,
+      simplicialObjectVertexEquiv_ordinarySimplicialObjectNerveIso,
+      isGroupObject_nerveSimplicialObject_iff_isOrdinaryGroupObject]
     exact hy _
 
 private theorem range_le_groupObjects :
@@ -382,6 +519,16 @@ theorem groupObjectsNerveIso_hom :
     (groupObjectsNerveIso (C := C)).hom = groupObjectsNerveHom := by
   unfold groupObjectsNerveIso
   rfl
+
+/-- Any equivalence of ordinary categories from a small category `D` onto the full subcategory
+`IsOrdinaryGroupObject` of `Fun(Δᵒᵖ, C)` gives a categorical equivalence `N(D) ⟶ Grp(N(C))`.
+With `D = Grp C`, this reduces HTT Example 7.2.2.2 to ordinary category theory. -/
+theorem isCategoricalEquivalence_nerveMap_comp_groupObjectsNerveIso {D : Type u}
+    [SmallCategory D] (F : D ⥤ (IsOrdinaryGroupObject (C := C)).FullSubcategory)
+    [F.IsEquivalence] :
+    SimplicialMap.IsCategoricalEquivalence (nerveMap F ≫ (groupObjectsNerveIso (C := C)).hom) :=
+  (isCategoricalEquivalence_nerveMap_of_isEquivalence F).comp
+    (SimplicialMap.IsCategoricalEquivalence.of_isIso _)
 
 end
 
