@@ -48,20 +48,44 @@ example : List Lean.Name :=
   , ``HigherToposTheory.groupObjectsNerveIso_hom
   , ``HigherToposTheory.faceInclusion
   , ``HigherToposTheory.faceBinaryFan
+  , ``HigherToposTheory.faceBinaryFan_eq
+  , ``HigherToposTheory.faceBinaryFan_pt
+  , ``HigherToposTheory.faceBinaryFan_fst
+  , ``HigherToposTheory.faceBinaryFan_snd
   , ``HigherToposTheory.isIso_faceInclusion_univ
   , ``HigherToposTheory.nonempty_isLimit_joinCone_faceFanFunctor_iff
   , ``HigherToposTheory.isCategoricalEquivalence_nerveMap_comp_groupObjectsNerveIso
   , ``HigherToposTheory.isCategoricalEquivalence_nerveMap_of_isEquivalence
   ]
 
--- Every simplicial object in the full subcategory gives a group object of `N(C)`.
-example {C : Type u} [SmallCategory C] (V : (IsOrdinaryGroupObject (C := C)).FullSubcategory) :
-    IsGroupObject (nerveSimplicialObject V.obj) :=
-  (isGroupObject_nerveSimplicialObject_iff_isOrdinaryGroupObject V.obj).2 V.property
+-- `IsOrdinaryGroupObject` is exposed: it unfolds by `Iff.rfl` in a `module` consumer.
+example {C : Type u} [SmallCategory C] (V : SimplicialObject C) :
+    IsOrdinaryGroupObject V ↔ Nonempty (IsTerminal (V.obj (op ⦋0⦌))) ∧
+      ∀ (n : ℕ) (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)), S ∪ T = Finset.univ →
+        ∀ h : S ∩ T = {s}, Nonempty (IsLimit (faceBinaryFan V S T s h)) :=
+  Iff.rfl
 
--- The degree-zero term of a group object given by an ordinary simplicial object is terminal.
-example {C : Type u} [SmallCategory C] (V : SimplicialObject C)
-    (h : (ordinarySimplicialObjectNerveIso C).hom.app (op ⦋0⦌) (nerveEquiv.symm V) ∈
-      (groupObjects (nerve C)).obj (op ⦋0⦌)) :
-    Nonempty (IsTerminal (V.obj (op ⦋0⦌))) :=
-  ((mem_groupObjects_ordinarySimplicialObjectNerveIso_iff V).1 h).1
+-- After rewriting with `faceBinaryFan_eq`, the cone point and the legs of `faceBinaryFan` are
+-- definitionally `V([n])` and the face maps along `faceInclusion`, so a `module` consumer can
+-- supply its limit property from an explicit binary fan.
+example {C : Type u} [SmallCategory C] (V : SimplicialObject C) {n : ℕ}
+    (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s}) (hS : S.Nonempty)
+    (hT : T.Nonempty)
+    (l : IsLimit (BinaryFan.mk (P := V.obj (op ⦋n⦌)) (V.map (faceInclusion S hS).op)
+      (V.map (faceInclusion T hT).op))) :
+    Nonempty (IsLimit (faceBinaryFan V S T s h)) := by
+  rw [faceBinaryFan_eq V S T s h hS hT]
+  exact ⟨l⟩
+
+example {C : Type u} [SmallCategory C] (V : SimplicialObject C) {n : ℕ}
+    (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s}) (hS : S.Nonempty)
+    (hT : T.Nonempty) :
+    (faceBinaryFan V S T s h).pt = V.obj (op ⦋n⦌) := by
+  rw [faceBinaryFan_eq V S T s h hS hT]
+  rfl
+
+-- `faceInclusion` is exposed: on vertices it is the order-preserving enumeration of `D`.
+example {n : ℕ} (D : Finset (Fin (n + 1))) (hD : D.Nonempty) (i : Fin (D.card - 1 + 1)) :
+    (faceInclusion D hD).toOrderHom i =
+      D.orderEmbOfFin (by have := Finset.card_pos.2 hD; omega) i :=
+  rfl

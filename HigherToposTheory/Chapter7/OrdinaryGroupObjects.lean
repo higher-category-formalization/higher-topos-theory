@@ -33,7 +33,8 @@ ordinary limit conditions in `C`.
 * `isGroupObject_nerveSimplicialObject_iff`: it is a group object exactly when `V([0])` is
   terminal and the fans `V(S) ← V([n]) → V(S′)` are products in `C`. The legs of these fans are
   the face maps of `V` along the order-preserving enumerations `faceInclusion S` and
-  `faceInclusion S′` (`faceBinaryFan`, `nonempty_isLimit_joinCone_faceFanFunctor_iff`).
+  `faceInclusion S′` (`faceBinaryFan`, `nonempty_isLimit_joinCone_faceFanFunctor_iff`);
+  `faceBinaryFan_eq` gives its value outside this module.
 * `mem_groupObjects_ordinarySimplicialObjectNerveIso_iff`: the same criterion for membership of
   the vertex named by `V` in `Grp(N(C))`. Writing `IsOrdinaryGroupObject` for that criterion,
   `groupObjectsNerveIso` identifies `Grp(N(C))` with the nerve of the full subcategory of
@@ -352,6 +353,43 @@ def faceBinaryFan (V : SimplicialObject C) {n : ℕ} (S T : Finset (Fin (n + 1))
     BinaryFan (V.obj (op ⦋S.card - 1⦌)) (V.obj (op ⦋T.card - 1⦌)) :=
   BinaryFan.mk (P := V.obj (op ⦋n⦌)) (V.map (faceInclusion S (nonempty_left h)).op)
     (V.map (faceInclusion T (nonempty_right h)).op)
+
+/-- The value of `faceBinaryFan`: the binary fan on `V([n])` whose legs are the face maps of `V`
+along the enumerations of `S` and `S′`. -/
+theorem faceBinaryFan_eq (V : SimplicialObject C) {n : ℕ} (S T : Finset (Fin (n + 1)))
+    (s : Fin (n + 1)) (h : S ∩ T = {s}) (hS : S.Nonempty) (hT : T.Nonempty) :
+    faceBinaryFan V S T s h = BinaryFan.mk (P := V.obj (op ⦋n⦌))
+      (V.map (faceInclusion S hS).op) (V.map (faceInclusion T hT).op) := by
+  unfold faceBinaryFan
+  rfl
+
+/-- The cone point of `faceBinaryFan V S T s h` is `V([n])`. -/
+@[simp]
+theorem faceBinaryFan_pt (V : SimplicialObject C) {n : ℕ} (S T : Finset (Fin (n + 1)))
+    (s : Fin (n + 1)) (h : S ∩ T = {s}) :
+    (faceBinaryFan V S T s h).pt = V.obj (op ⦋n⦌) := by
+  unfold faceBinaryFan
+  rfl
+
+/-- The first leg of `faceBinaryFan V S T s h` is the face map of `V` along the enumeration of
+`S`. -/
+theorem faceBinaryFan_fst (V : SimplicialObject C) {n : ℕ} (S T : Finset (Fin (n + 1)))
+    (s : Fin (n + 1)) (h : S ∩ T = {s}) (hS : S.Nonempty) :
+    (faceBinaryFan V S T s h).fst =
+      eqToHom (faceBinaryFan_pt V S T s h) ≫ V.map (faceInclusion S hS).op := by
+  unfold faceBinaryFan
+  change _ = eqToHom (rfl : V.obj (op ⦋n⦌) = V.obj (op ⦋n⦌)) ≫ _
+  simp
+
+/-- The second leg of `faceBinaryFan V S T s h` is the face map of `V` along the enumeration of
+`S′`. -/
+theorem faceBinaryFan_snd (V : SimplicialObject C) {n : ℕ} (S T : Finset (Fin (n + 1)))
+    (s : Fin (n + 1)) (h : S ∩ T = {s}) (hT : T.Nonempty) :
+    (faceBinaryFan V S T s h).snd =
+      eqToHom (faceBinaryFan_pt V S T s h) ≫ V.map (faceInclusion T hT).op := by
+  unfold faceBinaryFan
+  change _ = eqToHom (rfl : V.obj (op ⦋n⦌) = V.obj (op ⦋n⦌)) ≫ _
+  simp
 
 /-- The enumeration of all vertices of `[n]` is an isomorphism. -/
 instance isIso_faceInclusion_univ (n : ℕ) :
