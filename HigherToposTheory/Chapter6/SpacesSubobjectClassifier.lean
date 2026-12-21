@@ -42,7 +42,7 @@ rests on.
   exactly when it is, up to a simplicial homotopy equivalence of its source, the inclusion of
   such a union of components (`isMonomorphism_spacesEdge_iff_exists_discreteFiber`). Every arrow
   of `spaces` comes from a unique map of Kan complexes (`spacesEdge_bijective`), so this
-  describes all monomorphisms of `spaces` (`isMonomorphism_iff_exists_discreteFiber`).
+  describes all monomorphisms of `spaces` (`isMonomorphism_spaces_iff_exists_discreteFiber`).
 
 The inclusion of the point `true` into `{0, 1}` is a monomorphism, so it is an object of the
 subcategory `O^(mono)` of Definition 6.1.6.1. The example follows from the finality of that
@@ -460,8 +460,8 @@ theorem spacesTrueArrow_eq_discreteSpaces :
 is `spacesEdge` of a unique map (`spacesEdge_bijective`). It is a monomorphism exactly when
 that map is, up to a simplicial homotopy equivalence of its source, the inclusion of a union of
 path components of its target. -/
-theorem isMonomorphism_iff_exists_discreteFiber {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex]
-    (e : SSet.Edge (spaces.ofKan (KanCat.of X)) (spaces.ofKan (KanCat.of Y))) :
+theorem isMonomorphism_spaces_iff_exists_discreteFiber {X Y : SSet.{u}} [X.KanComplex]
+    [Y.KanComplex] (e : SSet.Edge (spaces.ofKan (KanCat.of X)) (spaces.ofKan (KanCat.of Y))) :
     IsMonomorphism e ↔
       ∃ (f : X ⟶ Y) (χ : Y ⟶ (discreteKan (ULift.{u} Bool)).obj)
         (g : X ⟶ discreteFiber χ ⟨true⟩), spacesEdge f = e ∧

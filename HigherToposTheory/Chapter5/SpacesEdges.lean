@@ -1,14 +1,3 @@
-/-
-Copyright (c) 2026 The lean-formalizations contributors.
-SPDX-License-Identifier: Apache-2.0
-
-The proof of `intervalFunctor_ext` follows the proof of the private `EnrichedMarkedShape.ext` in
-LeanFormalizations/Quasicategories/MarkedEnrichedFunctor.lean in lean-formalizations at
-revision add9228c0df77a23adcc9653d123929c556bdde1, for a target simplicial category whose
-objects may lie in a larger universe.
-See LICENSES/lean-formalizations-Apache-2.0.txt.
-The other declarations of this module are not adapted from lean-formalizations.
--/
 module
 
 public import HigherToposTheory.Chapter4.StrictKanPullbacks
@@ -26,10 +15,10 @@ import HigherToposTheory.Chapter4.PointedEvaluationTriangles
 # Edges of the ∞-category of spaces
 
 An edge of the simplicial nerve of a simplicial category from `X` to `Y` amounts to a vertex of
-the Hom simplicial set from `X` to `Y` (the low-dimensional description after
-[HTT Definition 1.1.5.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=40), April 9, 2017,
-printed p. 22). For the ∞-category `spaces` of Kan complexes these vertices are the maps of Kan
-complexes.
+the Hom simplicial set from `X` to `Y`. This is the low-dimensional description of the nerve of
+HTT Definition 1.1.5.5 on
+[printed p. 23](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=41) (April 9, 2017). For
+the ∞-category `spaces` of Kan complexes these vertices are the maps of Kan complexes.
 
 The Book's `spacesEdge f` turns a map `f` of Kan complexes into an edge of `spaces` through the
 comparison of the internal hom with the right mapping space (Remark 5.5.6.9 is stated with
@@ -39,8 +28,8 @@ agree.
 
 * `spacesEdge_edge_eq`: `spacesEdge f` is the ordinary nerve edge of `f`, whose enriched Hom map
   is constant at `f`.
-* `spacesEdge_bijective`, `spacesEdgeEquiv`: every edge of `spaces` from `X` to `Y` is
-  `spacesEdge` of exactly one map `X ⟶ Y`.
+* `spacesEdgeEquiv`, `spacesEdge_bijective`: every edge of `spaces` from `X` to `Y` is
+  `spacesEdge` of exactly one map `X ⟶ Y`, namely `spacesEdgeMap` of the edge.
 * `spacesEdge_id`, `spacesEdgeCompStruct`: `spacesEdge` of an identity is the degenerate edge,
   and a composable pair of maps gives a `2`-simplex of `spaces` with edges `spacesEdge f`,
   `spacesEdge g` and `spacesEdge (f ≫ g)`.
@@ -51,10 +40,12 @@ agree.
 The proof of `spacesEdge_edge_eq` reads the cylinder of the internal hom comparison
 (`spacesRightCylinder_eq`) at the point `f`. Naturality of that cylinder along the enriched
 functor out of the thickened interval that picks `f` reduces it to the interval itself, where
-an edge from the source to the target is unique.
+an edge from the source to the target is unique. The inverse `spacesEdgeMap` reads an edge in
+the coherent nerve of the lifted enrichment of `KanCat`, where `coherentNerveEdgeEquiv`
+identifies edges with vertices of the Hom.
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory EnrichedCategory CartesianMonoidalCategory MonoidalCategory Opposite
 open LeanFormalizations.Quasicategories (enrichedFunctorTransport)
@@ -168,41 +159,6 @@ private theorem coherentHomCylinder_point {C : SmallSimplicialCategory.{v}} {x y
         simp only [Category.assoc]
         rw [← Category.assoc (snd _ _), hsnd, Category.id_comp]
 
-/-- Transporting an enriched identity along an equality of objects. -/
-private theorem eId_eqToHom {C : Type*} [EnrichedCategory SSet.{v} C] {a b : C} (e : a = b) :
-    eId SSet.{v} a ≫ eqToHom (by rw [e]) = eId SSet.{v} b := by
-  subst e
-  exact Category.comp_id _
-
-/-- Two enriched functors out of the thickened interval agree once they agree on both objects
-and at the unique path of the forward Hom. -/
-private theorem intervalFunctor_ext {C : Type*} [EnrichedCategory SSet.{v} C]
-    {σ τ : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin 2))) C}
-    (h₀ : σ.obj ⟨⟨0⟩⟩ = τ.obj ⟨⟨0⟩⟩) (h₁ : σ.obj ⟨⟨1⟩⟩ = τ.obj ⟨⟨1⟩⟩)
-    (h : SimplicialThickening.pathVertex (J := ULift.{v} (Fin 2)) (i := ⟨⟨0⟩⟩) (j := ⟨⟨1⟩⟩)
-        (by decide) ≫
-        σ.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩ ≫ eqToHom (by rw [h₀, h₁]) =
-      SimplicialThickening.pathVertex (by decide) ≫ τ.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩) :
-    σ = τ := by
-  have hobj : ∀ x, σ.obj x = τ.obj x := by
-    rintro ⟨⟨i⟩⟩
-    fin_cases i
-    exacts [h₀, h₁]
-  refine EnrichedFunctor.ext SSet.{v} hobj fun x y ↦ ?_
-  obtain ⟨⟨i⟩⟩ := x
-  obtain ⟨⟨j⟩⟩ := y
-  fin_cases i <;> fin_cases j
-  · refine (cancel_epi (eId SSet.{v} _)).1 ?_
-    rw [σ.map_id_assoc, τ.map_id, eId_eqToHom (hobj _)]
-  · have : IsIso (SimplicialThickening.pathVertex (J := ULift.{v} (Fin 2)) (i := ⟨⟨0⟩⟩)
-        (j := ⟨⟨1⟩⟩) (by decide)) := by
-      rw [← coherentIntervalPathIso_hom]
-      exact Iso.isIso_hom coherentIntervalPathIso.{v}
-    exact (cancel_epi _).1 h
-  · exact (simplicialThickening_isInitial_of_lt _ _ (by decide)).hom_ext _ _
-  · refine (cancel_epi (eId SSet.{v} _)).1 ?_
-    rw [σ.map_id_assoc, τ.map_id, eId_eqToHom (hobj _)]
-
 end Interval
 
 /-! ### The cylinder of the internal hom comparison at a map -/
@@ -238,7 +194,6 @@ private abbrev strictEdge {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex] (f : X 
     spaces.{u} _⦋1⦌ :=
   ordinaryChainSimplex (ComposableArrows.mk₁ (ObjectProperty.homMk f : KanCat.of X ⟶ KanCat.of Y))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The universe comparison of nerves, read on the strict edge of `f`. -/
 private theorem strictEdge_transport {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex] (f : X ⟶ Y) :
     enrichedFunctorTransport (SSet.uliftFunctor.{u + 1, u}) (strictEdge f) =
@@ -371,34 +326,6 @@ theorem spacesEdge_edge_eq_ordinaryToSimplicialNerve {X Y : SSet.{u}} [X.KanComp
       (ComposableArrows.mk₁ (ObjectProperty.homMk f : KanCat.of X ⟶ KanCat.of Y)) :=
   spacesEdge_edge_eq f
 
-/-- The source of an edge of `spaces` is the value of its enriched functor at `0`. -/
-private theorem spaces_edge_obj_zero {A B : KanCat.{u}}
-    (e : SSet.Edge (spaces.ofKan A) (spaces.ofKan B)) :
-    e.edge.obj ⟨⟨0⟩⟩ = A :=
-  congrArg spaces.vertexEquiv e.src_eq
-
-/-- The target of an edge of `spaces` is the value of its enriched functor at `1`. -/
-private theorem spaces_edge_obj_one {A B : KanCat.{u}}
-    (e : SSet.Edge (spaces.ofKan A) (spaces.ofKan B)) :
-    e.edge.obj ⟨⟨1⟩⟩ = B :=
-  congrArg spaces.vertexEquiv e.tgt_eq
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Every edge of `spaces` between two Kan complexes is the strict nerve edge of a map. -/
-private theorem exists_strictEdge_eq {A B : KanCat.{u}}
-    (e : SSet.Edge (spaces.ofKan A) (spaces.ofKan B)) :
-    ∃ g : A ⟶ B, e.edge = ordinaryChainSimplex (ComposableArrows.mk₁ g) := by
-  let k : 𝟙_ SSet.{u} ⟶ (A ⟶[SSet.{u}] B) :=
-    SimplicialThickening.pathVertex (J := ULift.{u} (Fin 2)) (i := ⟨⟨0⟩⟩) (j := ⟨⟨1⟩⟩)
-      (by decide) ≫ e.edge.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩ ≫
-        eqToHom (by rw [spaces_edge_obj_zero e, spaces_edge_obj_one e])
-  refine ⟨(eHomEquiv SSet.{u}).symm k,
-    intervalFunctor_ext (spaces_edge_obj_zero e) (spaces_edge_obj_one e) ?_⟩
-  change k = _
-  rw [ordinaryChainSimplex_map _ _ _ (by decide), ← Category.assoc,
-    toUnit_unique (_ ≫ toUnit _) (𝟙 _), Category.id_comp]
-  exact ((eHomEquiv SSet.{u}).apply_symm_apply k).symm
-
 set_option backward.isDefEq.respectTransparency false in
 /-- The strict nerve edge determines its map. -/
 private theorem eq_of_strictEdge_eq {A B : KanCat.{u}} {g g' : A ⟶ B}
@@ -412,30 +339,108 @@ private theorem eq_of_strictEdge_eq {A B : KanCat.{u}} {g g' : A ⟶ B}
   simp only [← Category.assoc, toUnit_unique (_ ≫ toUnit _) (𝟙 _), Category.id_comp] at h'
   exact (eHomEquiv SSet.{u}).injective h'
 
-/-- **Edges of spaces are maps of Kan complexes.** Every edge of `spaces` from `X` to `Y` is
-`spacesEdge` of exactly one map `X ⟶ Y`. -/
-theorem spacesEdge_bijective (X Y : SSet.{u}) [X.KanComplex] [Y.KanComplex] :
-    Function.Bijective (spacesEdge : (X ⟶ Y) → SSet.Edge _ _) := by
-  constructor
-  · intro g g' h
-    have h' := congrArg SSet.Edge.edge h
-    rw [spacesEdge_edge_eq, spacesEdge_edge_eq] at h'
-    exact congrArg (fun φ : KanCat.of X ⟶ KanCat.of Y ↦ φ.hom) (eq_of_strictEdge_eq h')
-  · intro e
-    obtain ⟨g, hg⟩ := exists_strictEdge_eq e
-    refine ⟨g.hom, SSet.Edge.ext ?_⟩
-    rw [spacesEdge_edge_eq, hg]
-    rfl
+/-- `spacesEdge` is injective. -/
+private theorem spacesEdge_injective (X Y : SSet.{u}) [X.KanComplex] [Y.KanComplex] :
+    Function.Injective (spacesEdge : (X ⟶ Y) → SSet.Edge _ _) := by
+  intro g g' h
+  have h' := congrArg SSet.Edge.edge h
+  rw [spacesEdge_edge_eq, spacesEdge_edge_eq] at h'
+  exact congrArg (fun φ : KanCat.of X ⟶ KanCat.of Y ↦ φ.hom) (eq_of_strictEdge_eq h')
 
-/-- The edges of `spaces` from `X` to `Y` are the maps `X ⟶ Y`, through `spacesEdge`. -/
-noncomputable def spacesEdgeEquiv (X Y : SSet.{u}) [X.KanComplex] [Y.KanComplex] :
-    (X ⟶ Y) ≃ SSet.Edge (spaces.ofKan (KanCat.of X)) (spaces.ofKan (KanCat.of Y)) :=
-  Equiv.ofBijective _ (spacesEdge_bijective X Y)
+/-- The universe comparison of nerves takes the vertex of a Kan complex back to its vertex in
+the coherent nerve of the lifted enrichment. -/
+private theorem nerveCmp_inv_ofKan (Z : KanCat.{u}) :
+    (simplicialNerveEnrichmentULiftIso.{u, u + 1} KanCat.{u}).inv.app (op ⦋0⦌) (spaces.ofKan Z) =
+      (coherentNerveVertexEquiv (simplicialEnrichmentULift.{u, u + 1} KanCat.{u})).symm Z := by
+  rw [show spaces.ofKan Z = (simplicialNerveEnrichmentULiftIso.{u, u + 1} KanCat.{u}).hom.app
+      (op ⦋0⦌) ((coherentNerveVertexEquiv (simplicialEnrichmentULift.{u, u + 1}
+        KanCat.{u})).symm Z) from (simplicialNerveEnrichmentULiftIso_ofObjects KanCat.{u} Z).symm]
+  exact ConcreteCategory.congr_hom
+    (congr_app (simplicialNerveEnrichmentULiftIso.{u, u + 1} KanCat.{u}).hom_inv_id (op ⦋0⦌)) _
+
+/-- The image of an edge of `spaces` in the coherent nerve of the lifted enrichment of
+`KanCat`, as an edge with prescribed endpoints. -/
+private def liftedEdge {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex]
+    (e : SSet.Edge (spaces.ofKan (KanCat.of X)) (spaces.ofKan (KanCat.of Y))) :
+    CoherentNerveEdge (C := simplicialEnrichmentULift.{u, u + 1} KanCat.{u})
+      (KanCat.of X) (KanCat.of Y) :=
+  ⟨SSet.yonedaEquiv.symm
+      ((simplicialNerveEnrichmentULiftIso.{u, u + 1} KanCat.{u}).inv.app (op ⦋1⦌) e.edge), by
+    simp only [SSet.yonedaEquiv_symm_naturality_left, Equiv.apply_symm_apply]
+    refine ⟨?_, ?_⟩
+    · have hs : spaces.{u}.map (SimplexCategory.δ 1).op e.edge = spaces.ofKan (KanCat.of X) :=
+        e.src_eq
+      rw [← NatTrans.naturality_apply, hs, nerveCmp_inv_ofKan]
+      exact Equiv.apply_symm_apply _ _
+    · have ht : spaces.{u}.map (SimplexCategory.δ 0).op e.edge = spaces.ofKan (KanCat.of Y) :=
+        e.tgt_eq
+      rw [← NatTrans.naturality_apply, ht, nerveCmp_inv_ofKan]
+      exact Equiv.apply_symm_apply _ _⟩
+
+/-- The map of Kan complexes underlying an edge of `spaces`: the vertex of the internal hom
+that the edge picks out, read through the lifted enrichment of `KanCat`. It inverts
+`spacesEdge` (`spacesEdge_spacesEdgeMap`, `spacesEdgeMap_spacesEdge`). -/
+def spacesEdgeMap {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex]
+    (e : SSet.Edge (spaces.ofKan (KanCat.of X)) (spaces.ofKan (KanCat.of Y))) : X ⟶ Y :=
+  MonoidalClosed.uncurry' ((SSet.unitHomEquiv _).symm
+    (coherentNerveEdgeEquiv _ _ (liftedEdge e)).down)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Every edge of `spaces` between Kan complexes is `spacesEdge` of its underlying map. -/
+theorem spacesEdge_spacesEdgeMap {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex]
+    (e : SSet.Edge (spaces.ofKan (KanCat.of X)) (spaces.ofKan (KanCat.of Y))) :
+    spacesEdge (spacesEdgeMap e) = e := by
+  have hpt : liftedPoint (spacesEdgeMap e) = (SSet.unitHomEquiv _).symm
+      (coherentNerveEdgeEquiv _ _ (liftedEdge e)) := by
+    apply (SSet.unitHomEquiv _).injective
+    rw [Equiv.apply_symm_apply]
+    change ULift.up ((MonoidalClosed.curry' (spacesEdgeMap e)).app (op ⦋0⦌) PUnit.unit) = _
+    rw [spacesEdgeMap, MonoidalClosed.curry'_uncurry']
+    exact congrArg ULift.up ((SSet.unitHomEquiv ((ihom X).obj Y)).apply_symm_apply _)
+  have hedge : liftedEdge e = coherentNerveEdgeOfPoint (liftedPoint (spacesEdgeMap e)) := by
+    apply (coherentNerveEdgeEquiv _ _).injective
+    rw [hpt, coherentNerveEdgeOfPoint_eq, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  have h := congrArg Subtype.val hedge
+  rw [coherentNerveEdgeOfPoint_strictEdge] at h
+  have h' := congrArg (fun a ↦ (simplicialNerveEnrichmentULiftIso.{u, u + 1} KanCat.{u}).hom.app
+    (op ⦋1⦌) (SSet.yonedaEquiv a)) h
+  simp only [liftedEdge, Equiv.apply_symm_apply] at h'
+  rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
+    Iso.inv_hom_id] at h'
+  apply SSet.Edge.ext
+  rw [spacesEdge_edge_eq]
+  exact h'.symm
+
+/-- The underlying map of `spacesEdge f` is `f`. -/
+theorem spacesEdgeMap_spacesEdge {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex] (f : X ⟶ Y) :
+    spacesEdgeMap (spacesEdge f) = f :=
+  spacesEdge_injective X Y (spacesEdge_spacesEdgeMap (spacesEdge f))
+
+/-- **Edges of spaces are maps of Kan complexes.** The edges of `spaces` from `X` to `Y` are the
+maps `X ⟶ Y`, through `spacesEdge`, with inverse `spacesEdgeMap`. -/
+@[expose]
+def spacesEdgeEquiv (X Y : SSet.{u}) [X.KanComplex] [Y.KanComplex] :
+    (X ⟶ Y) ≃ SSet.Edge (spaces.ofKan (KanCat.of X)) (spaces.ofKan (KanCat.of Y)) where
+  toFun := spacesEdge
+  invFun := spacesEdgeMap
+  left_inv := spacesEdgeMap_spacesEdge
+  right_inv := spacesEdge_spacesEdgeMap
 
 @[simp]
 theorem spacesEdgeEquiv_apply {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex] (f : X ⟶ Y) :
     spacesEdgeEquiv X Y f = spacesEdge f :=
   rfl
+
+@[simp]
+theorem spacesEdgeEquiv_symm_apply {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex]
+    (e : SSet.Edge (spaces.ofKan (KanCat.of X)) (spaces.ofKan (KanCat.of Y))) :
+    (spacesEdgeEquiv X Y).symm e = spacesEdgeMap e :=
+  rfl
+
+/-- Every edge of `spaces` from `X` to `Y` is `spacesEdge` of exactly one map `X ⟶ Y`. -/
+theorem spacesEdge_bijective (X Y : SSet.{u}) [X.KanComplex] [Y.KanComplex] :
+    Function.Bijective (spacesEdge : (X ⟶ Y) → SSet.Edge _ _) :=
+  (spacesEdgeEquiv X Y).bijective
 
 /-- `spacesEdge` of an identity is the degenerate edge. -/
 theorem spacesEdge_id (X : SSet.{u}) [X.KanComplex] :
@@ -455,7 +460,8 @@ theorem spacesEdge_id (X : SSet.{u}) [X.KanComplex] :
 
 /-- The ordinary nerve simplex of a composable pair of maps of Kan complexes, a `2`-simplex of
 `spaces` with edges `spacesEdge f`, `spacesEdge g` and `spacesEdge (f ≫ g)`. -/
-noncomputable def spacesEdgeCompStruct {X Y Z : SSet.{u}} [X.KanComplex] [Y.KanComplex]
+@[expose]
+def spacesEdgeCompStruct {X Y Z : SSet.{u}} [X.KanComplex] [Y.KanComplex]
     [Z.KanComplex] (f : X ⟶ Y) (g : Y ⟶ Z) :
     (spacesEdge f).CompStruct (spacesEdge g) (spacesEdge (f ≫ g)) := by
   let c : ComposableArrows KanCat.{u} 2 := ComposableArrows.mk₂

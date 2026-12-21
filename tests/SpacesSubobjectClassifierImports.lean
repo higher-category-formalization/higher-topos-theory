@@ -63,7 +63,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.spacesTrueVertex_target
   , ``HigherToposTheory.isHFinal_spacesTrueVertex_iff
   , ``HigherToposTheory.spacesTrueArrow_eq_discreteSpaces
-  , ``HigherToposTheory.isMonomorphism_iff_exists_discreteFiber
+  , ``HigherToposTheory.isMonomorphism_spaces_iff_exists_discreteFiber
   , ``HigherToposTheory.discreteFiberSquare_rightEdge
   , ``HigherToposTheory.discreteFiberSquare_leftEdge ]
 
