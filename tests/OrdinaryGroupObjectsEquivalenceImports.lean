@@ -39,6 +39,8 @@ example : List Lean.Name :=
   , ``HigherToposTheory.IsSetGroupObject.isIso_toNerve
   , ``HigherToposTheory.IsSetGroupObject.groupNerveIso
   , ``HigherToposTheory.IsSetGroupObject.of_iso
+  , ``HigherToposTheory.isClosedUnderIsomorphisms_isSetGroupObject
+  , ``HigherToposTheory.IsSetGroupObject.isStrictSegal
   , ``HigherToposTheory.isSetGroupObject_groupNerve
   , ``HigherToposTheory.essImage_groupNerve
   , ``HigherToposTheory.groupNerveFullyFaithful
@@ -47,6 +49,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.groupNerveOneIso
   , ``HigherToposTheory.isOrdinaryGroupObject_iff_forall_isSetGroupObject
   , ``HigherToposTheory.barConstruction
+  , ``HigherToposTheory.barConstructionCompIso
   , ``HigherToposTheory.barConstructionHomIso
   , ``HigherToposTheory.barConstructionObjIso
   , ``HigherToposTheory.barConstruction_isEquivalence
@@ -78,4 +81,8 @@ example (C : Type u) [SmallCategory C] [CartesianMonoidalCategory C] : SmallCate
 
 example (C : Type u) [SmallCategory C] [CartesianMonoidalCategory C] :
     (barConstruction C).IsEquivalence :=
+  inferInstance
+
+-- The closure of `IsSetGroupObject` under isomorphisms is found by instance search.
+example : ObjectProperty.IsClosedUnderIsomorphisms (IsSetGroupObject : ObjectProperty SSet.{u}) :=
   inferInstance

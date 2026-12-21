@@ -5,6 +5,8 @@ import Mathlib.CategoryTheory.Limits.Types.Products
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 import Mathlib.Data.ZMod.Defs
+import Mathlib.CategoryTheory.Adjunction.Limits
+import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 
 /-!
 # Nerves of monoids as simplicial objects of `AsSmall Type`
@@ -21,10 +23,17 @@ products, and a binary fan of sets is a product exactly when its pairing map is 
 2. The nerve of the monoid `(ℕ, +)`, which is not a group, does not: for `S = {0, 1}` and
    `S′ = {0, 2}` the face fan `V(S) ← V([2]) → V(S′)` is not a product, since no `2`-simplex has
    first edge `1` and third edge `0`.
+3. HTT Example 7.2.2.2 under the printed hypothesis: for a small `C` with finite limits, through
+   the cartesian monoidal structure `CartesianMonoidalCategory.ofHasFiniteProducts`; and for a
+   large `C : Type (u + 1)` with `Category.{u} C` and finite limits, through the small category
+   `AsSmall.{u + 1} C`, whose finite products are carried over along `AsSmall.equiv`. The large
+   case applies to `C = Type u`.
 -/
 
 open CategoryTheory Limits Opposite HigherToposTheory SimplexCategory
 open scoped Simplicial
+
+universe u
 
 namespace OrdinaryGroupObjectsEquivalenceExamples
 
@@ -149,6 +158,41 @@ private theorem not_isGroupObject_natNerve :
   isEmpty_isLimit_faceBinaryFan_natNerve.false
     (((isGroupObject_nerveSimplicialObject_iff_isOrdinaryGroupObject _).1 h).2 2 {0, 1} {0, 2} 0
       (by decide) (by decide)).some
+
+/-! ### 3. The printed hypothesis: finite limits -/
+
+/-- HTT Example 7.2.2.2 for a small category with finite limits, using the cartesian monoidal
+structure given by finite products. -/
+example (C : Type u) [SmallCategory C] [HasFiniteLimits C] :
+    letI := CartesianMonoidalCategory.ofHasFiniteProducts (C := C)
+    SimplicialMap.IsCategoricalEquivalence
+      (nerveMap (barConstruction C) ≫ (groupObjectsNerveIso (C := C)).hom) :=
+  @isCategoricalEquivalence_nerveMap_barConstruction C _
+    (CartesianMonoidalCategory.ofHasFiniteProducts (C := C))
+
+/-- Finite products of a large category with finite limits, carried over to `AsSmall`. -/
+private theorem hasFiniteProducts_asSmall (C : Type (u + 1)) [Category.{u} C]
+    [HasFiniteLimits C] : HasFiniteProducts (AsSmall.{u + 1} C) :=
+  ⟨fun _ ↦ Adjunction.hasLimitsOfShape_of_equivalence AsSmall.equiv.inverse⟩
+
+/-- HTT Example 7.2.2.2 for a large category `C` with finite limits, through the small category
+`AsSmall.{u + 1} C`: `N(Grp(AsSmall C)) ⟶ Grp(N(AsSmall C))` is a categorical equivalence. -/
+private theorem isCategoricalEquivalence_asSmall (C : Type (u + 1)) [Category.{u} C]
+    [HasFiniteLimits C] :
+    letI := hasFiniteProducts_asSmall C
+    letI := CartesianMonoidalCategory.ofHasFiniteProducts (C := AsSmall.{u + 1} C)
+    SimplicialMap.IsCategoricalEquivalence (nerveMap (barConstruction (AsSmall.{u + 1} C)) ≫
+      (groupObjectsNerveIso (C := AsSmall.{u + 1} C)).hom) :=
+  @isCategoricalEquivalence_nerveMap_barConstruction (AsSmall.{u + 1} C) _
+    (@CartesianMonoidalCategory.ofHasFiniteProducts _ _ (hasFiniteProducts_asSmall C))
+
+/-- The large case applies to the category of sets `Type u`. -/
+example :
+    letI := hasFiniteProducts_asSmall (Type u)
+    letI := CartesianMonoidalCategory.ofHasFiniteProducts (C := AsSmall.{u + 1} (Type u))
+    SimplicialMap.IsCategoricalEquivalence (nerveMap (barConstruction (AsSmall.{u + 1} (Type u))) ≫
+      (groupObjectsNerveIso (C := AsSmall.{u + 1} (Type u))).hom) :=
+  isCategoricalEquivalence_asSmall (Type u)
 
 end
 

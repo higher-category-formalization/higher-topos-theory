@@ -22,8 +22,8 @@ presheaves of groups whose underlying presheaf of sets is representable (`essIma
   exactly when every simplicial set `Hom(Y, V_•)` satisfies `IsSetGroupObject`.
 * `barConstruction C : Grp C ⥤ IsOrdinaryGroupObject.FullSubcategory` sends a group object `G` to
   a simplicial object `B G` with `Hom(Y, B G) ≅ N(Hom(Y, G))`, the nerve of the group
-  `Hom(Y, G)`, naturally in `Y` (`barConstructionHomIso`). Its degree-`n` term is the power
-  `Gⁿ` (`barConstructionObjIso`).
+  `Hom(Y, G)`, naturally in `Y` and in `G` (`barConstructionCompIso`; `barConstructionHomIso`
+  at a single `Y`). Its degree-`n` term is the power `Gⁿ` (`barConstructionObjIso`).
 * `barConstruction` is an equivalence (`barConstruction_isEquivalence`): both sides embed fully
   faithfully into simplicial presheaves on `C`, by `Hom(-, V_•)` and by
   `Y ↦ N(Hom(Y, G))`, with the same essential image.
@@ -31,8 +31,10 @@ presheaves of groups whose underlying presheaf of sets is representable (`essIma
   `barConstruction`, followed by `groupObjectsNerveIso`, is a categorical equivalence
   `N(Grp C) ⟶ Grp(N(C))`.
 
-Universe scope: `C : Type u` with `SmallCategory C`. A large category enters through `AsSmall`
-at a higher universe.
+Universe scope: `C : Type u` with `SmallCategory C`. A large category `C : Type (u + 1)` with
+`Category.{u} C` enters through `AsSmall.{u + 1} C`, after finite products are carried over along
+`AsSmall.equiv`; `Examples/OrdinaryGroupObjectsEquivalence.lean` does this for a large `C` with
+finite limits.
 -/
 
 public section
@@ -175,15 +177,25 @@ private theorem essImage_nervePresheaves (V : (IsOrdinaryGroupObject (C := C)).F
 
 variable (C) in
 /-- The bar construction: the simplicial object `B G` of `C` with `Hom(Y, B G) ≅ N(Hom(Y, G))`,
-the nerve of the group `Hom(Y, G)`, naturally in `Y` (`barConstructionHomIso`). Its degree-`n`
-term is `Gⁿ` (`barConstructionObjIso`). -/
+the nerve of the group `Hom(Y, G)`, naturally in `Y` and in `G` (`barConstructionCompIso`;
+`barConstructionHomIso` at a single `Y`). Its degree-`n` term is `Gⁿ`
+(`barConstructionObjIso`). -/
 def barConstruction : Grp C ⥤ (IsOrdinaryGroupObject (C := C)).FullSubcategory :=
   Functor.essImage.liftFunctor (nervePresheaves C) (homPresheaves C) essImage_homPresheaves
 
-private def barConstructionCompIso : barConstruction C ⋙ homPresheaves C ≅ nervePresheaves C :=
+/-- The defining natural isomorphism of the bar construction: as simplicial presheaves on `C`,
+`[n] ↦ Hom(-, (B G)_n)` is `Y ↦ N(Hom(Y, G))`, naturally in `G`. Evaluated at `[n]` and `Y`, it
+is a natural bijection between `Y ⟶ (B G)_n` and the `n`-simplices of the nerve of the group
+`Y ⟶ G`. -/
+def barConstructionCompIso :
+    barConstruction C ⋙ (IsOrdinaryGroupObject (C := C)).ι ⋙
+        (Functor.whiskeringRight SimplexCategoryᵒᵖ C (Cᵒᵖ ⥤ Type u)).obj yoneda ≅
+      yonedaGrp ⋙ (Functor.whiskeringRight Cᵒᵖ GrpCat.{u} SSet.{u}).obj groupNerve ⋙
+        Functor.flipping.functor :=
   Functor.essImage.liftFunctorCompIso _ _ _
 
-/-- `Hom(Y, B G)` is the nerve of the group `Hom(Y, G)`, naturally in `Y`. -/
+/-- `Hom(Y, B G)` is the nerve of the group `Hom(Y, G)`, for a single `Y`; these are the
+components of `barConstructionCompIso`. -/
 def barConstructionHomIso (G : Grp C) (Y : C) :
     ((barConstruction C).obj G).obj ⋙ coyoneda.obj (op Y) ≅
       groupNerve.obj ((yonedaGrp.obj G).obj (op Y)) :=

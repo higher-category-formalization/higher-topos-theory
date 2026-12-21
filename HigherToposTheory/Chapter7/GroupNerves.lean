@@ -4,6 +4,8 @@ public import HigherToposTheory.Chapter7.OrdinaryGroupObjects
 public import Mathlib.Algebra.Category.Grp.Basic
 public import Mathlib.CategoryTheory.SingleObj
 public import Mathlib.Algebra.Group.MinimalAxioms
+public import Mathlib.AlgebraicTopology.SimplicialSet.StrictSegal
+public import Mathlib.CategoryTheory.ObjectProperty.ClosedUnderIsomorphisms
 
 /-!
 # Nerves of groups
@@ -30,7 +32,9 @@ the same images.
   onto the nerve of this group (`IsSetGroupObject.groupNerveIso`). Maps between such simplicial
   sets are determined by, and are isomorphisms when bijective on, `1`-simplices
   (`IsSetGroupObject.hom_ext`, `IsSetGroupObject.isIso_of_bijective`).
-* `essImage_groupNerve`: the essential image of `groupNerve` is `IsSetGroupObject`.
+* `essImage_groupNerve`: the essential image of `groupNerve` is `IsSetGroupObject`. The condition
+  is closed under isomorphisms, and implies Mathlib's `IsStrictSegal`
+  (`IsSetGroupObject.isStrictSegal`).
 * `groupNerveSimplexEquiv H n : (groupNerve.obj H) _⦋n⦌ ≃ (Fin n → H)` reads an `n`-simplex
   off its consecutive arrows, naturally in `H` (`groupNerveSimplexEquiv_naturality`);
   `groupNerveOneIso` identifies `1`-simplices with elements.
@@ -527,6 +531,23 @@ theorem IsSetGroupObject.of_iso {X Y : SSet.{u}} (hX : IsSetGroupObject X) (e : 
   refine (Function.Bijective.of_comp_iff _ (hb (op ⦋n⦌))).1 ?_
   rw [hc]
   exact ((hb _).prodMap (hb _)).comp (hX.2 n S T s hU hI hS hT)
+
+/-- `IsSetGroupObject` is closed under isomorphisms (`IsSetGroupObject.of_iso`). -/
+instance isClosedUnderIsomorphisms_isSetGroupObject :
+    ObjectProperty.IsClosedUnderIsomorphisms (IsSetGroupObject : ObjectProperty SSet.{u}) :=
+  ⟨fun e hX ↦ hX.of_iso e⟩
+
+/-- A simplicial set satisfying `IsSetGroupObject` is strict Segal (Mathlib's `IsStrictSegal`):
+its simplices are determined by their spines. -/
+theorem IsSetGroupObject.isStrictSegal {X : SSet.{u}} (hX : IsSetGroupObject X) :
+    X.IsStrictSegal :=
+  (SSet.StrictSegal.ofCore fun n ↦
+    { concat x s _ := (Equiv.ofBijective _ (hX.bijective_concat n)).symm (x, s)
+      map_mkOfSucc_zero_concat x s _ :=
+        congrArg Prod.fst ((Equiv.ofBijective _ (hX.bijective_concat n)).apply_symm_apply (x, s))
+      δ₀_concat x s _ :=
+        congrArg Prod.snd ((Equiv.ofBijective _ (hX.bijective_concat n)).apply_symm_apply (x, s))
+      injective h h₀ := (hX.bijective_concat n).1 (Prod.ext h h₀) }).isStrictSegal
 
 /-- The nerve of a group satisfies `IsSetGroupObject`. -/
 theorem isSetGroupObject_groupNerve (H : GrpCat.{u}) : IsSetGroupObject (groupNerve.obj H) :=
