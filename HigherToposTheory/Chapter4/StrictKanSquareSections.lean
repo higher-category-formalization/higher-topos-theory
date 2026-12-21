@@ -36,10 +36,14 @@ leg, by homotopy equivalences, and the map of strict pullbacks is a homotopy equ
 is the section-space computation behind the `Λ²₂` case of
 [HTT Theorem 4.2.4.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=275) for spaces.
 
-The two chart lemmas `squareConeChart_apex` and `squareConeChart_base` follow the proofs of
-the corresponding private lemmas in `Chapter6/LeftExactLocalizations/Forward.lean`, and
-`pointSectionSpaceIso_family` repeats the private lemma of the same name in
-`Chapter4/SpacesLimitExistence.lean`.
+Book-local copies, recorded as consolidation debt:
+* `cospanPosetInclusion`, `squareConeChart_apex` and `squareConeChart_base` repeat the private
+  `cospanInSquare`, `bookPullbackChart_apex` and `bookPullbackChart_base` of
+  `Chapter6/LeftExactLocalizations/Forward.lean`, which could use these public versions;
+* `pointSectionSpaceIso_family` repeats the private lemma of the same name in
+  `Chapter4/SpacesLimitExistence.lean`;
+* the two-out-of-three helpers for simplicial homotopy equivalences between Kan complexes
+  repeat private helpers of `Chapter5/TruncatedMorphisms.lean` and other modules.
 -/
 
 public section
@@ -217,13 +221,6 @@ private theorem hasSimplicialHomotopyInverse_iff_isIso {A B : SSet.{u}} [A.KanCo
     HasSimplicialHomotopyInverse f ↔ IsIso (toKanHomotopyCategory.map f) :=
   (isIso_toKanHomotopyCategory_map_iff_of_kan f).symm
 
-private theorem hasSimplicialHomotopyInverse_comp' {A B D : SSet.{u}} [A.KanComplex]
-    [B.KanComplex] [D.KanComplex] {f : A ⟶ B} {g : B ⟶ D} (hf : HasSimplicialHomotopyInverse f)
-    (hg : HasSimplicialHomotopyInverse g) : HasSimplicialHomotopyInverse (f ≫ g) := by
-  rw [hasSimplicialHomotopyInverse_iff_isIso] at hf hg ⊢
-  rw [Functor.map_comp]
-  infer_instance
-
 private theorem hasSimplicialHomotopyInverse_of_comp_right' {A B D : SSet.{u}} [A.KanComplex]
     [B.KanComplex] [D.KanComplex] {f : A ⟶ B} {g : B ⟶ D} (hg : HasSimplicialHomotopyInverse g)
     (hfg : HasSimplicialHomotopyInverse (f ≫ g)) : HasSimplicialHomotopyInverse f := by
@@ -252,6 +249,7 @@ private theorem fibration_sectionSpaceRestriction_of_leftFibrations {A B X Y : S
 /-! ### The square poset -/
 
 /-- The inclusion of the cospan poset into the square poset. -/
+@[expose]
 def cospanPosetInclusion : CospanPoset.{u} ⥤ SquarePoset.{u} where
   obj p := ⟨p.down.1⟩
   map h := homOfLE (show (⟨_⟩ : SquarePoset.{u}) ≤ ⟨_⟩ from leOfHom h)
@@ -383,19 +381,15 @@ private theorem strictSection_eqToHom {C : Type u} [Preorder C] (H : C ⥤ SSet.
   subst h
   simp
 
-private theorem kanComplex_pullback_of_fibration' {A B S : SSet.{u}} [B.KanComplex]
-    (f : A ⟶ S) [Fibration f] (g : B ⟶ S) : (pullback f g).KanComplex := by
-  have : Fibration (pullback.snd f g) := kanFibration_pullback_snd f g
-  exact isFibrant_of_fibration (pullback.snd f g)
-
 /-- Restriction of the sections of the relative nerve of a strict pullback square of Kan
-complexes, along the base `Λ²₂` of the left cone, is a simplicial homotopy equivalence when the
-right leg is a Kan fibration. -/
+complexes, along the base `Λ²₂` of the left cone, is a simplicial homotopy equivalence when one
+of the two legs into `(1, 1)` is a Kan fibration. -/
 theorem hasSimplicialHomotopyInverse_relativeNerve_squareConeRestriction
     (H : SquarePoset.{u} ⥤ SSet.{u}) (hH : ∀ a, (H.obj a).KanComplex)
     (f₁ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 0)⟩) (f₂ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(0, 1)⟩)
     (g₁ : (⟨(1, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) (g₂ : (⟨(0, 1)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩)
-    (hpb : IsPullback (H.map f₁) (H.map f₂) (H.map g₁) (H.map g₂)) [Fibration (H.map g₁)] :
+    (hpb : IsPullback (H.map f₁) (H.map f₂) (H.map g₁) (H.map g₂))
+    (hfib : Fibration (H.map g₁) ∨ Fibration (H.map g₂)) :
     HasSimplicialHomotopyInverse (sectionSpaceRestriction
       (simplicialLeftConeDiagram.app (Λ[2, 2] : SSet.{u})) (relativeNerveProjection H)
       squareConeChart) := by
@@ -449,7 +443,7 @@ theorem hasSimplicialHomotopyInverse_relativeNerve_squareConeRestriction
   -- gluing the sections over `Λ²₂` from the two edges
   have hglue := isPullback_sectionSpaceRestriction_of_isPushout horn₂₂.isPushout P β
   let ρ₁ := sectionSpaceRestriction (stdSimplex.δ (0 : Fin 2)) P e₁
-  have : Fibration ρ₁ := fibration_sectionSpaceRestriction_of_leftFibrations hP _ _
+  have hρ₁ : Fibration ρ₁ := fibration_sectionSpaceRestriction_of_leftFibrations hP _ _
   let ρ₂ := sectionSpaceRestriction (stdSimplex.δ (0 : Fin 2)) P e₂ ≫
     eqToHom (congrArg (sectionSpace P) (horn₂₂.isPushout.w_assoc β).symm)
   have hb : s₁ ≫ ρ₁ = H.map g₁ ≫ sc := by
@@ -460,33 +454,59 @@ theorem hasSimplicialHomotopyInverse_relativeNerve_squareConeRestriction
     rw [strictSection_restriction, strictSection_eqToHom H sq01 _ (hc.of_le
       (sq_le (by decide))) (horn₂₂.isPushout.w_assoc β).symm, show g₂ = homOfLE
       (sq_le (by decide)) from Subsingleton.elim _ _, map_strictSection]
-  have hpm := hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans (p := H.map g₁)
-    (t := H.map g₂) (p' := ρ₁) (t' := ρ₂) s₂ s₁ sc ha hb hs₂ hs₁ hsc
-  have : (pullback (H.map g₁) (H.map g₂)).KanComplex := kanComplex_pullback_of_fibration' _ _
-  have : (pullback ρ₁ ρ₂).KanComplex := kanComplex_pullback_of_fibration' _ _
-  have hsq : pullback.map (H.map g₁) (H.map g₂) ρ₁ ρ₂ s₁ s₂ sc hb.symm ha.symm ≫
-      hglue.isoPullback.inv = hpb.isoPullback.inv ≫ (sC ≫ sectionSpaceRestriction i P κ) := by
-    rw [Iso.comp_inv_eq, Category.assoc, Category.assoc, Iso.eq_inv_comp]
-    apply pullback.hom_ext
-    · have h₁ : (sC ≫ sectionSpaceRestriction i P κ) ≫ sectionSpaceRestriction horn₂₂.ι₀₂ P β =
-          H.map f₁ ≫ s₁ := by
-        rw [strictSection_restriction, strictSection_restriction, show f₁ = homOfLE
-          (sq_le (by decide)) from Subsingleton.elim _ _, map_strictSection]
-      simp only [Category.assoc, pullback.map, pullback.lift_fst,
-        IsPullback.isoPullback_hom_fst_assoc] at h₁ ⊢
-      exact h₁.symm.trans (congrArg (fun x ↦ sC ≫ sectionSpaceRestriction i P κ ≫ x)
-        hglue.isoPullback_hom_fst.symm)
-    · have h₂ : (sC ≫ sectionSpaceRestriction i P κ) ≫ sectionSpaceRestriction horn₂₂.ι₁₂ P β =
-          H.map f₂ ≫ s₂ := by
-        rw [strictSection_restriction, strictSection_restriction, show f₂ = homOfLE
-          (sq_le (by decide)) from Subsingleton.elim _ _, map_strictSection]
-      simp only [Category.assoc, pullback.map, pullback.lift_snd,
-        IsPullback.isoPullback_hom_snd_assoc] at h₂ ⊢
-      exact h₂.symm.trans (congrArg (fun x ↦ sC ≫ sectionSpaceRestriction i P κ ≫ x)
-        hglue.isoPullback_hom_snd.symm)
-  exact hasSimplicialHomotopyInverse_of_comp_left' hsC
-    (hasSimplicialHomotopyInverse_of_iso_square _ _ _ _ hsq hpm)
-
+  have h₁ : (sC ≫ sectionSpaceRestriction i P κ) ≫ sectionSpaceRestriction horn₂₂.ι₀₂ P β =
+      H.map f₁ ≫ s₁ := by
+    rw [strictSection_restriction, strictSection_restriction, show f₁ = homOfLE
+      (sq_le (by decide)) from Subsingleton.elim _ _, map_strictSection]
+  have h₂ : (sC ≫ sectionSpaceRestriction i P κ) ≫ sectionSpaceRestriction horn₂₂.ι₁₂ P β =
+      H.map f₂ ≫ s₂ := by
+    rw [strictSection_restriction, strictSection_restriction, show f₂ = homOfLE
+      (sq_le (by decide)) from Subsingleton.elim _ _, map_strictSection]
+  refine hasSimplicialHomotopyInverse_of_comp_left' hsC ?_
+  rcases hfib with hfib | hfib
+  · have hpm := hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans (p := H.map g₁)
+      (t := H.map g₂) (p' := ρ₁) (t' := ρ₂) s₂ s₁ sc ha hb hs₂ hs₁ hsc
+    have : Fibration (pullback.snd (H.map g₁) (H.map g₂)) := kanFibration_pullback_snd _ _
+    have : (pullback (H.map g₁) (H.map g₂)).KanComplex := isFibrant_of_fibration (pullback.snd _ _)
+    have : Fibration (pullback.snd ρ₁ ρ₂) := kanFibration_pullback_snd _ _
+    have : (pullback ρ₁ ρ₂).KanComplex := isFibrant_of_fibration (pullback.snd _ _)
+    have hsq : pullback.map (H.map g₁) (H.map g₂) ρ₁ ρ₂ s₁ s₂ sc hb.symm ha.symm ≫
+        hglue.isoPullback.inv = hpb.isoPullback.inv ≫ (sC ≫ sectionSpaceRestriction i P κ) := by
+      rw [Iso.comp_inv_eq, Category.assoc, Category.assoc, Iso.eq_inv_comp]
+      apply pullback.hom_ext
+      · simp only [Category.assoc, pullback.map, pullback.lift_fst,
+          IsPullback.isoPullback_hom_fst_assoc] at h₁ ⊢
+        exact h₁.symm.trans (congrArg (fun x ↦ sC ≫ sectionSpaceRestriction i P κ ≫ x)
+          hglue.isoPullback_hom_fst.symm)
+      · simp only [Category.assoc, pullback.map, pullback.lift_snd,
+          IsPullback.isoPullback_hom_snd_assoc] at h₂ ⊢
+        exact h₂.symm.trans (congrArg (fun x ↦ sC ≫ sectionSpaceRestriction i P κ ≫ x)
+          hglue.isoPullback_hom_snd.symm)
+    exact hasSimplicialHomotopyInverse_of_iso_square _ _ _ _ hsq hpm
+  · have : Fibration ρ₂ := by
+      have : Fibration (sectionSpaceRestriction (stdSimplex.δ (0 : Fin 2)) P e₂) :=
+        fibration_sectionSpaceRestriction_of_leftFibrations hP _ _
+      infer_instance
+    have hpm := hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans (p := H.map g₂)
+      (t := H.map g₁) (p' := ρ₂) (t' := ρ₁) s₁ s₂ sc hb ha hs₁ hs₂ hsc
+    have : Fibration (pullback.snd (H.map g₂) (H.map g₁)) := kanFibration_pullback_snd _ _
+    have : (pullback (H.map g₂) (H.map g₁)).KanComplex := isFibrant_of_fibration (pullback.snd _ _)
+    have : Fibration (pullback.snd ρ₂ ρ₁) := kanFibration_pullback_snd _ _
+    have : (pullback ρ₂ ρ₁).KanComplex := isFibrant_of_fibration (pullback.snd _ _)
+    have hsq : pullback.map (H.map g₂) (H.map g₁) ρ₂ ρ₁ s₂ s₁ sc ha.symm hb.symm ≫
+        hglue.flip.isoPullback.inv =
+          hpb.flip.isoPullback.inv ≫ (sC ≫ sectionSpaceRestriction i P κ) := by
+      rw [Iso.comp_inv_eq, Category.assoc, Category.assoc, Iso.eq_inv_comp]
+      apply pullback.hom_ext
+      · simp only [Category.assoc, pullback.map, pullback.lift_fst,
+          IsPullback.isoPullback_hom_fst_assoc] at h₂ ⊢
+        exact h₂.symm.trans (congrArg (fun x ↦ sC ≫ sectionSpaceRestriction i P κ ≫ x)
+          hglue.flip.isoPullback_hom_fst.symm)
+      · simp only [Category.assoc, pullback.map, pullback.lift_snd,
+          IsPullback.isoPullback_hom_snd_assoc] at h₁ ⊢
+        exact h₁.symm.trans (congrArg (fun x ↦ sC ≫ sectionSpaceRestriction i P κ ≫ x)
+          hglue.flip.isoPullback_hom_snd.symm)
+    exact hasSimplicialHomotopyInverse_of_iso_square _ _ _ _ hsq hpm
 end
 
 end HigherToposTheory

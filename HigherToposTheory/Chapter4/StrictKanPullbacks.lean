@@ -8,8 +8,7 @@ import all HigherToposTheory.Chapter5.CompactOpenSpaces
 import all HigherToposTheory.Chapter4.ClassifiedLeftFibrationLimits
 import all HigherToposTheory.Chapter4.NativeClassifiedLeftFibrationLimits
 import all HigherToposTheory.Chapter4.NerveHomotopyTheorems
-import all LeanFormalizations.Quasicategories.KappaRightExactUniverse
-import all HigherToposTheory.Chapter4.StrictKanSquareSections
+import all HigherToposTheory.Chapter4.PushoutPasting
 import HigherToposTheory.Chapter4.GeometricUniverseLift
 import HigherToposTheory.Chapter5.CorepresentableDiagramComparison
 
@@ -22,7 +21,11 @@ pullback and its right leg is a Kan fibration, this square in `spaces` is a pull
 (`isPullbackSquare_strictKanSquareNerve`). This is the case of the shape `Λ²₂` of
 [HTT Theorem 4.2.4.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=275) for the
 simplicial category of Kan complexes: the strict pullback of a cospan with a fibration leg is
-its homotopy pullback.
+its pullback in `spaces`. Either leg into the corner `S` may be the Kan fibration
+(`isPullbackSquare_strictKanSquareNerve_of_fibration_bottom`). The square is identified by its
+diagram (`strictSquareDiagram_obj₀₀`, `strictSquareDiagram_map₁` and their siblings), its
+vertices (`strictKanSquareNerve_vertex₀₀`, ...) and its edges (`strictKanSquareNerve_edge₁`,
+...), which are the nerve edges of the four maps (`strictKanDiagramNerve_edge`).
 
 The book proves Theorem 4.2.4.1 through Proposition 4.2.4.4 on diagram categories. Here the
 limit is tested instead with the section criterion of Corollary 3.3.3.3
@@ -221,10 +224,10 @@ theorem liftedSquareConeChart_apex :
     change UL.map (simplicialLeftConePoint.app (Λ[2, 2] : SSet.{u})) ≫
       (liftLeftConeIso.{u, u + 1} (Λ[2, 2] : SSet.{u})).hom ≫
         simplicialLeftConeFunctor.map (uliftHornIso.{u, u + 1} 2 2).hom = _
-    rw [← Category.assoc]
-    erw [h₁]
-    exact (Category.assoc _ _ _).trans (congrArg ((uliftStdIso.{u, u + 1} ⦋0⦌).hom ≫ ·)
-      (h₂.symm.trans (Category.id_comp _)))
+    exact (Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ simplicialLeftConeFunctor.map (uliftHornIso.{u, u + 1} 2 2).hom) h₁).trans
+        ((Category.assoc _ _ _).trans (congrArg ((uliftStdIso.{u, u + 1} ⦋0⦌).hom ≫ ·)
+          (h₂.symm.trans (Category.id_comp _)))))
   have hi : simplicialLeftConePoint.app (Λ[2, 2] : SSet.{u + 1}) ≫ liftedHornConeIso.inv =
       (uliftStdIso.{u, u + 1} ⦋0⦌).inv ≫
         UL.map (simplicialLeftConePoint.app (Λ[2, 2] : SSet.{u})) := by
@@ -234,14 +237,78 @@ theorem liftedSquareConeChart_apex :
   rw [squareConeChart_apex] at h'
   exact h'
 
+/-! ### The chart on the square -/
+
+private def squarePosetDown : SquarePoset.{u + 1} ⥤ SquarePoset.{u} where
+  obj p := ⟨p.down⟩
+  map h := homOfLE (ULift.up_le.2 (ULift.up_le.1 (leOfHom h)))
+
+private def squarePosetUp : SquarePoset.{u} ⥤ SquarePoset.{u + 1} where
+  obj p := ⟨p.down⟩
+  map h := homOfLE (ULift.up_le.2 (ULift.up_le.1 (leOfHom h)))
+
+/-- The nerve of the square poset of the next universe, as the lift of its nerve. -/
+private def squareNerveLift : nerve SquarePoset.{u + 1} ⟶ UL.obj (nerve SquarePoset.{u}) where
+  app _ := ↾fun σ ↦ ULift.up (σ ⋙ squarePosetDown)
+  naturality _ _ _ := rfl
+
+private def squareNerveLower : UL.obj (nerve SquarePoset.{u}) ⟶ nerve SquarePoset.{u + 1} where
+  app _ := ↾fun σ ↦ σ.down ⋙ squarePosetUp
+  naturality _ _ _ := rfl
+
+private theorem squareNerveLower_lift : squareNerveLower.{u} ≫ squareNerveLift = 𝟙 _ := by
+  apply NatTrans.ext
+  funext d
+  apply ConcreteCategory.hom_ext
+  intro σ
+  apply ULift.ext
+  exact CategoryTheory.Functor.ext (F := σ.down ⋙ squarePosetUp ⋙ squarePosetDown) (G := σ.down)
+    (fun _ ↦ rfl) (fun _ _ _ ↦ Subsingleton.elim _ _)
+
+private theorem squareNerveLift_lower : squareNerveLift.{u} ≫ squareNerveLower = 𝟙 _ := by
+  apply NatTrans.ext
+  funext d
+  apply ConcreteCategory.hom_ext
+  intro σ
+  exact CategoryTheory.Functor.ext (F := (σ ⋙ squarePosetDown) ⋙ squarePosetUp) (G := σ)
+    (fun _ ↦ rfl) (fun _ _ _ ↦ Subsingleton.elim _ _)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Read on `Δ¹ × Δ¹`, the lifted chart is the identification of `Δ¹ × Δ¹` with the nerve of
+the square poset. -/
+private theorem squareChart_eq :
+    horn22LeftConeIsoSquare.inv ≫ liftedSquareConeChart.{u} =
+      squareIsoNerve.hom ≫ squareNerveLift := by
+  have : IsSplitMono squareNerveLower.{u} := IsSplitMono.mk' ⟨_, squareNerveLower_lift⟩
+  rw [Iso.inv_comp_eq, ← cancel_mono squareNerveLower, Category.assoc, Category.assoc,
+    squareNerveLift_lower, Category.comp_id]
+  apply nerve_poset_join_hom_ext
+  · intro x
+    have h₁ := liftedSquareConeChart_apex.{u}
+    have h₂ := squareConeChart_apex.{u + 1}
+    change (simplicialLeftConePoint.app _ ≫ liftedSquareConeChart ≫ squareNerveLower).app _ x =
+      (simplicialLeftConePoint.app _ ≫ squareConeChart).app _ x
+    rw [h₂, ← Category.assoc, h₁]
+    exact ComposableArrows.ext₀ rfl
+  · intro y
+    have h₁ := liftedSquareConeChart_base.{u}
+    have h₂ := squareConeChart_base.{u + 1}
+    change (simplicialLeftConeDiagram.app _ ≫ liftedSquareConeChart ≫ squareNerveLower).app _ y =
+      (simplicialLeftConeDiagram.app _ ≫ squareConeChart).app _ y
+    rw [h₂, ← Category.assoc, h₁]
+    obtain ⟨x, hx⟩ := y
+    obtain ⟨k, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective x
+    fin_cases k <;> exact ComposableArrows.ext₀ rfl
+
 /-- **Strict pullbacks of Kan complexes are limits in spaces (cone form).** The cone in `spaces`
 on `Λ²₂` given by a strict diagram of Kan complexes on the square poset is a limit cone when
-the diagram is a strict pullback whose right leg `g₁` is a Kan fibration. -/
+the diagram is a strict pullback and one of its legs `g₁`, `g₂` is a Kan fibration. -/
 theorem isLimitDiagram_strictKanSquare (H : SquarePoset.{u} ⥤ SSet.{u})
     (hH : ∀ a, (H.obj a).KanComplex)
     (f₁ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 0)⟩) (f₂ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(0, 1)⟩)
     (g₁ : (⟨(1, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) (g₂ : (⟨(0, 1)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩)
-    (hpb : IsPullback (H.map f₁) (H.map f₂) (H.map g₁) (H.map g₂)) [Fibration (H.map g₁)] :
+    (hpb : IsPullback (H.map f₁) (H.map f₂) (H.map g₁) (H.map g₂))
+    (hfib : Fibration (H.map g₁) ∨ Fibration (H.map g₂)) :
     IsLimitDiagram (liftedSquareConeChart ≫ strictKanDiagramNerve H hH) := by
   refine (isLimitDiagram_iff_pointedSectionRestriction (K := (Λ[2, 2] : SSet.{u + 1}))
     (liftedSquareConeChart ≫ strictKanDiagramNerve H hH)).2 ?_
@@ -256,29 +323,32 @@ theorem isLimitDiagram_strictKanSquare (H : SquarePoset.{u} ⥤ SSet.{u})
     (leftFibrations_relativeNerveProjection _ hHop) _ _ _ _ liftedHornConeIso_inclusion]
   let : PreservesLimits SSet.opFunctor.{u} :=
     SSet.opEquivalence.toAdjunction.rightAdjoint_preservesLimits
-  have : Fibration ((H ⋙ SSet.opFunctor).map g₁) :=
-    (HomotopicalAlgebra.fibration_iff _).2
-      (fibrations_opFunctor_map ((HomotopicalAlgebra.fibration_iff _).1 inferInstance))
+  have hop : ∀ {X Y : SSet.{u}} (p : X ⟶ Y), Fibration p → Fibration (SSet.opFunctor.map p) :=
+    fun p hp ↦ (HomotopicalAlgebra.fibration_iff _).2
+      (fibrations_opFunctor_map ((HomotopicalAlgebra.fibration_iff p).1 hp))
   exact hasSimplicialHomotopyInverse_relativeNerve_squareConeRestriction (H ⋙ SSet.opFunctor)
-    hHop f₁ f₂ g₁ g₂ (hpb.map SSet.opFunctor)
+    hHop f₁ f₂ g₁ g₂ (hpb.map SSet.opFunctor) (hfib.imp (hop _) (hop _))
 
 /-- **Strict pullbacks of Kan complexes are pullbacks in spaces.** The square in `spaces` given
 by a strict diagram of Kan complexes on the square poset is a pullback square when the
-diagram is a strict pullback whose right leg is a Kan fibration. -/
+diagram is a strict pullback and one of its legs `g₁`, `g₂` is a Kan fibration. -/
 theorem isPullbackSquare_strictKanDiagram (H : SquarePoset.{u} ⥤ SSet.{u})
     (hH : ∀ a, (H.obj a).KanComplex)
     (f₁ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 0)⟩) (f₂ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(0, 1)⟩)
     (g₁ : (⟨(1, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) (g₂ : (⟨(0, 1)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩)
-    (hpb : IsPullback (H.map f₁) (H.map f₂) (H.map g₁) (H.map g₂)) [Fibration (H.map g₁)] :
+    (hpb : IsPullback (H.map f₁) (H.map f₂) (H.map g₁) (H.map g₂))
+    (hfib : Fibration (H.map g₁) ∨ Fibration (H.map g₂)) :
     IsPullbackSquare (horn22LeftConeIsoSquare.inv ≫ liftedSquareConeChart ≫
       strictKanDiagramNerve H hH) := by
   rw [IsPullbackSquare, Iso.hom_inv_id_assoc]
-  exact isLimitDiagram_strictKanSquare H hH f₁ f₂ g₁ g₂ hpb
+  exact isLimitDiagram_strictKanSquare H hH f₁ f₂ g₁ g₂ hpb hfib
 
 /-! ### Commutative squares of Kan complexes -/
 
-/-- The diagram on the square poset of a diagram on `[1] × [1]` given in two stages. -/
-private def squarePosetDiagram {D : Type*} [Category D] (G : Fin 2 ⥤ Fin 2 ⥤ D) :
+/-- The diagram on the square poset of a diagram on `[1] × [1]` given in two stages: the
+value at `(i, j)` is `(G.obj i).obj j`. -/
+@[expose]
+def squarePosetDiagram {D : Type*} [Category D] (G : Fin 2 ⥤ Fin 2 ⥤ D) :
     SquarePoset.{u} ⥤ D where
   obj p := (G.obj p.down.1).obj p.down.2
   map {p q} h := (G.map (homOfLE (leOfHom h).1)).app p.down.2 ≫
@@ -297,6 +367,7 @@ private def squarePosetDiagram {D : Type*} [Category D] (G : Fin 2 ⥤ Fin 2 ⥤
 
 /-- The diagram on the square poset of a commutative square `fst ≫ f = snd ≫ g`, with
 `(0, 0) ↦ P`, `(1, 0) ↦ A`, `(0, 1) ↦ B` and `(1, 1) ↦ S`. -/
+@[expose]
 def strictSquareDiagram {P A B S : SSet.{u}} (fst : P ⟶ A) (snd : P ⟶ B) (f : A ⟶ S)
     (g : B ⟶ S) (w : fst ≫ f = snd ≫ g) : SquarePoset.{u} ⥤ SSet.{u} :=
   squarePosetDiagram (ComposableArrows.mk₁ (ComposableArrows.homMk₁ fst g w.symm :
@@ -307,25 +378,45 @@ section StrictSquare
 variable {P A B S : SSet.{u}} (fst : P ⟶ A) (snd : P ⟶ B) (f : A ⟶ S) (g : B ⟶ S)
   (w : fst ≫ f = snd ≫ g)
 
-private theorem strictSquareDiagram_map₁ (h : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 0)⟩) :
+@[simp]
+theorem strictSquareDiagram_obj₀₀ : (strictSquareDiagram fst snd f g w).obj ⟨(0, 0)⟩ = P := rfl
+
+@[simp]
+theorem strictSquareDiagram_obj₁₀ : (strictSquareDiagram fst snd f g w).obj ⟨(1, 0)⟩ = A := rfl
+
+@[simp]
+theorem strictSquareDiagram_obj₀₁ : (strictSquareDiagram fst snd f g w).obj ⟨(0, 1)⟩ = B := rfl
+
+@[simp]
+theorem strictSquareDiagram_obj₁₁ : (strictSquareDiagram fst snd f g w).obj ⟨(1, 1)⟩ = S := rfl
+
+/-- The arrow from `(0, 0)` to `(1, 0)` is `fst`. -/
+@[simp]
+theorem strictSquareDiagram_map₁ (h : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 0)⟩) :
     (strictSquareDiagram fst snd f g w).map h = fst := by
   simp [strictSquareDiagram, squarePosetDiagram]
 
-private theorem strictSquareDiagram_map₂ (h : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(0, 1)⟩) :
+/-- The arrow from `(0, 0)` to `(0, 1)` is `snd`. -/
+@[simp]
+theorem strictSquareDiagram_map₂ (h : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(0, 1)⟩) :
     (strictSquareDiagram fst snd f g w).map h = snd := by
   simp [strictSquareDiagram, squarePosetDiagram]
 
-private theorem strictSquareDiagram_map₃ (h : (⟨(1, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) :
+/-- The arrow from `(1, 0)` to `(1, 1)` is `f`. -/
+@[simp]
+theorem strictSquareDiagram_map₃ (h : (⟨(1, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) :
     (strictSquareDiagram fst snd f g w).map h = f := by
   simp [strictSquareDiagram, squarePosetDiagram]
 
-private theorem strictSquareDiagram_map₄ (h : (⟨(0, 1)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) :
+/-- The arrow from `(0, 1)` to `(1, 1)` is `g`. -/
+@[simp]
+theorem strictSquareDiagram_map₄ (h : (⟨(0, 1)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) :
     (strictSquareDiagram fst snd f g w).map h = g := by
   simp [strictSquareDiagram, squarePosetDiagram]
 
-variable [P.KanComplex] [A.KanComplex] [B.KanComplex] [S.KanComplex]
-
-theorem strictSquareDiagram_kanComplex (a : SquarePoset.{u}) :
+/-- The values of the diagram of a commutative square of Kan complexes are Kan complexes. -/
+theorem strictSquareDiagram_kanComplex [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] (a : SquarePoset.{u}) :
     ((strictSquareDiagram fst snd f g w).obj a).KanComplex := by
   rcases a with ⟨⟨i, j⟩⟩
   fin_cases i <;> fin_cases j
@@ -336,17 +427,148 @@ theorem strictSquareDiagram_kanComplex (a : SquarePoset.{u}) :
 
 /-- The square in `spaces` of a commutative square of Kan complexes: the actual nerve of the
 strict diagram (`strictKanDiagramNerve`), read on `Δ¹ × Δ¹` through the left cone on `Λ²₂`.
-The cone point goes to `P` (`liftedSquareConeChart_apex`) and `Λ²₂` to the cospan
-`A ⟶ S ⟵ B` (`liftedSquareConeChart_base`). -/
-def strictKanSquareNerve : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ spaces.{u} :=
+Its vertex at `(i, j)` is the value of the diagram at `(i, j)`
+(`strictKanSquareNerve_vertex₀₀` and its siblings) and its edges are the nerve edges of the
+four maps (`strictKanSquareNerve_edge₁` and its siblings). -/
+@[expose]
+def strictKanSquareNerve [P.KanComplex] [A.KanComplex] [B.KanComplex] [S.KanComplex] :
+    (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ spaces.{u} :=
   horn22LeftConeIsoSquare.inv ≫ liftedSquareConeChart ≫
     strictKanDiagramNerve (strictSquareDiagram fst snd f g w)
       (strictSquareDiagram_kanComplex fst snd f g w)
 
-/-- **Strict pullbacks along Kan fibrations are pullbacks in spaces.** A strict pullback square
-of Kan complexes whose right leg `f` is a Kan fibration gives a pullback square in the
-infinity-category of spaces. This is the `Λ²₂` case of HTT Theorem 4.2.4.1 for spaces. -/
-theorem isPullbackSquare_strictKanSquareNerve (h : IsPullback fst snd f g) [Fibration f] :
+private theorem strictKanSquareNerve_eq [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] :
+    strictKanSquareNerve fst snd f g w = squareIsoNerve.hom ≫ squareNerveLift ≫
+      strictKanDiagramNerve (strictSquareDiagram fst snd f g w)
+        (strictSquareDiagram_kanComplex fst snd f g w) := by
+  unfold strictKanSquareNerve
+  exact (Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ strictKanDiagramNerve _ _) squareChart_eq).trans (Category.assoc _ _ _))
+
+private theorem strictKanSquareNerve_app [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] {n : ℕ} (x : ((Δ[1] : SSet.{u + 1}) ⊗ Δ[1]) _⦋n⦌) :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋n⦌) x =
+      (strictKanDiagramNerve (strictSquareDiagram fst snd f g w)
+        (strictSquareDiagram_kanComplex fst snd f g w)).app (op ⦋n⦌)
+          (squareNerveLift.app (op ⦋n⦌) (squareIsoNerve.hom.app (op ⦋n⦌) x)) := by
+  rw [strictKanSquareNerve_eq]
+  rfl
+
+/-- The vertex `(i, j)` of `Δ¹ × Δ¹`. -/
+@[expose]
+def squareTensorVertex (i j : Fin 2) : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌ :=
+  (stdSimplex.obj₀Equiv.symm i, stdSimplex.obj₀Equiv.symm j)
+
+private theorem strictKanSquareNerve_vertex [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] (i j : Fin 2) :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋0⦌) (squareTensorVertex i j) =
+      spaces.ofKan ((strictKanDiagram (strictSquareDiagram fst snd f g w)
+        (strictSquareDiagram_kanComplex fst snd f g w)).obj ⟨(i, j)⟩) := by
+  rw [strictKanSquareNerve_app, ← strictKanDiagramNerve_vertex]
+  congr 1
+
+/-- The vertex `(0, 0)` of the square is `P`. -/
+theorem strictKanSquareNerve_vertex₀₀ [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋0⦌) (squareTensorVertex 0 0) =
+      spaces.ofKan ⟨P, inferInstance⟩ :=
+  strictKanSquareNerve_vertex fst snd f g w 0 0
+
+/-- The vertex `(1, 0)` of the square is `A`. -/
+theorem strictKanSquareNerve_vertex₁₀ [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋0⦌) (squareTensorVertex 1 0) =
+      spaces.ofKan ⟨A, inferInstance⟩ :=
+  strictKanSquareNerve_vertex fst snd f g w 1 0
+
+/-- The vertex `(0, 1)` of the square is `B`. -/
+theorem strictKanSquareNerve_vertex₀₁ [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋0⦌) (squareTensorVertex 0 1) =
+      spaces.ofKan ⟨B, inferInstance⟩ :=
+  strictKanSquareNerve_vertex fst snd f g w 0 1
+
+/-- The vertex `(1, 1)` of the square is `S`. -/
+theorem strictKanSquareNerve_vertex₁₁ [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋0⦌) (squareTensorVertex 1 1) =
+      spaces.ofKan ⟨S, inferInstance⟩ :=
+  strictKanSquareNerve_vertex fst snd f g w 1 1
+
+/-- The edge of `Δ¹ × Δ¹` from `(i, j)` to `(k, l)`. -/
+@[expose]
+def squareTensorEdge (i j k l : Fin 2) (hik : i ≤ k) (hjl : j ≤ l) :
+    ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋1⦌ :=
+  (stdSimplex.edge 1 i k hik, stdSimplex.edge 1 j l hjl)
+
+private theorem strictKanSquareNerve_edge [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] {i j k l : Fin 2} (hik : i ≤ k) (hjl : j ≤ l)
+    (φ : (⟨(i, j)⟩ : SquarePoset.{u}) ⟶ ⟨(k, l)⟩) :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋1⦌) (squareTensorEdge i j k l hik hjl) =
+      (strictKanDiagramNerve (strictSquareDiagram fst snd f g w)
+        (strictSquareDiagram_kanComplex fst snd f g w)).app (op ⦋1⦌)
+          (ULift.up (ComposableArrows.mk₁ φ)) := by
+  rw [strictKanSquareNerve_app]
+  congr 1
+  exact ULift.ext (ComposableArrows.ext₁ rfl rfl (Subsingleton.elim _ _))
+
+/-- The edge of the square from `(0, 0)` to `(1, 0)` is the nerve edge of the arrow sent to
+`fst` (`strictSquareDiagram_map₁`, `strictKanDiagramNerve_edge`). -/
+theorem strictKanSquareNerve_edge₁ [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] (φ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 0)⟩) :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋1⦌)
+        (squareTensorEdge 0 0 1 0 (by decide) (by decide)) =
+      (strictKanDiagramNerve (strictSquareDiagram fst snd f g w)
+        (strictSquareDiagram_kanComplex fst snd f g w)).app (op ⦋1⦌)
+          (ULift.up (ComposableArrows.mk₁ φ)) :=
+  strictKanSquareNerve_edge fst snd f g w _ _ φ
+
+/-- The edge of the square from `(0, 0)` to `(0, 1)` is the nerve edge of the arrow sent to
+`snd`. -/
+theorem strictKanSquareNerve_edge₂ [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] (φ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(0, 1)⟩) :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋1⦌)
+        (squareTensorEdge 0 0 0 1 (by decide) (by decide)) =
+      (strictKanDiagramNerve (strictSquareDiagram fst snd f g w)
+        (strictSquareDiagram_kanComplex fst snd f g w)).app (op ⦋1⦌)
+          (ULift.up (ComposableArrows.mk₁ φ)) :=
+  strictKanSquareNerve_edge fst snd f g w _ _ φ
+
+/-- The edge of the square from `(1, 0)` to `(1, 1)` is the nerve edge of the arrow sent to
+`f`. -/
+theorem strictKanSquareNerve_edge₃ [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] (φ : (⟨(1, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋1⦌)
+        (squareTensorEdge 1 0 1 1 (by decide) (by decide)) =
+      (strictKanDiagramNerve (strictSquareDiagram fst snd f g w)
+        (strictSquareDiagram_kanComplex fst snd f g w)).app (op ⦋1⦌)
+          (ULift.up (ComposableArrows.mk₁ φ)) :=
+  strictKanSquareNerve_edge fst snd f g w _ _ φ
+
+/-- The edge of the square from `(0, 1)` to `(1, 1)` is the nerve edge of the arrow sent to
+`g`. -/
+theorem strictKanSquareNerve_edge₄ [P.KanComplex] [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] (φ : (⟨(0, 1)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 1)⟩) :
+    (strictKanSquareNerve fst snd f g w).app (op ⦋1⦌)
+        (squareTensorEdge 0 1 1 1 (by decide) (by decide)) =
+      (strictKanDiagramNerve (strictSquareDiagram fst snd f g w)
+        (strictSquareDiagram_kanComplex fst snd f g w)).app (op ⦋1⦌)
+          (ULift.up (ComposableArrows.mk₁ φ)) :=
+  strictKanSquareNerve_edge fst snd f g w _ _ φ
+
+variable {fst snd f g} in
+/-- The corner of a strict pullback opposite a Kan fibration into a Kan complex is a Kan
+complex. -/
+theorem kanComplex_of_isPullback [B.KanComplex] (h : IsPullback fst snd f g) [Fibration f] :
+    P.KanComplex := by
+  have : Fibration snd := (SSet.modelCategoryQuillen.fibration_iff _).2
+    ((SSet.modelCategoryQuillen.J.rlp).of_isPullback h
+      ((SSet.modelCategoryQuillen.fibration_iff f).1 inferInstance))
+  exact isFibrant_of_fibration snd
+
+private theorem isPullbackSquare_strictKanSquareNerve_of_or [P.KanComplex] [A.KanComplex]
+    [B.KanComplex] [S.KanComplex] (h : IsPullback fst snd f g) (hfib : Fibration f ∨ Fibration g) :
     IsPullbackSquare (strictKanSquareNerve fst snd f g h.w) := by
   let H := strictSquareDiagram fst snd f g h.w
   let f₁ : (⟨(0, 0)⟩ : SquarePoset.{u}) ⟶ ⟨(1, 0)⟩ := homOfLE (ULift.up_le.2 (by decide))
@@ -357,15 +579,35 @@ theorem isPullbackSquare_strictKanSquareNerve (h : IsPullback fst snd f g) [Fibr
   have h₂ := strictSquareDiagram_map₂ fst snd f g h.w f₂
   have h₃ := strictSquareDiagram_map₃ fst snd f g h.w g₁
   have h₄ := strictSquareDiagram_map₄ fst snd f g h.w g₂
-  have : Fibration (H.map g₁) := by
-    change Fibration ((strictSquareDiagram fst snd f g h.w).map g₁)
-    rwa [h₃]
-  refine isPullbackSquare_strictKanDiagram H _ f₁ f₂ g₁ g₂ ?_
-  change IsPullback ((strictSquareDiagram fst snd f g h.w).map f₁)
-    ((strictSquareDiagram fst snd f g h.w).map f₂) ((strictSquareDiagram fst snd f g h.w).map g₁)
-    ((strictSquareDiagram fst snd f g h.w).map g₂)
-  rw [h₁, h₂, h₃, h₄]
-  exact h
+  refine isPullbackSquare_strictKanDiagram H _ f₁ f₂ g₁ g₂ ?_ ?_
+  · change IsPullback ((strictSquareDiagram fst snd f g h.w).map f₁)
+      ((strictSquareDiagram fst snd f g h.w).map f₂) ((strictSquareDiagram fst snd f g h.w).map g₁)
+      ((strictSquareDiagram fst snd f g h.w).map g₂)
+    rw [h₁, h₂, h₃, h₄]
+    exact h
+  · change Fibration ((strictSquareDiagram fst snd f g h.w).map g₁) ∨
+      Fibration ((strictSquareDiagram fst snd f g h.w).map g₂)
+    rwa [h₃, h₄]
+
+/-- **Strict pullbacks along Kan fibrations are pullbacks in spaces.** A strict pullback square
+of Kan complexes whose right leg `f` is a Kan fibration gives a pullback square in the
+infinity-category of spaces. This is the `Λ²₂` case of HTT Theorem 4.2.4.1 for spaces. The
+corner `P` is a Kan complex by `kanComplex_of_isPullback`. -/
+theorem isPullbackSquare_strictKanSquareNerve [A.KanComplex] [B.KanComplex] [S.KanComplex]
+    (h : IsPullback fst snd f g) [Fibration f] :
+    haveI : P.KanComplex := kanComplex_of_isPullback h
+    IsPullbackSquare (strictKanSquareNerve fst snd f g h.w) :=
+  haveI : P.KanComplex := kanComplex_of_isPullback h
+  isPullbackSquare_strictKanSquareNerve_of_or fst snd f g h (Or.inl inferInstance)
+
+/-- The variant of `isPullbackSquare_strictKanSquareNerve` in which the bottom leg `g` is the
+Kan fibration, for the same square. -/
+theorem isPullbackSquare_strictKanSquareNerve_of_fibration_bottom [A.KanComplex] [B.KanComplex]
+    [S.KanComplex] (h : IsPullback fst snd f g) [Fibration g] :
+    haveI : P.KanComplex := kanComplex_of_isPullback h.flip
+    IsPullbackSquare (strictKanSquareNerve fst snd f g h.w) :=
+  haveI : P.KanComplex := kanComplex_of_isPullback h.flip
+  isPullbackSquare_strictKanSquareNerve_of_or fst snd f g h (Or.inr inferInstance)
 
 end StrictSquare
 
