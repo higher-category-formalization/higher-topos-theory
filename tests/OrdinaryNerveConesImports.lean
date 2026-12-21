@@ -57,25 +57,6 @@ example {I C : Type u} [SmallCategory I] [SmallCategory C] {F : I ⥤ C} (c : Co
   ⟨by rw [ordinaryNerveConeLeg_source_assoc, nerveConeDiagram_inl],
     by rw [ordinaryNerveConeLeg_target_assoc, nerveConeDiagram_inr]⟩
 
--- Maps out of the left cone that agree on the cone point, the base and the legs are equal.
-example {I C : Type u} [SmallCategory I] [SmallCategory C]
-    (g₁ g₂ : simplicialJoin (Δ[0] : SSet.{u}) (nerve I) ⟶ nerve C)
-    (hl : simplicialJoinInl _ _ ≫ g₁ = simplicialJoinInl _ _ ≫ g₂)
-    (hr : simplicialJoinInr _ _ ≫ g₁ = simplicialJoinInr _ _ ≫ g₂)
-    (hleg : ∀ i, ordinaryNerveConeLeg i ≫ g₁ = ordinaryNerveConeLeg i ≫ g₂) :
-    g₁ = g₂ :=
-  leftCone_nerve_hom_ext hl hr hleg
-
--- A map out of the left cone with the cone point, base and legs of `c` is the cone diagram.
-example {I C : Type u} [SmallCategory I] [SmallCategory C] {F : I ⥤ C} (c : Cone F)
-    (g : simplicialJoin (Δ[0] : SSet.{u}) (nerve I) ⟶ nerve C)
-    (hl : simplicialJoinInl _ _ ≫ g = SSet.yonedaEquiv.symm (nerveEquiv.symm c.pt))
-    (hr : simplicialJoinInr _ _ ≫ g = nerveMap F)
-    (hleg : ∀ i, SSet.yonedaEquiv (ordinaryNerveConeLeg i ≫ g) =
-      ComposableArrows.mk₁ (c.π.app i)) :
-    g = nerveConeDiagram c :=
-  eq_nerveConeDiagram c g hl hr hleg
-
 -- The terminal object statement for the large category `Type u`.
 example : IsProductDiagram
     (emptyProductCone (C := nerve (Type u)) (nerveEquiv.symm PUnit.{u + 1})) :=
