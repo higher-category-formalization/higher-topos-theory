@@ -8,7 +8,6 @@ public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import HigherToposTheory.Chapter4.PushoutPasting
 import all HigherToposTheory.Chapter4.OrdinaryNerveCocones
 import LeanFormalizations.Quasicategories.NerveJoin
-import LeanFormalizations.Quasicategories.SimplicialJoinRecognition
 import LeanFormalizations.Quasicategories.OvercategoryOpposite
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
@@ -26,7 +25,12 @@ ordinary-category comparison for the limit side of
   through `N(Cᵒᵖ) ≅ N(C)ᵒᵖ` (`nerveOpIso`) and `(Δ⁰ ⋆ K)ᵒᵖ ≅ Kᵒᵖ ⋆ Δ⁰`
   (`simplicialLeftConeOpIso`). The lemmas `nerveConeDiagram_inr`, `nerveConeDiagram_inl` and
   `nerveConeDiagram_leg` identify its restriction to `N(I)` with `nerveMap F`, its cone point
-  with `c.pt`, and its edge from the cone point to `i` with the leg `c.π.app i`.
+  with `c.pt`, and its edge from the cone point to `i` with the leg `c.π.app i`. The edge is
+  `ordinaryNerveConeLeg i`; `ordinaryNerveConeLeg_source` and `ordinaryNerveConeLeg_target` give
+  its endpoints.
+* `leftCone_nerve_hom_ext`: a map `Δ⁰ ⋆ N(I) ⟶ N(C)` is fixed by its cone point, its restriction
+  to `N(I)` and its legs. Hence `eq_nerveConeDiagram`: a map with the cone point, restriction and
+  legs of `c` is `nerveConeDiagram c`.
 * `isLimitDiagram_nerveConeDiagram_iff`: an ordinary cone is a limit exactly when its cone
   diagram is a Book limit diagram (`IsLimitDiagram`). The proof passes to opposites with
   `isLimitDiagram_iff_isColimitDiagram_opposite` and applies
@@ -39,7 +43,9 @@ ordinary-category comparison for the limit side of
   (`isLimitDiagram_nerveConeDiagram_pullbackCone_iff`), and terminal objects as empty products
   (`isProductDiagram_emptyProductCone_nerve_iff`, from `isFinal_nerve_iff_nonempty_isTerminal`).
 
-The categories `I` and `C` are small in the same universe, as in the cocone file.
+The categories `I` and `C` are small in the same universe, as in the cocone file; the terminal
+object statement holds for any category. The body of `ordinaryNerveCoconeLeg` is read through
+`import all` of `OrdinaryNerveCocones`.
 -/
 
 public section
@@ -213,6 +219,33 @@ private theorem stdSimplex_map_comp_ordinaryNerveConeLeg_target (i : I) :
   rw [ordinaryNerveConeLeg, reassoc_of% h1, reassoc_of% conePoint_nerveJoinIso_inr,
     simplicialJoinInr_naturality, Category.id_comp, Category.assoc]
 
+private theorem vertex0_eq_δ : vertex0 = SimplexCategory.δ (1 : Fin 2) := by
+  ext x
+  fin_cases x
+  rfl
+
+private theorem vertex1_eq_δ : vertex1 = SimplexCategory.δ (0 : Fin 2) := by
+  ext x
+  fin_cases x
+  rfl
+
+/-- The leg at `i` starts at the cone point. -/
+@[reassoc]
+theorem ordinaryNerveConeLeg_source (i : I) :
+    stdSimplex.δ (1 : Fin 2) ≫ ordinaryNerveConeLeg i = simplicialJoinInl _ _ := by
+  change SSet.stdSimplex.map (SimplexCategory.δ (1 : Fin 2)) ≫ _ = _
+  rw [← vertex0_eq_δ]
+  exact stdSimplex_map_comp_ordinaryNerveConeLeg_source i
+
+/-- The leg at `i` ends at the vertex of `N(I)` named by `i`. -/
+@[reassoc]
+theorem ordinaryNerveConeLeg_target (i : I) :
+    stdSimplex.δ (0 : Fin 2) ≫ ordinaryNerveConeLeg i =
+      SSet.yonedaEquiv.symm (nerveEquiv.symm i) ≫ simplicialJoinInr _ _ := by
+  change SSet.stdSimplex.map (SimplexCategory.δ (0 : Fin 2)) ≫ _ = _
+  rw [← vertex1_eq_δ, ← nerveVertex_eq]
+  exact stdSimplex_map_comp_ordinaryNerveConeLeg_target i
+
 /-- `N(A) ⋆ Δ⁰ ≅ N(A ⋆ [0])`. -/
 private def rightConeNerveIso (A : Type u) [SmallCategory A] :
     simplicialJoin (nerve A) (Δ[0] : SSet.{u}) ≅ nerve (Join A conePoint.{u}) :=
@@ -239,6 +272,8 @@ private theorem inr_rightConeNerveIso (A : Type u) [SmallCategory A] :
     (𝟙 (nerve A) ×ₘ (SSet.stdSimplex.isoNerve.{u} 0).hom) ≫ (nerveJoinIso A conePoint.{u}).inv = _
   rw [reassoc_of% simplicialJoinInr_naturality, h]
 
+-- `ordinaryNerveCoconeLeg` is not exposed; the `change` below unfolds its body from
+-- `OrdinaryNerveCocones` through `import all`. Changes to that definition require changes here.
 private theorem ordinaryNerveCoconeLeg_rightConeNerveIso {A : Type u} [SmallCategory A] (a : A) :
     ordinaryNerveCoconeLeg a ≫ (rightConeNerveIso A).hom =
       SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (Join.edge a (ULift.up 0 : conePoint.{u}))) := by
@@ -332,6 +367,115 @@ theorem nerveConeDiagram_leg {F : I ⥤ C} (c : Cone F) (i : I) :
     ((nerveOpIso_hom_app_obj C _ 1).trans rfl) ?_
   exact (nerveOpIso_hom_app_map C _ _).trans rfl
 
+/-! ### Uniqueness of the cone diagram -/
+
+/-- Two maps between nerves of small categories agree once they agree on every edge
+`mk₁ φ`: both come from functors, since the nerve is fully faithful. -/
+private theorem nerve_hom_ext_mk₁ {A : Type u} [SmallCategory A] {f g : nerve A ⟶ nerve C}
+    (h : ∀ {x y : A} (φ : x ⟶ y), f.app (op ⦋1⦌) (ComposableArrows.mk₁ φ) =
+      g.app (op ⦋1⦌) (ComposableArrows.mk₁ φ)) : f = g := by
+  obtain ⟨F, rfl⟩ := nerveFunctor.map_surjective (X := Cat.of A) (Y := Cat.of C) f
+  obtain ⟨G, rfl⟩ := nerveFunctor.map_surjective (X := Cat.of A) (Y := Cat.of C) g
+  have hobj : ∀ x : A, F.toFunctor.obj x = G.toFunctor.obj x := fun x ↦ by
+    have := congrArg (fun Z : ComposableArrows C 1 ↦ Z.obj 0) (h (𝟙 x))
+    simpa [nerveFunctor_map, nerveMap_app_mk₁] using this
+  congr 1
+  apply Cat.Hom.ext
+  refine CategoryTheory.Functor.ext hobj ?_
+  intro x y φ
+  have h' : ComposableArrows.mk₁ (F.toFunctor.map φ) =
+      ComposableArrows.mk₁ (G.toFunctor.map φ) := by
+    have := h φ
+    rwa [nerveFunctor_map, nerveFunctor_map, nerveMap_app_mk₁, nerveMap_app_mk₁] at this
+  have := Functor.congr_hom h' (homOfLE (by decide : (0 : Fin 2) ≤ 1))
+  simpa using this
+
+/-- `N([0] ⋆ A) ⟶ Δ⁰ ⋆ N(A)`, the comparison through which `ordinaryNerveConeLeg` is defined. -/
+private def leftConeNerveComparison (A : Type u) [SmallCategory A] :
+    nerve (Join conePoint.{u} A) ⟶ simplicialJoin (Δ[0] : SSet.{u}) (nerve A) :=
+  (nerveJoinIso conePoint.{u} A).hom ≫
+    simplicialJoinBifunctor.map ((SSet.stdSimplex.isoNerve.{u} 0).inv ×ₘ 𝟙 (nerve A))
+
+private theorem inclLeft_leftConeNerveComparison (A : Type u) [SmallCategory A] :
+    nerveMap (Join.inclLeft conePoint.{u} A) ≫ leftConeNerveComparison A =
+      (SSet.stdSimplex.isoNerve.{u} 0).inv ≫ simplicialJoinInl _ _ := by
+  rw [leftConeNerveComparison, reassoc_of% conePoint_nerveJoinIso_inl,
+    simplicialJoinInl_naturality]
+
+private theorem inclRight_leftConeNerveComparison (A : Type u) [SmallCategory A] :
+    nerveMap (Join.inclRight conePoint.{u} A) ≫ leftConeNerveComparison A =
+      simplicialJoinInr _ _ := by
+  rw [leftConeNerveComparison, reassoc_of% conePoint_nerveJoinIso_inr,
+    simplicialJoinInr_naturality, Category.id_comp]
+
+private instance (A : Type u) [SmallCategory A] : IsIso (leftConeNerveComparison A) := by
+  have : IsIso (simplicialJoinBifunctor.map
+      ((SSet.stdSimplex.isoNerve.{u} 0).inv ×ₘ 𝟙 (nerve A))) :=
+    (simplicialJoinBifunctor.mapIso ((SSet.stdSimplex.isoNerve.{u} 0).symm.prod
+      (Iso.refl (nerve A)))).isIso_hom
+  rw [leftConeNerveComparison]
+  infer_instance
+
+private theorem nerveMap_comp_app_mk₁ {A B : Type u} [SmallCategory A] [SmallCategory B]
+    {X : SSet.{u}} (G : A ⥤ B) (h : nerve B ⟶ X) {x y : A} (f : x ⟶ y) :
+    (nerveMap G ≫ h).app (op ⦋1⦌) (ComposableArrows.mk₁ f : (nerve A) _⦋1⦌) =
+      h.app (op ⦋1⦌) (ComposableArrows.mk₁ (G.map f) : (nerve B) _⦋1⦌) :=
+  congrArg (fun z ↦ h.app (op ⦋1⦌) z) (nerveMap_app_mk₁ G f)
+
+/-- A map from the left cone `Δ⁰ ⋆ N(I)` to the nerve of a small category is determined by
+three pieces of data: the image of the cone point, the restriction to `N(I)`, and the image of
+each leg `ordinaryNerveConeLeg i`. The left cone is the nerve of `[0] ⋆ I`, every morphism of
+which is a morphism of `[0]`, a morphism of `I` or the unique morphism from the cone point to
+some `i`, and a map of nerves is fixed by its values on edges. -/
+theorem leftCone_nerve_hom_ext {g₁ g₂ : simplicialJoin (Δ[0] : SSet.{u}) (nerve I) ⟶ nerve C}
+    (hl : simplicialJoinInl _ _ ≫ g₁ = simplicialJoinInl _ _ ≫ g₂)
+    (hr : simplicialJoinInr _ _ ≫ g₁ = simplicialJoinInr _ _ ≫ g₂)
+    (hleg : ∀ i : I, ordinaryNerveConeLeg i ≫ g₁ = ordinaryNerveConeLeg i ≫ g₂) :
+    g₁ = g₂ := by
+  rw [← cancel_epi (leftConeNerveComparison I)]
+  apply nerve_hom_ext_mk₁
+  intro x y φ
+  induction φ with
+  | left a b f =>
+    have key : nerveMap (Join.inclLeft conePoint.{u} I) ≫ leftConeNerveComparison I ≫ g₁ =
+        nerveMap (Join.inclLeft conePoint.{u} I) ≫ leftConeNerveComparison I ≫ g₂ := by
+      rw [reassoc_of% inclLeft_leftConeNerveComparison,
+        reassoc_of% inclLeft_leftConeNerveComparison, hl]
+    have := congrArg (fun h ↦ h.app (op ⦋1⦌) (ComposableArrows.mk₁ f)) key
+    simpa only [nerveMap_comp_app_mk₁] using this
+  | right a b f =>
+    have key : nerveMap (Join.inclRight conePoint.{u} I) ≫ leftConeNerveComparison I ≫ g₁ =
+        nerveMap (Join.inclRight conePoint.{u} I) ≫ leftConeNerveComparison I ≫ g₂ := by
+      rw [reassoc_of% inclRight_leftConeNerveComparison,
+        reassoc_of% inclRight_leftConeNerveComparison, hr]
+    have := congrArg (fun h ↦ h.app (op ⦋1⦌) (ComposableArrows.mk₁ f)) key
+    simpa only [nerveMap_comp_app_mk₁] using this
+  | edge c i =>
+    obtain ⟨c⟩ := c
+    obtain rfl : c = 0 := Subsingleton.elim _ _
+    have e : ∀ g : simplicialJoin (Δ[0] : SSet.{u}) (nerve I) ⟶ nerve C,
+        (leftConeNerveComparison I ≫ g).app (op ⦋1⦌)
+            (ComposableArrows.mk₁ (Join.edge (ULift.up 0 : conePoint.{u}) i)) =
+          SSet.yonedaEquiv (ordinaryNerveConeLeg i ≫ g) := by
+      intro g
+      rw [ordinaryNerveConeLeg, Category.assoc, Category.assoc, SSet.yonedaEquiv_comp]
+      erw [Equiv.apply_symm_apply]
+      rfl
+    rw [e, e, hleg]
+
+/-- `nerveConeDiagram c` is characterized by its cone point `c.pt`, its restriction
+`nerveMap F` to `N(I)` and its legs `c.π.app i`: any map `Δ⁰ ⋆ N(I) ⟶ N(C)` with these three
+values equals it. -/
+theorem eq_nerveConeDiagram {F : I ⥤ C} (c : Cone F)
+    (g : simplicialJoin (Δ[0] : SSet.{u}) (nerve I) ⟶ nerve C)
+    (hl : simplicialJoinInl _ _ ≫ g = SSet.yonedaEquiv.symm (nerveEquiv.symm c.pt))
+    (hr : simplicialJoinInr _ _ ≫ g = nerveMap F)
+    (hleg : ∀ i, SSet.yonedaEquiv (ordinaryNerveConeLeg i ≫ g) =
+      ComposableArrows.mk₁ (c.π.app i)) :
+    g = nerveConeDiagram c :=
+  leftCone_nerve_hom_ext (by rw [hl, nerveConeDiagram_inl]) (by rw [hr, nerveConeDiagram_inr])
+    (fun i ↦ SSet.yonedaEquiv.injective ((hleg i).trans (nerveConeDiagram_leg c i).symm))
+
 /-! ### Shape changes, products, pullbacks and final objects -/
 
 /-- A cone over a diagram whose shape `J` is equivalent to a small category `I` is a limit
@@ -367,9 +511,9 @@ theorem isLimitDiagram_nerveConeDiagram_pullbackCone_iff {X Y Z : C} {f : X ⟶ 
   isLimitDiagram_nerveConeDiagram_whisker_iff _ c
 
 /-- An object of an ordinary category is terminal exactly when it is a product of the empty
-family in the nerve. -/
-theorem isProductDiagram_emptyProductCone_nerve_iff (X : C) :
-    IsProductDiagram (emptyProductCone (C := nerve C) (nerveEquiv.symm X)) ↔
+family in the nerve. Here the category need not be small. -/
+theorem isProductDiagram_emptyProductCone_nerve_iff {D : Type*} [Category* D] (X : D) :
+    IsProductDiagram (emptyProductCone (C := nerve D) (nerveEquiv.symm X)) ↔
       Nonempty (IsTerminal X) :=
   (isFinal_iff_isProductDiagram_emptyProductCone _).symm.trans
     (isFinal_nerve_iff_nonempty_isTerminal X)
