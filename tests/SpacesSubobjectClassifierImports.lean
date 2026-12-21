@@ -61,6 +61,10 @@ example : List Lean.Name :=
   , ``HigherToposTheory.exists_isInfinityLimit_spaces_horn22
   , ``HigherToposTheory.rightFibrations_spacesMonoTarget
   , ``HigherToposTheory.spacesTrueVertex_target
-  , ``HigherToposTheory.isHFinal_spacesTrueVertex_iff ]
+  , ``HigherToposTheory.isHFinal_spacesTrueVertex_iff
+  , ``HigherToposTheory.spacesTrueArrow_eq_discreteSpaces
+  , ``HigherToposTheory.isMonomorphism_iff_exists_discreteFiber
+  , ``HigherToposTheory.discreteFiberSquare_rightEdge
+  , ``HigherToposTheory.discreteFiberSquare_leftEdge ]
 
 end SpacesSubobjectClassifierImportTests

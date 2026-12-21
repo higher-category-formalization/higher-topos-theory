@@ -14,6 +14,7 @@ module
 public import HigherToposTheory.Chapter1.DiscreteSpaces
 public import HigherToposTheory.Chapter3.PointedSpacesClassifier
 public import HigherToposTheory.Chapter4.StrictKanPullbacks
+public import HigherToposTheory.Chapter5.SpacesEdges
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
 public import HigherToposTheory.Chapter6.ClassifyingObjects
 public import LeanFormalizations.Quasicategories.ComponentSubcomplex
@@ -39,7 +40,9 @@ rests on.
   the strict Kan pullback theorem `isPullbackSquare_strictKanSquareNerve`).
 * A map of Kan complexes is a monomorphism of `spaces` (a `(-1)`-truncated map, Remark 5.5.6.9)
   exactly when it is, up to a simplicial homotopy equivalence of its source, the inclusion of
-  such a union of components (`isMonomorphism_spacesEdge_iff_exists_discreteFiber`).
+  such a union of components (`isMonomorphism_spacesEdge_iff_exists_discreteFiber`). Every arrow
+  of `spaces` comes from a unique map of Kan complexes (`spacesEdge_bijective`), so this
+  describes all monomorphisms of `spaces` (`isMonomorphism_iff_exists_discreteFiber`).
 
 The inclusion of the point `true` into `{0, 1}` is a monomorphism, so it is an object of the
 subcategory `O^(mono)` of Definition 6.1.6.1. The example follows from the finality of that
@@ -53,7 +56,10 @@ object (`isSubobjectClassifier_of_isHFinal`). Toward that finality:
   `O^(mono) → spaces` there is homotopy discrete, and a strict fiber map into it is bijective
   on components (`isHFinal_spacesTrueVertex_iff`).
 
-The homotopy discreteness of those fibers and the bijection on components are not proved here.
+The strict square cutting out a union of components has the inclusion of `true` as its right
+edge (`discreteFiberSquare_rightEdge`), and that inclusion is the image of a function of sets
+(`spacesTrueArrow_eq_discreteSpaces`). The homotopy discreteness of the fibers and the bijection
+on components are not proved here.
 -/
 
 @[expose] public section
@@ -438,6 +444,57 @@ theorem spacesTrueArrow_target :
     SSet.yonedaEquiv.symm (spacesEdge (discreteKanPoint (ULift.up.{u} true))).edge) = _
   rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
   exact (spacesEdge _).tgt_eq
+
+/-- The inclusion of `true` is the image of the function from the point to `{0, 1}` with value
+`true` under the functor from sets to spaces (`discreteSpaces`). -/
+theorem spacesTrueArrow_eq_discreteSpaces :
+    spacesTrueArrow.{u} = SSet.yonedaEquiv.symm (discreteSpaces.{u}.app (op ⦋1⦌)
+      (ComposableArrows.mk₁ (↾fun _ : PUnit.{u + 1} ↦ (⟨true⟩ : ULift.{u} Bool)))) := by
+  rw [spacesTrueArrow, spacesEdge_edge_eq]
+  congr 1
+  refine Eq.trans ?_ (discreteSpaces_app _ _).symm
+  congr 1
+  exact ComposableArrows.ext₁ rfl rfl rfl
+
+/-- **Monomorphisms of spaces, for every arrow.** Every arrow of `spaces` between Kan complexes
+is `spacesEdge` of a unique map (`spacesEdge_bijective`). It is a monomorphism exactly when
+that map is, up to a simplicial homotopy equivalence of its source, the inclusion of a union of
+path components of its target. -/
+theorem isMonomorphism_iff_exists_discreteFiber {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex]
+    (e : SSet.Edge (spaces.ofKan (KanCat.of X)) (spaces.ofKan (KanCat.of Y))) :
+    IsMonomorphism e ↔
+      ∃ (f : X ⟶ Y) (χ : Y ⟶ (discreteKan (ULift.{u} Bool)).obj)
+        (g : X ⟶ discreteFiber χ ⟨true⟩), spacesEdge f = e ∧
+          g ≫ (discreteFiber χ ⟨true⟩).ι = f ∧ HasSimplicialHomotopyInverse g := by
+  obtain ⟨f, rfl⟩ := (spacesEdge_bijective X Y).2 e
+  rw [isMonomorphism_spacesEdge_iff_exists_discreteFiber]
+  constructor
+  · rintro ⟨χ, g, hg, hinv⟩
+    exact ⟨f, χ, g, rfl, hg, hinv⟩
+  · rintro ⟨f', χ, g, hf', hg, hinv⟩
+    obtain rfl := (spacesEdge_bijective X Y).1 hf'
+    exact ⟨χ, g, hg, hinv⟩
+
+/-- The right edge of the pullback square of `isPullbackSquare_discreteFiber` for the label
+`true` is the inclusion of `true` into `{0, 1}`. -/
+theorem discreteFiberSquare_rightEdge {Y : SSet.{u}} [Y.KanComplex]
+    (χ : Y ⟶ (discreteKan (ULift.{u} Bool)).obj) :
+    SSet.yonedaEquiv.symm ((strictKanSquareNerve (discreteFiberToPoint χ ⟨true⟩)
+        (discreteFiber χ ⟨true⟩).ι (discreteKanPoint ⟨true⟩) χ
+        (isPullback_discreteFiber χ ⟨true⟩).w).app (op ⦋1⦌)
+          (squareTensorEdge 1 0 1 1 (by decide) (by decide))) = spacesTrueArrow.{u} := by
+  rw [strictKanSquareNerve_edge₃_eq_spacesEdge]
+  rfl
+
+/-- The left edge of that square is the inclusion of the union of components labelled `true`. -/
+theorem discreteFiberSquare_leftEdge {Y : SSet.{u}} [Y.KanComplex]
+    (χ : Y ⟶ (discreteKan (ULift.{u} Bool)).obj) :
+    (strictKanSquareNerve (discreteFiberToPoint χ ⟨true⟩)
+        (discreteFiber χ ⟨true⟩).ι (discreteKanPoint ⟨true⟩) χ
+        (isPullback_discreteFiber χ ⟨true⟩).w).app (op ⦋1⦌)
+          (squareTensorEdge 0 0 0 1 (by decide) (by decide)) =
+      (spacesEdge (discreteFiber χ ⟨true⟩).ι).edge :=
+  strictKanSquareNerve_edge₂_eq_spacesEdge _ _ _ _ _
 
 /-- **Reduction of HTT Example 6.1.6.2.** The discrete space `{0, 1}` is a subobject classifier
 of `spaces` as soon as the inclusion of `true` is a final object of `O^(mono)`. -/
