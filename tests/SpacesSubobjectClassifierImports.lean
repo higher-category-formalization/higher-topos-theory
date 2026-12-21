@@ -33,11 +33,17 @@ example : Prop :=
 
 example : List Lean.Name :=
   [ ``HigherToposTheory.discreteFiber
+  , ``HigherToposTheory.mem_discreteFiber_iff
   , ``HigherToposTheory.mem_discreteFiber_iff_of_edge
   , ``HigherToposTheory.mem_discreteFiber_iff_vertex
+  , ``HigherToposTheory.discreteLabelComponents
+  , ``HigherToposTheory.discreteFiber_eq_componentSubcomplex
   , ``HigherToposTheory.discreteKanPoint
   , ``HigherToposTheory.discreteFiberToPoint
   , ``HigherToposTheory.isPullback_discreteFiber
+  , ``HigherToposTheory.fibration_discreteKanPoint
+  , ``HigherToposTheory.fibration_discreteFiber_ι
+  , ``HigherToposTheory.kanComplex_discreteFiber
   , ``HigherToposTheory.isPullbackSquare_discreteFiber
   , ``HigherToposTheory.isTruncatedKanMap_discreteFiber_ι
   , ``HigherToposTheory.isTruncatedKanMap_neg_one_iff_exists_discreteFiber
@@ -51,6 +57,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.isSubobjectClassifier_of_isHFinal
   , ``HigherToposTheory.hasSimplicialHomotopyInverse_iff_bijective_mapπ₀
   , ``HigherToposTheory.isDiscreteObject_spaces_discreteKan
+  , ``HigherToposTheory.exists_isInfinityLimit_spaces
   , ``HigherToposTheory.exists_isInfinityLimit_spaces_horn22
   , ``HigherToposTheory.rightFibrations_spacesMonoTarget
   , ``HigherToposTheory.spacesTrueVertex_target

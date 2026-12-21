@@ -16,8 +16,11 @@ The characterization of monomorphisms of `spaces` by unions of path components
   components of the point has at most one vertex, while a simplicial homotopy equivalence
   induces a bijection on path components and the two-point space has two of them.
 
-The last example computes a union of components cut out by a label that is not the identity:
+Another example computes a union of components cut out by a label that is not the identity:
 on the discrete space on `Fin 3`, the label "is zero" cuts out exactly the vertex `0`.
+
+Finally, the size hypothesis of `exists_isInfinityLimit_spaces` holds for a finite shape in
+`SSet.{u + 1}`: every diagram on `Δ[1]` in `spaces.{u}` has a limit.
 -/
 
 open CategoryTheory HomotopicalAlgebra Limits SSet
@@ -74,5 +77,11 @@ example (i : ULift.{u} (Fin 3)) :
   rw [mem_discreteFiber_iff]
   change (⟨decide (i.down = 0)⟩ : ULift.{u} Bool) = ⟨true⟩ ↔ _
   simp
+
+/-- Every diagram on `Δ[1]` in `spaces` has a limit: the simplices of `Δ[1]` form finite, hence
+`u`-small, types. -/
+example (p : (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u}) : ∃ c, IsInfinityLimit p c :=
+  haveI : FunctorToTypes.Small.{u} (Δ[1] : SSet.{u + 1}) := fun _ ↦ inferInstance
+  exists_isInfinityLimit_spaces p
 
 end HigherToposTheory.Examples.SpacesSubobjectClassifier

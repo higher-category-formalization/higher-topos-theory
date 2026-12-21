@@ -16,21 +16,13 @@ public import HigherToposTheory.Chapter3.PointedSpacesClassifier
 public import HigherToposTheory.Chapter4.StrictKanPullbacks
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
 public import HigherToposTheory.Chapter6.ClassifyingObjects
+public import LeanFormalizations.Quasicategories.ComponentSubcomplex
 
 import all HigherToposTheory.Chapter5.TruncatedMorphisms
 import all HigherToposTheory.Chapter6.ClassifyingObjects
 import all HigherToposTheory.Chapter1.SimplicialGeometricComponents
-import HigherToposTheory.Chapter2.NCategories
 import HigherToposTheory.Chapter2.LowKanTruncation
-import HigherToposTheory.Chapter1.GeometricKanComparison
-import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
-import HigherToposTheory.Chapter2.RightMappingComparison
-import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import HigherToposTheory.Chapter4.SpacesLimitExistence
-import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
-import LeanFormalizations.Quasicategories.MappingSpacesKan
-import LeanFormalizations.Quasicategories.OneSidedFibrationKanFibers
-import HigherToposTheory.Chapter5.TruncatedObjects
 import LeanFormalizations.CompleteSegalSpaces.DiscreteFibrations
 
 /-!
@@ -57,8 +49,9 @@ object (`isSubobjectClassifier_of_isHFinal`). Toward that finality:
   is bijective on path components (`hasSimplicialHomotopyInverse_iff_bijective_mapπ₀`);
 * mapping spaces of `spaces` into a discrete space are discrete
   (`isDiscreteObject_spaces_discreteKan`);
-* so, if the fibers of `O^(mono) → spaces` are homotopy discrete, the finality is equivalent to
-  a bijection on components over each object of `spaces` (`isHFinal_spacesTrueVertex_iff`).
+* so the finality is equivalent to two conditions over each object of `spaces`: the fiber of
+  `O^(mono) → spaces` there is homotopy discrete, and a strict fiber map into it is bijective
+  on components (`isHFinal_spacesTrueVertex_iff`).
 
 The homotopy discreteness of those fibers and the bijection on components are not proved here.
 -/
@@ -121,6 +114,21 @@ theorem mem_discreteFiber_iff_vertex (χ : Y ⟶ (discreteKan A).obj) (a : A) {n
     σ ∈ (discreteFiber χ a).obj _ ↔
       Y.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0).op σ ∈ (discreteFiber χ a).obj _ := by
   rw [mem_discreteFiber_iff, mem_discreteFiber_iff, discreteLabel_map]
+
+/-- The components of `Y` labelled `a`. -/
+def discreteLabelComponents (χ : Y ⟶ (discreteKan A).obj) (a : A) : π₀ Y → Prop :=
+  π₀.lift (fun y ↦ χ.app _ y = a) (fun _ _ e ↦ propext (mem_discreteFiber_iff_of_edge χ a e))
+
+/-- `discreteFiber χ a` is the union of components of lean-formalizations' `componentSubcomplex`
+for the components labelled `a`. -/
+theorem discreteFiber_eq_componentSubcomplex (χ : Y ⟶ (discreteKan A).obj) (a : A) :
+    discreteFiber χ a =
+      LeanFormalizations.Quasicategories.componentSubcomplex (discreteLabelComponents χ a) := by
+  ext ⟨n⟩ σ
+  rw [LeanFormalizations.Quasicategories.mem_componentSubcomplex_iff _ σ
+    (SimplexCategory.const ⦋0⦌ n 0), mem_discreteFiber_iff]
+  change _ ↔ χ.app _ (Y.map _ σ) = a
+  rw [discreteLabel_map]
 
 /-- The point `a` of the discrete space on `A`. -/
 def discreteKanPoint (a : A) : onePointSpace.{u}.obj ⟶ (discreteKan A).obj :=
@@ -318,8 +326,8 @@ theorem isTruncatedKanMap_neg_one_iff_exists_discreteFiber {X Y : SSet.{u}} [X.K
     rw [Category.comp_id]
     exact homotopyRefl _
 
-/-- **HTT Remark 5.5.6.9 for monomorphisms.** A map of Kan complexes is a monomorphism of
-`spaces` exactly when it is, up to a simplicial homotopy equivalence of its source, the
+/-- **Monomorphisms of spaces (through Remark 5.5.6.9).** A map of Kan complexes is a monomorphism
+of `spaces` exactly when it is, up to a simplicial homotopy equivalence of its source, the
 inclusion of a union of path components of its target. -/
 theorem isMonomorphism_spacesEdge_iff_exists_discreteFiber {X Y : SSet.{u}} [X.KanComplex]
     [Y.KanComplex] (f : X ⟶ Y) :
@@ -375,11 +383,8 @@ theorem hasSimplicialHomotopyInverse_iff_bijective_mapπ₀ {X Y : SSet.{u}} [X.
     HasSimplicialHomotopyInverse f ↔ Function.Bijective (mapπ₀ f) := by
   let K := LeanFormalizations.Quasicategories.toKanHomotopyCategory.{u}
   constructor
-  · intro hf
-    have hw : simplicialGeometricWeakEquivalences f :=
-      (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map f).2
-        ((LeanFormalizations.Quasicategories.isIso_toKanHomotopyCategory_map_iff_of_kan f).2 hf)
-    exact (isIso_iff_bijective _).1 (simplicialGeometricWeakEquivalences_invertedBy_components f hw)
+  · exact fun hf ↦ bijective_mapπ₀_of_localized_isIso K f
+      ((LeanFormalizations.Quasicategories.isIso_toKanHomotopyCategory_map_iff_of_kan f).2 hf)
   · intro hf
     have : SSet.KanComplex ((Functor.const SimplexCategoryᵒᵖ).obj (π₀ X)) := kanComplex_const _
     have : SSet.KanComplex ((Functor.const SimplexCategoryᵒᵖ).obj (π₀ Y)) := kanComplex_const _
@@ -442,14 +447,20 @@ theorem isSubobjectClassifier_of_isHFinal (h : SimplicialMap.IsHFinal spacesTrue
 
 /-! ### Reducing the finality to the fibers of `O^(mono)` -/
 
-/-- Pullbacks exist in `spaces`. -/
-theorem exists_isInfinityLimit_spaces_horn22 (p : (Λ[2, 2] : SSet.{u + 1}) ⟶ spaces.{u}) :
-    ∃ c, IsInfinityLimit p c := by
-  let : FunctorToTypes.Small.{u} (Λ[2, 2] : SSet.{u + 1}) := fun _ ↦ inferInstance
+/-- Every small diagram in `spaces` has a limit, in the sense of an object of the overcategory
+(HTT Definition 1.2.13.4), through the limit cone of `exists_limitDiagram_spaces`. -/
+theorem exists_isInfinityLimit_spaces {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (p : K ⟶ spaces.{u}) : ∃ c, IsInfinityLimit p c := by
   obtain ⟨q, hq, _, hL⟩ := exists_limitDiagram_spaces p
   refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩, ?_⟩
   apply (isInfinityLimit_iff_isLimitDiagram _ _).2
   simpa only [Equiv.apply_symm_apply] using hL
+
+/-- Pullbacks exist in `spaces`. -/
+theorem exists_isInfinityLimit_spaces_horn22 (p : (Λ[2, 2] : SSet.{u + 1}) ⟶ spaces.{u}) :
+    ∃ c, IsInfinityLimit p c :=
+  haveI : FunctorToTypes.Small.{u} (Λ[2, 2] : SSet.{u + 1}) := fun _ ↦ inferInstance
+  exists_isInfinityLimit_spaces p
 
 /-- The target projection of `O^(mono)` for `spaces` is a right fibration. -/
 theorem rightFibrations_spacesMonoTarget :
@@ -479,18 +490,20 @@ private theorem isHomotopyTruncated_overcategoryFiber {C : SSet.{u}} [C.Quasicat
   exact (isHomotopyTruncated_iff_of_simplicialHomotopyEquivalence
     (hasSimplicialHomotopyInverse_of_isIso (rightMappingSpaceIso d y).hom) k).1 (hy d)
 
-/-- **The finality in Example 6.1.6.2, reduced to components.** Suppose that every fiber of
-`O^(mono) → spaces` is homotopy discrete. Then the inclusion of `true` is a final object of
-`O^(mono)` exactly when, over every vertex `d` of `spaces`, the map from the fiber of the
-overcategory of that object to the fiber of `O^(mono)` is bijective on path components. The
-first fiber is equivalent to the mapping space from `d` to `{0, 1}`, which is discrete
-(`isDiscreteObject_spaces_discreteKan`). -/
-theorem isHFinal_spacesTrueVertex_iff
-    (hfib : ∀ d : spaces.{u} _⦋0⦌, IsHomotopyTruncated 0
-      (pullback (arrowClassPullbackTarget (monomorphismArrows spaces.{u}))
-        (SSet.const d : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u}))) :
-    SimplicialMap.IsHFinal spacesTrueVertex.{u} ↔ ∀ d : spaces.{u} _⦋0⦌,
-      Function.Bijective (mapπ₀ (rightFibrationSliceFiberMap
+/-- **The finality in Example 6.1.6.2, reduced to components.** The inclusion of `true` is a final
+object of `O^(mono)` exactly when two conditions hold over every vertex `d` of `spaces`. The
+strict fiber of `O^(mono) → spaces` over `d` is homotopy discrete. The map to it from the fiber
+over `d` of the overcategory of that object is bijective on path components. The first fiber is
+equivalent to the mapping space from `d` to `{0, 1}`, which is discrete
+(`isDiscreteObject_spaces_discreteKan`). The first condition is therefore necessary as well:
+finality makes the fiber map a simplicial homotopy equivalence from a homotopy discrete
+source. -/
+theorem isHFinal_spacesTrueVertex_iff :
+    SimplicialMap.IsHFinal spacesTrueVertex.{u} ↔
+      (∀ d : spaces.{u} _⦋0⦌, IsHomotopyTruncated 0
+        (pullback (arrowClassPullbackTarget (monomorphismArrows spaces.{u}))
+          (SSet.const d : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u}))) ∧
+      ∀ d : spaces.{u} _⦋0⦌, Function.Bijective (mapπ₀ (rightFibrationSliceFiberMap
         (arrowClassPullbackTarget (monomorphismArrows spaces.{u})) spacesTrueVertex d)) := by
   have : (Δ[0] : SSet.{u + 1}).KanComplex :=
     LeanFormalizations.Quasicategories.kanComplex_standardPoint
@@ -501,7 +514,8 @@ theorem isHFinal_spacesTrueVertex_iff
     (LeanFormalizations.Quasicategories.rightFibrations_le_innerFibrations _ hp)
   let : (arrowClassPullbackSubcategory (monomorphismArrows spaces.{u}) :
     SSet.{u + 1}).Quasicategory := SSet.quasicategory_of_innerFibration p
-  rw [SimplicialMap.isHFinal_iff_isFinal, isFinal_iff_rlp_rightFibrationSliceFiberMap p]
+  rw [SimplicialMap.isHFinal_iff_isFinal, isFinal_iff_rlp_rightFibrationSliceFiberMap p,
+    ← forall_and]
   refine forall_congr' fun d ↦ ?_
   let v := spacesTrueVertex.{u}
   let q := LeanFormalizations.Quasicategories.leftJoinExtensionsProjection
@@ -530,9 +544,15 @@ theorem isHFinal_spacesTrueVertex_iff
     LeanFormalizations.Quasicategories.rightFibrations.of_isPullback
       (isPullback_vertexFiberMap _ _ _ rfl (SSet.const d))
       (LeanFormalizations.Quasicategories.rightFibrations_leftJoinExtensionsProjection _)
-  rw [← hasSimplicialHomotopyInverse_iff_bijective_mapπ₀ hsrc (hfib d)]
-  exact ⟨LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_rlp_monomorphisms _,
-    rlp_monomorphisms_of_rightFibrations_of_hasSimplicialHomotopyInverse _ hr⟩
+  constructor
+  · intro h
+    have hr' :=
+      LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_rlp_monomorphisms _ h
+    have hfib := (isHomotopyTruncated_iff_of_simplicialHomotopyEquivalence hr' 0).1 hsrc
+    exact ⟨hfib, (hasSimplicialHomotopyInverse_iff_bijective_mapπ₀ hsrc hfib _).1 hr'⟩
+  · rintro ⟨hfib, hb⟩
+    exact rlp_monomorphisms_of_rightFibrations_of_hasSimplicialHomotopyInverse _ hr
+      ((hasSimplicialHomotopyInverse_iff_bijective_mapπ₀ hsrc hfib _).2 hb)
 
 end
 
