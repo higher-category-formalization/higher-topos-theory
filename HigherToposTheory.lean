@@ -718,6 +718,8 @@ public import HigherToposTheory.Chapter4.NativeColimitSpaceTotalHomotopyType
 public import HigherToposTheory.Chapter4.CofinalPointedColimits
 public import HigherToposTheory.Chapter4.SpacesColimitExistence
 public import HigherToposTheory.Chapter4.SpacesLimitExistence
+public import HigherToposTheory.Chapter4.StrictKanSquareSections
+public import HigherToposTheory.Chapter4.StrictKanPullbacks
 public import HigherToposTheory.Chapter2.LeftFibrationTransportSquare
 public import HigherToposTheory.Chapter4.DiagramSectionTransport
 public import HigherToposTheory.Chapter4.LimitSectionNaturality
