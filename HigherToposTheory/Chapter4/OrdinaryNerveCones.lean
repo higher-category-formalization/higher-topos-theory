@@ -459,7 +459,6 @@ theorem leftCone_nerve_hom_ext {g₁ g₂ : simplicialJoin (Δ[0] : SSet.{u}) (n
           SSet.yonedaEquiv (ordinaryNerveConeLeg i ≫ g) := by
       intro g
       rw [ordinaryNerveConeLeg, Category.assoc, Category.assoc, SSet.yonedaEquiv_comp]
-      erw [Equiv.apply_symm_apply]
       rfl
     rw [e, e, hleg]
 
