@@ -1,7 +1,17 @@
+/-
+Copyright (c) 2026 The lean-formalizations contributors.
+SPDX-License-Identifier: Apache-2.0
+
+The proof of `isPullback_discreteFiber` follows the proof of
+`SSet.Subcomplex.isPullback_fromPreimage` in
+LeanFormalizations/Quasicategories/SimplicialSubcomplexPullbacks.lean in lean-formalizations at
+revision add9228c0df77a23adcc9653d123929c556bdde1.
+See LICENSES/lean-formalizations-Apache-2.0.txt.
+The other declarations of this module are not adapted from lean-formalizations.
+-/
 module
 
 public import HigherToposTheory.Chapter1.DiscreteSpaces
-public import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 public import HigherToposTheory.Chapter3.PointedSpacesClassifier
 public import HigherToposTheory.Chapter4.StrictKanPullbacks
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
@@ -31,8 +41,8 @@ rests on.
   such a union of components (`isMonomorphism_spacesEdge_iff_exists_discreteFiber`).
 
 The inclusion of the point `true` into `{0, 1}` is a monomorphism, so it is an object of the
-subcategory `O^(mono)` of Definition 6.1.6.1. The example is the finality of that object
-(`isSubobjectClassifier_of_isHFinal`), which is not proved here.
+subcategory `O^(mono)` of Definition 6.1.6.1. The example follows from the finality of that
+object (`isSubobjectClassifier_of_isHFinal`). That finality is not proved here.
 -/
 
 @[expose] public section
