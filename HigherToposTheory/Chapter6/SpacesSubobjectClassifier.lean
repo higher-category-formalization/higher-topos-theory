@@ -493,11 +493,11 @@ private theorem isHomotopyTruncated_overcategoryFiber {C : SSet.{u}} [C.Quasicat
 /-- **The finality in Example 6.1.6.2, reduced to components.** The inclusion of `true` is a final
 object of `O^(mono)` exactly when two conditions hold over every vertex `d` of `spaces`. The
 strict fiber of `O^(mono) → spaces` over `d` is homotopy discrete. The map to it from the fiber
-over `d` of the overcategory of that object is bijective on path components. The first fiber is
-equivalent to the mapping space from `d` to `{0, 1}`, which is discrete
-(`isDiscreteObject_spaces_discreteKan`). The first condition is therefore necessary as well:
-finality makes the fiber map a simplicial homotopy equivalence from a homotopy discrete
-source. -/
+over `d` of the overcategory of that object is bijective on path components. The overcategory
+fiber, the source of that map, is equivalent to the mapping space from `d` to `{0, 1}`, which
+is discrete (`isDiscreteObject_spaces_discreteKan`). The first condition is therefore necessary
+as well: finality makes the fiber map a simplicial homotopy equivalence from a homotopy
+discrete source. -/
 theorem isHFinal_spacesTrueVertex_iff :
     SimplicialMap.IsHFinal spacesTrueVertex.{u} ↔
       (∀ d : spaces.{u} _⦋0⦌, IsHomotopyTruncated 0
