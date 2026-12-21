@@ -54,7 +54,7 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-! ### Section 1: Homotopy invariance of colimit diagrams, fixed-target slice colimits, and
+/-! ### Section 1: Homotopy invariance of colimit and limit diagrams, fixed-target slice colimits, and
 uniqueness of Cartesian cylinders -/
 
 /-- Endpoint vertex of an edge `f : Δ[1] ⟶ X` as a point `Δ[0] ⟶ X`: `0` is source, `1` is target. -/
@@ -156,6 +156,40 @@ theorem isColimitDiagram_comp_iff_of_areHomotopic {K D C : SSet.{u}} [C.Quasicat
     {g g' : D ⟶ C} (h : AreHomotopic g g') (q : simplicialRightCone K ⟶ D) :
     IsColimitDiagram (q ≫ g) ↔ IsColimitDiagram (q ≫ g') :=
   isColimitDiagram_iff_of_areHomotopic (h.comp_left q)
+
+/-- Homotopic diagrams on a left cone `Δ⁰ ⋆ K` are limit diagrams together. This is the dual of
+`isColimitDiagram_iff_of_areHomotopic`. -/
+theorem isLimitDiagram_iff_of_areHomotopic {K C : SSet.{u}} [C.Quasicategory]
+    {p q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C} (h : AreHomotopic p q) :
+    IsLimitDiagram p ↔ IsLimitDiagram q := by
+  obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq
+    ((areHomotopic_iff_functionSpaceIsoClass_eq p q).1 h)
+  let L : SSet.{u} := simplicialJoin (Δ[0] : SSet.{u}) K
+  let J : SSet.{u} := SSet.coherentIso.{u}
+  let H' : L ⟶ (ihom J).obj C := curry ((β_ J L).hom ≫ H)
+  let ev (x : J _⦋0⦌) : (ihom J).obj C ⟶ C :=
+    (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C ≫ (pointIhomIso C).hom
+  have hEvEq (x : J _⦋0⦌) :
+      H' ≫ ev x = lift (𝟙 L) (SSet.const x) ≫ H := by
+    change curry ((β_ J L).hom ≫ H) ≫
+      (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C ≫ (pointIhomIso C).hom = _
+    rw [← Category.assoc]
+    dsimp only [pointIhomIso]
+    change lift (stdSimplex.isTerminalObj₀.from L) (𝟙 L) ≫
+      uncurry (curry ((β_ J L).hom ≫ H) ≫
+        (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C) = _
+    rw [uncurry_pre_app, uncurry_curry, ← Category.assoc, ← Category.assoc]
+    congr 1
+  have hEvCat (x : J _⦋0⦌) : SSet.categoricalEquivalences (ev x) :=
+    SSet.categoricalEquivalences.comp_mem _ _
+      ((SSet.categoricalEquivalences_iff_pre (SSet.const x)).1
+        (coherentIso_endpoint_categoricalEquivalence x) C)
+      (SSet.categoricalEquivalences.of_isIso _)
+  have e0 : H' ≫ ev SSet.coherentIso.x₀ = p := (hEvEq SSet.coherentIso.x₀).trans h₀
+  have e1 : H' ≫ ev SSet.coherentIso.x₁ = q := (hEvEq SSet.coherentIso.x₁).trans h₁
+  rw [← e0, ← e1]
+  exact (isLimitDiagram_comp_iff_of_categoricalEquivalences (hEvCat SSet.coherentIso.x₀) H').trans
+    (isLimitDiagram_comp_iff_of_categoricalEquivalences (hEvCat SSet.coherentIso.x₁) H').symm
 
 /-- Source projection from the strict arrow fiber `fixedTargetArrowFiber y` (`X^{/y} ⟶ X`). -/
 abbrev fixedTargetSource {X : SSet.{u}} (y : (Δ[0] : SSet.{u}) ⟶ X) :

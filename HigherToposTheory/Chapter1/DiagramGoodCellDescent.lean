@@ -183,7 +183,7 @@ private noncomputable def Presentation.target_isColimit_map (a : X ⟶ Y) :
 
 /-- A map out of a compact object under the source factors through a small
 lower stage of the target over the given change of root. -/
-private theorem Presentation.exists_factor {P : Under X} [IsCardinalPresentable P κ] (a : X ⟶ Y)
+theorem Presentation.exists_factor {P : Under X} [IsCardinalPresentable P κ] (a : X ⟶ Y)
     (h : P ⟶ (Under.map a).obj Q) (B : SmallLowerSet D.Vertex κ) :
     ∃ (E : SmallLowerSet D.Vertex κ) (_ : B ≤ E)
       (lift : P ⟶ (Under.map a).obj (D.stages.obj E)),
@@ -196,7 +196,7 @@ private theorem Presentation.exists_factor {P : Under X} [IsCardinalPresentable 
 /-- Fewer than κ equations between maps out of compact objects can be imposed
 at a single later lower stage. Each pair may have a different source and a
 different change of root. -/
-private theorem Presentation.exists_equalities {I : Type w} (hI : HasCardinalLT I κ)
+theorem Presentation.exists_equalities {I : Type w} (hI : HasCardinalLT I κ)
     (B : SmallLowerSet D.Vertex κ)
     {X : I → A} (a : ∀ i, X i ⟶ Y) (P : ∀ i, Under (X i))
     (hP : ∀ i, IsCardinalPresentable (P i) κ)
@@ -552,7 +552,7 @@ variable [LocallySmall.{w} A] {f : F ⟶ H}
   (T : ∀ j : J, GoodPresentation S κ (Under.mk (f.app j)))
 
 /-- Regard the small lower colimits of a good tree as a system of stages. -/
-noncomputable def lowerStagePresentation {X : A} {Q : Under X}
+@[expose] noncomputable def lowerStagePresentation {X : A} {Q : Under X}
     (T₀ : GoodPresentation S κ Q) : DiagramLowerStages.Presentation (κ := κ) Q where
   Vertex := T₀.Vertex
   stages := smallLowerSetDiagram T₀.tree.diagram κ

@@ -164,6 +164,16 @@ def SimplicialObjectIn.degree {C : SSet.{u}} (U : SimplicialObjectIn C) (n : ℕ
     (Δ[0] : SSet.{u}) ⟶ C :=
   SSet.const (nerveVertex (op ⟨⦋n⦌⟩ : OrdinaryIndex.{u})) ≫ ordinaryIndexIso.inv ≫ U
 
+/-- The degree-`n` term of `U` is the value of `U` at the vertex `[n]` of `N(Δ)ᵒᵖ`. -/
+theorem SimplicialObjectIn.yonedaEquiv_degree {C : SSet.{u}} (U : SimplicialObjectIn C) (n : ℕ) :
+    SSet.yonedaEquiv (U.degree n) =
+      U.app (op ⦋0⦌) (SSet.opObjEquiv.symm (nerveVertex (AsSmall.up.obj ⦋n⦌))) := by
+  rw [SimplicialObjectIn.degree, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
+  refine congrArg (U.app (op ⦋0⦌)) ?_
+  apply SSet.opObjEquiv.injective
+  apply ComposableArrows.ext₀
+  exact nerveOpIso_hom_app_obj _ _ 0
+
 /-- Forget the augmentation by restriction along the ordinary inclusion. -/
 def AugmentedSimplicialObjectIn.forget {C : SSet.{u}} (V : AugmentedSimplicialObjectIn C) :
     SimplicialObjectIn C :=

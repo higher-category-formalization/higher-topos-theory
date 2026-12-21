@@ -52,7 +52,8 @@ noncomputable section
 
 variable {C : Type u} [Category.{v} C]
 
-private theorem hasLimitsOfSize_of_isLocallyPresentable [IsLocallyPresentable.{w} C] :
+/-- A locally presentable category has small limits in its presentation universe. -/
+theorem hasLimitsOfSize_of_isLocallyPresentable [IsLocallyPresentable.{w} C] :
     HasLimitsOfSize.{w, w} C := by
   obtain ⟨κ, _, _⟩ := IsLocallyPresentable.exists_cardinal.{w} C
   let D := (isCardinalPresentable C κ).FullSubcategory

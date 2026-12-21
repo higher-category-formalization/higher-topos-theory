@@ -210,6 +210,12 @@ def targetInclusion : bifibrant D ⟶ collage F where
 def projection : collage F ⟶ discreteSimplicialInterval.{u} :=
   collageInclusion F ≫ enrichedCollageProjection F
 
+/-- On objects, the projection is the block label of the original collage. -/
+theorem projection_endpoint (a : collage F) :
+    discreteSimplicialIntervalEndpoint ((projection F).obj a) =
+      Sum.elim (fun _ ↦ 0) (fun _ ↦ 1) a.val := by
+  rcases a with ⟨x | y, h⟩ <;> rfl
+
 /-- The map of the coherent nerve of the restricted collage to the original interval. -/
 abbrev nerveProjection := simplicialCorrespondenceProjection (projection F)
 
@@ -277,21 +283,23 @@ theorem correspondence_targetInclusion :
 variable {F}
 variable {adj : F.forget ⊣ G.forget} (q : IsQuillenAdjunction adj)
 
-include q in
-private theorem leftCofibrant (x : bifibrant C) :
-    IsCofibrant (ForgetEnrichment.of V (F.obj x.val)) := by
-  let f := F.forget
+/-- A left Quillen functor takes cofibrant objects to cofibrant objects. -/
+theorem quillenLeft_isCofibrant {A B : Type*} [Category* A] [Category* B]
+    [ModelCategory A] [ModelCategory B] {f : A ⥤ B} {g : B ⥤ A}
+    {adj : f ⊣ g} (q : IsQuillenAdjunction adj) (x : A) [IsCofibrant x] :
+    IsCofibrant (f.obj x) := by
   let : f.IsLeftAdjoint := adj.isLeftAdjoint
-  apply (isCofibrant_iff_of_isInitial (f.map (initial.to (ForgetEnrichment.of V x.val)))
+  apply (isCofibrant_iff_of_isInitial (f.map (initial.to x))
     (IsInitial.isInitialObj f _ initialIsInitial)).2
   exact (cofibration_iff _).2 (q.map_cofibration _ (mem_cofibrations _))
 
-include q in
-private theorem rightFibrant (y : bifibrant D) :
-    IsFibrant (ForgetEnrichment.of V (G.obj y.val)) := by
-  let g := G.forget
+/-- A right Quillen functor takes fibrant objects to fibrant objects. -/
+theorem quillenRight_isFibrant {A B : Type*} [Category* A] [Category* B]
+    [ModelCategory A] [ModelCategory B] {f : A ⥤ B} {g : B ⥤ A}
+    {adj : f ⊣ g} (q : IsQuillenAdjunction adj) (y : B) [IsFibrant y] :
+    IsFibrant (g.obj y) := by
   let : g.IsRightAdjoint := adj.isRightAdjoint
-  let p := terminal.from (ForgetEnrichment.of V y.val)
+  let p := terminal.from y
   apply (isFibrant_iff_of_isTerminal (g.map p)
     (IsTerminal.isTerminalObj g _ terminalIsTerminal)).2
   rw [fibration_iff, ← trivialCofibrations_rlp]
@@ -300,6 +308,16 @@ private theorem rightFibrant (y : bifibrant D) :
   let hp := (fibration_iff p).1 (show Fibration p from inferInstance)
   rw [← trivialCofibrations_rlp] at hp
   exact hp _ (q.map_trivialCofibration i hi)
+
+include q in
+private theorem leftCofibrant (x : bifibrant C) :
+    IsCofibrant (ForgetEnrichment.of V (F.obj x.val)) :=
+  quillenLeft_isCofibrant q (ForgetEnrichment.of V x.val)
+
+include q in
+private theorem rightFibrant (y : bifibrant D) :
+    IsFibrant (ForgetEnrichment.of V (G.obj y.val)) :=
+  quillenRight_isFibrant q (ForgetEnrichment.of V y.val)
 
 /-- The chosen fibrant replacement of the left adjoint at a cofibrant-fibrant object. -/
 def leftObj (x : bifibrant C) : bifibrant D :=
@@ -380,13 +398,57 @@ theorem collageKan (a b : collage F) : (a ⟶[V] b).KanComplex := by
 open NativeCoherentOpposite (opHom)
 local notation "SCatOp" => NativeCoherentOpposite.O
 
+/-- Bifibrant replacements of the left and right values, with the specified
+ordinary maps used to construct the mixed edges. -/
+structure ReplacementMaps (F : C ⟶ D) (G : D ⟶ C) where
+  /-- The fibrant replacement of each left value. -/
+  leftObj : bifibrant C → bifibrant D
+  /-- The cofibrant replacement of each right value. -/
+  rightObj : bifibrant D → bifibrant C
+  /-- The trivial cofibration from the left value to its replacement. -/
+  leftReplacement (x : bifibrant C) :
+    F.forget.obj (ForgetEnrichment.of V x.val) ⟶ ForgetEnrichment.of V (leftObj x).val
+  /-- The trivial fibration from the right replacement to the right value. -/
+  rightReplacement (y : bifibrant D) :
+    ForgetEnrichment.of V (rightObj y).val ⟶ G.forget.obj (ForgetEnrichment.of V y.val)
+  leftCofibration (x : bifibrant C) : Cofibration (leftReplacement x)
+  leftWeakEquivalence (x : bifibrant C) : WeakEquivalence (leftReplacement x)
+  rightFibration (y : bifibrant D) : Fibration (rightReplacement y)
+  rightWeakEquivalence (y : bifibrant D) : WeakEquivalence (rightReplacement y)
+
+/-- The replacements chosen by the two ordinary model categories. -/
+def chosenReplacementMaps : ReplacementMaps F G where
+  leftObj := leftObj q
+  rightObj := rightObj q
+  leftReplacement := leftReplacement q
+  rightReplacement := rightReplacement q
+  leftCofibration _ := inferInstance
+  leftWeakEquivalence _ := inferInstance
+  rightFibration _ := inferInstance
+  rightWeakEquivalence _ := inferInstance
+
+namespace ReplacementMaps
+
+variable (r : ReplacementMaps F G)
+
+/-- The mixed point of the specified left replacement. -/
+def leftPoint (x : bifibrant C) :
+    𝟙_ V ⟶ (source F x ⟶[V] target F (r.leftObj x)) :=
+  ForgetEnrichment.homTo V (r.leftReplacement x)
+
+/-- The mixed point of the specified right replacement, via the enriched mate. -/
+def rightPoint (A : SimplicialEnrichedAdjunction F G) (y : bifibrant D) :
+    𝟙_ V ⟶ (source F (r.rightObj y) ⟶[V] target F y) :=
+  ForgetEnrichment.homTo V (r.rightReplacement y) ≫
+    simplicialCounitMate F G (r.rightObj y).val (A.counit.app y.val)
+
 set_option backward.isDefEq.respectTransparency false in
 /-- In every degree, precomposition by the left cross edge is precomposition
 by the original trivial cofibration in the target model category. -/
 theorem leftPoint_precompose (x : bifibrant C) (z : bifibrant D) :
     simplicialCorrespondencePostcompose (M := SCatOp (collage F)) (op (target F z))
-      (y := op (target F (leftObj q x))) (z := op (source F x)) (leftPoint q x) =
-        eHomWhiskerRight V (leftReplacement q x) (ForgetEnrichment.of V z.val) := by
+      (y := op (target F (r.leftObj x))) (z := op (source F x)) (leftPoint r x) =
+        eHomWhiskerRight V (r.leftReplacement x) (ForgetEnrichment.of V z.val) := by
   rw [simplicialCorrespondencePostcompose_formula, eHomWhiskerRight]
   apply NatTrans.ext
   funext n
@@ -399,16 +461,16 @@ set_option backward.isDefEq.respectTransparency false in
 by the original trivial fibration followed by the original enriched mate. -/
 theorem rightPoint_postcompose (A : SimplicialEnrichedAdjunction F G)
     (z : bifibrant C) (y : bifibrant D) :
-    simplicialCorrespondencePostcompose (M := collage F) (source F z) (rightPoint q A y) =
-      eHomWhiskerLeft V (ForgetEnrichment.of V z.val) (rightReplacement q y) ≫
+    simplicialCorrespondencePostcompose (M := collage F) (source F z) (rightPoint r A y) =
+      eHomWhiskerLeft V (ForgetEnrichment.of V z.val) (r.rightReplacement y) ≫
         simplicialCounitMate F G z.val (A.counit.app y.val) := by
-  let p := rightReplacement q y
+  let p := r.rightReplacement y
   let c := z.val
-  let b := (rightObj q y).val
+  let b := (r.rightObj y).val
   let d := y.val
   let ε := A.counit.app d
   let v := ForgetEnrichment.homTo V p
-  have he : rightPoint q A y = ForgetEnrichment.homTo V
+  have he : rightPoint r A y = ForgetEnrichment.homTo V
       (F.forget.map p ≫ ForgetEnrichment.homOf V ε) := by
     simp only [rightPoint, simplicialCounitMate, enrichedHomPostcompose_formula,
       ForgetEnrichment.homTo_comp, ForgetEnrichment.homTo_homOf, EnrichedFunctor.forget_map]
@@ -420,7 +482,7 @@ theorem rightPoint_postcompose (A : SimplicialEnrichedAdjunction F G)
     rfl
   have hw := (enrichedHomPostcompose_commSq F c v).w
   have ham : simplicialCorrespondencePostcompose (M := collage F) (source F z)
-      (rightPoint q A y) =
+      (rightPoint r A y) =
       F.map c b ≫ eHomWhiskerLeft V (ForgetEnrichment.of V (F.obj c))
         (F.forget.map p ≫ ForgetEnrichment.homOf V ε) := by
     rw [he, simplicialCorrespondencePostcompose_formula, eHomWhiskerLeft]
@@ -445,9 +507,11 @@ include hD in
 theorem leftPoint_trivialKanFibration (x : bifibrant C) (z : bifibrant D) :
     (monomorphisms V).rlp
       (simplicialCorrespondencePostcompose (M := SCatOp (collage F)) (op (target F z))
-        (y := op (target F (leftObj q x))) (z := op (source F x)) (leftPoint q x)) := by
-  rw [leftPoint_precompose q x z]
-  exact hD.precompose_trivialCofibration (leftReplacement q x) (ForgetEnrichment.of V z.val)
+        (y := op (target F (r.leftObj x))) (z := op (source F x)) (leftPoint r x)) := by
+  rw [leftPoint_precompose r x z]
+  let := r.leftCofibration x
+  let := r.leftWeakEquivalence x
+  exact hD.precompose_trivialCofibration (r.leftReplacement x) (ForgetEnrichment.of V z.val)
 
 set_option backward.isDefEq.respectTransparency false in
 include hC in
@@ -455,11 +519,13 @@ include hC in
 theorem rightPoint_trivialKanFibration (A : SimplicialEnrichedAdjunction F G)
     (z : bifibrant C) (y : bifibrant D) :
     (monomorphisms V).rlp
-      (simplicialCorrespondencePostcompose (M := collage F) (source F z) (rightPoint q A y)) := by
-  rw [rightPoint_postcompose q A z y]
+      (simplicialCorrespondencePostcompose (M := collage F) (source F z) (rightPoint r A y)) := by
+  rw [rightPoint_postcompose r A z y]
+  let := r.rightFibration y
+  let := r.rightWeakEquivalence y
   let : IsIso (simplicialCounitMate F G z.val (A.counit.app y.val)) := A.isIso_mate z.val y.val
   exact ((monomorphisms V).rlp).comp_mem _ _
-    (hC.postcompose_trivialFibration (ForgetEnrichment.of V z.val) (rightReplacement q y))
+    (hC.postcompose_trivialFibration (ForgetEnrichment.of V z.val) (r.rightReplacement y))
     (fun _ _ _ _ ↦ inferInstance)
 
 private abbrev oppositeEnrichedProjection (F : C ⟶ D) :
@@ -492,47 +558,47 @@ private theorem cocartesian_of_opposite_point {b c : collage F}
 
 set_option backward.isDefEq.respectTransparency false in
 include q hC hD in
-/-- The chosen fibrant replacement gives a coCartesian edge in the original nerve. -/
+/-- The specified fibrant replacement gives a coCartesian edge in the original nerve. -/
 theorem leftEdge_isCocartesian (x : bifibrant C) :
-    IsCocartesianEdge (nerveProjection F) (coherentNerveEdgeOfPoint (leftPoint q x)).val := by
-  apply cocartesian_of_opposite_point (leftPoint q x)
+    IsCocartesianEdge (nerveProjection F) (coherentNerveEdgeOfPoint (leftPoint r x)).val := by
+  apply cocartesian_of_opposite_point (leftPoint r x)
   apply (nativeEdge_cartesian_iff (oppositeEnrichedProjection F)
     (fun a b ↦ collageKan q hC hD b.unop a.unop)
-    (b := op (target F (leftObj q x))) (c := op (source F x)) rfl rfl _).2
+    (b := op (target F (r.leftObj x))) (c := op (source F x)) rfl rfl _).2
   rintro ⟨⟨z | z, hz⟩⟩ h0
   · exact ((by decide : (1 : Fin 2) ≠ 0) h0).elim
   · change HasSimplicialHomotopyInverse
       (simplicialCorrespondencePostcompose (M := SCatOp (collage F))
-        (op (target F ⟨z, hz⟩)) (leftPoint q x))
+        (op (target F ⟨z, hz⟩)) (leftPoint r x))
     exact hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
-      (leftPoint_trivialKanFibration q hD x ⟨z, hz⟩)
+      (leftPoint_trivialKanFibration (r := r) hD x ⟨z, hz⟩)
 
 include q hC hD in
-/-- The chosen cofibrant replacement gives a Cartesian edge in the original nerve. -/
+/-- The specified cofibrant replacement gives a Cartesian edge in the original nerve. -/
 theorem rightEdge_isCartesian (A : SimplicialEnrichedAdjunction F G) (y : bifibrant D) :
-    IsCartesianEdge (nerveProjection F) (coherentNerveEdgeOfPoint (rightPoint q A y)).val := by
+    IsCartesianEdge (nerveProjection F) (coherentNerveEdgeOfPoint (rightPoint r A y)).val := by
   apply (nativeEdge_cartesian_iff (projection F) (collageKan q hC hD)
-    (b := source F (rightObj q y)) (c := target F y) rfl rfl _).2
+    (b := source F (r.rightObj y)) (c := target F y) rfl rfl _).2
   rintro ⟨z | z, hz⟩ h0
   · change HasSimplicialHomotopyInverse
-      (simplicialCorrespondencePostcompose (source F ⟨z, hz⟩) (rightPoint q A y))
+      (simplicialCorrespondencePostcompose (source F ⟨z, hz⟩) (rightPoint r A y))
     exact hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
-      (rightPoint_trivialKanFibration q hC A ⟨z, hz⟩ y)
+      (rightPoint_trivialKanFibration (r := r) hC A ⟨z, hz⟩ y)
   · exact ((by decide : (1 : Fin 2) ≠ 0) h0).elim
 
 
-include q hC hD in
+include q r hC hD in
 private theorem cartesianProjection (A : SimplicialEnrichedAdjunction F G) :
     IsCartesianFibration (nerveProjection F) := by
   apply (isCartesianFibration_simplicialCorrespondenceProjection_iff
     (projection F) (collageKan q hC hD)).2
   rintro ⟨x | y, h⟩ hy
   · exact (Fin.zero_ne_one hy).elim
-  · exact ⟨source F (rightObj q ⟨y, h⟩), rfl, rightPoint q A ⟨y, h⟩,
+  · exact ⟨source F (r.rightObj ⟨y, h⟩), rfl, rightPoint r A ⟨y, h⟩,
       (nativeEdge_cartesian_iff (projection F) (collageKan q hC hD) rfl rfl _).1
-        (rightEdge_isCartesian q hC hD A ⟨y, h⟩)⟩
+        (rightEdge_isCartesian q (r := r) hC hD A ⟨y, h⟩)⟩
 
-include q hC hD in
+include q r hC hD in
 private theorem cocartesianProjection :
     IsCocartesianFibration (nerveProjection F) := by
   let p := projection F
@@ -550,10 +616,10 @@ private theorem cocartesianProjection :
       cases xy with
       | inl x =>
         let a : bifibrant C := ⟨x, h⟩
-        let m := leftPoint q a
+        let m := leftPoint r a
         let e := coherentNerveEdgeOfPoint m
         refine ⟨e.val, ?_, nativeEdge_projects_forward p rfl rfl m,
-          leftEdge_isCocartesian q hC hD a⟩
+          leftEdge_isCocartesian q (r := r) hC hD a⟩
         apply SSet.yonedaEquiv.injective
         apply E.injective
         exact e.property.1.trans hx.symm
@@ -571,15 +637,15 @@ private theorem cocartesianProjection :
       rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at h
       exact congrArg (fun z : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ (SSet.const z : (Δ[1] : SSet.{u}) ⟶ Δ[1])) h
 
-/-- HTT Proposition 5.2.4.6. The actual coherent nerve of the restricted
-collage is an adjunction, with the original endpoint inclusions. -/
+include r in
+/-- The relative adjunction with specified left and right replacement maps. -/
 def adjunction (A : SimplicialEnrichedAdjunction F G) :
     QuasicategoryAdjunction ((N).obj (bifibrant C)) ((N).obj (bifibrant D)) where
   toIntervalCorrespondence := correspondence F
   sourceQuasicategory := by exact nerve_quasicategory_of_locallyKan _ (endpointKan hC)
   targetQuasicategory := by exact nerve_quasicategory_of_locallyKan _ (endpointKan hD)
-  cartesian := by exact cartesianProjection q hC hD A
-  cocartesian := by exact cocartesianProjection q hC hD
+  cartesian := by exact cartesianProjection q (r := r) hC hD A
+  cocartesian := by exact cocartesianProjection q (r := r) hC hD
 
 private theorem exists_rightCylinder_of_components {X Y : SSet.{u}}
     (M : IntervalCorrespondence X Y) [IsIso M.source] (hp : IsCartesianFibration M.projection)
@@ -652,24 +718,24 @@ private theorem exists_rightCylinder_of_components {X Y : SSet.{u}}
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem leftEdge_source (x : bifibrant C) :
-    stdSimplex.δ (1 : Fin 2) ≫ (coherentNerveEdgeOfPoint (leftPoint q x)).val =
+    stdSimplex.δ (1 : Fin 2) ≫ (coherentNerveEdgeOfPoint (leftPoint r x)).val =
       SSet.const ((coherentNerveVertexEquiv (bifibrant C)).symm x) ≫
         (correspondence F).sourceInclusion := by
   apply SSet.yonedaEquiv.injective
   apply (coherentNerveVertexEquiv (collage F)).injective
-  refine (coherentNerveEdgeOfPoint (leftPoint q x)).property.1.trans ?_
+  refine (coherentNerveEdgeOfPoint (leftPoint r x)).property.1.trans ?_
   rw [correspondence_sourceInclusion, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const,
     coherentNerveVertexEquiv_naturality, Equiv.apply_symm_apply]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem rightEdge_target (A : SimplicialEnrichedAdjunction F G) (y : bifibrant D) :
-    stdSimplex.δ (0 : Fin 2) ≫ (coherentNerveEdgeOfPoint (rightPoint q A y)).val =
+    stdSimplex.δ (0 : Fin 2) ≫ (coherentNerveEdgeOfPoint (rightPoint r A y)).val =
       SSet.const ((coherentNerveVertexEquiv (bifibrant D)).symm y) ≫
         (correspondence F).targetInclusion := by
   apply SSet.yonedaEquiv.injective
   apply (coherentNerveVertexEquiv (collage F)).injective
-  refine (coherentNerveEdgeOfPoint (rightPoint q A y)).property.2.trans ?_
+  refine (coherentNerveEdgeOfPoint (rightPoint r A y)).property.2.trans ?_
   rw [correspondence_targetInclusion, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const,
     coherentNerveVertexEquiv_naturality, Equiv.apply_symm_apply]
   rfl
@@ -686,21 +752,21 @@ theorem exists_derivedTransitionCylinders (A : SimplicialEnrichedAdjunction F G)
         (J : M.Cylinder (g ≫ M.sourceInclusion) M.targetInclusion),
       (∀ x : bifibrant C,
         IntervalCorrespondence.intervalEdge ((coherentNerveVertexEquiv (bifibrant C)).symm x) ≫ K.hom =
-          (coherentNerveEdgeOfPoint (leftPoint q x)).val) ∧
+          (coherentNerveEdgeOfPoint (leftPoint r x)).val) ∧
       (∀ y : bifibrant D,
         IntervalCorrespondence.intervalEdge ((coherentNerveVertexEquiv (bifibrant D)).symm y) ≫ J.hom =
-          (coherentNerveEdgeOfPoint (rightPoint q A y)).val) := by
+          (coherentNerveEdgeOfPoint (rightPoint r A y)).val) := by
   let M := correspondence F
-  let H := adjunction q hC hD A
+  let H := adjunction q (r := r) hC hD A
   let EC := coherentNerveVertexEquiv (bifibrant C)
   let ED := coherentNerveVertexEquiv (bifibrant D)
-  let R y := (coherentNerveEdgeOfPoint (rightPoint q A (ED y))).val
-  let L x := (coherentNerveEdgeOfPoint (leftPoint q (EC x))).val
+  let R y := (coherentNerveEdgeOfPoint (rightPoint r A (ED y))).val
+  let L x := (coherentNerveEdgeOfPoint (leftPoint r (EC x))).val
   obtain ⟨g, J, hJ⟩ := exists_rightCylinder_of_components M H.cartesian R
-    (fun y ↦ rightEdge_isCartesian q hC hD A (ED y))
+    (fun y ↦ rightEdge_isCartesian q (r := r) hC hD A (ED y))
     (fun _ ↦ nativeEdge_projects_forward (projection F) rfl rfl _)
     (fun y ↦ by
-      have h := rightEdge_target q A (ED y)
+      have h := rightEdge_target r A (ED y)
       change _ = SSet.const (ED.symm (ED y)) ≫ M.targetInclusion at h
       rw [ED.symm_apply_apply y] at h
       exact h)
@@ -712,14 +778,14 @@ theorem exists_derivedTransitionCylinders (A : SimplicialEnrichedAdjunction F G)
   obtain ⟨f', K', hK⟩ := exists_rightCylinder_of_components M.opposite
     ((M.isCartesianFibration_opposite_iff).2 H.cocartesian) L'
     (fun x ↦ (isCocartesianEdge_iff_isCartesianEdge_oppositeIntervalProjection _ _).1
-      (leftEdge_isCocartesian q hC hD (EC (SSet.opObjEquiv x))))
+      (leftEdge_isCocartesian q (r := r) hC hD (EC (SSet.opObjEquiv x))))
     (fun x ↦ opEdgeMap_comp_oppositeIntervalProjection M.projection _
       (nativeEdge_projects_forward (projection F) rfl rfl _))
     (fun x ↦ by
       change stdSimplex.δ (0 : Fin 2) ≫ opEdgeMap (L (SSet.opObjEquiv x)) =
         SSet.const x ≫ M.opposite.targetInclusion
       rw [opEdgeMap_endpoint, show (0 : Fin 2).rev = 1 from rfl]
-      have hs := leftEdge_source q (EC (SSet.opObjEquiv x))
+      have hs := leftEdge_source r (EC (SSet.opObjEquiv x))
       change stdSimplex.δ (1 : Fin 2) ≫ L (SSet.opObjEquiv x) = _ at hs
       change stdSimplex.δ (1 : Fin 2) ≫ L (SSet.opObjEquiv x) =
         SSet.const (EC.symm (EC (SSet.opObjEquiv x))) ≫ M.sourceInclusion at hs
@@ -746,35 +812,118 @@ theorem exists_derivedTransitionCylinders (A : SimplicialEnrichedAdjunction F G)
   · apply SSet.opEquivalence.fullyFaithfulFunctor.map_injective
     apply (cancel_epi (stdSimplex.opIso ⦋1⦌).inv).1
     change opEdgeMap (IntervalCorrespondence.intervalEdge (EC.symm x) ≫ K.hom) =
-      opEdgeMap (coherentNerveEdgeOfPoint (leftPoint q x)).val
+      opEdgeMap (coherentNerveEdgeOfPoint (leftPoint r x)).val
     have h := K.opposite_edge (SSet.opObjEquiv.symm (EC.symm x))
     rw [Equiv.apply_symm_apply] at h
     rw [← h, IntervalCorrespondence.Cylinder.opposite_ofOpposite]
     change IntervalCorrespondence.intervalEdge (SSet.opObjEquiv.symm (EC.symm x)) ≫ K'.hom = _
     rw [hK]
     change opEdgeMap (coherentNerveEdgeOfPoint
-      (leftPoint q (EC (SSet.opObjEquiv (SSet.opObjEquiv.symm (EC.symm x)))))).val = _
+      (leftPoint r (EC (SSet.opObjEquiv (SSet.opObjEquiv.symm (EC.symm x)))))).val = _
     rw [SSet.opObjEquiv.apply_symm_apply, EC.apply_symm_apply]
   · have h := hJ (ED.symm y)
-    change _ = (coherentNerveEdgeOfPoint (rightPoint q A (ED (ED.symm y)))).val at h
+    change _ = (coherentNerveEdgeOfPoint (rightPoint r A (ED (ED.symm y)))).val at h
     rw [ED.apply_symm_apply] at h
     exact h
+
+include q r hC hD in
+/-- The left and right derived transitions are associated to the same
+restricted nerve correspondence. -/
+theorem exists_derivedTransitions (A : SimplicialEnrichedAdjunction F G) :
+    ∃ f g, (correspondence F).IsAssociatedLeft f ∧ (correspondence F).IsAssociatedRight g := by
+  obtain ⟨f, g, K, J, hK, hJ⟩ := exists_derivedTransitionCylinders q (r := r) hC hD A
+  refine ⟨f, g, ⟨K, ?_⟩, ⟨J, ?_⟩⟩
+  · intro x
+    obtain ⟨a, rfl⟩ := (coherentNerveVertexEquiv (bifibrant C)).symm.surjective x
+    rw [hK]
+    exact leftEdge_isCocartesian q (r := r) hC hD a
+  · intro y
+    obtain ⟨b, rfl⟩ := (coherentNerveVertexEquiv (bifibrant D)).symm.surjective y
+    rw [hJ]
+    exact rightEdge_isCartesian q (r := r) hC hD A b
+
+end ReplacementMaps
+
+set_option backward.isDefEq.respectTransparency false in
+/-- In every degree, precomposition by the left cross edge is precomposition
+by the original trivial cofibration in the target model category. -/
+theorem leftPoint_precompose (x : bifibrant C) (z : bifibrant D) :
+    simplicialCorrespondencePostcompose (M := SCatOp (collage F)) (op (target F z))
+      (y := op (target F (leftObj q x))) (z := op (source F x)) (leftPoint q x) =
+        eHomWhiskerRight V (leftReplacement q x) (ForgetEnrichment.of V z.val) :=
+  ReplacementMaps.leftPoint_precompose (r := chosenReplacementMaps q) x z
+
+set_option backward.isDefEq.respectTransparency false in
+/-- In every degree, postcomposition by the right cross edge is postcomposition
+by the original trivial fibration followed by the original enriched mate. -/
+theorem rightPoint_postcompose (A : SimplicialEnrichedAdjunction F G)
+    (z : bifibrant C) (y : bifibrant D) :
+    simplicialCorrespondencePostcompose (M := collage F) (source F z) (rightPoint q A y) =
+      eHomWhiskerLeft V (ForgetEnrichment.of V z.val) (rightReplacement q y) ≫
+        simplicialCounitMate F G z.val (A.counit.app y.val) :=
+  ReplacementMaps.rightPoint_postcompose (r := chosenReplacementMaps q) A z y
+
+set_option backward.isDefEq.respectTransparency false in
+include hD in
+/-- The original coCartesian Hom comparison is a trivial Kan fibration. -/
+theorem leftPoint_trivialKanFibration (x : bifibrant C) (z : bifibrant D) :
+    (monomorphisms V).rlp
+      (simplicialCorrespondencePostcompose (M := SCatOp (collage F)) (op (target F z))
+        (y := op (target F (leftObj q x))) (z := op (source F x)) (leftPoint q x)) :=
+  ReplacementMaps.leftPoint_trivialKanFibration (r := chosenReplacementMaps q) hD x z
+
+set_option backward.isDefEq.respectTransparency false in
+include hC in
+/-- The original Cartesian Hom comparison is a trivial Kan fibration. -/
+theorem rightPoint_trivialKanFibration (A : SimplicialEnrichedAdjunction F G)
+    (z : bifibrant C) (y : bifibrant D) :
+    (monomorphisms V).rlp
+      (simplicialCorrespondencePostcompose (M := collage F) (source F z) (rightPoint q A y)) :=
+  ReplacementMaps.rightPoint_trivialKanFibration (r := chosenReplacementMaps q) hC A z y
+
+set_option backward.isDefEq.respectTransparency false in
+include q hC hD in
+/-- The chosen fibrant replacement gives a coCartesian edge in the original nerve. -/
+theorem leftEdge_isCocartesian (x : bifibrant C) :
+    IsCocartesianEdge (nerveProjection F) (coherentNerveEdgeOfPoint (leftPoint q x)).val :=
+  ReplacementMaps.leftEdge_isCocartesian q (r := chosenReplacementMaps q) hC hD x
+
+include q hC hD in
+/-- The chosen cofibrant replacement gives a Cartesian edge in the original nerve. -/
+theorem rightEdge_isCartesian (A : SimplicialEnrichedAdjunction F G) (y : bifibrant D) :
+    IsCartesianEdge (nerveProjection F) (coherentNerveEdgeOfPoint (rightPoint q A y)).val :=
+  ReplacementMaps.rightEdge_isCartesian q (r := chosenReplacementMaps q) hC hD A y
+
+/-- HTT Proposition 5.2.4.6. The actual coherent nerve of the restricted
+collage is an adjunction, with the original endpoint inclusions. -/
+def adjunction (A : SimplicialEnrichedAdjunction F G) :
+    QuasicategoryAdjunction ((N).obj (bifibrant C)) ((N).obj (bifibrant D)) :=
+  ReplacementMaps.adjunction q (r := chosenReplacementMaps q) hC hD A
+
+set_option backward.isDefEq.respectTransparency false in
+include q hC hD in
+/-- The coherent derived transitions admit cylinders whose components are
+exactly the chosen replacement edges. -/
+theorem exists_derivedTransitionCylinders (A : SimplicialEnrichedAdjunction F G) :
+    let M := correspondence F
+    ∃ (f : (N).obj (bifibrant C) ⟶ (N).obj (bifibrant D))
+        (g : (N).obj (bifibrant D) ⟶ (N).obj (bifibrant C))
+        (K : M.Cylinder M.sourceInclusion (f ≫ M.targetInclusion))
+        (J : M.Cylinder (g ≫ M.sourceInclusion) M.targetInclusion),
+      (∀ x : bifibrant C,
+        IntervalCorrespondence.intervalEdge ((coherentNerveVertexEquiv (bifibrant C)).symm x) ≫ K.hom =
+          (coherentNerveEdgeOfPoint (leftPoint q x)).val) ∧
+      (∀ y : bifibrant D,
+        IntervalCorrespondence.intervalEdge ((coherentNerveVertexEquiv (bifibrant D)).symm y) ≫ J.hom =
+          (coherentNerveEdgeOfPoint (rightPoint q A y)).val) :=
+  ReplacementMaps.exists_derivedTransitionCylinders q (r := chosenReplacementMaps q) hC hD A
 
 include q hC hD in
 /-- The left and right derived transitions are associated to the same
 restricted nerve correspondence. -/
 theorem exists_derivedTransitions (A : SimplicialEnrichedAdjunction F G) :
-    ∃ f g, (correspondence F).IsAssociatedLeft f ∧ (correspondence F).IsAssociatedRight g := by
-  obtain ⟨f, g, K, J, hK, hJ⟩ := exists_derivedTransitionCylinders q hC hD A
-  refine ⟨f, g, ⟨K, ?_⟩, ⟨J, ?_⟩⟩
-  · intro x
-    obtain ⟨a, rfl⟩ := (coherentNerveVertexEquiv (bifibrant C)).symm.surjective x
-    rw [hK]
-    exact leftEdge_isCocartesian q hC hD a
-  · intro y
-    obtain ⟨b, rfl⟩ := (coherentNerveVertexEquiv (bifibrant D)).symm.surjective y
-    rw [hJ]
-    exact rightEdge_isCartesian q hC hD A b
+    ∃ f g, (correspondence F).IsAssociatedLeft f ∧ (correspondence F).IsAssociatedRight g :=
+  ReplacementMaps.exists_derivedTransitions q (r := chosenReplacementMaps q) hC hD A
 
 /-- A map between original left adjoint values has a strict representative
 between their chosen replacements. Its localization class is the conjugate

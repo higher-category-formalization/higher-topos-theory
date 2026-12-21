@@ -3,9 +3,9 @@ module
 import HigherToposTheory.Chapter4.StrictFilteredRightCones
 import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
 import HigherToposTheory.Chapter4.FilteredPointedRightCones
-import HigherToposTheory.Chapter4.NativeClassifiedLeftFibrationColimits
+import HigherToposTheory.Chapter4.NativeColimitSpaceTotalHomotopyType
 
-open CategoryTheory Limits Opposite SSet HigherToposTheory
+open CategoryTheory Limits MorphismProperty Opposite SSet HigherToposTheory
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
@@ -58,32 +58,34 @@ private theorem cocone_kan : c.pt.KanComplex :=
 private abbrev nativeProjection :=
   coherentUnstraighteningRightConeProjection (opFunctor.mapCocone c)
 
--- Classify the nonconstant cone using the strict pointed pullback, then
--- test the inclusion of the actual restriction of the native projection.
+private abbrev q := strictKanCoconeNerve c stages_kan cocone_kan
+
+private theorem nativeProjection_leftFibration : leftFibrations nativeProjection := by
+  apply leftFibrations_coherentUnstraighteningRightConeProjection
+  · intro a
+    let : (stages.obj a).KanComplex := stages_kan a
+    change (stages.obj a).op.KanComplex
+    infer_instance
+  · let : c.pt.KanComplex := cocone_kan
+    change c.pt.op.KanComplex
+    infer_instance
+
 set_option backward.isDefEq.respectTransparency false in
-example : simplicialGeometricWeakEquivalences
-    (pullback.fst nativeProjection (simplicialRightConeDiagram.app (nerve ℕ))) := by
-  let q := strictKanCoconeNerve c stages_kan cocone_kan
-  let lifted := Over.mk (uliftRightConeProjection.{0, 1} nativeProjection)
-  let canonical := Over.mk (strictKanCoconePointedProjection c stages_kan cocone_kan)
-  have hp : leftFibrations nativeProjection := by
-    apply leftFibrations_coherentUnstraighteningRightConeProjection
-    · intro a
-      let : (stages.obj a).KanComplex := stages_kan a
-      change (stages.obj a).op.KanComplex
-      infer_instance
-    · let : c.pt.KanComplex := cocone_kan
-      change c.pt.op.KanComplex
-      infer_instance
-  let e : lifted ≅ canonical := Over.isoMk (strictKanCoconePointedIso c stages_kan cocone_kan)
+private def nativeClassifierIso :
+    Over.mk (uliftRightConeProjection.{0, 1} nativeProjection) ≅
+      Over.mk (strictKanCoconePointedProjection c stages_kan cocone_kan) :=
+  Over.isoMk (strictKanCoconePointedIso c stages_kan cocone_kan)
     (strictKanCoconePointedIso_projection c stages_kan cocone_kan)
-  have classified : LeftFibrationCovariantZigzag lifted canonical :=
-    LeftFibrationCovariantZigzag.of_vertexFibres e.hom
-      (leftFibrations_uliftRightConeProjection nativeProjection hp)
-      (leftFibrations_strictKanCoconePointedProjection c stages_kan cocone_kan)
-      (fun v ↦ simplicialGeometricWeakEquivalences.of_isIso ((Over.pullback v).map e.hom).left)
-  apply ((classifiedLeftFibrationColimitConditions_native_tfae q nativeProjection hp
-    classified).out 1 3).1
+
+private theorem nativeClassifier :
+    LeftFibrationCovariantZigzag (Over.mk (uliftRightConeProjection.{0, 1} nativeProjection))
+      (Over.mk (strictKanCoconePointedProjection c stages_kan cocone_kan)) :=
+  LeftFibrationCovariantZigzag.of_vertexFibres nativeClassifierIso.hom
+    (leftFibrations_uliftRightConeProjection nativeProjection nativeProjection_leftFibration)
+    (leftFibrations_strictKanCoconePointedProjection c stages_kan cocone_kan)
+    (fun v ↦ simplicialGeometricWeakEquivalences.of_isIso ((Over.pullback v).map nativeClassifierIso.hom).left)
+
+private theorem nativeCone_colimit : IsColimitDiagram q := by
   apply (isColimitDiagram_strictKanCoconeNerve_iff_geometric c stages_kan cocone_kan).2
   change simplicialGeometricWeakEquivalences (colimit.desc stages c)
   have h : colimit.desc stages c = 𝟙 _ := by
@@ -93,6 +95,65 @@ example : simplicialGeometricWeakEquivalences
     rfl
   rw [h]
   exact simplicialGeometricWeakEquivalences.id_mem _
+
+-- The inclusion of the actual restriction of the native projection is a
+-- geometric weak equivalence for this nonconstant cone.
+example : simplicialGeometricWeakEquivalences
+    (pullback.fst nativeProjection (simplicialRightConeDiagram.app (nerve ℕ))) :=
+  ((classifiedLeftFibrationColimitConditions_native_tfae q nativeProjection
+    nativeProjection_leftFibration nativeClassifier).out 1 3).1 nativeCone_colimit
+
+-- Both actual inclusion maps land in the native total space over the cone.
+-- The apex-to-base comparison in the working universe commutes with them.
+example :
+    (nativeClassifiedRightConeApexBaseIso q nativeCone_colimit nativeProjection
+      nativeProjection_leftFibration nativeClassifier).hom ≫
+      toKanHomotopyCategory.map
+        (pullback.fst nativeProjection (simplicialRightConeDiagram.app (nerve ℕ))) =
+    toKanHomotopyCategory.map
+      (pullback.fst nativeProjection (simplicialRightConePoint.app (nerve ℕ))) :=
+  nativeClassifiedRightConeApexBaseIso_hom_comp q nativeCone_colimit nativeProjection
+    nativeProjection_leftFibration nativeClassifier
+
+private abbrev indexInclusion := simplicialRightConeDiagram.app (nerve ℕ)
+private abbrev originalBaseFibration := pullback.snd nativeProjection indexInclusion
+private abbrev L := SSet.uliftFunctor.{1, 0}
+private abbrev liftedIndexInclusion := simplicialRightConeDiagram.app (L.obj (nerve ℕ))
+
+set_option backward.isDefEq.respectTransparency false in
+private def nativeBaseClassifierIso :
+    Over.mk (L.map originalBaseFibration) ≅ Over.mk (pointedColimitDiagramProjection q) := by
+  let : PreservesLimitsOfShape WalkingCospan L := by
+    unfold L SSet.uliftFunctor
+    infer_instance
+  have h : IsPullback (L.map (pullback.fst nativeProjection indexInclusion))
+      (L.map originalBaseFibration) (uliftRightConeProjection.{0, 1} nativeProjection)
+      liftedIndexInclusion := by
+    apply ((IsPullback.of_hasPullback nativeProjection indexInclusion).map L).of_iso
+      (Iso.refl _) (Iso.refl _) (Iso.refl _) (uliftJoinStdIso.{0, 1} (nerve ℕ) ⦋0⦌)
+    · simp
+    · simp
+    · rfl
+    · rw [Iso.refl_hom, Category.id_comp]
+      exact uliftJoinStdIso_inl.{0, 1} (nerve ℕ) ⦋0⦌
+  let pull := Over.pullback liftedIndexInclusion
+  let e₁ : Over.mk (L.map originalBaseFibration) ≅
+      pull.obj (Over.mk (uliftRightConeProjection.{0, 1} nativeProjection)) :=
+    Over.isoMk h.isoPullback h.isoPullback_hom_snd
+  let e₂ : pull.obj (Over.mk (strictKanCoconePointedProjection c stages_kan cocone_kan)) ≅
+      Over.mk (pointedColimitDiagramProjection q) :=
+    Over.isoMk (pullbackLeftPullbackSndIso pointedSpacesProjection q liftedIndexInclusion)
+      (pullbackLeftPullbackSndIso_hom_snd pointedSpacesProjection q liftedIndexInclusion)
+  exact e₁ ≪≫ pull.mapIso nativeClassifierIso ≪≫ e₂
+
+-- The same nonconstant diagram has its colimit compared to the original
+-- restricted total space in the native Kan homotopy category.
+example : toKanHomotopyCategory.obj (pullback nativeProjection indexInclusion) ≅
+    toKanHomotopyCategory.obj (nativeColimitApex q) := by
+  have : IsIso nativeBaseClassifierIso.hom.left :=
+    ((Over.forget _).mapIso nativeBaseClassifierIso).isIso_hom
+  exact nativeClassifiedColimitTotalIso q nativeCone_colimit nativeBaseClassifierIso.hom
+    (covariantHEquivalences_of_rlp_monomorphisms _ (MorphismProperty.rlp_of_isIso _ _))
 
 private abbrev emptyStages : ℕ ⥤ SSet.{0} :=
   (Functor.const ℕ).obj ((SimplicialObject.const Type).obj Empty)

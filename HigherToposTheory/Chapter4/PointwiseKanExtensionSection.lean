@@ -126,34 +126,31 @@ theorem pointwiseExtensionObjects_isClosedUnderIsomorphisms
       rw [isRelativeColimitDiagram_iff_rlp, ← HigherToposTheory.isRelativeColimitDiagram_iff_shared] at hF ⊢
       exact hRel.1 hF
 
-/-- A trivial Kan fibration on the full subcategories induces a strict
-section with the pointwise relative extensions as its essential image. -/
-theorem exists_pointwiseKanExtensionSection_of_trivialKanFibrations
-    [E.Quasicategory] (hp : SSet.categoricalFibrations p) (h : HasPointwiseExtensions P p G)
-    (htriv : trivialKanFibrations (pointwiseRestriction P p G)) :
-    ∃ s : sectionSpace p ((fullSubcategory B P).ι ≫ G) ⟶ sectionSpace p G,
-      s ≫ sectionSpaceRestriction (fullSubcategory B P).ι p G = 𝟙 _ ∧
-      (SSet.mapHomotopyCategory s).essImage = pointwiseExtensionObjects P p G := by
+/-- The essential image of a strict section of pointwise restriction, when
+that restriction is a trivial Kan fibration onto the entire source space. -/
+theorem pointwiseExtensionSection_essImage
+    [E.Quasicategory] (hp : SSet.categoricalFibrations p)
+    (s : sectionSpace p ((fullSubcategory B P).ι ≫ G) ⟶
+      (pointwiseExtensions P p G : SSet.{u}))
+    (hs : s ≫ (pointwiseExtensions P p G).ι ≫
+      sectionSpaceRestriction (fullSubcategory B P).ι p G = 𝟙 _)
+    (hrlp : (MorphismProperty.monomorphisms SSet.{u}).rlp
+      ((pointwiseExtensions P p G).ι ≫ sectionSpaceRestriction (fullSubcategory B P).ι p G)) :
+    (SSet.mapHomotopyCategory (s ≫ (pointwiseExtensions P p G).ι)).essImage =
+      pointwiseExtensionObjects P p G := by
   let X := (pointwiseExtensions P p G : SSet.{u})
-  let W := sectionSpace p ((fullSubcategory B P).ι ≫ G)
   let i := (pointwiseExtensions P p G).ι
-  let r := pointwiseRestriction P p G ≫ (commaColimitDiagramsIso P p G h).hom
-  have hr : r = i ≫ sectionSpaceRestriction (fullSubcategory B P).ι p G :=
-    pointwiseRestriction_ι P p G
-  have hrTriv : trivialKanFibrations r :=
-    trivialKanFibrations.comp_mem _ _ htriv (trivialKanFibrations.of_isIso _)
-  have hrlp : (MorphismProperty.monomorphisms SSet.{u}).rlp r := by
-    rwa [SSet.rlp_monomorphisms]
-  obtain ⟨s, H, hs, h₀, h₁, _⟩ := SSet.exists_coherentSection_of_rlp_monomorphisms hrlp
+  let r := i ≫ sectionSpaceRestriction (fullSubcategory B P).ι p G
+  have hq : (r ≫ s) ≫ r = r := by
+    rw [Category.assoc, show s ≫ r = 𝟙 _ from hs, Category.comp_id]
+  obtain ⟨H, h₀, h₁, _⟩ := SSet.exists_coherentHomotopy_over_of_rlp_monomorphisms
+    hrlp hq (Category.id_comp r)
   let α := curry ((β_ X SSet.coherentIso.{u}).inv ≫ H)
   have hα₀ : α ≫ SSet.coherentIsoEvaluation X SSet.coherentIso.x₀ = r ≫ s := by
     rw [SSet.comp_coherentIsoEvaluation, uncurry_curry, Iso.hom_inv_id_assoc, h₀]
   have hα₁ : α ≫ SSet.coherentIsoEvaluation X SSet.coherentIso.x₁ = 𝟙 X := by
     rw [SSet.comp_coherentIsoEvaluation, uncurry_curry, Iso.hom_inv_id_assoc, h₁]
   have Hiso := SSet.hoFunctorMapIsoOfCoherentHomotopy α hα₀ hα₁
-  have hs' : (s ≫ i) ≫ sectionSpaceRestriction (fullSubcategory B P).ι p G = 𝟙 W := by
-    rw [Category.assoc, ← hr, hs]
-  refine ⟨s ≫ i, hs', ?_⟩
   let : (pointwiseExtensionObjects P p G).IsClosedUnderIsomorphisms :=
     pointwiseExtensionObjects_isClosedUnderIsomorphisms P p G hp
   ext Z
@@ -174,6 +171,31 @@ theorem exists_pointwiseKanExtensionSection_of_trivialKanFibrations
       refine ⟨SSet.HomotopyCategory.mk y, ⟨?_⟩⟩
       exact (SSet.mapHomotopyCategory i).mapIso (Hiso.app (SSet.HomotopyCategory.mk x))
 
+
+/-- A trivial Kan fibration on the full subcategories induces a strict
+section with the pointwise relative extensions as its essential image. -/
+theorem exists_pointwiseKanExtensionSection_of_trivialKanFibrations
+    [E.Quasicategory] (hp : SSet.categoricalFibrations p) (h : HasPointwiseExtensions P p G)
+    (htriv : trivialKanFibrations (pointwiseRestriction P p G)) :
+    ∃ s : sectionSpace p ((fullSubcategory B P).ι ≫ G) ⟶ sectionSpace p G,
+      s ≫ sectionSpaceRestriction (fullSubcategory B P).ι p G = 𝟙 _ ∧
+      (SSet.mapHomotopyCategory s).essImage = pointwiseExtensionObjects P p G := by
+  let X := (pointwiseExtensions P p G : SSet.{u})
+  let W := sectionSpace p ((fullSubcategory B P).ι ≫ G)
+  let i := (pointwiseExtensions P p G).ι
+  let r := pointwiseRestriction P p G ≫ (commaColimitDiagramsIso P p G h).hom
+  have hr : r = i ≫ sectionSpaceRestriction (fullSubcategory B P).ι p G :=
+    pointwiseRestriction_ι P p G
+  have hrTriv : trivialKanFibrations r :=
+    trivialKanFibrations.comp_mem _ _ htriv (trivialKanFibrations.of_isIso _)
+  have hrlp : (MorphismProperty.monomorphisms SSet.{u}).rlp r := by
+    rwa [SSet.rlp_monomorphisms]
+  obtain ⟨s, _, hs, _, _, _⟩ := SSet.exists_coherentSection_of_rlp_monomorphisms hrlp
+  have hs' : s ≫ i ≫ sectionSpaceRestriction (fullSubcategory B P).ι p G = 𝟙 W := by
+    rw [← hr, hs]
+  have hri : (MorphismProperty.monomorphisms SSet.{u}).rlp
+      (i ≫ sectionSpaceRestriction (fullSubcategory B P).ι p G) := hr ▸ hrlp
+  exact ⟨s ≫ i, by rwa [Category.assoc], pointwiseExtensionSection_essImage P p G hp s hs' hri⟩
 
 /-- **HTT Corollary 4.3.2.16.** If every functor on the full subcategory
 admits a relative left Kan extension over the prescribed base, the strict

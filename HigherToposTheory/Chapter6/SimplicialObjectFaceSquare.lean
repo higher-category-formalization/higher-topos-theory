@@ -7,12 +7,17 @@ import LeanFormalizations.Quasicategories.NerveJoin
 import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import Mathlib.Tactic.TFAE
+import HigherToposTheory.Chapter4.PushoutPasting
+import Mathlib.AlgebraicTopology.SimplicialSet.FiniteProd
 
 /-!
 # The actual pullback square of a simplicial object
 
 The base of the coherent square is the ordinary walking cospan of the two
 faces and their common vertex. Its apex is the whole standard simplex.
+The corner of every such square is the value at `[0]`
+(`faceSquareDiagram_corner`), and the nerve of the walking cospan is a
+finite simplicial set (`finite_nerve_faceCospan`).
 -/
 
 public section
@@ -315,6 +320,106 @@ theorem categoricalEquivalence_restrict_faceWedge_iff_isLimitDiagram
   have hSq := categoricalEquivalences_overcategoryRestrict_iff_of_square
     i g a b hIndex p q hDiag hleft hright
   exact hSq.trans (categoricalEquivalences_overcategoryRestrict_iff_isLimitDiagram (a ≫ p))
+
+/-! ### Corners of squares indexed by the walking cospan -/
+
+/-- The corner `one` of the walking cospan, as a vertex of the square shape
+`Δ⁰ ⋆ N(FaceCospan)`. -/
+@[expose] def cospanSquareCorner :
+    (simplicialJoin (Δ[0] : SSet.{u}) (nerve FaceCospan.{u})) _⦋0⦌ :=
+  (simplicialJoinInr (Δ[0] : SSet.{u}) (nerve FaceCospan.{u})).app (op ⦋0⦌)
+    (nerveVertex (AsSmall.up.obj WalkingCospan.one))
+
+/-- Postcomposition commutes with taking the face squares of a simplicial object. -/
+theorem faceSquareDiagram_comp {C D : SSet.{u}} (U : (simplexCategoryNerve.{u}).op ⟶ C)
+    (F : C ⟶ D) {n : ℕ} (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s}) :
+    faceSquareDiagram (U ≫ F) S T s h = faceSquareDiagram U S T s h ≫ F := by
+  simp only [faceSquareDiagram, diagram, Category.assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The corner of every face square of a simplicial object `U` is the value of `U` at `[0]`. -/
+theorem faceSquareDiagram_corner {C : SSet.{u}} (U : (simplexCategoryNerve.{u}).op ⟶ C)
+    {n : ℕ} (S T : Finset (Fin (n + 1))) (s : Fin (n + 1)) (h : S ∩ T = {s}) :
+    (faceSquareDiagram U S T s h).app (op ⦋0⦌) cospanSquareCorner =
+      U.app (op ⦋0⦌) (SSet.opObjEquiv.symm (nerveVertex (AsSmall.up.obj ⦋0⦌))) := by
+  have hs : s ∈ S ∩ T := h.symm ▸ Finset.mem_singleton_self s
+  have key : simplicialJoinInr (Δ[0] : SSet.{u}) (nerve FaceCospan.{u}) ≫
+      faceSquareDiagram U S T s h =
+      nerveMap cospanInclusion.{u} ≫ (nerveOppositeIso FaceSquare.{u}).hom ≫
+        SSet.opFunctor.map (nerveMap (squareData S T s (Finset.mem_inter.1 hs).1
+          (Finset.mem_inter.1 hs).2)) ≫ diagram U Δ[n] := by
+    simp only [faceSquareDiagram, squareIndexMap, Iso.trans_hom, Category.assoc]
+    rw [← Category.assoc (simplicialJoinInr _ _), squareShapeIso_inr]
+  have hc := ConcreteCategory.congr_hom (congr_app key (op ⦋0⦌))
+    (nerveVertex (AsSmall.up.obj WalkingCospan.one))
+  refine hc.trans ?_
+  have hw : (nerveOppositeIso FaceSquare.{u}).hom.app (op ⦋0⦌)
+      ((nerveMap cospanInclusion.{u}).app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj WalkingCospan.one))) =
+      SSet.opObjEquiv.symm
+        (nerveVertex (op (Join.right (AsSmall.up.obj WalkingCospan.one)) : FaceSquare.{u}ᵒᵖ)) := by
+    apply SSet.opObjEquiv.injective
+    apply ComposableArrows.ext₀
+    exact nerveOpIso_hom_app_obj _ _ 0
+  change U.app (op ⦋0⦌) ((projection Δ[n]).app (op ⦋0⦌)
+      ((SSet.opFunctor.map (nerveMap (squareData S T s (Finset.mem_inter.1 hs).1
+        (Finset.mem_inter.1 hs).2))).app (op ⦋0⦌)
+        ((nerveOppositeIso FaceSquare.{u}).hom.app (op ⦋0⦌)
+          ((nerveMap cospanInclusion.{u}).app (op ⦋0⦌)
+            (nerveVertex (AsSmall.up.obj WalkingCospan.one)))))) = _
+  rw [hw]
+  refine congrArg (U.app (op ⦋0⦌)) ?_
+  apply SSet.opObjEquiv.injective
+  apply ComposableArrows.ext₀
+  change AsSmall.up.obj ⦋((squareData S T s (Finset.mem_inter.1 hs).1
+    (Finset.mem_inter.1 hs).2).obj (op (Join.right (AsSmall.up.obj WalkingCospan.one)))).dim⦌ =
+      AsSmall.up.obj ⦋0⦌
+  rw [simplexFaceDiagram_obj_dim]
+  change AsSmall.up.obj ⦋({s} : Finset (Fin (n + 1))).card - 1⦌ = AsSmall.up.obj ⦋0⦌
+  rw [Finset.card_singleton]
+
+private def faceCospanSquarePoint (x : WalkingCospan) : Fin 2 × Fin 2 :=
+  match x with
+  | some WalkingPair.left => (1, 0)
+  | some WalkingPair.right => (0, 1)
+  | none => (1, 1)
+
+private theorem faceCospanSquarePoint_le {x y : WalkingCospan} (f : x ⟶ y) :
+    faceCospanSquarePoint x ≤ faceCospanSquarePoint y := by
+  change WidePullbackShape.Hom x y at f
+  cases f with
+  | id => exact le_rfl
+  | term j => cases j <;> decide
+
+private theorem faceCospanSquarePoint_injective : Function.Injective faceCospanSquarePoint := by
+  intro x y h
+  rcases x with _ | (_ | _) <;> rcases y with _ | (_ | _) <;>
+    first | rfl | exact absurd h (by decide)
+
+/-- The walking cospan as the cospan `(1, 0) → (1, 1) ← (0, 1)` in the square poset. -/
+private def faceCospanToSquare : FaceCospan.{u} ⥤ SquarePoset.{u} where
+  obj x := ULift.up (faceCospanSquarePoint (AsSmall.down.obj x))
+  map f := homOfLE (faceCospanSquarePoint_le (AsSmall.down.map f))
+  map_id _ := Subsingleton.elim _ _
+  map_comp _ _ := Subsingleton.elim _ _
+
+private instance mono_nerveMap_faceCospanToSquare : Mono (nerveMap faceCospanToSquare.{u}) := by
+  rw [NatTrans.mono_iff_mono_app]
+  intro d
+  rw [mono_iff_injective]
+  intro x y h
+  have hObj (i : Fin (d.unop.len + 1)) : x.obj i = y.obj i := by
+    have hi := congrArg (fun z : ComposableArrows SquarePoset.{u} d.unop.len ↦ z.obj i) h
+    change ULift.up (faceCospanSquarePoint (AsSmall.down.obj (x.obj i))) =
+      ULift.up (faceCospanSquarePoint (AsSmall.down.obj (y.obj i))) at hi
+    have := faceCospanSquarePoint_injective (ULift.up_injective hi)
+    exact ULift.ext this
+  exact Functor.ext_of_iso (NatIso.ofComponents (fun i ↦ eqToIso (hObj i))
+    (fun _ ↦ Subsingleton.elim _ _)) hObj (fun _ ↦ rfl)
+
+/-- The nerve of the walking cospan is a finite simplicial set. -/
+theorem finite_nerve_faceCospan : (nerve FaceCospan.{u}).Finite := by
+  have : (nerve SquarePoset.{u}).Finite := SSet.finite_of_iso squareIsoNerve
+  exact SSet.finite_of_mono (nerveMap faceCospanToSquare.{u})
 
 end
 

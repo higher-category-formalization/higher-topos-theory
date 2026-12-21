@@ -56,11 +56,9 @@ universe of `C`. Everything here is proved at that common-universe scope. The sh
 `I`, the diagram shape `K` and `C` all lie in `SSet.{u}`, so `K ⋆ I` is again an
 admissible shape. The regular cardinal may lie in an independent universe.
 
-This is not the full printed statement. Under the reading of HTT §1.2.15 used in the
-Book (ledger row 1.2.16.4), the source allows a large `C`, such as the ∞-category of
-spaces in `SSet.{u+1}`, with small shapes in `SSet.{u}`. That case is not covered: it
-needs a separate shape universe in `HasKappaFilteredColimits` (HTT Definition 5.3.4.5),
-as tracked on Hub #1692.
+For small shapes in a universe below that of `C`, see
+`HigherToposTheory.Chapter5.SmallUndercategoryFilteredColimits`. Its indexed
+colimit-existence property agrees with the one used here when the universes coincide.
 -/
 
 public section

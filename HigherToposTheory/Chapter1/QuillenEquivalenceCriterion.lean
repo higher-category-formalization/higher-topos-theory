@@ -145,7 +145,9 @@ private theorem map_cofibrant_weakEquivalence {X Y : C} [IsCofibrant X] [IsCofib
   rw [← eq]
   infer_instance
 
-private theorem map_fibrant_weakEquivalence {X Y : D} [IsFibrant X] [IsFibrant Y]
+/-- The right adjoint of a Quillen adjunction preserves weak equivalences between
+fibrant objects by Ken Brown’s lemma. -/
+theorem map_fibrant_weakEquivalence {X Y : D} [IsFibrant X] [IsFibrant Y]
     (f : X ⟶ Y) [WeakEquivalence f] : WeakEquivalence (G.map f) := by
   let fac := Classical.choice (inferInstance : Nonempty (FibrantBrownFactorization f))
   have hp : trivialFibrations D fac.p :=

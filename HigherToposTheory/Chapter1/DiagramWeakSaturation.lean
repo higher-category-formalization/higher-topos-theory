@@ -241,33 +241,7 @@ public theorem exists_boundedDiagramGenerators (κ : Cardinal.{w}) [Fact κ.IsRe
       ∀ ⦃F H : J ⥤ A⦄ (f : F ⟶ H),
         K.isoClosure f ↔ IsCardinalPresentable F κ ∧ IsCardinalPresentable H κ ∧
           ∀ j, weakSaturation.{w} G (f.app j) := by
-  let W := (weakSaturation.{w} G).functorCategory J
-  let P : ObjectProperty (Arrow (J ⥤ A)) :=
-    isCardinalPresentable (Arrow (J ⥤ A)) κ ⊓ fun a ↦ W a.hom
-  have : P.IsClosedUnderIsomorphisms := ⟨fun e h ↦ by
-    have : IsCardinalPresentable _ κ := h.1
-    exact ⟨isCardinalPresentable_of_iso e κ, (W.arrow_iso_iff e).mp h.2⟩⟩
-  have : ObjectProperty.EssentiallySmall.{w} P :=
-    ObjectProperty.EssentiallySmall.of_le (show P ≤ isCardinalPresentable _ κ from inf_le_left)
-  obtain ⟨ι, arrows, h⟩ := ObjectProperty.EssentiallySmall.exists_eq_isoClosure_ofObj.{w} P
-  let K := MorphismProperty.ofHoms (fun i : ι ↦ (arrows i).hom)
-  refine ⟨K, inferInstance, fun F H f ↦ ?_⟩
-  have hP : P (Arrow.mk f) ↔ IsCardinalPresentable F κ ∧ IsCardinalPresentable H κ ∧ W f := by
-    constructor
-    · rintro ⟨hpres, hf⟩
-      have : IsCardinalPresentable (Arrow.mk f) κ := hpres
-      exact ⟨inferInstanceAs (IsCardinalPresentable (Arrow.mk f).left κ),
-        inferInstanceAs (IsCardinalPresentable (Arrow.mk f).right κ), hf⟩
-    · rintro ⟨hF, hH, hf⟩
-      exact ⟨Comma.isCardinalPresentable_mk (F₁ := 𝟭 _) (F₂ := 𝟭 _) f, hf⟩
-  change K.isoClosure f ↔ IsCardinalPresentable F κ ∧ IsCardinalPresentable H κ ∧ W f
-  rw [← hP, h, ObjectProperty.prop_isoClosure_iff]
-  constructor
-  · rintro ⟨_, _, g, hg, ⟨e⟩⟩
-    obtain ⟨i, hi⟩ := (MorphismProperty.ofHoms_iff _ _).mp hg
-    exact ⟨arrows i, ⟨i⟩, ⟨e.symm ≪≫ eqToIso hi⟩⟩
-  · rintro ⟨_, ⟨i⟩, ⟨e⟩⟩
-    exact ⟨_, _, (arrows i).hom, ⟨i⟩, ⟨e.symm⟩⟩
+  exact exists_boundedMorphismPropertyRepresentatives κ ((weakSaturation.{w} G).functorCategory J)
 
 /-- The small-object factorization for the bounded family has its left factor
 in the actual componentwise class. Its right factor lifts against every

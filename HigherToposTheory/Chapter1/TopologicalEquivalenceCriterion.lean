@@ -92,7 +92,9 @@ map from the unit of H. -/
         exact ForgetEnrichment.homOf_comp H (C := geometricHomotopyEnrichment C)
           (X := x) (Y := y) (Z := z) _ _))
 
-private def compareComponentsFullyFaithful (C : TopologicalCategory.{u, v}) :
+/-- The comparison is fully faithful: on each hom set it is the canonical bijection
+between path components and maps out of the unit of H. -/
+def compareComponentsFullyFaithful (C : TopologicalCategory.{u, v}) :
     (compareComponents C).FullyFaithful where
   preimage {x y} f := (geometricUnitHomEquiv ((show C from x) ⟶[V] (show C from y))).symm f
   map_preimage {x y} f :=

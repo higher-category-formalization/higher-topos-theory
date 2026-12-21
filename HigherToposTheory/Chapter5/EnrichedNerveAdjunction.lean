@@ -28,7 +28,7 @@ open CartesianMonoidalCategory (fst snd)
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
@@ -43,7 +43,7 @@ local notation "SCatOp" => NativeCoherentOpposite.O
 
 /-- The enriched mate map given by precomposition with the functor on Homs
 and postcomposition with the counit. -/
-def simplicialCounitMate {C D : SmallSimplicialCategory.{u}} (F : C ⟶ D) (G : D ⟶ C)
+@[expose] def simplicialCounitMate {C D : SmallSimplicialCategory.{u}} (F : C ⟶ D) (G : D ⟶ C)
     {d : D} (c : C) (ε : 𝟙_ SSet.{u} ⟶ (F.obj (G.obj d) ⟶[SSet.{u}] d)) :
     (c ⟶[SSet.{u}] G.obj d) ⟶ (F.obj c ⟶[SSet.{u}] d) :=
   F.map c (G.obj d) ≫ enrichedHomPostcompose (F.obj c) ε
@@ -57,13 +57,32 @@ structure SimplicialEnrichedAdjunction {C D : SmallSimplicialCategory.{u}} (F : 
   /-- The original Hom adjunction, expressed by its counit mate map. -/
   isIso_mate (c : C) (d : D) : IsIso (simplicialCounitMate F G c (d := d) (counit.app d))
 
-namespace SimplicialEnrichedAdjunction
+namespace SplitUniverseQuillen
+
+section
+
+variable {C D : Type v} [EnrichedCategory SSet.{u} C] [EnrichedCategory SSet.{u} D]
+
+/-- The original counit mate on the original simplicial Homs. -/
+@[expose] def counitMate (F : EnrichedFunctor SSet.{u} C D) (G : EnrichedFunctor SSet.{u} D C) (c : C) (d : D) (ε : 𝟙_ SSet.{u} ⟶ F.obj (G.obj d) ⟶[SSet.{u}] d) :
+    (c ⟶[SSet.{u}] G.obj d) ⟶ (F.obj c ⟶[SSet.{u}] d) :=
+  F.map c (G.obj d) ≫ eHomWhiskerLeft SSet.{u} (ForgetEnrichment.of SSet.{u} (F.obj c))
+    (ForgetEnrichment.homOf SSet.{u} ε)
+
+/-- The enriched input, with the object and Hom universes independent. -/
+structure EnrichedAdjunction (F : EnrichedFunctor SSet.{u} C D) (G : EnrichedFunctor SSet.{u} D C) where
+  counit : GradedNatTrans (𝟙_ (Center SSet.{u})) (G.comp SSet.{u} F) (EnrichedFunctor.id SSet.{u} D)
+  isIso_mate (c : C) (d : D) : IsIso (counitMate F G c d (counit.app d))
+
+end
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Construct the adjunction from an isomorphism on the original enriched
 Homs, natural in both variables. The isomorphism is oriented toward the Homs
 in the target of the left adjoint. -/
-def ofHomIso {C D : SmallSimplicialCategory.{u}} {F : C ⟶ D} {G : D ⟶ C}
+def EnrichedAdjunction.ofHomIso {C D : Type v}
+    [EnrichedCategory SSet.{u} C] [EnrichedCategory SSet.{u} D]
+    {F : EnrichedFunctor SSet.{u} C D} {G : EnrichedFunctor SSet.{u} D C}
     (H : ∀ (c : C) (d : D), (c ⟶[SSet.{u}] G.obj d) ≅ (F.obj c ⟶[SSet.{u}] d))
     (naturalSource : ∀ (a b : C) (d : D),
       (F.map a b ⊗ₘ (H b d).hom) ≫ eComp SSet.{u} (F.obj a) (F.obj b) d =
@@ -71,10 +90,11 @@ def ofHomIso {C D : SmallSimplicialCategory.{u}} {F : C ⟶ D} {G : D ⟶ C}
     (naturalTarget : ∀ (c : C) (a b : D),
       ((H c a).hom ▷ (a ⟶[SSet.{u}] b)) ≫ eComp SSet.{u} (F.obj c) a b =
         ((c ⟶[SSet.{u}] G.obj a) ◁ G.map a b) ≫ eComp SSet.{u} c (G.obj a) (G.obj b) ≫ (H c b).hom) :
-    SimplicialEnrichedAdjunction F G := by
+    EnrichedAdjunction F G := by
   let ε (d : D) := eId SSet.{u} (G.obj d) ≫ (H (G.obj d) d).hom
-  have mate (c : C) (d : D) : simplicialCounitMate F G c (d := d) (ε d) = (H c d).hom := by
-    rw [simplicialCounitMate, enrichedHomPostcompose_formula]
+  have mate (c : C) (d : D) : counitMate F G c d (ε d) = (H c d).hom := by
+    unfold counitMate eHomWhiskerLeft
+    change F.map c (G.obj d) ≫ (ρ_ _).inv ≫ _ ◁ ε d ≫ eComp SSet.{u} (F.obj c) (F.obj (G.obj d)) d = _
     apply NatTrans.ext
     funext n
     apply ConcreteCategory.hom_ext
@@ -108,10 +128,44 @@ def ofHomIso {C D : SmallSimplicialCategory.{u}} {F : C ⟶ D} {G : D ⟶ C}
     rw [hId] at h
     have hm := congrArg (fun k : (G.obj a ⟶[SSet.{u}] G.obj b) ⟶ _ ↦
       k.app n ((G.map a b).app n f)) (mate (G.obj a) b)
-    rw [simplicialCounitMate, enrichedHomPostcompose_formula] at hm
+    unfold counitMate eHomWhiskerLeft at hm
     exact hm.trans h.symm
   · rw [mate]
     infer_instance
+
+end SplitUniverseQuillen
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The two presentations give the same mate on the original simplicial Homs. -/
+theorem simplicialCounitMate_eq_counitMate {C D : SmallSimplicialCategory.{u}}
+    (F : C ⟶ D) (G : D ⟶ C) (c : C) (d : D)
+    (ε : 𝟙_ SSet.{u} ⟶ (F.obj (G.obj d) ⟶[SSet.{u}] d)) :
+    simplicialCounitMate F G c ε = SplitUniverseQuillen.counitMate F G c d ε := by
+  rw [simplicialCounitMate, enrichedHomPostcompose_formula]
+  unfold SplitUniverseQuillen.counitMate eHomWhiskerLeft
+  exact congrArg (fun p : 𝟙_ SSet.{u} ⟶ (F.obj (G.obj d) ⟶[SSet.{u}] d) ↦
+    F.map c (G.obj d) ≫ (ρ_ _).inv ≫ _ ◁ p ≫ eComp SSet.{u} (F.obj c) (F.obj (G.obj d)) d)
+    (ForgetEnrichment.homTo_homOf _ _).symm
+
+namespace SimplicialEnrichedAdjunction
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Construct the adjunction from an isomorphism on the original enriched
+Homs, natural in both variables. The isomorphism is oriented toward the Homs
+in the target of the left adjoint. -/
+def ofHomIso {C D : SmallSimplicialCategory.{u}} {F : C ⟶ D} {G : D ⟶ C}
+    (H : ∀ (c : C) (d : D), (c ⟶[SSet.{u}] G.obj d) ≅ (F.obj c ⟶[SSet.{u}] d))
+    (naturalSource : ∀ (a b : C) (d : D),
+      (F.map a b ⊗ₘ (H b d).hom) ≫ eComp SSet.{u} (F.obj a) (F.obj b) d =
+        eComp SSet.{u} a b (G.obj d) ≫ (H a d).hom)
+    (naturalTarget : ∀ (c : C) (a b : D),
+      ((H c a).hom ▷ (a ⟶[SSet.{u}] b)) ≫ eComp SSet.{u} (F.obj c) a b =
+        ((c ⟶[SSet.{u}] G.obj a) ◁ G.map a b) ≫ eComp SSet.{u} c (G.obj a) (G.obj b) ≫ (H c b).hom) :
+    SimplicialEnrichedAdjunction F G := by
+  let A := SplitUniverseQuillen.EnrichedAdjunction.ofHomIso H naturalSource naturalTarget
+  refine ⟨A.counit, fun c d ↦ ?_⟩
+  rw [simplicialCounitMate_eq_counitMate F G c d]
+  exact A.isIso_mate c d
 
 end SimplicialEnrichedAdjunction
 

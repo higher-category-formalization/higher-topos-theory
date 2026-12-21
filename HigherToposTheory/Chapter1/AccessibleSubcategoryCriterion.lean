@@ -39,7 +39,9 @@ open CellTree
 variable {C : Type u} [Category.{v} C]
   {P : ObjectProperty C} {κ : Cardinal.{w}} [Fact κ.IsRegular]
 
-private theorem isClosedUnderIsomorphisms_of_filteredColimits
+/-- Closure under `κ`-filtered colimits includes closure under isomorphisms,
+by testing a one-object index category. -/
+theorem isClosedUnderIsomorphisms_of_filteredColimits
     (hClosed : ∀ (J : Type w) [SmallCategory J] [IsCardinalFiltered J κ],
       P.IsClosedUnderColimitsOfShape J) :
     P.IsClosedUnderIsomorphisms := by
@@ -121,7 +123,7 @@ theorem IsKappaAccessibleSubcategory.eventually_containsSmallFilteredSubcolimits
 
 /-- The printed power bound at the successor of a power of two. This is
 the cardinal arithmetic in Mathlib's `Cardinal.SharplyLT.succ_two_pow_of_le`. -/
-private theorem hasSharpCardinalBound_succ_two_pow {κ μ : Cardinal.{w}}
+theorem hasSharpCardinalBound_succ_two_pow {κ μ : Cardinal.{w}}
     (hκμ : κ ≤ μ) (hμ : ℵ₀ ≤ μ) :
     HasSharpCardinalBound κ (Order.succ (2 ^ μ)) := by
   intro a ha b hb

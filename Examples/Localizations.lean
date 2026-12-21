@@ -1,6 +1,6 @@
 import HigherToposTheory.Chapter1.CoherentPosetHom
 import HigherToposTheory.Chapter1.EnrichedFinality
-import HigherToposTheory.Chapter5.Localizations
+import HigherToposTheory.Chapter5.LocalizationUniversalProperty
 import HigherToposTheory.Chapter5.LocallyCocartesianCriterion
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 import LeanFormalizations.Quasicategories.SimplicialEnrichedCollageProduct
@@ -27,7 +27,7 @@ import LeanFormalizations.Quasicategories.SimplicialEnrichedCollageProduct
    because its target `0` does not lie in `{1}`.
 -/
 
-open CategoryTheory EnrichedCategory Limits MonoidalCategory Opposite SSet HigherToposTheory
+open CategoryTheory EnrichedCategory Limits MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open CartesianMonoidalCategory (fst snd lift)
 open LeanFormalizations.Quasicategories.RightMappingComparison (vertex)
 open scoped Simplicial
@@ -97,6 +97,51 @@ example :
     isReflectiveSubcategory_hFinal_of_exists_isHFinal ⟨iv 1, isHFinal_deltaOne_one⟩
   obtain ⟨L, hAdj⟩ := id hRefl
   exact ⟨hRefl, L, isLocalizationFunctor_of_leftAdjoint_fullSubcategory (hFinal deltaOne) hAdj⟩
+
+/-- The reflection of `Δ[1]` onto its final objects inverts the forward edge.
+Precomposition hits the constant functor at `0` and misses the identity of `Δ[1]`. -/
+example :
+    ∃ L : deltaOne ⟶ (fullSubcategory deltaOne (hFinal deltaOne) : SSet.{0}),
+      IsLocalizationFunctor L ∧
+      (mapHomotopyCategory ((pre L).app deltaOne)).essImage
+        (HomotopyCategory.mk (functionSpaceVertexEquiv deltaOne deltaOne (SSet.const (iv 0)))) ∧
+      ¬ (mapHomotopyCategory ((pre L).app deltaOne)).essImage
+        (HomotopyCategory.mk (functionSpaceVertexEquiv deltaOne deltaOne (𝟙 deltaOne))) := by
+  let P := hFinal deltaOne
+  let T := fullSubcategory deltaOne P
+  obtain ⟨L, adj⟩ := (show IsReflectiveSubcategory P from
+    isReflectiveSubcategory_hFinal_of_exists_isHFinal ⟨iv 1, isHFinal_deltaOne_one⟩)
+  have hL := isLocalizationFunctor_of_leftAdjoint_fullSubcategory P adj
+  let e : deltaOne.Edge (iv 0) (iv 1) :=
+    Edge.mk (SSet.yonedaEquiv (𝟙 deltaOne))
+      (by rw [← stdSimplex.yonedaEquiv_δ_comp, Category.comp_id, stdSimplex.δ_one_eq_const,
+        SSet.yonedaEquiv_const])
+      (by rw [← stdSimplex.yonedaEquiv_δ_comp, Category.comp_id, stdSimplex.δ_zero_eq_const,
+        SSet.yonedaEquiv_const])
+  let i := T.ι
+  have ht (x : (T : SSet.{0}) _⦋0⦌) : IsTerminal (HomotopyCategory.mk x.val) :=
+    (SimplicialMap.IsHFinal.isTerminal_homotopyCategory
+      ((mem_fullSubcategory_obj_zero P _).1 x.property)).some
+  have hi : SimplicialMap.IsFullyFaithful i := isFullyFaithful_fullSubcategory_ι P
+  obtain ⟨ff⟩ := hi.ordinary
+  let := ff.full
+  let := ff.faithful
+  have hInvert : IsIso (HomotopyCategory.homMk (e.map L)) := by
+    have : IsIso ((mapHomotopyCategory i).map (HomotopyCategory.homMk (e.map L))) :=
+      isIso_of_isTerminal (ht (L.app _ (iv 0))) (ht (L.app _ (iv 1))) _
+    exact isIso_of_reflects_iso _ (mapHomotopyCategory i)
+  refine ⟨L, hL, ?_, ?_⟩
+  · let f : (T : SSet.{0}) ⟶ deltaOne := SSet.const (iv 0)
+    have h : L ≫ f = SSet.const (iv 0) := SSet.comp_const _ _
+    exact ⟨HomotopyCategory.mk (functionSpaceVertexEquiv _ _ f), ⟨eqToIso (by
+      change HomotopyCategory.mk (((pre L).app deltaOne).app _ (functionSpaceVertexEquiv _ _ f)) = _
+      rw [functionSpaceVertexEquiv_pre, h])⟩⟩
+  · intro h
+    have hf := (hL.mem_essImage_precomposition_iff (𝟙 deltaOne)).1 h e hInvert
+    have he : e.map (𝟙 deltaOne) = e := by ext; rfl
+    have hf' : IsIso (HomotopyCategory.homMk e) := he ▸ hf
+    exact (by decide : ¬ (1 : Fin 2) ≤ 0)
+      (le_of_hom_homotopyCategory_stdSimplex (inv (HomotopyCategory.homMk e)))
 
 /-- Positive witness for HTT Corollary 5.2.7.11: pulling back `hFinal Δ[1]` along the
 coCartesian fibration `snd : Δ[1] ⊗ Δ[1] ⟶ Δ[1]` yields a reflective full subcategory and

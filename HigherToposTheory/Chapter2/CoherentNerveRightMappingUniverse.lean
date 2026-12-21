@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
 public import HigherToposTheory.Chapter2.CoherentNerveRightMapping
 public import LeanFormalizations.Quasicategories.FilteredUniverse
+public import LeanFormalizations.Quasicategories.EnrichedJoinTransport
 import HigherToposTheory.Chapter1.EnrichedPrecompositionEquivalence
 import HigherToposTheory.Chapter1.OrdinalThickeningUniverseTransport
 
@@ -97,6 +98,48 @@ theorem simplicialNerveEnrichmentULiftIso_vertex
   rw [coherentNerveVertexEquiv_eval]
   change (nerveSimplexEquiv C (op ⦋0⦌) x).obj ⟨⟨0⟩⟩ = x.obj ⟨⟨0⟩⟩
   exact congrArg (fun F ↦ F.obj ⟨⟨0⟩⟩) (nerveSimplexEquiv_transport C (op ⦋0⦌) x)
+
+section EnrichedNaturality
+
+variable (B : Type (max u v)) [EnrichedCategory SSet.{u} B]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Postcomposition of simplices by the original enriched functor. -/
+@[expose] def simplicialNerveMapOfEnrichedFunctor {D : Type (max u v)} [EnrichedCategory SSet.{u} D]
+    (F : EnrichedFunctor SSet.{u} B D) : SimplicialNerve (ForgetEnrichment SSet.{u} B) ⟶
+      SimplicialNerve (ForgetEnrichment SSet.{u} D) where
+  app n := ↾fun s ↦ s.comp SSet.{u} F
+  naturality _ _ _ := by
+    apply ConcreteCategory.hom_ext
+    intro s
+    exact EnrichedFunctor.comp_assoc _ _ _
+
+/-- The functor induced by lifting the simplicial enrichment. -/
+abbrev simplicialEnrichmentULiftMap {D : Type (max u v)} [EnrichedCategory SSet.{u} D]
+    (F : EnrichedFunctor SSet.{u} B D) :
+    simplicialEnrichmentULift.{u, v} B ⟶ simplicialEnrichmentULift.{u, v} D :=
+  enrichedFunctorTransport (SSet.uliftFunctor.{v, u}) (C := B) (D := D) F
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The ordinal-thickening comparison commutes with postcomposition. -/
+theorem simplicialNerveEnrichmentULiftIso_naturality {D : Type (max u v)}
+    [EnrichedCategory SSet.{u} D] (F : EnrichedFunctor SSet.{u} B D) :
+    simplicialNerveFunctor.map (simplicialEnrichmentULiftMap B F) ≫
+      (simplicialNerveEnrichmentULiftIso.{u, v} (ForgetEnrichment SSet.{u} D)).hom =
+    (simplicialNerveEnrichmentULiftIso.{u, v} (ForgetEnrichment SSet.{u} B)).hom ≫
+      simplicialNerveMapOfEnrichedFunctor B F := by
+  apply NatTrans.ext
+  funext n
+  apply ConcreteCategory.hom_ext
+  intro s
+  apply (enrichedFunctorTransportEquiv (liftSSet.{u, v}) fullyFaithfulSSetULift).injective
+  change enrichedFunctorTransport (liftSSet.{u, v}) (nerveSimplexEquiv (ForgetEnrichment SSet.{u} D) n
+      (s.comp SSet.{max u v} (simplicialEnrichmentULiftMap B F))) =
+    enrichedFunctorTransport (liftSSet.{u, v}) ((nerveSimplexEquiv (ForgetEnrichment SSet.{u} B) n s).comp SSet.{u} F)
+  rw [enrichedFunctorTransport_comp, nerveSimplexEquiv_transport, nerveSimplexEquiv_transport]
+  exact EnrichedFunctor.comp_assoc _ _ _ |>.symm
+
+end EnrichedNaturality
 
 private theorem isIso_rightMappingSpaceMap_of_iso {S T : SSet.{u}} (e : S ≅ T)
     (x y : S _⦋0⦌) : IsIso (rightMappingSpaceMap e.hom x y) := by

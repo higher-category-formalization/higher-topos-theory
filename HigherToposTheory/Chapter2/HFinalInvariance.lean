@@ -19,9 +19,10 @@ In each model, an equivalence is by definition a functor whose induced functor o
 homotopy categories is an enriched equivalence: Definition 1.1.3.6 for topological categories,
 Definition 1.1.4.4 for simplicial categories and Definition 1.1.5.14 for simplicial sets. So the
 invariance is a statement about enriched categories over an arbitrary monoidal base, proved
-first in that generality. The Book has no separate declaration for Definition 1.1.3.6; the
-topological statements read it as
-`EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor F)`.
+first in that generality. The Book states Definition 1.1.3.6 as the abbreviation
+`TopologicalCategory.IsGeometricEquivalence F` for
+`EnrichedEquivalence.IsEquivalence (geometricHomotopyFunctor F)`, and the topological
+statements below use the unfolded form.
 
 * An enriched equivalence preserves and reflects final objects, and so does an isomorphism of
   objects of the underlying ordinary category.

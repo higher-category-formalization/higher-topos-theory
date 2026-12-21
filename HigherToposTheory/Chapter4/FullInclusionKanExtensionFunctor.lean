@@ -41,11 +41,13 @@ abbrev zeroFiberLeftKanDiagrams : SSet.{u} :=
 variable {A B : SSet.{u}} {i : A ⟶ B}
 
 /-- Restriction of an entire family to the original cylinder in HTT §4.3.3. -/
+@[expose]
 noncomputable def cylinderFamily (j : LeftExtensionCylinder i ⟶ Q) :
     zeroFiberLeftKanDiagrams p D ⟶ (ihom (LeftExtensionCylinder i)).obj D :=
   (fullSubcategory _ (zeroFiberLeftKanObjects p D)).ι ≫ (pre j).app D
 
 /-- The restriction map whose section is used to define the left Kan extension functor. -/
+@[expose]
 noncomputable def diagramRestriction (j : LeftExtensionCylinder i ⟶ Q) :
     zeroFiberLeftKanDiagrams p D ⟶ (ihom A).obj D :=
   cylinderFamily p D j ≫ (pre (LeftExtensionCylinder.sourceIn i)).app D
@@ -214,6 +216,15 @@ def terminalSectionSpaceIso {A : SSet.{u}} (g : A ⟶ ⊤_ SSet.{u}) :
     · simp
     · exact stdSimplex.isTerminalObj₀.hom_ext _ _
   inv_hom_id := pullback.lift_fst _ _ _
+
+omit [D.Quasicategory] in
+/-- The terminal-base comparison commutes with the actual restriction maps. -/
+@[reassoc]
+theorem terminalSectionSpaceIso_restriction {A B : SSet.{u}} (i : A ⟶ B)
+    (g : B ⟶ ⊤_ SSet.{u}) :
+    sectionSpaceRestriction i (terminal.from D) g ≫ (terminalSectionSpaceIso (D := D) (i ≫ g)).hom =
+      (terminalSectionSpaceIso (D := D) g).hom ≫ (pre i).app D :=
+  pullback.lift_fst _ _ _
 
 open PointwiseKanExtension in
 /-- The terminal-base specialization of a section from Corollary 4.3.2.16

@@ -113,6 +113,15 @@ def simplexFaceDiagram {J : Type u} [Category.{u} J] {n : ℕ} {K : SSet.{u}}
   map_id x := simplexToFace_hom_ext j (D x) (hn x) (hi x) _ _
   map_comp {_ _ z} _ _ := simplexToFace_hom_ext j (D z) (hn z) (hi z) _ _
 
+/-- The simplex of the face diagram at `x` has dimension `|D x| - 1`. -/
+theorem simplexFaceDiagram_obj_dim {J : Type u} [Category.{u} J] {n : ℕ} {K : SSet.{u}}
+    (j : K ⟶ Δ[n]) [Mono j] (D : J → Finset (Fin (n + 1)))
+    (hm : ∀ {x y : J}, (x ⟶ y) → D x ⊆ D y) (hn : ∀ x, (D x).Nonempty)
+    (hi : ∀ x, stdSimplex.face.{u} (D x) ≤ Subcomplex.range j) (x : J) :
+    ((simplexFaceDiagram j D hm hn hi).obj x).dim = (D x).card - 1 := by
+  unfold simplexFaceDiagram
+  rfl
+
 theorem simplexFaceDiagram_precomp {I J : Type u} [Category.{u} I] [Category.{u} J]
     {n : ℕ} {K : SSet.{u}} (j : K ⟶ Δ[n]) [Mono j]
     (D : J → Finset (Fin (n + 1))) (hm : ∀ {x y : J}, (x ⟶ y) → D x ⊆ D y)

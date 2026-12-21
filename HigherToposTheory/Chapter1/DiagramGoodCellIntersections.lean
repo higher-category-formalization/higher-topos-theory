@@ -4,7 +4,7 @@ public import HigherToposTheory.Chapter1.DiagramGoodCellDescent
 import HigherToposTheory.Chapter1.CellTreePairDescent
 import HigherToposTheory.Chapter1.LowerSubtreeUnion
 import HigherToposTheory.Chapter1.LowerCellSubtrees
-import Mathlib.CategoryTheory.Presentable.Comma
+public import Mathlib.CategoryTheory.Presentable.Comma
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 import Mathlib.Order.Zorn
 import Mathlib.CategoryTheory.LiftingProperties.Basic
@@ -104,7 +104,7 @@ private abbrev identityArrow (A : Type u) [Category.{v} A] : A ⥤ Arrow A where
   map f := Arrow.homMk f f (by simp)
 
 set_option backward.isDefEq.respectTransparency false in
-private def arrowUnder : Arrow (Under X) ⥤ Under (Arrow.mk (𝟙 X)) where
+@[expose] def arrowUnder : Arrow (Under X) ⥤ Under (Arrow.mk (𝟙 X)) where
   obj a := Under.mk (Arrow.homMk (f := Arrow.mk (𝟙 X)) (g := Arrow.mk a.hom.right)
     a.left.hom a.right.hom (by
       change _ = 𝟙 X ≫ _
@@ -117,7 +117,7 @@ private def arrowUnder : Arrow (Under X) ⥤ Under (Arrow.mk (𝟙 X)) where
       · exact Under.w s.right)
 
 set_option backward.isDefEq.respectTransparency false in
-private def underArrow : Under (Arrow.mk (𝟙 X)) ⥤ Arrow (Under X) where
+@[expose] def underArrow : Under (Arrow.mk (𝟙 X)) ⥤ Arrow (Under X) where
   obj a := Arrow.mk (Under.homMk (U := Under.mk a.hom.left) (V := Under.mk a.hom.right)
     a.right.hom (by
       have h := a.hom.w
@@ -128,7 +128,7 @@ private def underArrow : Under (Arrow.mk (𝟙 X)) ⥤ Arrow (Under X) where
     (Under.homMk s.right.right (congrArg Arrow.Hom.right (Under.w s)))
     (Under.UnderMorphism.ext s.right.w)
 
-private def arrowUnderEquivalence (X : A) : Arrow (Under X) ≌ Under (Arrow.mk (𝟙 X)) where
+@[expose] def arrowUnderEquivalence (X : A) : Arrow (Under X) ≌ Under (Arrow.mk (𝟙 X)) where
   functor := arrowUnder
   inverse := underArrow
   unitIso := Iso.refl _
@@ -136,6 +136,81 @@ private def arrowUnderEquivalence (X : A) : Arrow (Under X) ≌ Under (Arrow.mk 
   functor_unitIso_comp _ := Category.id_comp _
 
 end ArrowUnder
+
+section IntersectionStages
+
+variable {X Y : A} {g : X ⟶ Y}
+  (T₀ : GoodPresentation S κ (Under.mk g)) (B : LowerSet T₀.Vertex)
+
+/-- The leg from a lower support to the original arrow under its source. -/
+noncomputable abbrev intersectionTarget :=
+  inclusion T₀.tree.diagram (Set.subset_univ (B : Set T₀.Vertex)) ≫ T₀.totalIso.hom
+
+/-- The original source gives a square from its identity arrow to the leg
+from the lower colimit to the target. -/
+@[expose] noncomputable def intersectionRoot :
+    Arrow.mk (𝟙 X) ⟶ Arrow.mk (intersectionTarget T₀ B).right :=
+  Arrow.homMk (colimit (restrict T₀.tree.diagram (B : Set T₀.Vertex))).hom g
+    ((Under.w (intersectionTarget T₀ B)).trans (Category.id_comp _).symm)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Small stages of the arrow from the actual intersection to the ambient
+lower stage. Both coordinates use inclusions on the same tree. -/
+@[expose] noncomputable def intersectionStages [LocallySmall.{w} A] :
+    DiagramLowerStages.Presentation (κ := κ) (Under.mk (intersectionRoot T₀ B)) := by
+  let B₀ := B
+  let V := T₀.Vertex
+  let L := T₀.tree.diagram
+  let B : Set V := B₀
+  let I := SmallLowerSet V κ
+  let E := arrowUnderEquivalence X
+  let stage (D : I) : Set V := D.val
+  let mono : Monotone stage := fun _ _ h ↦ h
+  let D := stagePairs L B stage mono
+  let whole : Cocone D := stagePairCocone L B stage mono (Set.subset_univ _)
+    (fun _ ↦ Set.inter_subset_left) (fun _ ↦ Set.subset_univ _)
+  let : IsCardinalFiltered I κ := isCardinalFiltered_smallLowerSet
+  let : IsFiltered I := isFiltered_of_isCardinalFiltered I κ
+  let : IsDirectedOrder I := IsFiltered.isDirectedOrder _
+  have cover (a : V) : ∃ i : I, a ∈ stage i :=
+    ⟨⟨LowerSet.Iic a, hasCardinalLT_Iic a (T₀.good.predecessors a)⟩, le_rfl⟩
+  have hWhole : IsColimit whole :=
+    isColimit_stagePairCocone L B stage mono (Set.subset_univ _)
+      (fun _ ↦ Set.inter_subset_left) (fun _ ↦ Set.subset_univ _)
+      (fun a ↦ by obtain ⟨i, hi⟩ := cover a.val; exact ⟨i, a.property, hi⟩)
+      (fun a ↦ cover a.val)
+  let iso : whole.pt ≅ Arrow.mk (intersectionTarget T₀ B₀) :=
+    Arrow.isoMk (Iso.refl _) T₀.totalIso (Category.id_comp _)
+  let c := E.functor.mapCocone (whole.extend iso.hom)
+  have hc : IsColimit c := isColimitOfPreserves E.functor
+    (hWhole.ofIsoColimit (Cocone.ext iso))
+  refine ⟨V, D ⋙ E.functor, ?_, ?_, ?_, ?_⟩
+  · exact c.ι
+  · exact hc
+  · intro U
+    let : IsCardinalPresentable (colimit (restrict L (B ∩ stage U))) κ :=
+      T₀.good.isCardinalPresentable_restrict
+        (U.property.of_injective (Set.inclusion Set.inter_subset_right) (Set.inclusion_injective _))
+    let : IsCardinalPresentable (colimit (restrict L (stage U))) κ :=
+      T₀.good.isCardinalPresentable_restrict U.property
+    let : IsCardinalPresentable (D.obj U) κ :=
+      Comma.isCardinalPresentable_mk (F₁ := 𝟭 (Under X)) (F₂ := 𝟭 (Under X)) _
+    exact isCardinalPresentable_of_equivalence _ κ E
+  · intro chain U hU
+    let sets (n : ℕ) := stage (chain.obj n)
+    let hsets : Monotone sets := fun _ _ h ↦ leOfHom (chain.map (homOfLE h))
+    let into (n : ℕ) : sets n ⊆ stage U := by change _ ⊆ (U.val : Set V); rw [hU]; exact Set.subset_iUnion _ n
+    let intoInter (n : ℕ) : B ∩ sets n ⊆ B ∩ stage U := fun _ h ↦ ⟨h.1, into n h.2⟩
+    have covers (a : stage U) : ∃ n, a.val ∈ sets n := by
+      exact Set.mem_iUnion.mp
+        (Eq.mp (congrArg (fun C : Set V ↦ a.val ∈ C) hU) a.property)
+    apply IsColimit.ofIsoColimit (isColimitOfPreserves E.functor
+      (isColimit_stagePairCocone L B sets hsets Set.inter_subset_right intoInter into
+        (fun a ↦ by obtain ⟨n, hn⟩ := covers ⟨a.val, a.property.2⟩; exact ⟨n, a.property.1, hn⟩)
+        covers))
+    exact Cocone.ext (Iso.refl _) (by intro n; simp [DiagramLowerStages.unionCocone]; rfl)
+
+end IntersectionStages
 
 variable [LocallySmall.{w} A] (M : Slice T)
 
@@ -153,59 +228,9 @@ private noncomputable abbrev pairedMap : F ⋙ identityArrow A ⟶ pairedTarget 
   naturality _ _ a := Arrow.hom_ext _ _ (M.fromSource.naturality a) (f.naturality a)
 
 set_option backward.isDefEq.respectTransparency false in
-private noncomputable def pairedPresentation (j : J) :
-    DiagramLowerStages.Presentation (κ := κ) (Under.mk ((pairedMap T M).app j)) := by
-  let X := F.obj j
-  let V := (T j).Vertex
-  let L := (T j).tree.diagram
-  let B : Set V := M.support j
-  let I := SmallLowerSet V κ
-  let E := arrowUnderEquivalence X
-  let stage (D : I) : Set V := D.val
-  let mono : Monotone stage := fun _ _ h ↦ h
-  let D := stagePairs L B stage mono
-  let whole : Cocone D := stagePairCocone L B stage mono (Set.subset_univ _)
-    (fun _ ↦ Set.inter_subset_left) (fun _ ↦ Set.subset_univ _)
-  let : IsCardinalFiltered I κ := isCardinalFiltered_smallLowerSet
-  let : IsFiltered I := isFiltered_of_isCardinalFiltered I κ
-  let : IsDirectedOrder I := IsFiltered.isDirectedOrder _
-  have cover (a : V) : ∃ i : I, a ∈ stage i :=
-    ⟨⟨LowerSet.Iic a, hasCardinalLT_Iic a ((T j).good.predecessors a)⟩, le_rfl⟩
-  have hWhole : IsColimit whole :=
-    isColimit_stagePairCocone L B stage mono (Set.subset_univ _)
-      (fun _ ↦ Set.inter_subset_left) (fun _ ↦ Set.subset_univ _)
-      (fun a ↦ by obtain ⟨i, hi⟩ := cover a.val; exact ⟨i, a.property, hi⟩)
-      (fun a ↦ cover a.val)
-  let iso : whole.pt ≅ Arrow.mk (lowerLeg T j (M.support j)) :=
-    Arrow.isoMk (Iso.refl _) (T j).totalIso (Category.id_comp _)
-  let c := E.functor.mapCocone (whole.extend iso.hom)
-  have hc : IsColimit c := isColimitOfPreserves E.functor
-    (hWhole.ofIsoColimit (Cocone.ext iso))
-  refine ⟨V, D ⋙ E.functor, ?_, ?_, ?_, ?_⟩
-  · exact c.ι
-  · exact hc
-  · intro U
-    let : IsCardinalPresentable (colimit (restrict L (B ∩ stage U))) κ :=
-      (T j).good.isCardinalPresentable_restrict
-        (U.property.of_injective (Set.inclusion Set.inter_subset_right) (Set.inclusion_injective _))
-    let : IsCardinalPresentable (colimit (restrict L (stage U))) κ :=
-      (T j).good.isCardinalPresentable_restrict U.property
-    let : IsCardinalPresentable (D.obj U) κ :=
-      Comma.isCardinalPresentable_mk (F₁ := 𝟭 (Under X)) (F₂ := 𝟭 (Under X)) _
-    exact isCardinalPresentable_of_equivalence _ κ E
-  · intro chain U hU
-    let sets (n : ℕ) := stage (chain.obj n)
-    let hsets : Monotone sets := fun _ _ h ↦ leOfHom (chain.map (homOfLE h))
-    let into (n : ℕ) : sets n ⊆ stage U := by change _ ⊆ (U.val : Set V); rw [hU]; exact Set.subset_iUnion _ n
-    let intoInter (n : ℕ) : B ∩ sets n ⊆ B ∩ stage U := fun _ h ↦ ⟨h.1, into n h.2⟩
-    have covers (a : stage U) : ∃ n, a.val ∈ sets n := by
-      exact Set.mem_iUnion.mp
-        (Eq.mp (congrArg (fun C : Set V ↦ a.val ∈ C) hU) a.property)
-    apply IsColimit.ofIsoColimit (isColimitOfPreserves E.functor
-      (isColimit_stagePairCocone L B sets hsets Set.inter_subset_right intoInter into
-        (fun a ↦ by obtain ⟨n, hn⟩ := covers ⟨a.val, a.property.2⟩; exact ⟨n, a.property.1, hn⟩)
-        covers))
-    exact Cocone.ext (Iso.refl _) (by intro n; simp [DiagramLowerStages.unionCocone]; rfl)
+private noncomputable abbrev pairedPresentation (j : J) :
+    DiagramLowerStages.Presentation (κ := κ) (Under.mk ((pairedMap T M).app j)) :=
+  intersectionStages (T j) (M.support j)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- For an arbitrary earlier slice and prescribed small seeds, there is a

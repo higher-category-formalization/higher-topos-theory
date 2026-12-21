@@ -322,4 +322,39 @@ public theorem hasFunctorialFactorization_smallObject {C : Type u} [Category.{v}
   obtain ⟨data, _⟩ := exists_smallObjectFactorization G
   exact ⟨⟨data⟩⟩
 
+/-- A property invariant under arrow isomorphism has a small family of
+representatives on morphisms between objects presentable at a fixed rank. -/
+public theorem exists_boundedMorphismPropertyRepresentatives {C : Type u} [Category.{v} C]
+    (κ : Cardinal.{w}) [Fact κ.IsRegular] [IsCardinalLocallyPresentable C κ]
+    (W : MorphismProperty C) [W.RespectsIso] :
+    ∃ (K : MorphismProperty C) (_ : IsSmall.{w} K),
+      ∀ ⦃F H : C⦄ (f : F ⟶ H),
+        K.isoClosure f ↔ IsCardinalPresentable F κ ∧ IsCardinalPresentable H κ ∧ W f := by
+  let P : ObjectProperty (Arrow C) :=
+    isCardinalPresentable (Arrow C) κ ⊓ fun a ↦ W a.hom
+  have : P.IsClosedUnderIsomorphisms := ⟨fun e h ↦ by
+    have : IsCardinalPresentable _ κ := h.1
+    exact ⟨isCardinalPresentable_of_iso e κ, (W.arrow_iso_iff e).mp h.2⟩⟩
+  have : ObjectProperty.EssentiallySmall.{w} P :=
+    ObjectProperty.EssentiallySmall.of_le (show P ≤ isCardinalPresentable _ κ from inf_le_left)
+  obtain ⟨ι, arrows, h⟩ := ObjectProperty.EssentiallySmall.exists_eq_isoClosure_ofObj.{w} P
+  let K := MorphismProperty.ofHoms (fun i : ι ↦ (arrows i).hom)
+  refine ⟨K, inferInstance, fun F H f ↦ ?_⟩
+  have hP : P (Arrow.mk f) ↔ IsCardinalPresentable F κ ∧ IsCardinalPresentable H κ ∧ W f := by
+    constructor
+    · rintro ⟨hpres, hf⟩
+      have : IsCardinalPresentable (Arrow.mk f) κ := hpres
+      exact ⟨inferInstanceAs (IsCardinalPresentable (Arrow.mk f).left κ),
+        inferInstanceAs (IsCardinalPresentable (Arrow.mk f).right κ), hf⟩
+    · rintro ⟨hF, hH, hf⟩
+      exact ⟨Comma.isCardinalPresentable_mk (F₁ := 𝟭 _) (F₂ := 𝟭 _) f, hf⟩
+  change K.isoClosure f ↔ IsCardinalPresentable F κ ∧ IsCardinalPresentable H κ ∧ W f
+  rw [← hP, h, ObjectProperty.prop_isoClosure_iff]
+  constructor
+  · rintro ⟨_, _, g, hg, ⟨e⟩⟩
+    obtain ⟨i, hi⟩ := (MorphismProperty.ofHoms_iff _ _).mp hg
+    exact ⟨arrows i, ⟨i⟩, ⟨e.symm ≪≫ eqToIso hi⟩⟩
+  · rintro ⟨_, ⟨i⟩, ⟨e⟩⟩
+    exact ⟨_, _, (arrows i).hom, ⟨i⟩, ⟨e.symm⟩⟩
+
 end HigherToposTheory
