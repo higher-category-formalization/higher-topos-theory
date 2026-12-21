@@ -57,6 +57,13 @@ example : List Lean.Name := [
   ``AdmitsFiniteProducts,
   ``IsStableUnderFiniteProductDiagrams,
   ``isGroupObject_fullSubcategory_iff]
+-- OrdinaryNerveCones
+example : List Lean.Name := [
+  ``nerveConeDiagram,
+  ``isLimitDiagram_nerveConeDiagram_whisker_iff,
+  ``isLimitDiagram_nerveConeDiagram_pullbackCone_iff,
+  ``isProductDiagram_emptyProductCone_nerve_iff,
+  ``emptyProductCone]
 -- IdempotentCompleteSlices
 example : List Lean.Name := [``idempotentComplete_slices]
 -- InitialObjectsHomotopyPullbacks

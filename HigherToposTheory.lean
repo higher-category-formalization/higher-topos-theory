@@ -650,6 +650,7 @@ public import HigherToposTheory.Chapter4.CategoricalIntervals
 public import HigherToposTheory.Chapter5.InitialObjectsHomotopyPullbacks
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 public import HigherToposTheory.Chapter4.OrdinaryNerveCocones
+public import HigherToposTheory.Chapter4.OrdinaryNerveCones
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexLiftJoin
 public import HigherToposTheory.Chapter4.DiagramDecompositionNondegenerateAttachment
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
