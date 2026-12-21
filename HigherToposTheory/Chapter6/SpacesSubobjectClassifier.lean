@@ -1,0 +1,363 @@
+module
+
+public import HigherToposTheory.Chapter1.DiscreteSpaces
+public import HigherToposTheory.Chapter1.SimplicialGeometricComponents
+public import HigherToposTheory.Chapter3.PointedSpacesClassifier
+public import HigherToposTheory.Chapter4.StrictKanPullbacks
+public import HigherToposTheory.Chapter5.TruncatedMorphisms
+public import HigherToposTheory.Chapter6.ClassifyingObjects
+
+import all HigherToposTheory.Chapter5.TruncatedMorphisms
+import all HigherToposTheory.Chapter6.ClassifyingObjects
+import all HigherToposTheory.Chapter1.SimplicialGeometricComponents
+import HigherToposTheory.Chapter2.NCategories
+import HigherToposTheory.Chapter5.TruncatedObjects
+import LeanFormalizations.CompleteSegalSpaces.DiscreteFibrations
+
+/-!
+# Toward the subobject classifier of spaces
+
+[HTT Example 6.1.6.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=584), April 9, 2017,
+printed p. 566, says that the two-point discrete space `{0, 1}` is a subobject classifier for
+the ∞-category of spaces. This file proves the two inputs about Kan complexes that the example
+rests on.
+
+* A map `χ : Y ⟶ {0, 1}` to a discrete space cuts out a union of path components
+  `discreteFiber χ a` of `Y`. Its inclusion is the strict pullback of the point `a`, and this
+  strict square is a pullback square in `spaces` (`isPullbackSquare_discreteFiber`, through
+  the strict Kan pullback theorem `isPullbackSquare_strictKanSquareNerve`).
+* A map of Kan complexes is a monomorphism of `spaces` (a `(-1)`-truncated map, Remark 5.5.6.9)
+  exactly when it is, up to a simplicial homotopy equivalence of its source, the inclusion of
+  such a union of components (`isMonomorphism_spacesEdge_iff_exists_discreteFiber`).
+
+The inclusion of the point `true` into `{0, 1}` is a monomorphism, so it is an object of the
+subcategory `O^(mono)` of Definition 6.1.6.1. The example is the finality of that object
+(`isSubobjectClassifier_of_isHFinal`), which is not proved here.
+-/
+
+@[expose] public section
+
+open CategoryTheory HomotopicalAlgebra Limits MorphismProperty Opposite SSet
+open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse)
+open scoped Simplicial SSet.modelCategoryQuillen
+
+universe u
+
+namespace HigherToposTheory
+
+noncomputable section
+
+/-! ### Unions of path components cut out by a discrete label -/
+
+section DiscreteFiber
+
+variable {Y : SSet.{u}} {A : Type u}
+
+private theorem map_const_zero_zero {Y : SSet.{u}} (y : Y _⦋0⦌) :
+    Y.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op y = y := by
+  rw [Subsingleton.elim (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0) (𝟙 _)]
+  simp
+
+/-- A map to a discrete space takes the same value on a simplex and on each of its faces. -/
+private theorem discreteLabel_map (χ : Y ⟶ (discreteKan A).obj) {n m : SimplexCategoryᵒᵖ}
+    (f : n ⟶ m) (σ : Y.obj n) : χ.app m (Y.map f σ) = χ.app n σ :=
+  ConcreteCategory.congr_hom (χ.naturality f) σ
+
+/-- The simplices of `Y` that a map to the discrete space on `A` sends to `a`. All vertices of a
+simplex have the same label, so this is a union of path components of `Y`. -/
+def discreteFiber (χ : Y ⟶ (discreteKan A).obj) (a : A) : Y.Subcomplex where
+  obj n := {σ | χ.app n σ = a}
+  map {n m} f σ hσ := by
+    change χ.app m (Y.map f σ) = a
+    rw [← hσ]
+    exact discreteLabel_map χ f σ
+
+theorem mem_discreteFiber_iff (χ : Y ⟶ (discreteKan A).obj) (a : A) {n : SimplexCategoryᵒᵖ}
+    (σ : Y.obj n) : σ ∈ (discreteFiber χ a).obj n ↔ χ.app n σ = a :=
+  Iff.rfl
+
+/-- The label is constant along edges, so `discreteFiber χ a` is a union of path components:
+the two ends of an edge lie in it together. -/
+theorem mem_discreteFiber_iff_of_edge (χ : Y ⟶ (discreteKan A).obj) (a : A) {y₀ y₁ : Y _⦋0⦌}
+    (e : Y.Edge y₀ y₁) :
+    y₀ ∈ (discreteFiber χ a).obj _ ↔ y₁ ∈ (discreteFiber χ a).obj _ := by
+  have h₀ : χ.app _ y₀ = χ.app _ e.edge :=
+    (congrArg (χ.app _) e.src_eq).symm.trans (discreteLabel_map χ _ e.edge)
+  have h₁ : χ.app _ y₁ = χ.app _ e.edge :=
+    (congrArg (χ.app _) e.tgt_eq).symm.trans (discreteLabel_map χ _ e.edge)
+  rw [mem_discreteFiber_iff, mem_discreteFiber_iff, h₀, h₁]
+
+/-- A simplex lies in `discreteFiber χ a` exactly when its first vertex does. -/
+theorem mem_discreteFiber_iff_vertex (χ : Y ⟶ (discreteKan A).obj) (a : A) {n : ℕ}
+    (σ : Y _⦋n⦌) :
+    σ ∈ (discreteFiber χ a).obj _ ↔
+      Y.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0).op σ ∈ (discreteFiber χ a).obj _ := by
+  rw [mem_discreteFiber_iff, mem_discreteFiber_iff, discreteLabel_map]
+
+/-- The point `a` of the discrete space on `A`. -/
+def discreteKanPoint (a : A) : onePointSpace.{u}.obj ⟶ (discreteKan A).obj :=
+  (SimplicialObject.const (Type u)).map (↾fun _ ↦ a)
+
+/-- The map from a union of components to the point. -/
+def discreteFiberToPoint (χ : Y ⟶ (discreteKan A).obj) (a : A) :
+    (discreteFiber χ a : SSet.{u}) ⟶ onePointSpace.{u}.obj :=
+  (Functor.isTerminalConst _ Types.isTerminalPUnit).from _
+
+/-- The union of components labelled `a` is the strict pullback of the point `a` along the
+label. -/
+theorem isPullback_discreteFiber (χ : Y ⟶ (discreteKan A).obj) (a : A) :
+    IsPullback (discreteFiberToPoint χ a) (discreteFiber χ a).ι (discreteKanPoint a) χ := by
+  have hT : IsTerminal onePointSpace.{u}.obj := Functor.isTerminalConst _ Types.isTerminalPUnit
+  have w : discreteFiberToPoint χ a ≫ discreteKanPoint a = (discreteFiber χ a).ι ≫ χ := by
+    ext n σ
+    exact σ.2.symm
+  refine IsPullback.of_isLimit' ⟨w⟩ ?_
+  have hr (s : PullbackCone (discreteKanPoint a) χ) :
+      Subcomplex.range s.snd ≤ discreteFiber χ a := by
+    rintro d _ ⟨x, rfl⟩
+    exact (ConcreteCategory.congr_hom (NatTrans.congr_app s.condition d) x).symm
+  refine PullbackCone.IsLimit.mk _ (fun s ↦ Subcomplex.lift s.snd (hr s)) (fun s ↦ hT.hom_ext _ _)
+    (fun s ↦ Subcomplex.lift_ι _ _) (fun s m _ hm ↦ ?_)
+  apply (cancel_mono (discreteFiber χ a).ι).1
+  rw [hm, Subcomplex.lift_ι]
+
+instance fibration_discreteKanPoint (a : A) : Fibration (discreteKanPoint a) :=
+  SSet.fibration_of_const _
+
+instance fibration_discreteFiber_ι (χ : Y ⟶ (discreteKan A).obj) (a : A) :
+    Fibration (discreteFiber χ a).ι :=
+  (SSet.modelCategoryQuillen.fibration_iff _).2
+    (SSet.modelCategoryQuillen.J.rlp.of_isPullback (isPullback_discreteFiber χ a)
+      ((SSet.modelCategoryQuillen.fibration_iff _).1 inferInstance))
+
+instance kanComplex_discreteFiber [Y.KanComplex] (χ : Y ⟶ (discreteKan A).obj) (a : A) :
+    (discreteFiber χ a : SSet.{u}).KanComplex :=
+  isFibrant_of_fibration (discreteFiber χ a).ι
+
+/-- **Pulling back the point of a discrete space.** For a Kan complex `Y` and a map `χ` to the
+discrete space on `A`, the strict pullback square cutting out the components labelled `a` is a
+pullback square in `spaces`. For `A = {0, 1}` and `a = 1` this is the pullback of the
+inclusion `{1} → {0, 1}` along `χ`, namely `χ⁻¹(1)`. -/
+theorem isPullbackSquare_discreteFiber [Y.KanComplex] (χ : Y ⟶ (discreteKan A).obj) (a : A) :
+    IsPullbackSquare (strictKanSquareNerve (discreteFiberToPoint χ a) (discreteFiber χ a).ι
+      (discreteKanPoint a) χ (isPullback_discreteFiber χ a).w) :=
+  isPullbackSquare_strictKanSquareNerve _ _ _ _ (isPullback_discreteFiber χ a)
+
+/-- The fiber of a monomorphism over a vertex in its image is a point. -/
+private theorem isIso_pullback_snd_of_factor {Z W : SSet.{u}} (i : Z ⟶ W) [Mono i] (z : Z _⦋0⦌)
+    (w : W _⦋0⦌) (hw : i.app _ z = w) :
+    IsIso (pullback.snd i (SSet.const w : (Δ[0] : SSet.{u}) ⟶ W)) := by
+  subst hw
+  let s : (Δ[0] : SSet.{u}) ⟶ pullback i (SSet.const (i.app _ z)) :=
+    pullback.lift (SSet.const z) (𝟙 _) (by rw [SSet.const_comp, Category.id_comp])
+  have hs : s ≫ pullback.snd _ _ = 𝟙 _ := pullback.lift_snd _ _ _
+  refine ⟨s, ?_, hs⟩
+  apply (cancel_mono (pullback.snd i (SSet.const (i.app _ z)))).1
+  rw [Category.assoc, hs, Category.comp_id, Category.id_comp]
+
+/-- **Unions of components are monomorphisms of Kan complexes.** The inclusion of the
+components labelled `a` has empty or contractible homotopy fibers. -/
+theorem isTruncatedKanMap_discreteFiber_ι [Y.KanComplex] (χ : Y ⟶ (discreteKan A).obj) (a : A) :
+    IsTruncatedKanMap (-1) (discreteFiber χ a).ι := by
+  rw [isTruncatedKanMap_iff_of_fibration]
+  intro y
+  have : (pullback (discreteFiber χ a).ι (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)).KanComplex :=
+    kanComplex_vertexFiber _ y
+  by_cases hy : χ.app _ y = a
+  · let z : (discreteFiber χ a : SSet.{u}) _⦋0⦌ := ⟨y, hy⟩
+    have := isIso_pullback_snd_of_factor (discreteFiber χ a).ι z y rfl
+    exact isHomotopyTruncated_of_isTerminal
+      (stdSimplex.isTerminalObj₀.ofIso (asIso (pullback.snd (discreteFiber χ a).ι _)).symm) _
+  · have : IsEmpty ((pullback (discreteFiber χ a).ι
+        (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)) _⦋0⦌) := by
+      refine ⟨fun v ↦ hy ?_⟩
+      let w := (pullback.fst (discreteFiber χ a).ι (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)).app _ v
+      have h := ConcreteCategory.congr_hom (NatTrans.congr_app
+          (pullback.condition (f := (discreteFiber χ a).ι)
+            (g := (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y))) (op ⦋0⦌)) v
+      simp only [NatTrans.comp_app, ConcreteCategory.comp_apply, SSet.const_app] at h
+      rw [← h.trans (map_const_zero_zero y)]
+      exact w.2
+    exact isHomotopyTruncated_of_isEmpty le_rfl
+
+end DiscreteFiber
+
+/-! ### Monomorphisms of Kan complexes -/
+
+/-- If a map followed by a monomorphism is a Kan fibration, the map itself is one. -/
+private theorem fibration_of_comp_mono {X Z W : SSet.{u}} (p : X ⟶ Z) (i : Z ⟶ W) [Mono i]
+    [h : Fibration (p ≫ i)] : Fibration p := by
+  rw [SSet.modelCategoryQuillen.fibration_iff] at h ⊢
+  intro _ _ j hj
+  have := h j hj
+  constructor
+  intro t b sq
+  have sq' : CommSq t j (p ≫ i) (b ≫ i) := ⟨by rw [← Category.assoc, sq.w, Category.assoc]⟩
+  exact ⟨⟨⟨sq'.lift, sq'.fac_left,
+    (cancel_mono i).1 (by rw [Category.assoc, sq'.fac_right])⟩⟩⟩
+
+/-- Postcomposing both maps to the corner of a pullback square with a monomorphism keeps it a
+pullback square. -/
+private theorem isPullback_comp_mono {P X Y Z W : SSet.{u}} {fst : P ⟶ X} {snd : P ⟶ Y}
+    {f : X ⟶ Z} {g : Y ⟶ Z} (h : IsPullback fst snd f g) (i : Z ⟶ W) [Mono i] :
+    IsPullback fst snd (f ≫ i) (g ≫ i) := by
+  refine IsPullback.of_isLimit' ⟨by rw [← Category.assoc, h.w, Category.assoc]⟩ ?_
+  refine PullbackCone.IsLimit.mk _
+    (fun s ↦ h.lift s.fst s.snd ((cancel_mono i).1 (by simpa using s.condition)))
+    (fun s ↦ h.lift_fst _ _ _) (fun s ↦ h.lift_snd _ _ _) (fun s m h₁ h₂ ↦ ?_)
+  exact h.hom_ext (by rw [h₁, h.lift_fst]) (by rw [h₂, h.lift_snd])
+
+/-- Whether a Kan fibration over `Y` has contractible fibers over a component of `Y`. Fibers over
+the ends of an edge are equivalent, so this is defined on components. -/
+private def contractibleFiberLabelFun {E Y : SSet.{u}} [Y.KanComplex] (p : E ⟶ Y) [Fibration p] :
+    π₀ Y → ULift.{u} Bool :=
+  haveI := Classical.propDecidable
+  π₀.lift (fun y ↦ ULift.up (decide
+      (IsHomotopyTruncated (-2) (pullback p (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)))))
+    (fun _ _ e ↦ by simp [isHomotopyTruncated_vertexFiber_of_edge p e (-2)])
+
+private theorem contractibleFiberLabelFun_mk {E Y : SSet.{u}} [Y.KanComplex] (p : E ⟶ Y)
+    [Fibration p] (y : Y _⦋0⦌) :
+    contractibleFiberLabelFun p (π₀.mk y) = ⟨true⟩ ↔
+      IsHomotopyTruncated (-2) (pullback p (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)) := by
+  classical
+  simp [contractibleFiberLabelFun]
+
+/-- The map to `{0, 1}` labelling the components over which a Kan fibration has contractible
+fibers. -/
+private def contractibleFiberLabel {E Y : SSet.{u}} [Y.KanComplex] (p : E ⟶ Y) [Fibration p] :
+    Y ⟶ (discreteKan (ULift.{u} Bool)).obj :=
+  componentLabel Y ≫ (SimplicialObject.const (Type u)).map (↾(contractibleFiberLabelFun p))
+
+private theorem contractibleFiberLabel_app {E Y : SSet.{u}} [Y.KanComplex] (p : E ⟶ Y)
+    [Fibration p] (d : SimplexCategoryᵒᵖ) (σ : Y.obj d) :
+    (contractibleFiberLabel p).app d σ =
+      contractibleFiberLabelFun p (π₀.mk (Y.map (SimplexCategory.const ⦋0⦌ d.unop 0).op σ)) :=
+  rfl
+
+/-- **Monomorphisms of Kan complexes are unions of components.** A map of Kan complexes is
+`(-1)`-truncated exactly when it factors through the inclusion of a union of path components
+of its target by a simplicial homotopy equivalence. The union is cut out by a map to the
+discrete space `{0, 1}`. -/
+theorem isTruncatedKanMap_neg_one_iff_exists_discreteFiber {X Y : SSet.{u}} [X.KanComplex]
+    [Y.KanComplex] (f : X ⟶ Y) :
+    IsTruncatedKanMap (-1) f ↔
+      ∃ (χ : Y ⟶ (discreteKan (ULift.{u} Bool)).obj) (g : X ⟶ discreteFiber χ ⟨true⟩),
+        g ≫ (discreteFiber χ ⟨true⟩).ι = f ∧ HasSimplicialHomotopyInverse g := by
+  constructor
+  · intro hf
+    obtain ⟨R⟩ := KanFibrationReplacement.nonempty f
+    have : R.obj.KanComplex := R.kanComplex_obj
+    let χ := contractibleFiberLabel R.p
+    have hrange : Subcomplex.range R.p ≤ discreteFiber χ ⟨true⟩ := by
+      rintro d _ ⟨σ, rfl⟩
+      let v := R.obj.map (SimplexCategory.const ⦋0⦌ d.unop 0).op σ
+      have hv : Y.map (SimplexCategory.const ⦋0⦌ d.unop 0).op (R.p.app d σ) =
+          R.p.app _ v := (ConcreteCategory.congr_hom (R.p.naturality _) σ).symm
+      change (contractibleFiberLabel R.p).app d (R.p.app d σ) = _
+      rw [contractibleFiberLabel_app, hv, contractibleFiberLabelFun_mk]
+      have hfib : (pullback R.p (SSet.const (R.p.app _ v) :
+          (Δ[0] : SSet.{u}) ⟶ Y)).KanComplex := kanComplex_vertexFiber R.p _
+      refine isHomotopyTruncated_neg_two_of_neg_one_of_nonempty (hf R _) ?_
+      refine ⟨(pullback.lift (SSet.const v) (𝟙 _) ?_).app _ (stdSimplex.obj₀Equiv.symm 0)⟩
+      rw [SSet.const_comp, Category.id_comp]
+    let p' : R.obj ⟶ discreteFiber χ ⟨true⟩ := Subcomplex.lift R.p hrange
+    have hp' : p' ≫ (discreteFiber χ ⟨true⟩).ι = R.p := Subcomplex.lift_ι _ _
+    have : Fibration (p' ≫ (discreteFiber χ ⟨true⟩).ι) := by rw [hp']; infer_instance
+    have : Fibration p' := fibration_of_comp_mono p' (discreteFiber χ ⟨true⟩).ι
+    have hp'triv : IsTruncatedKanMap (-2) p' := by
+      rw [isTruncatedKanMap_iff_of_fibration]
+      intro y
+      have hpb := isPullback_comp_mono (IsPullback.of_hasPullback p'
+        (SSet.const y : (Δ[0] : SSet.{u}) ⟶ _)) (discreteFiber χ ⟨true⟩).ι
+      rw [hp', SSet.const_comp] at hpb
+      have : (pullback p' (SSet.const y : (Δ[0] : SSet.{u}) ⟶ _)).KanComplex :=
+        kanComplex_vertexFiber p' y
+      have : (pullback R.p (SSet.const ((discreteFiber χ ⟨true⟩).ι.app _ y) :
+          (Δ[0] : SSet.{u}) ⟶ Y)).KanComplex := kanComplex_vertexFiber R.p _
+      refine (isHomotopyTruncated_iff_of_simplicialHomotopyEquivalence
+        (hasSimplicialHomotopyInverse_of_isIso hpb.isoPullback.hom) (-2)).2 ?_
+      have hy : (contractibleFiberLabel R.p).app _ y.1 = ⟨true⟩ := y.2
+      rw [contractibleFiberLabel_app, map_const_zero_zero] at hy
+      exact (contractibleFiberLabelFun_mk R.p _).1 hy
+    refine ⟨χ, R.i ≫ p', by rw [Category.assoc, hp', R.fac], ?_⟩
+    exact hasSimplicialHomotopyInverse_comp_of_kan R.hasSimplicialHomotopyInverse
+      ((isTruncatedKanMap_neg_two_iff p').1 hp'triv)
+  · rintro ⟨χ, g, rfl, hg⟩
+    refine (isTruncatedKanMap_iff_of_homotopySquare hg
+      (hasSimplicialHomotopyInverse_of_isIso (𝟙 Y)) ⟨?_⟩ (-1)).2
+      (isTruncatedKanMap_discreteFiber_ι χ ⟨true⟩)
+    rw [Category.comp_id]
+    exact homotopyRefl _
+
+/-- **HTT Remark 5.5.6.9 for monomorphisms.** A map of Kan complexes is a monomorphism of
+`spaces` exactly when it is, up to a simplicial homotopy equivalence of its source, the
+inclusion of a union of path components of its target. -/
+theorem isMonomorphism_spacesEdge_iff_exists_discreteFiber {X Y : SSet.{u}} [X.KanComplex]
+    [Y.KanComplex] (f : X ⟶ Y) :
+    IsMonomorphism (spacesEdge f) ↔
+      ∃ (χ : Y ⟶ (discreteKan (ULift.{u} Bool)).obj) (g : X ⟶ discreteFiber χ ⟨true⟩),
+        g ≫ (discreteFiber χ ⟨true⟩).ι = f ∧ HasSimplicialHomotopyInverse g :=
+  (isTruncatedMorphism_spacesEdge_iff (-1) f).trans
+    (isTruncatedKanMap_neg_one_iff_exists_discreteFiber f)
+
+/-- The inclusion of a union of components is a monomorphism of `spaces`. -/
+theorem isMonomorphism_spacesEdge_discreteFiber_ι {Y : SSet.{u}} [Y.KanComplex] {A : Type u}
+    (χ : Y ⟶ (discreteKan A).obj) (a : A) :
+    IsMonomorphism (spacesEdge (discreteFiber χ a).ι) :=
+  (isTruncatedMorphism_spacesEdge_iff (-1) _).2 (isTruncatedKanMap_discreteFiber_ι χ a)
+
+/-- The inclusion of a point into a discrete space is a monomorphism of `spaces`. -/
+theorem isMonomorphism_spacesEdge_discreteKanPoint {A : Type u} (a : A) :
+    IsMonomorphism (spacesEdge (discreteKanPoint a)) := by
+  refine (isTruncatedMorphism_spacesEdge_iff (-1) _).2 ?_
+  let χ : (discreteKan A).obj ⟶ (discreteKan A).obj := 𝟙 _
+  let g : onePointSpace.{u}.obj ⟶ discreteFiber χ a :=
+    Subcomplex.lift (discreteKanPoint a) (by rintro d _ ⟨x, rfl⟩; rfl)
+  have hg : g ≫ (discreteFiber χ a).ι = discreteKanPoint a := Subcomplex.lift_ι _ _
+  have : IsIso g := by
+    refine ⟨discreteFiberToPoint χ a, (Functor.isTerminalConst _ Types.isTerminalPUnit).hom_ext _ _,
+      ?_⟩
+    ext d σ
+    exact Subtype.ext σ.2.symm
+  rw [← hg]
+  refine (isTruncatedKanMap_iff_of_homotopySquare (hasSimplicialHomotopyInverse_of_isIso g)
+    (hasSimplicialHomotopyInverse_of_isIso (𝟙 _)) ⟨?_⟩ (-1)).2
+    (isTruncatedKanMap_discreteFiber_ι χ a)
+  rw [Category.comp_id]
+  exact homotopyRefl _
+
+/-! ### The candidate classifying arrow -/
+
+/-- The inclusion of the point `true` into the discrete space `{0, 1}`, as an arrow of
+`spaces`. -/
+def spacesTrueArrow : (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u} :=
+  SSet.yonedaEquiv.symm (spacesEdge (discreteKanPoint (ULift.up.{u} true))).edge
+
+theorem spacesTrueArrow_mem_monomorphismArrows :
+    spacesTrueArrow.{u} ∈ monomorphismArrows spaces.{u} := by
+  change IsMonomorphism (Edge.mk' (SSet.yonedaEquiv
+    (SSet.yonedaEquiv.symm (spacesEdge (discreteKanPoint (ULift.up.{u} true))).edge)))
+  rw [Equiv.apply_symm_apply]
+  exact (isMonomorphism_congr_edge (Edge.mk' (spacesEdge _).edge)
+    (spacesEdge (discreteKanPoint (ULift.up.{u} true))) rfl).2
+    (isMonomorphism_spacesEdge_discreteKanPoint _)
+
+/-- The object of `O^(mono)` given by the inclusion of `true` into `{0, 1}`. -/
+def spacesTrueVertex : (arrowClassPullbackSubcategory (monomorphismArrows spaces.{u}) :
+    SSet.{u + 1}) _⦋0⦌ :=
+  arrowClassPullbackVertex spacesTrueArrow_mem_monomorphismArrows
+
+/-- **Reduction of HTT Example 6.1.6.2.** The discrete space `{0, 1}` is a subobject classifier
+of `spaces` as soon as the inclusion of `true` is a final object of `O^(mono)`. -/
+theorem isSubobjectClassifier_of_isHFinal (h : SimplicialMap.IsHFinal spacesTrueVertex.{u}) :
+    IsSubobjectClassifier (spaces.ofKan (discreteKan (ULift.{u} Bool))) := by
+  refine ⟨spacesTrueArrow, ?_, (classifiesArrowClass_iff _).2 h⟩
+  change SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫
+    SSet.yonedaEquiv.symm (spacesEdge (discreteKanPoint (ULift.up.{u} true))).edge) = _
+  rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+  exact (spacesEdge _).tgt_eq
+
+end
+
+end HigherToposTheory

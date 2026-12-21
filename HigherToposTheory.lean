@@ -664,6 +664,7 @@ public import HigherToposTheory.Chapter6.OrdinarySimplicialObjects
 public import HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
 public import HigherToposTheory.Chapter6.ClassifyingObjects
+public import HigherToposTheory.Chapter6.SpacesSubobjectClassifier
 public import HigherToposTheory.Chapter6.LeftExactLocalizations
 public import HigherToposTheory.Chapter4.CategoryOfSimplices
 public import HigherToposTheory.Chapter4.CategoryOfSimplicesComma
