@@ -7,7 +7,8 @@ import HigherToposTheory.Chapter5.TruncatedObjects
 /-!
 Import regression test for `HigherToposTheory.Chapter7.OrdinaryGroupObjects` and
 `HigherToposTheory.Chapter4.OrdinaryNerveJoinCones`: the public declarations resolve, and a
-`module` consumer can read off the terminal degree-zero term from membership in `Grp(N(C))`.
+`module` consumer can see through `IsOrdinaryGroupObject`, read the cone point and legs of
+`faceBinaryFan` via `faceBinaryFan_eq`, and unfold `faceInclusion` on vertices.
 -/
 
 open CategoryTheory Limits Opposite HigherToposTheory
