@@ -41,6 +41,9 @@ agree.
   is constant at `f`.
 * `spacesEdge_bijective`, `spacesEdgeEquiv`: every edge of `spaces` from `X` to `Y` is
   `spacesEdge` of exactly one map `X ⟶ Y`.
+* `spacesEdge_id`, `spacesEdgeCompStruct`: `spacesEdge` of an identity is the degenerate edge,
+  and a composable pair of maps gives a `2`-simplex of `spaces` with edges `spacesEdge f`,
+  `spacesEdge g` and `spacesEdge (f ≫ g)`.
 * `strictKanDiagramNerve_edge_eq_spacesEdge` and `strictKanSquareNerve_edge₁_eq_spacesEdge`
   with its siblings: the edges of the nerve of a strict diagram, and of a commutative square,
   of Kan complexes are the `spacesEdge` of its maps.
@@ -433,6 +436,46 @@ noncomputable def spacesEdgeEquiv (X Y : SSet.{u}) [X.KanComplex] [Y.KanComplex]
 theorem spacesEdgeEquiv_apply {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex] (f : X ⟶ Y) :
     spacesEdgeEquiv X Y f = spacesEdge f :=
   rfl
+
+/-- `spacesEdge` of an identity is the degenerate edge. -/
+theorem spacesEdge_id (X : SSet.{u}) [X.KanComplex] :
+    spacesEdge (𝟙 X) = SSet.Edge.id (spaces.ofKan (KanCat.of X)) := by
+  apply SSet.Edge.ext
+  rw [spacesEdge_edge_eq, SSet.Edge.id_edge]
+  have hv : (ordinaryToSimplicialNerve KanCat.{u}).app (op ⦋0⦌)
+      (ComposableArrows.mk₀ (KanCat.of X)) = spaces.ofKan (KanCat.of X) :=
+    spaces.vertexEquiv.injective rfl
+  have hnat := NatTrans.naturality_apply (ordinaryToSimplicialNerve KanCat.{u})
+    (SimplexCategory.σ (0 : Fin 1)).op (ComposableArrows.mk₀ (KanCat.of X))
+  rw [hv] at hnat
+  refine Eq.trans ?_ hnat
+  change _ = ordinaryChainSimplex _
+  congr 1
+  exact ComposableArrows.ext₁ rfl rfl (by simp; rfl)
+
+/-- The ordinary nerve simplex of a composable pair of maps of Kan complexes, a `2`-simplex of
+`spaces` with edges `spacesEdge f`, `spacesEdge g` and `spacesEdge (f ≫ g)`. -/
+noncomputable def spacesEdgeCompStruct {X Y Z : SSet.{u}} [X.KanComplex] [Y.KanComplex]
+    [Z.KanComplex] (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (spacesEdge f).CompStruct (spacesEdge g) (spacesEdge (f ≫ g)) := by
+  let c : ComposableArrows KanCat.{u} 2 := ComposableArrows.mk₂
+    (ObjectProperty.homMk f : KanCat.of X ⟶ KanCat.of Y)
+    (ObjectProperty.homMk g : KanCat.of Y ⟶ KanCat.of Z)
+  have hface (i : Fin 3) (c' : ComposableArrows KanCat.{u} 1)
+      (hc : (nerve KanCat.{u}).δ i c = c') :
+      spaces.{u}.δ i ((ordinaryToSimplicialNerve KanCat.{u}).app (op ⦋2⦌) c) =
+        ordinaryChainSimplex c' := by
+    rw [← hc]
+    exact (NatTrans.naturality_apply (ordinaryToSimplicialNerve KanCat.{u})
+      (SimplexCategory.δ i).op c).symm
+  refine SSet.Edge.CompStruct.mk ((ordinaryToSimplicialNerve KanCat.{u}).app (op ⦋2⦌) c)
+    ?_ ?_ ?_
+  · rw [spacesEdge_edge_eq]
+    exact hface 2 _ (ComposableArrows.ext₁ rfl rfl (by simp; rfl))
+  · rw [spacesEdge_edge_eq]
+    exact hface 0 _ (ComposableArrows.ext₁ rfl rfl (by simp; rfl))
+  · rw [spacesEdge_edge_eq]
+    exact hface 1 _ (ComposableArrows.ext₁ rfl rfl (by simp; rfl))
 
 /-- The nerve of a strict diagram of Kan complexes takes the edge of an arrow `φ` to
 `spacesEdge` of the map `F.map φ`. -/

@@ -27,12 +27,18 @@ example {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex]
     spacesEdge ((spacesEdgeEquiv X Y).symm e) = e :=
   (spacesEdgeEquiv X Y).apply_symm_apply e
 
+example {X Y Z : SSet.{u}} [X.KanComplex] [Y.KanComplex] [Z.KanComplex] (f : X ⟶ Y)
+    (g : Y ⟶ Z) : spaces.{u}.δ 1 (spacesEdgeCompStruct f g).simplex = (spacesEdge (f ≫ g)).edge :=
+  (spacesEdgeCompStruct f g).d₁
+
 example : List Lean.Name :=
   [ ``HigherToposTheory.spacesEdge_edge_eq
   , ``HigherToposTheory.spacesEdge_edge_eq_ordinaryToSimplicialNerve
   , ``HigherToposTheory.spacesEdge_bijective
   , ``HigherToposTheory.spacesEdgeEquiv
   , ``HigherToposTheory.spacesEdgeEquiv_apply
+  , ``HigherToposTheory.spacesEdge_id
+  , ``HigherToposTheory.spacesEdgeCompStruct
   , ``HigherToposTheory.strictKanDiagramNerve_edge_eq_spacesEdge
   , ``HigherToposTheory.strictKanSquareNerve_edge₁_eq_spacesEdge
   , ``HigherToposTheory.strictKanSquareNerve_edge₂_eq_spacesEdge
