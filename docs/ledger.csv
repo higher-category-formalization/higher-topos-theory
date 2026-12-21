@@ -1432,9 +1432,9 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 7.2.4.20,Corollary,7.2.4,766,748,planned,,
 7.2.4.21,Example,7.2.4,766,748,planned,,
 7.2.4.22,Remark,7.2.4,767,749,planned,,
-7.3.1.1,Definition,7.3.1,768,750,planned,,
-7.3.1.2,Definition,7.3.1,768,750,planned,,
-7.3.1.3,Remark,7.3.1,769,751,planned,,
+7.3.1.1,Definition,7.3.1,768,750,proved,HigherToposTheory.LeftAdjointableSquares.IsLeftAdjointable | HigherToposTheory.LeftAdjointableSquares.pushPullTransformation | HigherToposTheory.LeftAdjointableSquares.isIso_pushPullTransformation_iff_of_adjunctions,Ordinary square left adjointability via invertibility of the push-pull mate with pasting and equivalence invariance.
+7.3.1.2,Definition,7.3.1,768,750,proved,HigherToposTheory.LeftAdjointableSquares.IsLeftAdjointableSquare | HigherToposTheory.LeftAdjointableSquares.IsLeftAdjointableHomotopySquare | HigherToposTheory.LeftAdjointableSquares.homotopyCategoryNatIsoOfEquivalenceHomotopy,Quasicategory square left adjointability checked on homotopy categories via a commuting natural isomorphism or equivalence homotopy.
+7.3.1.3,Remark,7.3.1,769,751,proved,HigherToposTheory.LeftAdjointableSquares.isIso_correspondenceComparison_iff_preserves_cartesian | HigherToposTheory.LeftAdjointableSquares.isLeftAdjointable_correspondenceNatIso_iff_preserves_cocartesian,Cartesian and coCartesian edge preservation criteria for correspondence morphisms over the standard interval.
 7.3.1.4,Definition,7.3.1,769,751,planned,,
 7.3.1.5,Remark,7.3.1,770,752,planned,,
 7.3.1.6,Proposition,7.3.1,770,752,planned,,
