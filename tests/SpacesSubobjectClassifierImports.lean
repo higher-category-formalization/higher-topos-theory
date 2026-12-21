@@ -47,6 +47,13 @@ example : List Lean.Name :=
   , ``HigherToposTheory.spacesTrueArrow
   , ``HigherToposTheory.spacesTrueArrow_mem_monomorphismArrows
   , ``HigherToposTheory.spacesTrueVertex
-  , ``HigherToposTheory.isSubobjectClassifier_of_isHFinal ]
+  , ``HigherToposTheory.spacesTrueArrow_target
+  , ``HigherToposTheory.isSubobjectClassifier_of_isHFinal
+  , ``HigherToposTheory.hasSimplicialHomotopyInverse_iff_bijective_mapπ₀
+  , ``HigherToposTheory.isDiscreteObject_spaces_discreteKan
+  , ``HigherToposTheory.exists_isInfinityLimit_spaces_horn22
+  , ``HigherToposTheory.rightFibrations_spacesMonoTarget
+  , ``HigherToposTheory.spacesTrueVertex_target
+  , ``HigherToposTheory.isHFinal_spacesTrueVertex_iff ]
 
 end SpacesSubobjectClassifierImportTests
