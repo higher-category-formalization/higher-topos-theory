@@ -6,6 +6,10 @@ public import HigherToposTheory.Chapter3.EnrichedModel.LargeEnrichedWeakEquivale
 public import HigherToposTheory.Chapter1.RepleteEnrichedChunks
 public import HigherToposTheory.Chapter1.CombinatorialModelCategory
 public import HigherToposTheory.Chapter1.EnrichedQuillenAdjunctions
+public import HigherToposTheory.Chapter1.PerfectModelRecognition
+import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
+import Mathlib.CategoryTheory.Monad.Limits
+import Mathlib.CategoryTheory.Presentable.Dense
 
 /-!
 # Small enriched categories as bifibrant parts of chunks
@@ -31,6 +35,10 @@ propositions:
   into the bifibrant objects of a combinatorial enriched model category
   (the projective model structure of A.3.3.2 and A.3.3.4 with the enriched
   Yoneda embedding).
+
+The monoidal model structure on `S` and its limits indexed by `Type` are derived
+from excellence: presentability gives completeness and, by the adjoint functor
+theorem, right adjoints for the cocontinuous tensor product.
 -/
 
 @[expose] public section
@@ -46,8 +54,120 @@ attribute [local instance] enrichedCategory
 
 noncomputable section
 
+/-! ### Consequences of excellence
+
+The tensor product of an excellent model category has right adjoints in each
+variable, by the adjoint functor theorem for presentable categories, so an
+excellent model category is a monoidal model category. It is complete since it
+is presentable. -/
+
+/-- A presentable category is reflective in a category of small presheaves. -/
+private theorem exists_presheaf_reflection (B : Type*) [Category* B]
+    [IsLocallyPresentable.{w} B] :
+    ∃ (K : Type w) (_ : SmallCategory K) (R : B ⥤ Kᵒᵖ ⥤ Type w), Nonempty (Reflective R) := by
+  obtain ⟨κ, _, _⟩ := IsLocallyPresentable.exists_cardinal.{w} B
+  let P := isCardinalPresentable B κ
+  let K := SmallModel.{w} P.FullSubcategory
+  let i : K ⥤ B := (equivSmallModel.{w} P.FullSubcategory).inverse ⋙ P.ι
+  let R := Presheaf.restrictedShrinkYoneda.{w} i
+  exact ⟨K, inferInstance, R, ⟨{
+    L := shrinkYoneda.leftKanExtension i
+    adj := Presheaf.restrictedShrinkYonedaAdjunction (shrinkYoneda.leftKanExtensionUnit i)
+    toFull := inferInstance
+    toFaithful := inferInstance }⟩⟩
+
+/-- A functor out of a reflective subcategory is a left adjoint when its composite
+with the reflector is. -/
+private theorem isLeftAdjoint_of_reflector_comp {P : Type*} [Category* P]
+    {B : Type*} [Category* B] {E : Type*} [Category* E]
+    (R : B ⥤ P) [Reflective R] (F : B ⥤ E) (G : E ⥤ P)
+    (b : reflector R ⋙ F ⊣ G) : F.IsLeftAdjoint := by
+  let a := reflectorAdjunction R
+  have hη (Y : E) : IsIso (a.unit.app (G.obj Y)) := by
+    let η : G.obj Y ⟶ R.obj ((reflector R).obj (G.obj Y)) := a.unit.app (G.obj Y)
+    have : IsIso ((reflector R).map η) := by
+      have ht := a.left_triangle_components (G.obj Y)
+      exact ⟨⟨a.counit.app _, ht, by
+        apply (cancel_mono (a.counit.app _)).1
+        rw [Category.assoc, show (reflector R).map η ≫ a.counit.app _ = 𝟙 _ from ht,
+          Category.comp_id, Category.id_comp]⟩⟩
+    have : IsIso ((reflector R ⋙ F).map η) :=
+      inferInstanceAs (IsIso (F.map ((reflector R).map η)))
+    let k := (b.homEquiv (R.obj ((reflector R).obj (G.obj Y))) Y)
+      (inv ((reflector R ⋙ F).map η) ≫ (b.homEquiv (G.obj Y) Y).symm (𝟙 _))
+    have hk : η ≫ k = 𝟙 _ := by
+      dsimp only [k]
+      rw [← b.homEquiv_naturality_left, IsIso.hom_inv_id_assoc, Equiv.apply_symm_apply]
+    let : IsSplitMono η := ⟨⟨⟨k, hk⟩⟩⟩
+    exact Functor.essImage.unit_isIso (mem_essImage_of_unit_isSplitMono (i := R) (A := G.obj Y))
+  let eη : G ≅ (G ⋙ reflector R) ⋙ R :=
+    NatIso.ofComponents (fun Y ↦ asIso (a.unit.app (G.obj Y)))
+      (fun f ↦ a.unit.naturality (G.map f))
+  let b' := b.ofNatIsoRight eη
+  let e (X : B) (Y : E) : (F.obj X ⟶ Y) ≃ (X ⟶ (G ⋙ reflector R).obj Y) :=
+    (Iso.homCongr (F.mapIso (asIso (a.counit.app X))).symm (Iso.refl Y)).trans
+      ((b'.homEquiv (R.obj X) Y).trans (Functor.fullyFaithfulOfReflective R).homEquiv.symm)
+  refine ⟨_, ⟨Adjunction.adjunctionOfEquivRight e (fun X' X Y f g ↦ ?_)⟩⟩
+  apply R.map_injective
+  have he (Z : B) (d : F.obj Z ⟶ Y) :
+      R.map (e Z Y d) = b'.homEquiv (R.obj Z) Y (F.map (a.counit.app Z) ≫ d) := by
+    simp [e]
+  rw [R.map_comp, he, he, ← b'.homEquiv_naturality_left]
+  congr 1
+  simp only [Functor.comp_map, ← Category.assoc, ← F.map_comp]
+  congr 2
+  exact (a.counit_naturality f).symm
+
+/-- The adjoint functor theorem for a presentable source. -/
+private theorem isLeftAdjoint_of_preservesSmallColimits {B : Type*} [Category* B]
+    {E : Type*} [Category* E] [IsLocallyPresentable.{w} B] [LocallySmall.{w} E]
+    [HasColimitsOfSize.{w, w} E]
+    (F : B ⥤ E) [PreservesColimitsOfSize.{w, w} F] : F.IsLeftAdjoint := by
+  obtain ⟨K, _, R, ⟨_⟩⟩ := exists_presheaf_reflection.{w} B
+  let L := reflector R ⋙ F
+  have : L.IsLeftAdjoint := Presheaf.isLeftAdjoint_of_preservesColimits L
+  exact isLeftAdjoint_of_reflector_comp R F L.rightAdjoint (Adjunction.ofIsLeftAdjoint L)
+
+namespace IsExcellentModelCategory
+
+variable {S : Type u} [Category.{w} S] [MonoidalCategory S] [SymmetricCategory S]
+  [ModelCategory S] (hS : IsExcellentModelCategory S)
+
+include hS
+
+/-- An excellent model category has all small limits. -/
+theorem hasLimitsOfSize : HasLimitsOfSize.{w, w} S :=
+  have := hS.isLocallyPresentable
+  hasLimitsOfSize_of_isLocallyPresentable
+
+/-- An excellent model category has the limits indexed by categories in `Type`, as
+required by the chunk condition of Definition A.3.4.1. -/
+theorem hasLimitsOfSize₀ : HasLimitsOfSize.{0, 0} S :=
+  have := hS.hasLimitsOfSize
+  hasLimitsOfSizeShrink.{0, 0, w, w} S
+
+/-- An excellent model category is a monoidal model category: (A4) and (A5) give the
+left Quillen tensor and the cofibrant unit, and the presentability of (A1) with the
+cocontinuity of the tensor gives its right adjoints. -/
+theorem isMonoidalModelCategory : IsMonoidalModelCategory S :=
+  have := hS.isLocallyPresentable
+  { tensor := hS.isLeftQuillenBifunctor_tensor
+    isCofibrant_unit := hS.allCofibrant _
+    tensorLeft_isLeftAdjoint := fun a ↦
+      have := hS.preservesColimits_tensorLeft a
+      isLeftAdjoint_of_preservesSmallColimits.{w} _
+    tensorRight_isLeftAdjoint := fun a ↦
+      have := hS.preservesColimits_tensorRight a
+      isLeftAdjoint_of_preservesSmallColimits.{w} _ }
+
+end IsExcellentModelCategory
+
 variable (S : Type u) [Category.{w} S] [MonoidalCategory S] [SymmetricCategory S]
-  [ModelCategory S] [IsMonoidalModelCategory S] [HasLimitsOfSize.{0, 0} S]
+  [ModelCategory S]
+
+section
+
+variable [IsMonoidalModelCategory S] [HasLimitsOfSize.{0, 0} S]
 
 /-- **HTT Lemma A.3.4.15**, for the single unit category `[0]_S`: every small
 full subcategory, given by a small family of objects, of a combinatorial
@@ -72,6 +192,8 @@ def RepresentableEmbedding : Prop :=
       ∃ Y : EnrichedFunctor S C A, (∀ x, IsCofibrant (Y.obj x) ∧ IsFibrant (Y.obj x)) ∧
         ∀ x y, IsIso (Y.map x y)
 
+end
+
 variable {S}
 
 /-- The enriched functor into the actual bifibrant full subcategory of a chunk
@@ -91,8 +213,12 @@ small `S`-enriched category. There is a weak equivalence of `S`-enriched
 categories `C → U°`, where `U` is a chunk of a combinatorial `S`-enriched model
 category `A` and `U°` is its full subcategory of fibrant-cofibrant objects. -/
 theorem exists_enrichedWeakEquivalence_bifibrantChunk (hS : IsExcellentModelCategory S)
-    (hEmb : RepresentableEmbedding S) (hChunk : ChunkEnlargement S)
+    (hEmb : letI := hS.isMonoidalModelCategory; letI := hS.hasLimitsOfSize₀
+      RepresentableEmbedding S)
+    (hChunk : letI := hS.isMonoidalModelCategory; letI := hS.hasLimitsOfSize₀
+      ChunkEnlargement S)
     (C : Type w) [EnrichedCategory S C] :
+    letI := hS.isMonoidalModelCategory; letI := hS.hasLimitsOfSize₀
     ∃ (A : Type (max u w)) (_ : Category.{w} A) (_ : EnrichedOrdinaryCategory S A)
       (_ : ModelCategory A),
       IsCombinatorialModelCategory.{w} A ∧ IsEnrichedModelCategory S A ∧
@@ -100,6 +226,8 @@ theorem exists_enrichedWeakEquivalence_bifibrantChunk (hS : IsExcellentModelCate
         ∃ F : EnrichedFunctor S C (bifibrantPart U).FullSubcategory,
           letI := hS.weakEquivalences_isMonoidal
           IsEnrichedWeakEquivalence (homotopyBase S) (weakEquivalences S) F := by
+  let := hS.isMonoidalModelCategory
+  let := hS.hasLimitsOfSize₀
   let := hS.weakEquivalences_isMonoidal
   have : ∀ X : S, PreservesColimit (Functor.empty.{0} S) (tensorLeft X) := fun X ↦
     have := hS.preservesColimits_tensorLeft X

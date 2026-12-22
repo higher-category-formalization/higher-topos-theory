@@ -35,6 +35,14 @@ local instance (X : SSet.{0}) : PreservesColimit (Functor.empty.{0} SSet.{0}) (t
   have := preservesColimitsOfSize_shrink.{0, 0, 0, 0} (tensorRight X)
   inferInstance
 
+/-- Excellence alone yields the monoidal model structure and the limits used by the
+chunk condition. -/
+example : IsMonoidalModelCategory SSet.{0} :=
+  isExcellentModelCategory_kan.{0}.isMonoidalModelCategory
+
+example : HasLimitsOfSize.{0, 0} SSet.{0} :=
+  isExcellentModelCategory_kan.{0}.hasLimitsOfSize₀
+
 /-- The simplicial walking arrow on `Δ[1]`. -/
 abbrev Arrow₁ : Type := WalkingArrow.Obj.{0} (Δ[1] : SSet.{0})
 
