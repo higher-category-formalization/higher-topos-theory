@@ -1597,3 +1597,10 @@ public import HigherToposTheory.Chapter6.LTopSubcategory
 public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
 public import HigherToposTheory.Chapter6.LTopProducts
 public import HigherToposTheory.Chapter6.LTopLimits
+public import HigherToposTheory.Chapter6.LargeSpaceSheaves
+public import HigherToposTheory.Chapter6.SpacesUniverseEmbedding
+public import HigherToposTheory.Chapter6.LeftFibrationUniqueness
+public import HigherToposTheory.Chapter6.ToposRepresentability
+public import HigherToposTheory.Chapter6.FiberwiseEquivalences
+public import HigherToposTheory.Chapter6.LTop
+public import HigherToposTheory.Chapter6.UniversalToposMorphisms
