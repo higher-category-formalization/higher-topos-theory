@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter4.StrictEnrichedDiagramComparison
+import HigherToposTheory.Chapter4.StrictEnrichedChunkPresentations
 import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
 import HigherToposTheory.Chapter2.CoherentNerveEdge
 import HigherToposTheory.Chapter2.SimplicialWalkingArrow
@@ -13,7 +13,7 @@ endpoints and distinguishes the labels in degree one of the coherent nerve.
 -/
 
 open CategoryTheory HomotopicalAlgebra EnrichedCategory HigherToposTheory Limits MonoidalCategory MonoidalClosed
-open HigherToposTheory.StrictSimplicialDiagrams
+open HigherToposTheory.StrictSimplicialDiagrams HigherToposTheory.EnrichedChunkPathObject
 open scoped Simplicial SSet.modelCategoryQuillen
 
 namespace HigherToposTheory.StrictEnrichedDiagramRestrictionExample
@@ -156,7 +156,7 @@ example (b : Bool) :
   exact ⟨(coherentNerveEdge_source (edge b).val).symm.trans (edge b).property.1,
     (coherentNerveEdge_target (edge b).val).symm.trans (edge b).property.2⟩
 
-example : restricted false ≠ restricted true := by
+private theorem restricted_labels_distinct : restricted false ≠ restricted true := by
   intro h
   have he (b : Bool) : (restricted b).comp _ forgetObj = labelSimplex b := by
     rw [restricted_eq]
@@ -167,6 +167,24 @@ example : restricted false ≠ restricted true := by
   have hval : (edge false).val = (edge true).val := SSet.yonedaEquiv.injective hlabel
   have hedge : edge false = edge true := Subtype.ext hval
   exact Bool.noConfusion ((coherentNerveEdgeEquiv (C := C) source target).symm.injective hedge)
+
+private def presented (b : Bool) : EnrichedFunctor SSet.{0} J Q.FullSubcategory :=
+  (SimplicialCategoryProduct.pair (labelSimplex b) (shrinkTarget fixedFamily) ≫
+    presentedEvaluation C P Q hPQ).comp SSet.{0} (toOriginal Q.FullSubcategory)
+
+private theorem presented_eq_restricted (b : Bool) : presented b = restricted b := by
+  rw [presented, presentedEvaluation_comp_toOriginal, shrinkTarget_toOriginal,
+    restricted, uncurry_restrictionSmall_app]
+  have hu : coherentRealizationAdjunction.homEquiv _ _ u = 𝟙 _ :=
+    by rw [u, ← coherentRealizationAdjunction.homEquiv_symm_id C, Equiv.apply_symm_apply]
+  rw [hu]
+  rfl
+
+/-- The moving label is still distinguished when both targets are presented
+on small object types and then transported back to the original chunk. -/
+example : presented false ≠ presented true := by
+  rw [presented_eq_restricted, presented_eq_restricted]
+  exact restricted_labels_distinct
 
 end
 
