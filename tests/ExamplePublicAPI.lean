@@ -1476,3 +1476,10 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- ChunkReplacement (HTT Lemma A.3.4.6)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.exists_enrichedWeakEquivalence_bifibrantChunk,
+    ``HigherToposTheory.EnrichedModel.ChunkEnlargement,
+    ``HigherToposTheory.EnrichedModel.RepresentableEmbedding,
+    ``HigherToposTheory.EnrichedModel.toBifibrantPart]
