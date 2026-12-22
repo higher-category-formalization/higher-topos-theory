@@ -1165,7 +1165,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.3.5.8,Remark,6.3.5,637,619,planned,,
 6.3.5.9,Corollary,6.3.5,637,619,planned,,
 6.3.5.10,Remark,6.3.5,637,619,planned,,
-6.3.5.11,Proposition,6.3.5,640,622,planned,,
+6.3.5.11,Proposition,6.3.5,640,622,proved,"HigherToposTheory.GeometricMorphism.isEtale_iff, HigherToposTheory.GeometricMorphism.IsEtale.exists_pushPull, HigherToposTheory.GeometricMorphism.isEtale_of_pushPull","Full characterization of étale geometric morphisms between ∞-topoi (via existence of a conservative left adjoint to the inverse image satisfying the push-pull formula)."
 6.3.5.12,Remark,6.3.5,640,622,planned,,
 6.3.5.13,Theorem,6.3.5,641,623,planned,,
 6.3.5.14,Proposition,6.3.5,641,623,planned,,

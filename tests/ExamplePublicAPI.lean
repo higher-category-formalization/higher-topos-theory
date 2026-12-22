@@ -1083,3 +1083,22 @@ example : List Lean.Name :=
     ``HigherToposTheory.MarkedSimplicialPresheafDiagram.projectiveTrivialCofibrations,
     ``HigherToposTheory.coherentMarkedStraightening_map_projectiveTrivialCofibration,
     ``HigherToposTheory.identityStraighteningProjectiveLift_kan_exact]
+
+-- EtaleGeometricMorphisms (HTT Proposition 6.3.5.11)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsConservative,
+    ``HigherToposTheory.IsConservative.comp,
+    ``HigherToposTheory.isConservative_of_isRightFibration,
+    ``HigherToposTheory.IsConservative.of_areHomotopic,
+    ``HigherToposTheory.isConservative_of_categoricalEquivalences,
+    ``HigherToposTheory.AdjunctionCounitTransformation,
+    ``HigherToposTheory.AdjunctionCounitTransformation.component,
+    ``HigherToposTheory.AdjunctionCounitTransformation.toOpUnit,
+    ``HigherToposTheory.AdjunctionCounitTransformation.IsCounit,
+    ``HigherToposTheory.AdjunctionCounitTransformation.counitSquare,
+    ``HigherToposTheory.isQuasicategoryLeftAdjoint_iff_exists_counitTransformation,
+    ``HigherToposTheory.SatisfiesPushPullFormula,
+    ``HigherToposTheory.GeometricMorphism.IsEtale,
+    ``HigherToposTheory.GeometricMorphism.IsEtale.exists_pushPull,
+    ``HigherToposTheory.GeometricMorphism.isEtale_of_pushPull,
+    ``HigherToposTheory.GeometricMorphism.isEtale_iff]
