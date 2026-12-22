@@ -4,7 +4,7 @@ public import HigherToposTheory.Chapter5.KappaContinuity
 public import HigherToposTheory.Chapter5.PrintedYoneda
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 
-import HigherToposTheory.Chapter2.LeftMappingSpaceFullFaithfulness
+import HigherToposTheory.Chapter2.UndercategoryFiberFullFaithfulness
 import HigherToposTheory.Chapter4.NativeClassifiedLeftFibrationColimits
 import HigherToposTheory.Chapter4.RelativeColimits
 import all HigherToposTheory.Chapter4.CoproductColimits
@@ -158,27 +158,10 @@ private theorem pointSliceRestriction_zigzag {X Y S : SSet.{u}} [X.Quasicategory
   apply sliceRestriction_zigzag (q := q) (i := 𝟙 _) (hr := by rw [Category.id_comp, SSet.const_comp])
     (hb := hb)
   intro y
-  have hf (a : (Δ[0] : SSet.{u}) ⟶ X) (a' : (Δ[0] : SSet.{u}) ⟶ Y) (ha : a ≫ q = a')
-      (hh : HasSimplicialHomotopyInverse (leftMappingSpaceMap q x (SSet.yonedaEquiv a))) :
-      simplicialGeometricWeakEquivalences (simplicialUndercategoryFiberChange
-        (r := point (q.app (op ⦋0⦌) x)) (point x) (𝟙 _) q
-          (by rw [Category.id_comp, SSet.const_comp]) a ha) := by
-    have ha₀ : point (SSet.yonedaEquiv a) = a := by
-      change SSet.const _ = _
-      rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
-    generalize hn : SSet.yonedaEquiv a = z at ha₀ hh
-    subst a
-    have he : a' = point (q.app (op ⦋0⦌) z) := ha.symm.trans (SSet.const_comp z q)
-    cases he
-    dsimp only [point]
-    change simplicialGeometricWeakEquivalences
-      (simplicialUndercategoryFiberChange (r := SSet.const (X := Δ[0]) (q.app (op ⦋0⦌) x))
-        (SSet.const (X := Δ[0]) x) (𝟙 _) q (by rw [Category.id_comp, SSet.const_comp])
-        (SSet.const z) (SSet.const_comp z q))
-    exact simplicialGeometricWeakEquivalences_of_homotopyInverse
-      ((simplicialUndercategoryPointFiberChange_hasSimplicialHomotopyInverse_iff_leftMappingSpace
-        q x z).2 (by rwa [leftMappingSpacePostcomp_eq_leftMappingSpaceMap]))
-  exact hf (y ≫ b) (y ≫ b') (by rw [Category.assoc, hb]) (h y)
+  apply simplicialGeometricWeakEquivalences_of_homotopyInverse
+  rw [hasSimplicialHomotopyInverse_simplicialUndercategoryPointFiberChange_iff,
+    leftMappingSpacePostcomp_eq_leftMappingSpaceMap, SSet.yonedaEquiv_const]
+  exact h y
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem uliftJoinProjection {K C : SSet.{u}} (p : K ⟶ C) :

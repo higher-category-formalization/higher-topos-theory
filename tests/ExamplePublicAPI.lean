@@ -1514,3 +1514,76 @@ example : List Lean.Name := [
   ``HigherToposTheory.LTopEdgePrecomposition,
   ``HigherToposTheory.HasEssentiallySmallHomotopyFibers,
   ``HigherToposTheory.isRepresentable_etale_of_isUniversalMorphism]
+-- IndKanExtension (HTT Lemma 5.3.5.8)
+example : List Lean.Name :=
+  [ ``HigherToposTheory.isKappaFiltered_printedYonedaDensityIndex_iff_indKanExtension
+  , ``HigherToposTheory.isIndObject_printedYonedaVertex_indKanExtension
+  , ``HigherToposTheory.indYonedaEmbedding
+  , ``HigherToposTheory.indYonedaEmbedding_ι
+  , ``HigherToposTheory.indYonedaEmbedding_isFullyFaithful
+  , ``HigherToposTheory.indYonedaEssentialImageVertices
+  , ``HigherToposTheory.indYonedaEssentialImage
+  , ``HigherToposTheory.indYonedaRepresentativeVertices
+  , ``HigherToposTheory.indYonedaRepresentables
+  , ``HigherToposTheory.toIndYonedaEssentialImage
+  , ``HigherToposTheory.toIndYonedaEssentialImage_ι
+  , ``HigherToposTheory.categoricalEquivalences_toIndYonedaEssentialImage
+  , ``HigherToposTheory.hasSmallKappaFilteredColimits_indObjects_indKanExtension
+  , ``HigherToposTheory.isSmallKappaContinuous_indObjects_ι
+  , ``HigherToposTheory.isPointwiseLeftKan_indYonedaEssentialImage_iff_representables
+  , ``HigherToposTheory.hasPointwiseExtensions_indYonedaEssentialImage
+  , ``HigherToposTheory.exists_isPointwiseLeftKan_indYonedaEssentialImage
+  , ``HigherToposTheory.exists_leftExtension_indYonedaEssentialImage
+  , ``HigherToposTheory.isPointwiseLeftKan_indYonedaEssentialImage_of_isSmallKappaContinuous
+  , ``HigherToposTheory.isSmallKappaContinuous_of_isPointwiseLeftKan_indYonedaEssentialImage
+  , ``HigherToposTheory.isPointwiseLeftKan_indYonedaEssentialImage_iff_isSmallKappaContinuous
+  , ``HigherToposTheory.identityLeftExtension_indYonedaEssentialImage_isLeftKan_iff
+  , ``HigherToposTheory.isPointwiseLeftKan_indYonedaRepresentables_iff_isSmallKappaContinuous
+  , ``HigherToposTheory.exists_isPointwiseLeftKan_indYonedaRepresentables
+  ]
+
+-- ReedyStageExtensionEquivalence (HTT Corollary A.2.9.15)
+example : List Lean.Name :=
+  [``HigherToposTheory.ReedyCategory.latchingToMatching_ι_π,
+    ``HigherToposTheory.ReedyCategory.enlargedStageFunctorEquivLatchingMatching,
+    ``HigherToposTheory.ReedyCategory.FiltrationStage,
+    ``HigherToposTheory.ReedyCategory.GoodFiltration.filtrationStage,
+    ``HigherToposTheory.ReedyCategory.GoodFiltration.stageExtension,
+    ``HigherToposTheory.ReedyCategory.notationLatchingIso,
+    ``HigherToposTheory.ReedyCategory.notationMatchingIso,
+    ``HigherToposTheory.ReedyCategory.latchingIndexToOver_final,
+    ``HigherToposTheory.ReedyCategory.stageMatchingIndexToUnder_initial,
+    ``HigherToposTheory.ReedyCategory.latchingIsoEnlargedOverColimit,
+    ``HigherToposTheory.ReedyCategory.matchingIsoEnlargedUnderLimit,
+    ``HigherToposTheory.ReedyCategory.latchingToMatching_naturality,
+    ``HigherToposTheory.ReedyCategory.stageNatTransEquiv,
+    ``HigherToposTheory.ReedyCategory.stageExtensionCatEquivalence,
+    ``HigherToposTheory.ReedyCategory.stageExtensionCatEquivalence_functor,
+    ``HigherToposTheory.ReedyCategory.GoodFiltration.stageExtensionCatEquivalence,
+    ``HigherToposTheory.ReedyCategory.GoodFiltration.stageExtensionEquiv,
+    ``HigherToposTheory.ReedyCategory.stageRelativeLatchingMap_inl,
+    ``HigherToposTheory.ReedyCategory.stageRelativeMatchingMap_fst,
+    ``HigherToposTheory.ReedyCategory.stageLiftSquare,
+    ``HigherToposTheory.ReedyCategory.stageLiftEquiv,
+    ``HigherToposTheory.ReedyCategory.stageFactorizationMap_inl_fst,
+    ``HigherToposTheory.ReedyCategory.stageFactorizationEquiv,
+    ``HigherToposTheory.ReedyCategory.endo_eq_id_iff_factors_through_earlier,
+    ``HigherToposTheory.ReedyCategory.bijective_enlargedStageExtraction_iff_endo_eq_id,
+    ``HigherToposTheory.ReedyCategory.GoodFiltration.bijective_enlargedStageExtraction_iff_endo_eq_id]
+
+-- ContravariantFibrantObjects
+example : List Lean.Name :=
+  [ ``HigherToposTheory.fibrations_eq_contravariantHFibrations,
+    ``HigherToposTheory.contravariantHFibrations_terminal_iff_rightFibrations,
+    ``HigherToposTheory.contravariantHFibrations_terminal_iff_isRightFibration,
+    ``HigherToposTheory.isFibrant_iff_isRightFibration,
+    ``HigherToposTheory.isFibrant_iff_rightFibrations,
+    ``HigherToposTheory.isRightFibration_iff_isFibrant_overMk,
+    ``HigherToposTheory.rightFibrations_iff_isFibrant_overMk ]
+
+-- SectionHomotopies
+example : List Lean.Name :=
+  [``isLeftAnodyne_of_section_fixedHomotopy,
+    ``isRightAnodyne_of_section_fixedHomotopy,
+    ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
+    ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
