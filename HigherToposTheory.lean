@@ -413,6 +413,7 @@ public import HigherToposTheory.Chapter2.OrdinalStraighteningEquivalence
 public import HigherToposTheory.Chapter2.OrdinalStraighteningQuillenEquivalence
 public import HigherToposTheory.Chapter2.TopologicalNerveCounit
 public import HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence
+public import HigherToposTheory.Chapter4.CoherentNerveEdgeInvertibility
 public import HigherToposTheory.Chapter4.TopologicalNerveUniverse
 public import HigherToposTheory.Chapter4.MixedCoherentNerveCounit
 public import HigherToposTheory.Chapter4.CoherentDiagramStrictification
@@ -1368,3 +1369,5 @@ public import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 public import HigherToposTheory.Chapter6.InfinityConnectiveLifting
 public import HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete
 public import HigherToposTheory.Chapter5.IndObjects
+public import HigherToposTheory.Chapter5.IndObjectsCharacterization
+public import HigherToposTheory.Chapter5.IndDensityClassifierComparison
