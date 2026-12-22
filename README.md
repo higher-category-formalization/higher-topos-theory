@@ -6,10 +6,15 @@ The canonical source is the [April 9, 2017 PDF](https://www.math.ias.edu/~lurie/
 identified as the latest edition on the [author's IAS homepage](https://www.math.ias.edu/~lurie/).
 
 The [source ledger](docs/ledger.csv) lists 1,730 numbered items in order, with
-the subsection, PDF page, and printed page. PDF pages are one-based. The
-initial entries are all marked `planned`. As the work progresses, `reused`
-and `proved` record full items checked in Lean against the book. `blocked`
-records a specific unresolved prerequisite. Record the Lean declaration and
+the subsection, PDF page, and printed page. PDF pages are one-based. `planned`
+includes partial work. `blocked` records a specific unresolved prerequisite.
+Only `reused` and `proved` count toward Lean coverage of the full printed item.
+`refuted` records a counterexample to at least one printed assertion. Identify
+the failed clause and give the example or a reference in `notes`. Distinguish
+informal evidence from checked Lean declarations and retain corrected results.
+A typo, a proof gap or a suspected error alone does not qualify.
+
+Record the Lean declaration and
 any difference in assumptions, and add unnumbered mathematical results when
 reviewing their subsections. The repository uses original notes and Lean
 code with references by number and page. Keep copies of the book, its prose,

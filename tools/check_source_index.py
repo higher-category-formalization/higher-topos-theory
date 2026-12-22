@@ -20,7 +20,7 @@ HEADING = re.compile(
 
 LEDGER = Path(__file__).resolve().parents[1] / "docs" / "ledger.csv"
 SOURCE_FIELDS = ("ref", "kind", "subsection", "pdf_page", "printed_page")
-STATUSES = {"reused", "proved", "planned", "blocked"}
+STATUSES = {"reused", "proved", "planned", "blocked", "refuted"}
 
 
 def reference_key(ref):
@@ -57,7 +57,12 @@ def read_ledger(file):
             raise SystemExit(
                 f"Ledger row {number} ({ref}): expected {len(header)} fields, got {len(fields)}."
             )
-        ledger.append(dict(zip(header, fields)))
+        row = dict(zip(header, fields))
+        if row["status"] not in STATUSES:
+            raise SystemExit(f"Ledger row {number}: unknown status {row['status']!r}.")
+        if row["status"] == "refuted" and not row["notes"].strip():
+            raise SystemExit(f"Ledger row {number}: refuted item needs counterexample notes.")
+        ledger.append(row)
     return ledger
 
 
@@ -73,8 +78,6 @@ def main():
         raise SystemExit("The extracted source metadata differs from docs/ledger.csv.")
     if len(rows) != 1730:
         raise SystemExit(f"Unexpected item count: {len(rows)}.")
-    if any(row["status"] not in STATUSES for row in ledger):
-        raise SystemExit("The ledger contains an unknown verification status.")
     if any(
         row["status"] in {"reused", "proved"} and not row["lean_declarations"]
         for row in ledger

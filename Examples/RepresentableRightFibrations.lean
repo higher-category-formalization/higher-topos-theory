@@ -1,4 +1,5 @@
 import HigherToposTheory.Chapter4.RepresentableRightFibrations
+import HigherToposTheory.Chapter4.RepresentableSpacesFunctors
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter2.HomotopicMorphisms
@@ -271,5 +272,24 @@ example :
     bad_not_final ((SimplicialMap.isHFinal_iff_isFinal bad).1 hf)
   exact ⟨fun h₁ ↦ hn ((h.out 1 2).1 h₁), fun h₃ ↦ hn ((h.out 2 3).2 h₃)⟩
 
+
+-- In the terms of Definition 4.4.4.4 the constant functor is representable, by the terminal
+-- vertex, and the pair of the source vertex and the component of `bad` does not represent it.
+example : IsRepresentableSpacesPresheaf b ∧
+    IsRepresentedBySpacesPair b (p.app (op ⦋0⦌) x) (rightFibrationClassifierComponent x classify) ∧
+    ¬ IsRepresentedBySpacesPair b (p.app (op ⦋0⦌) bad)
+      (rightFibrationClassifierComponent bad classify) := by
+  let : SSet.InnerFibration p := (SSet.innerFibration_iff _).2
+    (rightFibrations_le_innerFibrations _ projection_rightFibration)
+  let : (B ⨯ J).Quasicategory := SSet.quasicategory_of_innerFibration p
+  have h (v : (B ⨯ J) _⦋0⦌) : IsRepresentedBySpacesPair b (p.app (op ⦋0⦌) v)
+      (rightFibrationClassifierComponent v classify) ↔ IsFinal (B ⨯ J) v := by
+    have h := representableRightFibration_ambient_tfae_of_categoricalEquivalence p
+      projection_rightFibration v b classifyAmbient classifyAmbient_categoricalEquivalence
+    rw [classifyAmbient_comp, ← isRepresentedBySpacesPair_classifierComponent_iff] at h
+    exact (h.out 1 2).trans (SimplicialMap.isHFinal_iff_isFinal v)
+  have hx := (h x).2 chosenFinal
+  exact ⟨(isRepresentableSpacesPresheaf_iff b).2 ⟨_, _, hx⟩, hx,
+    fun hb ↦ bad_not_final ((h bad).1 hb)⟩
 
 end SpacesClassifier

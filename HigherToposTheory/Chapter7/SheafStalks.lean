@@ -49,8 +49,9 @@ only uses the points of `Shv(X)` given by the points of `X`. For a paracompact H
 covering dimension `≤ n` the hypothesis holds by
 [HTT Theorem 7.2.3.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=757), applied to the open
 `Fσ` subsets. So the result here is the case of the corollary for these spaces, with stalks written
-as colimits. The general corollary is not proved here. We do not construct the geometric morphisms
-`Shv(∗) ⟶ Shv(X)`, and we do not compare their inverse image functors with the colimits.
+as colimits. The general corollary is proved in `Chapter7/EnoughPointsSheaves.lean`. The geometric
+morphisms given by the points of `X`, and the comparison of their inverse image functors with the
+colimits, are in `Chapter7/StalkwiseEquivalences.lean`.
 
 The book shows that a morphism which is an equivalence on stalks is `∞`-connective, by induction
 along diagonals, and uses that `Shv(X)` is hypercomplete. The proof below is direct.

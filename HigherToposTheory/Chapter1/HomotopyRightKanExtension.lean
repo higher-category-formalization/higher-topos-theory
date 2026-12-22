@@ -67,6 +67,23 @@ for some injectively fibrant replacement `R` of `F`, is an objectwise weak equiv
     diagramWeakEquivalences D A
       (((f.ranAdjunction A).homEquiv G F α) ≫ f.ran.map R.hom)
 
+/-- An injectively fibrant diagram needs no replacement: the counit of its ordinary right
+Kan extension, whose transpose is the identity, exhibits a homotopy right Kan extension.
+This is the second assertion of HTT Remark A.2.8.8. -/
+theorem isHomotopyRightKanExtension_ranCounit [∀ H : C ⥤ A, f.HasRightKanExtension H]
+    (hF : IsInjectivelyFibrant F) :
+    IsHomotopyRightKanExtension (G := f.ran.obj F) (f.ranCounit.app F) := by
+  let R : InjectiveFibrantReplacement F :=
+    ⟨F, 𝟙 F, (diagramWeakEquivalences_iff _).2 fun x ↦ by
+      change WeakEquivalence (𝟙 (F.obj x)); infer_instance, hF⟩
+  have h : ((f.ranAdjunction A).homEquiv (f.ran.obj F) F) (f.ranCounit.app F) ≫
+      f.ran.map R.hom = 𝟙 _ := by
+    rw [← Functor.ranAdjunction_counit, ← Adjunction.homEquiv_symm_id, Equiv.apply_symm_apply]
+    exact (Category.id_comp _).trans (f.ran.map_id F)
+  refine ⟨R, h ▸ (diagramWeakEquivalences_iff _).2 fun d ↦ ?_⟩
+  change WeakEquivalence (𝟙 ((f.ran.obj F).obj d))
+  infer_instance
+
 section Comparison
 
 variable [HasLimitsOfSize.{u, u} A] [IsLocallyPresentable.{u} A]
@@ -101,28 +118,95 @@ theorem InjectiveFibrantReplacement.ran_comparison_app (R : InjectiveFibrantRepl
 end Comparison
 
 set_option backward.isDefEq.respectTransparency false in
+/-- For one fixed replacement of `F`, the comparison of diagrams on `D` is a weak
+equivalence at `d` exactly when the comma cone at `d` passes the limit test. -/
+private theorem ran_comparison_app_iff [HasLimitsOfSize.{u, u} A] [IsLocallyPresentable.{u} A]
+    (R : InjectiveFibrantReplacement F) (α : f ⋙ G ⟶ F) (d : D) :
+    WeakEquivalence ((((f.ranAdjunction A).homEquiv G F α) ≫ f.ran.map R.hom).app d) ↔
+      WeakEquivalence ((R.atStructuredArrow d f).comparison
+        ((Functor.RightExtension.mk G α).coneAt d)) := by
+  rw [← R.ran_comparison_app α d, weakEquivalence_postcomp_iff]
+
+section Combinatorial
+
+variable [IsLocallyPresentable.{u} A] {I P : MorphismProperty A} [IsSmall.{u} I] [IsSmall.{u} P]
+  (hI : I.rlp = trivialFibrations A) (hP : P.rlp = fibrations A)
+
+include hI hP
+
 /-- **HTT Proposition A.2.8.9.** The original transformation exhibits `G` as
 the homotopy right Kan extension of `F` exactly when its canonical cone at
 each `d` exhibits the homotopy limit over `StructuredArrow d f`. -/
-theorem isHomotopyRightKanExtension_iff [IsLocallyPresentable.{u} A]
-    {I P : MorphismProperty A} [IsSmall.{u} I] [IsSmall.{u} P]
-    (hI : I.rlp = trivialFibrations A) (hP : P.rlp = fibrations A) (α : f ⋙ G ⟶ F) :
+theorem isHomotopyRightKanExtension_iff (α : f ⋙ G ⟶ F) :
     letI := hasLimitsOfSize_of_isLocallyPresentable (C := A)
     IsHomotopyRightKanExtension α ↔
       ∀ d : D, IsHomotopyLimit ((Functor.RightExtension.mk G α).coneAt d) := by
   let := hasLimitsOfSize_of_isLocallyPresentable (C := A)
-  have pointwise (R : InjectiveFibrantReplacement F) (d : D) :
-      WeakEquivalence ((((f.ranAdjunction A).homEquiv G F α) ≫ f.ran.map R.hom).app d) ↔
-        WeakEquivalence ((R.atStructuredArrow d f).comparison
-          ((Functor.RightExtension.mk G α).coneAt d)) := by
-    rw [← R.ran_comparison_app α d, weakEquivalence_postcomp_iff]
   constructor
   · rintro ⟨R, hR⟩ d
-    exact ⟨R.atStructuredArrow d f, (pointwise R d).1 ((diagramWeakEquivalences_iff _).1 hR d)⟩
+    exact ⟨R.atStructuredArrow d f,
+      (ran_comparison_app_iff R α d).1 ((diagramWeakEquivalences_iff _).1 hR d)⟩
   · intro h
     obtain ⟨R⟩ := exists_injectiveFibrantReplacement hI hP F
-    refine ⟨R, (diagramWeakEquivalences_iff _).2 fun d ↦ (pointwise R d).2 ?_⟩
+    refine ⟨R, (diagramWeakEquivalences_iff _).2 fun d ↦ (ran_comparison_app_iff R α d).2 ?_⟩
     exact (isHomotopyLimit_iff_of_injectiveReplacement hI hP _ (R.atStructuredArrow d f)).1 (h d)
+
+/-- The definition preceding HTT Remark A.2.8.8 does not depend on the choice of
+the injectively fibrant replacement: every replacement of `F` decides it. -/
+theorem isHomotopyRightKanExtension_iff_of_injectiveReplacement (α : f ⋙ G ⟶ F)
+    (R : InjectiveFibrantReplacement F) :
+    letI := hasLimitsOfSize_of_isLocallyPresentable (C := A)
+    IsHomotopyRightKanExtension α ↔ diagramWeakEquivalences D A
+      (((f.ranAdjunction A).homEquiv G F α) ≫ f.ran.map R.hom) := by
+  let := hasLimitsOfSize_of_isLocallyPresentable (C := A)
+  refine ⟨fun h ↦ (diagramWeakEquivalences_iff _).2 fun d ↦ ?_, fun h ↦ ⟨R, h⟩⟩
+  exact (ran_comparison_app_iff R α d).2
+    ((isHomotopyLimit_iff_of_injectiveReplacement hI hP _ (R.atStructuredArrow d f)).1
+      ((isHomotopyRightKanExtension_iff hI hP α).1 h d))
+
+end Combinatorial
+
+section Point
+
+variable [HasLimitsOfSize.{u, u} A] [IsLocallyPresentable.{u} A]
+
+/-- The projection from the comma category over the only object of the point. -/
+private theorem star_structuredArrow_proj_isEquivalence (d : Discrete PUnit.{u + 1}) :
+    (StructuredArrow.proj d (Functor.star C)).IsEquivalence where
+  full := ⟨fun {x y} k ↦ ⟨StructuredArrow.homMk k (Subsingleton.elim _ _), rfl⟩⟩
+  essSurj := ⟨fun c ↦ ⟨StructuredArrow.mk (Y := c) (eqToHom (Subsingleton.elim _ _)),
+    ⟨Iso.refl _⟩⟩⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A cone on `F` is a homotopy limit cone exactly when the same transformation, read
+along the functor from `C` to the point, exhibits its apex as a homotopy right Kan
+extension of `F`. This is the definition of homotopy limits in HTT §A.2.8. -/
+theorem isHomotopyRightKanExtension_star_iff (c : Cone F) :
+    IsHomotopyRightKanExtension (f := Functor.star C)
+        (G := (Functor.const (Discrete PUnit.{u + 1})).obj c.pt)
+        ({ app := c.π.app, naturality := c.π.naturality } : _ ⟶ F) ↔
+      IsHomotopyLimit c := by
+  let α : Functor.star C ⋙ (Functor.const (Discrete PUnit.{u + 1})).obj c.pt ⟶ F :=
+    { app := c.π.app, naturality := c.π.naturality }
+  refine exists_congr fun R ↦ (diagramWeakEquivalences_iff _).trans ?_
+  have key (d : Discrete PUnit.{u + 1}) :
+      WeakEquivalence ((((((Functor.star C).ranAdjunction A).homEquiv _ F α) ≫
+        (Functor.star C).ran.map R.hom).app d)) ↔ WeakEquivalence (R.comparison c) := by
+    have := star_structuredArrow_proj_isEquivalence (C := C) d
+    have h : R.comparison c ≫ limit.pre R.diagram (StructuredArrow.proj d (Functor.star C)) =
+        (R.atStructuredArrow d (Functor.star C)).comparison
+          ((Functor.RightExtension.mk _ α).coneAt d) := by
+      apply limit.hom_ext
+      intro x
+      rw [Category.assoc, limit.pre_π]
+      refine (limit.lift_π ((Cone.postcompose R.hom).obj c) x.right).trans
+        (Eq.trans ?_ (limit.lift_π ((Cone.postcompose (R.atStructuredArrow d _).hom).obj
+          ((Functor.RightExtension.mk _ α).coneAt d)) x).symm)
+      exact congrArg (· ≫ R.hom.app x.right) (Category.id_comp (c.π.app x.right)).symm
+    rw [ran_comparison_app_iff R α d, ← h, weakEquivalence_postcomp_iff]
+  exact ⟨fun h ↦ (key ⟨⟨⟩⟩).1 (h _), fun h d ↦ (key d).2 h⟩
+
+end Point
 
 end
 

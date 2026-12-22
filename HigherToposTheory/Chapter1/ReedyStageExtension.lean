@@ -328,6 +328,38 @@ def stageDiagramEquivFunctors :
     intro a b f
     rfl
 
+omit h in
+@[simp]
+theorem stageDiagramEquivFunctors_symm_obj
+    (F : {G : AdjoinedStage P j ⥤ D // earlierStageInclusion P j ⋙ G = X}) :
+    ((stageDiagramEquivFunctors X).symm F).obj = F.1.obj none := by rfl
+
+set_option backward.isDefEq.respectTransparency false in
+omit h in
+@[simp]
+theorem stageDiagramEquivFunctors_symm_map_in (F : AdjoinedStage P j ⥤ D)
+    (a : P.FullSubcategory) (f : a.obj ⟶ j) :
+    ((stageDiagramEquivFunctors (earlierStageInclusion P j ⋙ F)).symm ⟨F, rfl⟩).map
+      (a := some a) (b := none) f ≫
+        eqToHom (stageDiagramEquivFunctors_symm_obj (earlierStageInclusion P j ⋙ F) ⟨F, rfl⟩) =
+      F.map (InducedCategory.homMk (X := (some a : AdjoinedStage P j))
+        (Y := (none : AdjoinedStage P j)) f) := by
+  change (𝟙 _ ≫ F.map _ ≫ 𝟙 _) ≫ 𝟙 _ = _
+  simp only [Category.id_comp, Category.comp_id]
+
+set_option backward.isDefEq.respectTransparency false in
+omit h in
+@[simp]
+theorem stageDiagramEquivFunctors_symm_map_out (F : AdjoinedStage P j ⥤ D)
+    (b : P.FullSubcategory) (f : j ⟶ b.obj) :
+    eqToHom (stageDiagramEquivFunctors_symm_obj (earlierStageInclusion P j ⋙ F) ⟨F, rfl⟩).symm ≫
+      ((stageDiagramEquivFunctors (earlierStageInclusion P j ⋙ F)).symm ⟨F, rfl⟩).map
+        (a := none) (b := some b) f =
+      F.map (InducedCategory.homMk (X := (none : AdjoinedStage P j))
+        (Y := (some b : AdjoinedStage P j)) f) := by
+  change 𝟙 _ ≫ (𝟙 _ ≫ F.map _ ≫ 𝟙 _) = _
+  simp only [Category.id_comp, Category.comp_id]
+
 end StageFunctors
 
 section Diagrams
@@ -424,6 +456,17 @@ private theorem latchingToMatching_fac (a : R.LatchingIndex (P := P) (j := j))
     colimit.ι _ a ≫ R.latchingToMatching X ≫ limit.π _ b = R.cross X a b := by
   rw [latchingToMatching, limit.lift_π]
   exact R.latchingToValue_ι X a b
+
+omit h in
+/-- Each component of the canonical latching-to-matching map is the image of the
+composite of the incoming right arrow and outgoing left arrow in the earlier stage. -/
+@[reassoc (attr := simp)]
+theorem latchingToMatching_ι_π (a : R.LatchingIndex (P := P) (j := j))
+    (b : R.StageMatchingIndex (P := P) (j := j)) :
+    colimit.ι (R.latchingDiagram (j := j) X) a ≫ R.latchingToMatching (j := j) X ≫
+      limit.π (R.stageMatchingDiagram (j := j) X) b =
+        X.map (ObjectProperty.homMk (a.obj.hom ≫ b.obj.hom)) :=
+  R.latchingToMatching_fac X a b
 
 omit h in
 /-- The new value and the two original structure maps of the Reedy extension. -/
@@ -797,6 +840,35 @@ noncomputable def latchingMatchingFactorizationOfDiagram (F : StageDiagram (j :=
     rw [← F.map_comp]
     exact F.map_earlier (ObjectProperty.homMk (a.obj.hom ≫ b.obj.hom))
 
+omit h in
+@[simp]
+theorem latchingMatchingFactorizationOfDiagram_obj (F : StageDiagram (j := j) X) :
+    (R.latchingMatchingFactorizationOfDiagram X F).obj = F.obj := by rfl
+
+omit h in
+@[reassoc (attr := simp)]
+theorem latchingMatchingFactorizationOfDiagram_incoming_ι (F : StageDiagram (j := j) X)
+    (a : R.LatchingIndex (P := P) (j := j)) :
+    colimit.ι (R.latchingDiagram (j := j) X) a ≫
+      (R.latchingMatchingFactorizationOfDiagram X F).incoming ≫
+        eqToHom (R.latchingMatchingFactorizationOfDiagram_obj X F) =
+        F.map (a := some a.obj.left) (b := none) a.obj.hom := by
+  change colimit.ι _ a ≫ R.diagramIncoming X F ≫ 𝟙 _ = _
+  rw [Category.comp_id]
+  exact R.diagramIncoming_ι X F a
+
+omit h in
+@[reassoc (attr := simp)]
+theorem latchingMatchingFactorizationOfDiagram_outgoing_π (F : StageDiagram (j := j) X)
+    (b : R.StageMatchingIndex (P := P) (j := j)) :
+    eqToHom (R.latchingMatchingFactorizationOfDiagram_obj X F).symm ≫
+      (R.latchingMatchingFactorizationOfDiagram X F).outgoing ≫
+        limit.π (R.stageMatchingDiagram (j := j) X) b =
+        F.map (a := none) (b := some b.obj.right) b.obj.hom := by
+  change 𝟙 _ ≫ R.diagramOutgoing X F ≫ limit.π _ b = _
+  rw [Category.id_comp]
+  exact R.diagramOutgoing_π X F b
+
 include h in
 /-- The reconstructed functor sends the literal incoming right arrows to the latching legs. -/
 private theorem diagramOfLatchingMatchingFactorization_incoming
@@ -1069,6 +1141,15 @@ noncomputable def enlargedStageFunctorEquivLatchingMatching {D : Type w} [Catego
     {F : (enlargedStageProperty P j).FullSubcategory ⥤ D // earlierToEnlargedStage P j ⋙ F = X} ≃
       R.LatchingMatchingFactorization (j := j) X :=
   (enlargedStageExtensionEquiv h.new_not_earlier X).trans (R.stageFunctorEquivLatchingMatching h X)
+
+include h in
+theorem enlargedStageFunctorEquivLatchingMatching_apply {D : Type w} [Category.{z} D]
+    (X : P.FullSubcategory ⥤ D) [HasColimit (R.latchingDiagram (j := j) X)]
+    [HasLimit (R.stageMatchingDiagram (j := j) X)]
+    (F : {G : (enlargedStageProperty P j).FullSubcategory ⥤ D // earlierToEnlargedStage P j ⋙ G = X}) :
+    R.enlargedStageFunctorEquivLatchingMatching h X F =
+      R.latchingMatchingFactorizationOfDiagram X
+        ((stageDiagramEquivFunctors X).symm ⟨stageComparison P j ⋙ F.1, F.2⟩) := by rfl
 
 omit h in
 /-- In a good filtration, the original sublevel at the new stage has exactly

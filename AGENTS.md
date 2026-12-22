@@ -26,6 +26,11 @@ second implementation.
 When choosing work, prioritize shared prerequisites that unblock later results.
 Check [the reuse tracker](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/580)
 for ready integration work before starting another local port.
+Check the [ledger status rules](README.md) and notes before selecting work.
+Exclude `refuted` items from ordinary proof searches. Preserve this status when
+adding a corrected theorem or proving other clauses. Document the failed clause
+and counterexample in the notes, including the scope of any Lean verification.
+
 Keep deferred examples and other items visible in the [ledger](docs/ledger.csv).
 Follow the [Hub workflow](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/parallel-workflow.md)
 for claims, independent review and integration.

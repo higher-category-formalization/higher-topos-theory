@@ -46,7 +46,7 @@ variable {C : Type v} {D : Type w}
   [EnrichedCategory SSet.{u} C] [EnrichedCategory SSet.{u} D]
 
 /-- The original vertex as a morphism from the unit of the actual localization. -/
-noncomputable def localizedVertex {x y : C} (a : (x ⟶[SSet.{u}] y) _⦋0⦌) :
+@[expose] noncomputable def localizedVertex {x y : C} (a : (x ⟶[SSet.{u}] y) _⦋0⦌) :
     ForgetEnrichment.of H (show simplicialGeometricHomotopyEnrichment C from x) ⟶
       ForgetEnrichment.of H (show simplicialGeometricHomotopyEnrichment C from y) :=
   ForgetEnrichment.homOf H
@@ -88,7 +88,7 @@ theorem localizedVertex_map (P : EnrichedFunctor SSet.{u} C D)
 variable (P : EnrichedFunctor SSet.{u} C D)
 
 /-- The actual ordinary component functor lifts isomorphisms with a prescribed source. -/
-def ComponentIsoLifting : Prop :=
+@[expose] def ComponentIsoLifting : Prop :=
   ∀ (x : C) (y : D) (i : of.{u} (P.obj x) ≅ of.{u} y),
     ∃ (x' : C) (h : P.obj x' = y) (j : of.{u} x ≅ of.{u} x'),
       cast (congrArg (fun z : D ↦ of.{u} (P.obj x) ⟶ of.{u} z) h)
@@ -96,7 +96,7 @@ def ComponentIsoLifting : Prop :=
 
 /-- The original functor lifts equivalence vertices over their prescribed target.
 The vertex equation includes the transport along the lifted endpoint equality. -/
-def StrictEquivalenceLifting : Prop :=
+@[expose] def StrictEquivalenceLifting : Prop :=
   ∀ (x : C) (y : D) (a : (P.obj x ⟶[SSet.{u}] y) _⦋0⦌), IsIso (homMk a) →
     ∃ (x' : C) (h : P.obj x' = y) (b : (x ⟶[SSet.{u}] x') _⦋0⦌),
       IsIso (homMk b) ∧
