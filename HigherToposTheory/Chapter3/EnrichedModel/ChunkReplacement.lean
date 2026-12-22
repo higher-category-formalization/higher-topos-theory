@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter1.RepleteEnrichedChunks
 public import HigherToposTheory.Chapter1.CombinatorialModelCategory
 public import HigherToposTheory.Chapter1.EnrichedQuillenAdjunctions
 public import HigherToposTheory.Chapter1.PerfectModelRecognition
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedYonedaEmbedding
 import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
 import Mathlib.CategoryTheory.Monad.Limits
 import Mathlib.CategoryTheory.Presentable.Dense
@@ -25,16 +26,15 @@ the enriched Yoneda embedding into the projective model category `S^{C^op}`,
 and enlarges the image to a chunk with the same essential image in the
 homotopy category by Lemma A.3.4.15. The fibrant replacement, the chunk
 condition, the bifibrant full subcategory and the comparison of homotopy
-classes are the Book's actual constructions. Two inputs enter as named
-propositions:
+classes are the Book's actual constructions. The embedding step is proved
+here (`representableEmbedding`): the enriched Yoneda embedding into the
+projective model structure on `S`-enriched presheaves (Proposition A.3.3.2 and
+Remark A.3.3.4) is an isomorphism on enriched homs, and representables with
+fibrant values are projectively bifibrant. One input enters as a named
+proposition:
 
 * `ChunkEnlargement`: Lemma A.3.4.15 for the single unit category `[0]_S`,
   for which a `[0]_S`-chunk is a chunk in the sense of Definition A.3.4.1.
-* `RepresentableEmbedding`: the first step of the printed proof. A small
-  locally fibrant enriched category has a fully faithful enriched embedding
-  into the bifibrant objects of a combinatorial enriched model category
-  (the projective model structure of A.3.3.2 and A.3.3.4 with the enriched
-  Yoneda embedding).
 
 The monoidal model structure on `S` and its limits indexed by `Type` are derived
 from excellence: presentability gives completeness and, by the adjoint functor
@@ -192,6 +192,38 @@ def RepresentableEmbedding : Prop :=
       ∃ Y : EnrichedFunctor S C A, (∀ x, IsCofibrant (Y.obj x) ∧ IsFibrant (Y.obj x)) ∧
         ∀ x y, IsIso (Y.map x y)
 
+omit [HasLimitsOfSize.{0, 0} S] in
+open scoped MonoidalClosed in
+open EnrichedYoneda EnrichedFunctorCategory in
+/-- The first step of the printed proof of A.3.4.6 holds over an excellent model category:
+the enriched Yoneda embedding into the projective model structure on enriched presheaves
+(HTT Proposition A.3.3.2 and Remark A.3.3.4) is an isomorphism on enriched homs, and
+representables with fibrant values are projectively bifibrant. -/
+theorem representableEmbedding (hS : IsExcellentModelCategory S) : RepresentableEmbedding S := by
+  intro C _ hC
+  have := hS.hasLimitsOfSize
+  have := hS.isLocallyPresentable
+  have := hS.allCofibrant (𝟙_ S)
+  let : MonoidalClosed S := ((monoidalClosed_iff_tensorLeft_isLeftAdjoint S).2
+    IsMonoidalModelCategory.tensorLeft_isLeftAdjoint).some
+  let T := selfEnrichedTensors S
+  let R := selfEnrichedCotensors (S := S) IsMonoidalModelCategory.tensorRight_isLeftAdjoint
+  have hT : T.IsModelCompatible :=
+    (T.isLeftQuillenBifunctor_iff R).1 (isEnrichedModelCategory_self.tensor T)
+  obtain ⟨ι, A, B, i, J, hJ, -, hI, -, hJ'⟩ := hS.exists_generators
+  have : MorphismProperty.IsSmall.{w} (MorphismProperty.ofHoms i) :=
+    MorphismProperty.isSmall_ofHoms _
+  obtain ⟨P, -, -, -, -, -, hD, ⟨hc, -, hf, hcg, htg, hPT⟩, -⟩ :=
+    exists_compatibleEnrichedDiagramModelStructures (C := Cᵒᵖ) T R hS.allCofibrant hT
+      (MorphismProperty.ofHoms i) J hI hJ'
+  let := P
+  exact ⟨EnrichedFunctorCategory S Cᵒᵖ S, inferInstance, inferInstance, P,
+    ⟨hD, ⟨_, inferInstance, hcg⟩, ⟨_, inferInstance, htg⟩⟩,
+    isEnrichedModelCategory_iff_exists.2 ⟨⟨diagramCotensors R⟩, _, hPT⟩, presheafYoneda,
+    fun c ↦ ⟨isCofibrant_rep hc (Opposite.op c),
+      isFibrant_rep hf T (Opposite.op c) (fun y ↦ hC y.unop c)⟩,
+    fun c d ↦ inferInstance⟩
+
 end
 
 variable {S}
@@ -213,8 +245,6 @@ small `S`-enriched category. There is a weak equivalence of `S`-enriched
 categories `C → U°`, where `U` is a chunk of a combinatorial `S`-enriched model
 category `A` and `U°` is its full subcategory of fibrant-cofibrant objects. -/
 theorem exists_enrichedWeakEquivalence_bifibrantChunk (hS : IsExcellentModelCategory S)
-    (hEmb : letI := hS.isMonoidalModelCategory; letI := hS.hasLimitsOfSize₀
-      RepresentableEmbedding S)
     (hChunk : letI := hS.isMonoidalModelCategory; letI := hS.hasLimitsOfSize₀
       ChunkEnlargement S)
     (C : Type w) [EnrichedCategory S C] :
@@ -250,7 +280,7 @@ theorem exists_enrichedWeakEquivalence_bifibrantChunk (hS : IsExcellentModelCate
     exact h.hi.2
   have hloc := hS.isLocallyFibrant_of_isFibrant h.Z hZ
   -- The embedding of the replacement and the enlargement of its image to a chunk.
-  obtain ⟨A, _, _, _, hA, hAe, Y, hYb, hYiso⟩ := hEmb h.Z hloc
+  obtain ⟨A, _, _, _, hA, hAe, Y, hYb, hYiso⟩ := representableEmbedding S hS h.Z hloc
   obtain ⟨U, hUX, hU, hUY⟩ := hChunk A hA hAe h.Z Y.obj
   let G := toBifibrantPart Y U hUX hYb
   let i : EnrichedFunctor S C h.Z := h.i
