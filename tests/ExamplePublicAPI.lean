@@ -1472,3 +1472,13 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- ColimitsHomotopyPullbacks
+example : List Lean.Name := [``IsJoyalHomotopyCartesian.colimitDiagrams]
+
+-- CompactObjectsHomotopyPullbacks
+example : List Lean.Name := [
+  ``IsJoyalHomotopyCartesian.smallKappaFilteredColimits_and_compactObjects,
+  ``IsJoyalHomotopyCartesian.hasSmallKappaFilteredColimits_and_isKappaCompactObject,
+  ``isSmallKappaCompact_iff_isKappaCompact,
+  ``isSmallKappaCompact_iff_isKappaCompactObject]
