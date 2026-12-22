@@ -22,7 +22,11 @@ example : List Lean.Name := [
   ``EnrichedFunctorCategory.exists_goodCellSlice_intersection,
   ``EnrichedFunctorCategory.exists_boundedEnrichedDiagram_pushout,
   ``EnrichedFunctorCategory.exists_enrichedDiagramWeakSaturationGenerators,
-  ``EnrichedFunctorCategory.exists_enrichedDiagramModelStructures]
+  ``EnrichedFunctorCategory.exists_enrichedDiagramModelStructures,
+  ``EnrichedFunctorCategory.diagramEnrichedOrdinaryCategory,
+  ``EnrichedFunctorCategory.diagramTensors,
+  ``EnrichedFunctorCategory.diagramCotensors,
+  ``EnrichedFunctorCategory.exists_compatibleEnrichedDiagramModelStructures]
 
 -- FiniteProductExtension
 example : List Lean.Name := [

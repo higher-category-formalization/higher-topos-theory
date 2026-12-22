@@ -30,7 +30,7 @@ variable {V : Type u} [Category.{v} V] [MonoidalCategory V]
   [ModelCategory V] [ModelCategory A] (T : EnrichedTensors V A)
 
 /-- The pushout-product axiom for the tensor bifunctor of the given enrichment. -/
-def IsModelCompatible : Prop :=
+@[expose] def IsModelCompatible : Prop :=
   ∀ ⦃X Y : A⦄ ⦃K L : V⦄ (i : X ⟶ Y) (j : K ⟶ L) (P : T.tensorBifunctor.PushoutObjObj i j),
     cofibrations A i → cofibrations V j →
     cofibrations A P.ι ∧
