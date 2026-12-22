@@ -424,6 +424,7 @@ public import HigherToposTheory.Chapter4.StrictEnrichedDiagramChunkExistence
 public import HigherToposTheory.Chapter4.SimplicialChunk
 public import HigherToposTheory.Chapter4.SimplicialChunkFactorizations
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramSimplicialChunk
+public import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 public import HigherToposTheory.Chapter4.TopologicalNerveUniverse
 public import HigherToposTheory.Chapter4.MixedCoherentNerveCounit
 public import HigherToposTheory.Chapter4.CoherentDiagramStrictification
