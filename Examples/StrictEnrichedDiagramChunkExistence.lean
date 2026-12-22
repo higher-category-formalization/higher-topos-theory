@@ -1,8 +1,11 @@
 module
 
-import HigherToposTheory.Chapter4.StrictEnrichedDiagramChunkExistence
+import HigherToposTheory.Chapter4.StrictEnrichedDiagramSimplicialChunk
 import HigherToposTheory.Chapter2.OrdinaryCoherentBase
 import Mathlib.CategoryTheory.Monoidal.Closed.Enrichment
+import Mathlib.CategoryTheory.Presentable.Presheaf
+import Mathlib.CategoryTheory.Presentable.Type
+import Mathlib.Data.Fintype.Card
 
 /-!
 A two-object seed in simplicial sets, an enriched diagram from the point to a
@@ -14,6 +17,7 @@ coproduct map.
 open CategoryTheory HomotopicalAlgebra Limits MorphismProperty
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory
 open HigherToposTheory.StrictSimplicialDiagrams
+open HigherToposTheory.SimplicialArrowFactorization
 open scoped Simplicial MonoidalClosed SSet.modelCategoryQuillen
 
 namespace HigherToposTheory.StrictEnrichedDiagramChunkExistenceExample
@@ -115,6 +119,91 @@ example {T : EnrichedTensors SSet.{0} SSet.{0}} (M : ProjectiveModel Test T) :
   have hqp := (F.coproduct (fold _ diagram).coproductMap).hp.2
   rw [M.weakEquivalences_eq] at hpi hqp
   exact ⟨V, hUV, hV, fun j ↦ ⟨hp j, hq j, hpi j, hqp j⟩, hess⟩
+
+private abbrev threePoints : SSet.{0} := (Functor.const _).obj (Fin 3)
+
+private theorem not_seed_of_three_vertices {X : SSet.{0}} (e : Fin 3 → (point ⟶ X))
+    (he : Function.Injective e) : ¬ seed X := by
+  intro h
+  rcases Set.mem_insert_iff.mp h with h | h
+  · subst X
+    exact (by decide : (0 : Fin 3) ≠ 1) (he (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _))
+  · have hX : X = twoPoints := Set.mem_singleton_iff.mp h
+    subst X
+    let equiv : (point ⟶ twoPoints) ≃ Bool := SSet.yonedaEquiv
+    have hcard := Fintype.card_le_of_injective (equiv ∘ e) (equiv.injective.comp he)
+    exact (by decide : ¬ 3 ≤ 2) (by simpa only [Fintype.card_fin, Fintype.card_bool] using hcard)
+
+private theorem three_vertices_of_mono {X : SSet.{0}}
+    (f : (∐ fun _ : Fin 3 ↦ point) ⟶ X) [Mono f] : ¬ seed X := by
+  let branch : Fin 3 → SSet.{0} := fun _ ↦ point
+  let distinguish : ∐ branch ⟶ threePoints := Sigma.desc fun j ↦ SSet.yonedaEquiv.symm j
+  apply not_seed_of_three_vertices (fun j ↦ Sigma.ι branch j ≫ f)
+  intro j k h
+  have hι := (cancel_mono f).mp h
+  have hv := congrArg (fun g : point ⟶ ∐ branch ↦ SSet.yonedaEquiv (g ≫ distinguish)) hι
+  simpa [distinguish] using hv
+
+private abbrev walking : Arrows SSet.{0} := arrowDiagram edge
+
+private instance : IsLocallyPresentable.{0} SSet.{0} :=
+  ⟨Cardinal.aleph0, Cardinal.fact_isRegular_aleph0, inferInstance⟩
+
+private instance : IsSmall.{0} SSet.modelCategoryQuillen.I.{0} := isSmall_ofHoms _
+
+private theorem boundary_rlp :
+    SSet.modelCategoryQuillen.I.rlp = trivialFibrations SSet.{0} := by
+  rw [← cofibrations_rlp, SSet.modelCategoryQuillen.cofibrations_eq, SSet.rlp_monomorphisms]
+
+private def model (T : EnrichedTensors SSet.{0} SSet.{0}) (R : EnrichedCotensors SSet.{0} SSet.{0})
+    (hT : T.IsModelCompatible) : ProjectiveModel Test T :=
+  projectiveModel Test T R hT SSet.modelCategoryQuillen.I SSet.modelCategoryQuillen.J
+    boundary_rlp SSet.modelCategoryQuillen.fibrations_eq.symm
+
+/-- The enriched simultaneous closure strictly enlarges the two-object seed
+while preserving its essential image in the original localization. It contains
+the middles of the projective diagonal and fold and corestricts the enriched
+coproduct factorization along the original arrow from one point to two. -/
+example (T : EnrichedTensors SSet.{0} SSet.{0}) (R : EnrichedCotensors SSet.{0} SSet.{0})
+    (hT : T.IsModelCompatible) :
+    let M := model T R hT
+    let := M.model
+    let p := diagonal _ diagram
+    let q := fold _ diagram
+    let Y : Fin 2 → Arrows SSet.{0} := fun _ ↦ walking
+    ∃ V : ObjectProperty SSet.{0}, seed ≤ V ∧ (∃ X, V X ∧ ¬ seed X) ∧
+      (V.ι ⋙ (weakEquivalences SSet.{0}).Q).essImage =
+        (seed.ι ⋙ (weakEquivalences SSet.{0}).Q).essImage ∧
+      (∃ (dp : MapFactorizationData (trivialCofibrations _) (fibrations _) p.productMap)
+         (dq : MapFactorizationData (cofibrations _) (trivialFibrations _) q.coproductMap),
+        diagramsIn Test V dp.Z ∧ diagramsIn Test V dq.Z) ∧
+      ∃ d : FamilyFactorization (cofibrations SSet.{0}) (trivialFibrations SSet.{0})
+        (familyCoproductMap R 2 Y walking (fun _ ↦ 𝟙 walking)),
+        ∃ hd : ∀ x, V (d.middle.toEnrichedFunctor.obj x),
+          (middleIn V d hd).map .source .target = d.middle.toEnrichedFunctor.map .source .target := by
+  let M := model T R hT
+  let := M.model
+  obtain ⟨V, hUV, _, ⟨K₀⟩, hK, hess⟩ := exists_small_simultaneous_simplicial_chunks
+    (fun _ : Unit ↦ Test) T R hT SSet.modelCategoryQuillen.I SSet.modelCategoryQuillen.J
+    boundary_rlp SSet.modelCategoryQuillen.fibrations_eq.symm seed
+  obtain ⟨K⟩ := hK ()
+  have hpoint : V point := hUV _ (by simp [seed])
+  let p : FiniteFan SSet.{0} false := ⟨3, point, fun _ ↦ point, fun _ ↦ 𝟙 point⟩
+  let d := K₀.factorCoproduct p hpoint (fun _ ↦ hpoint)
+  have : Mono d.val.i := (SSet.modelCategoryQuillen.cofibration_iff _).mp
+    ((cofibration_iff _).mpr d.val.hi)
+  have hin (x : Test) : V (diagram.toEnrichedFunctor.obj x) := hUV _ (diagram_center x)
+  let dd := K.factorProduct (diagonal _ diagram) hin (fun _ ↦ hin)
+  let df := K.factorCoproduct (fold _ diagram) hin (fun _ ↦ hin)
+  have hw (x : WalkingArrowIndex.{0}) : V (walking.toEnrichedFunctor.obj x) := by
+    cases x
+    · exact hpoint
+    · change V twoPoints
+      exact hUV _ (by simp [seed])
+  let dw := K₀.factorCoproductFamily 2 (fun _ ↦ walking) walking R
+    (fun _ ↦ 𝟙 walking) hw (fun _ ↦ hw)
+  exact ⟨V, hUV, ⟨d.val.Z, d.property, three_vertices_of_mono d.val.i⟩, hess,
+    ⟨dd.val, df.val, dd.property, df.property⟩, ⟨dw.val, dw.property, rfl⟩⟩
 
 end
 
