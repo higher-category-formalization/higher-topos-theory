@@ -1,12 +1,14 @@
 module
 
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
+public import HigherToposTheory.Chapter6.LocalicTopoi
 public import HigherToposTheory.Chapter5.AdjointFunctorCategories
 public import HigherToposTheory.Chapter5.AdjunctionEquivalences
 public import HigherToposTheory.Chapter5.RightAdjointUniqueness
 public import HigherToposTheory.Chapter5.RightExactInvariance
 public import HigherToposTheory.Chapter3.OppositeFunctorSimplicialSets
 public import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
+import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
@@ -26,8 +28,9 @@ Formalization of
 composition functors used in
 [HTT Proposition 6.3.4.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=632).
 
-- **Definition 6.3.1.10**: `geometricMorphisms X Y` (`Fun_*(X, Y)`) is the full
-  subcategory of `Fun(X, Y)` spanned by maps admitting a left exact left adjoint,
+- **Definition 6.3.1.10**: `geometricMorphisms X Y` (`Fun_*(X, Y)`, defined in
+  `LocalicTopoi` together with `IsGeometricPushforward`) is the full subcategory of
+  `Fun(X, Y)` spanned by maps admitting a left exact left adjoint,
   and `algebraicMorphisms Y X` (`Fun^*(Y, X)`) is the full subcategory of `Fun(Y, X)`
   spanned by left exact maps admitting a right adjoint.
 - **Remark 6.3.1.11**: `exists_algebraicToGeometricEquivalence` restricts the
@@ -91,30 +94,18 @@ theorem IsQuasicategoryLeftAdjoint.areHomotopic_leftAdjoint_of_universe {C D : S
 
 /-! ### HTT Definition 6.3.1.10: `Fun_*(X, Y)` and `Fun^*(Y, X)` -/
 
-/-- Predicate for the pushforward map of a geometric morphism (HTT Definition 6.3.1.1):
-a functor `g : X ⟶ Y` admitting a left exact left adjoint `f : Y ⟶ X`. -/
-@[expose] def IsGeometricMorphismMap {X Y : SSet.{u}} (g : X ⟶ Y) : Prop :=
-  ∃ f : Y ⟶ X, IsQuasicategoryLeftAdjoint f g ∧ IsLeftExact f
-
 /-- Predicate for the inverse-image (algebraic) map of a geometric morphism
 (HTT Definition 6.3.1.10): a left exact functor `f : Y ⟶ X` admitting a right adjoint. -/
 @[expose] def IsAlgebraicMorphismMap {Y X : SSet.{u}} (f : Y ⟶ X) : Prop :=
   (∃ g : X ⟶ Y, IsQuasicategoryLeftAdjoint f g) ∧ IsLeftExact f
 
-theorem IsGeometricMorphismMap.of_geometricMorphism {X Y : SSet.{max (u + 1) v}}
-    (f : GeometricMorphism.{u, v} X Y) : IsGeometricMorphismMap f.pushforward :=
+theorem IsGeometricPushforward.of_geometricMorphism {X Y : SSet.{max (u + 1) v}}
+    (f : GeometricMorphism.{u, v} X Y) : IsGeometricPushforward f.pushforward :=
   ⟨f.inverseImage, f.adjunction, f.leftExact⟩
 
 theorem IsAlgebraicMorphismMap.of_geometricMorphism {X Y : SSet.{max (u + 1) v}}
     (f : GeometricMorphism.{u, v} X Y) : IsAlgebraicMorphismMap f.inverseImage :=
   ⟨⟨f.pushforward, f.adjunction⟩, f.leftExact⟩
-
-theorem IsGeometricMorphismMap.comp {X Y Z : SSet.{u}} {g₁ : X ⟶ Y} {g₂ : Y ⟶ Z}
-    (h₁ : IsGeometricMorphismMap g₁) (h₂ : IsGeometricMorphismMap g₂) :
-    IsGeometricMorphismMap (g₁ ≫ g₂) := by
-  obtain ⟨f₁, hadj₁, hlex₁⟩ := h₁
-  obtain ⟨f₂, hadj₂, hlex₂⟩ := h₂
-  exact ⟨f₂ ≫ f₁, isQuasicategoryLeftAdjoint_comp _ _ _ _ hadj₂ hadj₁, hlex₂.comp hlex₁⟩
 
 theorem IsAlgebraicMorphismMap.comp {X Y Z : SSet.{u}} {f₁ : X ⟶ Y} {f₂ : Y ⟶ Z}
     (h₁ : IsAlgebraicMorphismMap f₁) (h₂ : IsAlgebraicMorphismMap f₂) :
@@ -123,9 +114,9 @@ theorem IsAlgebraicMorphismMap.comp {X Y Z : SSet.{u}} {f₁ : X ⟶ Y} {f₂ : 
   obtain ⟨⟨g₂, hadj₂⟩, hlex₂⟩ := h₂
   exact ⟨⟨g₂ ≫ g₁, isQuasicategoryLeftAdjoint_comp _ _ _ _ hadj₁ hadj₂⟩, hlex₁.comp hlex₂⟩
 
-theorem IsGeometricMorphismMap.of_areHomotopic {X Y : SSet.{u}} [X.Quasicategory]
-    [Y.Quasicategory] {g g' : X ⟶ Y} (hg : IsGeometricMorphismMap g) (h : AreHomotopic g g') :
-    IsGeometricMorphismMap g' := by
+theorem IsGeometricPushforward.of_areHomotopic {X Y : SSet.{u}} [X.Quasicategory]
+    [Y.Quasicategory] {g g' : X ⟶ Y} (hg : IsGeometricPushforward g) (h : AreHomotopic g g') :
+    IsGeometricPushforward g' := by
   obtain ⟨f, hadj, hlex⟩ := hg
   exact ⟨f, hadj.of_areHomotopic_right h, hlex⟩
 
@@ -134,12 +125,6 @@ theorem IsAlgebraicMorphismMap.of_areHomotopic {Y X : SSet.{u}} [X.Quasicategory
     IsAlgebraicMorphismMap f' := by
   obtain ⟨⟨g, hadj⟩, hlex⟩ := hf
   exact ⟨⟨g, hadj.of_areHomotopic_left h⟩, hlex.of_homotopic h⟩
-
-/-- **HTT Definition 6.3.1.10.** The full subcategory `Fun_*(X, Y)` of `Fun(X, Y)` spanned by
-geometric morphisms `f_* : X ⟶ Y` (pushforward orientation). -/
-abbrev geometricMorphisms (X Y : SSet.{u}) : (functorSimplicialSet X Y).Subcomplex :=
-  fullSubcategory (functorSimplicialSet X Y) fun x ↦
-    IsGeometricMorphismMap (functorSimplicialSetVertexEquiv X Y (HomotopyCategory.objEquiv x))
 
 /-- **HTT Definition 6.3.1.10.** The full subcategory `Fun^*(Y, X)` of `Fun(Y, X)` spanned by
 left adjoints `f^* : Y ⟶ X` of geometric morphisms (inverse-image / algebraic orientation). -/
@@ -157,10 +142,19 @@ theorem algebraicMorphisms_quasicategory (Y X : SSet.{u}) [X.Quasicategory] :
   let := functorSimplicialSet_quasicategory Y X
   exact fullSubcategory_quasicategory _
 
+/-- The Book vertex equivalence of `functorSimplicialSet X Y` agrees with the inverse of the
+shared vertex equivalence of `(ihom X).obj Y` used to define `geometricMorphisms`. -/
+theorem functorSimplicialSetVertexEquiv_eq_functionSpaceVertexEquiv_symm (X Y : SSet.{u})
+    (x : (functorSimplicialSet X Y) _⦋0⦌) :
+    functorSimplicialSetVertexEquiv X Y x = (SSet.functionSpaceVertexEquiv X Y).symm x := by
+  refine ((SSet.functionSpaceVertexEquiv X Y).symm_apply_eq.2 ?_).symm
+  rw [← functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv, Equiv.symm_apply_apply]
+
 theorem mem_geometricMorphisms_vertex {X Y : SSet.{u}} (x : (functorSimplicialSet X Y) _⦋0⦌) :
     x ∈ (geometricMorphisms X Y).obj (op ⦋0⦌) ↔
-      IsGeometricMorphismMap (functorSimplicialSetVertexEquiv X Y x) :=
-  mem_fullSubcategory_obj_zero _ _
+      IsGeometricPushforward (functorSimplicialSetVertexEquiv X Y x) := by
+  rw [functorSimplicialSetVertexEquiv_eq_functionSpaceVertexEquiv_symm]
+  exact mem_fullSubcategory_obj_zero _ _
 
 theorem mem_algebraicMorphisms_vertex {Y X : SSet.{u}} (x : (functorSimplicialSet Y X) _⦋0⦌) :
     x ∈ (algebraicMorphisms Y X).obj (op ⦋0⦌) ↔
@@ -170,10 +164,12 @@ theorem mem_algebraicMorphisms_vertex {Y X : SSet.{u}} (x : (functorSimplicialSe
 theorem geometricMorphisms_le_funRight (X Y : SSet.{u}) :
     geometricMorphisms X Y ≤ FunRight X Y := by
   intro d x hx
-  rw [mem_fullSubcategory_obj] at hx ⊢
+  rw [geometricMorphisms, mem_fullSubcategory_obj] at hx
+  rw [mem_fullSubcategory_obj]
   intro v
   obtain ⟨f, hadj, _⟩ := hx v
-  exact ⟨f, hadj⟩
+  refine ⟨f, ?_⟩
+  rwa [functorSimplicialSetVertexEquiv_eq_functionSpaceVertexEquiv_symm]
 
 theorem algebraicMorphisms_le_funLeft (Y X : SSet.{u}) :
     algebraicMorphisms Y X ≤ FunLeft Y X := by
@@ -214,9 +210,9 @@ def algebraicVertexFunctor {Y X : SSet.{u}} (v : (algebraicMorphisms Y X : SSet.
     Y ⟶ X :=
   functorSimplicialSetVertexEquiv Y X v.val
 
-theorem isGeometricMorphismMap_geometricVertexFunctor {X Y : SSet.{u}}
+theorem isGeometricPushforward_geometricVertexFunctor {X Y : SSet.{u}}
     (v : (geometricMorphisms X Y : SSet.{u}) _⦋0⦌) :
-    IsGeometricMorphismMap (geometricVertexFunctor v) :=
+    IsGeometricPushforward (geometricVertexFunctor v) :=
   (mem_geometricMorphisms_vertex v.val).1 v.property
 
 theorem isAlgebraicMorphismMap_algebraicVertexFunctor {Y X : SSet.{u}}
@@ -530,7 +526,10 @@ theorem exists_algebraicToGeometricEquivalence_of_section {X Y : SSet.{u}}
     exact ⟨algebraicVertexFunctor v,
       section_right_adjoint_at s hs ((algebraicToFunLeft Y X).app (op ⦋0⦌) v),
       (isAlgebraicMorphismMap_algebraicVertexFunctor v).2⟩
-  obtain ⟨Φ, hΦbase⟩ := op_fullSubcategory_lift fBase hLand
+  obtain ⟨Φ, hΦbase⟩ : ∃ Φ : (algebraicMorphisms Y X : SSet.{u}) ⟶
+      (geometricMorphisms X Y : SSet.{u}).op,
+      Φ ≫ SSet.opFunctor.map (geometricMorphisms X Y).ι = fBase :=
+    op_fullSubcategory_lift fBase hLand
   have hΦ : Φ ≫ SSet.opFunctor.map (geometricToFunRight X Y) = algebraicToFunLeft Y X ≫ F := by
     let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
     have : Mono (SSet.opFunctor.map (FunRight X Y).ι) := Functor.map_mono SSet.opFunctor _
@@ -589,7 +588,7 @@ theorem exists_algebraicToGeometricEquivalence_of_section {X Y : SSet.{u}}
                 (geometricVertexFunctor (SSet.opObjEquiv y))))
           simp only [Equiv.symm_apply_apply, geometricVertexFunctor]
           exact ⟨iso3⟩
-        obtain ⟨f', hadj', hlex'⟩ := isGeometricMorphismMap_geometricVertexFunctor (SSet.opObjEquiv y)
+        obtain ⟨f', hadj', hlex'⟩ := isGeometricPushforward_geometricVertexFunctor (SSet.opObjEquiv y)
         have hadj_y : IsQuasicategoryLeftAdjoint
             (functorSimplicialSetVertexEquiv Y X xL.val)
             (geometricVertexFunctor (SSet.opObjEquiv y)) :=
@@ -801,10 +800,10 @@ given `e : K ⟶ Fun_*(M, X)`, induces `Fun_*(Y, M) ⟶ Fun(K, Fun_*(Y, X))`
         (internalComp Y M X).app (op ⦋0⦌) (f.val, (e.app (op ⦋0⦌) k).val) :=
       app_zero_lift_swap_comp (geometricMorphisms Y M).ι (e ≫ (geometricMorphisms M X).ι)
         (internalComp Y M X) k f
-    change IsGeometricMorphismMap (functorSimplicialSetVertexEquiv Y X (raw.app (op ⦋0⦌) (k, f)))
+    change IsGeometricPushforward (functorSimplicialSetVertexEquiv Y X (raw.app (op ⦋0⦌) (k, f)))
     rw [hraw, internalComp_vertex]
-    exact (isGeometricMorphismMap_geometricVertexFunctor f).comp
-      (isGeometricMorphismMap_geometricVertexFunctor (e.app (op ⦋0⦌) k))
+    exact (isGeometricPushforward_geometricVertexFunctor f).comp
+      (isGeometricPushforward_geometricVertexFunctor (e.app (op ⦋0⦌) k))
   curry (Subcomplex.lift raw hRange)
 
 /-- Precomposition in algebraic morphisms:
@@ -868,6 +867,7 @@ theorem geometricPostcomposition_eval {K M X : SSet.{u}}
               (fst K _ ≫ e ≫ (geometricMorphisms M X).ι) ≫ internalComp Y M X) := by
           rw [Category.assoc, Category.assoc, h3, ← Category.assoc _ (K ◁ _),
             ← Category.assoc (SSet.yonedaEquiv.symm k), yoneda_comp_delta_whisker]
+          rfl
       _ = (internalComp Y M X).app (op ⦋0⦌) (f.val, (e.app (op ⦋0⦌) k).val) := by
           rw [SSet.yonedaEquiv_comp, hp]
           exact app_zero_lift_swap_comp (geometricMorphisms Y M).ι (e ≫ (geometricMorphisms M X).ι)

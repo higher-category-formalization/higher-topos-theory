@@ -1224,13 +1224,13 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 6.4.4.7,Proposition,6.4.4,670,652,planned,,
 6.4.4.8,Lemma,6.4.4,670,652,proved,HigherToposTheory.isMonomorphism_of_isInitialSource,Every original postcomposition map is truncated. At an initial test object both mapping spaces are contractible. Otherwise the source mapping space and all of its actual homotopy fibers are empty.
 6.4.4.9,Proposition,6.4.4,670,652,planned,,
-6.4.5.1,Definition,6.4.5,672,654,planned,,
+6.4.5.1,Definition,6.4.5,672,654,planned,HigherToposTheory.IsGeometricPushforward | HigherToposTheory.geometricMorphisms,"Partial: Fun_*(X, Y) is the full subcategory of Fun(X, Y) on the functors with a left exact left adjoint (geometricMorphisms), for arbitrary simplicial sets. The subcategory TopR_n of Cat_∞ is not formalized."
 6.4.5.2,Remark,6.4.5,672,654,planned,,
 6.4.5.3,Remark,6.4.5,672,654,planned,,
 6.4.5.4,Proposition,6.4.5,672,654,proved,HigherToposTheory.IsNTopos.truncatedObjects_of_le | HigherToposTheory.IsInfinityTopos.isNTopos_truncatedObjects,"The first declaration is the case n < ∞, the second is n = ∞ and m < ∞. For m = n = ∞ there is nothing to prove. The localization is restricted to truncated objects, so (3) ⇒ (2) of Theorem 6.4.1.5 is not used."
-6.4.5.5,Lemma,6.4.5,672,654,planned,,
+6.4.5.5,Lemma,6.4.5,672,654,planned,HigherToposTheory.truncationRestriction | HigherToposTheory.truncationRestriction_vertex | HigherToposTheory.LocalicRestrictionEquivalence,"Statement only, for finite n (for n = ∞ the map is the identity). truncationRestriction is the restriction map Fun_*(Y, P) ⟶ Fun_*(τ≤k Y, τ≤k P) for ∞-categories with finite limits; it sends g to τ≤k g. LocalicRestrictionEquivalence n states that it is a categorical equivalence for P = 𝒫(C), k = n - 1, C a small n-category with finite limits and Y an ∞-topos. Not proved: the printed proof uses Corollary 5.5.6.22 (open Book PR #1471), Proposition 6.1.5.2 (planned), and Proposition 5.2.6.2 compatibly with restriction, which the Book's existential form does not provide."
 6.4.5.6,Lemma,6.4.5,673,655,planned,,
-6.4.5.7,Proposition,6.4.5,674,656,planned,,
+6.4.5.7,Proposition,6.4.5,674,656,planned,HigherToposTheory.localicComparison | HigherToposTheory.HasLocalicEnvelope | HigherToposTheory.IsNTopos.hasLocalicEnvelope_self,"Partial: the case m = n (finite), with X = Y and f the inclusion τ≤n-1 Y ⟶ Y, which is an isomorphism; θ is then precomposition with the isomorphism τ≤n-1 Z ⟶ Z. HasLocalicEnvelope m n Y states the proposition for finite m ≤ n. The case m < n needs Lemma 6.4.5.6 and the remaining implications of Theorem 6.4.1.5."
 6.4.5.8,Definition,6.4.5,674,656,planned,,
 6.4.5.9,Proposition,6.4.5,675,657,planned,,
 6.4.5.10,Remark,6.4.5,675,657,planned,,
