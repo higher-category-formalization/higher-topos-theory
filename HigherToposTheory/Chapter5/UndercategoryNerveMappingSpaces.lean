@@ -11,8 +11,8 @@ import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 
 Let `B` be an ∞-category isomorphic to the coherent nerve of a simplicial category `C`, and let
 `p : x ⟶ y` and `φ : x ⟶ z` be arrows of `C`. Assume that `Hom(y, z)` and `Hom(x, z)` are Kan
-complexes, and let `Hom(y, z) ⟶ E ⟶ Hom(x, z)` be a factorization of the composition with `p` into an
-equivalence `k` and a Kan fibration `q`. Then the fibre of `q` over `φ` is equivalent to the mapping
+complexes, and let `Hom(y, z) ⟶ E ⟶ Hom(x, z)` be a factorization of the composition with `p` into
+an equivalence `k` and a Kan fibration `q`. Then the fibre of `q` over `φ` is equivalent to the mapping
 space from `p` to `φ` in the undercategory of `B` at `x`
 (`exists_equivalence_leftMappingSpace_undercategoryVertex`). A point `P` of the fibre goes to a map
 whose underlying arrow `ψ : y ⟶ z` satisfies `k(ψ) ≃ P` in `E`.
@@ -25,7 +25,8 @@ public section
 open CategoryTheory EnrichedCategory HomotopicalAlgebra Limits MonoidalCategory Opposite SSet
 open HigherToposTheory.UndercategoryMappingFiber
 open LeanFormalizations.Quasicategories
-  hiding rightMappingSpace rightMappingSpaceMap rightMappingSpaceHomEquiv rightMappingSpace_kanComplex
+  hiding rightMappingSpace rightMappingSpaceMap rightMappingSpaceHomEquiv
+    rightMappingSpace_kanComplex
 open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
@@ -51,7 +52,8 @@ abbrev nerveIsoEdge (p : x ⟶ y) : Edge (i.hom.app (op ⦋0⦌) (simplicialNerv
 private def arrowNerveEdge (p : x ⟶ y) : CoherentNerveEdge (C := B) x y :=
   ⟨SSet.yonedaEquiv.symm (simplicialNerveEdge p).edge,
     ⟨(coherentNerveEdge_source _).trans (congrArg (fun s ↦ EnrichedFunctor.obj s
-      coherentIntervalSource) (Equiv.apply_symm_apply SSet.yonedaEquiv (simplicialNerveEdge p).edge)),
+      coherentIntervalSource) 
+        (Equiv.apply_symm_apply SSet.yonedaEquiv (simplicialNerveEdge p).edge)),
     (coherentNerveEdge_target _).trans (congrArg (fun s ↦ EnrichedFunctor.obj s
       coherentIntervalTarget)
         (Equiv.apply_symm_apply SSet.yonedaEquiv (simplicialNerveEdge p).edge))⟩⟩
@@ -118,8 +120,8 @@ private theorem unit_whisker_braiding {A E C : SSet.{u}} (g : 𝟙_ SSet.{u} ⟶
   rw [BraidedCategory.braiding_naturality_right_assoc, reassoc_of% h]
 
 private theorem postcompose_op (p : x ⟶ y) (z : ForgetEnrichment SSet.{u} B) :
-    enrichedHomPostcompose (C := NativeCoherentOpposite.O B) (.op z) (b := .op y) (c := .op x)
-      (eHomEquiv SSet.{u} p) = eHomWhiskerRight SSet.{u} p z := by
+    enrichedHomPostcompose (C := NativeCoherentOpposite.O B) (.op z)
+      (b := .op y) (c := .op x) (eHomEquiv SSet.{u} p) = eHomWhiskerRight SSet.{u} p z := by
   exact (enrichedHomPostcompose_formula _ _).trans
     (unit_whisker_braiding (eHomEquiv SSet.{u} p) (eComp SSet.{u} x y z))
 
@@ -150,8 +152,8 @@ theorem exists_equivalence_leftMappingSpace_undercategoryVertex [C.Quasicategory
     (congrArg Subtype.val (coherentNerveEdgeOfPoint_eHomEquiv p)).symm
   have hw : (SSet.const ((eHomEquiv SSet.{u} φ).app (op ⦋0⦌) PUnit.unit) :
       (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z)) =
-      SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv (C := NativeCoherentOpposite.O B) (.op z) (.op x)
-        (arrowNerveEdge φ).op) := const_eHomEquiv φ
+      SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv (C := NativeCoherentOpposite.O B) (.op z)
+        (.op x) (arrowNerveEdge φ).op) := const_eHomEquiv φ
   rw [hw]
   have hkq' : k ≫ q = enrichedHomPostcompose (C := NativeCoherentOpposite.O B) (.op z) (b := .op y) (c := .op x)
       (eHomEquiv SSet.{u} p) := hkq.trans (postcompose_op p z).symm

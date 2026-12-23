@@ -16,11 +16,11 @@ import Mathlib.Topology.Order
 /-!
 # Mapping spaces between slices in `LTop` under `X`
 
-- There is a map from `X_{/U}` to `X_{/V}` in the undercategory of `LTop` at `X` if and only if there
-  is an arrow `V ⟶ U` in `X`.
+- There is a map from `X_{/U}` to `X_{/V}` in the undercategory of `LTop` at `X` if and only if
+  there is an arrow `V ⟶ U` in `X`.
 - Let `X` be the ∞-topos of sheaves on the Sierpiński space, let `U` be the subterminal sheaf of the
-  open point and let `1` be a final object. Then there is no map from `X_{/U}` to `X_{/1}` under `X`,
-  but there is one in the other direction.
+  open point and let `1` be a final object. Then there is no map from `X_{/U}` to `X_{/1}` under
+  `X`, but there is one in the other direction.
 -/
 
 open CategoryTheory HigherToposTheory Limits MonoidalCategory Opposite SSet TopologicalSpace
@@ -33,7 +33,7 @@ universe u
 namespace HigherToposTheory.Examples.LTopUndercategoryMappingSpaces
 
 /-- The mapping space from `X_{/U}` to `X_{/V}` in the undercategory of `LTop` at `X`. -/
-abbrev sliceMappingSpace {X : SSet.{u + 1}} {U V : X _⦋0⦌}
+noncomputable abbrev sliceMappingSpace {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     (π : GeometricMorphism.{u, u + 1}
       (simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
     (ρ : GeometricMorphism.{u, u + 1}
@@ -59,7 +59,12 @@ theorem nonempty_sliceMappingSpace_iff {X : SSet.{u + 1}} {U V : X _⦋0⦌}
   obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
   obtain ⟨θ, hθ⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hρ
   obtain ⟨Θ, hΘ, -⟩ := exists_equivalence_leftMappingSpace_lTop_slice_slice π η hη ρ θ hθ
-  obtain ⟨g, -, -⟩ := (categoricalEquivalences_iff_exists_inverse Θ).1 hΘ
+  have : (LTop.{u} : SSet.{u + 2}).Quasicategory := quasicategory_LTop
+  have := quasicategory_simplicialUndercategory
+    (SSet.const (lTopVertex (.of π.targetTopos)) : (Δ[0] : SSet.{u + 2}) ⟶ LTop.{u})
+  have : (sliceMappingSpace π ρ).KanComplex := leftMappingSpace_kanComplex _ _
+  have := cylinderMappingFiber_kanComplex V U
+  obtain ⟨g, -⟩ := (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan Θ).1 hΘ
   exact ⟨fun ⟨x⟩ ↦ ⟨cylinderMappingFiberVertexEquiv V U (g.app (op ⦋0⦌) x).down⟩,
     fun ⟨a⟩ ↦ ⟨Θ.app (op ⦋0⦌) (ULift.up ((cylinderMappingFiberVertexEquiv V U).symm a))⟩⟩
 
@@ -90,7 +95,7 @@ theorem exists_functor_of_edge {X : SSet.{u + 1}} {U V : X _⦋0⦌} (a : Edge V
 /-- For sheaves on the Sierpiński space there is a map under `X` from `X_{/1}` to the slice over the
 open point, but there is none in the other direction. -/
 theorem sliceMappingSpace_openPoint :
-    ∃ (t : (sheavesOfSpace.{0} Sierpinski) _⦋0⦌) (_ : IsFinal _ t)
+    ∃ (t : (sheavesOfSpace Sierpinski) _⦋0⦌) (_ : IsFinal _ t)
       (π : GeometricMorphism.{0, 1} (simplicialOvercategory
         (SSet.const (openSubterminal openPoint) : (Δ[0] : SSet.{1}) ⟶ _)) _)
       (ρ : GeometricMorphism.{0, 1} (simplicialOvercategory

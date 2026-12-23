@@ -64,7 +64,8 @@ private theorem localizedVertex_rightMappingSpaceHomotopyIso [X.Quasicategory] {
   let f := SSet.yonedaEquiv.symm e.edge
   let hx := representedEdge_zero e
   let hy := representedEdge_one e
-  let w := rightMappingSpaceEdgePoint (𝟙 (Δ[1] : SSet.{u})) (x := iVertex 0) (y := iVertex 1) rfl rfl
+  let w := rightMappingSpaceEdgePoint (𝟙 (Δ[1] : SSet.{u})) (x := iVertex 0) (y := iVertex 1)
+    rfl rfl
   have hvw : (rightMappingSpaceMapTo f (iVertex 0) (iVertex 1) hx hy).app (op ⦋0⦌) w =
       (rightMappingSpaceVertexEquiv x y).symm e := by
     rw [rightMappingSpaceEdgePoint_naturality]
@@ -95,10 +96,11 @@ private theorem cylinderVertexEquiv_edge (x y : X _⦋0⦌)
   congr 1
   exact stdSimplex.ext _ _ fun i ↦ Subsingleton.elim (α := Fin 1) _ _
 
-/-- The comparison of the right mapping space with the fibre of the arrow space sends the point of an
-edge to the point of the same edge. -/
+/-- The comparison of the right mapping space with the fibre of the arrow space sends the point of
+an edge to the point of the same edge. -/
 theorem rightMappingSpaceToCylinderFiber_vertexEquiv_symm {x y : X _⦋0⦌} (e : Edge x y) :
-    (rightMappingSpaceToCylinderFiber x y).app (op ⦋0⦌) ((rightMappingSpaceVertexEquiv x y).symm e) =
+    (rightMappingSpaceToCylinderFiber x y).app (op ⦋0⦌)
+        ((rightMappingSpaceVertexEquiv x y).symm e) =
       (cylinderMappingFiberVertexEquiv x y).symm e := by
   apply (cylinderMappingFiberVertexEquiv x y).injective
   rw [Equiv.apply_symm_apply]
@@ -146,9 +148,9 @@ private theorem exists_iso_cylinderMappingFiber [X.Quasicategory] (x y : X _⦋0
 
 variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
 
-/-- **The mapping space equivalence of an adjunction on points.** Let `η` be the unit of an adjunction
-`f ⊣ g`. There is an equivalence `Map(f(x), y) ≃ Map(x, g(y))` which sends an arrow `a : f(x) ⟶ y` to
-the composite of `η(x) : x ⟶ g(f(x))` and `g(a)`, up to homotopy. -/
+/-- **The mapping space equivalence of an adjunction on points.** Let `η` be the unit of an
+adjunction `f ⊣ g`. There is an equivalence `Map(f(x), y) ≃ Map(x, g(y))` which sends an arrow
+`a : f(x) ⟶ y` to the composite of `η(x) : x ⟶ g(f(x))` and `g(a)`, up to homotopy. -/
 theorem AdjunctionUnitTransformation.exists_mappingSpace_equivalence_homMk
     (η : AdjunctionUnitTransformation f g) (hη : η.IsUnit) (x : C _⦋0⦌) (y : D _⦋0⦌) :
     ∃ d : cylinderMappingFiber (f.app (op ⦋0⦌) x) y ⟶ cylinderMappingFiber x (g.app (op ⦋0⦌) y),

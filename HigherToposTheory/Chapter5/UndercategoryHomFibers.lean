@@ -18,8 +18,8 @@ fibre is the fibre of any Kan fibration that replaces the composition map betwee
 The opposite is used because the comparison in `CoherentNerveHomFibers` concerns the
 postcomposition. The module `UndercategoryNerveMappingSpaces` states the result without opposites.
 
-- `precompositionFiberOpIso`: the homotopy fibre of the precomposition with `f` in `C` is opposite to
-  the homotopy fibre of a postcomposition in the coherent nerve.
+- `precompositionFiberOpIso`: the homotopy fibre of the precomposition with `f` in `C` is opposite
+  to the homotopy fibre of a postcomposition in the coherent nerve.
 - `undercategoryVertex m`: the object of `C_{x/}` given by an edge `m` with source `x`.
 - `leftMappingSpaceEdge t`: the edge given by a point `t` of a mapping space.
 - `exists_equivalence_leftMappingSpace_undercategory`: the equivalence of the fibre with the mapping
@@ -31,7 +31,8 @@ public section
 open CategoryTheory Limits HomotopicalAlgebra MonoidalCategory Opposite SSet
 open EnrichedCategory
 open LeanFormalizations.Quasicategories
-  hiding rightMappingSpace rightMappingSpaceMap rightMappingSpaceHomEquiv rightMappingSpace_kanComplex
+  hiding rightMappingSpace rightMappingSpaceMap rightMappingSpaceHomEquiv
+    rightMappingSpace_kanComplex
 open HigherToposTheory.FiberwiseKanMap (oppositePoint oppositeSpatialFiberIso
   oppositeSpatialFiberIso_hom_fst oppositeSpatialFiberIso_hom_fst_assoc)
 open HigherToposTheory.UndercategoryMappingFiber
@@ -127,7 +128,8 @@ private theorem hx : oppositePoint (targetPoint ≫ arrowCone g) ≫ e.hom = SSe
   have h : stdSimplex.δ (1 : Fin 2) ≫ w.val = SSet.const (ν a) := by
     apply SSet.yonedaEquiv.injective
     rw [SSet.yonedaEquiv_const]
-    exact (coherentNerveVertexEquiv A).injective (w.property.1.trans (Equiv.apply_symm_apply _ _).symm)
+    exact (coherentNerveVertexEquiv A).injective
+      (w.property.1.trans (Equiv.apply_symm_apply _ _).symm)
   rw [← h, ← hg, arrowCone, targetPoint_arrowShapeIso_assoc, ← Category.assoc, opEdgeMap_endpoint]
   rfl
 
@@ -173,14 +175,16 @@ theorem compositionSpaceOpIso_source :
   undercategoryFiberOpIso_restrict _ e _ _ targetPoint (stdSimplex.δ 1) _ δ_one_arrowShapeOpIso _
 
 private theorem sliceArrow_homEquiv {C : SSet.{u}} (f g : ArrowShape.{u} ⟶ C)
-    (h : sourcePoint ≫ g = sourcePoint ≫ f) : (simplicialUndercategoryHomEquiv (sourcePoint ≫ f) Δ[0]
+    (h : sourcePoint ≫ g = sourcePoint ≫ f) :
+    (simplicialUndercategoryHomEquiv (sourcePoint ≫ f) Δ[0]
       (SSet.const (sliceArrow f g h))).val = g := by
   rw [← SSet.yonedaEquiv_symm_zero, ← simplicialUndercategoryVertexEquiv_apply_val, sliceArrow,
     Equiv.apply_symm_apply]
 
 /-- A point of a fibre of an undercategory given by an edge `m` goes to the point of the right
 mapping space given by the arrow of `m`. -/
-theorem oppositePoint_undercategoryFiberOpIso {p : (Δ[0] : SSet.{u}) ⟶ C} {x : (Δ[0] : SSet.{u}) ⟶ C}
+theorem oppositePoint_undercategoryFiberOpIso {p : (Δ[0] : SSet.{u}) ⟶ C}
+    {x : (Δ[0] : SSet.{u}) ⟶ C}
     {b' : A} (hp' : (stdSimplex.opIso ⦋0⦌).symm.hom ≫ opFunctor.map p ≫ e.hom = SSet.const (ν b'))
     (hx' : oppositePoint x ≫ e.hom = SSet.const (ν a))
     (z : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategoryFiber p x) {m : (Δ[1] : SSet.{u}) ⟶ C}
@@ -226,14 +230,16 @@ theorem originalPointStrict_sourceFiberOpIso
     (by rw [originalPointStrict_fst, sliceArrow_homEquiv]) w hg
 
 /-- The edge given by a point of a left mapping space. -/
-def leftMappingSpaceEdge {X : SSet.{u}} {x y : X _⦋0⦌} (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace x y) :
+def leftMappingSpaceEdge {X : SSet.{u}} {x y : X _⦋0⦌}
+    (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace x y) :
     (Δ[1] : SSet.{u}) ⟶ X :=
   arrowShapeIso.inv ≫ (leftMappingSpaceHomEquiv Δ[0] x y t).val
 
 private theorem leftMappingSpaceEdge_eq {X : SSet.{u}} {x y : X _⦋0⦌}
     (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace x y) :
     arrowCone (leftMappingSpaceEdge t) = (simplicialUndercategoryHomEquiv (SSet.const x) Δ[0]
-      (t ≫ (simplicialUndercategoryPointFiberIsoLeftMappingSpace x y).inv ≫ pullback.fst _ _)).val := by
+      (t ≫ (simplicialUndercategoryPointFiberIsoLeftMappingSpace x y).inv ≫
+        pullback.fst _ _)).val := by
   refine (Iso.hom_inv_id_assoc arrowShapeIso _).trans ?_
   refine (leftMappingSpaceHomEquiv_standard_val x y 0 t).trans
     (Eq.trans ?_ (simplicialUndercategoryHomEquiv_stdSimplex_right _ ⦋0⦌ _).symm)
@@ -422,7 +428,8 @@ theorem exists_equivalence_precompositionFiber [C.Quasicategory]
   have : IsIso (toKanHomotopyCategory.map (d ≫ postcompositionSource a u)) :=
     (isIso_toKanHomotopyCategory_map_iff_of_kan _).2
       ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1
-        (categoricalEquivalences.comp_mem _ _ hd (categoricalEquivalences_postcompositionSource a u)))
+        (categoricalEquivalences.comp_mem _ _ hd
+          (categoricalEquivalences_postcompositionSource a u)))
   have h₄ : toKanHomotopyCategory.map (v ≫ k ≫ d ≫ postcompositionSource a u) =
       toKanHomotopyCategory.map (v ≫ homToNerve a b) := by
     rw [Functor.map_comp, hds, ← Functor.map_comp]
@@ -465,7 +472,8 @@ theorem exists_equivalence_leftMappingSpace_undercategory [C.Quasicategory]
 
 theorem sourcePoint_arrowCone_edge {X : SSet.{u}} {x y : X _⦋0⦌} (m : Edge x y) :
     sourcePoint ≫ arrowCone (SSet.yonedaEquiv.symm m.edge) = SSet.const x := by
-  rw [arrowCone, sourcePoint_arrowShapeIso_assoc, m.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
+  rw [arrowCone, sourcePoint_arrowShapeIso_assoc, m.δ_one_yonedaEquiv_symm,
+    SSet.yonedaEquiv_symm_zero]
 
 /-- The object of the undercategory `C_{x/}` given by an edge with source `x`. -/
 @[expose] def undercategoryVertex {X : SSet.{u}} {x y : X _⦋0⦌} (m : Edge x y) :

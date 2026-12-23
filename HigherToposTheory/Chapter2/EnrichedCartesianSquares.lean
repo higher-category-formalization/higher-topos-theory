@@ -1043,8 +1043,8 @@ private theorem coneSectionPostcomp_compare (a : C) {b c : C}
       coherentNerveRightMappingIsoOfObjects_coneFunctor]
     exact homMap_restrictTarget a u f
 
-/-- **Postcomposition on right mapping spaces of a coherent nerve.** Let `u : b ⟶ c` be an arrow of a
-simplicial category and let `a` be an object. The restriction of `N(C)_{/u} ×_{N(C)} {a}` to the
+/-- **Postcomposition on right mapping spaces of a coherent nerve.** Let `u : b ⟶ c` be an arrow of
+a simplicial category and let `a` be an object. The restriction of `N(C)_{/u} ×_{N(C)} {a}` to the
 source of `u` has a section `s`. Under the identification of the right mapping spaces with singular
 complexes of the enriched Homs, `s` followed by the restriction to the target of `u` is the
 composition with `u`. -/

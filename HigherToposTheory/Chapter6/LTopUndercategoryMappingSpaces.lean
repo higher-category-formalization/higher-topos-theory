@@ -23,10 +23,10 @@ Let `U` and `V` be objects of an ∞-topos `X`. By the last part of
 `Map_X(V, U)` is equivalent to the mapping space from `X_{/U}` to `X_{/V}` in the undercategory of
 `LTop` at `X`. Here `LTop` is the ∞-category of ∞-topoi and inverse image functors.
 
-- `exists_equivalence_leftMappingSpace_lTop`: maps from `p : X ⟶ A` to `φ : X ⟶ Z` in the undercategory
-  form the space of sections of `φ(U)`, if `A` classifies sections of `U`.
-- `exists_inverseImageFunctor_leftMappingSpaceEdge`: a point of such a mapping space has an underlying
-  inverse image functor.
+- `exists_equivalence_leftMappingSpace_lTop`: maps from `p : X ⟶ A` to `φ : X ⟶ Z` in the
+  undercategory form the space of sections of `φ(U)`, if `A` classifies sections of `U`.
+- `exists_inverseImageFunctor_leftMappingSpaceEdge`: a point of such a mapping space has an
+  underlying inverse image functor.
 - `exists_equivalence_leftMappingSpace_lTop_slice_slice`: the equivalence of the remark. An arrow
   `a : V ⟶ U` goes to a functor `ψ : X_{/U} ⟶ X_{/V}` under `X` which sends the diagonal section of
   `U` to the section of `U` over `V` given by `a`. This property determines `ψ` up to equivalence
@@ -104,10 +104,12 @@ theorem exists_inverseImageFunctor_leftMappingSpaceEdge {X A Z : LTopStrict.{u}}
   let e : Edge (lTopVertex A) (lTopVertex Z) := Edge.mk (SSet.yonedaEquiv m)
     (by
       apply SSet.yonedaEquiv.symm.injective
-      rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, h₁, SSet.yonedaEquiv_symm_zero])
+      rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, h₁,
+        SSet.yonedaEquiv_symm_zero])
     (by
       apply SSet.yonedaEquiv.symm.injective
-      rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, h₀, SSet.yonedaEquiv_symm_zero])
+      rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, h₀,
+        SSet.yonedaEquiv_symm_zero])
   refine ⟨lTopEdgeFunctor e, isInverseImageFunctor_lTopEdgeFunctor e, ?_⟩
   rw [lTopEdge_lTopEdgeFunctor]
   exact (SSet.yonedaEquiv.symm_apply_apply m).symm
@@ -151,7 +153,8 @@ private theorem exists_sectionPairs_fiber {X Z : SSet.{u + 1}} (hZ : IsInfinityT
   replace h := isPullback_of_eq h hv
   let i := h.isoPullback.symm
   have hi : categoricalEquivalences i.hom := categoricalEquivalences.of_isIso i.hom
-  have hif : i.hom ≫ (pullback.fst (equivalenceCoreMap q₀) (SSet.const (inverseImageCoreVertex hφ)) ≫
+  have hif : i.hom ≫ (pullback.fst (equivalenceCoreMap q₀)
+    (SSet.const (inverseImageCoreVertex hφ)) ≫
       (equivalenceCore (sectionPairs U Z)).ι) ≫ pullback.fst (pointedObjectsTarget Z)
         (inverseImageEvaluation U Z) = pullback.fst _ _ :=
     h.isoPullback_inv_fst
@@ -221,15 +224,16 @@ private theorem exists_fibre_uliftFunctor {E B F : SSet.{u}} {q : E ⟶ B} {b : 
       (categoricalEquivalences.of_isIso _), ?_⟩
   rw [Category.assoc, hP'.isoPullback_hom_fst, Functor.map_comp]
 
-/-- The fibre of the pairs `(φ, 1 ⟶ φ(U))` over `φ`, in the universe of the mapping spaces of `LTop`.
-An arrow `β` goes to the pair `(φ, β)`. -/
+/-- The fibre of the pairs `(φ, 1 ⟶ φ(U))` over `φ`, in the universe of the mapping spaces of
+`LTop`. An arrow `β` goes to the pair `(φ, β)`. -/
 private theorem exists_lTopSectionPairs_fiber {X Z : LTopStrict.{u}}
     {φ : X.val.1 ⟶ Z.val.1} (hφ : IsInverseImageFunctor φ) (U : X.val.1 _⦋0⦌) {t : Z.val.1 _⦋0⦌}
     (ht : IsFinal Z.val.1 t) :
     ∃ d : (SSet.uliftFunctor.{u + 2, u + 1}).obj (cylinderMappingFiber t (φ.app (op ⦋0⦌) U)) ⟶
         pullback (lTopSectionPairsProjection U Z) (lTopHomPoint hφ),
       categoricalEquivalences d ∧ ∀ β : Edge t (φ.app (op ⦋0⦌) U),
-        (d ≫ pullback.fst _ _).app (op ⦋0⦌) (ULift.up ((cylinderMappingFiberVertexEquiv _ _).symm β)) =
+        (d ≫ pullback.fst _ _).app (op ⦋0⦌)
+            (ULift.up ((cylinderMappingFiberVertexEquiv _ _).symm β)) =
           ULift.up (equivalenceCoreVertex (sectionPair Z.property hφ β ht)) := by
   obtain ⟨d, hd, hβ⟩ := exists_sectionPairs_fiber Z.property hφ U ht
   obtain ⟨d', hd', h⟩ := exists_fibre_uliftFunctor (lTopHomIso X Z) _ ((congrArg (fun a ↦
@@ -303,8 +307,8 @@ private theorem exists_mappingSpace_equivalence_ofEq {C D : SSet.{u}} [C.Quasica
   exact η.exists_mappingSpace_equivalence_homMk hη x y
 
 /-- **[HTT Remark 6.3.5.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=636), maps between
-slices in `LTop` under `X`.** Let `U` and `V` be objects of an ∞-topos `X`, with étale inverse images
-`π* : X ⟶ X_{/U}` and `ρ* : X ⟶ X_{/V}`. The mapping space `Map_X(V, U)` is equivalent to the
+slices in `LTop` under `X`.** Let `U` and `V` be objects of an ∞-topos `X`, with étale inverse
+images `π* : X ⟶ X_{/U}` and `ρ* : X ⟶ X_{/V}`. The mapping space `Map_X(V, U)` is equivalent to the
 mapping space from `π*` to `ρ*` in the undercategory of `LTop` at `X`.
 
 The equivalence is described on points. Let `a : V ⟶ U` be an arrow and let `ψ : X_{/U} ⟶ X_{/V}` be
@@ -369,7 +373,8 @@ theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} 
   have hbβ := component_uliftFunctor
     ((homMk_eq_iff_cylinderMappingFiber_component_eq b β).1 (hab.trans hβ.symm))
   have hbβ' := component_map (d ≫ pullback.fst _ _) (hdβ b) (hdβ β) hbβ
-  let P : (Δ[0] : SSet.{u + 2}) ⟶ (SSet.uliftFunctor.{u + 2, u + 1}).obj (cylinderMappingFiber V U) :=
+  let P : (Δ[0] : SSet.{u + 2}) ⟶
+      (SSet.uliftFunctor.{u + 2, u + 1}).obj (cylinderMappingFiber V U) :=
     SSet.yonedaEquiv.symm (ULift.up ((cylinderMappingFiberVertexEquiv V U).symm a))
   have hP := H (P ≫ (SSet.uliftFunctor.{u + 2, u + 1}).map d₁ ≫ d) hψ
     ((congrArg (fun a ↦ leftMappingSpaceEdge a ≫ simplicialUndercategoryProjection _)

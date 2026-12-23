@@ -57,8 +57,8 @@ private theorem overcategoryFiberChange_inverse (i : L ≅ K) (e : C ≅ D) :
   rw [← Functor.map_comp_assoc, prod_comp, Iso.inv_hom_id, Category.comp_id]
   exact (congrArg (· ≫ _) (simplicialJoinBifunctor.map_id _)).trans (Category.id_comp _)
 
-private theorem isIso_of_splittings {E : Type*} [Category* E] {P Q R S T : E} {a : P ⟶ Q} {b : Q ⟶ R}
-    {c : R ⟶ S} {d : R ⟶ T} {f : S ⟶ P} {g : T ⟶ Q} [IsIso c] (h₁ : a ≫ b ≫ c ≫ f = 𝟙 P)
+private theorem isIso_of_splittings {E : Type*} [Category* E] {P Q R S T : E} {a : P ⟶ Q}
+    {b : Q ⟶ R} {c : R ⟶ S} {d : R ⟶ T} {f : S ⟶ P} {g : T ⟶ Q} [IsIso c] (h₁ : a ≫ b ≫ c ≫ f = 𝟙 P)
     [IsIso f] (h₂ : b ≫ d ≫ g = 𝟙 Q) : IsIso a := by
   have : IsSplitMono b := ⟨⟨⟨_, h₂⟩⟩⟩
   have : IsSplitEpi (b ≫ c ≫ f) := ⟨⟨⟨_, h₁⟩⟩⟩

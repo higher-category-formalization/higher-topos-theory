@@ -29,7 +29,8 @@ public section
 open CategoryTheory Limits HomotopicalAlgebra MonoidalCategory Opposite SSet
 open EnrichedCategory
 open LeanFormalizations.Quasicategories
-  hiding rightMappingSpace rightMappingSpaceMap rightMappingSpaceHomEquiv rightMappingSpace_kanComplex
+  hiding rightMappingSpace rightMappingSpaceMap rightMappingSpaceHomEquiv
+    rightMappingSpace_kanComplex
 open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
@@ -131,7 +132,8 @@ theorem kanComplex_point : (Δ[0] : SSet.{u}).KanComplex := by
 theorem categoricalEquivalences_postcompositionSource :
     categoricalEquivalences (postcompositionSource a u) := by
   have key {σ : (Δ[1] : SSet.{u}) ⟶ simplicialNerveFunctor.obj A}
-      {r : (Δ[0] : SSet.{u}) ⟶ simplicialNerveFunctor.obj A} (h : stdSimplex.δ (1 : Fin 2) ≫ σ = r) :
+      {r : (Δ[0] : SSet.{u}) ⟶ simplicialNerveFunctor.obj A}
+      (h : stdSimplex.δ (1 : Fin 2) ≫ σ = r) :
       trivialKanFibrations (simplicialOvercategoryFiberRestrict (stdSimplex.δ (1 : Fin 2)) h
         (SSet.const (ν a))) := by
     subst h
@@ -202,7 +204,8 @@ theorem exists_equivalence_postcompositionFiber [(a ⟶[SSet.{u}] b).KanComplex]
   refine ⟨d ≫ pullback.fst r h, pullback.lift (pullback.fst q w ≫ d) (pullback.snd q w)
     (by rw [Category.assoc, hd₁, pullback.condition]) ≫ e.hom,
     categoricalEquivalences.comp_mem _ _ hd hf, ?_, ?_,
-    categoricalEquivalences.comp_mem _ _ (categoricalEquivalences_pullbackMap_of_kanFibrations hd hd₁ w)
+    categoricalEquivalences.comp_mem _ _
+      (categoricalEquivalences_pullbackMap_of_kanFibrations hd hd₁ w)
       (categoricalEquivalences.of_isIso _), ?_⟩
   · rw [Category.assoc, pullback.condition, ← Category.assoc, hd₁]
   · rw [Category.assoc, ← Category.assoc, Functor.map_comp, hd₂, ← Functor.map_comp,
