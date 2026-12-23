@@ -643,6 +643,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedYonedaEmbedding
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkReplacement
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
+public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkInclusion
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexFunctoriality
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts
