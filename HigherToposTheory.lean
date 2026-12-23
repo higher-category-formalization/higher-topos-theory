@@ -1411,6 +1411,7 @@ public import HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
 public import HigherToposTheory.Chapter5.FilteredSpaceLimitConverse
 public import HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
 public import HigherToposTheory.Chapter7.CoherentGlobalSections
+public import HigherToposTheory.Chapter7.CoherentProperGlobalSections
 public import HigherToposTheory.Chapter7.LocalSimplicialExtensions
 public import HigherToposTheory.Chapter7.FillerSpaces
 public import HigherToposTheory.Chapter7.StrictSheafExtensions

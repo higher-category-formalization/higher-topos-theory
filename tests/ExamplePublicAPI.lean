@@ -1472,3 +1472,13 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- CoherentProperGlobalSections (HTT Corollary 7.3.5.3)
+example : List Lean.Name :=
+  [``isLeftAdjointable_of_isEquivalence_vertical,
+    ``isLeftAdjointableSquare_paste_strict,
+    ``isLeftAdjointableSquare_compactOpenGlobalSections,
+    ``isLeftAdjointableSquare_sheafGlobalSections,
+    ``GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections,
+    ``isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor,
+    ``isLeftAdjointableSquare_sheafGlobalSections_sierpinski]

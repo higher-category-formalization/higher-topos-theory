@@ -1,60 +1,87 @@
 module
 
 public import HigherToposTheory.Chapter5.ExponentialAdjunctions
+public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter7.CoherentGlobalSections
+public import HigherToposTheory.Chapter7.InverseImageSheaves
 public import HigherToposTheory.Chapter7.LeftAdjointableReflections
 
 import all HigherToposTheory.Chapter7.LeftAdjointableReflections
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
+import HigherToposTheory.Chapter4.SpacesLimitExistence
+import HigherToposTheory.Chapter6.ToposFibrations
+import HigherToposTheory.Chapter7.SheafLimits
+import all HigherToposTheory.Chapter5.FilteredSpaceColimits
+import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.CorrespondenceHomotopyCategories
 import HigherToposTheory.Chapter5.TruncatedMorphisms
 import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories
+import Mathlib.Topology.NoetherianSpace
+import Mathlib.Topology.Order
 
 /-!
 # Global sections on a coherent space and base change
 
-Let `X` be a coherent topological space. HTT Corollary 7.3.5.3 states that the global sections
-functor `Γ : Shv(X) ⟶ 𝒮` is a proper map of ∞-topoi. Its proof is that of Corollary 7.3.4.11 with
-Theorem 7.3.5.2 in place of Corollary 7.3.4.10. Given Theorem 7.3.3.9, which identifies the fibre
-product `Shv(X) ×_𝒮 𝒴` with `Shv(X; 𝒴)`, the corollary amounts to the following statement, which
-we prove here: for every geometric morphism `f_* : 𝒴'' ⟶ 𝒴'`, the square
+Let `X` be a coherent topological space.
+[HTT Corollary 7.3.5.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=798) states that the
+global sections functor `Γ : Shv(X) ⟶ 𝒮` is a proper map of ∞-topoi. Its proof is that of
+Corollary 7.3.4.11, with Theorem 7.3.5.2 in place of Corollary 7.3.4.10. By Theorem 7.3.3.9 the
+fibre product `Shv(X) ×_𝒮 𝒴` in `RTop` is `Shv(X; 𝒴)`, so the corollary says: for every geometric
+morphism `f_* : 𝒴'' ⟶ 𝒴'` the square
 ```
   Shv(X; 𝒴'') --f_*--> Shv(X; 𝒴')
       |Γ                   |Γ
       𝒴''  -----f_*----->  𝒴'
 ```
-is left adjointable (HTT Definition 7.3.1.2).
+is left adjointable (HTT Definition 7.3.1.2). We prove this square statement.
 
 ## Proof
 
-By Theorem 7.3.5.2 the restriction `Shv(X; C) ⟶ Shv₀(X; C)` to functors on the compact open subsets
-satisfying conditions (1) and (2) of that theorem is an equivalence. These conditions concern a
-final object and pullback squares, so they are preserved both by `f_*` and by the left exact inverse
+By Theorem 7.3.5.2 the restriction `Shv(X; C) ⟶ Shv₀(X; C)` to the functors on compact open subsets
+that satisfy conditions (1) and (2) of that theorem is an equivalence. These conditions concern a
+final object and pullback squares. So they are preserved by `f_*` and by the left exact inverse
 image `f^*`. On `Fun(N(U₀(X))ᵒᵖ, C)` composition with `f^*` is left adjoint to composition with
 `f_*`, and the unit is composition with the unit of `f^* ⊣ f_*`
-(`AdjunctionUnitTransformation.exists_adjunction_postcompose`). This restricts to `Shv₀`. As `X` is
-compact, `Γ` is evaluation at the compact open set `X`, so `Γ` carries the unit at `F` to the unit at
-`F(X)`. The push-pull transformation `f^* Γ ⟶ Γ f^*` is then given by the triangle identity, and is
-an isomorphism. Finally, a square whose vertical functors are equivalences is left adjointable,
-and left adjointable squares can be pasted.
+(`AdjunctionUnitTransformation.exists_adjunction_postcompose`). This adjunction restricts to `Shv₀`.
+As `X` is compact, `Γ` is evaluation at the compact open set `X`. So `Γ` carries the unit at `F` to
+the unit at `F(X)`, and the push-pull transformation is an isomorphism by the triangle identity.
+Finally, a square whose vertical functors are equivalences is left adjointable, and left
+adjointable squares can be pasted.
+
+## Comparison with the printed statement
+
+Definition 7.3.1.4 of proper geometric morphisms quantifies over Cartesian rectangles in `RTop`.
+The ∞-category `RTop` (Definition 6.3.1.5), its fibre products (Proposition 6.3.4.6) and their
+identification with `Shv(X; 𝒴)` (Theorem 7.3.3.9) are not in the Book. Neither is the existence of
+small limits in an ∞-topos (Corollary 5.5.2.4). The geometric morphism form
+`GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections` therefore assumes the limits used
+in Theorem 7.3.5.2 in `𝒴'` and `𝒴''`. For sheaves of spaces these limits are constructed in
+`isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor`.
 
 ## Main results
 
 - `isLeftAdjointable_of_isEquivalence_vertical`: a square of categories whose vertical functors are
-  equivalences and whose horizontal functors have left adjoints is left adjointable.
-- `compactOpenSheavesPostcompose` and `sheavesPostcompose`: composition with a functor preserving the
-  relevant limits, on `Shv₀(X; C)` and on `Shv(X; C)`.
+  equivalences, and whose horizontal functors have left adjoints, is left adjointable.
+- `isLeftAdjointableSquare_paste_strict`: pasting of strictly commutative left adjointable squares.
+- `compactOpenSheavesPostcompose` and `sheavesPostcompose`: composition with a functor that
+  preserves the relevant limits, on `Shv₀(X; C)` and on `Shv(X; C)`.
 - `isLeftAdjointableSquare_compactOpenGlobalSections`: the square for `Shv₀`.
-- `isLeftAdjointableSquare_sheafGlobalSections`: the square for `Shv`, for an adjunction
-  `f^* ⊣ f_*` between quasicategories with the limits of Theorem 7.3.5.2 and left exact `f^*`.
+- `isLeftAdjointableSquare_sheafGlobalSections`: the square for `Shv`, for an adjunction `f ⊣ g`
+  of quasicategories with left exact `f` and the limits used in Theorem 7.3.5.2.
+- `GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections`: the square for a geometric
+  morphism of ∞-topoi.
+- `isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor`: the example
+  `Γ : Shv(Y) ⟶ 𝒮`, with values in sheaves of spaces, and its instance
+  `isLeftAdjointableSquare_sheafGlobalSections_sierpinski` for the Sierpiński space.
 -/
 
 public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet TopologicalSpace
 open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
+open HigherToposTheory.PointwiseKanExtension
 open scoped Simplicial
 
 universe u
@@ -115,7 +142,8 @@ carries the diagrams with property `P` to diagrams with property `Q`. -/
 def fullSubcategoryPostcompose (f : C ⟶ D)
     (hf : ∀ F : K ⟶ C, P (HomotopyCategory.mk (functionSpaceVertexEquiv K C F)) →
       Q (HomotopyCategory.mk (functionSpaceVertexEquiv K D (F ≫ f)))) :
-    (fullSubcategory ((ihom K).obj C) P : SSet.{u}) ⟶ (fullSubcategory ((ihom K).obj D) Q : SSet.{u}) :=
+    (fullSubcategory ((ihom K).obj C) P : SSet.{u}) ⟶
+      (fullSubcategory ((ihom K).obj D) Q : SSet.{u}) :=
   Subcomplex.lift ((fullSubcategory ((ihom K).obj C) P).ι ≫ (ihom K).map f) (by
     apply range_le_fullSubcategory_of_vertices
     intro x
@@ -126,6 +154,7 @@ def fullSubcategoryPostcompose (f : C ⟶ D)
     rw [← hx, functionSpaceVertexEquiv_post]
     exact hf _ (hx ▸ hP))
 
+/-- `fullSubcategoryPostcompose f hf` is composition with `f` on the underlying diagrams. -/
 @[reassoc (attr := simp)]
 theorem fullSubcategoryPostcompose_ι (f : C ⟶ D)
     (hf : ∀ F : K ⟶ C, P (HomotopyCategory.mk (functionSpaceVertexEquiv K C F)) →
@@ -175,9 +204,9 @@ end Preservation
 
 /-! ### The global sections of sheaves and of compact-open sheaves -/
 
-section GlobalSections
+section SheafPostcompose
 
-variable (X : Type u) [TopologicalSpace X] [QuasiSeparatedSpace X]
+variable (X : Type u) [TopologicalSpace X]
 
 /-- Composition with a right adjoint, as a map of sheaves. -/
 def sheavesPostcompose {C D : SSet.{u}} {f : C ⟶ D} {g : D ⟶ C}
@@ -186,7 +215,23 @@ def sheavesPostcompose {C D : SSet.{u}} {f : C ⟶ D} {g : D ⟶ C}
   fullSubcategoryPostcompose g fun F hF ↦ by
     change IsSheaf ((functionSpaceVertexEquiv _ C).symm (functionSpaceVertexEquiv _ C (F ≫ g)))
     rw [Equiv.symm_apply_apply]
-    exact ((mem_sheavesOfSpace_vertex F).1 ((mem_fullSubcategory_obj_zero _ _).2 hF)).comp_of_isQuasicategoryLeftAdjoint adj
+    exact ((mem_sheavesOfSpace_vertex F).1
+      ((mem_fullSubcategory_obj_zero _ _).2 hF)).comp_of_isQuasicategoryLeftAdjoint adj
+
+variable {X} in
+/-- Composition with `g` commutes with the global sections. -/
+theorem sheavesPostcompose_globalSections {C D : SSet.{u}} {f : C ⟶ D} {g : D ⟶ C}
+    (adj : IsQuasicategoryLeftAdjoint f g) :
+    sheavesPostcompose X adj ≫ sheafGlobalSections X C = sheafGlobalSections X D ≫ g := by
+  rw [sheafGlobalSections, sheafGlobalSections, sheafEvaluation, sheafEvaluation,
+    sheavesPostcompose, fullSubcategoryPostcompose_ι_assoc, ihom_map_comp_evalAtVertex,
+    Category.assoc]
+
+end SheafPostcompose
+
+section GlobalSections
+
+variable (X : Type u) [TopologicalSpace X] [QuasiSeparatedSpace X]
 
 /-- Composition with `f`, as a map of compact-open sheaves, if `f` preserves conditions (1) and (2)
 of HTT Theorem 7.3.5.2. -/
@@ -207,20 +252,13 @@ def compactOpenGlobalSections (C : SSet.{u}) : (compactOpenSheaves X C : SSet.{u
 
 variable {X}
 
+/-- Composition with `f` commutes with the global sections. -/
 theorem compactOpenSheavesPostcompose_globalSections {C D : SSet.{u}} (f : C ⟶ D)
     (hf : ∀ F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ C, IsCompactOpenSheaf F₀ → IsCompactOpenSheaf (F₀ ≫ f)) :
     compactOpenSheavesPostcompose X f hf ≫ compactOpenGlobalSections X D =
       compactOpenGlobalSections X C ≫ f := by
   rw [compactOpenGlobalSections, compactOpenGlobalSections, compactOpenSheavesPostcompose,
     fullSubcategoryPostcompose_ι_assoc, Category.assoc, ihom_map_comp_evalAtVertex]
-
-omit [QuasiSeparatedSpace X] [CompactSpace X] in
-theorem sheavesPostcompose_globalSections {C D : SSet.{u}} {f : C ⟶ D} {g : D ⟶ C}
-    (adj : IsQuasicategoryLeftAdjoint f g) :
-    sheavesPostcompose X adj ≫ sheafGlobalSections X C = sheafGlobalSections X D ≫ g := by
-  rw [sheafGlobalSections, sheafGlobalSections, sheafEvaluation, sheafEvaluation,
-    sheavesPostcompose, fullSubcategoryPostcompose_ι_assoc, ihom_map_comp_evalAtVertex,
-    Category.assoc]
 
 end GlobalSections
 
@@ -328,6 +366,228 @@ theorem isLeftAdjointableSquare_compactOpenGlobalSections
   erw [Category.assoc, eqToHom_trans]
 
 end CompactOpenSquare
+
+/-! ### Pasting strictly commutative squares -/
+
+section Pasting
+
+variable {C' D' C D : Type*} [Category* C'] [Category* D'] [Category* C] [Category* D]
+
+/-- Left adjointability is invariant under replacing the vertical functors by equal ones. -/
+theorem isLeftAdjointable_of_eq {p' p'₂ : C' ⥤ C} {q' : C' ⥤ D'} {p p₂ : D' ⥤ D} {q : C ⥤ D}
+    (hp : p = p₂) (hp' : p' = p'₂) {η : q' ⋙ p ≅ p' ⋙ q} {η₂ : q' ⋙ p₂ ≅ p'₂ ⋙ q}
+    (hη : ∀ x, η₂.hom.app x = eqToHom (by rw [hp]) ≫ η.hom.app x ≫ eqToHom (by rw [hp']))
+    (h : IsLeftAdjointable η) : IsLeftAdjointable η₂ := by
+  subst hp hp'
+  obtain rfl : η₂ = η := by
+    ext x
+    simpa using hη x
+  exact h
+
+variable {C'' D'' C' D' C D : SSet.{u}}
+
+/-- **Pasting strictly commutative squares of ∞-categories.** If the squares
+```
+  C'' --q''--> D''
+   |p'₁         |p₁
+  C'  --q'-->  D'
+   |p'₂         |p₂
+  C   --q-->   D
+```
+commute strictly and are left adjointable, then so is the outer rectangle. -/
+theorem isLeftAdjointableSquare_paste_strict {p'₁ : C'' ⟶ C'} {p₁ : D'' ⟶ D'} {q'' : C'' ⟶ D''}
+    {q' : C' ⟶ D'} {p'₂ : C' ⟶ C} {p₂ : D' ⟶ D} {q : C ⟶ D} (h₁ : q'' ≫ p₁ = p'₁ ≫ q')
+    (h₂ : q' ≫ p₂ = p'₂ ≫ q) (H₁ : IsLeftAdjointableSquare (strictSquareIso h₁))
+    (H₂ : IsLeftAdjointableSquare (strictSquareIso h₂)) :
+    IsLeftAdjointableSquare (strictSquareIso (show q'' ≫ p₁ ≫ p₂ = (p'₁ ≫ p'₂) ≫ q by
+      rw [reassoc_of% h₁, h₂, Category.assoc])) := by
+  have hcomp {X Y Z : SSet.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
+      mapHomotopyCategory f ⋙ mapHomotopyCategory g = mapHomotopyCategory (f ≫ g) :=
+    (congrArg Cat.Hom.toFunctor (hoFunctor.map_comp f g)).symm
+  refine isLeftAdjointable_of_eq (hcomp p₁ p₂) (hcomp p'₁ p'₂) (fun x ↦ ?_)
+    (isLeftAdjointable_paste_horizontal _ _ H₁ H₂)
+  simp [strictSquareIso, eqToHom_map]
+
+/-- Left adjointability of a strictly commutative square only depends on the maps. -/
+theorem isLeftAdjointableSquare_strict_congr {p' p'₂ : C' ⟶ C} {q' : C' ⟶ D'} {p p₂ : D' ⟶ D}
+    {q : C ⟶ D} (hp : p = p₂) (hp' : p' = p'₂) (h : q' ≫ p = p' ≫ q)
+    (H : IsLeftAdjointableSquare (strictSquareIso h)) :
+    IsLeftAdjointableSquare (strictSquareIso (show q' ≫ p₂ = p'₂ ≫ q by rw [← hp, ← hp', h])) := by
+  subst hp hp'
+  exact H
+
+end Pasting
+
+/-! ### The square for sheaves -/
+
+section SheafSquare
+
+variable {X : Type u} [TopologicalSpace X] [QuasiSeparatedSpace X] [PrespectralSpace X]
+  {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
+
+/-- Restriction to compact open subsets commutes with composition with a right adjoint. -/
+theorem sheavesPostcompose_coherentSheafRestriction (adj : IsQuasicategoryLeftAdjoint f g) :
+    sheavesPostcompose X adj ≫ coherentSheafRestriction X C =
+      coherentSheafRestriction X D ≫
+        compactOpenSheavesPostcompose X g fun _ h ↦ h.comp_of_isQuasicategoryLeftAdjoint adj := by
+  apply (cancel_mono (compactOpenSheaves X C).ι).1
+  rw [Category.assoc, Category.assoc, coherentSheafRestriction_ι, compactOpenSheavesPostcompose,
+    fullSubcategoryPostcompose_ι, coherentSheafRestriction_ι_assoc, sheavesPostcompose,
+    fullSubcategoryPostcompose_ι_assoc, (pre _).naturality]
+
+/-- On a compact space, the global sections of a sheaf are those of its restriction to compact open
+subsets. -/
+theorem coherentSheafRestriction_compactOpenGlobalSections [CompactSpace X] (C : SSet.{u})
+    [C.Quasicategory] :
+    coherentSheafRestriction X C ≫ compactOpenGlobalSections X C = sheafGlobalSections X C := by
+  have h : (compactOpensInclusion X).app (op ⦋0⦌) (posetOpVertex (⊤ : CompactOpen X)) =
+      posetOpVertex (⊤ : Opens X) := by
+    apply nerveEquiv.injective
+    rfl
+  rw [compactOpenGlobalSections, coherentSheafRestriction_ι_assoc, evalAtVertex_pre, h]
+  rfl
+
+/-- **The square for sheaves on a coherent space.** Let `X` be a coherent topological space, let
+`f ⊣ g` be an adjunction of ∞-categories with `f` left exact, and suppose that `C` and `D` admit the
+limits used in HTT Theorem 7.3.5.2 (for instance, all small limits). Then the square
+```
+  Shv(X; D) --g--> Shv(X; C)
+      |Γ               |Γ
+      D  -----g----->  C
+```
+is left adjointable (HTT Definition 7.3.1.2): the canonical map `f Γ ⟶ Γ f'` is an equivalence,
+where `f'` is the left adjoint of composition with `g` on sheaves. -/
+theorem isLeftAdjointableSquare_sheafGlobalSections [CompactSpace X]
+    (adj : IsQuasicategoryLeftAdjoint f g) (hf : IsLeftExact f)
+    (hLimC : ∀ (y : (nerve (Opens X)ᵒᵖ) _⦋0⦌) (d : rightCommaLink (compactOpenProperty X) y ⟶ C),
+      ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c)
+    (hLimD : ∀ (y : (nerve (Opens X)ᵒᵖ) _⦋0⦌) (d : rightCommaLink (compactOpenProperty X) y ⟶ D),
+      ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c) :
+    IsLeftAdjointableSquare (strictSquareIso (sheavesPostcompose_globalSections (X := X) adj)) := by
+  have : (compactOpenSheaves X C : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  have : (compactOpenSheaves X D : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  have : (sheavesOfSpace X C : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  have : (sheavesOfSpace X D : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  have : (mapHomotopyCategory (coherentSheafRestriction X C)).IsEquivalence :=
+    isEquivalence_hoFunctor_map_of_categoricalEquivalences
+      (categoricalEquivalences_coherentSheafRestriction X C hLimC)
+  have : (mapHomotopyCategory (coherentSheafRestriction X D)).IsEquivalence :=
+    isEquivalence_hoFunctor_map_of_categoricalEquivalences
+      (categoricalEquivalences_coherentSheafRestriction X D hLimD)
+  have hS := isLeftAdjointableSquare_compactOpenGlobalSections (X := X) adj hf
+  obtain ⟨-, q'L, -, a', -⟩ := (id hS : IsLeftAdjointable _)
+  have h₀ := sheavesPostcompose_coherentSheafRestriction (X := X) adj
+  let RC := mapHomotopyCategory (coherentSheafRestriction X C)
+  have : (mapHomotopyCategory (compactOpenSheavesPostcompose X g
+      fun _ h ↦ h.comp_of_isQuasicategoryLeftAdjoint adj)).IsRightAdjoint := ⟨_, ⟨a'⟩⟩
+  let e : mapHomotopyCategory (coherentSheafRestriction X D) ⋙
+      mapHomotopyCategory (compactOpenSheavesPostcompose X g
+        fun _ h ↦ h.comp_of_isQuasicategoryLeftAdjoint adj) ⋙ RC.inv ≅
+      mapHomotopyCategory (sheavesPostcompose X adj) :=
+    (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight (strictSquareIso h₀).symm _ ≪≫
+      Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ RC.asEquivalence.unitIso.symm ≪≫
+      Functor.rightUnitor _
+  have : (mapHomotopyCategory (sheavesPostcompose X adj)).IsRightAdjoint :=
+    Functor.isRightAdjoint_of_iso e
+  have hT : IsLeftAdjointableSquare (strictSquareIso h₀) :=
+    isLeftAdjointable_of_isEquivalence_vertical a' (Adjunction.ofIsRightAdjoint _) _
+  exact isLeftAdjointableSquare_strict_congr (coherentSheafRestriction_compactOpenGlobalSections C)
+    (coherentSheafRestriction_compactOpenGlobalSections D) _
+    (isLeftAdjointableSquare_paste_strict _ _ hT
+      (isLeftAdjointableSquare_compactOpenGlobalSections (X := X) adj hf))
+
+end SheafSquare
+
+/-! ### Geometric morphisms -/
+
+/-- **HTT Corollary 7.3.5.3, the base change square.** Let `X` be a coherent topological space and
+let `φ : 𝒴'' ⟶ 𝒴'` be a geometric morphism of ∞-topoi which admit the limits used in HTT Theorem
+7.3.5.2. Then the square
+```
+  Shv(X; 𝒴'') --φ_*--> Shv(X; 𝒴')
+      |Γ                   |Γ
+      𝒴''  -----φ_*----->  𝒴'
+```
+is left adjointable. By HTT Theorem 7.3.3.9 this is the left square of every Cartesian rectangle
+over `Γ : Shv(X) ⟶ 𝒮`, so this is the content of Corollary 7.3.5.3. -/
+theorem GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections.{v}
+    {Y'' Y' : SSet.{max (u + 1) v}} (φ : GeometricMorphism.{u, v} Y'' Y')
+    {X : Type (max (u + 1) v)} [TopologicalSpace X] [CompactSpace X] [QuasiSeparatedSpace X]
+    [PrespectralSpace X]
+    (hLim'' : ∀ (y : (nerve (Opens X)ᵒᵖ) _⦋0⦌) (d : rightCommaLink (compactOpenProperty X) y ⟶ Y''),
+      ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c)
+    (hLim' : ∀ (y : (nerve (Opens X)ᵒᵖ) _⦋0⦌) (d : rightCommaLink (compactOpenProperty X) y ⟶ Y'),
+      ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c) :
+    IsLeftAdjointableSquare (strictSquareIso
+      (sheavesPostcompose_globalSections (X := X) φ.adjunction)) := by
+  have := φ.sourceTopos.quasicategory
+  have := φ.targetTopos.quasicategory
+  exact HigherToposTheory.isLeftAdjointableSquare_sheafGlobalSections φ.adjunction φ.leftExact
+    hLim' hLim''
+
+/-! ### Sheaves of spaces -/
+
+section Spaces
+
+variable {X : Type (u + 1)} [TopologicalSpace X] [Small.{u} (CompactOpen X)]
+
+/-- The limits used in HTT Theorem 7.3.5.2 exist in an ∞-category with limits of small diagrams,
+if `X` has a small set of compact open subsets. -/
+theorem exists_compactOpenLimit_of_small {C : SSet.{u + 1}}
+    (hC : ∀ {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] (p : K ⟶ C),
+      ∃ q : simplicialLeftCone K ⟶ C, simplicialLeftConeDiagram.app K ≫ q = p ∧ IsLimitDiagram q)
+    (y : (nerve (Opens X)ᵒᵖ) _⦋0⦌) (d : rightCommaLink (compactOpenProperty X) y ⟶ C) :
+    ∃ c : (simplicialOvercategory d) _⦋0⦌, IsInfinityLimit d c := by
+  obtain ⟨U, rfl⟩ := nerveVertex_surjective y
+  let Q := fun W : Opens X ↦ IsCompact (W : Set X)
+  let e := posetRightCommaIso Q U.unop
+  have : Small.{u} (posetSubBelow Q U.unop) :=
+    small_of_injective (f := fun W ↦ (⟨W.1, W.2.2⟩ : CompactOpen X)) fun _ _ h ↦
+      Subtype.ext (congrArg (fun V : CompactOpen X ↦ V.1) h)
+  have : FunctorToTypes.Small.{u} (nerve (posetSubBelow Q U.unop)ᵒᵖ) := small_nerve_op
+  have : FunctorToTypes.Small.{u} (rightCommaLink (compactOpenProperty X) (nerveVertex U)) :=
+    fun n ↦ small_of_injective (f := e.inv.app n) ((mono_iff_injective _).1 inferInstance)
+  obtain ⟨q, hq, hlim⟩ := hC d
+  refine ⟨(simplicialOvercategoryVertexEquiv d).symm ⟨q, hq⟩, ?_⟩
+  rwa [isInfinityLimit_iff_isLimitDiagram, Equiv.apply_symm_apply]
+
+variable [CompactSpace X] [QuasiSeparatedSpace X] [PrespectralSpace X]
+
+/-- **Example: base change along the global sections of a space.** Let `X` be a coherent space
+with a small set of compact open subsets and let `Y` be a small space. The geometric morphism
+`Γ : Shv(Y) ⟶ 𝒮`, with the constant sheaf functor as inverse image, gives the left adjointable
+square
+```
+  Shv(X; Shv(Y)) --Γ--> Shv(X; 𝒮)
+        |Γ                  |Γ
+      Shv(Y)  -----Γ----->  𝒮
+```
+-/
+theorem isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor (Y : Type (u + 1))
+    [TopologicalSpace Y] [Small.{u} Y] :
+    IsLeftAdjointableSquare (strictSquareIso (sheavesPostcompose_globalSections (X := X)
+      (constantSheafFunctor_isLeftAdjoint Y))) := by
+  have : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  have hS {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] (p : K ⟶ spaces.{u}) :
+      ∃ q : simplicialLeftCone K ⟶ spaces.{u},
+        simplicialLeftConeDiagram.app K ≫ q = p ∧ IsLimitDiagram q :=
+    (exists_limitDiagram_spaces p).imp fun _ h ↦ ⟨h.1, h.2.2⟩
+  exact isLeftAdjointableSquare_sheafGlobalSections _ (isLeftExact_constantSheafFunctor Y)
+    (exists_compactOpenLimit_of_small hS)
+    (exists_compactOpenLimit_of_small fun p ↦
+      (exists_limitDiagram_sheavesOfSpace p fun _ ↦ hS _).imp fun _ h ↦ ⟨h.1, h.2.1⟩)
+
+/-- **Example: the Sierpiński space.** The Sierpiński space `Prop` is coherent but not Hausdorff, so
+HTT Corollary 7.3.4.11 does not apply to it. For every small space `Y` the square of the theorem
+above is left adjointable for `X = Prop`. -/
+theorem isLeftAdjointableSquare_sheafGlobalSections_sierpinski (Y : Type (u + 1))
+    [TopologicalSpace Y] [Small.{u} Y] :
+    IsLeftAdjointableSquare (strictSquareIso (sheavesPostcompose_globalSections
+      (X := ULift.{u + 1} Prop) (constantSheafFunctor_isLeftAdjoint Y))) :=
+  isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor Y
+
+end Spaces
 
 end
 
