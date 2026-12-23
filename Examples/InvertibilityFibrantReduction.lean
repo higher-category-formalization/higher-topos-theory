@@ -81,6 +81,11 @@ private theorem collapse_edge :
     simp only [Category.comp_id]
     rfl)
 
+/-- The cylinder `E` is good: the inclusion of its two ends is a cofibration. -/
+example : (walkingCylinder hW d.i d.p).IsGood :=
+  haveI := isExcellentModelCategory_kan.{0}.allCofibrant (𝟙_ SSet.{0})
+  walkingCylinder_isGood hW d.i d.p hC
+
 /-- The distinct objects of `[1]^~` are homotopic over the point through `E`. -/
 example : src ≠ tgt ∧
     ∃ (hX : selectObject SSet.{0} src ≫ collapse =

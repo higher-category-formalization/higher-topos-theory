@@ -1181,6 +1181,8 @@ example : List Lean.Name := [
   ``selectObject_comp,
   ``weakEquivalence_walkingIsomorphismToPoint,
   ``walkingCylinder,
+  ``enrichedCofibrations_endpoints,
+  ``walkingCylinder_isGood,
   ``nonempty_leftHomotopy_of_isEnrichedEquivalence,
   ``leftHomotopyRel_of_isEnrichedEquivalence,
   ``walkingCylinderOver,

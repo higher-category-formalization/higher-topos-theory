@@ -159,7 +159,9 @@ variable {E : EnrichedCat.{w,u,w} V} (i : walkingArrow (𝟙_ V) ⟶ E)
   [WeakEquivalence e]
 
 /-- HTT Remark A.3.2.15: the factorization `[1]_S → E → [1]^~_S` of Remark A.3.2.14 makes `E`
-a cylinder for the point, with the two objects of `[1]_S` as its ends. -/
+a cylinder for the point, with the two objects of `[1]_S` as its ends. It is a good cylinder
+(`walkingCylinder_isGood`) when the cofibrations are those of A.3.2.4 and the unit is
+cofibrant. -/
 def walkingCylinder : Cylinder (point.{w} V) where
   I := E
   i₀ := selectObject V (show walkingArrow (𝟙_ V) from WalkingArrow.Obj.source) ≫ i
@@ -170,6 +172,64 @@ def walkingCylinder : Cylinder (point.{w} V) where
   weakEquivalence_π := by
     have := weakEquivalence_walkingIsomorphismToPoint hW
     infer_instance
+
+omit hW [(weakEquivalences V).IsMonoidal] in
+/-- With a cofibrant unit, the inclusion `[0] ⊔ [0] → [1]_S` of the two endpoints is a
+cofibration of enriched categories in the sense of A.3.2.4. -/
+theorem enrichedCofibrations_endpoints [IsCofibrant (𝟙_ V)] :
+    enrichedCofibrations V (coprod.desc
+      (selectObject V (show walkingArrow (𝟙_ V) from WalkingArrow.Obj.source))
+      (selectObject V (show walkingArrow (𝟙_ V) from WalkingArrow.Obj.target))) := by
+  intro C D p hp
+  rw [enrichedCells_rlp_iff] at hp
+  refine ⟨fun {top bot} sq ↦ ?_⟩
+  let x : C := (coprod.inl ≫ top).obj PUnit.unit
+  let y : C := (coprod.inr ≫ top).obj PUnit.unit
+  have hx : p.obj x = bot.obj WalkingArrow.Obj.source := by
+    have h := coprod.inl ≫= sq.w
+    rw [coprod.inl_desc_assoc] at h
+    exact congrArg (fun G : point.{w} V ⟶ D ↦ G.obj PUnit.unit) h
+  have hy : p.obj y = bot.obj WalkingArrow.Obj.target := by
+    have h := coprod.inr ≫= sq.w
+    rw [coprod.inr_desc_assoc] at h
+    exact congrArg (fun G : point.{w} V ⟶ D ↦ G.obj PUnit.unit) h
+  let ε : (p.obj x ⟶[V] p.obj y) ≅
+      (bot.obj WalkingArrow.Obj.source ⟶[V] bot.obj WalkingArrow.Obj.target) :=
+    eqToIso (by rw [hx, hy])
+  have baseSq : CommSq (initial.to (x ⟶[V] y)) (initial.to (𝟙_ V)) (p.map x y)
+      (bot.map WalkingArrow.Obj.source WalkingArrow.Obj.target ≫ ε.inv) :=
+    ⟨initialIsInitial.hom_ext _ _⟩
+  have hl : HasLiftingProperty (initial.to (𝟙_ V)) (p.map x y) := by
+    have h := hp.2 x y
+    rw [← cofibrations_rlp] at h
+    exact h _ (mem_cofibrations _)
+  let l : walkingArrow (𝟙_ V) ⟶ C := WalkingArrow.desc (𝟙_ V) x y baseSq.lift
+  refine CommSq.HasLift.mk' ⟨l, ?_, ?_⟩
+  · refine coprod.hom_ext ?_ ?_
+    · rw [coprod.inl_desc_assoc, selectObject_comp]
+      exact point_hom_ext rfl
+    · rw [coprod.inr_desc_assoc, selectObject_comp]
+      exact point_hom_ext rfl
+  · refine WalkingArrow.ext (𝟙_ V) hx hy ?_
+    change (baseSq.lift ≫ p.map x y) ≫ ε.hom = bot.map WalkingArrow.Obj.source WalkingArrow.Obj.target
+    rw [baseSq.fac_right]
+    exact (Category.assoc _ _ _).trans ((congrArg _ ε.inv_hom_id).trans (Category.comp_id _))
+
+omit he in
+/-- HTT Remark A.3.2.15: with the cofibrations of A.3.2.4 and a cofibrant unit, `E` is a good
+cylinder, i.e. the inclusion `[0] ⊔ [0] → E` of its two ends is a cofibration. -/
+theorem walkingCylinder_isGood [IsCofibrant (𝟙_ V)] [Cofibration i]
+    (hC : cofibrations (EnrichedCat.{w,u,w} V) = enrichedCofibrations V) :
+    (walkingCylinder hW i e).IsGood := by
+  have : Cofibration (coprod.desc
+      (selectObject V (show walkingArrow (𝟙_ V) from WalkingArrow.Obj.source))
+      (selectObject V (show walkingArrow (𝟙_ V) from WalkingArrow.Obj.target))) := by
+    rw [cofibration_iff, hC]
+    exact enrichedCofibrations_endpoints
+  refine ⟨?_⟩
+  change Cofibration (coprod.desc (selectObject V _ ≫ i) (selectObject V _ ≫ i))
+  rw [← coprod.desc_comp]
+  infer_instance
 
 omit he in
 /-- The core of HTT Remark A.3.2.15. If `C → C[f⁻¹]` is a trivial cofibration and `F` is a
