@@ -10,6 +10,8 @@ import all HigherToposTheory.Chapter5.CartesianCorrespondenceMapping
 import all HigherToposTheory.Chapter5.CartesianCorrespondenceRepresentability
 import all HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
+import all LeanFormalizations.Quasicategories.CylinderMappingComponents
+import all LeanFormalizations.Quasicategories.CylinderMappingFiber
 
 /-!
 # The mapping space equivalence of an adjunction on vertices
@@ -96,7 +98,7 @@ theorem rightMappingSpaceToCylinderFiber_vertexEquiv_symm {x y : X _⦋0⦌} (e 
   apply (cylinderMappingFiberVertexEquiv x y).injective
   rw [Equiv.apply_symm_apply]
   apply Edge.ext
-  let v : (Δ[0] : SSet.{u}) ⟶ rightMappingSpace x y :=
+  let v : (Δ[0] : SSet.{u}) ⟶ LeanFormalizations.Quasicategories.rightMappingSpace x y :=
     SSet.yonedaEquiv.symm ((rightMappingSpaceVertexEquiv x y).symm e)
   have hv : (rightMappingSpaceToCylinderFiber x y).app (op ⦋0⦌)
       ((rightMappingSpaceVertexEquiv x y).symm e) =
