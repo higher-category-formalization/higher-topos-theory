@@ -449,12 +449,12 @@ theorem exists_equivalence_leftMappingSpace_undercategory [C.Quasicategory]
   rw [arrowCone_leftMappingSpaceEdge_projection]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
 
-private theorem sourcePoint_arrowCone_edge {X : SSet.{u}} {x y : X _⦋0⦌} (m : Edge x y) :
+theorem sourcePoint_arrowCone_edge {X : SSet.{u}} {x y : X _⦋0⦌} (m : Edge x y) :
     sourcePoint ≫ arrowCone (SSet.yonedaEquiv.symm m.edge) = SSet.const x := by
   rw [arrowCone, sourcePoint_arrowShapeIso_assoc, m.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
 
 /-- The object of the undercategory `C_{x/}` given by an edge with source `x`. -/
-def undercategoryVertex {X : SSet.{u}} {x y : X _⦋0⦌} (m : Edge x y) :
+@[expose] def undercategoryVertex {X : SSet.{u}} {x y : X _⦋0⦌} (m : Edge x y) :
     (simplicialUndercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) _⦋0⦌ :=
   (simplicialUndercategoryVertexEquiv _).symm ⟨arrowCone (SSet.yonedaEquiv.symm m.edge),
     (sourcePoint_arrowCone_edge m)⟩

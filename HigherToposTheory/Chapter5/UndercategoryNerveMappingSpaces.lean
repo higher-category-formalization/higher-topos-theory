@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.SimplicialNerveHomotopyCategory
 public import HigherToposTheory.Chapter5.UndercategoryHomFibers
 import all HigherToposTheory.Chapter1.SpacesComponents
+import all HigherToposTheory.Chapter5.AdjointMappingSpaceDiagrams
 import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 
 /-!
@@ -26,6 +27,11 @@ noncomputable section
 variable {B : SmallSimplicialCategory.{u}} {C : SSet.{u}} (i : simplicialNerveFunctor.obj B ≅ C)
   {x y z : ForgetEnrichment SSet.{u} B}
 
+private theorem quasicategory_of_iso {X Y : SSet.{u}} (e : X ≅ Y) [X.Quasicategory] :
+    Y.Quasicategory := by
+  have : InnerFibration e.inv := (innerFibration_iff e.inv).2 (rlp_of_isIso _ e.inv)
+  exact SSet.quasicategory_of_innerFibration e.inv
+
 /-- The edge of `C ≅ N(B)` given by an arrow of the simplicial category `B`. -/
 abbrev nerveIsoEdge (p : x ⟶ y) : Edge (i.hom.app (op ⦋0⦌) (simplicialNerveVertex x))
     (i.hom.app (op ⦋0⦌) (simplicialNerveVertex y)) :=
@@ -39,10 +45,29 @@ private def arrowNerveEdge (p : x ⟶ y) : CoherentNerveEdge (C := B) x y :=
       coherentIntervalTarget)
         (Equiv.apply_symm_apply SSet.yonedaEquiv (simplicialNerveEdge p).edge))⟩⟩
 
+private theorem coherentNerveEdgeEquiv_vertex {x y : B}
+    (f : (Δ[1] : SSet.{u}) ⟶ simplicialNerveFunctor.obj B) (h : _ ∧ _)
+    (s : (simplicialNerveFunctor.obj B) _⦋1⦌) (hs : SSet.yonedaEquiv f = s)
+    (hx : EnrichedFunctor.obj s coherentIntervalSource = x)
+    (hy : EnrichedFunctor.obj s coherentIntervalTarget = y) :
+    coherentNerveEdgeEquiv x y ⟨f, h⟩ = SSet.unitHomEquiv _ (eHomEquiv SSet.{u}
+      (thickenedIntervalPath.{u}) ≫ RightMappingComparison.homMap s hx hy) := by
+  subst hs hx hy
+  rw [coherentNerveEdgeEquiv_apply]
+  have hs : Subsingleton
+      (𝟙_ SSet.{u} ⟶ (coherentIntervalSource.{u} ⟶[SSet.{u}] coherentIntervalTarget)) :=
+    ⟨fun a b ↦ (cancel_mono coherentIntervalPathIso.inv).1
+      (CartesianMonoidalCategory.toUnit_unique _ _)⟩
+  exact congrArg (fun g ↦ SSet.unitHomEquiv _ (g ≫ _)) (hs.elim _ _)
+
 private theorem coherentNerveEdgeEquiv_arrowNerveEdge (p : x ⟶ y) :
     coherentNerveEdgeEquiv (C := B) x y (arrowNerveEdge p) =
       SSet.unitHomEquiv _ (eHomEquiv SSet.{u} p) := by
-  sorry
+  refine (coherentNerveEdgeEquiv_vertex (x := x) (y := y) _ _ (simplicialNerveEdge p).edge
+    (Equiv.apply_symm_apply _ _) rfl rfl).trans ?_
+  refine congrArg (SSet.unitHomEquiv _) ((congrArg (_ ≫ ·) (Category.comp_id _)).trans ?_)
+  refine (eHomEquiv_thickeningFunctorHom (C := ForgetEnrichment SSet.{u} B) _ _).symm.trans ?_
+  exact congrArg (eHomEquiv SSet.{u}) (simplicialNerveEdgeHom_ordinaryToSimplicialNerve p)
 
 private abbrev nerveIsoOp : C.op ≅ simplicialNerveFunctor.obj (NativeCoherentOpposite.O B) :=
   opFunctor.mapIso i.symm ≪≫ coherentNerveOpIso B
@@ -50,13 +75,42 @@ private abbrev nerveIsoOp : C.op ≅ simplicialNerveFunctor.obj (NativeCoherentO
 private theorem opEdgeMap_nerveIsoEdge (p : x ⟶ y) :
     opEdgeMap (SSet.yonedaEquiv.symm (nerveIsoEdge i p).edge) ≫ (nerveIsoOp i).hom =
       (arrowNerveEdge p).op.val := by
-  sorry
+  have h : SSet.yonedaEquiv.symm (nerveIsoEdge i p).edge =
+      SSet.yonedaEquiv.symm (simplicialNerveEdge p).edge ≫ i.hom :=
+    (SSet.yonedaEquiv_symm_comp _ _).symm
+  refine (congrArg (fun m ↦ opEdgeMap m ≫ (nerveIsoOp i).hom) h).trans ?_
+  refine (congrArg (· ≫ (nerveIsoOp i).hom) (opEdgeMap_comp _ _)).trans ?_
+  refine (Category.assoc _ _ _).trans (congrArg
+    (opEdgeMap (SSet.yonedaEquiv.symm (simplicialNerveEdge p).edge) ≫ ·) ?_)
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) ?_).trans (Category.id_comp _))
+  exact (opFunctor.map_comp _ _).symm.trans
+    ((congrArg opFunctor.map i.hom_inv_id).trans (opFunctor.map_id _))
 
 private theorem coherentNerveEdgeOfPoint_eHomEquiv (p : x ⟶ y) :
     coherentNerveEdgeOfPoint (C := NativeCoherentOpposite.O B) (b := .op y) (c := .op x)
       (eHomEquiv SSet.{u} p) = (arrowNerveEdge p).op := by
   refine (coherentNerveEdgeOfPoint_eq _).trans ((Equiv.symm_apply_eq _).2 ?_)
   exact ((coherentNerveEdgeEquiv_op _).trans (coherentNerveEdgeEquiv_arrowNerveEdge p)).symm
+
+private theorem const_eHomEquiv (p : x ⟶ y) :
+    (SSet.const ((eHomEquiv SSet.{u} p).app (op ⦋0⦌) PUnit.unit) :
+      (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y)) =
+      SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv (C := NativeCoherentOpposite.O B)
+        (.op y) (.op x) (arrowNerveEdge p).op) := by
+  refine (SSet.yonedaEquiv_symm_zero _).symm.trans (congrArg SSet.yonedaEquiv.symm ?_)
+  exact ((coherentNerveEdgeEquiv_op _).trans (coherentNerveEdgeEquiv_arrowNerveEdge p)).symm
+
+private theorem unit_whisker_braiding {A E C : SSet.{u}} (g : 𝟙_ SSet.{u} ⟶ E) (c : E ⊗ A ⟶ C) :
+    (ρ_ A).inv ≫ A ◁ g ≫ (β_ A E).hom ≫ c = (λ_ A).inv ≫ g ▷ A ≫ c := by
+  have h : (ρ_ A).inv ≫ (β_ A (𝟙_ SSet.{u})).hom = (λ_ A).inv := by
+    rw [Iso.inv_comp_eq, Iso.eq_comp_inv, braiding_leftUnitor]
+  rw [BraidedCategory.braiding_naturality_right_assoc, reassoc_of% h]
+
+private theorem postcompose_op (p : x ⟶ y) (z : ForgetEnrichment SSet.{u} B) :
+    enrichedHomPostcompose (C := NativeCoherentOpposite.O B) (.op z) (b := .op y) (c := .op x)
+      (eHomEquiv SSet.{u} p) = eHomWhiskerRight SSet.{u} p z := by
+  exact (enrichedHomPostcompose_formula _ _).trans
+    (unit_whisker_braiding (eHomEquiv SSet.{u} p) (eComp SSet.{u} x y z))
 
 /-- **Mapping spaces in an undercategory of a coherent nerve.** Let `B` be a simplicial category
 with Kan Homs and `C ≅ N(B)`. Let `p : x ⟶ y` and `φ : x ⟶ z` be arrows of `B`. Let
@@ -66,7 +120,7 @@ the composition with `p`. The fibre of `q` over `φ` is equivalent to the mappin
 `ψ : y ⟶ z`, then `P` and `k(ψ)` lie in the same path component of `E`. -/
 theorem exists_equivalence_leftMappingSpace_undercategoryVertex [C.Quasicategory] (p : x ⟶ y)
     (φ : x ⟶ z) [hyz : (y ⟶[SSet.{u}] z).KanComplex] [hxz : (x ⟶[SSet.{u}] z).KanComplex]
-    {E : SSet.{u}} {k : (y ⟶[SSet.{u}] z) ⟶ E} {q : E ⟶ (x ⟶[SSet.{u}] z)} [Fibration q]
+    {E : SSet.{u}} {k : (y ⟶[SSet.{u}] z) ⟶ E} {q : E ⟶ (x ⟶[SSet.{u}] z)} [hq : Fibration q]
     (hk : categoricalEquivalences k) (hkq : k ≫ q = eHomWhiskerRight SSet.{u} p z) :
     ∃ Θ : pullback q (SSet.const ((eHomEquiv SSet.{u} φ).app (op ⦋0⦌) PUnit.unit) :
           (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z)) ⟶
@@ -78,9 +132,28 @@ theorem exists_equivalence_leftMappingSpace_undercategoryVertex [C.Quasicategory
         toKanHomotopyCategory.map (P ≫ pullback.fst _ _) = toKanHomotopyCategory.map
           ((SSet.const ((eHomEquiv SSet.{u} ψ).app (op ⦋0⦌) PUnit.unit) :
             (Δ[0] : SSet.{u}) ⟶ (y ⟶[SSet.{u}] z)) ≫ k) := by
-  have : C.op.Quasicategory := sorry
-  have : (simplicialNerveFunctor.obj (NativeCoherentOpposite.O B)).Quasicategory := sorry
-  sorry
+  have : C.op.Quasicategory := quasicategory_op
+  have : (simplicialNerveFunctor.obj (NativeCoherentOpposite.O B)).Quasicategory :=
+    quasicategory_of_iso (nerveIsoOp i)
+  have hf := (opEdgeMap_nerveIsoEdge i p).trans
+    (congrArg Subtype.val (coherentNerveEdgeOfPoint_eHomEquiv p)).symm
+  have hw : (SSet.const ((eHomEquiv SSet.{u} φ).app (op ⦋0⦌) PUnit.unit) :
+      (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z)) =
+      SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv (C := NativeCoherentOpposite.O B) (.op z) (.op x)
+        (arrowNerveEdge φ).op) := const_eHomEquiv φ
+  rw [hw]
+  have hkq' : k ≫ q = enrichedHomPostcompose (C := NativeCoherentOpposite.O B) (.op z) (b := .op y) (c := .op x)
+      (eHomEquiv SSet.{u} p) := hkq.trans (postcompose_op p z).symm
+  obtain ⟨Θ, hΘ, H⟩ := exists_equivalence_leftMappingSpace_of_source_eq (nerveIsoOp i)
+    (sourcePoint_arrowCone_edge (nerveIsoEdge i p)) (sourcePoint_arrowCone_edge (nerveIsoEdge i φ))
+    (@exists_equivalence_leftMappingSpace_undercategory (NativeCoherentOpposite.O B) C
+      (nerveIsoOp i) (.op z) (.op y) (.op x) _ _ _ hf
+      (arrowNerveEdge φ).op (opEdgeMap_nerveIsoEdge i φ) _ _ hyz hxz _ E k q hq hk hkq')
+  refine ⟨Θ, hΘ, fun P ψ hψ ↦ ?_⟩
+  refine (H P (arrowNerveEdge ψ).op ?_).trans ?_
+  · exact (congrArg (fun m ↦ opEdgeMap m ≫ (nerveIsoOp i).hom) hψ).trans
+      (opEdgeMap_nerveIsoEdge i ψ)
+  · exact congrArg (fun m ↦ toKanHomotopyCategory.map (m ≫ k)) (const_eHomEquiv ψ).symm
 
 end
 
