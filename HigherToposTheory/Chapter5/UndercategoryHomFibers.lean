@@ -87,16 +87,16 @@ private theorem join_points_hom_ext {X : SSet.{u}} (i : X ≅ (Δ[1] : SSet.{u})
 /-- Reversing the join of two points. -/
 private theorem join_opIso_std : simplicialJoinBifunctor.map
       ((stdSimplex.opIso.{u} ⦋0⦌).inv ×ₘ (stdSimplex.opIso ⦋0⦌).inv) ≫
-        (joinOpIso Δ[0] Δ[0]).inv ≫ opFunctor.map arrowShapeIso.hom =
+        (oppositeJoinSwapIso Δ[0] Δ[0]).inv ≫ opFunctor.map arrowShapeIso.hom =
     (simplicialJoinStdIso 0 0).hom ≫ (stdSimplex.opIso ⦋1⦌).inv := by
   have h (i : Fin 2) : stdSimplex.δ i ≫ (stdSimplex.opIso.{u} ⦋1⦌).inv =
       (stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ i.rev) := by
     have h := stdSimplex_opIso_inv_naturality.{u} (SimplexCategory.δ i)
     rwa [SimplexCategory.rev_map_δ] at h
-  have h₁ : simplicialJoinInr _ _ ≫ (joinOpIso.{u} Δ[0] Δ[0]).inv =
+  have h₁ : simplicialJoinInr _ _ ≫ (oppositeJoinSwapIso.{u} Δ[0] Δ[0]).inv =
       opFunctor.map (simplicialJoinInl Δ[0] Δ[0]) :=
     (Iso.eq_comp_inv _).2 (simplicialJoinOpIso_inl.{u} Δ[0] Δ[0]) |>.symm
-  have h₂ : simplicialJoinInl _ _ ≫ (joinOpIso.{u} Δ[0] Δ[0]).inv =
+  have h₂ : simplicialJoinInl _ _ ≫ (oppositeJoinSwapIso.{u} Δ[0] Δ[0]).inv =
       opFunctor.map (simplicialJoinInr Δ[0] Δ[0]) :=
     (Iso.eq_comp_inv _).2 (simplicialJoinOpIso_inr.{u} Δ[0] Δ[0]) |>.symm
   have h₃ : simplicialJoinInl _ _ ≫ (simplicialJoinStdIso.{u} 0 0).hom =
