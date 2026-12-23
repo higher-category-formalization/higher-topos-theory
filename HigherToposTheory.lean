@@ -1763,3 +1763,4 @@ public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.InfinityToposGiraudAxioms
 public import HigherToposTheory.Chapter6.GiraudTheorem
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
+public import HigherToposTheory.Chapter6.GiraudTheoremCharacterizations

@@ -1741,6 +1741,8 @@ example : List Lean.Name :=
     ``HigherToposTheory.isInfinityTopos_of_hasColimitDescent,
     ``HigherToposTheory.isInfinityTopos_tfae,
     ``HigherToposTheory.isInfinityTopos_iff_giraudAxioms,
+    ``HigherToposTheory.isInfinityTopos_tfae_isIndAccessible,
+    ``HigherToposTheory.IsPresentableQuasicategory.isInfinityTopos_iff_universal_and_cartesianArrowPushouts,
     ``HigherToposTheory.presentableHasPullbacks,
     ``HigherToposTheory.IsPresentableQuasicategory.universal_and_cartesianArrowPushouts_iff_hasColimitDescent,
     ``HigherToposTheory.IsInfinityTopos.isPresentableQuasicategory_anyUniverse,
