@@ -1,0 +1,123 @@
+module
+
+import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
+import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
+import HigherToposTheory.Chapter1.KanModelStructure
+import Mathlib.CategoryTheory.Monoidal.Closed.Types
+
+/-!
+# Spans in the path category, and Lemma A.3.4.10 for Kan complexes
+
+The category of spans of Notation A.3.4.7 for `V = A = Type`, with the self-enrichment
+of `Type`. A map of spans from `ℕ ← ℕ → ℕ` (legs `id` and `succ`) to itself is a triple
+of maps commuting with both legs. Shifting every object by two is such a map, and the
+three projections recover it. Shifting only the apex is not.
+
+Lemma A.3.4.10 is then stated for the Kan–Quillen model structure on simplicial sets.
+-/
+
+open CategoryTheory Limits MonoidalCategory MonoidalClosed TypeCat HomotopicalAlgebra
+open HigherToposTheory.EnrichedModel
+
+namespace HigherToposTheory.Examples.DiagramChunks
+
+noncomputable section
+
+section Spans
+
+attribute [local instance] MonoidalClosed.enrichedOrdinaryCategorySelf
+
+/-- The span `ℕ ← ℕ → ℕ` with legs `id` and `succ`. -/
+def succSpan : ChunkSpan (Type) where
+  apex := ℕ
+  left := ℕ
+  right := ℕ
+  l := 𝟙 ℕ
+  r := ↾Nat.succ
+
+/-- The shift by `k`, as a global element of the enriched hom `ℕ ⟶[Type] ℕ`. -/
+def shift (k : ℕ) : PUnit.{1} ⟶ EnrichedCategory.Hom (V := Type) (ℕ : Type) (ℕ : Type) :=
+  ↾fun _ ↦ (MonoidalClosed.curry' (↾fun n : ℕ ↦ n + k) : PUnit ⟶ (ihom ℕ).obj ℕ) PUnit.unit
+
+/-- The shift by two on all three objects is a map of spans. -/
+def shiftHom : PUnit.{1} ⟶ ChunkSpan.Hom (Type) succSpan succSpan :=
+  ChunkSpan.homLift (shift 2) (shift 2) (shift 2) (by
+    rw [enrichedOrdinaryCategorySelf_eHomWhiskerLeft,
+      enrichedOrdinaryCategorySelf_eHomWhiskerRight]
+    ext ⟨⟩
+    rfl) (by
+    rw [enrichedOrdinaryCategorySelf_eHomWhiskerLeft,
+      enrichedOrdinaryCategorySelf_eHomWhiskerRight]
+    ext ⟨⟩
+    rfl)
+
+/-- The projections recover the three components. -/
+example : shiftHom ≫ ChunkSpan.apexMap (Type) succSpan succSpan = shift 2 :=
+  ChunkSpan.homLift_apex ..
+
+example : shiftHom ≫ ChunkSpan.leftMap (Type) succSpan succSpan = shift 2 :=
+  ChunkSpan.homLift_left ..
+
+example : shiftHom ≫ ChunkSpan.rightMap (Type) succSpan succSpan = shift 2 :=
+  ChunkSpan.homLift_right ..
+
+/-- Shifting the apex by two and the right end by zero is not compatible with the
+leg `succ`, so it does not define a map of spans. -/
+example : shift 2 ≫ eHomWhiskerLeft (Type) (ℕ : Type) (↾Nat.succ : ℕ ⟶ ℕ) ≠
+    shift 0 ≫ eHomWhiskerRight (Type) (↾Nat.succ : ℕ ⟶ ℕ) (ℕ : Type) := by
+  rw [enrichedOrdinaryCategorySelf_eHomWhiskerLeft,
+    enrichedOrdinaryCategorySelf_eHomWhiskerRight]
+  intro h
+  have h' := congrArg (fun f : PUnit.{1} ⟶ (ihom ℕ).obj ℕ ↦ f PUnit.unit) h
+  dsimp [shift] at h'
+  have h'' := congrArg (fun g ↦ (MonoidalClosed.uncurry' (↾fun _ ↦ g) : ℕ ⟶ ℕ) 0) h'
+  exact absurd (h'' : (3 : ℕ) = 1) (by decide)
+
+end Spans
+
+section Kan
+
+attribute [local instance] kanQuillenModelCategory
+
+local instance : IsMonoidalModelCategory SSet.{0} := kanQuillen_isMonoidalModelCategory.{0}
+
+local instance (X : SSet.{0}) : PreservesColimit (Functor.empty.{0} SSet.{0}) (tensorLeft X) :=
+  have := isExcellentModelCategory_kan.{0}.preservesColimits_tensorLeft X
+  have := preservesColimitsOfSize_shrink.{0, 0, 0, 0} (tensorLeft X)
+  inferInstance
+
+local instance (X : SSet.{0}) : PreservesColimit (Functor.empty.{0} SSet.{0}) (tensorRight X) :=
+  have := isExcellentModelCategory_kan.{0}.preservesColimits_tensorRight X
+  have := preservesColimitsOfSize_shrink.{0, 0, 0, 0} (tensorRight X)
+  inferInstance
+
+local instance : (weakEquivalences SSet.{0}).IsMonoidal :=
+  isExcellentModelCategory_kan.{0}.weakEquivalences_isMonoidal
+
+local instance : HasLimitsOfSize.{0, 0} SSet.{0} :=
+  isExcellentModelCategory_kan.{0}.hasLimitsOfSize₀
+
+/-- Lemma A.3.4.10 for simplicially enriched categories over Kan complexes. -/
+example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
+    (h24 : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan)
+    {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
+    (C : EnrichedCat.{0, 1, 0} SSet.{0}) [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)]
+    (hP : IsProjectiveModel SSet.{0} C A)
+    (hC : letI := isExcellentModelCategory_kan.{0}.enrichedModel; IsCofibrant C)
+    (U : ObjectProperty A) [Small.{0} U.FullSubcategory] (hU : IsDiagramChunk SSet.{0} C U)
+    (f f' : EnrichedFunctor SSet.{0} C (bifibrantPart U).FullSubcategory) :
+    letI := isExcellentModelCategory_kan.{0}.enrichedModel
+    (weakEquivalences (EnrichedCat.{0, 1, 0} SSet.{0})).Q.map (shrinkTarget f) =
+        (weakEquivalences (EnrichedCat.{0, 1, 0} SSet.{0})).Q.map (shrinkTarget f') ↔
+      Nonempty ((weakEquivalences (EnrichedFunctorCategory SSet.{0} C A)).Q.obj
+          (underlyingDiagram SSet.{0} f) ≅
+        (weakEquivalences (EnrichedFunctorCategory SSet.{0} C A)).Q.obj
+          (underlyingDiagram SSet.{0} f')) :=
+  localized_eq_iff_diagram_iso isExcellentModelCategory_kan h8 h24 hA hAe C hP hC U hU f f'
+
+end Kan
+
+end
+
+end HigherToposTheory.Examples.DiagramChunks
