@@ -12,6 +12,9 @@ April 2017, printed p. 100. Composition in a quasicategory has a contractible
 space of choices. We use the actual fiber of restriction along the middle
 horn inclusion. A compatible family is a family of actual filling triangles,
 and the composite is restriction to the remaining edge.
+
+The space of composites is a case of the simplicial set `fillerSpace S p` of
+the maps `D ⟶ Y` that restrict to `p` on a subcomplex `S` of `D`.
 -/
 
 @[expose] public section
@@ -27,6 +30,45 @@ namespace HigherToposTheory
 
 noncomputable section
 
+/-! ### Fillers of a map on a subcomplex -/
+
+section FillerSpace
+
+variable {D Y K : SSet.{u}} (S : D.Subcomplex)
+
+/-- The simplicial set of maps `D ⟶ Y` which restrict to `p` on the subcomplex `S`. -/
+abbrev fillerSpace (p : (S : SSet.{u}) ⟶ Y) : SSet.{u} :=
+  pullback ((pre S.ι).app Y) (functionSpaceDiagramPoint p)
+
+private theorem standardPoint_eq_const (v : K ⟶ Δ[0]) :
+    v = SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 1)) :=
+  stdSimplex.isTerminalObj₀.hom_ext _ _
+
+/-- Maps from `K` to the space of fillers of `p` are the maps `D ⊗ K ⟶ Y` which on `S ⊗ K` are the
+projection to `S` followed by `p`. -/
+def fillerFamilyEquiv (p : (S : SSet.{u}) ⟶ Y) : (K ⟶ fillerSpace S p) ≃
+    {q : D ⊗ K ⟶ Y // S.ι ▷ K ≫ q = fst (S : SSet.{u}) K ≫ p} where
+  toFun a := ⟨uncurry (a ≫ pullback.fst _ _), by
+    rw [← uncurry_pre_app, Category.assoc, pullback.condition, ← Category.assoc,
+      standardPoint_eq_const (a ≫ pullback.snd _ _), uncurry_functionSpaceDiagramPoint]⟩
+  invFun q := pullback.lift (curry q.val) (stdSimplex.isTerminalObj₀.from K) (by
+    apply uncurry_injective
+    rw [uncurry_pre_app, uncurry_curry, q.property,
+      standardPoint_eq_const (stdSimplex.isTerminalObj₀.from K), uncurry_functionSpaceDiagramPoint])
+  left_inv a := by
+    apply pullback.hom_ext
+    · rw [pullback.lift_fst, curry_uncurry]
+    · rw [pullback.lift_snd]
+      exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  right_inv q := by
+    apply Subtype.ext
+    change uncurry (pullback.lift _ _ _ ≫ pullback.fst _ _) = q.val
+    rw [pullback.lift_fst, uncurry_curry]
+
+end FillerSpace
+
+/-! ### Composites -/
+
 /-- The original restriction from triangles to composable pairs. -/
 abbrev compositionHornRestriction (C : SSet.{u}) :
     (ihom (Δ[2] : SSet.{u})).obj C ⟶ (ihom (horn.{u} 2 1).toSSet).obj C :=
@@ -41,32 +83,13 @@ def compositionFillerOuterEdge {C : SSet.{u}} (p : (horn.{u} 2 1).toSSet ⟶ C) 
     compositionFillerSpace p ⟶ (ihom (Δ[1] : SSet.{u})).obj C :=
   pullback.fst _ _ ≫ (pre (stdSimplex.δ (1 : Fin 3))).app C
 
-private theorem standardPoint_eq_const {U : SSet.{u}} (v : U ⟶ Δ[0]) :
-    v = SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 1)) :=
-  stdSimplex.isTerminalObj₀.hom_ext _ _
-
 /-- Maps from a parameter into the composite space are exactly families of
 triangles that restrict to the fixed pair throughout the parameter. -/
 def compositionFillerFamilyEquiv {C U : SSet.{u}} (p : (horn.{u} 2 1).toSSet ⟶ C) :
     (U ⟶ compositionFillerSpace p) ≃
       {q : (Δ[2] : SSet.{u}) ⊗ U ⟶ C //
-        ((horn.{u} 2 1).ι ▷ U) ≫ q = fst (horn.{u} 2 1).toSSet U ≫ p} where
-  toFun a := ⟨uncurry (a ≫ pullback.fst _ _), by
-    rw [← uncurry_pre_app, Category.assoc, pullback.condition, ← Category.assoc,
-      standardPoint_eq_const (a ≫ pullback.snd _ _), uncurry_functionSpaceDiagramPoint]⟩
-  invFun q := pullback.lift (curry q.val) (stdSimplex.isTerminalObj₀.from U) (by
-    apply uncurry_injective
-    rw [uncurry_pre_app, uncurry_curry, q.property,
-      standardPoint_eq_const (stdSimplex.isTerminalObj₀.from U), uncurry_functionSpaceDiagramPoint])
-  left_inv a := by
-    apply pullback.hom_ext
-    · rw [pullback.lift_fst, curry_uncurry]
-    · rw [pullback.lift_snd]
-      exact stdSimplex.isTerminalObj₀.hom_ext _ _
-  right_inv q := by
-    apply Subtype.ext
-    change uncurry (pullback.lift _ _ _ ≫ pullback.fst _ _) = q.val
-    rw [pullback.lift_fst, uncurry_curry]
+        ((horn.{u} 2 1).ι ▷ U) ≫ q = fst (horn.{u} 2 1).toSSet U ≫ p} :=
+  fillerFamilyEquiv (horn.{u} 2 1) p
 
 /-- The composite of a parameterized triangle is the actual restriction
 of the family to the opposite edge. -/

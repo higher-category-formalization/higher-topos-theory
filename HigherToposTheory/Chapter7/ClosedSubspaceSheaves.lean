@@ -27,8 +27,9 @@ of spaces, `ClosedSubspaceClosedComplement` identifies the latter with the close
 The direct image functor of a continuous map is `sheafDirectImage`, from `DirectImageSheaves`.
 
 * `sheavesTrivialOn C U`: the full subcategory of the sheaves `F` with `F(V)` final for all `V ⊆ U`.
-* `closedDirectImage`, `closedRestriction`: the direct image as a functor `Shv(Z) ⟶ Shv(X)/U`, and
-  the functor in the other direction, which sends `F` to `W ↦ F(W ∪ U)`.
+* `closedDirectImage`, `closedRestriction`: the direct image as a functor from `Shv(Z; C)` to
+  `sheavesTrivialOn C U`, and the functor in the other direction, which sends `F` to
+  `W ↦ F(W ∪ U)`.
 * `IsSheaf.opensUnion_comp_iff`: for a sheaf `F` on `X`, the presheaf `W ↦ F(W ∪ U)` on `Z` is a
   sheaf if and only if `F(U)` is final.
 * `IsSheaf.isIso_restriction_sup`: `F(V ∪ U) ⟶ F(V)` is an equivalence if `F(U)` and `F(V ∩ U)`
@@ -44,8 +45,8 @@ composite of the two functors is equal to the identity. The other one sends `F` 
 and the restrictions `F(V ∪ U) ⟶ F(V)` form a natural transformation to the identity. It is an
 equivalence if `F` is trivial on `U`, by the pullback square of the cover of `V ∪ U` by `V` and `U`.
 
-A sieve that covers a nonempty `W` generates a sieve that covers `W ∪ U`. The only other sieve is
-the empty one, which covers `W = ∅`. It gives the condition that `F(U)` is final.
+A covering sieve of `W` that is not empty generates a covering sieve of `W ∪ U`. The empty sieve
+covers only `W = ∅`. It gives the condition that `F(U)` is final.
 
 ## Assumptions
 

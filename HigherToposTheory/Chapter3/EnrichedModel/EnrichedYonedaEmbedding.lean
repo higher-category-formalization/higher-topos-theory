@@ -75,7 +75,9 @@ theorem act_rep (x y z : X) : act (rep x) y z = eComp V x y z :=
   uncurry_curry _
 
 /-- Naturality of a graded transformation, uncurried. -/
-private theorem graded_uncurry {K : V} {F G : Dg} (p : Graded K F G) (y z : X) :
+private theorem graded_uncurry {K : V} {F G : Dg}
+    (p : GradedNatTrans ((Center.ofBraided V).obj K) F.toEnrichedFunctor G.toEnrichedFunctor)
+    (y z : X) :
     _ ◁ (β_ K (y ⟶[V] z)).hom ≫ (α_ _ _ _).inv ≫ act F y z ▷ K ≫ uncurry (p.app z) =
       (α_ (F.toEnrichedFunctor.obj y) K (y ⟶[V] z)).inv ≫ uncurry (p.app y) ▷ _ ≫
         act G y z := by
@@ -87,7 +89,8 @@ private theorem graded_uncurry {K : V} {F G : Dg} (p : Graded K F G) (y z : X) :
 def mkGraded {K : V} {F G : Dg}
     (app : ∀ y, F.toEnrichedFunctor.obj y ⊗ K ⟶ G.toEnrichedFunctor.obj y)
     (h : ∀ y z : X, _ ◁ (β_ K (y ⟶[V] z)).hom ≫ (α_ _ _ _).inv ≫ act F y z ▷ K ≫ app z =
-      (α_ _ _ _).inv ≫ app y ▷ _ ≫ act G y z) : Graded K F G where
+      (α_ _ _ _).inv ≫ app y ▷ _ ≫ act G y z) :
+    GradedNatTrans ((Center.ofBraided V).obj K) F.toEnrichedFunctor G.toEnrichedFunctor where
   app y := curry (app y)
   naturality y z := by
     apply uncurry_injective
@@ -105,12 +108,12 @@ def mkGradedRep (x : X) {K : V} {G : Dg}
     (app : ∀ y, (x ⟶[V] y) ⊗ K ⟶ G.toEnrichedFunctor.obj y)
     (h : ∀ y z : X, (x ⟶[V] y) ◁ (β_ K (y ⟶[V] z)).hom ≫ (α_ _ _ _).inv ≫
       eComp V x y z ▷ K ≫ app z = (α_ _ _ _).inv ≫ app y ▷ _ ≫ act G y z) :
-    Graded K (rep x) G :=
+    GradedNatTrans ((Center.ofBraided V).obj K) (rep x).toEnrichedFunctor G.toEnrichedFunctor :=
   mkGraded app (fun y z ↦ by rw [act_rep]; exact h y z)
 
 /-- The graded transformation out of `Hom(x, -)` determined by a grade-`K` element of `G x`. -/
 def yonedaGraded (x : X) (G : Dg) {K : V} (e : K ⟶ G.toEnrichedFunctor.obj x) :
-    Graded K (rep x) G :=
+    GradedNatTrans ((Center.ofBraided V).obj K) (rep x).toEnrichedFunctor G.toEnrichedFunctor :=
   mkGradedRep x (fun y ↦ (β_ (x ⟶[V] y) K).hom ≫ e ▷ _ ≫ act G x y) (fun y z ↦ by
     rw [comp_whiskerRight, comp_whiskerRight, Category.assoc, Category.assoc,
       ← act_assoc, associator_naturality_left_assoc, braiding_naturality_left_assoc,
@@ -123,7 +126,9 @@ theorem uncurry_yonedaGraded_app (x : X) (G : Dg) {K : V} (e : K ⟶ G.toEnriche
   uncurry_curry _
 
 /-- Evaluation of a graded transformation out of `Hom(x, -)` at the enriched identity of `x`. -/
-def yonedaEval {x : X} {G : Dg} {K : V} (p : Graded K (rep x) G) :
+def yonedaEval {x : X} {G : Dg} {K : V}
+    (p : GradedNatTrans ((Center.ofBraided V).obj K) (rep x).toEnrichedFunctor
+      G.toEnrichedFunctor) :
     K ⟶ G.toEnrichedFunctor.obj x :=
   (λ_ K).inv ≫ eId V x ▷ K ≫ uncurry (p.app x)
 
@@ -135,7 +140,9 @@ theorem yonedaEval_yonedaGraded (x : X) (G : Dg) {K : V} (e : K ⟶ G.toEnriched
     ← rightUnitor_inv_naturality_assoc, Iso.inv_hom_id, Category.comp_id]
 
 /-- Naturality of a graded transformation out of a representable, uncurried. -/
-private theorem graded_uncurry_rep {x : X} {K : V} {G : Dg} (p : Graded K (rep x) G) (y z : X) :
+private theorem graded_uncurry_rep {x : X} {K : V} {G : Dg}
+    (p : GradedNatTrans ((Center.ofBraided V).obj K) (rep x).toEnrichedFunctor
+      G.toEnrichedFunctor) (y z : X) :
     (x ⟶[V] y) ◁ (β_ K (y ⟶[V] z)).hom ≫ (α_ _ _ _).inv ≫ eComp V x y z ▷ K ≫
       uncurry (p.app z) =
         (α_ (x ⟶[V] y) K (y ⟶[V] z)).inv ≫ uncurry (p.app y) ▷ _ ≫ act G y z := by
@@ -145,7 +152,9 @@ private theorem graded_uncurry_rep {x : X} {K : V} {G : Dg} (p : Graded K (rep x
 
 /-- **Enriched Yoneda lemma**, at every grade: a graded transformation out of `Hom(x, -)`
 is determined by its value at the enriched identity of `x`. -/
-theorem eq_yonedaGraded {x : X} {G : Dg} {K : V} (p : Graded K (rep x) G) :
+theorem eq_yonedaGraded {x : X} {G : Dg} {K : V}
+    (p : GradedNatTrans ((Center.ofBraided V).obj K) (rep x).toEnrichedFunctor
+      G.toEnrichedFunctor) :
     p = yonedaGraded x G (yonedaEval p) := by
   ext y
   apply uncurry_injective
@@ -167,19 +176,21 @@ variable [HasProductsOfShape X V] [HasProductsOfShape (X × X) V] [HasEqualizers
 
 /-- The Yoneda evaluation of a generalized element of an enriched hom out of `Hom(x, -)`. -/
 def evalHom {x : X} {G : Dg} {K : V} (f : K ⟶ (rep x ⟶[V] G)) : K ⟶ G.toEnrichedFunctor.obj x :=
-  yonedaEval (diagramHomEquiv (rep x) G K f)
+  yonedaEval (diagramEnrichedHomEquiv (rep x).toEnrichedFunctor G.toEnrichedFunctor K f)
 
 theorem evalHom_eq {x : X} {G : Dg} {K : V} (f : K ⟶ (rep x ⟶[V] G)) :
-    evalHom f = (λ_ K).inv ≫ eId V x ▷ K ≫ uncurry (f ≫ diagramHomπ (rep x) G x) := by
-  rw [evalHom, yonedaEval, diagramHomEquiv_apply_app]
+    evalHom f = (λ_ K).inv ≫ eId V x ▷ K ≫
+      uncurry (f ≫ diagramEnrichedHomProjection (rep x).toEnrichedFunctor
+        G.toEnrichedFunctor x) := by
+  rw [evalHom, yonedaEval, diagramEnrichedHomEquiv_app]
 
 /-- The enriched Yoneda lemma: an element of the enriched hom out of `Hom(x, -)` is
 determined by its Yoneda evaluation. -/
 theorem evalHom_injective {x : X} {G : Dg} {K : V} {f g : K ⟶ (rep x ⟶[V] G)}
     (h : evalHom f = evalHom g) : f = g := by
-  apply (diagramHomEquiv (rep x) G K).injective
-  rw [eq_yonedaGraded (diagramHomEquiv (rep x) G K f),
-    eq_yonedaGraded (diagramHomEquiv (rep x) G K g)]
+  apply (diagramEnrichedHomEquiv (rep x).toEnrichedFunctor G.toEnrichedFunctor K).injective
+  rw [eq_yonedaGraded (diagramEnrichedHomEquiv (rep x).toEnrichedFunctor G.toEnrichedFunctor K f),
+    eq_yonedaGraded (diagramEnrichedHomEquiv (rep x).toEnrichedFunctor G.toEnrichedFunctor K g)]
   exact congrArg (yonedaGraded x G) h
 
 theorem evalHom_precomp {x : X} {G : Dg} {K L : V} (k : L ⟶ K) (f : K ⟶ (rep x ⟶[V] G)) :
@@ -190,7 +201,9 @@ theorem evalHom_precomp {x : X} {G : Dg} {K L : V} (k : L ⟶ K) (f : K ⟶ (rep
 theorem evalHom_comp {x x' : X} {G : Dg} {K L : V} (m : K ⟶ (rep x ⟶[V] rep x'))
     (n : L ⟶ (rep x' ⟶[V] G)) :
     evalHom ((m ⊗ₘ n) ≫ eComp V (rep x) (rep x') G) =
-      evalHom m ▷ L ≫ uncurry (n ≫ diagramHomπ (rep x') G x) := by
+      evalHom m ▷ L ≫
+        uncurry (n ≫ diagramEnrichedHomProjection (rep x').toEnrichedFunctor
+          G.toEnrichedFunctor x) := by
   rw [evalHom_eq, evalHom_eq, Category.assoc, diagram_eComp_π, tensorHom_comp_tensorHom_assoc]
   erw [uncurry_tensor_eComp]
   rw [leftUnitor_tensor_inv_assoc, associator_inv_naturality_left_assoc,
@@ -204,18 +217,20 @@ theorem evalHom_eId (x : X) : evalHom (eId V (rep x)) = eId V x := by
 
 /-- The action of the enriched Yoneda embedding on hom objects. -/
 def yonedaMap (x x' : X) : (EnrichedCategory.Hom x' x : V) ⟶ (rep (V := V) x ⟶[V] rep x') :=
-  diagramHomLift (yonedaGraded x (rep x') (𝟙 (EnrichedCategory.Hom x' x : V)))
+  (diagramEnrichedHomEquiv _ _ _).symm
+    (yonedaGraded x (rep x') (𝟙 (EnrichedCategory.Hom x' x : V)))
 
 @[simp]
 theorem evalHom_yonedaMap (x x' : X) : evalHom (yonedaMap (V := V) x x') = 𝟙 _ := by
-  rw [evalHom, yonedaMap, ← diagramHomEquiv_symm_apply, Equiv.apply_symm_apply,
+  rw [evalHom, yonedaMap, Equiv.apply_symm_apply,
     yonedaEval_yonedaGraded]
 
 theorem uncurry_yonedaMap_π (x x' y : X) :
-    uncurry (yonedaMap (V := V) x x' ≫ diagramHomπ (V := V) (A := V) (rep x) (rep x') y) =
+    uncurry (yonedaMap (V := V) x x' ≫ diagramEnrichedHomProjection (V := V) (A := V)
+      (rep x).toEnrichedFunctor (rep x').toEnrichedFunctor y) =
       (β_ (EnrichedCategory.Hom x y : V) (EnrichedCategory.Hom x' x : V)).hom ≫
         eComp V x' x y := by
-  rw [yonedaMap, diagramHomLift_π, uncurry_yonedaGraded_app, act_rep,
+  rw [yonedaMap, diagramEnrichedHomEquiv_symm_projection, uncurry_yonedaGraded_app, act_rep,
     MonoidalCategory.id_whiskerRight, Category.id_comp]
 
 /-- **The enriched Yoneda embedding** of the opposite of `X` into enriched diagrams
@@ -281,8 +296,8 @@ theorem isCofibrant_rep
 omit [SymmetricCategory V] in
 /-- A representable `Hom(x, -)` is fibrant in any model structure on enriched diagrams whose
 fibrations are the projective fibrations, when its values are fibrant. -/
-theorem isFibrant_rep (hfib : fibrations Dg = projectiveFibrations) (T : EnrichedTensors V V)
-    (x : X) (hx : ∀ y, IsFibrant (x ⟶[V] y)) : IsFibrant (rep (V := V) x) := by
+theorem isFibrant_rep (hfib : fibrations Dg = EnrichedFunctorCategory.projectiveFibrations)
+    (T : EnrichedTensors V V) (x : X) (hx : ∀ y, IsFibrant (x ⟶[V] y)) : IsFibrant (rep (V := V) x) := by
   rw [isFibrant_iff, fibration_iff, hfib]
   intro y
   let F := evaluation (V := V) (C := X) (A := V) y

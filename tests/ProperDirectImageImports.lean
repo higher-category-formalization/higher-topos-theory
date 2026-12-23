@@ -15,7 +15,8 @@ open scoped Simplicial
 universe u v
 
 example : List Lean.Name :=
-  [``IsKSheaf.comp_preimageCompactsNerve, ``kSheafDirectImage_kSheafEvaluation_assoc,
+  [``IsKSheaf.comp_preimageCompactsNerve, ``kSheafDirectImage_comp,
+    ``kSheafDirectImage_kSheafEvaluation_assoc,
     ``isPointwiseLeftKan_comp_preimageCompactOrOpen, ``compactOrOpenDirectImage_ι,
     ``compactOrOpenDirectImage_restrictionToSheaves_assoc,
     ``compactOrOpenDirectImage_restrictionToKSheaves_assoc,

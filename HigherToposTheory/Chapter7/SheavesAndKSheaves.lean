@@ -28,8 +28,9 @@ set `K(X) ∪ U(X)` of compact and open subsets, the following are equivalent:
 - *Universes.* In print `X` is small and `C` is large. Here `X` lies in the universe of the
   simplices of `C` and has the size of a type in the universe `v`, and `v` also bounds the filtered
   ∞-categories `I`. For `C = spaces.{v}` and a space `X : Type v` one applies the theorem to
-  `ULift.{v + 1} X`. Local compactness of `ULift.{v + 1} X` is not found by instance search. It
-  follows from `Homeomorph.ulift.isClosedEmbedding.locallyCompactSpace`.
+  `ULift.{v + 1} X`. Its local compactness follows from
+  `Homeomorph.ulift.isClosedEmbedding.locallyCompactSpace`. This is the instance
+  `locallyCompactSpace_ulift` in `SmallColimitsLeftExact`, a module which is not imported here.
 - *The diagrams.* The simplicial set `N(K(X) ∪ U(X))ᵒᵖ` is the nerve of the opposite of the
   partially ordered set `CompactOrOpen X`. The restrictions are `CompactOrOpen.iK X ≫ F` and
   `CompactOrOpen.iU X ≫ F`. The two Kan extensions are the pointwise ones of HTT Definition 4.3.2.2

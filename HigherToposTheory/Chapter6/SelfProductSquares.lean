@@ -21,6 +21,9 @@ the diagonal. All statements about squares hold in every quasicategory whose tar
 
 - `IsLimitDiagram.exists_isPullbackSquare_twoPoints`: a limit cone for the pair `(v, v)` in the
   slice over `y` gives a pullback square in `C` with both sides the structure map of `v`.
+- `IsLimitDiagram.exists_isPullbackSquare_pair` and `IsPullbackSquare.exists_isLimitDiagram_pair`:
+  products of two objects in the slice over `y` are the same as pullback squares over `y`.
+- `isPullbackSquare_comp_iff_of_isRightFibration`: right fibrations detect pullback squares.
 - `IsConstantConeMorphism.exists_isPullbackSquare_diagonal`: the constant pair is a section of both
   projections of this square.
 - `exists_isPullbackSquare_isSquareWithSides`: every cospan has a pullback square.
@@ -213,6 +216,12 @@ private theorem lowerLeg_inr : lowerLeg (coprod.inr : (Δ[0] : SSet.{u}) ⟶ two
 
 variable {C : SSet.{u}}
 
+private theorem isPullbackSquare_iff_pairCone (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
+    IsPullbackSquare σ ↔ IsLimitDiagram (pairConeIsoSquare.hom ≫ σ) := by
+  rw [IsPullbackSquare, isLimitDiagram_precomp_iso_iff twoDiscreteJoinZeroIsoHorn22,
+    ← Category.assoc]
+  rfl
+
 section SelfProduct
 
 variable {y : C _⦋0⦌} {v : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
@@ -322,7 +331,156 @@ theorem IsConstantConeMorphism.exists_isPullbackSquare_diagonal
   obtain ⟨S, hS, h⟩ := hlim.exists_isPullbackSquare_twoPoints hq h₁ h₂
   exact ⟨_, _, S, hS, h, hid h₁, hid h₂⟩
 
+/-- **Products in a slice are fibre products.** Let `q` be a limit cone for a pair `(v, w)` of
+objects of the slice of `C` over `y`, with projections `ev₁` and `ev₂`. Then the square in `C` with
+sides `ev₁`, `ev₂` and the structure maps of `v` and `w` is a pullback square. -/
+theorem IsLimitDiagram.exists_isPullbackSquare_pair
+    {w : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌}
+    (hlim : IsLimitDiagram q)
+    (hq : simplicialJoinInr _ _ ≫ q = coprod.desc (SSet.const v) (SSet.const w))
+    {ev₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) twoPoints ≫ q)) v}
+    {ev₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) twoPoints ≫ q)) w}
+    (h₁ : SSet.yonedaEquiv.symm ev₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ coprod.inl) ≫ q)
+    (h₂ : SSet.yonedaEquiv.symm ev₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ coprod.inr) ≫ q) :
+    ∃ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ ∧
+      IsSquareWithSides σ (ev₁.map (simplicialOvercategoryProjection _))
+        (ev₂.map (simplicialOvercategoryProjection _)) (overVertexEdgeStruct y v)
+        (overVertexEdgeStruct y w) := by
+  have hs (u) : SSet.yonedaEquiv.symm (overVertexEdgeStruct y u).edge = overVertexEdge y u :=
+    Equiv.symm_apply_apply _ _
+  have hl {i : (Δ[0] : SSet.{u}) ⟶ twoPoints} {u} (hi : i ≫ simplicialJoinInr _ _ ≫ q =
+      SSet.const u) : lowerLeg i ≫ overcategoryAmbientCone (SSet.const y) q =
+        overVertexEdge y u := by
+    rw [lowerLeg, Category.assoc, Category.assoc, simplicialJoinInr_overcategoryAmbientCone,
+      ← overcategoryJoinDiagram_comp, hi, overVertexEdge,
+      simplicialOvercategoryVertexEquiv_apply_val]
+    exact congrArg (fun k ↦ _ ≫ overcategoryJoinDiagram _ k) (SSet.yonedaEquiv_symm_zero u).symm
+  have key {e : (Δ[1] : SSet.{u}) ⟶ _} {f : (Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1]}
+      (h : e ≫ pairConeIsoSquare.hom = f) :
+      f ≫ pairConeIsoSquare.inv ≫ overcategoryAmbientCone (SSet.const y) q =
+        e ≫ overcategoryAmbientCone (SSet.const y) q := by
+    rw [← h, Category.assoc, Iso.hom_inv_id_assoc]
+  refine ⟨pairConeIsoSquare.inv ≫ overcategoryAmbientCone (SSet.const y) q, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [isPullbackSquare_iff_pairCone, Iso.hom_inv_id_assoc]
+    exact (isLimitDiagram_overcategory_iff _ q).1 hlim
+  · rw [key upperLeg_inl, upperLeg_ambientCone, ← h₁, SSet.yonedaEquiv_symm_comp]
+    rfl
+  · rw [key upperLeg_inr, upperLeg_ambientCone, ← h₂, SSet.yonedaEquiv_symm_comp]
+    rfl
+  · rw [key lowerLeg_inl, hl (by rw [hq, coprod.inl_desc]), hs]
+  · rw [key lowerLeg_inr, hl (by rw [hq, coprod.inr_desc]), hs]
+
+private theorem exists_edge_leg {S E : SSet.{u}} {d : S ⟶ E}
+    {q : simplicialJoin (Δ[0] : SSet.{u}) S ⟶ E} (hq : simplicialJoinInr _ _ ≫ q = d)
+    (i : (Δ[0] : SSet.{u}) ⟶ S) {x : E _⦋0⦌} (hi : i ≫ d = SSet.const x) :
+    ∃ ev : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) S ≫ q)) x,
+      SSet.yonedaEquiv.symm ev.edge = (simplicialJoinStdIso 0 0).inv ≫
+        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ i) ≫ q := by
+  refine ⟨Edge.mk (SSet.yonedaEquiv ((simplicialJoinStdIso 0 0).inv ≫
+    simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ i) ≫ q)) ?_ ?_,
+      Equiv.symm_apply_apply _ _⟩
+  · rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc,
+      CechTruncation.δ_one_comp_simplicialJoinStdIso_inv, ← Category.assoc,
+      simplicialJoinInl_naturality, Category.id_comp]
+  · rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc,
+      CechTruncation.δ_zero_comp_simplicialJoinStdIso_inv, ← Category.assoc,
+      simplicialJoinInr_naturality, Category.assoc, hq, hi, SSet.yonedaEquiv_const]
+
+/-- **Fibre products are products in a slice.** Conversely, every pullback square in `C`
+```
+z ⟶ b
+|   |
+a ⟶ y
+```
+is the image of a limit cone in the slice over `y` for the pair of objects `a ⟶ y` and `b ⟶ y`. -/
+theorem IsPullbackSquare.exists_isLimitDiagram_pair {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
+    (hσ : IsPullbackSquare σ) {z a b : C _⦋0⦌} {f' : Edge z a} {g' : Edge z b} {f : Edge a y}
+    {g : Edge b y} (h : IsSquareWithSides σ f' g' f g) :
+    ∃ (q : simplicialJoin (Δ[0] : SSet.{u}) twoPoints ⟶
+          simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C))
+      (ev₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) twoPoints ≫ q))
+        (overcategoryVertex f))
+      (ev₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) twoPoints ≫ q))
+        (overcategoryVertex g)),
+      IsLimitDiagram q ∧ simplicialJoinInr _ _ ≫ q =
+          coprod.desc (SSet.const (overcategoryVertex f)) (SSet.const (overcategoryVertex g)) ∧
+        SSet.yonedaEquiv.symm ev₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ coprod.inl) ≫ q ∧
+        SSet.yonedaEquiv.symm ev₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+          simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ coprod.inr) ≫ q ∧
+        (ev₁.map (simplicialOvercategoryProjection _)).edge = f'.edge ∧
+        (ev₂.map (simplicialOvercategoryProjection _)).edge = g'.edge := by
+  let P : SSet.{u} := Δ[0]
+  let c : simplicialJoin P (simplicialJoin twoPoints P) ⟶ C := pairConeIsoSquare.hom ≫ σ
+  have hy : simplicialJoinInr twoPoints P ≫ simplicialJoinInr P _ ≫ c = SSet.const y := by
+    have h₀ := congrArg (stdSimplex.δ 0 ≫ ·) h.bottom
+    rw [Edge.δ_zero_yonedaEquiv_symm, ← Category.assoc] at h₀
+    dsimp only [c, P]
+    rw [← Category.assoc (simplicialJoinInr (Δ[0] : SSet.{u}) _), ← Category.assoc,
+      corner_pairConeIsoSquare, ← SSet.yonedaEquiv_symm_zero y, h₀]
+    congr 1
+    apply square_vertex_ext
+    rfl
+  have hinr : simplicialJoinInr (simplicialJoin P twoPoints) P ≫ (joinAssoc P twoPoints P).hom =
+      simplicialJoinInr twoPoints P ≫ simplicialJoinInr P _ := by
+    rw [← Iso.eq_comp_inv, Category.assoc, inr_joinAssoc_inv, simplicialJoinInr_naturality,
+      Category.id_comp]
+  let q : simplicialJoin P twoPoints ⟶ simplicialOvercategory (SSet.const y : P ⟶ C) :=
+    (simplicialOvercategoryHomEquiv _ _).symm ⟨(joinAssoc P twoPoints P).hom ≫ c, by
+      rw [← Category.assoc, hinr, Category.assoc, hy]⟩
+  have hqc : overcategoryAmbientCone (SSet.const y) q = pairConeIsoSquare.hom ≫ σ := by
+    rw [overcategoryAmbientCone, overcategoryJoinDiagram, Equiv.apply_symm_apply,
+      Iso.inv_hom_id_assoc]
+  have hpt {i : (Δ[0] : SSet.{u}) ⟶ twoPoints} {d : C _⦋0⦌} {e : Edge d y}
+      (he : lowerLeg i ≫ pairConeIsoSquare.hom ≫ σ = SSet.yonedaEquiv.symm e.edge) :
+      i ≫ simplicialJoinInr _ _ ≫ q = SSet.const (overcategoryVertex e) := by
+    apply (simplicialOvercategoryHomEquiv _ _).injective
+    apply Subtype.ext
+    change overcategoryJoinDiagram _ _ = overcategoryJoinDiagram _ _
+    have hv : overcategoryJoinDiagram (SSet.const y) (SSet.const (overcategoryVertex e)) =
+        (simplicialJoinStdIso.{u} 0 0).hom ≫ SSet.yonedaEquiv.symm e.edge := by
+      rw [← SSet.yonedaEquiv_symm_zero (overcategoryVertex e)]
+      exact (simplicialOvercategoryVertexEquiv_apply_val _ _).symm.trans
+        (simplicialOvercategoryVertexEquiv_overcategoryVertex e)
+    rw [overcategoryJoinDiagram_comp, ← simplicialJoinInr_overcategoryAmbientCone, hqc, hv, ← he,
+      lowerLeg]
+    simp only [Category.assoc]
+    exact (Iso.hom_inv_id_assoc (simplicialJoinStdIso.{u} 0 0) _).symm
+  have hi₁ : coprod.inl ≫ simplicialJoinInr _ _ ≫ q = SSet.const (overcategoryVertex f) :=
+    hpt (by rw [← Category.assoc, lowerLeg_inl, h.bottom])
+  have hi₂ : coprod.inr ≫ simplicialJoinInr _ _ ≫ q = SSet.const (overcategoryVertex g) :=
+    hpt (by rw [← Category.assoc, lowerLeg_inr, h.right])
+  obtain ⟨ev₁, h₁⟩ := exists_edge_leg (q := q) rfl coprod.inl hi₁
+  obtain ⟨ev₂, h₂⟩ := exists_edge_leg (q := q) rfl coprod.inr hi₂
+  have hleg {i : (Δ[0] : SSet.{u}) ⟶ twoPoints} {d : _} {ev : Edge (SSet.yonedaEquiv
+      (simplicialJoinInl (Δ[0] : SSet.{u}) twoPoints ≫ q)) d}
+      (h : SSet.yonedaEquiv.symm ev.edge = (simplicialJoinStdIso 0 0).inv ≫
+        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ i) ≫ q) :
+      SSet.yonedaEquiv.symm (ev.map (simplicialOvercategoryProjection _)).edge =
+        upperLeg i ≫ pairConeIsoSquare.hom ≫ σ := by
+    rw [← hqc, upperLeg_ambientCone, ← h, SSet.yonedaEquiv_symm_comp]
+    rfl
+  refine ⟨q, ev₁, ev₂, ?_, coprod.hom_ext ?_ ?_, h₁, h₂, ?_, ?_⟩
+  · rw [isLimitDiagram_overcategory_iff, hqc]
+    exact (isPullbackSquare_iff_pairCone σ).1 hσ
+  · rw [hi₁, coprod.inl_desc]
+  · rw [hi₂, coprod.inr_desc]
+  · apply SSet.yonedaEquiv.symm.injective
+    rw [hleg h₁, ← Category.assoc, upperLeg_inl, h.left]
+  · apply SSet.yonedaEquiv.symm.injective
+    rw [hleg h₂, ← Category.assoc, upperLeg_inr, h.top]
+
 end SelfProduct
+
+/-- Right fibrations, for example projections of slices, preserve and detect pullback squares. The
+target is not assumed to have pullbacks. -/
+theorem isPullbackSquare_comp_iff_of_isRightFibration {D : SSet.{u}} [C.Quasicategory]
+    [D.Quasicategory] {F : C ⟶ D} (hF : IsRightFibration F)
+    (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) : IsPullbackSquare (σ ≫ F) ↔ IsPullbackSquare σ := by
+  rw [isPullbackSquare_iff_pairCone, isPullbackSquare_iff_pairCone, ← Category.assoc]
+  exact (hF.isLimitDiagram_iff_comp_rightCone _).symm
 
 /-! ### Squares with prescribed sides -/
 

@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter1.EnrichedDiagramFree
+public import HigherToposTheory.Chapter1.EnrichedDiagramHomObjects
 public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 public import Mathlib.CategoryTheory.Limits.Shapes.Products
@@ -123,16 +124,16 @@ private theorem Commutes.vertical_id {K : V} {X Y : A} (p : K ⟶ (X ⟶[V] Y)) 
   simp only [Commutes, compose_id_left, compose_id_right, braiding_tensorUnit_left,
     assoc, Iso.inv_hom_id_assoc]
 
-/-- A family with an enriched naturality square of grade `K`. -/
-abbrev Graded (K : V) (F G : D) :=
-  GradedNatTrans ((Center.ofBraided V).obj K) F.toEnrichedFunctor G.toEnrichedFunctor
-
-private theorem gradedCondition {F G : D} {K : V} (p : Graded K F G) (x y : C) :
+private theorem gradedCondition {F G : D} {K : V}
+    (p : GradedNatTrans ((Center.ofBraided V).obj K) F.toEnrichedFunctor G.toEnrichedFunctor)
+    (x y : C) :
     Commutes (F.toEnrichedFunctor.map x y) (G.toEnrichedFunctor.map x y) (p.app x) (p.app y) :=
   p.naturality x y
 
 private def gradedCompose {K L : V} {F G H : D}
-    (p : Graded K F G) (q : Graded L G H) : Graded (K ⊗ L) F H where
+    (p : GradedNatTrans ((Center.ofBraided V).obj K) F.toEnrichedFunctor G.toEnrichedFunctor)
+    (q : GradedNatTrans ((Center.ofBraided V).obj L) G.toEnrichedFunctor H.toEnrichedFunctor) :
+    GradedNatTrans ((Center.ofBraided V).obj (K ⊗ L)) F.toEnrichedFunctor H.toEnrichedFunctor where
   app x := p.app x ⋆ q.app x
   naturality x y := (gradedCondition p x y).vertical (gradedCondition q x y)
 
@@ -160,7 +161,9 @@ private theorem unitGrade_condition {F G : D}
   rw [Commutes, compose_ordinary_right, compose_ordinary_left, braiding_tensorUnit_left,
     assoc, Iso.inv_hom_id_assoc, cancel_epi]
 
-private def unitGradeEquiv (F G : D) : (F ⟶ G) ≃ Graded (𝟙_ V) F G where
+private def unitGradeEquiv (F G : D) :
+    (F ⟶ G) ≃ GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) F.toEnrichedFunctor
+      G.toEnrichedFunctor where
   toFun f := ⟨fun x ↦ eHomEquiv V (component f x), fun x y ↦
     (unitGrade_condition (component f) x y).mpr (component_naturality f x y)⟩
   invFun p := homOfOrdinaryComponents (fun x ↦ (eHomEquiv V).symm (p.app x)) (fun x y ↦
@@ -175,174 +178,118 @@ private def unitGradeEquiv (F G : D) : (F ⟶ G) ≃ Graded (𝟙_ V) F G where
 
 section Enrichment
 
-variable [MonoidalClosed V]
-
-private abbrev naturalityObject (F G : D) (xy : C × C) : V :=
-  (ihom (xy.1 ⟶[V] xy.2)).obj (F.toEnrichedFunctor.obj xy.1 ⟶[V] G.toEnrichedFunctor.obj xy.2)
-
-variable [HasProductsOfShape C V] [HasProductsOfShape (C × C) V]
+variable [MonoidalClosed V] [HasProductsOfShape C V] [HasProductsOfShape (C × C) V]
   [HasEqualizers V]
 
-private abbrev homProduct (F G : D) : V :=
-  ∏ᶜ fun x : C ↦ (F.toEnrichedFunctor.obj x ⟶[V] G.toEnrichedFunctor.obj x)
+/-- A map to the enriched hom of diagrams is determined by its components. -/
+theorem diagramEnrichedHom_ext {P Q : EnrichedFunctor V C A} {K : V}
+    {f g : K ⟶ diagramEnrichedHom P Q}
+    (eq : ∀ x, f ≫ diagramEnrichedHomProjection P Q x = g ≫ diagramEnrichedHomProjection P Q x) :
+    f = g :=
+  (diagramEnrichedHomEquiv P Q K).injective (GradedNatTrans.ext (funext fun x ↦ by
+    rw [diagramEnrichedHomEquiv_app, diagramEnrichedHomEquiv_app, eq x]))
 
-private def naturalityLeft (F G : D) : homProduct F G ⟶ ∏ᶜ (naturalityObject F G) :=
-  Pi.lift fun (x, y) ↦ MonoidalClosed.curry
-    (F.toEnrichedFunctor.map x y ⋆ Pi.π _ y)
-
-private def naturalityRight (F G : D) : homProduct F G ⟶ ∏ᶜ (naturalityObject F G) :=
-  Pi.lift fun (x, y) ↦ MonoidalClosed.curry
-    ((β_ (homProduct F G) (x ⟶[V] y)).inv ≫ (Pi.π _ x ⋆ G.toEnrichedFunctor.map x y))
-
-/-- The enriched end of the hom objects, with the enriched naturality equations imposed. -/
-def diagramHom (F G : D) : V := equalizer (naturalityLeft F G) (naturalityRight F G)
-
-/-- Projection of the enriched hom to one component. -/
-def diagramHomπ (F G : D) (x : C) :
-    diagramHom F G ⟶ (F.toEnrichedFunctor.obj x ⟶[V] G.toEnrichedFunctor.obj x) :=
-  equalizer.ι _ _ ≫ Pi.π _ x
-
-omit [HasEqualizers V] in
-private theorem diagramHom_condition {F G : D} {K : V} (f : K ⟶ homProduct F G) :
-    f ≫ naturalityLeft F G = f ≫ naturalityRight F G ↔
-      ∀ x y : C, Commutes (F.toEnrichedFunctor.map x y) (G.toEnrichedFunctor.map x y)
-        (f ≫ Pi.π _ x) (f ≫ Pi.π _ y) := by
-  have atPair (x y : C) :
-      f ≫ (naturalityLeft F G ≫ Pi.π _ (x, y)) =
-        f ≫ (naturalityRight F G ≫ Pi.π _ (x, y)) ↔
-      Commutes (F.toEnrichedFunctor.map x y) (G.toEnrichedFunctor.map x y)
-        (f ≫ Pi.π _ x) (f ≫ Pi.π _ y) := by
-    simp only [naturalityLeft, naturalityRight, Pi.lift_comp_π]
-    rw [← MonoidalClosed.curry_natural_left, ← MonoidalClosed.curry_natural_left,
-      MonoidalClosed.curry_injective.eq_iff, compose_pre_right, Commutes]
-    rw [← cancel_epi (β_ K (x ⟶[V] y)).hom, ← braiding_naturality_left_assoc,
-      Iso.hom_inv_id_assoc, compose_pre_left]
-  constructor
-  · intro h x y
-    exact (atPair x y).mp (by rw [← assoc, ← assoc, h])
-  · intro h
-    apply Pi.hom_ext
-    rintro ⟨x, y⟩
-    simpa only [assoc] using (atPair x y).mpr (h x y)
-
-/-- A map to the enriched hom is determined by its components. -/
-theorem diagramHom_ext {F G : D} {K : V} {f g : K ⟶ diagramHom F G}
-    (eq : ∀ x, f ≫ diagramHomπ F G x = g ≫ diagramHomπ F G x) : f = g := by
-  apply (cancel_mono (equalizer.ι (naturalityLeft F G) (naturalityRight F G))).mp
-  apply Pi.hom_ext
-  intro x
-  simpa only [diagramHomπ, assoc] using eq x
-
-/-- The graded natural transformation given by the projections of the enriched hom. -/
-def diagramHomGraded (F G : D) : Graded (diagramHom F G) F G where
-  app := diagramHomπ F G
-  naturality := (diagramHom_condition _).mp (equalizer.condition _ _)
-
-/-- Assemble a graded natural transformation into a map to the enriched hom. -/
-def diagramHomLift {F G : D} {K : V} (p : Graded K F G) : K ⟶ diagramHom F G :=
-  equalizer.lift (Pi.lift p.app)
-    ((diagramHom_condition _).mpr fun x y ↦ by
-      simpa only [Pi.lift_comp_π] using gradedCondition p x y)
-
+/-- The components of the map assembled from a graded natural transformation. -/
 @[reassoc (attr := simp)]
-theorem diagramHomLift_π {F G : D} {K : V} (p : Graded K F G) (x : C) :
-    diagramHomLift p ≫ diagramHomπ F G x = p.app x := by
-  rw [diagramHomLift, diagramHomπ, equalizer.lift_ι_assoc, Pi.lift_comp_π]
-
-/-- The enriched hom represents graded natural transformations, at every grade. -/
-def diagramHomEquiv (F G : D) (K : V) : (K ⟶ diagramHom F G) ≃ Graded K F G where
-  toFun f := ⟨fun x ↦ f ≫ diagramHomπ F G x, fun x y ↦
-    (gradedCondition (diagramHomGraded F G) x y).pre_vertical f⟩
-  invFun := diagramHomLift
-  left_inv f := diagramHom_ext fun x ↦ diagramHomLift_π ⟨_, fun y z ↦
-    (gradedCondition (diagramHomGraded F G) y z).pre_vertical f⟩ x
-  right_inv p := GradedNatTrans.ext (funext fun x ↦ diagramHomLift_π p x)
-
-@[simp]
-theorem diagramHomEquiv_apply_app (F G : D) {K : V} (f : K ⟶ diagramHom F G) (x : C) :
-    (diagramHomEquiv F G K f).app x = f ≫ diagramHomπ F G x := by
-  rw [diagramHomEquiv, Equiv.coe_fn_mk]
-
-@[simp]
-theorem diagramHomEquiv_symm_apply (F G : D) {K : V} (p : Graded K F G) :
-    (diagramHomEquiv F G K).symm p = diagramHomLift p := by
-  rw [diagramHomEquiv, Equiv.coe_fn_symm_mk]
+theorem diagramEnrichedHomEquiv_symm_projection {P Q : EnrichedFunctor V C A} {K : V}
+    (p : GradedNatTrans ((Center.ofBraided V).obj K) P Q) (x : C) :
+    (diagramEnrichedHomEquiv P Q K).symm p ≫ diagramEnrichedHomProjection P Q x = p.app x := by
+  rw [← diagramEnrichedHomEquiv_app, Equiv.apply_symm_apply]
 
 /-- The enriched identity of a diagram, induced by its component identities. -/
-def diagramId (F : D) : 𝟙_ V ⟶ diagramHom F F :=
-  diagramHomLift ⟨fun x ↦ eId V (F.toEnrichedFunctor.obj x), fun x y ↦
+def diagramId (F : D) : 𝟙_ V ⟶ diagramEnrichedHom F.toEnrichedFunctor F.toEnrichedFunctor :=
+  (diagramEnrichedHomEquiv _ _ _).symm ⟨fun x ↦ eId V (F.toEnrichedFunctor.obj x), fun x y ↦
     Commutes.vertical_id (F.toEnrichedFunctor.map x y)⟩
 
 /-- The enriched composition induced by componentwise composition. -/
-def diagramComp (F G H : D) : diagramHom F G ⊗ diagramHom G H ⟶ diagramHom F H :=
-  diagramHomLift (gradedCompose (diagramHomGraded F G) (diagramHomGraded G H))
+def diagramComp (F G H : D) :
+    diagramEnrichedHom F.toEnrichedFunctor G.toEnrichedFunctor ⊗
+        diagramEnrichedHom G.toEnrichedFunctor H.toEnrichedFunctor ⟶
+      diagramEnrichedHom F.toEnrichedFunctor H.toEnrichedFunctor :=
+  (diagramEnrichedHomEquiv _ _ _).symm
+    (gradedCompose (diagramEnrichedHomEquiv _ _ _ (𝟙 _)) (diagramEnrichedHomEquiv _ _ _ (𝟙 _)))
 
-/-- The enrichment of the original category of genuine enriched transformations. -/
+private theorem diagramComp_projection (F G H : D) (x : C) :
+    diagramComp F G H ≫ diagramEnrichedHomProjection _ _ x =
+      diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x ⋆
+        diagramEnrichedHomProjection G.toEnrichedFunctor H.toEnrichedFunctor x := by
+  rw [diagramComp, diagramEnrichedHomEquiv_symm_projection]
+  change ((diagramEnrichedHomEquiv _ _ _ (𝟙 _)).app x ⋆
+    (diagramEnrichedHomEquiv _ _ _ (𝟙 _)).app x) = _
+  rw [diagramEnrichedHomEquiv_app, diagramEnrichedHomEquiv_app, id_comp, id_comp]
+
+private theorem diagramId_projection (F : D) (x : C) :
+    diagramId F ≫ diagramEnrichedHomProjection _ _ x = eId V (F.toEnrichedFunctor.obj x) := by
+  rw [diagramId, diagramEnrichedHomEquiv_symm_projection]
+
+/-- The enrichment of the original category of genuine enriched transformations,
+with the enriched hom objects `diagramEnrichedHom`. -/
 instance diagramEnrichedCategory : EnrichedCategory V D where
-  Hom := diagramHom
+  Hom F G := diagramEnrichedHom F.toEnrichedFunctor G.toEnrichedFunctor
   id := by exact diagramId
   comp := by exact diagramComp
   id_comp F G := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro x
-    simp only [assoc, id_comp, diagramComp, diagramHomLift_π, gradedCompose, diagramHomGraded,
-      compose_pre_left, diagramId, diagramHomLift_π, compose_id_left,
-      Iso.inv_hom_id_assoc]
+    simp only [assoc, id_comp, diagramComp_projection, compose_pre_left, diagramId_projection,
+      compose_id_left, Iso.inv_hom_id_assoc]
   comp_id F G := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro x
-    simp only [assoc, id_comp, diagramComp, diagramHomLift_π, gradedCompose, diagramHomGraded,
-      compose_pre_right, diagramId, diagramHomLift_π, compose_id_right,
-      Iso.inv_hom_id_assoc]
+    simp only [assoc, id_comp, diagramComp_projection, compose_pre_right, diagramId_projection,
+      compose_id_right, Iso.inv_hom_id_assoc]
   assoc F G H I := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro x
-    simp only [assoc, diagramComp, diagramHomLift_π, gradedCompose, diagramHomGraded,
-      compose_pre_left, compose_pre_right]
+    simp only [assoc, diagramComp_projection, compose_pre_left, compose_pre_right]
     rw [← compose_assoc, Iso.inv_hom_id_assoc]
 
 @[reassoc (attr := simp)]
 theorem diagram_eId_π (F : D) (x : C) :
-    eId V F ≫ diagramHomπ F F x = eId V (F.toEnrichedFunctor.obj x) :=
-  diagramHomLift_π _ x
+    eId V F ≫ diagramEnrichedHomProjection F.toEnrichedFunctor F.toEnrichedFunctor x =
+      eId V (F.toEnrichedFunctor.obj x) :=
+  diagramId_projection F x
 
 @[reassoc (attr := simp)]
 theorem diagram_eComp_π (F G H : D) (x : C) :
-    eComp V F G H ≫ diagramHomπ F H x =
-      (diagramHomπ F G x ⊗ₘ diagramHomπ G H x) ≫ eComp V _ _ _ :=
-  diagramHomLift_π _ x
+    eComp V F G H ≫ diagramEnrichedHomProjection F.toEnrichedFunctor H.toEnrichedFunctor x =
+      (diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x ⊗ₘ
+        diagramEnrichedHomProjection G.toEnrichedFunctor H.toEnrichedFunctor x) ≫ eComp V _ _ _ :=
+  diagramComp_projection F G H x
 
 /-- Ordinary enriched transformations are the unit elements of the diagram hom. -/
-def ordinaryHomEquiv (F G : D) : (F ⟶ G) ≃ (𝟙_ V ⟶ diagramHom F G) :=
-  (unitGradeEquiv F G).trans (diagramHomEquiv F G _).symm
+def ordinaryHomEquiv (F G : D) :
+    (F ⟶ G) ≃ (𝟙_ V ⟶ diagramEnrichedHom F.toEnrichedFunctor G.toEnrichedFunctor) :=
+  (unitGradeEquiv F G).trans (diagramEnrichedHomEquiv _ _ _).symm
 
-private theorem ordinaryHomEquiv_π {F G : D} (f : F ⟶ G) (x : C) :
-    ordinaryHomEquiv F G f ≫ diagramHomπ F G x = eHomEquiv V (component f x) :=
-  by
-    change diagramHomLift (unitGradeEquiv F G f) ≫ _ = _
-    rw [diagramHomLift_π]
-    rfl
+private theorem ordinaryHomEquiv_projection {F G : D} (f : F ⟶ G) (x : C) :
+    ordinaryHomEquiv F G f ≫ diagramEnrichedHomProjection _ _ x =
+      eHomEquiv V (component f x) := by
+  rw [ordinaryHomEquiv, Equiv.trans_apply, diagramEnrichedHomEquiv_symm_projection]
+  rfl
 
 instance diagramEnrichedOrdinaryCategory : EnrichedOrdinaryCategory V D where
   toEnrichedCategory := diagramEnrichedCategory
   homEquiv {F G} := by exact ordinaryHomEquiv F G
   homEquiv_id F := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro x
-    exact (ordinaryHomEquiv_π (𝟙 F) x).trans (by rw [component_id, eHomEquiv_id, diagram_eId_π])
+    exact (ordinaryHomEquiv_projection (𝟙 F) x).trans
+      (by rw [component_id, eHomEquiv_id, diagram_eId_π])
   homEquiv_comp {F G H} f g := by
-    apply diagramHom_ext
+    apply diagramEnrichedHom_ext
     intro x
-    refine (ordinaryHomEquiv_π (f ≫ g) x).trans ?_
+    refine (ordinaryHomEquiv_projection (f ≫ g) x).trans ?_
     simp only [component_comp, eHomEquiv_comp, assoc, diagram_eComp_π]
     rw [tensorHom_comp_tensorHom_assoc]
-    erw [ordinaryHomEquiv_π f x, ordinaryHomEquiv_π g x]
+    erw [ordinaryHomEquiv_projection f x, ordinaryHomEquiv_projection g x]
 
 /-- The ordinary-category bijection for the diagram enrichment is componentwise. -/
 @[reassoc (attr := simp)]
 theorem diagram_eHomEquiv_π {F G : D} (f : F ⟶ G) (x : C) :
-    eHomEquiv V f ≫ diagramHomπ F G x = eHomEquiv V (component f x) :=
-  ordinaryHomEquiv_π f x
+    eHomEquiv V f ≫ diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x =
+      eHomEquiv V (component f x) :=
+  ordinaryHomEquiv_projection f x
 
 end Enrichment
 
@@ -466,12 +413,16 @@ theorem pointwiseCotensor_obj (F : D) (K : V) (x : C) :
   rfl
 
 /-- The components of the tensor unit form a graded enriched transformation. -/
-def pointwiseTensorUnit (F : D) (K : V) : Graded K F (pointwiseDiagramTensor T F K) where
+def pointwiseTensorUnit (F : D) (K : V) :
+    GradedNatTrans ((Center.ofBraided V).obj K) F.toEnrichedFunctor
+      (pointwiseDiagramTensor T F K).toEnrichedFunctor where
   app x := T.unit (F.toEnrichedFunctor.obj x) K
   naturality x y := tensorHomMap_condition T K (F.toEnrichedFunctor.map x y)
 
 /-- The components of the cotensor counit form a graded enriched transformation. -/
-def pointwiseCotensorCounit (F : D) (K : V) : Graded K (pointwiseCotensor S F K) F where
+def pointwiseCotensorCounit (F : D) (K : V) :
+    GradedNatTrans ((Center.ofBraided V).obj K) (pointwiseCotensor S F K).toEnrichedFunctor
+      F.toEnrichedFunctor where
   app x := S.counit (F.toEnrichedFunctor.obj x) K
   naturality x y := cotensorHomMap_condition S K (F.toEnrichedFunctor.map x y)
 
@@ -499,79 +450,93 @@ variable [MonoidalClosed V] [HasProductsOfShape C V] [HasProductsOfShape (C × C
   [HasEqualizers V]
 
 private theorem tensorTranspose_π (T : EnrichedTensors V A) (F G : D) (K L : V)
-    (f : L ⟶ diagramHom (pointwiseDiagramTensor T F K) G) (x : C) :
-    (diagramHomLift (pointwiseTensorUnit T F K) ⊗ₘ f) ≫ eComp V _ _ G ≫ diagramHomπ F G x =
-      T.unit _ K ⋆ (f ≫ diagramHomπ (pointwiseDiagramTensor T F K) G x) := by
-  rw [diagram_eComp_π, tensorHom_comp_tensorHom_assoc, diagramHomLift_π]
+    (f : L ⟶ diagramEnrichedHom (pointwiseDiagramTensor T F K).toEnrichedFunctor
+      G.toEnrichedFunctor) (x : C) :
+    ((diagramEnrichedHomEquiv _ _ _).symm (pointwiseTensorUnit T F K) ⊗ₘ f) ≫ eComp V _ _ G ≫
+        diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x =
+      T.unit _ K ⋆ (f ≫ diagramEnrichedHomProjection
+        (pointwiseDiagramTensor T F K).toEnrichedFunctor G.toEnrichedFunctor x) := by
+  rw [diagram_eComp_π, tensorHom_comp_tensorHom_assoc, diagramEnrichedHomEquiv_symm_projection]
   rfl
 
 private theorem cotensorTranspose_π (S : EnrichedCotensors V A) (F G : D) (K L : V)
-    (f : L ⟶ diagramHom F (pointwiseCotensor S G K)) (x : C) :
-    (f ⊗ₘ diagramHomLift (pointwiseCotensorCounit S G K)) ≫ eComp V F _ _ ≫ diagramHomπ F G x =
-      (f ≫ diagramHomπ F (pointwiseCotensor S G K) x) ⋆ S.counit _ K := by
-  rw [diagram_eComp_π, tensorHom_comp_tensorHom_assoc, diagramHomLift_π]
+    (f : L ⟶ diagramEnrichedHom F.toEnrichedFunctor
+      (pointwiseCotensor S G K).toEnrichedFunctor) (x : C) :
+    (f ⊗ₘ (diagramEnrichedHomEquiv _ _ _).symm (pointwiseCotensorCounit S G K)) ≫ eComp V F _ _ ≫
+        diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x =
+      (f ≫ diagramEnrichedHomProjection F.toEnrichedFunctor
+        (pointwiseCotensor S G K).toEnrichedFunctor x) ⋆ S.counit _ K := by
+  rw [diagram_eComp_π, tensorHom_comp_tensorHom_assoc, diagramEnrichedHomEquiv_symm_projection]
   rfl
 
 /-- The actual enriched tensor of diagrams, with its pointwise unit. -/
 @[expose] def diagramTensors (T : EnrichedTensors V A) : EnrichedTensors V D where
   tensor := pointwiseDiagramTensor T
-  unit F K := diagramHomLift (pointwiseTensorUnit T F K)
+  unit F K := (diagramEnrichedHomEquiv _ _ _).symm (pointwiseTensorUnit T F K)
   represents F G K L := by
     constructor
     · intro f g eq
-      apply diagramHom_ext
+      apply diagramEnrichedHom_ext
       intro x
       apply (T.equiv (F.toEnrichedFunctor.obj x)).injective
-      change T.unit _ K ⋆ (f ≫ diagramHomπ _ G x) = T.unit _ K ⋆ (g ≫ diagramHomπ _ G x)
-      have h := congrArg (fun t ↦ t ≫ diagramHomπ F G x) eq
+      change T.unit _ K ⋆ (f ≫ diagramEnrichedHomProjection _ _ x) =
+        T.unit _ K ⋆ (g ≫ diagramEnrichedHomProjection _ _ x)
+      have h := congrArg (fun t ↦ t ≫ diagramEnrichedHomProjection _ G.toEnrichedFunctor x) eq
       simpa only [assoc, tensorTranspose_π] using h
     · intro f
-      let p := diagramHomEquiv F G (K ⊗ L) f
+      let p := diagramEnrichedHomEquiv F.toEnrichedFunctor G.toEnrichedFunctor (K ⊗ L) f
       let q (x : C) := (T.equiv (F.toEnrichedFunctor.obj x)).symm (p.app x)
       have eq (x : C) : T.unit _ K ⋆ q x = p.app x := (T.equiv _).apply_symm_apply _
-      let r : Graded L (pointwiseDiagramTensor T F K) G :=
+      let r : GradedNatTrans ((Center.ofBraided V).obj L)
+          (pointwiseDiagramTensor T F K).toEnrichedFunctor G.toEnrichedFunctor :=
         ⟨q, fun x y ↦ (gradedCondition (pointwiseTensorUnit T F K) x y).cancel_tensor
           (by
             change Commutes _ _ (T.unit _ K ⋆ q x) (T.unit _ K ⋆ q y)
             rw [eq x, eq y]
             exact gradedCondition p x y)
           (T.equiv (F.toEnrichedFunctor.obj x)).injective⟩
-      refine ⟨diagramHomLift r, diagramHom_ext fun x ↦ ?_⟩
-      change ((diagramHomLift (pointwiseTensorUnit T F K) ⊗ₘ diagramHomLift r) ≫
-        eComp V F (pointwiseDiagramTensor T F K) G) ≫ diagramHomπ F G x = f ≫ diagramHomπ F G x
-      rw [assoc, tensorTranspose_π, diagramHomLift_π]
-      exact eq x
+      refine ⟨(diagramEnrichedHomEquiv _ _ _).symm r, diagramEnrichedHom_ext fun x ↦ ?_⟩
+      change (((diagramEnrichedHomEquiv _ _ _).symm (pointwiseTensorUnit T F K) ⊗ₘ
+        (diagramEnrichedHomEquiv _ _ _).symm r) ≫
+        eComp V F (pointwiseDiagramTensor T F K) G) ≫ diagramEnrichedHomProjection _ _ x =
+          f ≫ diagramEnrichedHomProjection _ _ x
+      rw [assoc, tensorTranspose_π, diagramEnrichedHomEquiv_symm_projection]
+      exact (eq x).trans (diagramEnrichedHomEquiv_app _ _ f x)
 
 /-- The actual enriched cotensor of diagrams, with its pointwise counit. -/
 @[expose] def diagramCotensors (S : EnrichedCotensors V A) : EnrichedCotensors V D where
   cotensor := pointwiseCotensor S
-  counit G K := diagramHomLift (pointwiseCotensorCounit S G K)
+  counit G K := (diagramEnrichedHomEquiv _ _ _).symm (pointwiseCotensorCounit S G K)
   represents G F K L := by
     constructor
     · intro f g eq
-      apply diagramHom_ext
+      apply diagramEnrichedHom_ext
       intro x
       apply (cotensorEquiv S (G.toEnrichedFunctor.obj x) (F.toEnrichedFunctor.obj x)).injective
-      change (f ≫ diagramHomπ F _ x) ⋆ S.counit _ K = (g ≫ diagramHomπ F _ x) ⋆ S.counit _ K
-      have h := congrArg (fun t ↦ t ≫ diagramHomπ F G x) eq
+      change (f ≫ diagramEnrichedHomProjection _ _ x) ⋆ S.counit _ K =
+        (g ≫ diagramEnrichedHomProjection _ _ x) ⋆ S.counit _ K
+      have h := congrArg (fun t ↦ t ≫ diagramEnrichedHomProjection _ G.toEnrichedFunctor x) eq
       simpa only [assoc, cotensorTranspose_π] using h
     · intro f
-      let p := diagramHomEquiv F G (L ⊗ K) f
+      let p := diagramEnrichedHomEquiv F.toEnrichedFunctor G.toEnrichedFunctor (L ⊗ K) f
       let q (x : C) := (cotensorEquiv S (G.toEnrichedFunctor.obj x)
         (F.toEnrichedFunctor.obj x)).symm (p.app x)
       have eq (x : C) : q x ⋆ S.counit _ K = p.app x := (cotensorEquiv S _ _).apply_symm_apply _
-      let r : Graded L F (pointwiseCotensor S G K) :=
+      let r : GradedNatTrans ((Center.ofBraided V).obj L) F.toEnrichedFunctor
+          (pointwiseCotensor S G K).toEnrichedFunctor :=
         ⟨q, fun x y ↦ (gradedCondition (pointwiseCotensorCounit S G K) x y).cancel_cotensor
           (by
             change Commutes _ _ (q x ⋆ S.counit _ K) (q y ⋆ S.counit _ K)
             rw [eq x, eq y]
             exact gradedCondition p x y)
           (cotensorEquiv S (G.toEnrichedFunctor.obj y) (F.toEnrichedFunctor.obj x)).injective⟩
-      refine ⟨diagramHomLift r, diagramHom_ext fun x ↦ ?_⟩
-      change ((diagramHomLift r ⊗ₘ diagramHomLift (pointwiseCotensorCounit S G K)) ≫
-        eComp V F (pointwiseCotensor S G K) G) ≫ diagramHomπ F G x = f ≫ diagramHomπ F G x
-      rw [assoc, cotensorTranspose_π, diagramHomLift_π]
-      exact eq x
+      refine ⟨(diagramEnrichedHomEquiv _ _ _).symm r, diagramEnrichedHom_ext fun x ↦ ?_⟩
+      change (((diagramEnrichedHomEquiv _ _ _).symm r ⊗ₘ
+        (diagramEnrichedHomEquiv _ _ _).symm (pointwiseCotensorCounit S G K)) ≫
+        eComp V F (pointwiseCotensor S G K) G) ≫ diagramEnrichedHomProjection _ _ x =
+          f ≫ diagramEnrichedHomProjection _ _ x
+      rw [assoc, cotensorTranspose_π, diagramEnrichedHomEquiv_symm_projection]
+      exact (eq x).trans (diagramEnrichedHomEquiv_app _ _ f x)
 
 end UniversalProperties
 
@@ -585,20 +550,23 @@ variable [MonoidalClosed V] [HasProductsOfShape C V] [HasProductsOfShape (C × C
 
 @[reassoc (attr := simp)]
 theorem diagram_whiskerLeft_π (F : D) {G H : D} (f : G ⟶ H) (x : C) :
-    eHomWhiskerLeft V F f ≫ diagramHomπ F H x =
-      diagramHomπ F G x ≫ eHomWhiskerLeft V _ (component f x) := by
+    eHomWhiskerLeft V F f ≫ diagramEnrichedHomProjection F.toEnrichedFunctor H.toEnrichedFunctor x =
+      diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x ≫
+        eHomWhiskerLeft V _ (component f x) := by
   rw [eHomWhiskerLeft, assoc, assoc, diagram_eComp_π, ← id_tensorHom,
     tensorHom_comp_tensorHom_assoc, id_comp, diagram_eHomEquiv_π]
-  change (ρ_ _).inv ≫ (diagramHomπ F G x ⋆ eHomEquiv V (component f x)) = _
+  change (ρ_ _).inv ≫ (diagramEnrichedHomProjection _ _ x ⋆ eHomEquiv V (component f x)) = _
   rw [compose_ordinary_right, Iso.inv_hom_id_assoc]
 
 @[reassoc (attr := simp)]
 theorem diagram_whiskerRight_π {F G : D} (f : F ⟶ G) (H : D) (x : C) :
-    eHomWhiskerRight V f H ≫ diagramHomπ F H x =
-      diagramHomπ G H x ≫ eHomWhiskerRight V (component f x) _ := by
+    eHomWhiskerRight V f H ≫
+        diagramEnrichedHomProjection F.toEnrichedFunctor H.toEnrichedFunctor x =
+      diagramEnrichedHomProjection G.toEnrichedFunctor H.toEnrichedFunctor x ≫
+        eHomWhiskerRight V (component f x) _ := by
   rw [eHomWhiskerRight, assoc, assoc, diagram_eComp_π, ← tensorHom_id,
     tensorHom_comp_tensorHom_assoc, id_comp, diagram_eHomEquiv_π]
-  change (λ_ _).inv ≫ (eHomEquiv V (component f x) ⋆ diagramHomπ G H x) = _
+  change (λ_ _).inv ≫ (eHomEquiv V (component f x) ⋆ diagramEnrichedHomProjection _ _ x) = _
   rw [compose_ordinary_left, Iso.inv_hom_id_assoc]
 
 @[simp]
@@ -613,15 +581,18 @@ theorem diagramCotensors_obj (S : EnrichedCotensors V A) (G : D) (K : V) (x : C)
 
 @[reassoc (attr := simp)]
 theorem diagramTensors_unit_π (T : EnrichedTensors V A) (F : D) (K : V) (x : C) :
-    (diagramTensors T).unit F K ≫ diagramHomπ F ((diagramTensors T).tensor F K) x =
+    (diagramTensors T).unit F K ≫ diagramEnrichedHomProjection F.toEnrichedFunctor
+        ((diagramTensors T).tensor F K).toEnrichedFunctor x =
       T.unit (F.toEnrichedFunctor.obj x) K :=
-  diagramHomLift_π (pointwiseTensorUnit T F K) x
+  diagramEnrichedHomEquiv_symm_projection (pointwiseTensorUnit T F K) x
 
 @[reassoc (attr := simp)]
 theorem diagramCotensors_counit_π (S : EnrichedCotensors V A) (G : D) (K : V) (x : C) :
-    (diagramCotensors S).counit G K ≫ diagramHomπ ((diagramCotensors S).cotensor G K) G x =
+    (diagramCotensors S).counit G K ≫
+        diagramEnrichedHomProjection ((diagramCotensors S).cotensor G K).toEnrichedFunctor
+          G.toEnrichedFunctor x =
       S.counit (G.toEnrichedFunctor.obj x) K :=
-  diagramHomLift_π (pointwiseCotensorCounit S G K) x
+  diagramEnrichedHomEquiv_symm_projection (pointwiseCotensorCounit S G K) x
 
 /-- The tensor map induced by a diagram map is the tensor of its components. -/
 @[simp]
@@ -630,7 +601,8 @@ theorem diagramTensors_coefficientMap_component (T : EnrichedTensors V A) {F G :
     component ((diagramTensors T).coefficientMap f K) x = T.coefficientMap (component f x) K := by
   apply (T.homEquiv (F.toEnrichedFunctor.obj x) K _).injective
   simp only [EnrichedTensors.homEquiv_apply, EnrichedTensors.unit_coefficientMap]
-  have eq := congrArg (fun t ↦ t ≫ diagramHomπ F ((diagramTensors T).tensor G K) x)
+  have eq := congrArg (fun t ↦ t ≫ diagramEnrichedHomProjection F.toEnrichedFunctor
+    ((diagramTensors T).tensor G K).toEnrichedFunctor x)
     ((diagramTensors T).unit_coefficientMap f K)
   simp only [assoc] at eq
   erw [diagram_whiskerLeft_π, diagram_whiskerRight_π,
@@ -646,7 +618,8 @@ theorem diagramTensors_parameterMap_component (T : EnrichedTensors V A) (F : D)
   apply (T.homEquiv (F.toEnrichedFunctor.obj x) K _).injective
   simp only [EnrichedTensors.homEquiv_apply]
   rw [T.unit_tensorParameter_map]
-  have eq := congrArg (fun t ↦ t ≫ diagramHomπ F ((diagramTensors T).tensor F L) x)
+  have eq := congrArg (fun t ↦ t ≫ diagramEnrichedHomProjection F.toEnrichedFunctor
+    ((diagramTensors T).tensor F L).toEnrichedFunctor x)
     ((diagramTensors T).unit_tensorParameter_map F k)
   simp only [assoc] at eq
   erw [diagram_whiskerLeft_π, diagramTensors_unit_π_assoc, diagramTensors_unit_π] at eq
@@ -654,14 +627,16 @@ theorem diagramTensors_parameterMap_component (T : EnrichedTensors V A) (F : D)
 
 private theorem cotensorHomEquiv_component (S : EnrichedCotensors V A) (F G : D) (K : V)
     (f : F ⟶ (diagramCotensors S).cotensor G K) (x : C) :
-    (diagramCotensors S).homEquiv G K (op F) f.op ≫ diagramHomπ F G x =
+    (diagramCotensors S).homEquiv G K (op F) f.op ≫
+        diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x =
       S.homEquiv (G.toEnrichedFunctor.obj x) K (op (F.toEnrichedFunctor.obj x)) (component f x).op := by
   simp only [EnrichedCotensors.homEquiv_apply, Quiver.Hom.unop_op, assoc, diagram_whiskerRight_π,
     diagramCotensors_counit_π_assoc]
 
 private theorem tensorHomEquiv_component (T : EnrichedTensors V A) (F G : D) (K : V)
     (f : (diagramTensors T).tensor F K ⟶ G) (x : C) :
-    (diagramTensors T).homEquiv F K G f ≫ diagramHomπ F G x =
+    (diagramTensors T).homEquiv F K G f ≫
+        diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x =
       T.homEquiv (F.toEnrichedFunctor.obj x) K (G.toEnrichedFunctor.obj x) (component f x) := by
   simp only [EnrichedTensors.homEquiv_apply, assoc, diagram_whiskerLeft_π,
     diagramTensors_unit_π_assoc]
@@ -678,7 +653,8 @@ theorem diagramTensorCotensorHomEquiv_component (T : EnrichedTensors V A) (S : E
   erw [← cotensorHomEquiv_component S F G K _ x]
   change (diagramCotensors S).homEquiv G K (op F)
       (((diagramCotensors S).homEquiv G K (op F)).symm
-        ((diagramTensors T).homEquiv F K G f)) ≫ diagramHomπ F G x =
+        ((diagramTensors T).homEquiv F K G f)) ≫
+          diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x =
     (S.homEquiv _ K _) ((S.homEquiv _ K _).symm (T.homEquiv _ K _ (component f x)))
   rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply, tensorHomEquiv_component]
 

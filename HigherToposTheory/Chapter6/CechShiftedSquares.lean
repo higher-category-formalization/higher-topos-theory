@@ -3,9 +3,8 @@ module
 public import HigherToposTheory.Chapter6.CechDecalage
 public import HigherToposTheory.Chapter6.SquareShapeComparison
 import all HigherToposTheory.Chapter6.GroupoidObjects
-import all HigherToposTheory.Chapter6.SquareShapeComparison
+import all HigherToposTheory.Chapter6.SquareShapeCharts
 import all HigherToposTheory.Chapter4.PushoutPasting
-import all HigherToposTheory.Chapter4.NerveHomotopyTheorems
 
 /-!
 # The shifted squares of a Čech nerve
@@ -43,8 +42,8 @@ Private Book declarations reached through `import all`: `PointCat`, `leftConeNer
 `faceInclOfSubset` and their lemmas (`Chapter6/GroupoidObjects`); `nerve_poset_join_hom_ext`,
 `stdZeroIsoNerveDiscretePUnit` and `joinCospanNerveIsoSquare` (`Chapter4/PushoutPasting`); and
 the formulas `simplicialJoinInl_horn22LeftConeIsoSquare` and
-`simplicialJoinInr_horn22LeftConeIsoSquare` (`Chapter6/SquareShapeComparison`). The module also
-unfolds the non-exposed `nerveProdComparison` (`Chapter4/NerveHomotopyTheorems`).
+`simplicialJoinInr_horn22LeftConeIsoSquare` (`Chapter6/SquareShapeCharts`). The product
+comparison `nerveProdComparison` is computed through its public formula `nerveProdComparison_app`.
 -/
 
 public section
@@ -63,11 +62,9 @@ noncomputable section
 
 namespace CechShiftedSquares
 
-/-- The two-object category `[1]`, lifted to universe `u`. -/
-abbrev Interval : Type u := ULift.{u} (Fin 2)
-
-/-- The edge `a ⟶ b` of a category as a functor out of `[1]`. -/
-@[expose] def edgeFunctor {J : Type u} [SmallCategory J] {a b : J} (g : a ⟶ b) : Interval.{u} ⥤ J :=
+/-- The edge `a ⟶ b` of a category as a functor out of `[1]`, lifted to universe `u`. -/
+@[expose] def edgeFunctor {J : Type u} [SmallCategory J] {a b : J} (g : a ⟶ b) :
+    ULift.{u} (Fin 2) ⥤ J :=
   (show Monotone (ULift.down : ULift.{u} (Fin 2) → Fin 2) from fun _ _ h ↦ h).functor ⋙
     ComposableArrows.mk₁ g
 
@@ -85,8 +82,8 @@ theorem yonedaEquiv_symm_mk₁ {J : Type u} [SmallCategory J] {a b : J} (g : a �
 
 /-- The square `[1] × [1] ⥤ N(Δ₊)ᵒᵖ` of the projection `a ⋆ [0] ⟶ a` over an edge `g : a ⟶ b`. -/
 @[expose] def shiftSquareFunctor {a b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b) :
-    Interval.{u} × Interval.{u} ⥤ (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ :=
-  (𝟭 Interval.{u}).prod (edgeFunctor g) ⋙ Functor.uncurry.obj augmentedShiftArrowCurried.{u}
+    ULift.{u} (Fin 2) × ULift.{u} (Fin 2) ⥤ (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ :=
+  (𝟭 (ULift.{u} (Fin 2))).prod (edgeFunctor g) ⋙ Functor.uncurry.obj augmentedShiftArrowCurried.{u}
 
 /-- The square of the shift over an edge `g`, as a map `Δ¹ ⊗ Δ¹ ⟶ N(Δ₊)ᵒᵖ`, is the nerve of
 `shiftSquareFunctor g`. -/
@@ -98,13 +95,21 @@ theorem whiskerLeft_comp_augmentedShiftArrow {a b : (AsSmall.{u} AugmentedSimple
         nerveProdComparison _ _ ≫ nerveMap (shiftSquareFunctor g) := by
   refine (congrArg (fun e : (Δ[1] : SSet.{u}) ⟶ nerve (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ ↦
     ((Δ[1] : SSet.{u}) ◁ e) ≫ augmentedShiftArrow.{u}) (yonedaEquiv_symm_mk₁ g)).trans ?_
+  apply SSet.hom_ext
+  rintro ⟨⟨m⟩⟩
+  apply ConcreteCategory.hom_ext
+  rintro ⟨x, y⟩
+  refine (congrArg (fun z ↦ (nerveMap (Functor.uncurry.obj augmentedShiftArrowCurried.{u})).app
+    (op ⦋m⦌) z) (nerveProdComparison_app _ _ _ _)).trans ?_
+  refine Eq.trans ?_ (congrArg (fun z ↦ (nerveMap (shiftSquareFunctor g)).app (op ⦋m⦌) z)
+    (nerveProdComparison_app _ _ _ _)).symm
   rfl
 
-private instance : Quiver.IsThin (Interval.{u} × Interval.{u}) := fun _ _ ↦
+private instance : Quiver.IsThin (ULift.{u} (Fin 2) × ULift.{u} (Fin 2)) := fun _ _ ↦
   inferInstanceAs (Subsingleton (_ × _))
 
 /-- The square poset `Fin 2 × Fin 2` as the product category `[1] × [1]`. -/
-@[expose] def squarePosetToProd : SquarePoset.{u} ⥤ Interval.{u} × Interval.{u} where
+@[expose] def squarePosetToProd : SquarePoset.{u} ⥤ ULift.{u} (Fin 2) × ULift.{u} (Fin 2) where
   obj p := (ULift.up p.down.1, ULift.up p.down.2)
   map h := (homOfLE (leOfHom h).1, homOfLE (leOfHom h).2)
 
@@ -112,12 +117,13 @@ private instance : Quiver.IsThin (Interval.{u} × Interval.{u}) := fun _ _ ↦
 and through the square poset, agree. -/
 theorem tensorHom_isoNerve_comp_nerveProdComparison :
     ((stdSimplex.isoNerve.{u} 1).hom ⊗ₘ (stdSimplex.isoNerve.{u} 1).hom) ≫
-        nerveProdComparison Interval.{u} Interval.{u} =
+        nerveProdComparison (ULift.{u} (Fin 2)) (ULift.{u} (Fin 2)) =
       squareIsoNerve.hom ≫ nerveMap squarePosetToProd.{u} := by
   apply SSet.hom_ext
   rintro ⟨⟨m⟩⟩
   apply ConcreteCategory.hom_ext
   rintro ⟨x, y⟩
+  refine (nerveProdComparison_app _ _ _ _).trans ?_
   exact ComposableArrows.ext (fun k ↦ rfl) (fun i hi ↦ Subsingleton.elim _ _)
 
 /-- The point of `Fin 2 × Fin 2` of an object of the cone `Δ⁰ ⋆ N(FaceCospan)`: the cone point
@@ -536,37 +542,16 @@ variable {C : SSet.{u}} [C.Quasicategory]
 /-- **The shifted squares of a Čech nerve are pullbacks.** For a Čech nerve `W` and every `n`,
 the square `W_{n+1} → W_n` over `W₀ → W₋₁` of `W.decalageTransformation` is a pullback. It is
 the paste of the groupoid face square of `W_{n+1}` for `{0, …, n}` and `{n, n + 1}` with the
-degree-one square of HTT Proposition 6.1.2.11, by HTT Proposition 2.4.1.7 in `Fun(Δ¹, C)`. -/
+degree-one square of HTT Proposition 6.1.2.11, by HTT Proposition 2.4.1.7 in `Fun(Δ¹, C)`
+(`isCartesianEdge_mk₁_comp_iff_augmentedEdgeToEmpty_comp`). -/
 theorem isCartesianEdge_decalageTransformation_of_isCechNerve {W : AugmentedSimplicialObjectIn C}
     (hW : IsCechNerve W) (n : ℕ) :
     IsCartesianEdge (arrowEndpoint C 1)
       (augmentedEdgeToEmpty (op (AsSmall.up.obj (WithInitial.of ⦋n⦌))) ≫
-        W.decalageTransformation) := by
-  have : InnerFibration (arrowEndpoint C 1) := arrowTarget_innerFibration
-  let T := W.decalageTransformation
-  let a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ := op (AsSmall.up.obj (WithInitial.of ⦋n⦌))
-  let b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ := op (AsSmall.up.obj (WithInitial.of ⦋0⦌))
-  let σ : (Δ[2] : SSet.{u}) ⟶ augmentedSimplicialObjectIndex.{u} :=
-    SSet.yonedaEquiv.symm (ComposableArrows.mk₂ (lastVertexEdge n) (augmentedEmptyIsTerminal.from b))
-  have h0 : stdSimplex.δ 0 ≫ σ = augmentedEdgeToEmpty b :=
-    (stdSimplex.δ_comp_yonedaEquiv_symm
-      (X := nerve (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) _ 0).trans
-      (congrArg SSet.yonedaEquiv.symm (nerve.δ₀_mk₂_eq _ _))
-  have h1 : stdSimplex.δ 1 ≫ σ = augmentedEdgeToEmpty a := by
-    refine (stdSimplex.δ_comp_yonedaEquiv_symm
-      (X := nerve (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) _ 1).trans
-      (congrArg SSet.yonedaEquiv.symm ((nerve.δ₁_mk₂_eq _ _).trans ?_))
-    rw [augmentedEmptyIsTerminal.hom_ext (lastVertexEdge n ≫ augmentedEmptyIsTerminal.from b)
-      (augmentedEmptyIsTerminal.from a)]
-  have h2 : stdSimplex.δ 2 ≫ σ = SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (lastVertexEdge n) :
-      augmentedSimplicialObjectIndex.{u} _⦋1⦌) :=
-    (stdSimplex.δ_comp_yonedaEquiv_symm
-      (X := nerve (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) _ 2).trans
-      (congrArg SSet.yonedaEquiv.symm (nerve.δ₂_mk₂_eq _ _))
-  have key := isPCartesianEdge_first_iff_long_of_isPCartesianEdge_last (arrowEndpoint C 1)
-    (σ ≫ T) (by rw [← Category.assoc, h0]; exact isCartesianEdge_shiftedSquare_zero hW)
-  rw [← Category.assoc, h2, ← Category.assoc, h1] at key
-  exact key.1 (isCartesianEdge_shiftedSquare_lastVertexEdge hW n)
+        W.decalageTransformation) :=
+  (isCartesianEdge_mk₁_comp_iff_augmentedEdgeToEmpty_comp W.decalageTransformation
+    (lastVertexEdge n) (isCartesianEdge_shiftedSquare_zero hW)).1
+    (isCartesianEdge_shiftedSquare_lastVertexEdge hW n)
 
 /-- **The shift of a Čech nerve is a Cartesian transformation.** Let `C` admit pullbacks. For a
 Čech nerve `W`, the transformation `W.decalageTransformation : W.decalage ⟶ W` is Cartesian. -/
