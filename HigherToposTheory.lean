@@ -451,6 +451,7 @@ public import HigherToposTheory.Chapter4.StrictEnrichedDiagramComparison
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramChunkClosure
 public import HigherToposTheory.Chapter4.SimplicialChunkPathFactorization
 public import HigherToposTheory.Chapter4.EnrichedChunkHomotopyClasses
+public import HigherToposTheory.Chapter4.KanChunkEnlargement
 public import HigherToposTheory.Chapter4.KanDiagramChunks
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramCurrying
 public import HigherToposTheory.Chapter4.StrictEnrichedDerivedRestriction

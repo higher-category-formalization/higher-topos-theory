@@ -3,6 +3,7 @@ module
 import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
 import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 import HigherToposTheory.Chapter4.KanDiagramChunks
+import HigherToposTheory.Chapter4.KanChunkEnlargement
 import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
 import HigherToposTheory.Chapter1.KanModelStructure
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
@@ -21,7 +22,9 @@ The span `Δ[1] ← Δ[1] → Δ[0]` becomes a `FanShape 2`-family whose two arr
 
 Corollary A.3.4.11 is stated for Kan complexes, with Lemma A.3.4.15 as its only hypothesis,
 and applied to the inclusion `V° → U°` of nested full subcategories, which is the identity on
-mapping spaces but in general not surjective on objects.
+mapping spaces but in general not surjective on objects. Lemma A.3.4.15 for simplicial sets then
+removes the hypothesis: two seeds in one combinatorial simplicial model category give
+simultaneous `D`-chunks, and Corollary A.3.4.11 holds outright.
 -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed TypeCat HomotopicalAlgebra
@@ -168,6 +171,41 @@ example (hChunk : ChunkEnlargement SSet.{0})
       φ ≫ (toHoEnrichedCat SSet.{0}).map (smallMap (bifibrantInclusion SSet.{0} h))) :=
   (fullyFaithful_classes_kan hChunk h15 _
     (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
+
+/-- Lemma A.3.4.15 for simplicial sets: every small family of objects of a combinatorial
+simplicial model category lies in a small `D`-chunk with the same essential image in `hA`. -/
+example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
+    (D : EnrichedCat.{0, 1, 0} SSet.{0})
+    (hD : letI := isExcellentModelCategory_kan.{0}.enrichedModel; IsCofibrant D)
+    [ModelCategory (EnrichedFunctorCategory SSet.{0} D A)] (hP : IsProjectiveModel SSet.{0} D A)
+    (X : ℕ → A) :
+    ∃ U : ObjectProperty A, Small.{0} U.FullSubcategory ∧ (∀ i, U (X i)) ∧
+      IsDiagramChunk SSet.{0} D U ∧ ∀ Y, U Y → ∃ i,
+        Nonempty ((weakEquivalences A).Q.obj Y ≅ (weakEquivalences A).Q.obj (X i)) :=
+  diagramChunkEnlargement_kan A hA hAe D hD hP ℕ X
+
+/-- Corollary A.3.4.11 for simplicially enriched categories over Kan complexes, with no
+hypotheses beyond the printed ones. -/
+example {C C' : EnrichedCat.{0, 1, 0} SSet.{0}} (f : C ⟶ C')
+    (hf : ∀ x y, WeakEquivalence (f.map x y)) (D : EnrichedCat.{0, 1, 0} SSet.{0})
+    (g : letI := isExcellentModelCategory_kan.{0}.enrichedModel
+      (toHoEnrichedCat SSet.{0}).obj D ⟶ (toHoEnrichedCat SSet.{0}).obj C') :
+    letI := isExcellentModelCategory_kan.{0}.enrichedModel
+    (∃ φ, φ ≫ (toHoEnrichedCat SSet.{0}).map f = g) ↔
+      (inducedHoFunctor isExcellentModelCategory_kan.enrichedModel_weakEquivalences
+        g).essImage ≤ (forgetHo f).essImage :=
+  (fullyFaithful_classes_sSet f hf D).2 g
+
+/-- The nested inclusion `V° → U°`, now with Lemma A.3.4.15 discharged. -/
+example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+    {U V : ObjectProperty A} [Small.{0} U.FullSubcategory] [Small.{0} V.FullSubcategory]
+    (h : V ≤ U) (D : EnrichedCat.{0, 1, 0} SSet.{0}) :
+    letI := isExcellentModelCategory_kan.{0}.enrichedModel
+    Function.Injective (fun φ : (toHoEnrichedCat SSet.{0}).obj D ⟶
+        (toHoEnrichedCat SSet.{0}).obj (smallModel SSet.{0} (bifibrantPart V).FullSubcategory) ↦
+      φ ≫ (toHoEnrichedCat SSet.{0}).map (smallMap (bifibrantInclusion SSet.{0} h))) :=
+  (fullyFaithful_classes_sSet _ (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
 
 end Kan
 

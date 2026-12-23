@@ -1551,6 +1551,19 @@ example : List Lean.Name :=
     ``HigherToposTheory.EnrichedModel.localized_eq_iff_diagram_iso_kan,
     ``HigherToposTheory.EnrichedModel.fullyFaithful_classes_kan]
 
+-- KanChunkEnlargement (HTT Lemma A.3.4.15, Lemma A.3.4.6 and Corollary A.3.4.11 for Kan complexes)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.leg_component_eq,
+    ``HigherToposTheory.EnrichedModel.fanFactorizationOfSimplicialChunk,
+    ``HigherToposTheory.EnrichedModel.cofanFactorizationOfSimplicialChunk,
+    ``HigherToposTheory.EnrichedModel.isChunk_of_simplicialChunk,
+    ``HigherToposTheory.EnrichedModel.exists_iso_of_essImage_eq,
+    ``HigherToposTheory.EnrichedModel.modelCategory_eq_of_classes,
+    ``HigherToposTheory.EnrichedModel.chunkEnlargement_kan,
+    ``HigherToposTheory.EnrichedModel.diagramChunkEnlargement_kan,
+    ``HigherToposTheory.EnrichedModel.exists_enrichedWeakEquivalence_bifibrantChunk_kan,
+    ``HigherToposTheory.EnrichedModel.fullyFaithful_classes_sSet]
+
 -- DiagramChunkInclusion (HTT Corollary A.3.4.11 for nested diagram chunks)
 example : List Lean.Name :=
   [``HigherToposTheory.EnrichedModel.bifibrantInclusion,
