@@ -1,9 +1,11 @@
 module
 
+public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.NTopoi
 public import HigherToposTheory.Chapter6.ToposFibrations
 public import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
 public import HigherToposTheory.Chapter6.TruncatedPresheafColimits
+public import HigherToposTheory.Chapter7.ClosedComplementSubtopos
 
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.AdjunctionComposition
@@ -18,8 +20,15 @@ import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
 
 [HTT Definition 6.4.5.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=672) introduces the
 ∞-category `Fun_*(X, Y)` of geometric morphisms: the full subcategory of `Fun(X, Y)` spanned by
-the functors which admit a left exact left adjoint. We define it for arbitrary simplicial sets as
-`geometricMorphisms X Y`.
+the functors which admit a left exact left adjoint. For arbitrary simplicial sets this is
+`ClosedComplementSubtopos.geometricMorphisms X Y`, already in the Book; we reuse it and export it
+as `geometricMorphisms`. Its membership predicate `ClosedComplementSubtopos.IsGeometricMorphism` is
+the predicate `IsGeometricPushforward` used here (`isGeometricPushforward_iff_isGeometricMorphism`),
+and for ∞-topoi it says that the functor is the pushforward of a `GeometricMorphism`
+(`isGeometricPushforward_iff_exists_geometricMorphism`, HTT Definition 6.3.1.1). The vertices of
+`Fun(X, Y)` correspond to functors through `functionSpaceVertexEquiv`, which is inverse to
+`ClosedComplementSubtopos.functorOfVertex` (`functorOfVertex_eq_functionSpaceVertexEquiv_symm`).
+This ∞-category is also the `Fun_*(X, Y)` of HTT Definition 6.3.1.10.
 
 Let `Y` and `P` have finite limits. A geometric morphism `g : Y ⟶ P` is a right adjoint, so it
 preserves `k`-truncated objects. Its left exact left adjoint preserves them as well, and the two
@@ -32,7 +41,10 @@ This is the map of [HTT Lemma 6.4.5.5](https://www.math.ias.edu/~lurie/papers/HT
 
 ## Main results
 
-- `geometricMorphisms`: the ∞-category `Fun_*(X, Y)`.
+- `geometricMorphisms` (`ClosedComplementSubtopos.geometricMorphisms`): the ∞-category
+  `Fun_*(X, Y)`, with the bridges `isGeometricPushforward_iff_isGeometricMorphism`,
+  `isGeometricPushforward_iff_exists_geometricMorphism` and
+  `functorOfVertex_eq_functionSpaceVertexEquiv_symm`.
 - `truncationRestriction` and `truncationRestriction_vertex`: restriction to truncated objects.
 - `geometricPrecomp` and `geometricPostcomp`: composition with categorical equivalences.
 - `localicComparison`: the map `θ : Fun_*(Z, X) ⟶ Fun_*(τ≤m-1 Z, Y)` of Proposition 6.4.5.7.
@@ -59,22 +71,53 @@ variable {T A X Y Z : SSet.{w}}
 /-! ### Geometric morphisms -/
 
 /-- `g : X ⟶ Y` is the pushforward of a geometric morphism (HTT Definition 6.4.5.1): it admits a
-left exact left adjoint. -/
+left exact left adjoint. This is `ClosedComplementSubtopos.IsGeometricMorphism`
+(`isGeometricPushforward_iff_isGeometricMorphism`); the separate name carries the API below. -/
 @[expose] def IsGeometricPushforward (g : X ⟶ Y) : Prop :=
-  ∃ f : Y ⟶ X, IsQuasicategoryLeftAdjoint f g ∧ IsLeftExact f
+  ClosedComplementSubtopos.IsGeometricMorphism g
 
-/-- **HTT Definition 6.4.5.1.** The full subcategory `Fun_*(X, Y)` of `Fun(X, Y)` spanned by the
-pushforwards of geometric morphisms. -/
-@[expose] def geometricMorphisms (X Y : SSet.{w}) : ((ihom X).obj Y).Subcomplex :=
-  fullSubcategory _ fun x ↦
-    IsGeometricPushforward ((functionSpaceVertexEquiv X Y).symm (HomotopyCategory.objEquiv x))
+/-- Bridge to `ClosedComplementSubtopos.IsGeometricMorphism`: the two predicates agree. -/
+theorem isGeometricPushforward_iff_isGeometricMorphism (g : X ⟶ Y) :
+    IsGeometricPushforward g ↔ ClosedComplementSubtopos.IsGeometricMorphism g :=
+  Iff.rfl
+
+/-! `Fun_*(X, Y)` is `ClosedComplementSubtopos.geometricMorphisms X Y` (HTT Definitions 6.3.1.10
+and 6.4.5.1); we export it to this namespace instead of redefining it. -/
+export ClosedComplementSubtopos (geometricMorphisms)
+
+/-- `ClosedComplementSubtopos.functorOfVertex` is left inverse to `functionSpaceVertexEquiv`. -/
+theorem functionSpaceVertexEquiv_functorOfVertex (x : ((ihom X).obj Y) _⦋0⦌) :
+    functionSpaceVertexEquiv X Y (ClosedComplementSubtopos.functorOfVertex x) = x := by
+  apply SSet.yonedaEquiv.symm.injective
+  rw [functionSpaceVertexEquiv, Equiv.trans_apply, Equiv.trans_apply, Equiv.symm_apply_apply,
+    curryHomEquiv'_apply, Iso.homCongr_apply, Iso.refl_hom, Category.comp_id]
+  unfold ClosedComplementSubtopos.functorOfVertex
+  generalize SSet.yonedaEquiv.symm x = φ
+  rw [curry', ← curry_natural_left, curry_eq_iff]
+  have h : X ◁ (CartesianMonoidalCategory.isTerminalTensorUnit.uniqueUpToIso
+      stdSimplex.isTerminalObj₀).inv ≫ (ρ_ X).hom ≫
+        CartesianMonoidalCategory.lift (𝟙 X) (stdSimplex.isTerminalObj₀.from X) = 𝟙 _ := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp only [Category.assoc, CartesianMonoidalCategory.lift_fst, Category.comp_id,
+        CartesianMonoidalCategory.rightUnitor_hom,
+        CartesianMonoidalCategory.whiskerLeft_fst, Category.id_comp]
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  rw [reassoc_of% h]
+  rfl
+
+/-- **Bridge to `ClosedComplementSubtopos.functorOfVertex`**: it is the inverse of
+`functionSpaceVertexEquiv`, the vertex↔functor conversion used in this file. -/
+theorem functorOfVertex_eq_functionSpaceVertexEquiv_symm (x : ((ihom X).obj Y) _⦋0⦌) :
+    ClosedComplementSubtopos.functorOfVertex x = (functionSpaceVertexEquiv X Y).symm x :=
+  (Equiv.eq_symm_apply _).2 (functionSpaceVertexEquiv_functorOfVertex x)
 
 @[simp]
 theorem functionSpaceVertexEquiv_mem_geometricMorphisms (g : X ⟶ Y) :
     functionSpaceVertexEquiv X Y g ∈ (geometricMorphisms X Y).obj (op ⦋0⦌) ↔
       IsGeometricPushforward g := by
-  rw [geometricMorphisms, mem_fullSubcategory_obj_zero]
-  exact iff_of_eq (congrArg IsGeometricPushforward (Equiv.symm_apply_apply _ g))
+  rw [ClosedComplementSubtopos.geometricMorphisms, mem_fullSubcategory_obj_zero]
+  exact iff_of_eq (congrArg ClosedComplementSubtopos.IsGeometricMorphism
+    ((functorOfVertex_eq_functionSpaceVertexEquiv_symm _).trans (Equiv.symm_apply_apply _ g)))
 
 /-- A vertex of `Fun_*(X, Y)` is a geometric pushforward. -/
 theorem isGeometricPushforward_vertex (x : (geometricMorphisms X Y : SSet.{w}) _⦋0⦌) :
@@ -88,6 +131,13 @@ theorem isGeometricPushforward_vertex (x : (geometricMorphisms X Y : SSet.{w}) _
 def geometricVertex (g : X ⟶ Y) (hg : IsGeometricPushforward g) :
     (geometricMorphisms X Y : SSet.{w}) _⦋0⦌ :=
   ⟨functionSpaceVertexEquiv X Y g, (functionSpaceVertexEquiv_mem_geometricMorphisms g).2 hg⟩
+
+/-- `ClosedComplementSubtopos.functorOfVertex` recovers `g` from `geometricVertex g hg`. -/
+@[simp]
+theorem functorOfVertex_geometricVertex (g : X ⟶ Y) (hg : IsGeometricPushforward g) :
+    ClosedComplementSubtopos.functorOfVertex (geometricVertex g hg).val = g := by
+  rw [functorOfVertex_eq_functionSpaceVertexEquiv_symm]
+  exact Equiv.symm_apply_apply _ g
 
 private theorem exists_homotopyInverse {e : X ⟶ Y} [X.Quasicategory] [Y.Quasicategory]
     (he : categoricalEquivalences e) :
@@ -195,10 +245,12 @@ theorem isIso_geometricPrecomp [A.Quasicategory] [Z.Quasicategory] (e : A ⟶ Z)
     (he : categoricalEquivalences e) : IsIso (geometricPrecomp (X := X) e he) := by
   have hi : categoricalEquivalences (inv e) := categoricalEquivalences.of_isIso _
   refine ⟨geometricPrecomp (inv e) hi, ?_, ?_⟩
-  · rw [geometricPrecomp_comp _ _ _ _ (by rw [IsIso.inv_hom_id]; exact categoricalEquivalences.of_isIso _)]
+  · rw [geometricPrecomp_comp _ _ _ _
+      (by rw [IsIso.inv_hom_id]; exact categoricalEquivalences.of_isIso _)]
     simp only [IsIso.inv_hom_id]
     exact geometricPrecomp_id _
-  · rw [geometricPrecomp_comp _ _ _ _ (by rw [IsIso.hom_inv_id]; exact categoricalEquivalences.of_isIso _)]
+  · rw [geometricPrecomp_comp _ _ _ _
+      (by rw [IsIso.hom_inv_id]; exact categoricalEquivalences.of_isIso _)]
     simp only [IsIso.hom_inv_id]
     exact geometricPrecomp_id _
 
@@ -328,6 +380,17 @@ theorem truncationRestriction_vertex (hY : AdmitsFiniteColimits Y.op)
   congr 1
 
 end General
+
+/-- **Bridge to HTT Definition 6.3.1.1** (`GeometricMorphism`): between ∞-topoi, a functor is a
+geometric pushforward exactly when it is the pushforward of a geometric morphism. -/
+theorem isGeometricPushforward_iff_exists_geometricMorphism {X Y : SSet.{max (u + 1) v}}
+    (hX : IsInfinityTopos.{u, v} X) (hY : IsInfinityTopos.{u, v} Y) (g : X ⟶ Y) :
+    IsGeometricPushforward g ↔ ∃ φ : GeometricMorphism.{u, v} X Y, φ.pushforward = g := by
+  constructor
+  · rintro ⟨f, adj, hf⟩
+    exact ⟨⟨hX, hY, g, f, adj, hf⟩, rfl⟩
+  · rintro ⟨φ, rfl⟩
+    exact ⟨φ.inverseImage, φ.adjunction, φ.leftExact⟩
 
 /-! ### The statements of HTT Lemma 6.4.5.5 and Proposition 6.4.5.7 -/
 

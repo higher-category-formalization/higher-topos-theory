@@ -4,7 +4,9 @@ public import HigherToposTheory.Chapter5.AdjointCompactObjects
 public import HigherToposTheory.Chapter5.CompletelyCompactPresheaves
 public import HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
 public import HigherToposTheory.Chapter5.KappaCompactLeftFibrations
+public import HigherToposTheory.Chapter5.KappaContinuity
 public import HigherToposTheory.Chapter5.PrintedPresheafDensityColimit
+public import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.TopologicalClassCorrespondence
 
 import all HigherToposTheory.Chapter5.FilteredSpaceColimits
@@ -22,16 +24,14 @@ import Mathlib.SetTheory.Cardinal.Regular
 /-!
 # Compactness of presheaves in `presheaves C`
 
-Formalization of [HTT Corollary 5.3.4.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=418)
-and compactness of all presheaves in `presheaves C`:
+Compactness of all presheaves in `presheaves C`, using the shared closure of `κ`-compact objects
+under `κ`-small colimits (`IsKappaCompactObject.of_isColimitDiagram_smallCardinal`, HTT
+Corollary 5.3.4.15):
 
-- `isKappaCompactObject_of_le`: monotonicity of `IsKappaCompactObject` in the regular cardinal.
 - `isKappaCompactObject_of_isCompletelyCompact`: completely compact objects are `κ`-compact for
   every regular cardinal `κ`.
 - `isColimitDiagram_limitApex_of_colimitVertices`: in `Fun(K^⊳, spaces.{v})`, a `κ`-small limit
   diagram of colimit cones (for `κ`-filtered `K`) has a colimit cone at its apex.
-- `isKappaCompactObject_of_colimit`: **HTT Corollary 5.3.4.15** — a `κ`-small colimit of
-  `κ`-compact objects is `κ`-compact.
 - `exists_isKappaCompactObject_presheaves`: every presheaf `F ∈ presheaves C` is `κ`-compact for
   some regular cardinal `κ : Cardinal.{u}`.
 - `exists_common_compact_cardinal_presheaves`: every `u`-small family of presheaves admits a
@@ -62,19 +62,6 @@ theorem hasSmallKappaFilteredColimits_presheaves (C : SSet.{u}) {κ : Cardinal.{
   quasicategory := inferInstance
   isRegular := hκ
   exists_colimit {_} _ _ p := presheaves_admitsSmallColimits C p
-
-/-- If `κ₁ ≤ κ₂` are regular cardinals, any `κ₂`-filtered simplicial set is `κ₁`-filtered. -/
-theorem isKappaFiltered_of_le {K : SSet.{u}} {κ₁ κ₂ : Cardinal.{v}}
-    (hκ₁ : κ₁.IsRegular) (hle : κ₁ ≤ κ₂) (hK : HigherToposTheory.IsKappaFiltered K κ₂) :
-    HigherToposTheory.IsKappaFiltered K κ₁ :=
-  ⟨hK.1, hκ₁, fun {_} hA ↦ hK.2.2 (lt_of_lt_of_le hA (Cardinal.lift_le.2 hle))⟩
-
-/-- Monotonicity of `IsKappaCompactObject` in the regular cardinal `κ`. -/
-theorem isKappaCompactObject_of_le {X : SSet.{u}} {κ₁ κ₂ : Cardinal.{v}}
-    (hle : κ₁ ≤ κ₂) (hCol : HasSmallKappaFilteredColimits.{u, v, w} X κ₂)
-    {x : X _⦋0⦌} (hx : IsKappaCompactObject.{u, v, w} κ₁ x) :
-    IsKappaCompactObject.{u, v, w} κ₂ x :=
-  ⟨hCol, fun hK c hc ↦ hx.2 (isKappaFiltered_of_le hx.1.isRegular hle hK) c hc⟩
 
 /-- A completely compact object in a quasicategory with small `κ`-filtered colimits is
 `κ`-compact for every regular cardinal `κ`. -/
@@ -320,199 +307,7 @@ theorem isColimitDiagram_limitApex_of_colimitVertices {K L : SSet.{v + 1}}
     rw [transposeFamily_apply]
   rwa [htr] at hev
 
-/-! ### Section 3: HTT Corollary 5.3.4.15 and compactness of presheaves -/
-
-/-- **HTT Corollary 5.3.4.15.** In a quasicategory `X : SSet.{u + 1}` with `u`-small `κ`-filtered
-colimits (`κ : Cardinal.{u}` regular), the apex of a `κ`-small colimit cone of `κ`-compact objects
-is `κ`-compact. -/
-theorem isKappaCompactObject_of_colimit {X K : SSet.{u + 1}} {κ : Cardinal.{u}}
-    (hCol : HasSmallKappaFilteredColimits.{u + 1, u, u} X κ)
-    (hK : HasCardinalLT K.N κ)
-    (d : simplicialRightCone K ⟶ X) (hd : IsColimitDiagram d)
-    (hVert : ∀ k : K _⦋0⦌, IsKappaCompactObject.{u + 1, u, u} κ
-      ((simplicialRightConeDiagram.app K ≫ d).app (op ⦋0⦌) k)) :
-    IsKappaCompactObject.{u + 1, u, u} κ (colimitConeApex d) := by
-  let : X.Quasicategory := hCol.quasicategory
-  let : X.op.Quasicategory := quasicategory_op
-  refine ⟨hCol, fun {L} _ hL c hc ↦ ?_⟩
-  let Lift := SSet.uliftFunctor.{u + 2, u + 1}
-  -- Opposite of `d : K^⊳ ⟶ X` is a limit diagram `dOp : (K.op)^⊲ ⟶ X.op`.
-  let dOp : simplicialLeftCone K.op ⟶ X.op := oppositeCoconeDiagram d
-  have hdOp : IsLimitDiagram dOp := (isColimitDiagram_iff_isLimitDiagram_opposite d).1 hd
-  -- Apply `isLimitDiagram_printedYoneda` to `dOp` to obtain a limit cone in `presheaves X.op`.
-  let Q₀ : simplicialLeftCone (Lift.obj K.op) ⟶
-      (ihom (Lift.obj X.op.op)).obj spaces.{u + 1} :=
-    (printedYonedaLiftedConeIso K.op).inv ≫ Lift.map dOp ≫
-      curry (Functor.LaxMonoidal.μ Lift X.op.op X.op ≫ printedYonedaMap X.op)
-  have hQ₀ : IsLimitDiagram Q₀ := isLimitDiagram_printedYoneda dOp hdOp
-  -- Restrict along `c : L^⊳ ⟶ X` (lifted into `Lift.obj X.op.op`).
-  let cLift : simplicialRightCone (Lift.obj L) ⟶ Lift.obj X.op.op :=
-    (uliftJoinStdIso.{u + 1, u + 2} L ⦋0⦌).inv ≫
-      Lift.map (c ≫ (opFunctorCompOpFunctorIso.app X).inv)
-  let Q : simplicialLeftCone (Lift.obj K.op) ⟶
-      (ihom (simplicialRightCone (Lift.obj L))).obj spaces.{u + 1} :=
-    Q₀ ≫ (pre cLift).app spaces.{u + 1}
-  let : FunctorToTypes.Small.{u + 1} (Lift.obj K.op) := fun _ ↦ Small.mk' Equiv.ulift
-  let : FunctorToTypes.Small.{u + 1} (Lift.obj L) := fun _ ↦ Small.mk' Equiv.ulift
-  have hQ : IsLimitDiagram Q := isLimitDiagram_spaceFamily_pre cLift hQ₀
-  -- Identify vertices of `Q` with `compactTestCone _ c`.
-  have hQ_vert (x : X _⦋0⦌) (v : (simplicialLeftCone (Lift.obj K.op)) _⦋0⦌)
-      (hv : ((printedYonedaLiftedConeIso K.op).inv ≫ Lift.map dOp).app (op ⦋0⦌) v =
-        ULift.up (opObjEquiv.symm x)) :
-      (functionSpaceVertexEquiv (simplicialRightCone (Lift.obj L)) spaces.{u + 1}).symm
-        (Q.app (op ⦋0⦌) v) = compactTestCone x c := by
-    let F := curry (Functor.LaxMonoidal.μ Lift X.op.op X.op ≫ printedYonedaMap X.op)
-    have h1 : Q₀.app (op ⦋0⦌) v = F.app (op ⦋0⦌) (ULift.up (opObjEquiv.symm x)) := by
-      dsimp only [Q₀, F]
-      rw [← Category.assoc, NatTrans.comp_app, types_comp_apply, hv]
-    have h2 : (functionSpaceVertexEquiv (Lift.obj X.op.op) spaces.{u + 1}).symm
-        (F.app (op ⦋0⦌) (ULift.up (opObjEquiv.symm x))) =
-        Lift.map (lift (𝟙 X.op.op) (SSet.const (opObjEquiv.symm x))) ≫ printedYonedaMap X.op := by
-      rw [← transposeFamily_apply]
-      unfold transposeFamily
-      rw [comp_evalAtVertex, uncurry_curry, ← Category.assoc]
-      have hl : lift (SSet.const (ULift.up (opObjEquiv.symm x))) (𝟙 (Lift.obj X.op.op)) ≫
-          (β_ (Lift.obj X.op) (Lift.obj X.op.op)).hom ≫ uncurry F =
-          Lift.map (lift (𝟙 X.op.op) (SSet.const (opObjEquiv.symm x))) ≫ printedYonedaMap X.op := by
-        dsimp only [F]
-        rw [uncurry_curry, ← Category.assoc, ← Category.assoc]
-        congr 1
-        apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; intro a
-        change (Functor.LaxMonoidal.μ Lift X.op.op X.op).app n
-          ⟨a, (SSet.const (ULift.up (opObjEquiv.symm x))).app n a⟩ = _
-        rw [liftProduct_apply]
-        rfl
-      exact hl
-    have h3 : (functionSpaceVertexEquiv (simplicialRightCone (Lift.obj L)) spaces.{u + 1}).symm
-        (Q.app (op ⦋0⦌) v) =
-        cLift ≫ (functionSpaceVertexEquiv (Lift.obj X.op.op) spaces.{u + 1}).symm (Q₀.app (op ⦋0⦌) v) := by
-      apply (functionSpaceVertexEquiv _ _).injective
-      rw [Equiv.apply_symm_apply]
-      change ((pre cLift).app spaces.{u + 1}).app (op ⦋0⦌) (Q₀.app (op ⦋0⦌) v) = _
-      conv_lhs => rw [← Equiv.apply_symm_apply (functionSpaceVertexEquiv _ _) (Q₀.app (op ⦋0⦌) v)]
-      rw [functionSpaceVertexEquiv_pre]
-    rw [h3, h1, h2]
-    dsimp only [cLift, compactTestCone, printedCovariantYonedaRestriction]
-    rw [Category.assoc]
-    rfl
-  let μ : Cardinal.{u + 1} := Cardinal.lift.{u + 1, u} κ
-  have hLμ : HigherToposTheory.IsKappaFiltered (Lift.obj L) μ := by
-    have hL1 : HigherToposTheory.IsKappaFiltered L μ :=
-      (isKappaFiltered_lift_iff.{u + 1, u, u + 1} L κ).2 hL
-    rw [isKappaFiltered_iff_shared]
-    exact (isKappaFiltered_ulift_iff L μ).2 ((isKappaFiltered_iff_shared L μ).1 hL1)
-  have hKμ : HasCardinalLT (Lift.obj K.op).N μ := by
-    have h1 : HasCardinalLT K.op.N κ := (hasCardinalLT_nondegenerate_op_iff K κ).2 hK
-    have h2 : HasCardinalLT K.op.N μ := by
-      change Cardinal.lift.{u + 1, u + 1} (Cardinal.mk K.op.N) < Cardinal.lift.{u + 1, u + 1} μ
-      rw [Cardinal.lift_id, Cardinal.lift_id]
-      apply Cardinal.lift_lt.{u + 1, u}.1
-      dsimp only [μ]
-      rw [Cardinal.lift_lift]
-      exact h1
-    refine h2.of_injective (f := fun s : (Lift.obj K.op).N ↦
-      ⟨SSet.S.mk (s.simplex.down), by
-        intro hdeg
-        rcases hdeg with ⟨m, f, hm, t, ht⟩
-        exact s.nonDegenerate ⟨m, f, hm, ULift.up t, ULift.ext ht⟩⟩) ?_
-    intro a b hab
-    cases a with
-    | mk da xa =>
-      cases b with
-      | mk db xb =>
-        have hpair : (⟨da, xa.1.down⟩ : Σ n : ℕ, K.op _⦋n⦌) = ⟨db, xb.1.down⟩ :=
-          congrArg (fun x : K.op.N ↦ (⟨x.dim, x.simplex⟩ : Σ n : ℕ, K.op _⦋n⦌)) hab
-        simp only [Sigma.mk.inj_iff] at hpair
-        rcases hpair with ⟨rfl, hsimp⟩
-        have hx : xa = xb := Subtype.ext (ULift.ext (eq_of_heq hsimp))
-        subst hx
-        rfl
-  have hRes := isColimitDiagram_limitApex_of_colimitVertices hLμ hKμ Q hQ (fun l ↦ by
-    let k : K _⦋0⦌ := opObjEquiv l.down
-    have hv : ((printedYonedaLiftedConeIso K.op).inv ≫ Lift.map dOp).app (op ⦋0⦌)
-        ((simplicialLeftConeDiagram.app (Lift.obj K.op)).app (op ⦋0⦌) l) =
-        ULift.up (opObjEquiv.symm ((simplicialRightConeDiagram.app K ≫ d).app (op ⦋0⦌) k)) := by
-      have hdiag : simplicialLeftConeDiagram.app (Lift.obj K.op) ≫
-          (printedYonedaLiftedConeIso K.op).inv ≫ Lift.map dOp =
-          Lift.map (simplicialLeftConeDiagram.app K.op ≫ dOp) := by
-        rw [← Category.assoc, printedYonedaLiftedConeIso_diagram, Lift.map_comp]
-      have h1 := ConcreteCategory.congr_hom (NatTrans.congr_app hdiag (op ⦋0⦌)) l
-      rw [NatTrans.comp_app, types_comp_apply] at h1
-      change _ = ULift.up ((simplicialLeftConeDiagram.app K.op ≫ dOp).app (op ⦋0⦌) l.down) at h1
-      rw [h1]
-      apply congrArg ULift.up
-      have h2 := ConcreteCategory.congr_hom
-        (NatTrans.congr_app (oppositeCoconeDiagram_restrict d) (op ⦋0⦌)) l.down
-      exact h2
-    have hcomp := hQ_vert ((simplicialRightConeDiagram.app K ≫ d).app (op ⦋0⦌) k)
-      ((simplicialLeftConeDiagram.app (Lift.obj K.op)).app (op ⦋0⦌) l) hv
-    rw [NatTrans.comp_app, types_comp_apply, hcomp]
-    exact (hVert k).2 hL c hc)
-  have hApex_eq : (functionSpaceVertexEquiv (simplicialRightCone (Lift.obj L)) spaces.{u + 1}).symm
-      (Q.app (op ⦋0⦌) ((simplicialJoinInl (Δ[0] : SSet.{u + 2}) (Lift.obj K.op)).app (op ⦋0⦌)
-        (stdSimplex.obj₀Equiv.symm 0))) = compactTestCone (colimitConeApex d) c := by
-    apply hQ_vert
-    have hinl : simplicialJoinInl (Δ[0] : SSet.{u + 2}) (Lift.obj K.op) ≫
-        (printedYonedaLiftedConeIso K.op).inv =
-        (uliftStdIso.{u + 1, u + 2} ⦋0⦌).inv ≫ Lift.map (simplicialJoinInl Δ[0] K.op) := by
-      rw [Iso.comp_inv_eq, Category.assoc]
-      have h := congrArg ((uliftStdIso.{u + 1, u + 2} ⦋0⦌).inv ≫ ·)
-        (uliftStdJoinIso_inl.{u + 1, u + 2} ⦋0⦌ K.op)
-      rw [Iso.inv_hom_id_assoc] at h
-      exact h.symm
-    have hdOp_apex : simplicialJoinInl (Δ[0] : SSet.{u + 1}) K.op ≫ dOp =
-        SSet.const (opObjEquiv.symm (colimitConeApex d)) := by
-      dsimp only [dOp, oppositeCoconeDiagram]
-      rw [← Category.assoc]
-      have h1 : simplicialJoinInl (Δ[0] : SSet.{u + 1}) K.op ≫
-          (oppositeUnderJoinSimplexIso K ⦋0⦌).inv =
-          (stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (simplicialJoinInr K (Δ[0] : SSet.{u + 1})) := by
-        rw [Iso.comp_inv_eq, Category.assoc]
-        have h := oppositeUnderJoinSimplexIso_free K ⦋0⦌
-        change opFunctor.map (simplicialJoinInr K (Δ[0] : SSet.{u + 1})) ≫
-          (oppositeUnderJoinSimplexIso K ⦋0⦌).hom =
-          (stdSimplex.opIso ⦋0⦌).hom ≫ simplicialJoinInl (Δ[0] : SSet.{u + 1}) K.op at h
-        rw [h, Iso.inv_hom_id_assoc]
-      rw [h1, Category.assoc, ← opFunctor.map_comp]
-      have hapex_d : simplicialJoinInr K (Δ[0] : SSet.{u + 1}) ≫ d =
-          SSet.const (colimitConeApex d) := (colimitConeApex_const d).symm
-      rw [hapex_d]
-      apply SSet.yonedaEquiv.injective
-      rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp]
-      apply opObjEquiv.injective
-      rw [Equiv.apply_symm_apply]
-      change (SSet.const (X := (Δ[0] : SSet.{u + 1})) (colimitConeApex d)).app (op ⦋0⦌)
-        (opObjEquiv (SSet.yonedaEquiv (stdSimplex.opIso ⦋0⦌).inv)) = colimitConeApex d
-      rw [SSet.const_app]
-      have h0 : (⦋0⦌ : SimplexCategory).const ⦋0⦌ 0 = 𝟙 ⦋0⦌ := Subsingleton.elim _ _
-      change (X.map ((⦋0⦌ : SimplexCategory).const ⦋0⦌ 0).op) _ = _
-      rw [h0]
-      simp
-    have hconst0 {Y : SSet.{u + 2}} (y : Y _⦋0⦌) (t : (Δ[0] : SSet.{u + 2}) _⦋0⦌) :
-        (SSet.const y).app (op ⦋0⦌) t = y := by
-      rw [SSet.const_app]
-      have h0 : (⦋0⦌ : SimplexCategory).const ⦋0⦌ 0 = 𝟙 ⦋0⦌ := Subsingleton.elim _ _
-      change (Y.map ((⦋0⦌ : SimplexCategory).const ⦋0⦌ 0).op) y = y
-      rw [h0]
-      simp
-    have hapex : simplicialJoinInl (Δ[0] : SSet.{u + 2}) (Lift.obj K.op) ≫
-        (printedYonedaLiftedConeIso K.op).inv ≫ Lift.map dOp =
-        SSet.const (ULift.up (opObjEquiv.symm (colimitConeApex d))) := by
-      rw [← Category.assoc, hinl, Category.assoc, ← Lift.map_comp, hdOp_apex]
-      apply SSet.yonedaEquiv.injective
-      rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp]
-      apply ULift.ext
-      change (SSet.const (opObjEquiv.symm (colimitConeApex d))).app (op ⦋0⦌) _ = _
-      rw [SSet.const_app]
-      have h0 : (⦋0⦌ : SimplexCategory).const ⦋0⦌ 0 = 𝟙 ⦋0⦌ := Subsingleton.elim _ _
-      change (X.op.map ((⦋0⦌ : SimplexCategory).const ⦋0⦌ 0).op) _ = _
-      rw [h0]
-      simp
-    have h1 := ConcreteCategory.congr_hom (NatTrans.congr_app hapex (op ⦋0⦌))
-      (stdSimplex.obj₀Equiv.symm 0)
-    rw [NatTrans.comp_app, types_comp_apply] at h1
-    exact h1.trans (hconst0 _ _)
-  rwa [hApex_eq] at hRes
+/-! ### Section 3: Compactness of presheaves -/
 
 /-- Every presheaf `F ∈ presheaves C` is `κ`-compact for some regular cardinal `κ : Cardinal.{u}`. -/
 theorem exists_isKappaCompactObject_presheaves {C : SSet.{u}} (F : (presheaves C) _⦋0⦌) :
@@ -548,7 +343,8 @@ theorem exists_isKappaCompactObject_presheaves {C : SSet.{u}} (F : (presheaves C
     rw [SSet.yonedaEquiv_const] at h
     exact h
   rw [← hApex]
-  refine isKappaCompactObject_of_colimit (hasSmallKappaFilteredColimits_presheaves C hκ) hK
+  refine IsKappaCompactObject.of_isColimitDiagram_smallCardinal
+    (hasSmallKappaFilteredColimits_presheaves C hκ) hK
     d (isColimitDiagram_printedYonedaDensityCone C F') (fun k ↦ ?_)
   have hv : (simplicialRightConeDiagram.app K ≫ d).app (op ⦋0⦌) k =
       printedYonedaVertex (printedYonedaDensityVertex k) := by
@@ -571,7 +367,7 @@ theorem exists_common_compact_cardinal_presheaves {C : SSet.{u}} {I : Type u}
   refine ⟨κ, hκ, fun i ↦ ?_⟩
   have hle : κi i ≤ κ :=
     (Cardinal.le_sum κi i).trans ((le_max_right _ _).trans (Order.le_succ _))
-  exact isKappaCompactObject_of_le hle (hasSmallKappaFilteredColimits_presheaves C hκ) (hκi_comp i)
+  exact (hκi_comp i).of_le hκ hle
 
 end
 

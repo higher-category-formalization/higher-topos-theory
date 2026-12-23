@@ -161,7 +161,8 @@ private theorem isLimitDiagram_opIndYoneda_of_lifted {A K : SSet.{u}}
     have hf := leftFibrations.pullback_snd pointedSpacesProjection (c ≫ g) leftFibrations_pointedSpacesProjection
     exact Relation.EqvGen.trans _ _ _ (LeftFibrationCovariantZigzag.of_iso e hpb)
       (Relation.EqvGen.trans _ _ _ hZ (LeftFibrationCovariantZigzag.of_iso e' hf))
-  have hsmall := ((isIndObject_iff_preservesPrintedPresheafKappaSmallLimits hA).1
+  have hsmall := ((isIndObject_iff_preservesPrintedPresheafKappaSmallLimits_of_classifierComparison hA
+    (printedYonedaDensity_classifierComparison x.val)).1
     ((mem_indObjects_obj_zero A κ x.val).1 x.property)) hK q hq
   exact (sectionRestriction_iff_baseChange hp (c ≫ j) i).2
     ((isLimitDiagram_iff_classifiedSectionRestriction (c ≫ g) _ hcmp).1 (by
