@@ -459,6 +459,34 @@ theorem sourcePoint_arrowCone_edge {X : SSet.{u}} {x y : X _⦋0⦌} (m : Edge x
   (simplicialUndercategoryVertexEquiv _).symm ⟨arrowCone (SSet.yonedaEquiv.symm m.edge),
     (sourcePoint_arrowCone_edge m)⟩
 
+/-- The object of `C_{x/}` given by an edge from `x` to `y` lies over `y`. -/
+theorem simplicialUndercategoryProjection_undercategoryVertex {X : SSet.{u}} {x y : X _⦋0⦌}
+    (m : Edge x y) : (simplicialUndercategoryProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)).app
+      (op ⦋0⦌) (undercategoryVertex m) = y := by
+  apply SSet.yonedaEquiv.symm.injective
+  rw [← SSet.yonedaEquiv_symm_comp, simplicialUndercategoryProjection_homEquiv,
+    ← simplicialUndercategoryVertexEquiv_apply_val, undercategoryVertex, Equiv.apply_symm_apply]
+  change targetPoint ≫ arrowCone (SSet.yonedaEquiv.symm m.edge) = _
+  rw [arrowCone, targetPoint_arrowShapeIso_assoc, m.δ_zero_yonedaEquiv_symm]
+
+/-- The source of the edge of a point of `Hom^L(x, y)` is `x`. -/
+theorem stdSimplex_δ_one_leftMappingSpaceEdge {X : SSet.{u}} {x y : X _⦋0⦌}
+    (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace x y) :
+    stdSimplex.δ (1 : Fin 2) ≫ leftMappingSpaceEdge t = SSet.const x := by
+  refine (congrArg (· ≫ leftMappingSpaceEdge t) sourcePoint_arrowShapeIso.symm).trans ?_
+  refine (Category.assoc _ _ _).trans ?_
+  exact (congrArg (sourcePoint ≫ ·) (Iso.hom_inv_id_assoc arrowShapeIso _)).trans
+    (leftMappingSpaceHomEquiv Δ[0] x y t).property.1
+
+/-- The target of the edge of a point of `Hom^L(x, y)` is `y`. -/
+theorem stdSimplex_δ_zero_leftMappingSpaceEdge {X : SSet.{u}} {x y : X _⦋0⦌}
+    (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace x y) :
+    stdSimplex.δ (0 : Fin 2) ≫ leftMappingSpaceEdge t = SSet.const y := by
+  refine (congrArg (· ≫ leftMappingSpaceEdge t) targetPoint_arrowShapeIso.symm).trans ?_
+  refine (Category.assoc _ _ _).trans ?_
+  exact (congrArg (targetPoint ≫ ·) (Iso.hom_inv_id_assoc arrowShapeIso _)).trans
+    (leftMappingSpaceHomEquiv Δ[0] x y t).property.2
+
 /-- The equivalence of `exists_equivalence_leftMappingSpace_undercategory` for a named source. -/
 theorem exists_equivalence_leftMappingSpace_of_source_eq {p₀ : (Δ[0] : SSet.{u}) ⟶ C}
     (h₁ : sourcePoint ≫ arrowCone f = p₀) (h₂ : sourcePoint ≫ arrowCone g = p₀) {F E : SSet.{u}}

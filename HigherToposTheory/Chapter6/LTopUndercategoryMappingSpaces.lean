@@ -67,6 +67,35 @@ theorem exists_equivalence_leftMappingSpace_lTop {X A : LTopStrict.{u}} {p : X.v
     (hyz := h₁) (hxz := h₂) hα (lTopSectionEvaluation_projection _ _ _ _)
   exact ⟨Θ, hΘ, fun P ψ hψ h ↦ H P (LTopStrict.hom hψ) h⟩
 
+/-- Every point of a mapping space in the undercategory of `LTop` has an underlying inverse image
+functor. -/
+theorem exists_inverseImageFunctor_leftMappingSpaceEdge {X A Z : LTopStrict.{u}}
+    {p : X.val.1 ⟶ A.val.1} (hp : IsInverseImageFunctor p) {φ : X.val.1 ⟶ Z.val.1}
+    (hφ : IsInverseImageFunctor φ) (P : (Δ[0] : SSet.{u + 2}) ⟶ leftMappingSpace
+      (undercategoryVertex (lTopEdge hp)) (undercategoryVertex (lTopEdge hφ))) :
+    ∃ (ψ : A.val.1 ⟶ Z.val.1) (hψ : IsInverseImageFunctor ψ),
+      leftMappingSpaceEdge P ≫ simplicialUndercategoryProjection _ =
+        SSet.yonedaEquiv.symm (lTopEdge hψ).edge := by
+  let m := leftMappingSpaceEdge P ≫ simplicialUndercategoryProjection _
+  have h₁ : stdSimplex.δ (1 : Fin 2) ≫ m = SSet.const (lTopVertex A) := by
+    refine (congrArg (· ≫ _) (stdSimplex_δ_one_leftMappingSpaceEdge P)).trans ?_
+    exact (SSet.const_comp _ _).trans
+      (congrArg SSet.const (simplicialUndercategoryProjection_undercategoryVertex _))
+  have h₀ : stdSimplex.δ (0 : Fin 2) ≫ m = SSet.const (lTopVertex Z) := by
+    refine (congrArg (· ≫ _) (stdSimplex_δ_zero_leftMappingSpaceEdge P)).trans ?_
+    exact (SSet.const_comp _ _).trans
+      (congrArg SSet.const (simplicialUndercategoryProjection_undercategoryVertex _))
+  let e : Edge (lTopVertex A) (lTopVertex Z) := Edge.mk (SSet.yonedaEquiv m)
+    (by
+      apply SSet.yonedaEquiv.symm.injective
+      rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, h₁, SSet.yonedaEquiv_symm_zero])
+    (by
+      apply SSet.yonedaEquiv.symm.injective
+      rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, h₀, SSet.yonedaEquiv_symm_zero])
+  refine ⟨lTopEdgeFunctor e, isInverseImageFunctor_lTopEdgeFunctor e, ?_⟩
+  rw [lTopEdge_lTopEdgeFunctor]
+  exact (SSet.yonedaEquiv.symm_apply_apply m).symm
+
 /-! ### The fibre of the pairs, on vertices -/
 
 private theorem isPullback_of_eq {K L M N : SSet.{u}} {a : K ⟶ L} {b : K ⟶ M} {p : L ⟶ N}
