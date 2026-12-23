@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter6.LTopSlicePushouts
 public import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 public import LeanFormalizations.Quasicategories.CylinderMappingComponents
+import all HigherToposTheory.Chapter5.AdjunctionUnit
 import all HigherToposTheory.Chapter6.LTopEdges
 import all HigherToposTheory.Chapter6.LTopSlicePushouts
 import all HigherToposTheory.Chapter6.SliceClassifyingTopos
@@ -219,6 +220,12 @@ private theorem component_uliftFunctor {K : SSet.{u}} {a b : K _⦋0⦌} (h : π
   exact π₀.sound (X := (SSet.uliftFunctor.{u + 1, u}).obj K) (Edge.mk (ULift.up e.edge)
     (congrArg ULift.up e.src_eq) (congrArg ULift.up e.tgt_eq))
 
+private theorem component_map {K L : SSet.{u}} (m : K ⟶ L) {a b : K _⦋0⦌} {a' b' : L _⦋0⦌}
+    (ha : m.app (op ⦋0⦌) a = a') (hb : m.app (op ⦋0⦌) b = b') (h : π₀.mk a = π₀.mk b) :
+    π₀.mk a' = π₀.mk b' := by
+  subst ha hb
+  exact congrArg (mapπ₀ m) h
+
 /-- The evaluation at `α` sends the point of `ψ` to the pair of `p ≫ ψ` and `ψ(α)`. -/
 private theorem lTopSectionEvaluation_point {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
     (hp : IsInverseImageFunctor p) {U : X.val.1 _⦋0⦌} {o : A.val.1 _⦋0⦌}
@@ -316,8 +323,7 @@ theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} 
   rw [← hb, Equiv.apply_symm_apply] at hab
   have hbβ := component_uliftFunctor
     ((homMk_eq_iff_cylinderMappingFiber_component_eq b β).1 (hab.trans hβ.symm))
-  have hbβ' := congrArg (mapπ₀ (d ≫ pullback.fst _ _)) hbβ
-  rw [mapπ₀_mk, mapπ₀_mk, hdβ, hdβ] at hbβ'
+  have hbβ' := component_map (d ≫ pullback.fst _ _) (hdβ b) (hdβ β) hbβ
   let P : (Δ[0] : SSet.{u + 2}) ⟶ (SSet.uliftFunctor.{u + 2, u + 1}).obj (cylinderMappingFiber V U) :=
     SSet.yonedaEquiv.symm (ULift.up ((cylinderMappingFiberVertexEquiv V U).symm a))
   have hP := H (P ≫ (SSet.uliftFunctor.{u + 2, u + 1}).map d₁ ≫ d) hψ
