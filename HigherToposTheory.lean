@@ -1692,3 +1692,4 @@ public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter6.CartesianSectionDescent
 public import HigherToposTheory.Chapter6.UniversalColimitsLocalClass
 public import HigherToposTheory.Chapter6.UniversalColimitsClassifier
+public import HigherToposTheory.Chapter6.LeftExactInfinityCategories
