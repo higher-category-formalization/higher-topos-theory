@@ -1,10 +1,16 @@
 module
 
 import HigherToposTheory.Chapter5.CompactPresheafInd
+import HigherToposTheory.Chapter5.IndUniversalProperty
+import all HigherToposTheory.Chapter5.IndUniversalPropertyFixedAmbient
 import HigherToposTheory.Chapter5.SmallPosetNerve
+import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories
 
 /-! The original density diagram of the colimit of the walking Yoneda arrow
-contains both ends of that arrow in one finite stage. -/
+contains both ends of that arrow in one finite stage.
+
+HTT Proposition 5.3.5.10 supplies a continuous extension of the compact
+inclusion, and HTT Proposition 5.3.5.12 makes it an equivalence. -/
 
 open CategoryTheory Limits Opposite SSet HigherToposTheory
 open LeanFormalizations.Quasicategories
@@ -97,6 +103,53 @@ example :
     rw [← Category.assoc, pullback.lift_snd, Category.id_comp]
   exact ⟨X, Q, d, S, Subcomplex.toRange a, hQ, hcX, hd, hc, hq, hqbase, h,
     h.symm ▸ yoneda_endpoints_ne⟩
+
+open MonoidalClosed in
+/-- Apply `printedPresheafInd` to the continuous extension of the compact inclusion
+given by HTT Proposition 5.3.5.10. -/
+example :
+    ∃ (D : SSet.{0}) (_ : D.Quasicategory)
+      (i : (SSet.uliftFunctor.{1,0}).obj D
+        ⟶ (printedCompactPresheaves A Cardinal.aleph0.{0}).toSSet)
+      (F : (indObjects D Cardinal.aleph0.{0}).toSSet ⟶ P),
+      SimplicialMap.IsCategoricalEquivalence i ∧
+      PreservesSmallKappaFilteredColimits.{1,0,0} F Cardinal.aleph0.{0} ∧
+      SSet.functionSpaceIsoClass (printedIndYoneda D Cardinal.isRegular_aleph0 ≫ F) =
+        SSet.functionSpaceIsoClass (i ≫ (printedCompactPresheaves A Cardinal.aleph0.{0}).ι) ∧
+      SimplicialMap.IsCategoricalEquivalence F := by
+  obtain ⟨D, hD, i, hi, hAll⟩ := printedPresheafInd A Cardinal.isRegular_aleph0.{0}
+  let : D.Quasicategory := hD
+  let E := (SSet.uliftFunctor.{1,0}).obj D
+  let : E.Quasicategory := (quasicategory_ulift_iff D).2 hD
+  let f : E ⟶ P := i ≫ (printedCompactPresheaves A Cardinal.aleph0.{0}).ι
+  let r := IndUniversalProperty.yonedaRestriction D Cardinal.isRegular_aleph0.{0} P
+  have hr : SSet.categoricalEquivalences r :=
+    IndUniversalProperty.categoricalEquivalences_yonedaRestriction
+      (A := D) (D := P) Cardinal.isRegular_aleph0
+      (hasSmallKappaFilteredColimits_printedPresheaves A Cardinal.aleph0.{0})
+  have : (IndUniversalProperty.continuousFunctors D Cardinal.aleph0.{0} P :
+      SSet.{1}).Quasicategory := by
+    unfold IndUniversalProperty.continuousFunctors
+    infer_instance
+  have := SSet.isEquivalence_hoFunctor_map_of_categoricalEquivalences hr
+  let y := (SSet.mapHomotopyCategory r).objPreimage
+    (HomotopyCategory.mk (SSet.functionSpaceVertexEquiv E P f))
+  let e := (SSet.mapHomotopyCategory r).objObjPreimageIso
+    (HomotopyCategory.mk (SSet.functionSpaceVertexEquiv E P f))
+  let x := HomotopyCategory.objEquiv y
+  let F := (SSet.functionSpaceVertexEquiv (indObjects D Cardinal.aleph0.{0}).toSSet P).symm x.val
+  have hF : PreservesSmallKappaFilteredColimits.{1,0,0} F Cardinal.aleph0.{0} :=
+    (IndUniversalProperty.mem_continuousFunctors_obj_zero D _ P x.val).1 x.property
+  have hx : r.app (op ⦋0⦌) x =
+      SSet.functionSpaceVertexEquiv E P (printedIndYoneda D Cardinal.isRegular_aleph0 ≫ F) := by
+    dsimp only [r]
+    rw [IndUniversalProperty.yonedaRestriction_eq, NatTrans.comp_app_apply]
+    change ((pre (printedIndYoneda D Cardinal.isRegular_aleph0)).app P).app (op ⦋0⦌) x.val = _
+    rw [← SSet.functionSpaceVertexEquiv_pre, Equiv.apply_symm_apply]
+  have h : SSet.functionSpaceIsoClass (printedIndYoneda D Cardinal.isRegular_aleph0 ≫ F) =
+      SSet.functionSpaceIsoClass f :=
+    Quotient.sound ⟨eqToIso (congrArg HomotopyCategory.mk hx.symm) ≪≫ e⟩
+  exact ⟨D, hD, i, F, hi, hF, h, hAll F hF h⟩
 
 end
 
