@@ -8,8 +8,8 @@ open HigherToposTheory HigherToposTheory.IndUniversalProperty
 universe u v
 
 example : List Lean.Name :=
-  [``IndUniversalProperty.AdmitsSmallKappaFilteredColimits,
-   ``IndUniversalProperty.PreservesSmallKappaFilteredColimits,
+  [``CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits,
+   ``HigherToposTheory.PreservesSmallKappaFilteredColimits,
    ``continuousFunctors, ``mem_continuousFunctors_obj_zero,
    ``continuousPostcomp, ``yonedaRestriction_naturality,
    ``admitsSmallKappaFilteredColimits_indObjects, ``preservesSmallKappaFilteredColimits_of_isPointwiseLeftKan,
@@ -18,14 +18,14 @@ example : List Lean.Name :=
    ``categoricalEquivalences_yonedaRestriction]
 
 example (A : SSet.{u}) [A.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular) (D : SSet.{u + 1})
-    [D.Quasicategory] (hD : IndUniversalProperty.AdmitsSmallKappaFilteredColimits D κ) :
+    [D.Quasicategory] (hD : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} D κ) :
     SSet.categoricalEquivalences
       ((continuousFunctors A κ D).ι ≫ (pre (printedIndYoneda A hκ)).app D) := by
   rw [← yonedaRestriction_eq]
   exact categoricalEquivalences_yonedaRestriction hκ hD
 
 example (A : SSet.{u}) [A.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular)
-    {D E : SSet.{u + 1}} {g : D ⟶ E} (hg : IndUniversalProperty.PreservesSmallKappaFilteredColimits g κ) :
+    {D E : SSet.{u + 1}} {g : D ⟶ E} (hg : PreservesSmallKappaFilteredColimits.{u + 1, v, u} g κ) :
     continuousPostcomp A hg ≫ (continuousFunctors A κ E).ι ≫ (pre (printedIndYoneda A hκ)).app E =
       ((continuousFunctors A κ D).ι ≫ (pre (printedIndYoneda A hκ)).app D) ≫
         (ihom ((SSet.uliftFunctor.{u + 1, u}).obj A)).map g := by

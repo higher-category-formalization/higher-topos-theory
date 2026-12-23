@@ -5,7 +5,8 @@ import HigherToposTheory
 open HigherToposTheory
 
 example : List Lean.Name :=
-  [``PreservesSmallKappaFilteredColimits, ``AdmitsSmallKappaFilteredColimits,
+  [``PreservesSmallKappaFilteredColimits,
+   ``CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits,
    ``IsKappaCompactVertex, ``isKappaCompactVertex_iff_corepresentable,
    ``isKappaCompactVertex_on_image_iff, ``GeneratesUnderSmallKappaFilteredColimits,
    ``HasIndYonedaPresentation, ``exists_indYonedaPresentation_lift,

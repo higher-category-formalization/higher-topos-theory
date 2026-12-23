@@ -28,8 +28,9 @@ Formalization of
 composition functors used in
 [HTT Proposition 6.3.4.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=632).
 
-- **Definition 6.3.1.10**: `geometricMorphisms X Y` (`Fun_*(X, Y)`, defined in
-  `LocalicTopoi` together with `IsGeometricPushforward`) is the full subcategory of
+- **Definition 6.3.1.10**: `geometricMorphisms X Y` (`Fun_*(X, Y)`, defined as
+  `ClosedComplementSubtopos.geometricMorphisms` and re-exported by `LocalicTopoi` together
+  with `IsGeometricPushforward`) is the full subcategory of
   `Fun(X, Y)` spanned by maps admitting a left exact left adjoint,
   and `algebraicMorphisms Y X` (`Fun^*(Y, X)`) is the full subcategory of `Fun(Y, X)`
   spanned by left exact maps admitting a right adjoint.

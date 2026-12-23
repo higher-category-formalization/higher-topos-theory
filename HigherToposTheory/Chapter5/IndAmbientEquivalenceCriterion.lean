@@ -68,7 +68,7 @@ theorem ambientIndYoneda_compactVertex {C : SSet.{u}} [C.Quasicategory] {κ : Ca
 
 /-- The actual lifted Ind-category admits colimits of all small filtered shapes. -/
 theorem ambientInd_admitsSmallKappaFilteredColimits (C : SSet.{u}) [C.Quasicategory] (κ : Cardinal.{v}) :
-    AdmitsSmallKappaFilteredColimits.{u, v, max (u + 1) w}
+    CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{max (u + 1) w, v, u}
       (lift.{u + 1, w}.obj (indObjects C κ : SSet.{u + 1})) κ := by
   intro I hsmall hI d
   let hI' : FunctorToTypes.Small.{u + 1} I :=
@@ -133,7 +133,7 @@ apply to the given functor and its literal Yoneda restriction. -/
 theorem printedInd_equivalenceCriterion_in_ambient {C : SSet.{u}} [C.Quasicategory]
     {κ : Cardinal.{v}} (hκ : κ.IsRegular) {D : SSet.{max (u + 1) w}} [D.Quasicategory]
     (F : ambientInd.{u, v, w} C κ ⟶ D)
-    (_hD : AdmitsSmallKappaFilteredColimits.{u, v, max (u + 1) w} D κ)
+    (_hD : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{max (u + 1) w, v, u} D κ)
     (hF : PreservesSmallKappaFilteredColimits.{max (u + 1) w, v, u} F κ) :
     let f := ambientYoneda hκ ≫ F
     let compact := ∀ a : (ambientSource.{u, w} C) _⦋0⦌,

@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 public import HigherToposTheory.Chapter5.Localizations
 public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.PresheafCompactness
@@ -35,17 +36,22 @@ import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Iso
 Formalization of [HTT Proposition 5.5.4.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=498)
 (April 9, 2017, printed p. 480) for `presheaves A` (`A : SSet.{u}`):
 
-For any `u`-small set `S : Set ((Δ[1] : SSet.{u + 1}) ⟶ presheaves A)`:
+For any `u`-small set `S : Set ((Δ[1] : SSet.{u + 1}) ⟶ presheaves A)` (clause numbers follow the
+source):
 
-1. `exists_local_in_stronglySaturatedClosure_presheaves`: every presheaf `x ∈ presheaves A`
-   admits a morphism `f : x ⟶ y` in `stronglySaturatedClosure.{u + 1, u} S` with `y` `S`-local.
-2. `isReflectiveSubcategory_localObjects_presheaves`: the full subcategory of `S`-local presheaves
-   is a reflective subcategory of `presheaves A`.
-3. `isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves`: the `S`-local equivalences
-   coincide with `stronglySaturatedClosure.{u + 1, u} S`.
-4. `invertedArrows_eq_stronglySaturatedClosure_presheaves`: any localization functor
-   `L : presheaves A ⟶ fullSubcategory (presheaves A) (localObjectProperty S)` inverts precisely
-   `stronglySaturatedClosure.{u + 1, u} S`.
+- (1) `exists_local_in_stronglySaturatedClosure_presheaves`: every presheaf `x ∈ presheaves A`
+  admits a morphism `f : x ⟶ y` in `stronglySaturatedClosure.{u + 1, u} S` with `y` `S`-local.
+- (3) `isReflectiveSubcategory_localObjects_presheaves`: the full subcategory of `S`-local
+  presheaves is a reflective subcategory of `presheaves A`.
+- (4), (i) ⇔ (ii) `isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves`: the `S`-local
+  equivalences coincide with `stronglySaturatedClosure.{u + 1, u} S`.
+- (4), (ii) ⇔ (iii) `invertedArrows_eq_stronglySaturatedClosure_presheaves`: any localization functor
+  `L : presheaves A ⟶ fullSubcategory (presheaves A) (localObjectProperty S)` inverts precisely
+  `stronglySaturatedClosure.{u + 1, u} S`.
+
+Clause (2), presentability of the local subcategory, and the statement for a general presentable
+∞-category are not proved here. `localObjectProperty` and the characterization of localization
+morphisms are the shared ones from `Chapter5/LocalObjectsAndEquivalences` (HTT Definition 5.5.4.1).
 -/
 
 public section
@@ -339,18 +345,6 @@ private theorem arrowSquare_comm {X : SSet.{u}}
 
 /-! ### Section 1: Precomposition equivalence bridge and local object property -/
 
-/-- The object property on `hX` selecting vertices that are `S`-local in the sense of
-`LocalEquivalences.IsLocal`. -/
-@[expose] def localObjectProperty {X : SSet.{u}}
-    (S : Set ((Δ[1] : SSet.{u}) ⟶ X)) : ObjectProperty X.HomotopyCategory :=
-  fun x ↦ LocalEquivalences.IsLocal S (HomotopyCategory.objEquiv x)
-
-private theorem localObjectProperty_mk_iff {X : SSet.{u}}
-    (S : Set ((Δ[1] : SSet.{u}) ⟶ X)) (x : X _⦋0⦌) :
-    localObjectProperty S (HomotopyCategory.mk x) ↔ LocalEquivalences.IsLocal S x := by
-  change LocalEquivalences.IsLocal S (HomotopyCategory.objEquiv (HomotopyCategory.mk x)) ↔ _
-  rw [show HomotopyCategory.objEquiv (HomotopyCategory.mk x) = x from Equiv.apply_symm_apply _ _]
-
 /-- Precomposition with an edge `f : Δ[1] ⟶ X` on the enriched geometric Hom objects into `z` is
 invertible in `H` if and only if the represented edge `representedEdge z f` in `spaces` is an
 equivalence. -/
@@ -382,23 +376,6 @@ theorem isIso_eHomWhiskerRight_iff_isEquivalenceEdge_representedEdge
       (stdSimplex.δ (1 : Fin 2))).symm
   rw [hIsoSec, ← LocalEquivalences.isIso_reverseEdgeTransport_iff_geometricRestriction q hq f]
   exact LocalEquivalences.isIso_nativePrecomposition_iff_representedEdge z f
-
-/-- An edge `f : Δ[1] ⟶ X` is a localization morphism for `localObjectProperty S` if and only if
-its target is `S`-local and `f` is an `S`-local equivalence. -/
-theorem isLocalizationMorphism_localObjectProperty_iff {X : SSet.{u}} [X.Quasicategory]
-    (S : Set ((Δ[1] : SSet.{u}) ⟶ X)) (f : (Δ[1] : SSet.{u}) ⟶ X) :
-    IsLocalizationMorphism (localObjectProperty S) f ↔
-      LocalEquivalences.IsLocal S (edgeTarget f) ∧ LocalEquivalences.IsLocalEquivalence S f := by
-  rw [isLocalizationMorphism_iff]
-  constructor
-  · rintro ⟨ht, hpre⟩
-    refine ⟨(localObjectProperty_mk_iff S (edgeTarget f)).1 ht, fun z hz ↦
-      (isIso_eHomWhiskerRight_iff_isEquivalenceEdge_representedEdge f z).1
-        (hpre z ((localObjectProperty_mk_iff S z).2 hz))⟩
-  · rintro ⟨ht, heq⟩
-    refine ⟨(localObjectProperty_mk_iff S (edgeTarget f)).2 ht, fun z hz ↦
-      (isIso_eHomWhiskerRight_iff_isEquivalenceEdge_representedEdge f z).2
-        (heq z ((localObjectProperty_mk_iff S z).1 hz))⟩
 
 /-- Any left adjoint `L` to the inclusion of `localObjectProperty S` inverts precisely the
 `S`-local equivalences. -/
@@ -450,7 +427,7 @@ theorem mem_invertedArrows_localObjectProperty_iff {X : SSet.{u}} [X.Quasicatego
   constructor
   · intro hf z hz
     have hzP : z ∈ (fullSubcategory X P).obj (op ⦋0⦌) :=
-      (mem_fullSubcategory_obj_zero P z).2 ((localObjectProperty_mk_iff S z).2 hz)
+      (mem_fullSubcategory_obj_zero P z).2 ((localObjectProperty_mk S z).2 hz)
     let z' : (fullSubcategory X P : SSet.{u}) _⦋0⦌ := ⟨z, hzP⟩
     rw [← isIso_eHomWhiskerRight_iff_isEquivalenceEdge_representedEdge]
     refine (hIsoAt z').1 ?_
@@ -469,7 +446,7 @@ theorem mem_invertedArrows_localObjectProperty_iff {X : SSet.{u}} [X.Quasicatego
           (SimplicialMap.homotopyEnrichmentVertex _ z)))
       rw [homotopyEnrichmentEdge_raw (f ≫ L)]
       refine (hIsoAt z).2 ((isIso_eHomWhiskerRight_iff_isEquivalenceEdge_representedEdge f z.val).2 ?_)
-      exact hf z.val ((localObjectProperty_mk_iff S z.val).1 ((mem_fullSubcategory_obj_zero P z.val).1 z.property))
+      exact hf z.val ((localObjectProperty_mk S z.val).1 ((mem_fullSubcategory_obj_zero P z.val).1 z.property))
     have := hpre ((f ≫ L).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))
     have := hpre ((f ≫ L).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))
     exact (isIso_eEdge_iff eL).1 (isIso_of_preHom (eEdge eL))
@@ -2381,8 +2358,8 @@ theorem isReflectiveSubcategory_localObjects_presheaves {A : SSet.{u}}
       (fun g hg z hz ↦ hz g hg)
   exact hsub hf_mem
 
-/-- **HTT Proposition 5.5.4.15 (4)** for `presheaves A`: for any `u`-small set `S` of morphisms
-in `presheaves A`, the `S`-local equivalences coincide with `stronglySaturatedClosure.{u + 1, u} S`. -/
+/-- **HTT Proposition 5.5.4.15 (4), (i) ⇔ (ii)** for `presheaves A`: for any `u`-small set `S` of
+morphisms in `presheaves A`, the `S`-local equivalences coincide with `stronglySaturatedClosure.{u + 1, u} S`. -/
 theorem isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves {A : SSet.{u}}
     (S : Set ((Δ[1] : SSet.{u + 1}) ⟶ presheaves A)) [Small.{u} S]
     (f : (Δ[1] : SSet.{u + 1}) ⟶ presheaves A) :
@@ -2425,9 +2402,9 @@ theorem isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves {A : SSet
     have hu₀_locMor : IsLocalizationMorphism (localObjectProperty S) u₀ :=
       (isLocalizationMorphism_localObjectProperty_iff S u₀).2 ⟨hu₀_loc, hsub hu₀_mem⟩
     have hu₀_P : localObjectProperty S (HomotopyCategory.mk (edgeTarget u₀)) :=
-      (localObjectProperty_mk_iff S _).2 hu₀_loc
+      (localObjectProperty_mk S _).2 hu₀_loc
     have hh_P : localObjectProperty S (HomotopyCategory.mk (edgeTarget h)) :=
-      (localObjectProperty_mk_iff S _).2 (hh_tgt ▸ hu₁_loc)
+      (localObjectProperty_mk S _).2 (hh_tgt ▸ hu₁_loc)
     have hInit := (isLocalizationMorphism_iff_isHInitial (localObjectProperty S) u₀ hu₀_P).1 hu₀_locMor
     have hInit_strong : IsInitial (localizationUndercategory X (localObjectProperty S) (edgeSource u₀))
         (localizationUndercategoryVertex (localObjectProperty S) u₀ hu₀_P) :=
@@ -2505,8 +2482,9 @@ theorem isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves {A : SSet
     exact hσ₁_2 ▸ (hW.twoOfThree σ₁).2.2 (hσ₁_0.symm ▸ hu₁_mem) hh_mem
   · exact fun hf ↦ hsub hf
 
-/-- Any left adjoint `L : presheaves A ⟶ fullSubcategory (presheaves A) (localObjectProperty S)`
-for a `u`-small set `S` inverts precisely `stronglySaturatedClosure.{u + 1, u} S`. -/
+/-- **HTT Proposition 5.5.4.15 (4), (ii) ⇔ (iii)** for `presheaves A`: any left adjoint
+`L : presheaves A ⟶ fullSubcategory (presheaves A) (localObjectProperty S)` for a `u`-small set `S`
+inverts precisely `stronglySaturatedClosure.{u + 1, u} S`. -/
 theorem invertedArrows_eq_stronglySaturatedClosure_presheaves {A : SSet.{u}}
     (S : Set ((Δ[1] : SSet.{u + 1}) ⟶ presheaves A)) [Small.{u} S]
     {L : presheaves A ⟶ (fullSubcategory (presheaves A) (localObjectProperty S) : SSet.{u + 1})}

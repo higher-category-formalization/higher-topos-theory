@@ -1,10 +1,18 @@
 module
 
 public import HigherToposTheory.Chapter4.FatUndercategory
-public import HigherToposTheory.Chapter5.CorepresentingCylinderFamily
-public import HigherToposTheory.Chapter5.CompactDiagramShapes
 public import HigherToposTheory.Chapter5.DiagonalCofinal
+import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import all HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
+public import LeanFormalizations.Quasicategories.SectionSpaceRestriction
+
+/-!
+# The constant-diagram pullback of the fat undercategory
+
+This is the isomorphism `C_{p/} ≅ C ×_{Fun(K, C)} Fun(K, C)_{P/}` used in the
+proof of HTT Corollary 5.3.4.14, stated for the fat undercategory. The strict
+comparison is independent of the choice of compactness test.
+-/
 
 public section
 
@@ -20,16 +28,26 @@ noncomputable section
 
 variable {K C : SSet.{u}}
 
-private theorem const_diagramPoint_uncurry (p : K ⟶ C) (T : SSet.{u}) :
-    uncurry (SSet.const (SSet.yonedaEquiv (diagramPoint p)) : T ⟶ (ihom K).obj C) =
+/-- The shared diagram point is the curry of projection followed by the
+original map. -/
+theorem functionSpaceDiagramPoint_eq_curry (p : K ⟶ C) :
+    functionSpaceDiagramPoint p = curry (fst K (Δ[0] : SSet.{u}) ≫ p) := by
+  apply SSet.yonedaEquiv.injective
+  simp only [functionSpaceDiagramPoint, Equiv.apply_symm_apply, functionSpaceVertexEquiv,
+    Equiv.trans_apply, curryHomEquiv'_apply, Iso.homCongr_apply, Iso.refl_hom, Category.comp_id,
+    curry', ← curry_natural_left, CartesianMonoidalCategory.rightUnitor_hom,
+    whiskerLeft_fst_assoc]
+
+private theorem const_functionSpaceDiagramPoint_uncurry (p : K ⟶ C) (T : SSet.{u}) :
+    uncurry (SSet.const (SSet.yonedaEquiv (functionSpaceDiagramPoint p)) : T ⟶ (ihom K).obj C) =
       fst K T ≫ p := by
   let b := stdSimplex.isTerminalObj₀.{u}.from T
-  let x := SSet.yonedaEquiv (diagramPoint p)
-  have hx : diagramPoint p = SSet.const x :=
+  let x := SSet.yonedaEquiv (functionSpaceDiagramPoint p)
+  have hx : functionSpaceDiagramPoint p = SSet.const x :=
     (SSet.yonedaEquiv.symm_apply_apply _).symm.trans (SSet.yonedaEquiv_symm_zero _)
-  have hw : (SSet.const x : T ⟶ (ihom K).obj C) = b ≫ diagramPoint p :=
+  have hw : (SSet.const x : T ⟶ (ihom K).obj C) = b ≫ functionSpaceDiagramPoint p :=
     (SSet.comp_const b x).symm.trans (congrArg (b ≫ ·) hx.symm)
-  rw [hw, uncurry_natural_left, show uncurry (diagramPoint p) = _ from uncurry_curry _,
+  rw [hw, uncurry_natural_left, functionSpaceDiagramPoint_eq_curry, uncurry_curry,
     ← Category.assoc, whiskerLeft_fst]
 
 private theorem diag_uncurry {T : SSet.{u}} (b : T ⟶ C) :
@@ -37,7 +55,8 @@ private theorem diag_uncurry {T : SSet.{u}} (b : T ⟶ C) :
   rw [uncurry_natural_left, uncurry_functorDiagonal, whiskerLeft_snd]
 
 abbrev diagonalCylinder (p : K ⟶ C) : Over C :=
-  corepresentingCylinderFamily (SSet.yonedaEquiv (diagramPoint p)) (functorDiagonal K C)
+  Over.mk (pullback.snd (fixedSourceArrowsTarget (SSet.yonedaEquiv (functionSpaceDiagramPoint p)))
+    (functorDiagonal K C))
 
 private theorem fatCylinder_endpoint (T : SSet.{u}) (i : Fin 2) :
     (CartesianMonoidalCategory.lift (𝟙 (K ⊗ T))
@@ -50,7 +69,7 @@ private def fatDiagramToDiagonalProbe (p : K ⟶ C) {T : SSet.{u}}
   let e := cylinderReorder K T
   let F := (fatUndercategoryHomEquiv p T a).val
   let b := a ≫ fatUndercategoryProjection p
-  let x := SSet.yonedaEquiv (diagramPoint p)
+  let x := SSet.yonedaEquiv (functionSpaceDiagramPoint p)
   let k := curry (e.inv ≫ fatJoinCylinder K T ≫ F)
   have he₀ : (SSet.ι₀ : K ⊗ T ⟶ (K ⊗ T) ⊗ Δ[1]) ≫ e.hom = K ◁ leftCylinderEndpoint 0 T :=
     fatCylinder_endpoint T 0
@@ -59,7 +78,7 @@ private def fatDiagramToDiagonalProbe (p : K ⟶ C) {T : SSet.{u}}
   have hb : fatJoinInr K T ≫ F = b := (fatUndercategoryProjection_homEquiv p a).symm
   have hk₀ : leftCylinderEndpoint 0 T ≫ k = SSet.const x := by
     apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, const_diagramPoint_uncurry,
+    rw [uncurry_natural_left, uncurry_curry, const_functionSpaceDiagramPoint_uncurry,
       ← he₀, Category.assoc, Iso.hom_inv_id_assoc,
       ← Category.assoc, ι₀_fatJoinCylinder, Category.assoc]
     exact congrArg (fst K T ≫ ·) (fatUndercategoryHomEquiv p T a).property
@@ -82,7 +101,7 @@ private theorem fatDiagramToDiagonalProbe_base (p : K ⟶ C) {T : SSet.{u}}
 
 private theorem fatDiagramToDiagonalProbe_cylinder (p : K ⟶ C) {T : SSet.{u}}
     (a : T ⟶ fatUndercategory p) :
-    (fixedSourceArrowsHomEquiv (SSet.yonedaEquiv (diagramPoint p))
+    (fixedSourceArrowsHomEquiv (SSet.yonedaEquiv (functionSpaceDiagramPoint p))
       (fatDiagramToDiagonalProbe p a ≫ pullback.fst _ _)).val =
         curry ((cylinderReorder K T).inv ≫ fatJoinCylinder K T ≫
           (fatUndercategoryHomEquiv p T a).val) := by
@@ -92,7 +111,7 @@ private theorem fatDiagramToDiagonalProbe_cylinder (p : K ⟶ C) {T : SSet.{u}}
 private def diagonalToFatDiagramProbe (p : K ⟶ C) {T : SSet.{u}}
     (a : T ⟶ (diagonalCylinder p).left) : T ⟶ fatUndercategory p := by
   let e := cylinderReorder K T
-  let x := SSet.yonedaEquiv (diagramPoint p)
+  let x := SSet.yonedaEquiv (functionSpaceDiagramPoint p)
   let b := a ≫ (diagonalCylinder p).hom
   let w := a ≫ pullback.fst (fixedSourceArrowsTarget x) (functorDiagonal K C)
   let f := (fixedSourceArrowsHomEquiv x w).val
@@ -103,7 +122,7 @@ private def diagonalToFatDiagramProbe (p : K ⟶ C) {T : SSet.{u}}
   have h₀ : SSet.ι₀ ≫ e.hom ≫ uncurry f = fst K T ≫ p := by
     have hend : SSet.ι₀ ≫ e.hom = K ◁ leftCylinderEndpoint 0 T :=
       fatCylinder_endpoint T 0
-    rw [← Category.assoc, hend, ← uncurry_natural_left, hf₀, const_diagramPoint_uncurry]
+    rw [← Category.assoc, hend, ← uncurry_natural_left, hf₀, const_functionSpaceDiagramPoint_uncurry]
   have h₁ : SSet.ι₁ ≫ e.hom ≫ uncurry f = snd K T ≫ b := by
     have hend : SSet.ι₁ ≫ e.hom = K ◁ leftCylinderEndpoint 1 T :=
       fatCylinder_endpoint T 1
@@ -122,7 +141,7 @@ private theorem diagonalToFatDiagramProbe_cylinder (p : K ⟶ C) {T : SSet.{u}}
     (a : T ⟶ (diagonalCylinder p).left) :
     fatJoinCylinder K T ≫ (fatUndercategoryHomEquiv p T (diagonalToFatDiagramProbe p a)).val =
       (cylinderReorder K T).hom ≫ uncurry
-        (fixedSourceArrowsHomEquiv (SSet.yonedaEquiv (diagramPoint p))
+        (fixedSourceArrowsHomEquiv (SSet.yonedaEquiv (functionSpaceDiagramPoint p))
           (a ≫ pullback.fst _ _)).val := by
   unfold diagonalToFatDiagramProbe
   simp only [Equiv.apply_symm_apply, fatJoin.cylinder_desc]
@@ -143,7 +162,7 @@ private theorem fatDiagramToDiagonalProbe_right_inverse (p : K ⟶ C) {T : SSet.
     (a : T ⟶ (diagonalCylinder p).left) :
     fatDiagramToDiagonalProbe p (diagonalToFatDiagramProbe p a) = a := by
   apply pullback.hom_ext
-  · apply (fixedSourceArrowsHomEquiv (SSet.yonedaEquiv (diagramPoint p))).injective
+  · apply (fixedSourceArrowsHomEquiv (SSet.yonedaEquiv (functionSpaceDiagramPoint p))).injective
     apply Subtype.ext
     rw [fatDiagramToDiagonalProbe_cylinder, diagonalToFatDiagramProbe_cylinder,
       Iso.inv_hom_id_assoc, curry_uncurry]
@@ -152,7 +171,7 @@ private theorem fatDiagramToDiagonalProbe_right_inverse (p : K ⟶ C) {T : SSet.
 private theorem fatDiagramToDiagonalProbe_naturality (p : K ⟶ C) {T U : SSet.{u}}
     (k : T ⟶ U) (a : U ⟶ fatUndercategory p) :
     fatDiagramToDiagonalProbe p (k ≫ a) = k ≫ fatDiagramToDiagonalProbe p a := by
-  let x := SSet.yonedaEquiv (diagramPoint p)
+  let x := SSet.yonedaEquiv (functionSpaceDiagramPoint p)
   let z := pullback.fst (fixedSourceArrowsTarget x) (functorDiagonal K C)
   let b := (diagonalCylinder p).hom
   let f := fatDiagramToDiagonalProbe p a

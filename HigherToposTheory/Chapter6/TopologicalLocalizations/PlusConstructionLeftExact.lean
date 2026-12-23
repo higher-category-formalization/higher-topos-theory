@@ -952,7 +952,7 @@ private theorem isLimitDiagram_target_of_isLeftKan_toTerminal
     SSet.categoricalEquivalences.of_precomp fac.i liftZ.l hi_cat
       (liftZ.fac_left.symm ▸ hi.categoricalEquivalence)
   let vZ : fac.Z _⦋0⦌ := (LeftExtensionCylinder.targetIn (hT.from K) ≫ fac.i).app (op ⦋0⦌) t
-  have hvZ_p : fac.p.app (op ⦋0⦌) vZ = rightConeApex K := by
+  have hvZ_p : fac.p.app (op ⦋0⦌) vZ = LeanFormalizations.Quasicategories.rightConeApex K := by
     have hcomp : LeftExtensionCylinder.targetIn (hT.from K) ≫ toCone =
         eT.hom ≫ simplicialJoinInr K (Δ[0] : SSet.{u + 1}) := by
       dsimp only [toCone]
@@ -974,8 +974,9 @@ private theorem isLimitDiagram_target_of_isLeftKan_toTerminal
     change (LeftExtensionCylinder.targetIn (hT.from K) ≫ fac.i ≫ liftZ.l).app (op ⦋0⦌) t = _
     rw [liftZ.fac_left]
   have hy_hfinal : SimplicialMap.IsHFinal y := by
-    have hApex : SimplicialMap.IsHFinal (rightConeApex K) :=
-      (SimplicialMap.isHFinal_iff_isFinal (rightConeApex K)).2 (isFinal_rightConeApex K)
+    have hApex : SimplicialMap.IsHFinal (LeanFormalizations.Quasicategories.rightConeApex K) :=
+      (SimplicialMap.isHFinal_iff_isFinal (LeanFormalizations.Quasicategories.rightConeApex K)).2
+        (isFinal_rightConeApex K)
     have hZ : SimplicialMap.IsHFinal vZ :=
       (SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence
         ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences fac.p).2
