@@ -18,7 +18,8 @@ open scoped MonoidalCategory Simplicial
 /-! Consequences of HTT Theorem 6.1.0.6.
 
 * Presheaves on `Δ[1]`, in the ambient universe `2`, form an ∞-topos by the criterion of HTT Remark
-  6.1.3.11. No localization is given.
+  6.1.3.11. No localization is given. The literal form of the theorem in this universe then gives a
+  small ∞-category `C₀` with the lift of `Ind_κ(C₀)` equivalent to them.
 * The nerve `X` of the poset `{⊥ < ⊤}` is presentable and its small colimits are universal, but it
   is not an ∞-topos: `⊤ ⊔ ⊤ = ⊤`, while `⊤ ⊓ ⊤ = ⊤` is not initial. By the criterion, Cartesian
   transformations in `X` are not stable under pushouts. So condition (2) of HTT Proposition 6.1.3.10
@@ -37,10 +38,17 @@ private abbrev P : SSet.{2} := PresheafAmbient.presheaves.{0, 2} Δ[1]
 private instance : P.Quasicategory :=
   (quasicategory_ulift_iff (printedPresheaves Δ[1])).2 (functorSimplicialSet_quasicategory _ _)
 
-example : IsInfinityTopos.{0, 2} P :=
+private theorem isInfinityTopos_P : IsInfinityTopos.{0, 2} P :=
   (IsPresentableQuasicategory.isInfinityTopos_iff_universal_and_cartesianArrowPushouts.{0, 2}
     (isPresentableQuasicategory_printedPresheaves_ulift Δ[1])).2
     ⟨PresheafAmbient.hasSmallUniversalColimits Δ[1], presheaves_hasCartesianArrowPushouts.{0, 2} _⟩
+
+example : ∃ κ : Cardinal.{0}, κ.IsRegular ∧ ∃ (C₀ : SSet.{0}) (_ : C₀.Quasicategory)
+    (e : (SSet.uliftFunctor.{2, 1}).obj (indObjects C₀ κ : SSet.{1}) ⟶ P),
+      SSet.categoricalEquivalences e := by
+  obtain ⟨⟨hA, -⟩, -⟩ :=
+    (isInfinityTopos_tfae_isIndPresentableQuasicategory.{0, 2}.out 1 2).1 isInfinityTopos_P
+  exact hA
 
 /-! ### The poset `{⊥ < ⊤}` -/
 
@@ -103,7 +111,7 @@ example : HasSmallUniversalColimits.{1, 0} X ∧ ¬ HasCartesianArrowPushouts X 
     ((IsPresentableQuasicategory.isInfinityTopos_iff_universal_and_cartesianArrowPushouts.{0, 1}
       presentable).2 ⟨universal, h⟩)⟩
 
-/-! ### The literal form -/
+/-! ### Slices of spaces -/
 
 /-- A slice of spaces is `Ind_κ(C₀)` for a small `C₀`, and it satisfies the other Giraud axioms. -/
 example (y : spaces.{0} _⦋0⦌) :
