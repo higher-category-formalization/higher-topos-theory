@@ -46,7 +46,7 @@ private def restrictedEvaluation : I ⟶ spaces.{0} :=
 /-- The actual restriction sends the original walking arrow to the evaluation
 of its literal Yoneda image, and this diagram has distinct endpoint values. -/
 private theorem restriction_walkingArrow :
-    AdmitsSmallKappaFilteredColimits spaces.{0} κ ∧
+    CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{1, 1, 0} spaces.{0} κ ∧
       restrictedEvaluation = diagram ≫ evaluation ∧
       IsEmpty ((spaces.vertexEquiv (restrictedEvaluation.app (op ⦋0⦌) (largeEndpoint 0))).obj _⦋0⦌) ∧
       Nonempty ((spaces.vertexEquiv (restrictedEvaluation.app (op ⦋0⦌) (largeEndpoint 1))).obj _⦋0⦌) := by
@@ -68,7 +68,7 @@ private theorem restriction_walkingArrow :
 a continuous functor on the original Ind-category of the walking arrow. -/
 private theorem evaluation_has_strict_extension :
     let R := representables ArrowShape Cardinal.isRegular_aleph0
-    ∃ f : B ⟶ spaces.{0}, R.ι ≫ f = R.ι ≫ evaluation ∧ PreservesSmallKappaFilteredColimits f κ := by
+    ∃ f : B ⟶ spaces.{0}, R.ι ≫ f = R.ι ≫ evaluation ∧ PreservesSmallKappaFilteredColimits.{1, 1, 0} f κ := by
   dsimp only
   obtain ⟨f, h, hf⟩ := exists_isPointwiseLeftKan Cardinal.isRegular_aleph0 restriction_walkingArrow.1
     ((representables ArrowShape Cardinal.isRegular_aleph0).ι ≫ evaluation)
