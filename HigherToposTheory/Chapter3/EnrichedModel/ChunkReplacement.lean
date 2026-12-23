@@ -219,7 +219,7 @@ theorem representableEmbedding (hS : IsExcellentModelCategory S) : Representable
   let := P
   exact ⟨EnrichedFunctorCategory S Cᵒᵖ S, inferInstance, inferInstance, P,
     ⟨hD, ⟨_, inferInstance, hcg⟩, ⟨_, inferInstance, htg⟩⟩,
-    isEnrichedModelCategory_iff_exists.2 ⟨⟨diagramCotensors R⟩, _, hPT⟩, presheafYoneda,
+    hPT, presheafYoneda,
     fun c ↦ ⟨isCofibrant_rep hc (Opposite.op c),
       isFibrant_rep hf T (Opposite.op c) (fun y ↦ hC y.unop c)⟩,
     fun c d ↦ inferInstance⟩

@@ -5,7 +5,8 @@ import HigherToposTheory.Chapter1.EnrichedDiagramModelCompatibility
 open HigherToposTheory EnrichedFunctorCategory
 
 example : List Lean.Name :=
-  [``diagramEnrichedOrdinaryCategory, ``diagramHomEquiv,
+  [``diagramEnrichedOrdinaryCategory, ``diagramEnrichedHom_ext,
+   ``diagramEnrichedHomEquiv_symm_projection,
    ``diagramTensors, ``diagramCotensors,
    ``pointwiseTensor_map_transpose, ``pointwiseCotensor_map_transpose,
    ``diagramTensors_coefficientMap_component, ``diagramTensors_parameterMap_component,

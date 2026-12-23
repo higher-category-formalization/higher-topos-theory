@@ -21,8 +21,8 @@ import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 an open subset `U` of a topological space `X` and `Y = X ∖ U`, the inclusion of `Y` induces a closed
 immersion `Shv(Y) ⟶ Shv(X)` and an equivalence `Shv(Y) ⟶ Shv(X)/U`. We prove the second statement.
 Here `Shv(X)/U` is the full subcategory of the sheaves `F` which are trivial on the subterminal
-sheaf `s_U` of `U` (`closedComplement (openSubterminal U)`): the mapping space from `Z` to `F` is
-contractible for every sheaf `Z` which admits a morphism to `s_U`
+sheaf `s_U` of `U` (`closedComplement (openSubterminal U)`): the mapping space from `G` to `F` is
+contractible for every sheaf `G` which admits a morphism to `s_U`
 ([HTT Lemma 7.3.2.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=777)).
 
 * `isTrivialOn_openSubterminal_iff`: a sheaf of spaces `F` is trivial on `s_U` if and only if `F(V)`
