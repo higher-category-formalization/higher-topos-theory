@@ -8,7 +8,6 @@ import HigherToposTheory.Chapter6.ArrowPullbacks
 import HigherToposTheory.Chapter7.SheafLimits
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
-import all HigherToposTheory.Chapter5.SpacesCotensorPoints
 import all HigherToposTheory.Chapter6.SliceConnectivity
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 
@@ -46,10 +45,8 @@ The argument does not use sheafification.
 - `IsNConnective.exists_cover_boundary_extension`: the same with an open cover.
 - `HasTrivialHomotopyGroup.exists_local_boundary_filler`: in one degree, from the vanishing of one
   homotopy group.
-- `sphereEvaluation`: the evaluation at the last vertex of a cone over a constant sphere, in the
-  form used by `HasTrivialHomotopyGroup.exists_sphereEvaluation_comp_eq`.
-- `simplicialLeftConeLeg_boundaryLastVertex`: the same edge as a leg of the cone, in the form used
-  by `mapπ₀_eval_conePointClass`.
+- `simplicialLeftConeLeg_boundaryLastVertex`: the evaluation `sphereEvaluation` at the last vertex
+  as a leg of the cone, in the form used by `mapπ₀_eval_conePointClass`.
 - `isCartesianFibration_arrowTarget_sheavesOfSpace_spaces`: `Shv(X)` has pullbacks.
 - `mapπ₀_sheafSectionsMap_comp`, `mapπ₀_sheafSectionsRestriction_comp`: the maps on path components
   of sections are functorial.
@@ -76,54 +73,11 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-! ### Evaluation of a cone over a constant sphere -/
-
-section Evaluation
-
-variable {C : SSet.{v}} {x : C _⦋0⦌} {n : ℕ}
-
-private theorem δ_one_sphereEvaluationEdge (n : ℕ) :
-    stdSimplex.δ 1 ≫ sphereEvaluationEdge.{v} n = simplicialJoinInl _ _ := by
-  rw [sphereEvaluationEdge]
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    ((Iso.comp_inv_eq _).2 joinPoints_src.symm)).trans ?_)
-  exact (simplicialJoinInl_naturality _ _).trans (Category.id_comp _)
-
-private theorem δ_zero_sphereEvaluationEdge (n : ℕ) :
-    stdSimplex.δ 0 ≫ sphereEvaluationEdge.{v} n =
-      SSet.const (boundaryLastVertex n) ≫ simplicialJoinInr _ _ := by
-  rw [sphereEvaluationEdge]
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    ((Iso.comp_inv_eq _).2 joinPoints_tgt.symm)).trans ?_)
-  exact simplicialJoinInr_naturality _ _
-
-/-- Let `q` be a cone over the constant diagram with value `x` on the sphere `∂Δ[n + 1]`. This is
-the edge from its apex to `x` given by the last vertex of the sphere. If `q` is a limit cone, it is
-the evaluation of the cotensor of `x` by the sphere at the base point. -/
-def sphereEvaluation (q : simplicialJoin (Δ[0] : SSet.{v}) (∂Δ[n + 1] : SSet.{v}) ⟶ C)
-    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) :
-    Edge (SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q)) x :=
-  Edge.mk (SSet.yonedaEquiv (sphereEvaluationEdge n ≫ q))
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, δ_one_sphereEvaluationEdge])
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, δ_zero_sphereEvaluationEdge,
-      Category.assoc, hq, SSet.comp_const, SSet.yonedaEquiv_const])
-
-/-- The evaluation is the restriction of the cone along `sphereEvaluationEdge`. This is the
-hypothesis on the evaluation in `HasTrivialHomotopyGroup.exists_sphereEvaluation_comp_eq`. -/
-@[simp]
-theorem yonedaEquiv_symm_sphereEvaluation_edge
-    (q : simplicialJoin (Δ[0] : SSet.{v}) (∂Δ[n + 1] : SSet.{v}) ⟶ C)
-    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) :
-    SSet.yonedaEquiv.symm (sphereEvaluation q hq).edge = sphereEvaluationEdge n ≫ q :=
-  Equiv.symm_apply_apply _ _
-
 /-- The leg of a cone over the sphere at its last vertex is the edge used in the definition of the
 homotopy groups. So `mapπ₀_eval_conePointClass` applies to the evaluation at the base point. -/
 theorem simplicialLeftConeLeg_boundaryLastVertex (n : ℕ) :
     simplicialLeftConeLeg.{u} (boundaryLastVertex n) = sphereEvaluationEdge n := by
   rfl
-
-end Evaluation
 
 variable {X : Type (u + 1)} [TopologicalSpace X]
 

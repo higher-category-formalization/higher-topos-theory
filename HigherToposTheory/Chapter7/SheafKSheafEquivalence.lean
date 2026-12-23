@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter7.DirectImageSheaves
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 public import HigherToposTheory.Chapter7.LeftExactFilteredColimits
 public import HigherToposTheory.Chapter7.PointwiseRightKanRestriction
@@ -9,6 +10,7 @@ import all HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter4.CofinalUndercategories
 import HigherToposTheory.Chapter4.SpacesLimitExistence
+import all HigherToposTheory.Chapter7.DirectImageSheaves
 import all HigherToposTheory.Chapter7.KSheafLocality
 import all HigherToposTheory.Chapter7.PosetSquareFamilies
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
@@ -215,41 +217,27 @@ variable (X C)
 /-- The restriction `Shv_KU(X; C) ⟶ Shv(X; C)` to the open subsets. -/
 def restrictionToSheaves :
     (compactOrOpenSheaves X C : SSet.{u}) ⟶ (sheavesOfSpace X C : SSet.{u}) :=
-  Subcomplex.lift ((compactOrOpenSheaves X C).ι ≫ (pre (iU X)).app C) (by
-    apply range_le_fullSubcategory_of_vertices
-    intro x
-    obtain ⟨F, hF⟩ := (functionSpaceVertexEquiv _ C).surjective x.1
-    refine (mem_fullSubcategory_obj_zero (sheafObjects X C) _).1 ?_
-    change ((pre (iU X)).app C).app (op ⦋0⦌) x.1 ∈ _
-    rw [← hF, functionSpaceVertexEquiv_pre]
-    exact (mem_sheavesOfSpace_vertex _).2
-      ((mem_compactOrOpenSheaves_iff_isSheaf F).1 (hF ▸ x.2)).1)
+  fullSubcategoryPre (iU X) fun F hF ↦
+    (mem_sheavesOfSpace_vertex _).2 ((mem_compactOrOpenSheaves_iff_isSheaf F).1 hF).1
 
 @[reassoc]
 theorem restrictionToSheaves_ι : restrictionToSheaves X C ≫ (sheavesOfSpace X C).ι =
     (compactOrOpenSheaves X C).ι ≫ (pre (iU X)).app C :=
-  Subcomplex.lift_ι _ _
+  fullSubcategoryPre_ι _ _
 
 variable [T2Space X] [LocallyCompactSpace X] [Small.{v} X] [C.Quasicategory]
 
 /-- The restriction `Shv_KU(X; C) ⟶ Shv_K(X; C)` to the compact subsets. -/
 def restrictionToKSheaves (hC : HasLeftExactFilteredColimits.{u, v} C) :
     (compactOrOpenSheaves X C : SSet.{u}) ⟶ (kSheaves X C : SSet.{u}) :=
-  Subcomplex.lift ((compactOrOpenSheaves X C).ι ≫ (pre (iK X)).app C) (by
-    apply range_le_fullSubcategory_of_vertices
-    intro x
-    obtain ⟨F, hF⟩ := (functionSpaceVertexEquiv _ C).surjective x.1
-    refine (mem_fullSubcategory_obj_zero (kSheafProperty X C) _).1 ?_
-    change ((pre (iK X)).app C).app (op ⦋0⦌) x.1 ∈ _
-    rw [← hF, functionSpaceVertexEquiv_pre]
-    exact (mem_kSheaves_vertex _).2
-      ((mem_compactOrOpenSheaves_iff_isKSheaf hC F).1 (hF ▸ x.2)).1)
+  fullSubcategoryPre (iK X) fun F hF ↦
+    (mem_kSheaves_vertex _).2 ((mem_compactOrOpenSheaves_iff_isKSheaf hC F).1 hF).1
 
 @[reassoc]
 theorem restrictionToKSheaves_ι (hC : HasLeftExactFilteredColimits.{u, v} C) :
     restrictionToKSheaves X C hC ≫ (kSheaves X C).ι =
       (compactOrOpenSheaves X C).ι ≫ (pre (iK X)).app C :=
-  Subcomplex.lift_ι _ _
+  fullSubcategoryPre_ι _ _
 
 omit [T2Space X] [LocallyCompactSpace X] in
 private theorem small_compactOrOpen : Small.{v} (CompactOrOpen X) := by

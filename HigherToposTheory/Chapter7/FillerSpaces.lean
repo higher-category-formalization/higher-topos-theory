@@ -8,11 +8,11 @@ public import HigherToposTheory.Chapter7.LocalSimplicialExtensions
 
 Let `S` be a subcomplex of a simplicial set `D` and let `p : S ⟶ Y` be a map of simplicial sets. The
 fillers of `p` form a simplicial set `fillerSpace S p`, the fiber over `p` of the restriction map of
-function complexes `Y ^ D ⟶ Y ^ S`. For the horn `Λ[2, 1]` in `Δ[2]` this is the space of composites
-`compositionFillerSpace p`.
+function complexes `Y ^ D ⟶ Y ^ S`. By `fillerFamilyEquiv`, maps `K ⟶ fillerSpace S p` are maps
+`D ⊗ K ⟶ Y` which restrict to `p` on `S ⊗ K`, constantly in `K`. Both are defined in
+`HigherToposTheory.Chapter2.CompositionFillerSpaces`. For the horn `Λ[2, 1]` in `Δ[2]` this is the
+space of composites `compositionFillerSpace p`.
 
-* `fillerFamilyEquiv`: maps `K ⟶ fillerSpace S p` are maps `D ⊗ K ⟶ Y` which restrict to
-  `p` on `S ⊗ K`, constantly in `K`.
 * `fillerDiagram`: for a diagram `F` of simplicial sets and a compatible family of maps from `S` to
   its values, the fillers form a diagram.
 * `localFillers`: the presheaf of local fillers of a map `S ⟶ G(U)`, for a presheaf `G` on a
@@ -31,8 +31,6 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory
   MorphismProperty Opposite SSet TopologicalSpace
-open LeanFormalizations.Quasicategories (functionSpaceDiagramPoint
-  uncurry_functionSpaceDiagramPoint)
 open scoped Simplicial
 
 universe v u
@@ -43,38 +41,7 @@ noncomputable section
 
 section FillerSpace
 
-variable {D Y Y' K L : SSet.{u}} (S : D.Subcomplex)
-
-/-- The simplicial set of maps `D ⟶ Y` which restrict to `p` on the subcomplex `S`. -/
-abbrev fillerSpace (p : (S : SSet.{u}) ⟶ Y) : SSet.{u} :=
-  pullback ((pre S.ι).app Y) (functionSpaceDiagramPoint p)
-
-private theorem standardPoint_eq_const (v : K ⟶ Δ[0]) :
-    v = SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 1)) :=
-  stdSimplex.isTerminalObj₀.hom_ext _ _
-
-/-- Maps from `K` to the space of fillers of `p` are the maps `D ⊗ K ⟶ Y` which on `S ⊗ K` are the
-projection to `S` followed by `p`. -/
-def fillerFamilyEquiv (p : (S : SSet.{u}) ⟶ Y) : (K ⟶ fillerSpace S p) ≃
-    {q : D ⊗ K ⟶ Y // S.ι ▷ K ≫ q = fst (S : SSet.{u}) K ≫ p} where
-  toFun a := ⟨uncurry (a ≫ pullback.fst _ _), by
-    rw [← uncurry_pre_app, Category.assoc, pullback.condition, ← Category.assoc,
-      standardPoint_eq_const (a ≫ pullback.snd _ _), uncurry_functionSpaceDiagramPoint]⟩
-  invFun q := pullback.lift (curry q.val) (stdSimplex.isTerminalObj₀.from K) (by
-    apply uncurry_injective
-    rw [uncurry_pre_app, uncurry_curry, q.property,
-      standardPoint_eq_const (stdSimplex.isTerminalObj₀.from K), uncurry_functionSpaceDiagramPoint])
-  left_inv a := by
-    apply pullback.hom_ext
-    · rw [pullback.lift_fst, curry_uncurry]
-    · rw [pullback.lift_snd]
-      exact stdSimplex.isTerminalObj₀.hom_ext _ _
-  right_inv q := by
-    apply Subtype.ext
-    change uncurry (pullback.lift _ _ _ ≫ pullback.fst _ _) = q.val
-    rw [pullback.lift_fst, uncurry_curry]
-
-variable {S}
+variable {D Y Y' K L : SSet.{u}} {S : D.Subcomplex}
 
 /-- The family of fillers of a composite is the restriction of the family. -/
 theorem fillerFamilyEquiv_comp {p : (S : SSet.{u}) ⟶ Y} (j : K ⟶ L) (a : L ⟶ fillerSpace S p) :
