@@ -452,6 +452,7 @@ public import HigherToposTheory.Chapter4.StrictEnrichedDiagramChunkClosure
 public import HigherToposTheory.Chapter4.SimplicialChunkPathFactorization
 public import HigherToposTheory.Chapter4.EnrichedChunkHomotopyClasses
 public import HigherToposTheory.Chapter4.KanChunkEnlargement
+public import HigherToposTheory.Chapter4.KanDiagramClasses
 public import HigherToposTheory.Chapter4.KanDiagramChunks
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramCurrying
 public import HigherToposTheory.Chapter4.StrictEnrichedDerivedRestriction
@@ -646,6 +647,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkInclusion
 public import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
+public import HigherToposTheory.Chapter3.EnrichedModel.DiagramClasses
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexFunctoriality
 public import HigherToposTheory.Chapter3.MarkedMappingPushouts

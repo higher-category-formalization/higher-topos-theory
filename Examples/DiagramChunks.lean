@@ -4,6 +4,7 @@ import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
 import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 import HigherToposTheory.Chapter4.KanDiagramChunks
 import HigherToposTheory.Chapter4.KanChunkEnlargement
+import HigherToposTheory.Chapter4.KanDiagramClasses
 import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
 import HigherToposTheory.Chapter1.KanModelStructure
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
@@ -206,6 +207,32 @@ example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [Mod
         (toHoEnrichedCat SSet.{0}).obj (smallModel SSet.{0} (bifibrantPart V).FullSubcategory) ↦
       φ ≫ (toHoEnrichedCat SSet.{0}).map (smallMap (bifibrantInclusion SSet.{0} h))) :=
   (fullyFaithful_classes_sSet _ (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
+
+/-- Proposition A.3.4.12 for simplicial sets: `π₀ A^C ≃ Hom_{hCat_Δ}(C, A°)` for every small
+simplicial category `C`, cofibrant or not. -/
+example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
+    (C : EnrichedCat.{0, 1, 0} SSet.{0})
+    [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)] (hP : IsProjectiveModel SSet.{0} C A) :
+    Nonempty (DiagramClasses SSet.{0} C A ≃
+      BifibrantHom SSet.{0} isExcellentModelCategory_kan C A) :=
+  ⟨(exists_diagramClasses_equiv_kan hA hAe C hP).choose⟩
+
+/-- A map `f : C → V°` and its composite with the inclusion `V° → U°` into a larger chunk define
+the same map `C → A°`: the two representatives live in different chunks. -/
+example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
+    (C : EnrichedCat.{0, 1, 0} SSet.{0})
+    [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)] (hP : IsProjectiveModel SSet.{0} C A)
+    {V U : ObjectProperty A} [Small.{0} V.FullSubcategory] [Small.{0} U.FullSubcategory]
+    (hV : EnrichedChunk.IsChunk SSet.{0} V) (hU : EnrichedChunk.IsChunk SSet.{0} U) (h : V ≤ U)
+    (f : EnrichedFunctor SSet.{0} C (bifibrantPart V).FullSubcategory) :
+    (Quot.mk _ (ChunkHom.ofFunctor isExcellentModelCategory_kan V hV f) :
+        BifibrantHom SSet.{0} isExcellentModelCategory_kan C A) =
+      Quot.mk _ (ChunkHom.ofFunctor isExcellentModelCategory_kan U hU
+        (f.comp SSet.{0} (bifibrantInclusion SSet.{0} h))) := by
+  rw [chunkHom_eq_iff_diagram_iso_kan hA hAe C hP, underlyingDiagram_comp_bifibrantInclusion]
+  exact ⟨Iso.refl _⟩
 
 end Kan
 

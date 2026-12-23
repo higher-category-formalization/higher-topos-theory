@@ -1587,3 +1587,23 @@ example : List Lean.Name :=
     ``HigherToposTheory.EnrichedModel.DiagramChunkEnlargement,
     ``HigherToposTheory.EnrichedModel.fullyFaithful_classes_of_isCofibrant,
     ``HigherToposTheory.EnrichedModel.fullyFaithful_classes]
+
+-- DiagramClasses (HTT Proposition A.3.4.12)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.diagramSetoid,
+    ``HigherToposTheory.EnrichedModel.DiagramClasses,
+    ``HigherToposTheory.EnrichedModel.ChunkHom,
+    ``HigherToposTheory.EnrichedModel.ChunkHom.Rel,
+    ``HigherToposTheory.EnrichedModel.BifibrantHom,
+    ``HigherToposTheory.EnrichedModel.ChunkHom.ofFunctor,
+    ``HigherToposTheory.EnrichedModel.exists_diagram_iso_underlyingDiagram,
+    ``HigherToposTheory.EnrichedModel.rel_ofFunctor_of_diagram_iso,
+    ``HigherToposTheory.EnrichedModel.diagram_iso_of_rel,
+    ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv,
+    ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_of_restriction]
+
+-- KanDiagramClasses (HTT Proposition A.3.4.12 for Kan complexes)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_kan_of_isCofibrant,
+    ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_kan,
+    ``HigherToposTheory.EnrichedModel.chunkHom_eq_iff_diagram_iso_kan]
