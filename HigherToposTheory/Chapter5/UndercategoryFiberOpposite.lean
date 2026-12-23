@@ -37,7 +37,7 @@ private abbrev joinMap {X Y X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
   simplicialJoinBifunctor.map (f ×ₘ g)
 
 /-- The opposite of a join is the join of the opposites in the other order. -/
-abbrev joinOpIso (X Y : SSet.{u}) : (simplicialJoin X Y).op ≅ simplicialJoin Y.op X.op :=
+abbrev oppositeJoinSwapIso (X Y : SSet.{u}) : (simplicialJoin X Y).op ≅ simplicialJoin Y.op X.op :=
   simplicialJoinOpIso X Y
 
 section Change
@@ -95,7 +95,7 @@ theorem undercategoryFiberOpIso_homEquiv (i : L ≅ K.op) (e : C.op ≅ D) {p' :
     (hx : oppositePoint x ≫ e.hom = x') {T : SSet.{u}} (g : T ⟶ simplicialUndercategoryFiber p x) :
     (simplicialOvercategoryFiberHomEquiv p' x' T.op
       (opFunctor.map g ≫ (undercategoryFiberOpIso i e hp hx).hom)).val =
-      simplicialJoinBifunctor.map (𝟙 T.op ×ₘ i.hom) ≫ (joinOpIso K T).inv ≫
+      simplicialJoinBifunctor.map (𝟙 T.op ×ₘ i.hom) ≫ (oppositeJoinSwapIso K T).inv ≫
         opFunctor.map (simplicialUndercategoryHomEquiv p T (g ≫ pullback.fst _ _)).val ≫ e.hom := by
   rw [undercategoryFiberOpIso, Iso.trans_hom, Iso.trans_hom, Iso.trans_hom, ← Category.assoc,
     ← Category.assoc, ← Category.assoc, simplicialOvercategoryFiberHomEquiv_congr_hom,
