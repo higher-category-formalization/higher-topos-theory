@@ -28,8 +28,8 @@ This file proves the parts of the proposition which do not use that `Y` is prese
   preserves small colimits and finite limits.
 * `GeometricMorphism.exists_factorization_of_isInfinityTopos`: *if* the image is an ∞-topos, then
   `f` factors as in the proposition. The hypothesis is the missing part of the proposition: the
-  source proves the presentability of the image with `τ`-compact objects and [HTT Propositions
-  5.3.5.10 and 5.3.5.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=424).
+  source proves that the image is presentable, and deduces the hypothesis from the characterization
+  of ∞-topoi in [HTT Theorem 6.1.0.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=547).
 
 The uniqueness of [HTT Remark
 6.3.6.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=654) needs no such hypothesis. Let `f`
@@ -307,8 +307,8 @@ theorem isAlgebraic_iff_categoricalEquivalences
 /-! ### Existence of the factorization -/
 
 variable (f) in
-/-- **[HTT Proposition 6.3.6.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=653), up to the
-presentability of the image.** If the image of `f : X ⟶ Z` is an ∞-topos, then `f` is a composite of
+/-- **[HTT Proposition 6.3.6.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=653), if the
+image is an ∞-topos.** If the image of `f : X ⟶ Z` is an ∞-topos, then `f` is a composite of
 geometric morphisms `g` from `X` to the image and `h` from the image to `Z`, where `g^*` is the
 inclusion of the image, which is fully faithful, and `h` is algebraic. The source proves that the
 hypothesis always holds. -/
