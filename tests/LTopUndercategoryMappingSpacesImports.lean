@@ -1,10 +1,11 @@
 module
 
+import HigherToposTheory.Chapter5.AdjointMappingSpaceVertices
 import HigherToposTheory.Chapter6.LTopUndercategoryMappingSpaces
 
 /-!
 Narrow import test for the mapping spaces between slices in the undercategory of `LTop`: the public
-names, seen from a module that imports only the final file.
+names, seen from a module that imports only the final files.
 -/
 
 open CategoryTheory EnrichedCategory MonoidalCategory Opposite SSet HigherToposTheory

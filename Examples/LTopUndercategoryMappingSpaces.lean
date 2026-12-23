@@ -102,7 +102,8 @@ open point, but there is none in the other direction. -/
 theorem sliceMappingSpace_openPoint :
     ∃ (t : sierpinskiSheaves _⦋0⦌) (_ : IsFinal _ t)
       (π : GeometricMorphism.{0, 1} (simplicialOvercategory
-        (SSet.const (openSubterminal openPoint) : (Δ[0] : SSet.{1}) ⟶ sierpinskiSheaves)) sierpinskiSheaves)
+        (SSet.const (openSubterminal openPoint) : (Δ[0] : SSet.{1}) ⟶ sierpinskiSheaves))
+          sierpinskiSheaves)
       (ρ : GeometricMorphism.{0, 1} (simplicialOvercategory
         (SSet.const t : (Δ[0] : SSet.{1}) ⟶ sierpinskiSheaves)) sierpinskiSheaves),
       Nonempty ((sliceMappingSpace ρ π) _⦋0⦌) ∧ IsEmpty ((sliceMappingSpace π ρ) _⦋0⦌) := by
