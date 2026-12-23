@@ -29,7 +29,8 @@ variable {B : SmallSimplicialCategory.{u}} {C : SSet.{u}} (i : simplicialNerveFu
 
 private theorem quasicategory_of_iso {X Y : SSet.{u}} (e : X ≅ Y) [X.Quasicategory] :
     Y.Quasicategory := by
-  have : InnerFibration e.inv := (innerFibration_iff e.inv).2 (rlp_of_isIso _ e.inv)
+  have : InnerFibration e.inv := (innerFibration_iff e.inv).2
+    (MorphismProperty.of_isIso _ e.inv)
   exact SSet.quasicategory_of_innerFibration e.inv
 
 /-- The edge of `C ≅ N(B)` given by an arrow of the simplicial category `B`. -/
