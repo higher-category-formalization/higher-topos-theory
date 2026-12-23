@@ -1,6 +1,7 @@
 module
 
 import all Examples.SliceClassifyingTopos
+import HigherToposTheory.Chapter6.ConnectedObjects
 import HigherToposTheory.Chapter6.LTopUndercategoryMappingSpaces
 import HigherToposTheory.Chapter6.SliceClassifyingTopos
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
@@ -92,14 +93,18 @@ theorem exists_functor_of_edge {X : SSet.{u + 1}} {U V : X _⦋0⦌} (a : Edge V
     (HomotopyCategory.homMk (sliceUnitSection θ) ≫ HomotopyCategory.homMk (a.map ρ.inverseImage))
   exact ⟨ψ, hψ, (H a hψ h β hβ).areHomotopic⟩
 
+/-- The ∞-topos of sheaves on the Sierpiński space. -/
+noncomputable abbrev sierpinskiSheaves : SSet.{1} :=
+  (LTopStrict.of (isInfinityTopos_sheavesOfSpace Sierpinski)).val.1
+
 /-- For sheaves on the Sierpiński space there is a map under `X` from `X_{/1}` to the slice over the
 open point, but there is none in the other direction. -/
 theorem sliceMappingSpace_openPoint :
-    ∃ (t : (sheavesOfSpace Sierpinski) _⦋0⦌) (_ : IsFinal _ t)
+    ∃ (t : sierpinskiSheaves _⦋0⦌) (_ : IsFinal _ t)
       (π : GeometricMorphism.{0, 1} (simplicialOvercategory
-        (SSet.const (openSubterminal openPoint) : (Δ[0] : SSet.{1}) ⟶ _)) _)
+        (SSet.const (openSubterminal openPoint) : (Δ[0] : SSet.{1}) ⟶ sierpinskiSheaves)) sierpinskiSheaves)
       (ρ : GeometricMorphism.{0, 1} (simplicialOvercategory
-        (SSet.const t : (Δ[0] : SSet.{1}) ⟶ _)) _),
+        (SSet.const t : (Δ[0] : SSet.{1}) ⟶ sierpinskiSheaves)) sierpinskiSheaves),
       Nonempty ((sliceMappingSpace ρ π) _⦋0⦌) ∧ IsEmpty ((sliceMappingSpace π ρ) _⦋0⦌) := by
   have hX := isInfinityTopos_sheavesOfSpace Sierpinski
   have := hX.quasicategory_ambient
@@ -107,7 +112,11 @@ theorem sliceMappingSpace_openPoint :
   obtain ⟨π, hπ, -⟩ := hX.exists_geometricMorphism_slice (openSubterminal openPoint)
   obtain ⟨ρ, hρ, -⟩ := hX.exists_geometricMorphism_slice t
   refine ⟨t, ht, π, ρ, (nonempty_sliceMappingSpace_iff ρ hρ π hπ).2 ?_, ⟨fun x ↦ ?_⟩⟩
-  · exact ht.nonempty_edge _
+  · obtain ⟨h⟩ : Nonempty (IsTerminal (HomotopyCategory.mk t)) :=
+      ((isTruncatedObject_neg_two_iff_isHFinal t).1
+        ((isTruncatedObject_neg_two_iff_isFinal t).2 ht)).isTerminal_homotopyCategory
+    obtain ⟨e, -⟩ := exists_edge_of_homotopyCategory_hom (h.from (HomotopyCategory.mk _))
+    exact ⟨e⟩
   · exact not_hasRetraction_openPoint ((hasRetraction_iff hX _).2
       ⟨t, ht, (nonempty_sliceMappingSpace_iff π hπ ρ hρ).1 ⟨x⟩⟩)
 

@@ -12,8 +12,8 @@ import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 Let `B` be an ∞-category isomorphic to the coherent nerve of a simplicial category `C`, and let
 `p : x ⟶ y` and `φ : x ⟶ z` be arrows of `C`. Assume that `Hom(y, z)` and `Hom(x, z)` are Kan
 complexes, and let `Hom(y, z) ⟶ E ⟶ Hom(x, z)` be a factorization of the composition with `p` into
-an equivalence `k` and a Kan fibration `q`. Then the fibre of `q` over `φ` is equivalent to the mapping
-space from `p` to `φ` in the undercategory of `B` at `x`
+an equivalence `k` and a Kan fibration `q`. Then the fibre of `q` over `φ` is equivalent to the
+mapping space from `p` to `φ` in the undercategory of `B` at `x`
 (`exists_equivalence_leftMappingSpace_undercategoryVertex`). A point `P` of the fibre goes to a map
 whose underlying arrow `ψ : y ⟶ z` satisfies `k(ψ) ≃ P` in `E`.
 
@@ -155,8 +155,8 @@ theorem exists_equivalence_leftMappingSpace_undercategoryVertex [C.Quasicategory
       SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv (C := NativeCoherentOpposite.O B) (.op z)
         (.op x) (arrowNerveEdge φ).op) := const_eHomEquiv φ
   rw [hw]
-  have hkq' : k ≫ q = enrichedHomPostcompose (C := NativeCoherentOpposite.O B) (.op z) (b := .op y) (c := .op x)
-      (eHomEquiv SSet.{u} p) := hkq.trans (postcompose_op p z).symm
+  have hkq' : k ≫ q = enrichedHomPostcompose (C := NativeCoherentOpposite.O B) (.op z)
+      (b := .op y) (c := .op x) (eHomEquiv SSet.{u} p) := hkq.trans (postcompose_op p z).symm
   obtain ⟨Θ, hΘ, H⟩ := exists_equivalence_leftMappingSpace_of_source_eq (nerveIsoOp i)
     (sourcePoint_arrowCone_edge (nerveIsoEdge i p)) (sourcePoint_arrowCone_edge (nerveIsoEdge i φ))
     (@exists_equivalence_leftMappingSpace_undercategory (NativeCoherentOpposite.O B) C
