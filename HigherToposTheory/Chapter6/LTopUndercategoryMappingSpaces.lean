@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter6.LTopSlicePushouts
 public import LeanFormalizations.Quasicategories.CylinderMappingComponents
 import all HigherToposTheory.Chapter6.LTopEdges
 import all HigherToposTheory.Chapter6.LTopSlicePushouts
+import all LeanFormalizations.Quasicategories.CylinderMappingComponents
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 
 /-!
@@ -129,8 +130,9 @@ private theorem exists_sectionPairs_fiber {X Z : SSet.{u + 1}} (hZ : IsInfinityT
         (SSet.const_comp _ _)).trans ?_
       refine (congrArg _ (SSet.comp_const _ _)).trans ((SSet.comp_const _ _).trans ?_)
       exact congrArg SSet.const (inverseImageCoreVertex_val hφ)
-    exact ConcreteCategory.congr_hom (congr_app h₂ (op ⦋0⦌))
-      ((cylinderMappingFiberVertexEquiv _ _).symm β)
+    refine (ConcreteCategory.congr_hom (congr_app h₂ (op ⦋0⦌))
+      ((cylinderMappingFiberVertexEquiv _ _).symm β)).trans ?_
+    simp
 
 private theorem isPullback_uliftFunctor {P K L M : SSet.{u}} {f : P ⟶ K} {g : P ⟶ L} {a : K ⟶ M}
     {b : L ⟶ M} (h : IsPullback f g a b) :
