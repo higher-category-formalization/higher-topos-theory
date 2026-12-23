@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.LastVertexMap
+import HigherToposTheory.Chapter1.KanComplexes
 import HigherToposTheory.Chapter1.LocalizedKanMaps
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 
@@ -11,7 +12,8 @@ Reversal of simplices identifies the category of simplices of `K` with that of t
 The nerves of these categories are weakly equivalent to `K` and `K.op` by the last-vertex maps. This
 gives a natural isomorphism of `K.op` and `K` in the homotopy category of Kan complexes
 (`oppositeKanIso`). For a Kan complex `K` it is represented by a homotopy equivalence `K.op ⟶ K`,
-which fixes the vertices up to edges (`exists_op_homotopyEquivalence`).
+which fixes the vertices up to edges (`exists_op_homotopyEquivalence`,
+`map_opPoint_oppositeKanIso`).
 -/
 
 public section
@@ -137,6 +139,28 @@ theorem exists_op_homotopyEquivalence (K : SSet.{u}) [K.KanComplex] [K.op.KanCom
   refine ⟨d, (isIso_toKanHomotopyCategory_map_iff_of_kan d).1 ?_, hd⟩
   rw [hd]
   infer_instance
+
+private theorem subsingleton_end_point :
+    Subsingleton (toKanHomotopyCategory.{u}.obj Δ[0] ⟶ toKanHomotopyCategory.obj Δ[0]) := by
+  have : (Δ[0] : SSet.{u}).KanComplex := by
+    apply (kanComplex_iff_hornFilling _).2
+    intro n i f
+    exact ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _⟩
+  refine ⟨fun a b ↦ ?_⟩
+  obtain ⟨a, rfl⟩ := surjective_map_into_kan_of_geometric_localization toKanHomotopyCategory a
+  obtain ⟨b, rfl⟩ := surjective_map_into_kan_of_geometric_localization toKanHomotopyCategory b
+  exact congrArg _ (stdSimplex.isTerminalObj₀.hom_ext a b)
+
+/-- The isomorphism of `K.op` and `K` in the homotopy category of Kan complexes takes the point of
+`K.op` given by a point `z` of `K` to the class of `z`. -/
+theorem map_opPoint_oppositeKanIso {K : SSet.{u}} (z : (Δ[0] : SSet.{u}) ⟶ K) :
+    toKanHomotopyCategory.map ((stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map z) ≫
+      oppositeKanIso.hom.app K = toKanHomotopyCategory.map z := by
+  have := subsingleton_end_point.{u}
+  have h := oppositeKanIso.hom.naturality z
+  rw [Functor.map_comp, Category.assoc]
+  refine (congrArg (_ ≫ ·) h).trans ((Category.assoc _ _ _).symm.trans ?_)
+  exact (congrArg (· ≫ _) (Subsingleton.elim _ (𝟙 _))).trans (Category.id_comp _)
 
 end
 

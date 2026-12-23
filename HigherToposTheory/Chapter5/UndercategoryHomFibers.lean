@@ -199,6 +199,136 @@ theorem originalPointStrict_sourceFiberOpIso
   exact (Category.assoc _ _ _).symm.trans ((Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ _) ((Category.assoc _ _ _).trans join_opIso_std)).trans (Category.assoc _ _ _)))
 
+private def pullbackPostIso {A B P Q : SSet.{u}} (a : A ⟶ P) (b : B ⟶ P) (i : P ≅ Q) :
+    pullback (a ≫ i.hom) (b ≫ i.hom) ≅ pullback a b :=
+  asIso (pullback.map _ _ a b (𝟙 _) (𝟙 _) i.inv (by simp) (by simp))
+
+private theorem pullbackPostIso_hom_fst {A B P Q : SSet.{u}} (a : A ⟶ P) (b : B ⟶ P) (i : P ≅ Q) :
+    (pullbackPostIso a b i).hom ≫ pullback.fst a b = pullback.fst _ _ := by
+  rw [pullbackPostIso, asIso_hom, pullback.map, pullback.lift_fst, Category.comp_id]
+
+private theorem mapIso_trans_fst {A B D X Y : SSet.{u}} {i : A ≅ B} {p : B ⟶ D} {p' : A ⟶ D}
+    (h : i.hom ≫ p = p') {j : B.op ⟶ X} {q : X ⟶ Y} {t : D.op ⟶ Y}
+    (h' : j ≫ q = opFunctor.map p ≫ t) :
+    (opFunctor.mapIso i).hom ≫ j ≫ q = opFunctor.map p' ≫ t := by
+  rw [h', Functor.mapIso_hom, ← Functor.map_comp_assoc, h]
+
+/-- The homotopy fibre of the precomposition with `f` over `g` is opposite to the homotopy fibre of
+the postcomposition with `u` over `w`. -/
+def precompositionFiberOpIso (h : sourcePoint ≫ arrowCone g = sourcePoint ≫ arrowCone f) :
+    (PrecompositionFiber (arrowCone f) (arrowCone g) h).op ≅ pullback (postcompositionTarget a u)
+      (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w) ≫ homToNerve a c) :=
+  opFunctor.mapIso (pullbackPostIso _ _ _) ≪≫ oppositeSpatialFiberIso _ _ ≪≫
+    asIso (pullback.map _ _ _ _ (compositionSpaceOpIso e hf w hg).hom (𝟙 _)
+      (sourceFiberOpIso e hf w hg).hom (compositionSpaceOpIso_target e hf w hg).symm
+      ((originalPointStrict_sourceFiberOpIso e hf w hg h).trans (Category.id_comp _).symm))
+
+theorem precompositionFiberOpIso_hom_fst
+    (h : sourcePoint ≫ arrowCone g = sourcePoint ≫ arrowCone f) :
+    (precompositionFiberOpIso e hf w hg h).hom ≫ pullback.fst _ _ =
+      opFunctor.map (pullback.fst _ _) ≫ (compositionSpaceOpIso e hf w hg).hom := by
+  rw [precompositionFiberOpIso, Iso.trans_hom, Iso.trans_hom, Category.assoc]
+  refine mapIso_trans_fst (pullbackPostIso_hom_fst _ _ _) ?_
+  rw [Category.assoc, asIso_hom, pullback.map, pullback.lift_fst,
+    oppositeSpatialFiberIso_hom_fst_assoc]
+
+private theorem kanComplex_fibre {X Y : SSet.{u}} (p : X ⟶ Y) [Fibration p]
+    (z : (Δ[0] : SSet.{u}) ⟶ Y) : (pullback p z).KanComplex := by
+  have := kanComplex_point.{u}
+  have := kanFibration_pullback_snd p z
+  exact isFibrant_of_fibration (pullback.snd p z)
+
+private theorem exists_eq_oppositePoint {K : SSet.{u}} (z : (Δ[0] : SSet.{u}) ⟶ K.op) :
+    ∃ y : (Δ[0] : SSet.{u}) ⟶ K, oppositePoint y = z := by
+  have : opFunctor.{u}.IsEquivalence := opEquivalence.isEquivalence_functor
+  refine ⟨opFunctor.preimage ((stdSimplex.opIso ⦋0⦌).hom ≫ z), ?_⟩
+  rw [oppositePoint, Functor.map_preimage, Iso.inv_hom_id_assoc]
+
+private theorem map_oppositePoint_eq_iff {K : SSet.{u}} (y z : (Δ[0] : SSet.{u}) ⟶ K) :
+    toKanHomotopyCategory.map (oppositePoint y) = toKanHomotopyCategory.map (oppositePoint z) ↔
+      toKanHomotopyCategory.map y = toKanHomotopyCategory.map z := by
+  rw [← cancel_mono (oppositeKanIso.hom.app K), oppositePoint, oppositePoint,
+    map_opPoint_oppositeKanIso, map_opPoint_oppositeKanIso]
+
+/-- **Mapping spaces in an undercategory of a coherent nerve.** Let `C.op ≅ N(A)` for a simplicial
+category `A` with Kan Homs, and let `f` and `g` be edges of `C` with the same source, given by the
+arrows `u : b ⟶ c` and `w : a ⟶ c` of `A`. Let `k : Hom(a, b) ⟶ E` be an equivalence and let
+`q : E ⟶ Hom(a, c)` be a Kan fibration such that `k ≫ q` is the composition with `u`. There is an
+equivalence `Θ` from the fibre of `q` over `w` to the homotopy fibre of the precomposition with `f`
+over `g`. For a point `P` of the fibre of `q` and an arrow `v : a ⟶ b`, the point `Θ(P)` lies
+over the edge of `v`, up to homotopy, if and only if `P` lies over `k(v)`, up to homotopy. -/
+theorem exists_equivalence_precompositionFiber [C.Quasicategory]
+    [(simplicialNerveFunctor.obj A).Quasicategory] [(a ⟶[SSet.{u}] b).KanComplex]
+    [(a ⟶[SSet.{u}] c).KanComplex] (h : sourcePoint ≫ arrowCone g = sourcePoint ≫ arrowCone f)
+    {E : SSet.{u}} {k : (a ⟶[SSet.{u}] b) ⟶ E} {q : E ⟶ (a ⟶[SSet.{u}] c)} [Fibration q]
+    (hk : categoricalEquivalences k) (hkq : k ≫ q = enrichedHomPostcompose a u) :
+    ∃ Θ : pullback q (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w)) ⟶
+        PrecompositionFiber (arrowCone f) (arrowCone g) h,
+      categoricalEquivalences Θ ∧
+      ∀ (P : (Δ[0] : SSet.{u}) ⟶ pullback q (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w)))
+        (v : (Δ[0] : SSet.{u}) ⟶ (a ⟶[SSet.{u}] b))
+        (μ : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategoryFiber (targetPoint ≫ arrowCone f)
+          (targetPoint ≫ arrowCone g)),
+        oppositePoint μ ≫ (targetFiberOpIso e hf w hg).hom = v ≫ homToNerve a b →
+        (toKanHomotopyCategory.map (P ≫ Θ ≫ pullback.fst _ _ ≫
+            simplicialUndercategoryFiberRestrict (arrowCone f) targetPoint _) =
+          toKanHomotopyCategory.map μ ↔
+        toKanHomotopyCategory.map (P ≫ pullback.fst _ _) = toKanHomotopyCategory.map (v ≫ k)) := by
+  obtain ⟨d, D, hd, hdt, hds, hD, hDf⟩ := exists_equivalence_postcompositionFiber a u hk hkq
+    (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w))
+  let F := PrecompositionFiber (arrowCone f) (arrowCone g) h
+  let I := precompositionFiberOpIso e hf w hg h
+  have := fibration_precompositionMap (arrowCone f) (targetPoint ≫ arrowCone g)
+  have := fibration_postcompositionTarget a u
+  have : F.KanComplex := kanComplex_fibre _ _
+  have := kanComplex_fibre (postcompositionTarget a u)
+    (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w) ≫ homToNerve a c)
+  have : F.op.KanComplex := isFibrant_of_fibration I.hom
+  have : (pullback q (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w))).KanComplex :=
+    kanComplex_fibre _ _
+  obtain ⟨δ, hδ, hδ'⟩ := exists_op_homotopyEquivalence F
+  have hδ₂ : categoricalEquivalences δ :=
+    (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).2 hδ
+  refine ⟨D ≫ I.inv ≫ δ, categoricalEquivalences.comp_mem _ _ hD
+    (categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _) hδ₂), ?_⟩
+  intro P v μ hμ
+  obtain ⟨z, hz⟩ := exists_eq_oppositePoint (P ≫ D ≫ I.inv)
+  let r := simplicialUndercategoryFiberRestrict (arrowCone f) targetPoint
+    (targetPoint ≫ arrowCone g)
+  have h₁ : toKanHomotopyCategory.map (P ≫ D ≫ I.inv ≫ δ) = toKanHomotopyCategory.map z := by
+    rw [← map_opPoint_oppositeKanIso z, ← hδ', ← Functor.map_comp]
+    change _ = toKanHomotopyCategory.map (oppositePoint z ≫ δ)
+    rw [hz]
+    simp only [Category.assoc]
+  have h₂ : toKanHomotopyCategory.map (P ≫ (D ≫ I.inv ≫ δ) ≫ pullback.fst _ _ ≫ r) =
+      toKanHomotopyCategory.map (z ≫ pullback.fst _ _ ≫ r) := by
+    rw [← Category.assoc, Functor.map_comp, h₁, ← Functor.map_comp]
+  have h₃ : oppositePoint (z ≫ pullback.fst _ _ ≫ r) ≫ (targetFiberOpIso e hf w hg).hom =
+      P ≫ pullback.fst _ _ ≫ d ≫ postcompositionSource a u := by
+    have hz' : oppositePoint z ≫ opFunctor.map (pullback.fst _ _) ≫
+        (compositionSpaceOpIso e hf w hg).hom = P ≫ pullback.fst _ _ ≫ d := by
+      rw [← precompositionFiberOpIso_hom_fst, hz, ← hDf]
+      simp only [Category.assoc, I, Iso.inv_hom_id_assoc]
+    rw [oppositePoint, Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
+      Category.assoc, ← compositionSpaceOpIso_source]
+    have := congrArg (· ≫ postcompositionSource a u) hz'
+    simpa only [oppositePoint, Category.assoc] using this
+  have : E.KanComplex := isFibrant_of_fibration q
+  have : (HigherToposTheory.rightMappingSpace (coherentNerveVertex a)
+      (coherentNerveVertex b)).KanComplex := HigherToposTheory.rightMappingSpace_kanComplex _ _
+  have : IsIso (toKanHomotopyCategory.map (d ≫ postcompositionSource a u)) :=
+    (isIso_toKanHomotopyCategory_map_iff_of_kan _).2
+      ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1
+        (categoricalEquivalences.comp_mem _ _ hd (categoricalEquivalences_postcompositionSource a u)))
+  have h₄ : toKanHomotopyCategory.map (v ≫ k ≫ d ≫ postcompositionSource a u) =
+      toKanHomotopyCategory.map (v ≫ homToNerve a b) := by
+    rw [Functor.map_comp, hds, ← Functor.map_comp]
+  rw [h₂, ← map_oppositePoint_eq_iff,
+    ← cancel_mono (toKanHomotopyCategory.map (targetFiberOpIso e hf w hg).hom), ← Functor.map_comp,
+    ← Functor.map_comp, h₃, hμ, ← cancel_mono (toKanHomotopyCategory.map
+      (d ≫ postcompositionSource a u)), ← Functor.map_comp, ← Functor.map_comp, Category.assoc,
+    Category.assoc, h₄]
+
 end
 
 end HigherToposTheory

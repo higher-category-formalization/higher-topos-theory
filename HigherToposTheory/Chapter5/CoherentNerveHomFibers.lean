@@ -122,7 +122,8 @@ theorem fibration_postcompositionTarget : Fibration (postcompositionTarget a u) 
   exact fibration_of_isRightFibration_of_kanComplex _
     (isRightFibration_simplicialOvercategoryFiberRestrict _ _ _)
 
-private theorem kanComplex_point : (Δ[0] : SSet.{u}).KanComplex := by
+/-- The point is a Kan complex. -/
+theorem kanComplex_point : (Δ[0] : SSet.{u}).KanComplex := by
   apply (kanComplex_iff_hornFilling _).2
   intro n i f
   exact ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _⟩
