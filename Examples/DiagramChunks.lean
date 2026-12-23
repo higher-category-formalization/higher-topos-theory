@@ -3,6 +3,7 @@ module
 import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
 import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 import HigherToposTheory.Chapter4.KanDiagramChunks
+import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
 import HigherToposTheory.Chapter1.KanModelStructure
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
@@ -17,6 +18,10 @@ three projections recover it. Shifting only the apex is not.
 Lemma A.3.4.10 is then stated for the Kan–Quillen model structure on simplicial sets,
 first with Theorems A.3.4.8 and A.3.2.24 (1) as hypotheses and then with both discharged.
 The span `Δ[1] ← Δ[1] → Δ[0]` becomes a `FanShape 2`-family whose two arrows are its legs.
+
+Corollary A.3.4.11 is stated for Kan complexes, with Lemma A.3.4.15 as its only hypothesis,
+and applied to the inclusion `V° → U°` of nested full subcategories, which is the identity on
+mapping spaces but in general not surjective on objects.
 -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed TypeCat HomotopicalAlgebra
@@ -136,6 +141,33 @@ example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [Mod
         (weakEquivalences (EnrichedFunctorCategory SSet.{0} C A)).Q.obj
           (underlyingDiagram SSet.{0} f')) :=
   localized_eq_iff_diagram_iso_kan hA hAe C hP hC U hU f f'
+
+/-- Corollary A.3.4.11 for simplicially enriched categories over Kan complexes. -/
+example (hChunk : ChunkEnlargement SSet.{0})
+    (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
+    {C C' : EnrichedCat.{0, 1, 0} SSet.{0}} (f : C ⟶ C')
+    (hf : ∀ x y, WeakEquivalence (f.map x y)) (D : EnrichedCat.{0, 1, 0} SSet.{0})
+    (g : letI := isExcellentModelCategory_kan.{0}.enrichedModel
+      (toHoEnrichedCat SSet.{0}).obj D ⟶ (toHoEnrichedCat SSet.{0}).obj C') :
+    letI := isExcellentModelCategory_kan.{0}.enrichedModel
+    (∃ φ, φ ≫ (toHoEnrichedCat SSet.{0}).map f = g) ↔
+      (inducedHoFunctor isExcellentModelCategory_kan.enrichedModel_weakEquivalences
+        g).essImage ≤ (forgetHo f).essImage :=
+  (fullyFaithful_classes_kan hChunk h15 f hf D).2 g
+
+/-- The inclusion `V° → U°` of nested full subcategories is the identity on mapping spaces, so
+by Corollary A.3.4.11 composition with it is injective on maps out of any `D` in `hCat_Δ`. -/
+example (hChunk : ChunkEnlargement SSet.{0})
+    (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
+    {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+    {U V : ObjectProperty A} [Small.{0} U.FullSubcategory] [Small.{0} V.FullSubcategory]
+    (h : V ≤ U) (D : EnrichedCat.{0, 1, 0} SSet.{0}) :
+    letI := isExcellentModelCategory_kan.{0}.enrichedModel
+    Function.Injective (fun φ : (toHoEnrichedCat SSet.{0}).obj D ⟶
+        (toHoEnrichedCat SSet.{0}).obj (smallModel SSet.{0} (bifibrantPart V).FullSubcategory) ↦
+      φ ≫ (toHoEnrichedCat SSet.{0}).map (smallMap (bifibrantInclusion SSet.{0} h))) :=
+  (fullyFaithful_classes_kan hChunk h15 _
+    (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
 
 end Kan
 

@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
+public import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
 public import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 public import HigherToposTheory.Chapter4.EnrichedChunkHomotopyClasses
 import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
@@ -451,6 +452,25 @@ theorem localized_eq_iff_diagram_iso_kan
           (underlyingDiagram SSet.{s} f')) :=
   localized_eq_iff_diagram_iso isExcellentModelCategory_kan pathObjectTheorem_kan
     locallyFibrantIsFibrant_kan hA hAe C hP hC U hU f f'
+
+/-- **HTT Corollary A.3.4.11** for simplicial categories and Kan complexes, with Theorem A.3.4.8
+and Theorem A.3.2.24 (1) discharged. A simplicial functor `f : C → C'` inducing weak
+equivalences of mapping spaces induces, for every small simplicial category `D`, an injection
+`Hom_{hCat_Δ}(D, C) → Hom_{hCat_Δ}(D, C')` whose image consists of the maps with essential image
+in that of `hf`. Lemma A.3.4.15 enters as `ChunkEnlargement` and `DiagramChunkEnlargement`. -/
+theorem fullyFaithful_classes_kan (hChunk : ChunkEnlargement SSet.{s})
+    (h15 : DiagramChunkEnlargement.{s, s + 1, s + 1} SSet.{s} isExcellentModelCategory_kan)
+    {C C' : EnrichedCat.{s, s + 1, s} SSet.{s}} (f : C ⟶ C')
+    (hf : ∀ x y, WeakEquivalence (f.map x y)) (D : EnrichedCat.{s, s + 1, s} SSet.{s}) :
+    letI := isExcellentModelCategory_kan.{s}.enrichedModel
+    Function.Injective (fun φ : (toHoEnrichedCat SSet.{s}).obj D ⟶
+        (toHoEnrichedCat SSet.{s}).obj C ↦ φ ≫ (toHoEnrichedCat SSet.{s}).map f) ∧
+      ∀ g : (toHoEnrichedCat SSet.{s}).obj D ⟶ (toHoEnrichedCat SSet.{s}).obj C',
+        (∃ φ, φ ≫ (toHoEnrichedCat SSet.{s}).map f = g) ↔
+          (inducedHoFunctor isExcellentModelCategory_kan.enrichedModel_weakEquivalences
+            g).essImage ≤ (forgetHo f).essImage :=
+  fullyFaithful_classes isExcellentModelCategory_kan pathObjectTheorem_kan
+    locallyFibrantIsFibrant_kan hChunk h15 f hf D
 
 end PathObject
 

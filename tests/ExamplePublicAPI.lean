@@ -1548,4 +1548,29 @@ example : List Lean.Name :=
     ``HigherToposTheory.EnrichedModel.toPaths_comp_fromPaths,
     ``HigherToposTheory.EnrichedModel.fromPaths_comp_toPaths,
     ``HigherToposTheory.EnrichedModel.pathObjectTheorem_kan,
-    ``HigherToposTheory.EnrichedModel.localized_eq_iff_diagram_iso_kan]
+    ``HigherToposTheory.EnrichedModel.localized_eq_iff_diagram_iso_kan,
+    ``HigherToposTheory.EnrichedModel.fullyFaithful_classes_kan]
+
+-- DiagramChunkInclusion (HTT Corollary A.3.4.11 for nested diagram chunks)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.bifibrantInclusion,
+    ``HigherToposTheory.EnrichedModel.bifibrantInclusion_comp,
+    ``HigherToposTheory.EnrichedModel.underlyingDiagram_comp_bifibrantInclusion,
+    ``HigherToposTheory.EnrichedModel.smallMap_bifibrantInclusion_map_weakEquivalence,
+    ``HigherToposTheory.EnrichedModel.smallMap_bifibrantInclusion_weakEquivalence,
+    ``HigherToposTheory.EnrichedChunk.IsChunk.exists_cofibrantReplacement,
+    ``HigherToposTheory.EnrichedChunk.IsChunk.exists_fibrantReplacement,
+    ``HigherToposTheory.EnrichedModel.exists_shrinkTarget_eq,
+    ``HigherToposTheory.EnrichedModel.nonempty_values_iso,
+    ``HigherToposTheory.EnrichedModel.comp_bifibrantInclusion_injective,
+    ``HigherToposTheory.EnrichedModel.exists_comp_bifibrantInclusion_eq,
+    ``HigherToposTheory.EnrichedModel.exists_comp_bifibrantInclusion_eq_iff]
+
+-- FullyFaithfulClasses (HTT Corollary A.3.4.11)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.nonempty_localizedIso_of_iso,
+    ``HigherToposTheory.EnrichedModel.shrinkTarget_weakEquivalence,
+    ``HigherToposTheory.EnrichedModel.comp_shrinkTarget,
+    ``HigherToposTheory.EnrichedModel.DiagramChunkEnlargement,
+    ``HigherToposTheory.EnrichedModel.fullyFaithful_classes_of_isCofibrant,
+    ``HigherToposTheory.EnrichedModel.fullyFaithful_classes]

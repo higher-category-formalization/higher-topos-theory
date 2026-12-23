@@ -96,6 +96,17 @@ variable {S : Type u} [Category.{w} S] [MonoidalCategory S] [ModelCategory S]
 
 local notation "Q[" C "]" => MorphismProperty.Q (weakEquivalences C)
 
+omit [(weakEquivalences S).IsMonoidal] in
+/-- The inclusion `V° → W°` of the small models is the identity on mapping objects, so it
+induces weak equivalences on them. -/
+theorem smallMap_bifibrantInclusion_map_weakEquivalence {V W : ObjectProperty A}
+    [Small.{w} (bifibrantPart V).FullSubcategory] [Small.{w} (bifibrantPart W).FullSubcategory]
+    (i : V ≤ W) (x y : smallModel S (bifibrantPart V).FullSubcategory) :
+    WeakEquivalence ((smallMap (bifibrantInclusion S i)).map x y) := by
+  change WeakEquivalence (𝟙 _ ≫ eqToHom _)
+  rw [Category.id_comp]
+  exact (weakEquivalence_iff _).2 (MorphismProperty.of_isIso _ _)
+
 /-- If `V ⊆ W`, every object of `W` is isomorphic in `hA` to an object of `V`, and `V` admits
 cofibrant and fibrant replacements, then the inclusion `V° → W°` of the small models is a weak
 equivalence of `S`-enriched categories. -/
@@ -108,10 +119,7 @@ theorem smallMap_bifibrantInclusion_weakEquivalence (M : EnrichedModelTensors S 
     (fibrantReplacement : ∀ X, V X →
       ∃ (Y : A) (j : X ⟶ Y), V Y ∧ IsFibrant Y ∧ trivialCofibrations A j) :
     enrichedWeakEquivalences S (smallMap (bifibrantInclusion S i)) := by
-  refine ⟨fun x y ↦ ?_, ⟨fun z ↦ ?_⟩⟩
-  · change WeakEquivalence (𝟙 _ ≫ eqToHom _)
-    rw [Category.id_comp]
-    exact (weakEquivalence_iff _).2 (MorphismProperty.of_isIso _ _)
+  refine ⟨smallMap_bifibrantInclusion_map_weakEquivalence i, ⟨fun z ↦ ?_⟩⟩
   · let Wb := (bifibrantPart W).FullSubcategory
     let Z : Wb := originalObject S Wb (ForgetEnrichment.to _
       (C := TransportEnrichment (homotopyBase S) (smallModel S Wb)) z)
