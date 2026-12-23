@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter5.UndercategoryNerveMappingSpaces
 public import HigherToposTheory.Chapter6.LTopSliceMappingSpaces
 public import HigherToposTheory.Chapter6.LTopSlicePushouts
 import all HigherToposTheory.Chapter6.LTopEdges
+import all HigherToposTheory.Chapter6.LTopSlicePushouts
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 
 /-!
@@ -56,6 +57,68 @@ theorem exists_equivalence_leftMappingSpace_lTop {X A : LTopStrict.{u}} {p : X.v
     (B := lTopSimplicial.{u}) lTopNerveIso.{u} (LTopStrict.hom hp) (LTopStrict.hom hφ)
     (hyz := h₁) (hxz := h₂) hα (lTopSectionEvaluation_projection _ _ _ _)
   exact ⟨Θ, hΘ, fun P ψ hψ h ↦ H P (LTopStrict.hom hψ) h⟩
+
+/-! ### The fibre of the pairs, on vertices -/
+
+private theorem isPullback_of_eq {K L M N : SSet.{u}} {a : K ⟶ L} {b : K ⟶ M} {p : L ⟶ N}
+    {r r' : M ⟶ N} (h : IsPullback a b p r) (e : r = r') : IsPullback a b p r' :=
+  e ▸ h
+
+/-- The fibre over `φ` of the pairs `(φ, 1 ⟶ φ(U))`: an arrow `β` goes to the pair `(φ, β)`. -/
+private theorem exists_sectionPairs_fiber {X Z : SSet.{u + 1}} (hZ : IsInfinityTopos.{u, u + 1} Z)
+    {φ : X ⟶ Z} (hφ : IsInverseImageFunctor φ) (U : X _⦋0⦌) {t : Z _⦋0⦌} (ht : IsFinal Z t) :
+    ∃ d : cylinderMappingFiber t (φ.app (op ⦋0⦌) U) ⟶
+        pullback (equivalenceCoreMap (pullback.snd (pointedObjectsTarget Z)
+            (inverseImageEvaluation U Z)))
+          (SSet.const (inverseImageCoreVertex hφ) : (Δ[0] : SSet.{u + 1}) ⟶ inverseImageCore X Z),
+      categoricalEquivalences d ∧ ∀ β : Edge t (φ.app (op ⦋0⦌) U),
+        ((d ≫ pullback.fst _ _).app (op ⦋0⦌) ((cylinderMappingFiberVertexEquiv _ _).symm β)).val =
+          sectionPair hZ hφ β ht := by
+  have := hZ.quasicategory_ambient
+  have := quasicategory_inverseImageFunctors X Z
+  have : (sectionPairs U Z).Quasicategory := quasicategory_sectionPairs hZ U
+  let q₀ : sectionPairs U Z ⟶ (inverseImageFunctors X Z : SSet.{u + 1}) := pullback.snd _ _
+  have hq₀ : IsLeftFibration q₀ := isLeftFibration_sectionPairs_snd hZ U
+  obtain ⟨d, hd, hd'⟩ := exists_mappingSpace_equivalence_pointedObjectsTarget_fiber ht
+    (φ.app (op ⦋0⦌) U)
+  have h := ((IsPullback.of_hasPullback (equivalenceCoreMap q₀)
+    (SSet.const (inverseImageCoreVertex hφ) : (Δ[0] : SSet.{u + 1}) ⟶ _)).paste_horiz
+      hq₀.isPullback_equivalenceCoreMap).paste_horiz
+        (IsPullback.of_hasPullback (pointedObjectsTarget Z) (inverseImageEvaluation U Z))
+  have hv : ((SSet.const (inverseImageCoreVertex hφ) : (Δ[0] : SSet.{u + 1}) ⟶ _) ≫
+      (equivalenceCore (inverseImageFunctors X Z : SSet.{u + 1})).ι) ≫
+        inverseImageEvaluation U Z = SSet.const (φ.app (op ⦋0⦌) U) :=
+    (congrArg (· ≫ inverseImageEvaluation U Z) (SSet.const_comp (inverseImageCoreVertex hφ)
+      (equivalenceCore (inverseImageFunctors X Z : SSet.{u + 1})).ι)).trans <|
+        (SSet.const_comp _ _).trans
+          (congrArg SSet.const (inverseImageEvaluation_app_inverseImageVertex hφ U))
+  replace h := isPullback_of_eq h hv
+  let i := h.isoPullback.symm
+  have hi : categoricalEquivalences i.hom := categoricalEquivalences.of_isIso i.hom
+  have hif : i.hom ≫ (pullback.fst (equivalenceCoreMap q₀) (SSet.const (inverseImageCoreVertex hφ)) ≫
+      (equivalenceCore (sectionPairs U Z)).ι) ≫ pullback.fst (pointedObjectsTarget Z)
+        (inverseImageEvaluation U Z) = pullback.fst _ _ :=
+    h.isoPullback_inv_fst
+  refine ⟨d ≫ i.hom, categoricalEquivalences.comp_mem _ _ hd hi, fun β ↦ ?_⟩
+  refine sectionPairs_vertex_ext ?_ ?_
+  · rw [sectionPair_fst]
+    have h₁ : ((d ≫ i.hom) ≫ pullback.fst (equivalenceCoreMap q₀)
+        (SSet.const (inverseImageCoreVertex hφ)) ≫ (equivalenceCore (sectionPairs U Z)).ι ≫
+          pullback.fst (pointedObjectsTarget Z) (inverseImageEvaluation U Z)) ≫
+            (pointedObjects Z).ι = cylinderMappingFiberInclusion _ _ := by
+      rw [← hd', ← hif]
+      simp only [Category.assoc]
+    exact (ConcreteCategory.congr_hom (congr_app h₁ (op ⦋0⦌))
+      ((cylinderMappingFiberVertexEquiv _ _).symm β)).trans (arrowVertexOfEdge_eq β)
+  · rw [sectionPair_snd]
+    have h₂ : (d ≫ i.hom) ≫ pullback.fst (equivalenceCoreMap q₀)
+        (SSet.const (inverseImageCoreVertex hφ)) ≫ (equivalenceCore (sectionPairs U Z)).ι ≫ q₀ =
+          SSet.const (inverseImageVertex hφ) := by
+      rw [← equivalenceCoreMap_ι, pullback.condition_assoc, SSet.const_comp]
+      refine (congrArg _ (SSet.comp_const _ _)).trans ((SSet.comp_const _ _).trans ?_)
+      exact congrArg SSet.const (inverseImageCoreVertex_val hφ)
+    exact ConcreteCategory.congr_hom (congr_app h₂ (op ⦋0⦌))
+      ((cylinderMappingFiberVertexEquiv _ _).symm β)
 
 /-- **[HTT Remark 6.3.5.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=636), maps between
 slices in `LTop` under `X`.** Let `U` and `V` be objects of an ∞-topos `X`, with étale inverse images
