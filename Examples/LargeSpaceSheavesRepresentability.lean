@@ -23,10 +23,12 @@ import all LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 
 On the presheaf ∞-topos `P = P(Fin 3)` of space-valued presheaves on three discrete points:
 
-1. **HTT Definition 6.3.1.5 (`LTop`, `RTop`)**: `P` is a vertex of `LTop.{0}` and `RTop.{0}`, and
-   the two non-commuting geometric automorphisms induced by `(0 1)` and `(1 2)` belong to
-   `LTopData.hom` (inverse images) and `RTopData.hom` (pushforwards) with distinct actions on a
-   non-constant presheaf `probe` (`0 ↦ Fin 0`, `1 ↦ Fin 1`, `2 ↦ Fin 2`).
+1. **HTT Definition 6.3.1.5 (`LTop`, `RTop`)**: `P` is a vertex of the subcomplexes `LTop.{0}` and
+   `RTop.{0}` of `largeCatInfinity.{0}`, and the two non-commuting geometric automorphisms induced
+   by `(0 1)` and `(1 2)` give distinct edges of `LTop.{0}` (inverse images) and of `RTop.{0}`
+   (pushforwards), via `mem_LTop_vertex_iff`, `mem_RTop_vertex_iff`, `mem_LTop_edgeEquiv_symm_iff`
+   and `mem_RTop_edgeEquiv_symm_iff`, with distinct actions on a non-constant presheaf `probe`
+   (`0 ↦ Fin 0`, `1 ↦ Fin 1`, `2 ↦ Fin 2`).
 2. **Universe lift & HTT Notation 6.3.5.16 (`SpacesUniverseEmbedding`, `LargeSpaceSheaves`)**:
    the representable large-space sheaf `F : Pᵒᵖ ⟶ largeSpaces.{0}` of `probe` preserves all
    small limits (hence defines a vertex of `largeSpaceSheaves.{0} P`), has essentially `0`-small
@@ -685,26 +687,41 @@ example (σ : Equiv.Perm (Fin 3)) : IsLTopMorphism.{0} (permute σ).inverseImage
   (LTopData_hom_iff (X := PTop) (Y := PTop) presheafTopos presheafTopos _).1
     (permute_mem_LTopData_hom σ)
 
-/-- Witness 1 (HTT Definition 6.3.1.5): `P(Fin 3)` is an object of `LTop` and `RTop`, and the
-transpositions `(0 1)` and `(1 2)` induce distinct morphisms in both `LTop` and `RTop` with
-non-trivial, distinct actions on the non-constant presheaf `probe`. -/
+/-- The edge of `largeCatInfinity.{0}` from `P(Fin 3)` to itself classifying a functor `P ⟶ P`. -/
+private abbrev edgeOf (f : P ⟶ P) : largeCatInfinity.{0} _⦋1⦌ :=
+  SSet.yonedaEquiv ((catInfinity.edgeEquiv PTop PTop).symm f).val
+
+private theorem edgeOf_injective : Function.Injective edgeOf := fun _ _ h ↦
+  (catInfinity.edgeEquiv PTop PTop).symm.injective (Subtype.ext (SSet.yonedaEquiv.injective h))
+
+private theorem vertex_mem_LTop : catInfinity.vertexEquiv.symm PTop ∈ LTop.{0}.obj (op ⦋0⦌) :=
+  (mem_LTop_vertex_iff _).2 (by rw [Equiv.apply_symm_apply]; exact presheafTopos)
+
+private theorem vertex_mem_RTop : catInfinity.vertexEquiv.symm PTop ∈ RTop.{0}.obj (op ⦋0⦌) :=
+  (mem_RTop_vertex_iff _).2 (by rw [Equiv.apply_symm_apply]; exact presheafTopos)
+
+/-- Witness 1 (HTT Definition 6.3.1.5): `P(Fin 3)` is a vertex of the subcomplexes `LTop.{0}` and
+`RTop.{0}` of `largeCatInfinity.{0}`, and the transpositions `(0 1)` and `(1 2)` induce distinct
+edges of `LTop.{0}` (inverse images) and of `RTop.{0}` (pushforwards), with non-trivial, distinct
+actions on the non-constant presheaf `probe`. -/
 example :
-    LTopData.{0}.obj PTop ∧
-    RTopData.{0}.obj PTop ∧
-    LTopData.{0}.hom (X := PTop) (Y := PTop)
-      presheafTopos presheafTopos swap01.inverseImage ∧
-    LTopData.{0}.hom (X := PTop) (Y := PTop)
-      presheafTopos presheafTopos swap12.inverseImage ∧
-    RTopData.{0}.hom (X := PTop) (Y := PTop)
-      presheafTopos presheafTopos swap01.pushforward ∧
-    RTopData.{0}.hom (X := PTop) (Y := PTop)
-      presheafTopos presheafTopos swap12.pushforward ∧
-    swap01.inverseImage ≠ swap12.inverseImage ∧
-    swap01.pushforward ≠ swap12.pushforward := by
-  refine ⟨presheafTopos, presheafTopos,
-    permute_mem_LTopData_hom (Equiv.swap 0 1), permute_mem_LTopData_hom (Equiv.swap 1 2),
-    permute_mem_RTopData_hom (Equiv.swap 0 1), permute_mem_RTopData_hom (Equiv.swap 1 2), ?_, ?_⟩
-  · intro heq
+    catInfinity.vertexEquiv.symm PTop ∈ LTop.{0}.obj (op ⦋0⦌) ∧
+    catInfinity.vertexEquiv.symm PTop ∈ RTop.{0}.obj (op ⦋0⦌) ∧
+    edgeOf swap01.inverseImage ∈ LTop.{0}.obj (op ⦋1⦌) ∧
+    edgeOf swap12.inverseImage ∈ LTop.{0}.obj (op ⦋1⦌) ∧
+    edgeOf swap01.pushforward ∈ RTop.{0}.obj (op ⦋1⦌) ∧
+    edgeOf swap12.pushforward ∈ RTop.{0}.obj (op ⦋1⦌) ∧
+    edgeOf swap01.inverseImage ≠ edgeOf swap12.inverseImage ∧
+    edgeOf swap01.pushforward ≠ edgeOf swap12.pushforward := by
+  have hL (σ : Equiv.Perm (Fin 3)) : edgeOf (permute σ).inverseImage ∈ LTop.{0}.obj (op ⦋1⦌) :=
+    (mem_LTop_edgeEquiv_symm_iff (X := PTop) (Y := PTop) presheafTopos presheafTopos _).2
+      (permute_mem_LTopData_hom σ)
+  have hR (σ : Equiv.Perm (Fin 3)) : edgeOf (permute σ).pushforward ∈ RTop.{0}.obj (op ⦋1⦌) :=
+    (mem_RTop_edgeEquiv_symm_iff (X := PTop) (Y := PTop) presheafTopos presheafTopos _).2
+      (permute_mem_RTopData_hom σ)
+  refine ⟨vertex_mem_LTop, vertex_mem_RTop, hL (Equiv.swap 0 1), hL (Equiv.swap 1 2),
+    hR (Equiv.swap 0 1), hR (Equiv.swap 1 2), fun h ↦ ?_, fun h ↦ ?_⟩
+  · have heq := edgeOf_injective h
     have hv := congrArg (fun k : P ⟶ P ↦ value 0 (k.app (op ⦋0⦌) probe)) heq
     have h01 : value 0 (swap01.inverseImage.app (op ⦋0⦌) probe) = spaceAt 1 := by
       rw [swap_inverseImage_eq, value_reindex_inv, value_probe]
@@ -714,7 +731,7 @@ example :
       exact congrArg spaceAt (by decide)
     have hne : (1 : Fin 3) ≠ 0 := by decide
     exact hne (spaceAt_injective (h01.symm.trans (hv.trans h12)))
-  · intro heq
+  · have heq := edgeOf_injective h
     have hv := congrArg (fun k : P ⟶ P ↦ value 0 (k.app (op ⦋0⦌) probe)) heq
     have h01 : value 0 (swap01.pushforward.app (op ⦋0⦌) probe) = spaceAt 1 := by
       rw [swap_pushforward_eq, value_reindex_hom, value_probe]

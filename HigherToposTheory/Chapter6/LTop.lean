@@ -27,7 +27,10 @@ and the functors `f_* : X ⟶ Y` admitting a left-exact left adjoint.
 We construct a general subcategory subcomplex `catInfinitySubcategory` of `largeCatInfinity.{u}`
 for any object predicate and homotopy-invariant, identity-and-composition-closed morphism predicate,
 prove that it is a quasicategory determined by its vertices and edges, and define `RTop.{u}` with it
-(`quasicategory_RTop`). Applied to the data `LTopData` of clauses (1)–(2) (left-exact functors
+(`quasicategory_RTop`). Its vertices and edges are characterized by `mem_RTop_vertex_iff` and
+`mem_RTop_edge_iff`, mirroring `mem_LTop_vertex_iff` and `mem_LTop_edge_iff`; for ∞-topoi `X`, `Y`,
+`mem_LTop_edgeEquiv_symm_iff` and `mem_RTop_edgeEquiv_symm_iff` say when the edge classifying a
+functor `X ⟶ Y` lies in `LTop.{u}` or `RTop.{u}`. Applied to the data `LTopData` of clauses (1)–(2) (left-exact functors
 preserving `u`-small colimits), the same construction recovers `LTop.{u}` exactly
 (`catInfinitySubcategory_LTopData_eq_LTop`), because left exactness and preservation of finite
 limits agree for functors out of an ∞-topos
@@ -679,42 +682,45 @@ theorem LTopData_hom_iff {X Y : SmallQuasicategory.{u + 1}} (hX : LTopData.{u}.o
   let : Y.1.Quasicategory := Y.2
   exact and_congr Iff.rfl (isLeftExact_iff_preservesFiniteLimits_of_isInfinityTopos hX f)
 
-private theorem mem_catInfinitySubcategory_LTopData_vertex_iff (x : largeCatInfinity.{u} _⦋0⦌) :
-    x ∈ (catInfinitySubcategory LTopData.{u}).obj (op ⦋0⦌) ↔ x ∈ LTop.{u}.obj (op ⦋0⦌) := by
-  rw [mem_LTop_vertex_iff]
+/-! ### Membership in `catInfinitySubcategory D` and in `RTop` -/
+
+/-- A vertex of `largeCatInfinity.{u}` lies in `catInfinitySubcategory D` iff its underlying
+quasicategory satisfies `D.obj`. -/
+theorem mem_catInfinitySubcategory_vertex_iff (D : CatInfinitySubcategoryData.{u})
+    (x : largeCatInfinity.{u} _⦋0⦌) :
+    x ∈ (catInfinitySubcategory D).obj (op ⦋0⦌) ↔ D.obj (catInfinity.vertexEquiv x) := by
   constructor
   · rintro ⟨hobj, -⟩
     exact catInfinitySimplexObj_vertex x ▸ hobj 0
   · intro hx
-    have h0 : ∀ i : Fin 1, LTopData.{u}.obj (catInfinitySimplexObj x i) := fun i ↦ by
+    have h0 : ∀ i : Fin 1, D.obj (catInfinitySimplexObj x i) := fun i ↦ by
       rw [Fin.fin_one_eq_zero i, catInfinitySimplexObj_vertex]
       exact hx
     refine ⟨h0, fun {i j} hij ↦ ?_⟩
     obtain rfl := Fin.fin_one_eq_zero i
     obtain rfl := Fin.fin_one_eq_zero j
     rw [catInfinitySimplexFunctor_refl]
-    exact LTopData.{u}.hom_id (h0 0)
+    exact D.hom_id (h0 0)
 
-private theorem mem_catInfinitySubcategory_LTopData_edge_iff (e : largeCatInfinity.{u} _⦋1⦌) :
-    e ∈ (catInfinitySubcategory LTopData.{u}).obj (op ⦋1⦌) ↔ e ∈ LTop.{u}.obj (op ⦋1⦌) := by
-  rw [mem_LTop_edge_iff]
-  have hP := iff_of_heq_functor (catInfinitySimplexObj_edge_zero e)
-    (catInfinitySimplexObj_edge_one e) (catInfinitySimplexFunctor_edge_heq e)
-    (fun f ↦ PresheafAmbient.PreservesSmallColimits.{u} f ∧ IsLeftExact f)
+/-- An edge of `largeCatInfinity.{u}` lies in `catInfinitySubcategory D` iff its endpoints
+satisfy `D.obj` and its underlying functor satisfies `D.hom`. -/
+theorem mem_catInfinitySubcategory_edge_iff (D : CatInfinitySubcategoryData.{u})
+    (e : largeCatInfinity.{u} _⦋1⦌) :
+    e ∈ (catInfinitySubcategory D).obj (op ⦋1⦌) ↔
+      ∃ (h0 : D.obj (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2) e)))
+        (h1 : D.obj (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2) e))),
+        D.hom h0 h1 (catInfinityEdgeFunctor e) := by
   constructor
   · rintro ⟨hobj, hhom⟩
-    have h0 : IsInfinityTopos.{u, u + 1}
-        (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2) e)).1 :=
+    have h0 : D.obj (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2) e)) :=
       catInfinitySimplexObj_edge_zero e ▸ hobj 0
-    have h1 : IsInfinityTopos.{u, u + 1}
-        (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2) e)).1 :=
+    have h1 : D.obj (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2) e)) :=
       catInfinitySimplexObj_edge_one e ▸ hobj 1
-    refine ⟨h0, h1, ?_⟩
-    exact (LTopData_hom_iff (X := catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ 1 e))
-      (Y := catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ 0 e)) h0 h1 _).1
-      (hP.1 (hhom (show (0 : Fin 2) ≤ 1 by decide)))
+    exact ⟨h0, h1, D.hom_cast (catInfinitySimplexObj_edge_zero e)
+      (catInfinitySimplexObj_edge_one e) (catInfinitySimplexFunctor_edge_heq e)
+      (hhom (show (0 : Fin 2) ≤ 1 by decide))⟩
   · rintro ⟨h0, h1, hm⟩
-    have hobj : ∀ i : Fin 2, LTopData.{u}.obj (catInfinitySimplexObj e i) := fun i ↦ by
+    have hobj : ∀ i : Fin 2, D.obj (catInfinitySimplexObj e i) := fun i ↦ by
       fin_cases i
       · exact (catInfinitySimplexObj_edge_zero e).symm ▸ h0
       · exact (catInfinitySimplexObj_edge_one e).symm ▸ h1
@@ -722,14 +728,65 @@ private theorem mem_catInfinitySubcategory_LTopData_edge_iff (e : largeCatInfini
     by_cases hij' : i = j
     · subst hij'
       rw [catInfinitySimplexFunctor_refl]
-      exact LTopData.{u}.hom_id (hobj i)
+      exact D.hom_id (hobj i)
     · have hi : i = 0 := by
         fin_cases i <;> fin_cases j <;> simp_all
       have hj : j = 1 := by
         fin_cases i <;> fin_cases j <;> simp_all
       subst hi; subst hj
-      exact hP.2 ((LTopData_hom_iff (X := catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ 1 e))
-        (Y := catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ 0 e)) h0 h1 _).2 hm)
+      exact D.hom_cast (catInfinitySimplexObj_edge_zero e).symm
+        (catInfinitySimplexObj_edge_one e).symm (catInfinitySimplexFunctor_edge_heq e).symm hm
+
+/-- The edge of `largeCatInfinity.{u}` classifying a functor `f : X ⟶ Y` lies in
+`catInfinitySubcategory D` iff `f` satisfies `D.hom`. -/
+theorem mem_catInfinitySubcategory_edgeEquiv_symm_iff (D : CatInfinitySubcategoryData.{u})
+    {X Y : SmallQuasicategory.{u + 1}} (hX : D.obj X) (hY : D.obj Y) (f : X.1 ⟶ Y.1) :
+    SSet.yonedaEquiv ((catInfinity.edgeEquiv X Y).symm f).val ∈
+        (catInfinitySubcategory D).obj (op ⦋1⦌) ↔ D.hom hX hY f := by
+  let v := (catInfinity.edgeEquiv X Y).symm f
+  let e := SSet.yonedaEquiv v.val
+  have hsrc : catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2) e) = X :=
+    (congrArg catInfinity.vertexEquiv
+      (SSet.yonedaEquiv_naturality (SimplexCategory.δ (1 : Fin 2)) v.val)).trans v.property.1
+  have htgt : catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2) e) = Y :=
+    (congrArg catInfinity.vertexEquiv
+      (SSet.yonedaEquiv_naturality (SimplexCategory.δ (0 : Fin 2)) v.val)).trans v.property.2
+  have hF : HEq (catInfinityEdgeFunctor e) f := by
+    have h : HEq (catInfinityEdgeFunctor e) (catInfinity.edgeEquiv X Y v) := by
+      unfold catInfinityEdgeFunctor
+      exact catInfinity_edgeEquiv_heq hsrc htgt _ v (Equiv.symm_apply_apply SSet.yonedaEquiv v.val)
+    rwa [show catInfinity.edgeEquiv X Y v = f from Equiv.apply_symm_apply _ f] at h
+  rw [mem_catInfinitySubcategory_edge_iff]
+  exact ⟨fun ⟨_, _, h⟩ ↦ D.hom_cast hsrc htgt hF h,
+    fun h ↦ ⟨(congrArg D.obj hsrc).mpr hX, (congrArg D.obj htgt).mpr hY, D.hom_cast hsrc.symm htgt.symm hF.symm h⟩⟩
+
+/-- **HTT Definition 6.3.1.5(1).** A vertex of `largeCatInfinity.{u}` lies in `RTop` iff its
+underlying quasicategory is an ∞-topos. -/
+theorem mem_RTop_vertex_iff (x : largeCatInfinity.{u} _⦋0⦌) :
+    x ∈ RTop.{u}.obj (op ⦋0⦌) ↔ IsInfinityTopos.{u, u + 1} (catInfinity.vertexEquiv x).1 :=
+  mem_catInfinitySubcategory_vertex_iff RTopData.{u} x
+
+/-- **HTT Definition 6.3.1.5(3).** An edge of `largeCatInfinity.{u}` lies in `RTop` iff its
+endpoints are ∞-topoi and its underlying functor admits a left-exact left adjoint. -/
+theorem mem_RTop_edge_iff (e : largeCatInfinity.{u} _⦋1⦌) :
+    e ∈ RTop.{u}.obj (op ⦋1⦌) ↔
+      IsInfinityTopos.{u, u + 1} (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2) e)).1 ∧
+      IsInfinityTopos.{u, u + 1} (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2) e)).1 ∧
+      ∃ fL : (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2) e)).1 ⟶
+          (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2) e)).1,
+        IsQuasicategoryLeftAdjoint fL (catInfinityEdgeFunctor e) ∧ IsLeftExact fL :=
+  (mem_catInfinitySubcategory_edge_iff RTopData.{u} e).trans
+    ⟨fun ⟨h0, h1, h⟩ ↦ ⟨h0, h1, h⟩, fun ⟨h0, h1, h⟩ ↦ ⟨h0, h1, h⟩⟩
+
+private theorem mem_catInfinitySubcategory_LTopData_vertex_iff (x : largeCatInfinity.{u} _⦋0⦌) :
+    x ∈ (catInfinitySubcategory LTopData.{u}).obj (op ⦋0⦌) ↔ x ∈ LTop.{u}.obj (op ⦋0⦌) :=
+  (mem_catInfinitySubcategory_vertex_iff LTopData.{u} x).trans (mem_LTop_vertex_iff x).symm
+
+private theorem mem_catInfinitySubcategory_LTopData_edge_iff (e : largeCatInfinity.{u} _⦋1⦌) :
+    e ∈ (catInfinitySubcategory LTopData.{u}).obj (op ⦋1⦌) ↔ e ∈ LTop.{u}.obj (op ⦋1⦌) := by
+  rw [mem_LTop_edge_iff, mem_catInfinitySubcategory_edge_iff]
+  exact ⟨fun ⟨h0, h1, h⟩ ↦ ⟨h0, h1, (LTopData_hom_iff h0 h1 _).1 h⟩,
+    fun ⟨h0, h1, h⟩ ↦ ⟨h0, h1, (LTopData_hom_iff h0 h1 _).2 h⟩⟩
 
 /-- **HTT Definition 6.3.1.5(1)–(2).** The subcategory of `largeCatInfinity.{u}` cut out by
 `LTopData` (∞-topoi and left-exact functors preserving `u`-small colimits) is exactly `LTop.{u}`. -/
@@ -753,9 +810,27 @@ theorem catInfinitySubcategory_LTopData_eq_LTop :
         (fun i ↦ (mem_catInfinitySubcategory_LTopData_vertex_iff _).2 (LTop.{u}.map _ hσ))
         (fun e ↦ (mem_catInfinitySubcategory_LTopData_edge_iff _).2 (LTop.{u}.map _ hσ))
 
-/-- Every `GeometricMorphism` `f : GeometricMorphism.{u, u + 1} X Y` determines a morphism
-`Y ⟶ X` in `LTop.{u}` (via its inverse image) and a morphism `X ⟶ Y` in `RTop.{u}` (via its
-pushforward). -/
+/-- **HTT Definition 6.3.1.5(2).** For ∞-topoi `X`, `Y`, the edge of `largeCatInfinity.{u}`
+classifying a functor `f : X ⟶ Y` lies in `LTop` iff `f` preserves `u`-small colimits and is left
+exact. -/
+theorem mem_LTop_edgeEquiv_symm_iff {X Y : SmallQuasicategory.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X.1) (hY : IsInfinityTopos.{u, u + 1} Y.1) (f : X.1 ⟶ Y.1) :
+    SSet.yonedaEquiv ((catInfinity.edgeEquiv X Y).symm f).val ∈ LTop.{u}.obj (op ⦋1⦌) ↔
+      PresheafAmbient.PreservesSmallColimits.{u} f ∧ IsLeftExact f := by
+  rw [← catInfinitySubcategory_LTopData_eq_LTop]
+  exact mem_catInfinitySubcategory_edgeEquiv_symm_iff LTopData.{u} hX hY f
+
+/-- **HTT Definition 6.3.1.5(3).** For ∞-topoi `X`, `Y`, the edge of `largeCatInfinity.{u}`
+classifying a functor `f : X ⟶ Y` lies in `RTop` iff `f` admits a left-exact left adjoint. -/
+theorem mem_RTop_edgeEquiv_symm_iff {X Y : SmallQuasicategory.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X.1) (hY : IsInfinityTopos.{u, u + 1} Y.1) (f : X.1 ⟶ Y.1) :
+    SSet.yonedaEquiv ((catInfinity.edgeEquiv X Y).symm f).val ∈ RTop.{u}.obj (op ⦋1⦌) ↔
+      ∃ fL : Y.1 ⟶ X.1, IsQuasicategoryLeftAdjoint fL f ∧ IsLeftExact fL :=
+  mem_catInfinitySubcategory_edgeEquiv_symm_iff RTopData.{u} hX hY f
+
+/-- The inverse image of a `GeometricMorphism` `f : GeometricMorphism.{u, u + 1} X Y` satisfies
+`LTopData.hom`, so its classifying edge `Y ⟶ X` lies in `LTop.{u}` by
+`mem_LTop_edgeEquiv_symm_iff`. -/
 theorem GeometricMorphism.mem_LTopData_hom {X Y : SmallQuasicategory.{u + 1}}
     (f : GeometricMorphism.{u, u + 1} X.1 Y.1) :
     LTopData.{u}.hom f.targetTopos f.sourceTopos f.inverseImage := by
@@ -763,6 +838,9 @@ theorem GeometricMorphism.mem_LTopData_hom {X Y : SmallQuasicategory.{u + 1}}
   let : Y.1.Quasicategory := Y.2
   exact ⟨fun c hc ↦ f.adjunction.isColimitDiagram_comp c hc, f.leftExact⟩
 
+/-- The pushforward of a `GeometricMorphism` `f : GeometricMorphism.{u, u + 1} X Y` satisfies
+`RTopData.hom`, so its classifying edge `X ⟶ Y` lies in `RTop.{u}` by
+`mem_RTop_edgeEquiv_symm_iff`. -/
 theorem GeometricMorphism.mem_RTopData_hom {X Y : SmallQuasicategory.{u + 1}}
     (f : GeometricMorphism.{u, u + 1} X.1 Y.1) :
     RTopData.{u}.hom f.sourceTopos f.targetTopos f.pushforward :=
