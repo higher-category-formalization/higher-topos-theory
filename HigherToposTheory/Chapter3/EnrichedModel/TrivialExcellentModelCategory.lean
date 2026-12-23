@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.StrictEquivalenceLifts
 public import Mathlib.CategoryTheory.Generator.StrongGenerator
 public import Mathlib.CategoryTheory.Presentable.StrongGenerator
 public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
+import HigherToposTheory.Chapter1.PerfectModelRecognition
 
 /-!
 # Presentable closed symmetric monoidal categories are excellent
@@ -29,8 +30,9 @@ The two nontrivial axioms are handled as follows.
   isomorphism of enriched categories.
 
 The trivial model structure of the Book is defined for categories with finite limits and
-colimits. Presentable categories are complete, but this is not available in Mathlib, so the
-existence of finite limits is an explicit hypothesis.
+colimits. A presentable category is complete (`hasLimitsOfSize_of_isLocallyPresentable`), so
+the finite limits are supplied by a local instance and the statement has exactly the printed
+hypotheses.
 -/
 
 @[expose] public section
@@ -350,16 +352,22 @@ end Trivial
 section Example
 
 variable (V : Type u) [Category.{w} V] [MonoidalCategory V] [SymmetricCategory V]
-  [MonoidalClosed V] [IsLocallyPresentable.{w} V] [HasFiniteLimits V]
+  [MonoidalClosed V] [IsLocallyPresentable.{w} V]
 
-attribute [local instance] trivialModelStructure
+omit [MonoidalCategory V] [SymmetricCategory V] [MonoidalClosed V] in
+/-- A presentable category has finite limits, since it is complete. -/
+theorem hasFiniteLimits_of_isLocallyPresentable : HasFiniteLimits V :=
+  haveI := HigherToposTheory.hasLimitsOfSize_of_isLocallyPresentable.{w} (C := V)
+  hasFiniteLimits_of_hasLimitsOfSize V
 
-omit [SymmetricCategory V] [IsLocallyPresentable.{w} V] [HasFiniteLimits V] in
+attribute [local instance] hasFiniteLimits_of_isLocallyPresentable trivialModelStructure
+
+omit [SymmetricCategory V] [IsLocallyPresentable.{w} V] in
 theorem preservesColimits_tensorLeft_of_closed (X : V) :
     PreservesColimitsOfSize.{w, w} ((curriedTensor V).obj X) :=
   (MonoidalClosed.internalHomAdjunction₂.adj X).leftAdjoint_preservesColimits
 
-omit [IsLocallyPresentable.{w} V] [HasFiniteLimits V] in
+omit [IsLocallyPresentable.{w} V] in
 theorem preservesColimits_tensorRight_of_closed (Y : V) :
     PreservesColimitsOfSize.{w, w} ((curriedTensor V).flip.obj Y) :=
   ((MonoidalClosed.internalHomAdjunction₂.adj Y).ofNatIsoLeft
@@ -383,9 +391,8 @@ theorem isLeftQuillenBifunctor_tensor_trivial : IsLeftQuillenBifunctor (curriedT
 
 /-- **HTT Example A.3.2.19.** A presentable category with a closed symmetric monoidal
 structure is an excellent model category for the trivial model structure of HTT Example
-A.2.1.2. The existence of finite limits, which holds in every presentable category, is
-assumed because Mathlib does not prove it; it is needed to define the trivial model
-structure. -/
+A.2.1.2. The finite limits that the trivial model structure needs come from the completeness
+of presentable categories (`hasLimitsOfSize_of_isLocallyPresentable`). -/
 theorem isExcellentModelCategory_trivial :
     letI := trivialModelStructure V
     IsExcellentModelCategory V where

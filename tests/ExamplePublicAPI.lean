@@ -1574,6 +1574,7 @@ example : List Lean.Name := [
   ``exists_strictInverse_of_isEnrichedEquivalence,
   ``invertibilityHypothesis_trivial,
   ``isLeftQuillenBifunctor_tensor_trivial,
+  ``hasFiniteLimits_of_isLocallyPresentable,
   ``isExcellentModelCategory_trivial,
   ``HigherToposTheory.trivialModelStructure_cofibration,
   ``HigherToposTheory.trivialModelStructure_weakEquivalence_iff,
