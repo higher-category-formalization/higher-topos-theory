@@ -5,6 +5,7 @@ import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 import HigherToposTheory.Chapter4.KanDiagramChunks
 import HigherToposTheory.Chapter4.KanChunkEnlargement
 import HigherToposTheory.Chapter4.KanDiagramClasses
+import HigherToposTheory.Chapter4.KanEvaluationClasses
 import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
 import HigherToposTheory.Chapter1.KanModelStructure
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
@@ -26,6 +27,10 @@ and applied to the inclusion `V° → U°` of nested full subcategories, which i
 mapping spaces but in general not surjective on objects. Lemma A.3.4.15 for simplicial sets then
 removes the hypothesis: two seeds in one combinatorial simplicial model category give
 simultaneous `D`-chunks, and Corollary A.3.4.11 holds outright.
+
+Proposition A.3.4.13 for Kan complexes: composition with the evaluation is a bijection
+`Hom_{hCat_Δ}(D, (A^C)°) → Hom_{hCat_Δ}(C ⊗ D, A°)`, and it sends the class of a family
+`g : D → U°` of fibrant-cofibrant diagrams to the class of its evaluation `C ⊗ D → W°`.
 -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed TypeCat HomotopicalAlgebra
@@ -233,6 +238,42 @@ example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [Mod
         (f.comp SSet.{0} (bifibrantInclusion SSet.{0} h))) := by
   rw [chunkHom_eq_iff_diagram_iso_kan hA hAe C hP, underlyingDiagram_comp_bifibrantInclusion]
   exact ⟨Iso.refl _⟩
+
+/-- Proposition A.3.4.13 for simplicial sets: composition with the evaluation
+`e : C ⊗ (A^C)° → A°` is a bijection `Hom_{hCat_Δ}(D, (A^C)°) → Hom_{hCat_Δ}(C ⊗ D, A°)` for
+every small simplicial category `D`, cofibrant or not. -/
+example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
+    (C : EnrichedCat.{0, 1, 0} SSet.{0})
+    [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)] (hP : IsProjectiveModel SSet.{0} C A)
+    (D : EnrichedCat.{0, 1, 0} SSet.{0}) :
+    Function.Bijective (compEvaluation hA hAe C hP D) :=
+  bijective_compEvaluation_kan hA hAe C hP D
+
+/-- On the class of a family `g : D → U°` of fibrant-cofibrant diagrams `C → A`, composition with
+`e` is the class of the evaluation `(x, d) ↦ g(d)(x)`, a simplicial functor `C ⊗ D → W°` into
+the chosen chunk `W` of `A` receiving the values of `U`. -/
+example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
+    (C : EnrichedCat.{0, 1, 0} SSet.{0})
+    [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)] (hP : IsProjectiveModel SSet.{0} C A)
+    (D : EnrichedCat.{0, 1, 0} SSet.{0}) (U : ObjectProperty (EnrichedFunctorCategory SSet.{0} C A))
+    [Small.{0} U.FullSubcategory] (hU : EnrichedChunk.IsChunk SSet.{0} U)
+    (g : EnrichedFunctor SSet.{0} D (bifibrantPart U).FullSubcategory) (x : C) (d : D) :
+    compEvaluation hA hAe C hP D
+        (Quot.mk _ (ChunkHom.ofFunctor isExcellentModelCategory_kan U hU g)) =
+        Quot.mk _ (ChunkHom.ofFunctor isExcellentModelCategory_kan (evaluationChunk hA hAe C U)
+          (isChunk_evaluationChunk hA hAe C U)
+          (StrictSimplicialDiagrams.evaluate C (bifibrantPart U) (bifibrantPart _)
+            (evaluationChunk_values hA hAe C hP U)
+            ((SimplicialCategoryProduct.π₂ C D).comp SSet.{0} g)
+            (SimplicialCategoryProduct.π₁ C D))) ∧
+      ((StrictSimplicialDiagrams.evaluate C (bifibrantPart U) (bifibrantPart _)
+          (evaluationChunk_values hA hAe C hP U)
+          ((SimplicialCategoryProduct.π₂ C D).comp SSet.{0} g)
+          (SimplicialCategoryProduct.π₁ C D)).obj (x, d)).obj =
+        (g.obj d).obj.toEnrichedFunctor.obj x :=
+  ⟨congrArg (Quot.mk _) (compEvaluationRep_ofFunctor hA hAe C hP U hU g), rfl⟩
 
 end Kan
 

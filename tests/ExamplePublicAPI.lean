@@ -1607,3 +1607,19 @@ example : List Lean.Name :=
   [``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_kan_of_isCofibrant,
     ``HigherToposTheory.EnrichedModel.exists_diagramClasses_equiv_kan,
     ``HigherToposTheory.EnrichedModel.chunkHom_eq_iff_diagram_iso_kan]
+
+-- KanEvaluationClasses (HTT Proposition A.3.4.13 for Kan complexes)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.hoProductLeft,
+    ``HigherToposTheory.EnrichedModel.productLeftHom,
+    ``HigherToposTheory.EnrichedModel.exists_chunk_kan,
+    ``HigherToposTheory.EnrichedModel.diagram_isCombinatorial_kan,
+    ``HigherToposTheory.EnrichedModel.exists_projectiveModel_kan,
+    ``HigherToposTheory.EnrichedModel.evaluationHom,
+    ``HigherToposTheory.EnrichedModel.evaluationHom_naturality,
+    ``HigherToposTheory.EnrichedModel.evaluationChunk,
+    ``HigherToposTheory.EnrichedModel.compEvaluation,
+    ``HigherToposTheory.EnrichedModel.compEvaluationRep_ofFunctor,
+    ``HigherToposTheory.EnrichedModel.uncurryClasses,
+    ``HigherToposTheory.EnrichedModel.compEvaluation_eq_of_isCofibrant,
+    ``HigherToposTheory.EnrichedModel.bijective_compEvaluation_kan]
