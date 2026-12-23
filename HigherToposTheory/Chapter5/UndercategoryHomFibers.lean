@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter4.KanComplexOpposite
 public import HigherToposTheory.Chapter5.AdjointMappingSpaceDiagrams
 public import HigherToposTheory.Chapter5.CoherentNerveHomFibers
 public import HigherToposTheory.Chapter5.UndercategoryFiberOpposite
+import all HigherToposTheory.Chapter4.RelativeColimitBaseChange
 import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 
@@ -163,41 +164,129 @@ private theorem sliceArrow_homEquiv {C : SSet.{u}} (f g : ArrowShape.{u} ⟶ C)
   rw [← SSet.yonedaEquiv_symm_zero, ← simplicialUndercategoryVertexEquiv_apply_val, sliceArrow,
     Equiv.apply_symm_apply]
 
-/-- The point given by `g` corresponds to the point given by `w`. -/
-theorem originalPointStrict_sourceFiberOpIso
-    (h : sourcePoint ≫ arrowCone g = sourcePoint ≫ arrowCone f) :
-    oppositePoint (originalPointStrict (arrowCone f) (arrowCone g) h) ≫
-        (sourceFiberOpIso e hf w hg).hom =
-      SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w) ≫ homToNerve a c := by
+/-- A point of a fibre of an undercategory given by an edge `m` goes to the point of the right
+mapping space given by the arrow of `m`. -/
+theorem oppositePoint_undercategoryFiberOpIso {p : (Δ[0] : SSet.{u}) ⟶ C} {x : (Δ[0] : SSet.{u}) ⟶ C}
+    {b' : A} (hp' : (stdSimplex.opIso ⦋0⦌).symm.hom ≫ opFunctor.map p ≫ e.hom = SSet.const (ν b'))
+    (hx' : oppositePoint x ≫ e.hom = SSet.const (ν a))
+    (z : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategoryFiber p x) {m : (Δ[1] : SSet.{u}) ⟶ C}
+    (hm : (simplicialUndercategoryHomEquiv p Δ[0] (z ≫ pullback.fst _ _)).val = arrowCone m)
+    (v : CoherentNerveEdge a b') (hv : opEdgeMap m ≫ e.hom = v.val) :
+    oppositePoint z ≫ (undercategoryFiberOpIso (stdSimplex.opIso ⦋0⦌).symm e hp' hx').hom =
+      SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a b' v) ≫ homToNerve a b' := by
   apply simplicialOvercategoryFiber_hom_ext
-  have h₁ : SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w) ≫ homToNerve a c =
-      SSet.yonedaEquiv.symm ((homToNerve a c).app (op ⦋0⦌) (coherentNerveEdgeEquiv a c w)) :=
+  have h₁ : SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a b' v) ≫ homToNerve a b' =
+      SSet.yonedaEquiv.symm ((homToNerve a b').app (op ⦋0⦌) (coherentNerveEdgeEquiv a b' v)) :=
     SSet.yonedaEquiv.injective (by simp)
   have h₂ := rightMappingSpaceHomEquiv_vertex
-    ((homToNerve a c).app (op ⦋0⦌) (coherentNerveEdgeEquiv a c w))
-  rw [rightMappingSpaceEdgeEquiv_homToNerve, Equiv.symm_apply_apply, ← hg] at h₂
+    ((homToNerve a b').app (op ⦋0⦌) (coherentNerveEdgeEquiv a b' v))
+  rw [rightMappingSpaceEdgeEquiv_homToNerve, Equiv.symm_apply_apply, ← hv] at h₂
   rw [rightMappingSpaceHomEquiv_val] at h₂
   rw [h₁]
   refine Eq.trans ?_ h₂.symm
-  have h₃ := undercategoryFiberOpIso_homEquiv (stdSimplex.opIso ⦋0⦌).symm e ((hp_source e).trans
-    (by rw [hp e hf, stdSimplex_δ_zero_coherentNerveEdgeOfPoint])) (hx e w hg)
-    (originalPointStrict (arrowCone f) (arrowCone g) h)
-  rw [originalPointStrict_fst, sliceArrow_homEquiv] at h₃
-  have h₄ := simplicialOvercategoryFiberHomEquiv_naturality (SSet.const (ν c)) (SSet.const (ν a))
-    (stdSimplex.opIso ⦋0⦌).inv (opFunctor.map (originalPointStrict (arrowCone f) (arrowCone g) h) ≫
-      (sourceFiberOpIso e hf w hg).hom)
+  have h₃ := undercategoryFiberOpIso_homEquiv (stdSimplex.opIso ⦋0⦌).symm e hp' hx' z
+  rw [hm] at h₃
+  have h₄ := simplicialOvercategoryFiberHomEquiv_naturality (SSet.const (ν b')) (SSet.const (ν a))
+    (stdSimplex.opIso ⦋0⦌).inv (opFunctor.map z ≫
+      (undercategoryFiberOpIso (stdSimplex.opIso ⦋0⦌).symm e hp' hx').hom)
   rw [oppositePoint, Category.assoc]
   refine h₄.trans ((congrArg (simplicialJoinBifunctor.map _ ≫ ·) h₃).trans ?_)
   have h₅ : simplicialJoinBifunctor.map ((stdSimplex.opIso.{u} ⦋0⦌).inv ×ₘ 𝟙 Δ[0]) ≫
       simplicialJoinBifunctor.map (𝟙 _ ×ₘ (stdSimplex.opIso.{u} ⦋0⦌).inv) =
       simplicialJoinBifunctor.map ((stdSimplex.opIso ⦋0⦌).inv ×ₘ (stdSimplex.opIso ⦋0⦌).inv) := by
     rw [← Functor.map_comp, prod_comp, Category.comp_id, Category.id_comp]
-  have h₆ : opFunctor.map (arrowCone g) = opFunctor.map arrowShapeIso.hom ≫ opFunctor.map g :=
+  have h₆ : opFunctor.map (arrowCone m) = opFunctor.map arrowShapeIso.hom ≫ opFunctor.map m :=
     opFunctor.map_comp _ _
   rw [Iso.symm_hom, reassoc_of% h₅, h₆, opEdgeMap]
   simp only [Category.assoc]
   exact (Category.assoc _ _ _).symm.trans ((Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ _) ((Category.assoc _ _ _).trans join_opIso_std)).trans (Category.assoc _ _ _)))
+
+/-- The point given by `g` corresponds to the point given by `w`. -/
+theorem originalPointStrict_sourceFiberOpIso
+    (h : sourcePoint ≫ arrowCone g = sourcePoint ≫ arrowCone f) :
+    oppositePoint (originalPointStrict (arrowCone f) (arrowCone g) h) ≫
+        (sourceFiberOpIso e hf w hg).hom =
+      SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w) ≫ homToNerve a c :=
+  oppositePoint_undercategoryFiberOpIso e _ _ _
+    (by rw [originalPointStrict_fst, sliceArrow_homEquiv]) w hg
+
+/-- The edge given by a point of a left mapping space. -/
+def leftMappingSpaceEdge {X : SSet.{u}} {x y : X _⦋0⦌} (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace x y) :
+    (Δ[1] : SSet.{u}) ⟶ X :=
+  arrowShapeIso.inv ≫ (leftMappingSpaceHomEquiv Δ[0] x y t).val
+
+private theorem leftMappingSpaceEdge_eq {X : SSet.{u}} {x y : X _⦋0⦌}
+    (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace x y) :
+    arrowCone (leftMappingSpaceEdge t) = (simplicialUndercategoryHomEquiv (SSet.const x) Δ[0]
+      (t ≫ (simplicialUndercategoryPointFiberIsoLeftMappingSpace x y).inv ≫ pullback.fst _ _)).val := by
+  refine (Iso.hom_inv_id_assoc arrowShapeIso _).trans ?_
+  refine (leftMappingSpaceHomEquiv_standard_val x y 0 t).trans
+    (Eq.trans ?_ (simplicialUndercategoryHomEquiv_stdSimplex_right _ ⦋0⦌ _).symm)
+  have h : (simplicialUndercategoryPointFiberIsoLeftMappingSpace x y).inv ≫ pullback.fst _ _ ≫
+      (simplicialUndercategoryIsoShared (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)).hom =
+      pullback.fst _ _ := by
+    rw [← simplicialUndercategoryPointFiberIsoLeftMappingSpace_fst]
+    exact Iso.inv_hom_id_assoc _ _
+  rw [← h]
+  simp only [← Category.assoc]
+  rw [SSet.yonedaEquiv_comp, simplicialUndercategoryIsoShared_hom_app_right]
+  rfl
+
+private theorem coneVertexIso_projection {K T : SSet.{u}}
+    (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) (s : T ⟶ simplicialUndercategory f) :
+    (simplicialUndercategoryHomEquiv _ T (s ≫ (simplicialUndercategoryConeVertexIso f).hom)).val ≫
+        simplicialUndercategoryProjection (simplicialJoinInl K Δ[0] ≫ f) =
+      simplicialJoinBifunctor.map (simplicialJoinInr K Δ[0] ×ₘ 𝟙 T) ≫
+        (simplicialUndercategoryHomEquiv f T s).val := by
+  let U := simplicialUndercategory f
+  have h₁ : simplicialJoinInr K (simplicialJoin Δ[0] U) ≫ (joinAssoc K Δ[0] U).inv =
+      simplicialJoinBifunctor.map (simplicialJoinInr K Δ[0] ×ₘ 𝟙 U) := by
+    rw [Iso.comp_inv_eq]
+    exact (mapInr_joinAssoc K Δ[0] U).symm
+  have h₂ : (simplicialUndercategoryHomEquiv _ U (simplicialUndercategoryConeVertexIso f).hom).val ≫
+      simplicialUndercategoryProjection (simplicialJoinInl K Δ[0] ≫ f) =
+      simplicialJoinBifunctor.map (simplicialJoinInr K Δ[0] ×ₘ 𝟙 U) ≫
+        (simplicialUndercategoryHomEquiv f U (𝟙 U)).val := by
+    rw [simplicialUndercategoryProjection_homEquiv]
+    refine Eq.trans (congrArg (simplicialJoinInr K (simplicialJoin Δ[0] U) ≫ ·)
+      (?_ : _ = (joinAssoc K Δ[0] U).inv ≫ (simplicialUndercategoryHomEquiv f U (𝟙 U)).val))
+      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h₁))
+    simp only [simplicialUndercategoryConeVertexIso]
+    let P : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory (simplicialJoinInl K Δ[0] ≫ f) :=
+      SSet.const ((simplicialUndercategoryVertexEquiv _).symm ⟨f, rfl⟩)
+    exact (congrArg (fun k : { k : simplicialJoin Δ[0] U ⟶ _ // simplicialJoinInl Δ[0] U ≫ k = P } ↦
+      (simplicialUndercategoryHomEquiv _ (simplicialJoin Δ[0] U) k.val).val)
+      ((simplicialUndercategoryHomEquiv P U).apply_symm_apply _)).trans (congrArg Subtype.val
+        ((simplicialUndercategoryHomEquiv _ (simplicialJoin Δ[0] U)).apply_symm_apply _))
+  rw [simplicialUndercategoryHomEquiv_naturality, Category.assoc, h₂,
+    ← Functor.map_comp_assoc, prod_comp, Category.id_comp, Category.comp_id]
+  have h₃ := simplicialUndercategoryHomEquiv_naturality f s (𝟙 U)
+  rw [Category.comp_id] at h₃
+  rw [h₃, ← Functor.map_comp_assoc, prod_comp, Category.id_comp, Category.comp_id]
+
+/-- The projection of the edge given by a point of a mapping space of the undercategory. It is the
+restriction of the corresponding composition triangle to the target of `f`. -/
+theorem arrowCone_leftMappingSpaceEdge_projection {f g : ArrowShape.{u} ⟶ C}
+    (h : sourcePoint ≫ g = sourcePoint ≫ f)
+    (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace (sliceArrow f f rfl) (sliceArrow f g h)) :
+    arrowCone (leftMappingSpaceEdge t ≫ simplicialUndercategoryProjection (sourcePoint ≫ f)) =
+      (simplicialUndercategoryHomEquiv (targetPoint ≫ f) Δ[0]
+        ((t ≫ (precompositionFiberIso f g h).inv ≫ pullback.fst _ _ ≫
+          simplicialUndercategoryFiberRestrict f targetPoint _) ≫ pullback.fst _ _)).val := by
+  have h₁ := compositionSpace_restrict_homEquiv f (targetPoint ≫ g) targetPoint
+    (t ≫ (precompositionFiberIso f g h).inv ≫ pullback.fst _ _)
+  simp only [Category.assoc] at h₁ ⊢
+  rw [h₁]
+  have h₂ := congrArg (fun k ↦ t ≫ (precompositionFiberIso f g h).inv ≫ k)
+    (precompositionFiberIso_hom_fst f g h)
+  simp only [Iso.inv_hom_id_assoc] at h₂
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) (leftMappingSpaceEdge_eq t)).trans ?_)
+  rw [h₂]
+  have h₃ := coneVertexIso_projection f (t ≫ (precompositionFiberIso f g h).inv ≫
+    pullback.fst _ _ ≫ pullback.fst _ _)
+  simp only [Category.assoc] at h₃
+  exact h₃
 
 private def pullbackPostIso {A B P Q : SSet.{u}} (a : A ⟶ P) (b : B ⟶ P) (i : P ≅ Q) :
     pullback (a ≫ i.hom) (b ≫ i.hom) ≅ pullback a b :=
@@ -328,6 +417,37 @@ theorem exists_equivalence_precompositionFiber [C.Quasicategory]
     ← Functor.map_comp, h₃, hμ, ← cancel_mono (toKanHomotopyCategory.map
       (d ≫ postcompositionSource a u)), ← Functor.map_comp, ← Functor.map_comp, Category.assoc,
     Category.assoc, h₄]
+
+include hf hg in
+/-- **Mapping spaces in an undercategory of a coherent nerve.** Let `C.op ≅ N(A)` for a simplicial
+category `A` with Kan Homs, and let `f` and `g` be edges of `C` with the same source `x`, given by
+the arrows `u : b ⟶ c` and `w : a ⟶ c` of `A`. Let `k : Hom(a, b) ⟶ E` be an equivalence and let
+`q : E ⟶ Hom(a, c)` be a Kan fibration such that `k ≫ q` is the composition with `u`. The fibre of
+`q` over `w` is equivalent to the mapping space from `f` to `g` in `C_{x/}`. If a point `P` of the
+fibre goes to a map from `f` to `g` whose underlying edge of `C` is given by the arrow `v : a ⟶ b`,
+then `P` and `k(v)` lie in the same path component of `E`. -/
+theorem exists_equivalence_leftMappingSpace_undercategory [C.Quasicategory]
+    [(simplicialNerveFunctor.obj A).Quasicategory] [(a ⟶[SSet.{u}] b).KanComplex]
+    [(a ⟶[SSet.{u}] c).KanComplex] (h : sourcePoint ≫ arrowCone g = sourcePoint ≫ arrowCone f)
+    {E : SSet.{u}} {k : (a ⟶[SSet.{u}] b) ⟶ E} {q : E ⟶ (a ⟶[SSet.{u}] c)} [Fibration q]
+    (hk : categoricalEquivalences k) (hkq : k ≫ q = enrichedHomPostcompose a u) :
+    ∃ Θ : pullback q (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w)) ⟶
+        leftMappingSpace (sliceArrow (arrowCone f) (arrowCone f) rfl)
+          (sliceArrow (arrowCone f) (arrowCone g) h),
+      categoricalEquivalences Θ ∧
+      ∀ (P : (Δ[0] : SSet.{u}) ⟶ pullback q (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w)))
+        (v : CoherentNerveEdge a b),
+        opEdgeMap (leftMappingSpaceEdge (P ≫ Θ) ≫
+            simplicialUndercategoryProjection (sourcePoint ≫ arrowCone f)) ≫ e.hom = v.val →
+        toKanHomotopyCategory.map (P ≫ pullback.fst _ _) =
+          toKanHomotopyCategory.map (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a b v) ≫ k) := by
+  obtain ⟨Θ, hΘ, H⟩ := exists_equivalence_precompositionFiber e hf w hg h hk hkq
+  refine ⟨Θ ≫ (precompositionFiberIso _ _ h).hom, categoricalEquivalences.comp_mem _ _ hΘ
+    (categoricalEquivalences.of_isIso _), fun P v hv ↦ ?_⟩
+  refine (H P _ (P ≫ Θ ≫ pullback.fst _ _ ≫ simplicialUndercategoryFiberRestrict (arrowCone f)
+    targetPoint _) (oppositePoint_undercategoryFiberOpIso e _ _ _ ?_ v hv)).1 rfl
+  rw [arrowCone_leftMappingSpaceEdge_projection]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
 
 end
 
