@@ -1554,3 +1554,25 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- TrivialExcellentModelCategory (HTT Example A.3.2.19)
+open HigherToposTheory.EnrichedModel in
+example : List Lean.Name := [
+  ``genAllMaps,
+  ``isIso_of_rlp_genAllMaps,
+  ``weakSaturation_genAllMaps,
+  ``exists_weakSaturation_eq_top,
+  ``walkingIsomorphismDesc,
+  ``walkingArrowToIsomorphism_walkingIsomorphismDesc,
+  ``walkingIsomorphism_hom_ext,
+  ``trivialModelStructure_weakEquivalences,
+  ``trivialModelStructure_cofibrations,
+  ``trivialModelStructure_trivialCofibrations,
+  ``weakEquivalences_isMonoidal_trivial,
+  ``exists_strictInverse_of_isEnrichedEquivalence,
+  ``invertibilityHypothesis_trivial,
+  ``isLeftQuillenBifunctor_tensor_trivial,
+  ``isExcellentModelCategory_trivial,
+  ``HigherToposTheory.trivialModelStructure_cofibration,
+  ``HigherToposTheory.trivialModelStructure_weakEquivalence_iff,
+  ``IsExcellentModelCategory.exists_enrichedModel]
