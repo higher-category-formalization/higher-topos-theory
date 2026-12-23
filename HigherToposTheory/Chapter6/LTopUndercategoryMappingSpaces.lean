@@ -28,11 +28,13 @@ Let `U` and `V` be objects of an ∞-topos `X`. By the last part of
 - `exists_inverseImageFunctor_leftMappingSpaceEdge`: a point of such a mapping space has an
   underlying inverse image functor.
 - `exists_equivalence_leftMappingSpace_lTop_slice_slice`: the equivalence of the remark. An arrow
-  `a : V ⟶ U` goes to a functor `ψ : X_{/U} ⟶ X_{/V}` under `X` which sends the diagonal section of
-  `U` to the section of `U` over `V` given by `a`. This property determines `ψ` up to equivalence
-  (`IsMapOfSectionPairs.unique`).
+  `a : V ⟶ U` goes to a point with underlying functor `ψ : X_{/U} ⟶ X_{/V}`, which sends the pair of
+  `π*` and the diagonal section to a pair equivalent to `ρ*` with the section given by `a`. This
+  determines `ψ` up to equivalence (`IsMapOfSectionPairs.unique`).
 
-The equivalence is not shown to be natural in `U` and `V`.
+The functor `ψ` alone does not determine the point of the mapping space. The point also contains an
+equivalence of `π* ≫ ψ` with `ρ*`, and `IsMapOfSectionPairs` does not refer to it. So the equivalence
+is not shown to be canonical, nor to be natural in `U` and `V`.
 -/
 
 public section
@@ -313,8 +315,9 @@ mapping space from `π*` to `ρ*` in the undercategory of `LTop` at `X`.
 
 The equivalence is described on points. Let `a : V ⟶ U` be an arrow and let `ψ : X_{/U} ⟶ X_{/V}` be
 the functor under the image of `a`. Then `ψ` sends the pair of `π*` and the diagonal section
-`1 ⟶ π*(U)` to the pair of `ρ*` and the section `1 ⟶ ρ*(V) ⟶ ρ*(U)` given by `a`. By
-`IsMapOfSectionPairs.unique` this determines `ψ` up to equivalence. -/
+`1 ⟶ π*(U)` to a pair equivalent to `ρ*` with the section `1 ⟶ ρ*(V) ⟶ ρ*(U)` given by `a`. By
+`IsMapOfSectionPairs.unique` this determines `ψ` up to equivalence. It does not determine the image
+of `a`, because the equivalence of `π* ≫ ψ` with `ρ*` that belongs to this point is not used. -/
 theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
     [(simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]

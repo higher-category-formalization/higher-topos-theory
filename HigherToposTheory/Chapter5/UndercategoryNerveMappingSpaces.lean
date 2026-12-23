@@ -15,7 +15,8 @@ complexes, and let `Hom(y, z) ⟶ E ⟶ Hom(x, z)` be a factorization of the com
 an equivalence `k` and a Kan fibration `q`. Then the fibre of `q` over `φ` is equivalent to the
 mapping space from `p` to `φ` in the undercategory of `B` at `x`
 (`exists_equivalence_leftMappingSpace_undercategoryVertex`). A point `P` of the fibre goes to a map
-whose underlying arrow `ψ : y ⟶ z` satisfies `k(ψ) ≃ P` in `E`.
+whose underlying arrow `ψ : y ⟶ z` satisfies `k(ψ) ≃ P` in `E`. This is weaker than
+an equivalence in the fibre, so `ψ` alone does not determine `P`.
 
 The equivalence is not shown to be natural in `z` or `φ`.
 -/
