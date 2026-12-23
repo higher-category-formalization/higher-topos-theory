@@ -17,6 +17,22 @@ import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 
 /-!
 # Mapping spaces between slices in the undercategory of `LTop`
+
+Let `U` and `V` be objects of an ∞-topos `X`. By the last part of
+[HTT Remark 6.3.5.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=636), the mapping space
+`Map_X(V, U)` is equivalent to the mapping space from `X_{/U}` to `X_{/V}` in the undercategory of
+`LTop` at `X`. Here `LTop` is the ∞-category of ∞-topoi and inverse image functors.
+
+- `exists_equivalence_leftMappingSpace_lTop`: maps from `p : X ⟶ A` to `φ : X ⟶ Z` in the undercategory
+  form the space of sections of `φ(U)`, if `A` classifies sections of `U`.
+- `exists_inverseImageFunctor_leftMappingSpaceEdge`: a point of such a mapping space has an underlying
+  inverse image functor.
+- `exists_equivalence_leftMappingSpace_lTop_slice_slice`: the equivalence of the remark. An arrow
+  `a : V ⟶ U` goes to a functor `ψ : X_{/U} ⟶ X_{/V}` under `X` which sends the diagonal section of
+  `U` to the section of `U` over `V` given by `a`. This property determines `ψ` up to equivalence
+  (`IsMapOfSectionPairs.unique`).
+
+The equivalence is not shown to be natural in `U` and `V`.
 -/
 
 public section

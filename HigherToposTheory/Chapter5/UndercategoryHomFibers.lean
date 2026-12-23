@@ -10,6 +10,20 @@ import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 
 /-!
 # Mapping spaces of undercategories of a coherent nerve
+
+Let `f : x ⟶ y` and `g : x ⟶ z` be edges of an ∞-category `C`. The mapping space from `f` to `g` in
+the undercategory `C_{x/}` is a homotopy fibre over `g` of the composition with `f`. This module
+proves this if `C.op` is the coherent nerve of a simplicial category `A` with Kan Homs. The homotopy
+fibre is the fibre of any Kan fibration that replaces the composition map between the Homs of `A`.
+The opposite is used because the comparison in `CoherentNerveHomFibers` concerns the
+postcomposition. The module `UndercategoryNerveMappingSpaces` states the result without opposites.
+
+- `precompositionFiberOpIso`: the homotopy fibre of the precomposition with `f` in `C` is opposite to
+  the homotopy fibre of a postcomposition in the coherent nerve.
+- `undercategoryVertex m`: the object of `C_{x/}` given by an edge `m` with source `x`.
+- `leftMappingSpaceEdge t`: the edge given by a point `t` of a mapping space.
+- `exists_equivalence_leftMappingSpace_undercategory`: the equivalence of the fibre with the mapping
+  space of the undercategory, with its value on points.
 -/
 
 public section

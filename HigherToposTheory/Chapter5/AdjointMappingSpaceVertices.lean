@@ -14,7 +14,12 @@ import all LeanFormalizations.Quasicategories.CylinderMappingComponents
 import all LeanFormalizations.Quasicategories.CylinderMappingFiber
 
 /-!
-# The mapping space equivalence of an adjunction on vertices
+# The mapping space equivalence of an adjunction on points
+
+Let `f ⊣ g` be an adjunction of ∞-categories with unit `η`. The spaces `Map(f(x), y)` and
+`Map(x, g(y))` are equivalent. This module proves that the equivalence can be chosen such that it
+sends an arrow `a : f(x) ⟶ y` to `g(a) ∘ η(x)` in the homotopy category
+(`AdjunctionUnitTransformation.exists_mappingSpace_equivalence_homMk`).
 -/
 
 public section
@@ -141,7 +146,9 @@ private theorem exists_iso_cylinderMappingFiber [X.Quasicategory] (x y : X _⦋0
 
 variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
 
-/-- **The mapping space equivalence of an adjunction on vertices.** -/
+/-- **The mapping space equivalence of an adjunction on points.** Let `η` be the unit of an adjunction
+`f ⊣ g`. There is an equivalence `Map(f(x), y) ≃ Map(x, g(y))` which sends an arrow `a : f(x) ⟶ y` to
+the composite of `η(x) : x ⟶ g(f(x))` and `g(a)`, up to homotopy. -/
 theorem AdjunctionUnitTransformation.exists_mappingSpace_equivalence_homMk
     (η : AdjunctionUnitTransformation f g) (hη : η.IsUnit) (x : C _⦋0⦌) (y : D _⦋0⦌) :
     ∃ d : cylinderMappingFiber (f.app (op ⦋0⦌) x) y ⟶ cylinderMappingFiber x (g.app (op ⦋0⦌) y),

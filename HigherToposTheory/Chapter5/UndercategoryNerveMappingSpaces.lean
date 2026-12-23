@@ -8,6 +8,16 @@ import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 
 /-!
 # Mapping spaces in an undercategory of the nerve of a simplicial category
+
+Let `B` be an ∞-category isomorphic to the coherent nerve of a simplicial category `C`, and let
+`p : x ⟶ y` and `φ : x ⟶ z` be arrows of `C`. Assume that `Hom(y, z)` and `Hom(x, z)` are Kan
+complexes, and let `Hom(y, z) ⟶ E ⟶ Hom(x, z)` be a factorization of the composition with `p` into an
+equivalence `k` and a Kan fibration `q`. Then the fibre of `q` over `φ` is equivalent to the mapping
+space from `p` to `φ` in the undercategory of `B` at `x`
+(`exists_equivalence_leftMappingSpace_undercategoryVertex`). A point `P` of the fibre goes to a map
+whose underlying arrow `ψ : y ⟶ z` satisfies `k(ψ) ≃ P` in `E`.
+
+The equivalence is not shown to be natural in `z` or `φ`.
 -/
 
 public section
