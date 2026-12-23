@@ -33,8 +33,8 @@ Let `U` and `V` be objects of an ∞-topos `X`. By the last part of
   determines `ψ` up to equivalence (`IsMapOfSectionPairs.unique`).
 
 The functor `ψ` alone does not determine the point of the mapping space. The point also contains an
-equivalence of `π* ≫ ψ` with `ρ*`, and `IsMapOfSectionPairs` does not refer to it. So the equivalence
-is not shown to be canonical, nor to be natural in `U` and `V`.
+equivalence of `π* ≫ ψ` with `ρ*`, and `IsMapOfSectionPairs` does not refer to it. So the
+equivalence is not shown to be canonical, nor to be natural in `U` and `V`.
 -/
 
 public section
