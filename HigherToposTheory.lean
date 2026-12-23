@@ -1762,3 +1762,4 @@ public import HigherToposTheory.Chapter5.AccessibleFunctorsDefinition
 public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.InfinityToposGiraudAxioms
 public import HigherToposTheory.Chapter6.GiraudTheorem
+public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
