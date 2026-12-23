@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter5.UndercategoryNerveMappingSpaces
 public import HigherToposTheory.Chapter6.LTopSliceMappingSpaces
 public import HigherToposTheory.Chapter6.LTopSlicePushouts
 import all HigherToposTheory.Chapter6.LTopEdges
+import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 
 /-!
 # Mapping spaces between slices in the undercategory of `LTop`
@@ -55,6 +56,42 @@ theorem exists_equivalence_leftMappingSpace_lTop {X A : LTopStrict.{u}} {p : X.v
     (B := lTopSimplicial.{u}) lTopNerveIso.{u} (LTopStrict.hom hp) (LTopStrict.hom hφ)
     (hyz := h₁) (hxz := h₂) hα (lTopSectionEvaluation_projection _ _ _ _)
   exact ⟨Θ, hΘ, fun P ψ hψ h ↦ H P (LTopStrict.hom hψ) h⟩
+
+/-- **[HTT Remark 6.3.5.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=636), maps between
+slices in `LTop` under `X`.** Let `U` and `V` be objects of an ∞-topos `X`, with étale inverse images
+`π* : X ⟶ X_{/U}` and `ρ* : X ⟶ X_{/V}`. The mapping space `Map_X(V, U)` is equivalent to the
+mapping space from `π*` to `ρ*` in the undercategory of `LTop` at `X`. -/
+theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} {U V : X _⦋0⦌}
+    (π : GeometricMorphism.{u, u + 1}
+      (simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
+    (hπ : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection _) π.inverseImage)
+    (ρ : GeometricMorphism.{u, u + 1}
+      (simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
+    (hρ : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection _) ρ.inverseImage) :
+    ∃ Θ : (SSet.uliftFunctor.{u + 2, u + 1}).obj (cylinderMappingFiber V U) ⟶
+        leftMappingSpace
+          (undercategoryVertex (lTopEdge (X := LTopStrict.of π.targetTopos)
+            (Y := LTopStrict.of π.sourceTopos) (.of_geometricMorphism π)))
+          (undercategoryVertex (lTopEdge (X := LTopStrict.of π.targetTopos)
+            (Y := LTopStrict.of ρ.sourceTopos) (.of_geometricMorphism ρ))),
+      categoricalEquivalences Θ := by
+  have := π.targetTopos.quasicategory_ambient
+  have := π.sourceTopos.quasicategory_ambient
+  have := ρ.sourceTopos.quasicategory_ambient
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
+  obtain ⟨Θ, hΘ, -⟩ := exists_equivalence_leftMappingSpace_lTop
+    (X := LTopStrict.of π.targetTopos) (A := LTopStrict.of π.sourceTopos) (.of_geometricMorphism π)
+    (sliceUnitSection η) (isFinal_overcategoryVertex_id U) (LTopStrict.of ρ.sourceTopos)
+    (categoricalEquivalences_lTopSectionEvaluation_slice π η hη _ _)
+    (φ := ρ.inverseImage) (.of_geometricMorphism ρ)
+  obtain ⟨d, hd⟩ := exists_mappingSpace_equivalence_lTopSectionPairs_fiber
+    (X := LTopStrict.of π.targetTopos) (Z := LTopStrict.of ρ.sourceTopos) (φ := ρ.inverseImage)
+    (.of_geometricMorphism ρ) U (isFinal_overcategoryVertex_id V)
+  have h₁ := hρ.exists_mappingSpace_equivalence (overcategoryVertex (Edge.id V)) U
+  rw [simplicialOvercategoryProjection_overcategoryVertex] at h₁
+  obtain ⟨d₁, hd₁⟩ := h₁
+  exact ⟨(SSet.uliftFunctor.{u + 2, u + 1}).map d₁ ≫ d ≫ Θ, categoricalEquivalences.comp_mem _ _
+    (categoricalEquivalences_uliftFunctor_map hd₁) (categoricalEquivalences.comp_mem _ _ hd hΘ)⟩
 
 end
 
