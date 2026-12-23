@@ -9,9 +9,9 @@ public import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 /-!
 # The constant-diagram pullback of the fat undercategory
 
-The proof is the reviewed comparison from Book #937 at
-`0a7fad7b02d8825749c9c5cc2ec7a0b5d14d22c0`. Its strict comparison is
-independent of the choice of compactness test.
+This is the isomorphism `C_{p/} ≅ C ×_{Fun(K, C)} Fun(K, C)_{P/}` used in the
+proof of HTT Corollary 5.3.4.14, stated for the fat undercategory. The strict
+comparison is independent of the choice of compactness test.
 -/
 
 public section
@@ -29,7 +29,7 @@ noncomputable section
 variable {K C : SSet.{u}}
 
 /-- The shared diagram point is the curry of projection followed by the
-original map, as in the reviewed compactness proof. -/
+original map. -/
 theorem functionSpaceDiagramPoint_eq_curry (p : K ⟶ C) :
     functionSpaceDiagramPoint p = curry (fst K (Δ[0] : SSet.{u}) ≫ p) := by
   apply SSet.yonedaEquiv.injective

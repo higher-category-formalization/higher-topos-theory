@@ -7,7 +7,7 @@ public import HigherToposTheory.Chapter5.AdjointCompactObjects
 
 The printed covariant Yoneda test and the total-space test for the point
 undercategory use the same original filtered colimit cone. The space-valued
-test of the reviewed HTT 5.3.4.15 proof was formed by evaluating
+test used for HTT 5.3.4.15 is formed by evaluating
 `printedCovariantYonedaRestriction` at the vertex named by a point map.
 -/
 

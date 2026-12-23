@@ -24,11 +24,17 @@ import all HigherToposTheory.Chapter7.SkyscraperSheaves
 # Discrete sheaf test and HTT Lemma 6.2.2.16
 
 Formalization of [HTT Lemma 6.2.2.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=601)
-(April 9, 2017, printed pp. 583–584) and the injectivity half of HTT Proposition 6.2.2.17:
+(April 9, 2017, printed pp. 583–584), for the canonical monomorphism of a sieve, and the
+injectivity half of HTT Proposition 6.2.2.17:
 
-For a small ∞-category `C` and a Grothendieck topology `J` on `C`, a sieve `R : ObjectSieve c`
-belongs to `J.sieves c` if and only if its canonical monomorphism `monoOfSieve R : U_R ↪ j(c)` is
-a `coveringMonos J`-local equivalence (`LocalEquivalences.IsLocalEquivalence (coveringMonos J)`).
+- `mem_isLocalEquivalence_coveringMonos_monoOfSieve_iff`: for a small ∞-category `C` and a
+  Grothendieck topology `J` on `C`, a sieve `R : ObjectSieve c` belongs to `J.sieves c` if and only
+  if its canonical monomorphism `monoOfSieve R : U_R ↪ j(c)` is a `coveringMonos J`-local
+  equivalence. The source states this for an arbitrary monomorphism corresponding to `R` and with
+  "`L i` is an equivalence" as the conclusion; the bridges are
+  `IsStronglySaturated.mem_iff_of_homotopySieve_eq` and the description of the arrows inverted by
+  sheafification in `PresheafLocalization`.
+- `eq_of_isSiteSheaf_iff`: two topologies with the same sheaves are equal.
 -/
 
 public section
@@ -1365,9 +1371,20 @@ theorem mem_isLocalEquivalence_coveringMonos_monoOfSieve_iff
   · intro hR z hz
     exact hz (monoOfSieve R) ⟨c, R, hR, rfl⟩
 
-/-- **Injectivity half of HTT Proposition 6.2.2.17.** Any class `W` of arrows in `presheaves C`
-sandwiched between `coveringMonos J` and `IsLocalEquivalence (coveringMonos J)` recovers `J`
-via `topologyOfClass`. -/
+/-- **Injectivity in HTT Proposition 6.2.2.17.** Two Grothendieck topologies on `C` with the same
+sheaves are equal: by Lemma 6.2.2.16 a sieve `R` covers exactly when `monoOfSieve R` is a local
+equivalence, which only depends on the class of sheaves. -/
+theorem eq_of_isSiteSheaf_iff {J J' : InfinityGrothendieckTopology C}
+    (h : ∀ F, IsSiteSheaf J F ↔ IsSiteSheaf J' F) : J = J' := by
+  ext c R
+  rw [← mem_isLocalEquivalence_coveringMonos_monoOfSieve_iff J R,
+    ← mem_isLocalEquivalence_coveringMonos_monoOfSieve_iff J' R]
+  exact ⟨fun hf z hz ↦ hf z ((h z).2 hz), fun hf z hz ↦ hf z ((h z).1 hz)⟩
+
+/-- Recovery of `J` from a class of arrows, under explicit bounds: any topological strongly
+saturated class `W` in `presheaves C` sandwiched between `coveringMonos J` and the
+`coveringMonos J`-local equivalences recovers `J` via `topologyOfClass`. The unconditional
+injectivity statement is `eq_of_isSiteSheaf_iff`. -/
 theorem topologyOfClass_eq_of_bounds (J : InfinityGrothendieckTopology C)
     {W : Set ((Δ[1] : SSet.{u + 1}) ⟶ presheaves C)}
     (hW : IsTopologicalStronglySaturated.{u + 1, u} W)

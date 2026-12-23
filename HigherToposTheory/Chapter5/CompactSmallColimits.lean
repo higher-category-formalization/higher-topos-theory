@@ -15,11 +15,11 @@ import LeanFormalizations.Quasicategories.PointUndercategoryEquivalence
 # Compact objects and small colimits
 
 [HTT Corollary 5.3.4.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=419)
-(April 9, 2017, printed p. 401). The proof adapts the original-cone proof
-from Book #937 at `02372b02f73a2cc8a8b231dffeba513293d7102c` to the native
-compactness test. It uses Proposition 5.3.4.13 for the original diagram,
-then the constant-diagram pullback and the two undercategory restrictions
-for the original apex.
+(April 9, 2017, printed p. 401). Following HTT 5.3.4.13–5.3.4.15, the
+diagram is a compact point of the functor quasicategory (Proposition 5.3.4.13),
+its undercategory is compared with the pullback along the constant-diagram
+functor (the argument of Corollary 5.3.4.14), and the two undercategory
+restrictions of the colimit cone transfer the test to the apex.
 -/
 
 public noncomputable section

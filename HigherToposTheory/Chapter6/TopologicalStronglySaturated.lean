@@ -9,6 +9,7 @@ public import HigherToposTheory.Chapter6.ColimitTransformations
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
+public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter6.SmallUniversalColimits
 public import Mathlib.Order.Antisymmetrization
 
@@ -21,6 +22,7 @@ import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import HigherToposTheory.Chapter6.DiagonalConnectivity
+import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter6.UniversalColimitsLocalization
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
@@ -28,6 +30,7 @@ import all HigherToposTheory.Chapter2.MinimalInnerFibrations
 import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 import all HigherToposTheory.Chapter5.StronglySaturatedUndercategories
+import all HigherToposTheory.Chapter6.ZeroToposClassification
 import all HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
 
 /-!
@@ -1245,6 +1248,75 @@ theorem IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_l
   hS.exists_small_monomorphism_generators hColim hUniv hGen
     (fun a _ b _ ↦ small_hom_of_isEssentiallySmallSpace (hLocSmall a b))
 
+/-- The image of the small quasicategory in a `κ`-accessible presentation
+(`IsKappaAccessibleQuasicategory`, HTT Proposition 5.4.2.2(3)) is a `w`-small set of objects which
+generates under `w`-small colimits and has `w`-small homotopy hom-sets. -/
+theorem exists_small_generators_of_accessible {X : SSet.{u}} [X.Quasicategory]
+    {κ : Cardinal.{w}} (h : IsKappaAccessibleQuasicategory.{u, w, w} X κ) :
+    ∃ A : Set (X _⦋0⦌), Small.{w} A ∧ GeneratesUnderSmallColimits.{w} A ∧
+      ∀ a ∈ A, ∀ b ∈ A, Small.{w} (HomotopyCategory.mk a ⟶ HomotopyCategory.mk b) := by
+  obtain ⟨-, B, hB, hBs, f, hf, -, hgen⟩ := h
+  have hs0 : Small.{w} (B _⦋0⦌) := hBs _
+  refine ⟨Set.range (f.app (op ⦋0⦌)), small_range _, ?_, ?_⟩
+  · intro P hPA hP
+    have hall : ∀ x : X _⦋0⦌, P (HomotopyCategory.mk x) := by
+      intro x
+      obtain ⟨K, hK, -, d, c, hc, hcol, ⟨i⟩⟩ := hgen x
+      have hR : Subcomplex.range (d ≫ f) ≤ fullSubcategory X P := by
+        apply range_le_fullSubcategory_of_vertices P _
+        intro k
+        exact hPA _ ⟨d.app (op ⦋0⦌) k, rfl⟩
+      exact hP.mem_of_iso i (hP.mem_apex (Subcomplex.lift _ hR) c
+        (by rw [hc, Subcomplex.lift_ι]) hcol)
+    apply top_le_iff.mp
+    intro d s _
+    exact (mem_fullSubcategory_obj P s).2 fun a ↦ hall (X.map a.op s)
+  · rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
+    obtain ⟨ff⟩ := hf.ordinary
+    have hs1 : Small.{w} (B _⦋1⦌) := hBs _
+    have hB1 : Small.{w} (HomotopyCategory.mk a ⟶ HomotopyCategory.mk b) := by
+      have : Small.{w} (Edge a b) :=
+        small_of_injective (f := fun e : Edge a b ↦ e.edge) (fun _ _ h ↦ Edge.ext h)
+      refine small_of_surjective (f := fun e : Edge a b ↦ HomotopyCategory.homMk e) ?_
+      intro φ
+      obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom φ
+      exact ⟨e, he⟩
+    exact small_of_surjective (f := (SSet.mapHomotopyCategory f).map (X := HomotopyCategory.mk a)
+      (Y := HomotopyCategory.mk b)) ff.full.map_surjective
+
+/-- **HTT Proposition 6.2.1.5 (accessible form).**
+Let `X` be a quasicategory admitting `w`-small colimits which are universal and which is
+`κ`-accessible (`IsKappaAccessibleQuasicategory`, the form of HTT Proposition 5.4.2.2(3)). Then
+every topological strongly saturated class `S` of morphisms of `X` is generated as a strongly
+saturated class by a `w`-small subset `S₀ ⊆ S` consisting of monomorphisms. -/
+theorem IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_accessible
+    {X : SSet.{u}} [X.Quasicategory]
+    (hColim : PresheafAmbient.AdmitsSmallColimits.{w, u} X)
+    {κ : Cardinal.{w}} (hAcc : IsKappaAccessibleQuasicategory.{u, w, w} X κ)
+    (hUniv : HasSmallUniversalColimits.{u, w} X)
+    {S : Set ((Δ[1] : SSet.{u}) ⟶ X)} (hS : IsTopologicalStronglySaturated.{u, w} S) :
+    ∃ S₀ : Set ((Δ[1] : SSet.{u}) ⟶ X),
+      Small.{w} S₀ ∧ S₀ ⊆ S ∧ S₀ ⊆ monomorphismArrows X ∧
+        stronglySaturatedClosure.{u, w} S₀ = S := by
+  obtain ⟨A, _, hGen, hHom⟩ := exists_small_generators_of_accessible hAcc
+  exact hS.exists_small_monomorphism_generators hColim hUniv hGen hHom
+
+/-- **HTT Proposition 6.2.1.5 (as printed).**
+Let `X` be a presentable quasicategory (`IsPresentableQuasicategory`, HTT Definition 5.5.0.1) in
+which `w`-small colimits are universal. Then every topological strongly saturated class `S` of
+morphisms of `X` is generated as a strongly saturated class by a `w`-small subset `S₀ ⊆ S`
+consisting of monomorphisms. -/
+theorem IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_presentable
+    {X : SSet.{u}} [X.Quasicategory]
+    (hX : IsPresentableQuasicategory.{w, u} X)
+    (hUniv : HasSmallUniversalColimits.{u, w} X)
+    {S : Set ((Δ[1] : SSet.{u}) ⟶ X)} (hS : IsTopologicalStronglySaturated.{u, w} S) :
+    ∃ S₀ : Set ((Δ[1] : SSet.{u}) ⟶ X),
+      Small.{w} S₀ ∧ S₀ ⊆ S ∧ S₀ ⊆ monomorphismArrows X ∧
+        stronglySaturatedClosure.{u, w} S₀ = S := by
+  obtain ⟨⟨-, κ, hAcc⟩, hColim⟩ := hX
+  exact hS.exists_small_monomorphism_generators_of_accessible hColim hAcc hUniv
+
 /-! ### Section 5: Reflective localizations of presheaves and ∞-topoi -/
 
 /-- Any reflective localization of presheaves on a small simplicial set admits all small colimits. -/
@@ -1352,36 +1424,6 @@ theorem IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_l
     hUniv
     (generatesUnderSmallColimits_of_localization_printedPresheaves hAdj hR)
     (fun a _ b _ ↦ small_hom_of_localization_printedPresheaves hR a b)
-
-/-- Every ∞-topos has universal small colimits. -/
-theorem IsInfinityTopos.hasSmallUniversalColimits {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) :
-    HasSmallUniversalColimits.{u + 1, u} X := by
-  obtain ⟨C, _, L, R, hAdj, hR, hL, -⟩ := hX
-  let e : PresheafAmbient.presheaves.{u, u + 1} C ≅ printedPresheaves C :=
-    uliftFunctorSelfIso.{u + 1} _
-  let K : SSet.{u + 1} := (SSet.uliftFunctor.{u + 1, u}).obj C.op
-  let : ((ihom K).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
-  let : X.Quasicategory := by obtain ⟨M, -, -⟩ := hAdj; exact M.targetQuasicategory
-  let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory := by
-    obtain ⟨M, -, -⟩ := hAdj; exact M.sourceQuasicategory
-  have he : IsLeftExact e.inv := by
-    let : (printedPresheaves C).op.Quasicategory := quasicategory_op
-    let : (PresheafAmbient.presheaves.{u, u + 1} C).op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.inv))
-  have hAdj' : IsQuasicategoryLeftAdjoint (e.inv ≫ L) (R ≫ e.hom) :=
-    hAdj.of_endpointIso e.symm (Iso.refl X) (by simp) (by simp)
-  have hR' : SimplicialMap.IsFullyFaithful (R ≫ e.hom) :=
-    hR.comp ((SimplicialFunctor.isGeometricEquivalence_iff _).1
-      (SimplicialMap.IsCategoricalEquivalence.of_isIso e.hom)).1
-  have hColim : ∀ (J : SSet.{u + 1}) [FunctorToTypes.Small.{u} J] (d : J ⟶ printedPresheaves C),
-      ∃ c, IsInfinityColimit d c := fun J _ d ↦ by
-    obtain ⟨c, hc, hcol⟩ := exists_colimitDiagram_functorSpaces d
-    exact ⟨(simplicialUndercategoryVertexEquiv d).symm ⟨c, hc⟩,
-      (isInfinityColimit_iff_isColimitDiagram d _).2 (by simpa using hcol)⟩
-  exact hAdj'.hasUniversalColimits_smallShapes_of_leftExact hR' (he.comp hL) hColim
-    (functorSpaces_hasSmallUniversalColimits K)
 
 /-- **HTT Proposition 6.2.1.5 (for every ∞-topos).**
 In any ∞-topos `X`, every topological strongly saturated class `S` of morphisms is generated as a

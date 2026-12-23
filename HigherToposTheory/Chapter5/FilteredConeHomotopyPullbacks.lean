@@ -10,9 +10,8 @@ import LeanFormalizations.Quasicategories.KanPullbackCospans
 /-!
 # Filtered cones of homotopy pullbacks
 
-This is the strict-diagram calculation from the independently reviewed
-Book #937 stack (commit `02372b02f73a2cc8a8b231dffeba513293d7102c`).
-It uses only the ordinary comparison and a pointwise fibrant replacement.
+This strict-diagram calculation uses only the ordinary comparison and a
+pointwise fibrant replacement.
 -/
 
 @[expose] public noncomputable section

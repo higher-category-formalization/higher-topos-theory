@@ -16,10 +16,10 @@ import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
 /-!
 # Filtered pullbacks of left fibrations
 
-Adapted from `CompactObjectsHomotopyPullbacks` and
-`FilteredLeftFibrationSquares` in the independently reviewed Book #937
-stack at `02372b02f73a2cc8a8b231dffeba513293d7102c`. The strict stages are
-the total spaces over the principal lower ideals and the supplied apex.
+For a left fibration over a cone on a filtered poset, the strict stages are
+the total spaces over the principal lower ideals and the supplied apex. These
+squares are used for compact pushouts and the small-colimit closure of compact
+objects (HTT 5.3.4.15).
 -/
 
 public noncomputable section

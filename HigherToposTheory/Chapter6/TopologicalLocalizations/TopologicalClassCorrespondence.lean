@@ -6,8 +6,8 @@ public import HigherToposTheory.Chapter5.StronglySaturatedClosure
 public import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
-public import HigherToposTheory.Chapter6.TopologicalLocalizations.SieveMonomorphisms
 public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
+public import HigherToposTheory.Chapter6.TopologicalLocalizations.SieveMonomorphisms
 
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter5.IndObjects
@@ -20,13 +20,15 @@ import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 /-!
 # Topological strongly saturated classes and Grothendieck topologies
 
-Formalization of [HTT Definition 6.2.2.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=598), and the
-surjectivity half of [HTT Proposition 6.2.2.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=602)
-(April 9, 2017, printed pp. 580, 584–585):
+The surjectivity half of
+[HTT Proposition 6.2.2.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=602) (April 9, 2017,
+printed p. 584), with the definitions it needs:
 
-- `IsTopologicalReflectiveSubcategory`, phrased with `IsTopologicalStronglySaturated` from
-  `HigherToposTheory.Chapter6.TopologicalStronglySaturated` (HTT Definition 6.2.1.4).
-- `coveringMonos`, `IsSiteSheaf`, and `siteSheaves` (HTT Definition 6.2.2.6).
+- `IsTopologicalReflectiveSubcategory`, phrased with the shared `IsTopologicalStronglySaturated`
+  (HTT Definition 6.2.1.4, from `Chapter6/TopologicalStronglySaturated`).
+- `coveringMonos`, `IsSiteSheaf`, and `siteSheaves`: a presentation of HTT Definition 6.2.2.6 by
+  canonical covering monomorphisms, equal to `SiteSheaves.sheavesOnSite` by
+  `siteSheaves_eq_sheavesOnSite` in `SiteSheavesComparison`.
 - `mem_of_pullback_representables`: a strongly saturated class in `presheaves C` contains an arrow
   as soon as its pullbacks along maps from representables belong to the class (via Yoneda density
   and universal colimits in `presheaves C`).
@@ -53,7 +55,7 @@ noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
 
-/-! ### Section 1: HTT Definition 6.2.2.6 -/
+/-! ### Section 1: Topological reflective subcategories and covering monomorphisms -/
 
 /-- A reflective full subcategory `P` of `X` is a *topological reflective subcategory* if its
 localization functor `L : X ⟶ fullSubcategory X P` is topological. -/
@@ -63,9 +65,10 @@ localization functor `L : X ⟶ fullSubcategory X P` is topological. -/
     IsQuasicategoryLeftAdjoint L (fullSubcategory X P).ι ∧
     IsTopologicalStronglySaturated.{u, w} (invertedArrows L)
 
-/-- **HTT Definition 6.2.2.6 (covering monomorphisms).** The set of canonical monomorphisms
-`monoOfSieve R : U_R ↪ j(c)` associated to covering sieves `R ∈ J.sieves c` of a Grothendieck
-topology `J` on a small ∞-category `C`. -/
+/-- The canonical covering monomorphisms: the monomorphisms `monoOfSieve R : U_R ↪ j(c)` associated
+to covering sieves `R ∈ J.sieves c` of a Grothendieck topology `J` on a small ∞-category `C`. This
+is a presentation of the class of HTT Definition 6.2.2.6 (`SiteSheaves.coveringSubobjectMaps`) by
+one representative per covering sieve; `siteSheaves_eq_sheavesOnSite` compares the two. -/
 @[expose] def coveringMonos {C : SSet.{u}} [C.Quasicategory]
     (J : InfinityGrothendieckTopology C) :
     Set ((Δ[1] : SSet.{u + 1}) ⟶ presheaves C) :=
@@ -90,8 +93,9 @@ theorem isMonomorphism_of_mem_coveringMonos {C : SSet.{u}} [C.Quasicategory]
   rcases hu with ⟨c, R, _, rfl⟩
   exact isMonomorphism_monoOfSieve R
 
-/-- **HTT Definition 6.2.2.6 (sheaves).** A presheaf `F ∈ P(C)` is a *sheaf* for a Grothendieck
-topology `J` if it is `coveringMonos J`-local. -/
+/-- A presheaf `F ∈ P(C)` is a *sheaf* for a Grothendieck topology `J` if it is
+`coveringMonos J`-local. This presents the sheaf condition of HTT Definition 6.2.2.6; see
+`isSiteSheaf_iff_isLocal_coveringSubobjectMaps`. -/
 @[expose] def IsSiteSheaf {C : SSet.{u}} [C.Quasicategory]
     (J : InfinityGrothendieckTopology C) (F : (presheaves C) _⦋0⦌) : Prop :=
   LocalEquivalences.IsLocal (coveringMonos J) F
@@ -102,14 +106,17 @@ topology `J` if it is `coveringMonos J`-local. -/
     ObjectProperty (presheaves C).HomotopyCategory :=
   fun x ↦ IsSiteSheaf J (HomotopyCategory.objEquiv x)
 
-/-- **HTT Definition 6.2.2.6 (`Shv(C)`).** The full subcategory of `presheaves C` spanned by the
-`J`-sheaves. -/
+/-- The full subcategory of `presheaves C` spanned by the `J`-sheaves. It equals
+`SiteSheaves.sheavesOnSite J` of HTT Definition 6.2.2.6 (`siteSheaves_eq_sheavesOnSite`). -/
 abbrev siteSheaves {C : SSet.{u}} [C.Quasicategory]
     (J : InfinityGrothendieckTopology C) : (presheaves C).Subcomplex :=
   fullSubcategory (presheaves C) (siteSheafProperty J)
 
 /-! ### Section 2: Strongly saturated classes in `presheaves C` and Yoneda density -/
 
+/-- Small colimits in `presheaves C`, a thin wrapper around `exists_limitAndColimitDiagrams_presheaves`.
+`admitsSmallColimits_presheaves` states the same for the universe-lifted
+`PresheafAmbient.presheaves C`, which is not definitionally `presheaves C`. -/
 theorem presheaves_admitsSmallColimits (C : SSet.{u}) :
     PresheafAmbient.AdmitsSmallColimits.{u, u + 1} (presheaves C) := by
   intro K hK d
