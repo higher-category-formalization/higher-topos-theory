@@ -2,6 +2,7 @@ module
 
 import all HigherToposTheory.Chapter5.CompactYonedaInInd
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
+public import HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionSection
 public import HigherToposTheory.Chapter4.FullInclusionKanExtension
 import all HigherToposTheory.Chapter4.FullInclusionKanExtension
@@ -46,23 +47,10 @@ noncomputable section
 
 open PointwiseKanExtension
 
-/-- Every diagram on a degreewise `u`-small, `κ`-filtered simplicial set
-admits an actual colimit cone. -/
-@[expose] def AdmitsSmallKappaFilteredColimits (D : SSet.{u + 1}) (κ : Cardinal.{v}) : Prop :=
-  ∀ {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K], IsKappaFiltered K κ → ∀ d : K ⟶ D,
-    ∃ c : simplicialRightCone K ⟶ D, simplicialRightConeDiagram.app K ≫ c = d ∧ IsColimitDiagram c
-
-/-- A functor preserves the actual colimit cones on degreewise `u`-small,
-`κ`-filtered shapes. -/
-@[expose] def PreservesSmallKappaFilteredColimits {B D : SSet.{u + 1}} (f : B ⟶ D)
-    (κ : Cardinal.{v}) : Prop :=
-  ∀ {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K], IsKappaFiltered K κ →
-    ∀ c : simplicialRightCone K ⟶ B, IsColimitDiagram c → IsColimitDiagram (c ≫ f)
-
 /-- The full subcategory of `κ`-continuous functors on the original Ind-category. -/
 def continuousFunctors (A : SSet.{u}) (κ : Cardinal.{v}) (D : SSet.{u + 1}) :
     ((ihom (indObjects A κ : SSet.{u + 1})).obj D).Subcomplex :=
-  fullSubcategory _ fun x ↦ PreservesSmallKappaFilteredColimits
+  fullSubcategory _ fun x ↦ PreservesSmallKappaFilteredColimits.{u + 1, v, u}
     ((functionSpaceVertexEquiv (indObjects A κ : SSet.{u + 1}) D).symm
       (SSet.HomotopyCategory.objEquiv x)) κ
 
@@ -70,7 +58,7 @@ def continuousFunctors (A : SSet.{u}) (κ : Cardinal.{v}) (D : SSet.{u + 1}) :
 @[simp] theorem mem_continuousFunctors_obj_zero (A : SSet.{u}) (κ : Cardinal.{v}) (D : SSet.{u + 1})
     (f : ((ihom (indObjects A κ : SSet.{u + 1})).obj D) _⦋0⦌) :
     f ∈ (continuousFunctors A κ D).obj (op ⦋0⦌) ↔
-      PreservesSmallKappaFilteredColimits ((functionSpaceVertexEquiv _ _).symm f) κ := by
+      PreservesSmallKappaFilteredColimits.{u + 1, v, u} ((functionSpaceVertexEquiv _ _).symm f) κ := by
   unfold continuousFunctors
   rw [mem_fullSubcategory_obj_zero]
   rfl
@@ -92,19 +80,19 @@ theorem yonedaRestriction_eq (A : SSet.{u}) [A.Quasicategory] {κ : Cardinal.{v}
 /-- Postcomposition with a continuous functor restricts to the continuous
 functor subcategories. -/
 def continuousPostcomp (A : SSet.{u}) {κ : Cardinal.{v}} {D E : SSet.{u + 1}}
-    {g : D ⟶ E} (hg : PreservesSmallKappaFilteredColimits g κ) :
+    {g : D ⟶ E} (hg : PreservesSmallKappaFilteredColimits.{u + 1, v, u} g κ) :
     (continuousFunctors A κ D : SSet.{u + 1}) ⟶ (continuousFunctors A κ E : SSet.{u + 1}) :=
   Subcomplex.lift ((continuousFunctors A κ D).ι ≫ (ihom (indObjects A κ : SSet.{u + 1})).map g) (by
     apply range_le_fullSubcategory_of_vertices
     intro x
     let B := (indObjects A κ : SSet.{u + 1})
     let f := (functionSpaceVertexEquiv B D).symm x.val
-    change PreservesSmallKappaFilteredColimits
+    change PreservesSmallKappaFilteredColimits.{u + 1, v, u}
       ((functionSpaceVertexEquiv B E).symm (((ihom B).map g).app (op ⦋0⦌) x.val)) κ
     have hfg : ((ihom B).map g).app (op ⦋0⦌) x.val = functionSpaceVertexEquiv B E (f ≫ g) := by
       rw [← functionSpaceVertexEquiv_post, Equiv.apply_symm_apply]
     rw [hfg, Equiv.symm_apply_apply]
-    have hx : PreservesSmallKappaFilteredColimits f κ :=
+    have hx : PreservesSmallKappaFilteredColimits.{u + 1, v, u} f κ :=
       (mem_continuousFunctors_obj_zero A κ D x.val).1 x.property
     intro K _ hK c hc
     exact (congrArg (fun q : simplicialRightCone K ⟶ E ↦ IsColimitDiagram q)
@@ -114,7 +102,7 @@ def continuousPostcomp (A : SSet.{u}) {κ : Cardinal.{v}} {D E : SSet.{u + 1}}
 postcomposition as a map of simplicial sets. -/
 theorem yonedaRestriction_naturality (A : SSet.{u}) [A.Quasicategory]
     {κ : Cardinal.{v}} (hκ : κ.IsRegular) {D E : SSet.{u + 1}} {g : D ⟶ E}
-    (hg : PreservesSmallKappaFilteredColimits g κ) :
+    (hg : PreservesSmallKappaFilteredColimits.{u + 1, v, u} g κ) :
     continuousPostcomp A hg ≫ yonedaRestriction A hκ E =
       yonedaRestriction A hκ D ≫ (ihom ((SSet.uliftFunctor.{u + 1, u}).obj A)).map g := by
   have hPost : continuousPostcomp A hg ≫ (continuousFunctors A κ E).ι =
@@ -325,7 +313,7 @@ private theorem categoricalFibrations_terminal (D : SSet.{u}) [D.Quasicategory] 
       (cocartesianFibrations_of_isTerminal (terminal.from D) terminalIsTerminal)).quasicategoryIsofibrations
 
 private theorem hasPointwiseExtensions
-    {D : SSet.{u + 1}} [D.Quasicategory] (hD : AdmitsSmallKappaFilteredColimits D κ) :
+    {D : SSet.{u + 1}} [D.Quasicategory] (hD : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} D κ) :
     HasPointwiseExtensions (representativeVertices A hκ) (terminal.from D)
       (terminal.from (Ind (A := A) (κ := κ))) := by
   let P := representativeVertices A hκ
@@ -358,7 +346,7 @@ private theorem hasPointwiseExtensions
 
 private theorem isPointwiseLeftKan_of_preserves
     {D : SSet.{u + 1}} [D.Quasicategory] {f : (Ind (A := A) (κ := κ)) ⟶ D}
-    (hf : PreservesSmallKappaFilteredColimits f κ) :
+    (hf : PreservesSmallKappaFilteredColimits.{u + 1, v, u} f κ) :
     FullInclusionKanExtension.IsPointwiseLeftKan (representativeVertices A hκ) f := by
   intro x
   have aux (z : (Δ[0] : SSet.{u + 1}) ⟶ Ind) (hz : z = SSet.const x) :
@@ -440,7 +428,7 @@ comparison with dependent sections over the arrow family of the given cone. -/
 theorem preservesSmallKappaFilteredColimits_of_isPointwiseLeftKan
     {D : SSet.{u + 1}} [D.Quasicategory] {f : (indObjects A κ : SSet.{u + 1}) ⟶ D}
     (hf : FullInclusionKanExtension.IsPointwiseLeftKan (representativeVertices A hκ) f) :
-    PreservesSmallKappaFilteredColimits f κ := by
+    PreservesSmallKappaFilteredColimits.{u + 1, v, u} f κ := by
   intro K _ hK q hq
   apply (isColimitDiagram_iff_representableSectionRestriction _).2
   intro y
@@ -497,7 +485,7 @@ theorem preservesSmallKappaFilteredColimits_of_isPointwiseLeftKan
 
 /-- The literal Ind-category admits small `κ`-filtered colimits. -/
 theorem admitsSmallKappaFilteredColimits_indObjects (A : SSet.{u}) [A.Quasicategory]
-    (κ : Cardinal.{v}) : AdmitsSmallKappaFilteredColimits (indObjects A κ : SSet.{u + 1}) κ := by
+    (κ : Cardinal.{v}) : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} (indObjects A κ : SSet.{u + 1}) κ := by
   intro K _ hK d
   obtain ⟨a, ha, _⟩ := exists_ambientColimit_lift hK d
   let c := simplicialUndercategoryVertexEquiv d a
@@ -506,7 +494,7 @@ theorem admitsSmallKappaFilteredColimits_indObjects (A : SSet.{u}) [A.Quasicateg
 /-- **HTT Lemma 5.3.5.8(1).** Strict extension from the full essential image of Yoneda using
 the small filtered presentations of the objects of Ind. -/
 theorem exists_isPointwiseLeftKan
-    {D : SSet.{u + 1}} [D.Quasicategory] (hD : AdmitsSmallKappaFilteredColimits D κ)
+    {D : SSet.{u + 1}} [D.Quasicategory] (hD : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} D κ)
     (f₀ : (representables A hκ : SSet.{u + 1}) ⟶ D) :
     ∃ f : (indObjects A κ : SSet.{u + 1}) ⟶ D, (representables A hκ).ι ≫ f = f₀ ∧
       FullInclusionKanExtension.IsPointwiseLeftKan (representativeVertices A hκ) f := by
@@ -540,7 +528,7 @@ theorem isPointwiseLeftKan_iff_preservesSmallKappaFilteredColimits
     {D : SSet.{u + 1}} [D.Quasicategory]
     (f : (indObjects A κ : SSet.{u + 1}) ⟶ D) :
     FullInclusionKanExtension.IsPointwiseLeftKan (representativeVertices A hκ) f ↔
-      PreservesSmallKappaFilteredColimits f κ :=
+      PreservesSmallKappaFilteredColimits.{u + 1, v, u} f κ :=
   ⟨preservesSmallKappaFilteredColimits_of_isPointwiseLeftKan hκ,
     isPointwiseLeftKan_of_preserves hκ⟩
 
@@ -549,7 +537,7 @@ set_option backward.isDefEq.respectTransparency false in
 corestriction gives an equivalence from continuous Ind-functors to functors
 out of the original small quasicategory. -/
 theorem categoricalEquivalences_yonedaRestriction
-    {D : SSet.{u + 1}} [D.Quasicategory] (hD : AdmitsSmallKappaFilteredColimits D κ) :
+    {D : SSet.{u + 1}} [D.Quasicategory] (hD : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} D κ) :
     SSet.categoricalEquivalences (yonedaRestriction A hκ D) := by
   let B := (indObjects A κ : SSet.{u + 1})
   let P := representativeVertices A hκ
@@ -571,7 +559,7 @@ theorem categoricalEquivalences_yonedaRestriction
     have hρ : e.hom.app (op ⦋0⦌) x =
         functionSpaceVertexEquiv B D (strictSectionVertexEquiv p G x).val :=
       (strictSectionVertex_projection p G x).symm
-    change _ ↔ PreservesSmallKappaFilteredColimits
+    change _ ↔ PreservesSmallKappaFilteredColimits.{u + 1, v, u}
       ((functionSpaceVertexEquiv B D).symm (e.hom.app (op ⦋0⦌) x)) κ
     rw [hρ, Equiv.symm_apply_apply]
     have hKan := isPointwiseLeftKan_iff_preservesSmallKappaFilteredColimits

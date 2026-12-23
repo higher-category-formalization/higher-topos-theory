@@ -1,7 +1,8 @@
 module
 
 public import HigherToposTheory.Chapter5.CompactLeftFibrationComparison
-public import HigherToposTheory.Chapter5.FatDiagramDiagonal
+public import HigherToposTheory.Chapter5.CompactDiagramDiagonalComparison
+public import HigherToposTheory.Chapter5.CompactColimitConeClosure
 public import HigherToposTheory.Chapter5.CompactDiagramObjectsRelative
 public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
@@ -63,9 +64,10 @@ theorem isSmallKappaCompactLeftFibration_diagramUndercategory_of_diagramPoint [C
       CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u, v, shape} C κ)
     (p : K ⟶ C) (hP : IsSmallKappaCompact.{u, v, shape} (diagramPoint p) κ) :
     IsSmallKappaCompactLeftFibration.{u, v, shape} (Over.mk (simplicialUndercategoryProjection p)) κ := by
+  rw [diagramPoint_eq_functionSpaceDiagramPoint] at hP
   let D := (ihom K).obj C
   let : D.Quasicategory := quasicategory_ihom _ _
-  let P := diagramPoint p
+  let P := functionSpaceDiagramPoint p
   let x := SSet.yonedaEquiv P
   have hPconst : P = SSet.const x :=
     (SSet.yonedaEquiv.symm_apply_apply P).symm.trans (SSet.yonedaEquiv_symm_zero x)
@@ -90,43 +92,6 @@ theorem isSmallKappaCompactLeftFibration_diagramUndercategory_of_diagramPoint [C
   exact (isSmallKappaCompactLeftFibration_iff_of_categoricalEquivalence comparison
     (isLeftFibration_simplicialUndercategoryProjection p) hFat.isLeftFibration
     (categoricalEquivalences_fatUndercategoryComparison p) κ).2 hFat
-
-/-- Restricting extensions of the given cone to extensions of its
-original diagram, with the same free target. -/
-def colimitUndercategoryToDiagram (q : simplicialRightCone K ⟶ C) :
-    Over.mk (simplicialUndercategoryProjection q) ⟶
-      Over.mk (simplicialUndercategoryProjection (simplicialRightConeDiagram.app K ≫ q)) :=
-  Over.homMk (simplicialUndercategoryChange (r := simplicialRightConeDiagram.app K ≫ q)
-    q (simplicialRightConeDiagram.app K) (𝟙 C)
-    (congrArg (simplicialRightConeDiagram.app K ≫ ·) (Category.comp_id q)))
-    ((simplicialUndercategoryChange_projection q (simplicialRightConeDiagram.app K) (𝟙 C) _).trans
-      (Category.comp_id _))
-
-/-- Restricting extensions of the given cone to extensions of its
-original apex, with the same free target. -/
-def colimitUndercategoryToApex (q : simplicialRightCone K ⟶ C) :
-    Over.mk (simplicialUndercategoryProjection q) ⟶
-      Over.mk (simplicialUndercategoryProjection (simplicialRightConePoint.app K ≫ q)) :=
-  Over.homMk (simplicialUndercategoryChange (r := simplicialRightConePoint.app K ≫ q)
-    q (simplicialRightConePoint.app K) (𝟙 C)
-    (congrArg (simplicialRightConePoint.app K ≫ ·) (Category.comp_id q)))
-    ((simplicialUndercategoryChange_projection q (simplicialRightConePoint.app K) (𝟙 C) _).trans
-      (Category.comp_id _))
-
-/-- On a colimit cone, restriction of extensions to the original diagram
-is a trivial Kan fibration. -/
-theorem trivialKanFibrations_colimitUndercategoryToDiagram (q : simplicialRightCone K ⟶ C)
-    (hq : IsColimitDiagram q) : trivialKanFibrations (colimitUndercategoryToDiagram q).left := by
-  unfold colimitUndercategoryToDiagram
-  exact (isColimitDiagram_iff_trivialKanFibrations_coneRestriction q).1 hq
-
-/-- The right-anodyne inclusion of the original apex induces the second
-trivial Kan fibration of the undercategory span. -/
-theorem trivialKanFibrations_colimitUndercategoryToApex [C.Quasicategory]
-    (q : simplicialRightCone K ⟶ C) : trivialKanFibrations (colimitUndercategoryToApex q).left := by
-  unfold colimitUndercategoryToApex
-  exact trivialKanFibrations_simplicialUndercategoryRestrict
-    (simplicialRightConePoint.app K) (isRightAnodyne_simplicialRightConePoint K) q
 
 private theorem categoricalEquivalence_of_trivialKanFibration {A B : SSet.{u}} {f : A ⟶ B}
     (hf : trivialKanFibrations f) : categoricalEquivalences f := by

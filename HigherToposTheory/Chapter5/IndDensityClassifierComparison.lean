@@ -29,6 +29,7 @@ import all LeanFormalizations.Quasicategories.KanHomotopyInverse
 import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 import all LeanFormalizations.Quasicategories.LastOuterHornFilling
 import Mathlib.Logic.Small.Set
+import HigherToposTheory.Chapter5.IndNCategories
 
 /-!
 # The classifier of the original Yoneda density slice
@@ -1476,40 +1477,12 @@ end HigherToposTheory.IndDensityClassifierComparison
 
 namespace HigherToposTheory
 
-/-- The literal Yoneda density index is κ-filtered exactly for the Ind-objects
-of the original presheaf quasicategory. -/
-theorem isKappaFiltered_printedYonedaDensityIndex_iff_isIndObject
-    {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}}
-    {F : (printedPresheaves C) _⦋0⦌} :
-    IsKappaFiltered (printedYonedaDensityIndex C F) κ ↔ IsIndObject C κ F :=
-  isKappaFiltered_densityIndex_iff_of_classifierComparison
-    (IndDensityClassifierComparison.printedYonedaDensity_classifierComparison F)
-
-/-- An Ind-object has a filtered literal Yoneda density index. -/
+/-- An Ind-object has a filtered literal Yoneda density index: one direction of
+`isKappaFiltered_printedYonedaDensityIndex_iff`. -/
 theorem IsIndObject.isKappaFiltered_printedYonedaDensityIndex
     {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}}
     {F : (printedPresheaves C) _⦋0⦌} (h : IsIndObject C κ F) :
     IsKappaFiltered (printedYonedaDensityIndex C F) κ :=
-  isKappaFiltered_printedYonedaDensityIndex_iff_isIndObject.2 h
-
-/-- HTT Corollary 5.3.5.4, (2) ↔ (1). An Ind-object is a small κ-filtered
-colimit of literal Yoneda representables. Its own Yoneda density cone gives
-the presentation. -/
-theorem isIndObject_iff_hasFilteredYonedaPresentation
-    {C : SSet.{u}} [C.Quasicategory] {κ : Cardinal.{v}}
-    {F : (printedPresheaves C) _⦋0⦌} :
-    IsIndObject C κ F ↔ HasFilteredYonedaPresentation C κ F :=
-  ⟨fun h ↦ hasFilteredYonedaPresentation_of_densityIndex
-    h.isKappaFiltered_printedYonedaDensityIndex, HasFilteredYonedaPresentation.isIndObject⟩
-
-/-- HTT Corollary 5.3.5.4, (2) ↔ (3). If the original source admits κ-small
-colimits, Ind membership is equivalent to preservation of κ-small limits
-by the original presheaf. -/
-theorem isIndObject_iff_preservesPrintedPresheafKappaSmallLimits
-    {C : SSet.{u}} {κ : Cardinal.{v}} {F : (printedPresheaves C) _⦋0⦌}
-    (hC : IsKappaClosed C κ) :
-    IsIndObject C κ F ↔ PreservesPrintedPresheafKappaSmallLimits C κ F :=
-  isIndObject_iff_preservesPrintedPresheafKappaSmallLimits_of_classifierComparison
-    hC (IndDensityClassifierComparison.printedYonedaDensity_classifierComparison F)
+  (isKappaFiltered_printedYonedaDensityIndex_iff F).2 h
 
 end HigherToposTheory

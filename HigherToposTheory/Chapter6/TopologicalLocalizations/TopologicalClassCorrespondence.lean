@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 public import HigherToposTheory.Chapter6.PullbackStableArrowClasses
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.SieveMonomorphisms
+public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter5.IndObjects
@@ -19,12 +20,12 @@ import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 /-!
 # Topological strongly saturated classes and Grothendieck topologies
 
-Formalization of [HTT Definition 6.2.1.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=594),
-[HTT Definition 6.2.2.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=598), and the
+Formalization of [HTT Definition 6.2.2.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=598), and the
 surjectivity half of [HTT Proposition 6.2.2.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=602)
-(April 9, 2017, printed pp. 576, 580, 584–585):
+(April 9, 2017, printed pp. 580, 584–585):
 
-- `IsTopologicalStronglySaturated` and `IsTopologicalLocalization` (HTT Definition 6.2.1.4).
+- `IsTopologicalReflectiveSubcategory`, phrased with `IsTopologicalStronglySaturated` from
+  `HigherToposTheory.Chapter6.TopologicalStronglySaturated` (HTT Definition 6.2.1.4).
 - `coveringMonos`, `IsSiteSheaf`, and `siteSheaves` (HTT Definition 6.2.2.6).
 - `mem_of_pullback_representables`: a strongly saturated class in `presheaves C` contains an arrow
   as soon as its pullbacks along maps from representables belong to the class (via Yoneda density
@@ -52,24 +53,7 @@ noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
 
-/-! ### Section 1: HTT Definition 6.2.1.4 and Definition 6.2.2.6 -/
-
-/-- **HTT Definition 6.2.1.4 (part 1).** A strongly saturated class `W` of morphisms in `X` is
-*topological* if it is stable under pullbacks and generated (as a strongly saturated class) by
-some subclass `M ⊆ W` consisting of monomorphisms. -/
-structure IsTopologicalStronglySaturated {X : SSet.{u}} [X.Quasicategory]
-    (W : Set ((Δ[1] : SSet.{u}) ⟶ X)) : Prop where
-  stronglySaturated : LocalEquivalences.IsStronglySaturated.{u, w} W
-  pullbackStable : IsPullbackStableArrowClass W
-  generatedByMonos :
-    ∃ M : Set ((Δ[1] : SSet.{u}) ⟶ X),
-      (∀ f ∈ M, IsMonomorphism (Edge.mk' (SSet.yonedaEquiv f))) ∧
-      stronglySaturatedClosure.{u, w} M = W
-
-/-- **HTT Definition 6.2.1.4 (part 2).** A localization functor `L : X ⟶ Y` is *topological* if
-its class of inverted arrows `invertedArrows L` is a topological strongly saturated class. -/
-@[expose] def IsTopologicalLocalization {X Y : SSet.{u}} [X.Quasicategory] (L : X ⟶ Y) : Prop :=
-  IsLocalizationFunctor L ∧ IsTopologicalStronglySaturated.{u, w} (invertedArrows L)
+/-! ### Section 1: HTT Definition 6.2.2.6 -/
 
 /-- A reflective full subcategory `P` of `X` is a *topological reflective subcategory* if its
 localization functor `L : X ⟶ fullSubcategory X P` is topological. -/
@@ -917,11 +901,11 @@ theorem stronglySaturatedClosure_coveringMonos_topologyOfClass {C : SSet.{u}} [C
   · rw [stronglySaturatedClosure_subset_iff hW.stronglySaturated]
     rintro u ⟨c, R, hR, rfl⟩
     exact (mem_topologyOfClass_sieves_iff hW R).1 hR
-  · obtain ⟨M, hMmono, rfl⟩ := hW.generatedByMonos
+  · obtain ⟨M, -, hMmono, rfl⟩ := hW.exists_monomorphism_generators
     rw [stronglySaturatedClosure_subset_iff (isStronglySaturated_stronglySaturatedClosure _)]
     intro f hfM
     have hfW : f ∈ stronglySaturatedClosure.{u + 1, u} M := subset_stronglySaturatedClosure M hfM
-    have hfMono : IsMonomorphism (Edge.mk' (SSet.yonedaEquiv f)) := hMmono f hfM
+    have hfMono : IsMonomorphism (Edge.mk' (SSet.yonedaEquiv f)) := hMmono hfM
     apply mem_of_pullback_representables (isStronglySaturated_stronglySaturatedClosure _) f
     intro c s hsLim hs0 hsSrc
     let u := arrowVertexEquiv (presheaves C) (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ s))

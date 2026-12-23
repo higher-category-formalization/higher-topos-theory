@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter4.StrictKanSquareSections
 public import HigherToposTheory.Chapter4.NativeClassifiedLeftFibrationLimits
 public import HigherToposTheory.Chapter3.PointedSpacesComparisonIso
 public import HigherToposTheory.Chapter3.RelativeNerveFiberEquivalence
+public import HigherToposTheory.Chapter6.SquareShapeCharts
 import all HigherToposTheory.Chapter5.CompactOpenSpaces
 import all HigherToposTheory.Chapter4.ClassifiedLeftFibrationLimits
 import all HigherToposTheory.Chapter4.NativeClassifiedLeftFibrationLimits
@@ -455,10 +456,10 @@ private theorem strictKanSquareNerve_app [P.KanComplex] [A.KanComplex] [B.KanCom
   rw [strictKanSquareNerve_eq]
   rfl
 
-/-- The vertex `(i, j)` of `Δ¹ × Δ¹`. -/
-@[expose]
-def squareTensorVertex (i j : Fin 2) : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌ :=
-  (stdSimplex.obj₀Equiv.symm i, stdSimplex.obj₀Equiv.symm j)
+/-- The vertex `(i, j)` of `Δ¹ × Δ¹`. This is `squareShapeVertex` of `Chapter6/SquareShapeCharts`
+under the name used by this module. -/
+abbrev squareTensorVertex (i j : Fin 2) : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌ :=
+  squareShapeVertex i j
 
 private theorem strictKanSquareNerve_vertex [P.KanComplex] [A.KanComplex] [B.KanComplex]
     [S.KanComplex] (i j : Fin 2) :

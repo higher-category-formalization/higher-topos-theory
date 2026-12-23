@@ -468,11 +468,6 @@ private theorem comparison_from_colimit_apex {B D I : SSet.{w}} [B.Quasicategory
   rw [hx] at hf
   exact (geometric_overComparison_iff F _ y).1 hf
 
-/-- Existence of colimits on the same small filtered shapes. -/
-@[expose] def AdmitsSmallKappaFilteredColimits (D : SSet.{w}) (κ : Cardinal.{v}) : Prop :=
-  ∀ {I : SSet.{w}} [FunctorToTypes.Small.{u} I], IsKappaFiltered I κ → ∀ d : I ⟶ D,
-    ∃ c : simplicialRightCone I ⟶ D, simplicialRightConeDiagram.app I ≫ c = d ∧ IsColimitDiagram c
-
 /-- Compactness tested by the original point undercategory. The test is the
 geometric criterion for the colimit of its classified diagram of spaces
 from HTT Proposition 3.3.4.5. -/
@@ -966,7 +961,7 @@ private theorem colimitApex_iso_of_baseHomotopy {D I : SSet.{w}} [D.Quasicategor
 set_option backward.isDefEq.respectTransparency false in
 private theorem essImage_closed_of_fullyFaithful {B D : SSet.{w}} [B.Quasicategory] [D.Quasicategory]
     {κ : Cardinal.{v}} (F : B ⟶ D) (hff : SimplicialMap.IsFullyFaithful F)
-    (hB : AdmitsSmallKappaFilteredColimits.{u, v, w} B κ) (hF : PreservesSmallKappaFilteredColimits.{w, v, u} F κ)
+    (hB : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{w, v, u} B κ) (hF : PreservesSmallKappaFilteredColimits.{w, v, u} F κ)
     {I : SSet.{w}} [FunctorToTypes.Small.{u} I] (hI : IsKappaFiltered I κ)
     (c : simplicialRightCone I ⟶ D) (hc : IsColimitDiagram c)
     (hd : ∀ i : I _⦋0⦌, (mapHomotopyCategory F).essImage
@@ -1012,7 +1007,7 @@ private theorem essImage_closed_of_fullyFaithful {B D : SSet.{w}} [B.Quasicatego
 
 /-- The literal Ind-category admits the original small filtered colimits. -/
 theorem admitsSmallKappaFilteredColimits_ind {C : SSet.{u}} [C.Quasicategory] (κ : Cardinal.{v}) :
-    AdmitsSmallKappaFilteredColimits.{u, v, u + 1} (indObjects C κ : SSet.{u + 1}) κ := by
+    CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} (indObjects C κ : SSet.{u + 1}) κ := by
   intro I hsmall hI d
   obtain ⟨a, ha, _⟩ := exists_ambientColimit_lift hI d
   let c := simplicialUndercategoryVertexEquiv d a
@@ -1026,7 +1021,7 @@ theorem equivalenceCriterion_of_smallKappaFilteredPresentations
     (j : A ⟶ B) (F : B ⟶ D) (κ : Cardinal.{v})
     (hj : SimplicialMap.IsFullyFaithful j)
     (hsource : ∀ a : A _⦋0⦌, IsKappaCompactVertex.{u, v, w} κ (j.app (op ⦋0⦌) a))
-    (hB : AdmitsSmallKappaFilteredColimits.{u, v, w} B κ)
+    (hB : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{w, v, u} B κ)
     (hF : PreservesSmallKappaFilteredColimits.{w, v, u} F κ)
     (hPres : ∀ x : B _⦋0⦌, HasSmallKappaFilteredPresentation.{u, v, w} j κ x) :
     let f := j ≫ F
@@ -1065,7 +1060,7 @@ Ind universe, with the literal Yoneda presentations supplied. -/
 theorem printedInd_equivalenceCriterion_of_presentations {C : SSet.{u}} [C.Quasicategory]
     {κ : Cardinal.{v}} (hκ : κ.IsRegular) {D : SSet.{u + 1}} [D.Quasicategory]
     (F : (indObjects C κ : SSet.{u + 1}) ⟶ D)
-    (_hD : AdmitsSmallKappaFilteredColimits.{u, v, u + 1} D κ)
+    (_hD : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} D κ)
     (hF : PreservesSmallKappaFilteredColimits.{u + 1, v, u} F κ)
     (hPres : ∀ x : (indObjects C κ : SSet.{u + 1}) _⦋0⦌, HasIndYonedaPresentation hκ x) :
     let f := printedIndYoneda C hκ ≫ F
@@ -1157,7 +1152,7 @@ by `isKappaCompactVertex_on_image_iff`. -/
 theorem printedInd_equivalenceCriterion {C : SSet.{u}} [C.Quasicategory]
     {κ : Cardinal.{v}} (hκ : κ.IsRegular) {D : SSet.{u + 1}} [D.Quasicategory]
     (F : (indObjects C κ : SSet.{u + 1}) ⟶ D)
-    (hD : AdmitsSmallKappaFilteredColimits.{u, v, u + 1} D κ)
+    (hD : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} D κ)
     (hF : PreservesSmallKappaFilteredColimits.{u + 1, v, u} F κ) :
     let f := printedIndYoneda C hκ ≫ F
     let compact := ∀ x : C _⦋0⦌, IsKappaCompactVertex.{u, v, u + 1}
