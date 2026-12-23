@@ -19,7 +19,8 @@ The inclusions `a ⟶ a ⋆ [0]` give a transformation `W.decalage ⟶ W` in `Fu
 (`AugmentedSimplicialObjectIn.decalageTransformation`). Its target is `W`, its source is the shift,
 and its component at `[-1]` is the augmentation edge `W₀ → W₋₁`. By HTT Proposition 2.4.1.7 it is
 a Cartesian transformation as soon as its squares over the edges `[n] → [-1]` are pullbacks
-(`isCartesianTransformation_decalageTransformation_of_forall`).
+(`isCartesianEdge_mk₁_comp_iff_augmentedEdgeToEmpty_comp`,
+`isCartesianTransformation_decalageTransformation_of_forall`).
 
 When `W` is a Čech nerve of `p : U₀ → X`, these squares are `U_{n+1} → U_n` over `p`. With them,
 `CechTruncation.isTruncation_of_isCechNerveOf_of_forall` proves HTT Proposition 6.2.3.4 for the
@@ -178,6 +179,39 @@ abbrev augmentedEdgeToEmpty (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) :
     (Δ[1] : SSet.{u}) ⟶ augmentedSimplicialObjectIndex.{u} :=
   SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (augmentedEmptyIsTerminal.from a))
 
+/-- **Pasting over `[-1]`.** Let `T : N(Δ₊)ᵒᵖ ⟶ Fun(Δ¹, C)`, let `g : a ⟶ b` be an edge of
+`N(Δ₊)ᵒᵖ`, and suppose that `T` sends the edge `b ⟶ [-1]` to a Cartesian edge for target
+evaluation. Then `T` sends `g` to a Cartesian edge exactly when it sends `a ⟶ [-1]` to one. The
+three edges bound the 2-simplex `a → b → [-1]`, so this is HTT Proposition 2.4.1.7. -/
+theorem isCartesianEdge_mk₁_comp_iff_augmentedEdgeToEmpty_comp {C : SSet.{u}} [C.Quasicategory]
+    (T : augmentedSimplicialObjectIndex.{u} ⟶ (ihom (Δ[1] : SSet.{u})).obj C)
+    {a b : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ} (g : a ⟶ b)
+    (hb : IsCartesianEdge (arrowEndpoint C 1) (augmentedEdgeToEmpty b ≫ T)) :
+    IsCartesianEdge (arrowEndpoint C 1) (SSet.yonedaEquiv.symm
+        (ComposableArrows.mk₁ g : augmentedSimplicialObjectIndex.{u} _⦋1⦌) ≫ T) ↔
+      IsCartesianEdge (arrowEndpoint C 1) (augmentedEdgeToEmpty a ≫ T) := by
+  have : InnerFibration (arrowEndpoint C 1) := arrowTarget_innerFibration
+  let σ : (Δ[2] : SSet.{u}) ⟶ augmentedSimplicialObjectIndex.{u} :=
+    SSet.yonedaEquiv.symm (ComposableArrows.mk₂ g (augmentedEmptyIsTerminal.from b))
+  have h0 : stdSimplex.δ 0 ≫ σ = augmentedEdgeToEmpty b :=
+    (stdSimplex.δ_comp_yonedaEquiv_symm
+      (X := nerve (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) _ 0).trans
+      (congrArg SSet.yonedaEquiv.symm (nerve.δ₀_mk₂_eq _ _))
+  have h1 : stdSimplex.δ 1 ≫ σ = augmentedEdgeToEmpty a := by
+    refine (stdSimplex.δ_comp_yonedaEquiv_symm
+      (X := nerve (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) _ 1).trans
+      (congrArg SSet.yonedaEquiv.symm ((nerve.δ₁_mk₂_eq _ _).trans ?_))
+    rw [augmentedEmptyIsTerminal.hom_ext (g ≫ augmentedEmptyIsTerminal.from b)
+      (augmentedEmptyIsTerminal.from a)]
+  have h2 : stdSimplex.δ 2 ≫ σ = SSet.yonedaEquiv.symm (ComposableArrows.mk₁ g :
+      augmentedSimplicialObjectIndex.{u} _⦋1⦌) :=
+    (stdSimplex.δ_comp_yonedaEquiv_symm
+      (X := nerve (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) _ 2).trans
+      (congrArg SSet.yonedaEquiv.symm (nerve.δ₂_mk₂_eq _ _))
+  have key := isPCartesianEdge_first_iff_long_of_isPCartesianEdge_last (arrowEndpoint C 1)
+    (σ ≫ T) (by rw [← Category.assoc, h0]; exact hb)
+  rwa [← Category.assoc, h2, ← Category.assoc, h1] at key
+
 namespace AugmentedSimplicialObjectIn
 
 variable {C : SSet.{u}}
@@ -230,7 +264,6 @@ theorem isCartesianTransformation_decalageTransformation_of_forall [C.Quasicateg
     (h : ∀ n : ℕ, IsCartesianEdge (arrowEndpoint C 1)
       (augmentedEdgeToEmpty (op (AsSmall.up.obj (WithInitial.of ⦋n⦌))) ≫ W.decalageTransformation)) :
     IsCartesianTransformation W.decalageTransformation := by
-  have : InnerFibration (arrowEndpoint C 1) := hp.innerFibration
   let T := W.decalageTransformation
   have hobj (a : (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) :
       IsCartesianEdge (arrowEndpoint C 1) (augmentedEdgeToEmpty a ≫ T) := by
@@ -252,28 +285,9 @@ theorem isCartesianTransformation_decalageTransformation_of_forall [C.Quasicateg
   rw [isCartesianTransformation_iff_cartesianEdges]
   intro e
   obtain ⟨X₀, X₁, g, hg⟩ := ComposableArrows.mk₁_surjective (SSet.yonedaEquiv e)
-  have he : e = SSet.yonedaEquiv.symm (ComposableArrows.mk₁ g) := by
+  obtain rfl : e = SSet.yonedaEquiv.symm (ComposableArrows.mk₁ g) := by
     rw [← hg, Equiv.symm_apply_apply]
-  let σ : (Δ[2] : SSet.{u}) ⟶ augmentedSimplicialObjectIndex.{u} :=
-    SSet.yonedaEquiv.symm (ComposableArrows.mk₂ g (augmentedEmptyIsTerminal.from X₁))
-  have h0 : stdSimplex.δ 0 ≫ σ = augmentedEdgeToEmpty X₁ :=
-    (stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) _ 0).trans
-      (congrArg SSet.yonedaEquiv.symm (nerve.δ₀_mk₂_eq _ _))
-  have h1 : stdSimplex.δ 1 ≫ σ = augmentedEdgeToEmpty X₀ := by
-    refine (stdSimplex.δ_comp_yonedaEquiv_symm
-      (X := nerve (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) _ 1).trans
-      (congrArg SSet.yonedaEquiv.symm ((nerve.δ₁_mk₂_eq _ _).trans ?_))
-    rw [augmentedEmptyIsTerminal.hom_ext (g ≫ augmentedEmptyIsTerminal.from X₁)
-      (augmentedEmptyIsTerminal.from X₀)]
-  have h2 : stdSimplex.δ 2 ≫ σ = e := by
-    rw [he]
-    exact (stdSimplex.δ_comp_yonedaEquiv_symm
-      (X := nerve (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ) _ 2).trans
-      (congrArg SSet.yonedaEquiv.symm (nerve.δ₂_mk₂_eq _ _))
-  have key := isPCartesianEdge_first_iff_long_of_isPCartesianEdge_last (arrowEndpoint C 1)
-    (σ ≫ T) (by rw [← Category.assoc, h0]; exact hobj X₁)
-  rw [← Category.assoc, h2] at key
-  exact key.2 (by rw [← Category.assoc, h1]; exact hobj X₀)
+  exact (isCartesianEdge_mk₁_comp_iff_augmentedEdgeToEmpty_comp T g (hobj X₁)).2 (hobj X₀)
 
 end AugmentedSimplicialObjectIn
 

@@ -108,9 +108,10 @@ private theorem conePoint_restrict_inr {v : D _⦋0⦌} {q : simplicialJoin (Δ[
 /-- **Iterated cotensors.** Let `κ` be a morphism from the constant cone at `v` to a limit cone `q`
 of shape `L`, so that its edge between the cone points is the map `δ : v → v ^ L`. Suppose that `v`
 has a cotensor with `K ⋆ L`. Then the object `δ` of the slice over `v ^ L` has a cotensor with `K`,
-and the constant map of this cotensor is, as an edge of `D`, the constant map of `v` for
-`K ⋆ L`. -/
-theorem IsConstantConeMorphism.exists_iterated [D.Quasicategory] {v : D _⦋0⦌}
+and the morphism of cones `κ'` which defines its constant map is, in `D`, the restriction to `K` of
+the one for `v` and `K ⋆ L`. In particular the constant maps agree as edges of `D`. -/
+theorem IsConstantConeMorphism.exists_iterated_restrict
+    [D.Quasicategory] {v : D _⦋0⦌}
     {q : simplicialJoin (Δ[0] : SSet.{u}) L ⟶ D} {κ : simplicialJoin (Δ[1] : SSet.{u}) L ⟶ D}
     (h : IsConstantConeMorphism v q κ) (hlim : IsLimitDiagram q)
     (hK : ∃ R : simplicialJoin (Δ[0] : SSet.{u}) (simplicialJoin K L) ⟶ D,
@@ -125,7 +126,9 @@ theorem IsConstantConeMorphism.exists_iterated [D.Quasicategory] {v : D _⦋0⦌
       (hρ : IsConstantConeMorphism v R ρ),
       IsLimitDiagram q' ∧ IsLimitDiagram R ∧
         SSet.yonedaEquiv.symm h'.apexEdge.edge ≫ simplicialOvercategoryProjection _ =
-          SSet.yonedaEquiv.symm hρ.apexEdge.edge := by
+          SSet.yonedaEquiv.symm hρ.apexEdge.edge ∧
+        κ' ≫ simplicialOvercategoryProjection _ =
+          simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u}) ×ₘ simplicialJoinInl K L) ≫ ρ := by
   let c : L ⟶ D := SSet.const v
   let v₀ := (simplicialOvercategoryVertexEquiv c).symm ⟨SSet.const v, SSet.comp_const _ _⟩
   let P : (Δ[0] : SSet.{u}) ⟶ D :=
@@ -186,19 +189,47 @@ theorem IsConstantConeMorphism.exists_iterated [D.Quasicategory] {v : D _⦋0⦌
     · rw [hn, hκr.source, overcategoryJoinDiagram_const, SSet.comp_const]
     · rw [hn, hκr.target]
       rfl
-  refine ⟨_, _, h', _, _, hρ, (isLimitDiagram_comp_iff_of_categoricalEquivalences (hcat hs) _).2
-    hQlim,
-    (isLimitDiagram_overcategory_iff c Q₀).1 hQ₀lim, ?_⟩
   have hsp : s ≫ simplicialOvercategoryProjection P = simplicialOvercategoryProjection q :=
     simplicialOvercategoryRestrict_projection _ hi
   have hrp : r ≫ simplicialOvercategoryProjection c = simplicialOvercategoryProjection q :=
     simplicialOvercategoryRestrict_projection _ _
-  rw [h'.yonedaEquiv_symm_apexEdge_edge, hρ.yonedaEquiv_symm_apexEdge_edge,
-    ← Category.assoc (simplicialJoinInl _ (simplicialJoin K L)), inl_joinAssoc_inv,
-    Category.assoc (simplicialJoinInl _ _) (simplicialJoinInl _ _),
-    simplicialJoinInl_overcategoryJoinDiagram, Category.assoc κQ, hrp]
-  exact (Category.assoc _ _ _).trans (congrArg (simplicialJoinInl (Δ[1] : SSet.{u}) K ≫ ·)
-    ((Category.assoc _ _ _).trans (congrArg (κQ ≫ ·) hsp)))
+  refine ⟨_, _, h', _, _, hρ, (isLimitDiagram_comp_iff_of_categoricalEquivalences (hcat hs) _).2
+    hQlim,
+    (isLimitDiagram_overcategory_iff c Q₀).1 hQ₀lim, ?_, ?_⟩
+  · rw [h'.yonedaEquiv_symm_apexEdge_edge, hρ.yonedaEquiv_symm_apexEdge_edge,
+      ← Category.assoc (simplicialJoinInl _ (simplicialJoin K L)), inl_joinAssoc_inv,
+      Category.assoc (simplicialJoinInl _ _) (simplicialJoinInl _ _),
+      simplicialJoinInl_overcategoryJoinDiagram, Category.assoc κQ, hrp]
+    exact (Category.assoc _ _ _).trans (congrArg (simplicialJoinInl (Δ[1] : SSet.{u}) K ≫ ·)
+      ((Category.assoc _ _ _).trans (congrArg (κQ ≫ ·) hsp)))
+  · rw [← Category.assoc (simplicialJoinBifunctor.map _), mapInl_joinAssoc_inv,
+      simplicialJoinInl_overcategoryJoinDiagram]
+    exact (Category.assoc _ _ _).trans ((congrArg (κQ ≫ ·) (hsp.trans hrp.symm)).trans
+      (Category.assoc _ _ _).symm)
+
+/-- **Iterated cotensors.** Let `κ` be a morphism from the constant cone at `v` to a limit cone `q`
+of shape `L`, so that its edge between the cone points is the map `δ : v → v ^ L`. Suppose that `v`
+has a cotensor with `K ⋆ L`. Then the object `δ` of the slice over `v ^ L` has a cotensor with `K`,
+and the constant map of this cotensor is, as an edge of `D`, the constant map of `v` for
+`K ⋆ L`. -/
+theorem IsConstantConeMorphism.exists_iterated [D.Quasicategory] {v : D _⦋0⦌}
+    {q : simplicialJoin (Δ[0] : SSet.{u}) L ⟶ D} {κ : simplicialJoin (Δ[1] : SSet.{u}) L ⟶ D}
+    (h : IsConstantConeMorphism v q κ) (hlim : IsLimitDiagram q)
+    (hK : ∃ R : simplicialJoin (Δ[0] : SSet.{u}) (simplicialJoin K L) ⟶ D,
+      simplicialJoinInr _ _ ≫ R = SSet.const v ∧ IsLimitDiagram R) :
+    ∃ (q' : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ simplicialOvercategory (SSet.const
+        (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) L ≫ q)) : (Δ[0] : SSet.{u}) ⟶ D))
+      (κ' : simplicialJoin (Δ[1] : SSet.{u}) K ⟶ simplicialOvercategory (SSet.const
+        (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) L ≫ q)) : (Δ[0] : SSet.{u}) ⟶ D))
+      (h' : IsConstantConeMorphism (overcategoryVertex h.apexEdge) q' κ')
+      (R : simplicialJoin (Δ[0] : SSet.{u}) (simplicialJoin K L) ⟶ D)
+      (ρ : simplicialJoin (Δ[1] : SSet.{u}) (simplicialJoin K L) ⟶ D)
+      (hρ : IsConstantConeMorphism v R ρ),
+      IsLimitDiagram q' ∧ IsLimitDiagram R ∧
+        SSet.yonedaEquiv.symm h'.apexEdge.edge ≫ simplicialOvercategoryProjection _ =
+          SSet.yonedaEquiv.symm hρ.apexEdge.edge := by
+  obtain ⟨q', κ', h', R, ρ, hρ, h₁, h₂, h₃, -⟩ := h.exists_iterated_restrict hlim hK
+  exact ⟨q', κ', h', R, ρ, hρ, h₁, h₂, h₃⟩
 
 end
 
