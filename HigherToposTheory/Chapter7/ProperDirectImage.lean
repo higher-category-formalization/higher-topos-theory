@@ -37,15 +37,17 @@ column preserves them, and hence so does the left column. For a point `Y` this i
   This gives the middle column, for all topological spaces `X` and `Y`.
 - For the third axiom of a `K`-sheaf one also needs a compact neighbourhood of `K` inside `V`, so
   `Y` has to be locally compact. The definition of `K`-sheaves requires Hausdorff spaces.
-- The horizontal maps need `X` and `Y` locally compact and left exact filtered colimits in `C`. For
-  the restrictions to compact subsets to be equivalences, `C` also needs small limits. If `Y` is
-  locally compact and `X` is Hausdorff, then `X` is locally compact, by
-  `locallyCompactSpace_of_isProperMap`.
+- The restrictions to the open subsets, on the left, are trivial Kan fibrations for all spaces `X`
+  and `Y` if `C` has left exact filtered colimits. The restrictions to the compact subsets, on the
+  right, are defined under this assumption on `C` for locally compact Hausdorff spaces, and they are
+  trivial Kan fibrations if `C` also has small limits. If `Y` is locally compact and `X` is
+  Hausdorff, then `X` is locally compact, by `locallyCompactSpace_of_isProperMap`.
 
 ## Main definitions and results
 
 - `kSheafDirectImage hp C : Shv_K(X; C) ⟶ Shv_K(Y; C)`, with the sheaf condition
   `KSheafLocality.IsKSheaf.comp_preimageCompactsNerve`. It exists for every quasicategory `C`.
+  `kSheafDirectImage_comp`: it is compatible with composition in `p`.
 - `compactOrOpenDirectImage hp C : Shv_KU(X; C) ⟶ Shv_KU(Y; C)`, with the two commutative squares
   `compactOrOpenDirectImage_restrictionToSheaves` and
   `compactOrOpenDirectImage_restrictionToKSheaves`.
@@ -196,6 +198,17 @@ theorem kSheafDirectImage_ι : kSheafDirectImage hp C ≫ (kSheaves Y C).ι =
     (kSheaves X C).ι ≫ (pre (preimageCompactsNerve hp)).app C :=
   fullSubcategoryPre_ι _ _
 
+/-- **Functoriality.** For proper maps `p : X ⟶ Y` and `q : Y ⟶ Z`, the direct image of `K`-sheaves
+along `q ∘ p` is the composite of the direct images, as an equality of functors. -/
+theorem kSheafDirectImage_comp {Z : Type u} [TopologicalSpace Z] [T2Space Z] [LocallyCompactSpace Z]
+    {q : C(Y, Z)} (hq : IsProperMap q) : kSheafDirectImage (p := q.comp p) (hq.comp hp) C =
+      kSheafDirectImage hp C ≫ kSheafDirectImage hq C := by
+  apply (cancel_mono (kSheaves Z C).ι).1
+  have h : preimageCompactsNerve (p := q.comp p) (hq.comp hp) =
+      preimageCompactsNerve hq ≫ preimageCompactsNerve hp := rfl
+  rw [Category.assoc, kSheafDirectImage_ι, kSheafDirectImage_ι, kSheafDirectImage_ι_assoc, h,
+    MonoidalClosed.pre_map, NatTrans.comp_app]
+
 /-- The value of the direct image at `K` is the value at `p⁻¹ K`, as an equality of functors on
 `Shv_K(X; C)`. -/
 @[reassoc]
@@ -295,9 +308,10 @@ theorem compactOrOpenDirectImage_restrictionToKSheaves :
     ← NatTrans.comp_app, ← NatTrans.comp_app, ← MonoidalClosed.pre_map,
     ← MonoidalClosed.pre_map, iK_comp_preimageCompactOrOpen]
 
-/-- **The two direct images correspond to each other.** Under the equivalences `F ↦ F_K` of
-[HTT Corollary 7.3.4.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=791), the functors
-`F ↦ (p_* F)_K` and `F ↦ p_* (F_K)` are homotopic. -/
+/-- **The two direct images correspond to each other.** The functors `F ↦ (p_* F)_K` and
+`F ↦ p_* (F_K)` are homotopic. Small limits in `C` are not assumed. If they exist, then the functors
+`F ↦ F_K` are the equivalences of
+[HTT Corollary 7.3.4.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=791). -/
 theorem areHomotopic_sheafDirectImage_sheavesToKSheaves :
     AreHomotopic (sheafDirectImage p C ≫ CompactOrOpen.sheavesToKSheaves Y C hC)
       (CompactOrOpen.sheavesToKSheaves X C hC ≫ kSheafDirectImage hp C) := by

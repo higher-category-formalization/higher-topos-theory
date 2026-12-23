@@ -136,10 +136,6 @@ private theorem isLeftExact_of_categoricalEquivalences {A B : SSet.{w}}
   exact isKappaRightExact_of_categoricalEquivalence Cardinal.isRegular_aleph0
     ((categoricalEquivalences_op_iff f).2 hf)
 
-private theorem isLeftExact_of_isIso {A B : SSet.{w}} [A.Quasicategory] [B.Quasicategory]
-    (f : A ⟶ B) [IsIso f] : IsLeftExact f :=
-  isLeftExact_of_categoricalEquivalences (SSet.categoricalEquivalences.of_isIso f)
-
 private theorem isFullyFaithful_comp_of_categoricalEquivalences {A B C : SSet.{w}}
     [A.Quasicategory] [B.Quasicategory] [C.Quasicategory]
     {f : A ⟶ B} {g : B ⟶ C}

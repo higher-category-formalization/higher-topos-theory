@@ -150,7 +150,7 @@ theorem exists_paired_of_geometric {K M X : SSet.{u}} [M.Quasicategory] [X.Quasi
       rfl
     rw [hleft, hright] at hadj
     obtain ⟨f', hadj', hlex'⟩ :=
-      isGeometricMorphismMap_geometricVertexFunctor (e.app (op ⦋0⦌) (SSet.opObjEquiv k))
+      isGeometricPushforward_geometricVertexFunctor (e.app (op ⦋0⦌) (SSet.opObjEquiv k))
     have hHom : AreHomotopic f'
         (functorSimplicialSetVertexEquiv X M ((p ≫ leftEndpoint X M).app (op ⦋0⦌) k).val) :=
       hadj'.areHomotopic_leftAdjoint_of_universe hadj
@@ -242,7 +242,7 @@ theorem exists_paired_of_algebraic {K X M : SSet.{u}} [X.Quasicategory] [M.Quasi
       rw [h1, hqr, Equiv.apply_symm_apply]
       rfl
     rw [hleft, hright] at hadj
-    change IsGeometricMorphismMap (functorSimplicialSetVertexEquiv M X (rOp.app (op ⦋0⦌) k))
+    change IsGeometricPushforward (functorSimplicialSetVertexEquiv M X (rOp.app (op ⦋0⦌) k))
     exact ⟨algebraicVertexFunctor (eL.app (op ⦋0⦌) k'), hadj,
       (isAlgebraicMorphismMap_algebraicVertexFunctor (eL.app (op ⦋0⦌) k')).2⟩
   let e : K ⟶ (geometricMorphisms M X : SSet.{u}) := Subcomplex.lift rOp hRange
@@ -916,7 +916,7 @@ theorem categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposi
     have hLHS : SSet.opFunctor.map (q ≫ rightEndpoint X Y) ≫
         (SSet.opFunctorCompOpFunctorIso.app (FunRight Y X : SSet.{u})).hom ≫ (FunRight Y X).ι =
         (opTensorIso K.op (algebraicMorphisms M Y : SSet.{u})).hom ≫
-        lift
+        lift (X := functorSimplicialSet Y M) (Y := functorSimplicialSet M X)
           (snd K.op.op (algebraicMorphisms M Y : SSet.{u}).op ≫
             SSet.opFunctor.map ΦMY ≫ (SSet.opFunctorCompOpFunctorIso.app _).hom ≫
             (geometricMorphisms Y M).ι)
@@ -950,7 +950,7 @@ theorem categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposi
     have hRHS : SSet.opFunctor.map (uncurry botRoute ≫ SSet.opFunctor.map (geometricToFunRight Y X)) ≫
         (SSet.opFunctorCompOpFunctorIso.app (FunRight Y X : SSet.{u})).hom ≫ (FunRight Y X).ι =
         (opTensorIso K.op (algebraicMorphisms M Y : SSet.{u})).hom ≫
-        lift
+        lift (X := functorSimplicialSet Y M) (Y := functorSimplicialSet M X)
           (snd K.op.op (algebraicMorphisms M Y : SSet.{u}).op ≫
             SSet.opFunctor.map ΦMY ≫ (SSet.opFunctorCompOpFunctorIso.app _).hom ≫
             (geometricMorphisms Y M).ι)
@@ -1138,6 +1138,7 @@ theorem categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposi
             _ = Hbase.app (op ⦋0⦌) (u, SSet.coherentIso.x₀) := by
                 rw [SSet.yonedaEquiv_comp, yonedaEquiv_lift_symm]
         rw [hApp, ← h2, hu]
+        rfl
       have hjeq : (sliceU ≫ Hbase).app (op ⦋0⦌) j = Hbase.app (op ⦋0⦌) (u, j) := hApp j
       let : (functorSimplicialSet Y X).Quasicategory := functorSimplicialSet_quasicategory Y X
       have hHom : AreHomotopic
@@ -1154,10 +1155,13 @@ theorem categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposi
         simp only [geometricVertexFunctor, Equiv.symm_apply_apply]
         exact h3
       rw [mem_geometricMorphisms_vertex]
-      exact (isGeometricMorphismMap_geometricVertexFunctor
+      exact (isGeometricPushforward_geometricVertexFunctor
         (SSet.opObjEquiv ((uncurry botRoute).app (op ⦋0⦌) u))).of_areHomotopic hHom
     -- Build the lifted cylinder `H' : (K.op ⊗ Fun^*(M, Y)) ⊗ J ⟶ (geometricMorphisms Y X).op`
-    obtain ⟨H', hH'base⟩ := op_fullSubcategory_lift Hbase hLand
+    obtain ⟨H', hH'base⟩ : ∃ H' : (K.op ⊗ (algebraicMorphisms M Y : SSet.{u})) ⊗ J ⟶
+        (geometricMorphisms Y X : SSet.{u}).op,
+        H' ≫ SSet.opFunctor.map (geometricMorphisms Y X).ι = Hbase :=
+      op_fullSubcategory_lift Hbase hLand
     have hMono : Mono (SSet.opFunctor.map (geometricMorphisms Y X).ι) := by
       let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
       exact Functor.map_mono SSet.opFunctor _

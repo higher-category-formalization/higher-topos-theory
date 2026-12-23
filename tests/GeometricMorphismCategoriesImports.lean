@@ -6,7 +6,7 @@ import HigherToposTheory.Chapter6.GeometricMorphismDuality
 open HigherToposTheory
 
 example : List Lean.Name :=
-  [``IsGeometricMorphismMap, ``IsAlgebraicMorphismMap, ``geometricMorphisms,
+  [``IsGeometricPushforward, ``IsAlgebraicMorphismMap, ``geometricMorphisms,
     ``algebraicMorphisms, ``geometricMorphisms_quasicategory, ``algebraicMorphisms_quasicategory,
     ``exists_algebraicToGeometricEquivalence, ``internalComp, ``geometricPostcomposition,
     ``algebraicPrecomposition, ``geometricPostcomposition_eval, ``algebraicPrecomposition_eval,

@@ -171,6 +171,11 @@ example : List Lean.Name := [
   ``sliceSimplicialCotensorEnrichedHomIso,
   ``isPushout_sliceSimplicialPushoutProduct]
 
+-- CovariantBaseChangeEquivalence
+example : List Lean.Name := [
+  ``exists_covariantQuillenEquivalence,
+  ``covariantHEquivalences_covariantBaseChange_counit]
+
 -- ContravariantModelCategory
 example : List Lean.Name := [
   ``exists_contravariantModelCategory,
@@ -1472,3 +1477,9 @@ example : List Lean.Name :=
     ``isRightAnodyne_of_section_fixedHomotopy,
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
+
+-- LocalicTopoi
+example : List Lean.Name :=
+  [``HasLocalicEnvelope, ``IsNTopos.hasLocalicEnvelope_self, ``isNTopos_truncatedPresheaves,
+    ``truncationRestriction, ``truncationRestriction_vertex, ``geometricVertex,
+    ``isGeometricPushforward_of_categoricalEquivalences]

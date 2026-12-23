@@ -29,8 +29,8 @@ Let `K` be a simplicial set and `C` a quasicategory. We show that truncatedness 
 are the natural families of morphisms in the homotopy category of `C`. Truncated objects are
 those of [HTT Definition 5.5.6.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=511). The
 first statement is close to Proposition 5.5.6.5 there, which concerns limits of truncated objects,
-but here nothing is assumed about limits in `C`, and `K` is any simplicial set in its universe. When all objects of `C`
-are truncated, it is Corollary 2.3.4.20 there.
+but here nothing is assumed about limits in `C`, and `K` is any simplicial set in its universe. When
+all objects of `C` are truncated, it is Corollary 2.3.4.20 there.
 
 ## Main results
 
@@ -42,6 +42,8 @@ are truncated, it is Corollary 2.3.4.20 there.
 - `homMk_eq_of_functionSpaceEdgeValue`: with `b` as above, two morphisms `a ⟶ b` of `Fun(K, C)`
   are equal in its homotopy category if their values at each vertex of `K` are equal in that of `C`.
   The converse `homMk_functionSpaceEdgeValue_eq` holds for all `b`.
+- `functionSpaceEdgeValue_naturality`: the values of any morphism of diagrams are natural for the
+  edges of `K`.
 - `hasLift_ihom_map_of_lastVertex`: the lifting statement behind these results.
 
 ## The argument
@@ -610,6 +612,93 @@ theorem homMk_functionSpaceEdgeValue_eq {K C : SSet.{u}} {a b : K ⟶ C}
     subst hy hz
     exact he
   exact key _ _ (congrArg (mapHomotopyCategory (evalAtVertex x C)).map hh)
+
+/-- A map `K ⊗ Δ[1] ⟶ C` restricts to a commutative square in the homotopy category of `C` over
+each edge of `K`. -/
+private theorem homMk_comp_eq_of_cylinder {K C : SSet.{u}} {a b : K ⟶ C}
+    (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ C)
+    (ha : K ◁ stdSimplex.δ 1 ≫ H = CartesianMonoidalCategory.fst _ _ ≫ a)
+    (hb : K ◁ stdSimplex.δ 0 ≫ H = CartesianMonoidalCategory.fst _ _ ≫ b)
+    {x y : K _⦋0⦌} (e : SSet.Edge x y)
+    {vx : SSet.Edge (a.app (op ⦋0⦌) x) (b.app (op ⦋0⦌) x)}
+    {vy : SSet.Edge (a.app (op ⦋0⦌) y) (b.app (op ⦋0⦌) y)}
+    (hx : H.app (op ⦋1⦌) (K.σ 0 x, SSet.yonedaEquiv (𝟙 _)) = vx.edge)
+    (hy : H.app (op ⦋1⦌) (K.σ 0 y, SSet.yonedaEquiv (𝟙 _)) = vy.edge) :
+    HomotopyCategory.homMk (e.map a) ≫ HomotopyCategory.homMk vy =
+      HomotopyCategory.homMk vx ≫ HomotopyCategory.homMk (e.map b) := by
+  let ι : (Δ[1] : SSet.{u}) _⦋1⦌ := SSet.yonedaEquiv (𝟙 _)
+  have hend (i : Fin 2) (g : K ⟶ C)
+      (hg : K ◁ stdSimplex.δ i ≫ H = CartesianMonoidalCategory.fst _ _ ≫ g) (s : K _⦋1⦌) :
+      H.app (op ⦋1⦌) (s, (Δ[1] : SSet.{u}).σ 0 ((Δ[1] : SSet.{u}).δ i ι)) =
+        g.app (op ⦋1⦌) s := by
+    let pt : (K ⊗ (Δ[0] : SSet.{u}) : SSet.{u}) _⦋1⦌ :=
+      (s, (Δ[0] : SSet.{u}).σ 0 (stdSimplex.obj₀Equiv.symm 0))
+    have hpt : ((s, (Δ[1] : SSet.{u}).σ 0 ((Δ[1] : SSet.{u}).δ i ι)) :
+        (K ⊗ (Δ[1] : SSet.{u}) : SSet.{u}) _⦋1⦌) = (K ◁ stdSimplex.δ i).app (op ⦋1⦌) pt := by
+      refine Prod.ext rfl (stdSimplex.ext _ _ fun j ↦ ?_)
+      fin_cases i <;> fin_cases j <;> rfl
+    exact (congrArg (H.app (op ⦋1⦌)) hpt).trans
+      (ConcreteCategory.congr_hom (congr_app hg (op ⦋1⦌)) pt)
+  let T₁ : (K ⊗ (Δ[1] : SSet.{u}) : SSet.{u}) _⦋2⦌ := (K.σ 1 e.edge, (Δ[1] : SSet.{u}).σ 0 ι)
+  let T₂ : (K ⊗ (Δ[1] : SSet.{u}) : SSet.{u}) _⦋2⦌ := (K.σ 0 e.edge, (Δ[1] : SSet.{u}).σ 1 ι)
+  have h₁₂ : C.δ 2 (H.app _ T₁) = (e.map a).edge :=
+    (SSet.δ_naturality_apply H 2 T₁).symm.trans ((congrArg (H.app _) (Prod.ext
+      (SSet.δ_comp_σ_succ_apply (i := (1 : Fin 2)) e.edge)
+      (SSet.δ_comp_σ_of_gt_apply (i := (1 : Fin 2)) (j := 0) (by decide) ι))).trans
+        (hend 1 a ha e.edge))
+  have h₁₀ : C.δ 0 (H.app _ T₁) = vy.edge :=
+    (SSet.δ_naturality_apply H 0 T₁).symm.trans ((congrArg (H.app _) (Prod.ext
+      ((SSet.δ_comp_σ_of_le_apply (i := (0 : Fin 2)) (j := 0) (by decide) e.edge).trans
+        (congrArg (K.σ 0) e.tgt_eq))
+      (SSet.δ_comp_σ_self_apply (i := (0 : Fin 2)) ι))).trans hy)
+  have h₂₂ : C.δ 2 (H.app _ T₂) = vx.edge :=
+    (SSet.δ_naturality_apply H 2 T₂).symm.trans ((congrArg (H.app _) (Prod.ext
+      ((SSet.δ_comp_σ_of_gt_apply (i := (1 : Fin 2)) (j := 0) (by decide) e.edge).trans
+        (congrArg (K.σ 0) e.src_eq))
+      (SSet.δ_comp_σ_succ_apply (i := (1 : Fin 2)) ι))).trans hx)
+  have h₂₀ : C.δ 0 (H.app _ T₂) = (e.map b).edge :=
+    (SSet.δ_naturality_apply H 0 T₂).symm.trans ((congrArg (H.app _) (Prod.ext
+      (SSet.δ_comp_σ_self_apply (i := (0 : Fin 2)) e.edge)
+      (SSet.δ_comp_σ_of_le_apply (i := (0 : Fin 2)) (j := 0) (by decide) ι))).trans
+        (hend 0 b hb e.edge))
+  have h₁ : C.δ 1 (H.app _ T₁) = C.δ 1 (H.app _ T₂) :=
+    (SSet.δ_naturality_apply H 1 T₁).symm.trans ((congrArg (H.app _) (Prod.ext
+      ((SSet.δ_comp_σ_self_apply (i := (1 : Fin 2)) e.edge).trans
+        (SSet.δ_comp_σ_succ_apply (i := (0 : Fin 2)) e.edge).symm)
+      ((SSet.δ_comp_σ_succ_apply (i := (0 : Fin 2)) ι).trans
+        (SSet.δ_comp_σ_self_apply (i := (1 : Fin 2)) ι).symm))).trans
+          (SSet.δ_naturality_apply H 1 T₂))
+  let d : SSet.Edge (a.app (op ⦋0⦌) x) (b.app (op ⦋0⦌) y) :=
+    Edge.mk (C.δ 1 (H.app _ T₁))
+      ((SSet.δ_comp_δ_self_apply (i := (1 : Fin 2)) (H.app _ T₁)).trans
+        ((congrArg (C.δ 1) h₁₂).trans (e.map a).src_eq))
+      ((SSet.δ_comp_δ_self_apply (i := (0 : Fin 2)) (H.app _ T₁)).symm.trans
+        ((congrArg (C.δ 0) h₁₀).trans vy.tgt_eq))
+  exact (HomotopyCategory.homMk_comp_homMk (e₀₂ := d) (Edge.CompStruct.mk _ h₁₂ h₁₀ rfl)).trans
+    (HomotopyCategory.homMk_comp_homMk (e₀₂ := d) (Edge.CompStruct.mk _ h₂₂ h₂₀ h₁.symm)).symm
+
+/-- The values of a morphism of diagrams `a ⟶ b` are natural for the edges of the index. -/
+theorem functionSpaceEdgeValue_naturality {K C : SSet.{u}} {a b : K ⟶ C}
+    (h : SSet.Edge (functionSpaceVertexEquiv K C a) (functionSpaceVertexEquiv K C b))
+    {x y : K _⦋0⦌} (e : SSet.Edge x y) :
+    HomotopyCategory.homMk (e.map a) ≫ HomotopyCategory.homMk (functionSpaceEdgeValue h y) =
+      HomotopyCategory.homMk (functionSpaceEdgeValue h x) ≫ HomotopyCategory.homMk (e.map b) := by
+  have hend (i : Fin 2) (g : K ⟶ C) (hg : ((ihom K).obj C).δ i h.edge =
+      functionSpaceVertexEquiv K C g) :
+      K ◁ stdSimplex.δ i ≫ MonoidalClosed.uncurry (SSet.yonedaEquiv.symm h.edge) =
+        CartesianMonoidalCategory.fst _ _ ≫ g := by
+    rw [← MonoidalClosed.uncurry_natural_left, stdSimplex.δ_comp_yonedaEquiv_symm, hg,
+      uncurry_functionSpaceVertex]
+  have hval (z : K _⦋0⦌) : (MonoidalClosed.uncurry (SSet.yonedaEquiv.symm h.edge)).app (op ⦋1⦌)
+      (K.σ 0 z, SSet.yonedaEquiv (𝟙 _)) = (functionSpaceEdgeValue h z).edge := by
+    have h₂ := congrArg SSet.yonedaEquiv
+      (comp_evalAtVertex z (SSet.yonedaEquiv.symm h.edge))
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at h₂
+    have h₁ : ((K.σ 0 z, SSet.yonedaEquiv (𝟙 _)) : (K ⊗ (Δ[1] : SSet.{u}) : SSet.{u}) _⦋1⦌) =
+        SSet.yonedaEquiv (CartesianMonoidalCategory.lift (SSet.const z) (𝟙 _)) :=
+      Prod.ext (const_app_one (Y := Δ[1]) z (SSet.yonedaEquiv (𝟙 _))).symm rfl
+    exact (congrArg _ h₁).trans h₂.symm
+  exact homMk_comp_eq_of_cylinder _ (hend 1 a h.src_eq) (hend 0 b h.tgt_eq) e (hval x) (hval y)
 
 end
 

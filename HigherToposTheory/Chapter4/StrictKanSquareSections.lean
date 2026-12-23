@@ -37,9 +37,6 @@ is the section-space computation behind the `Λ²₂` case of
 [HTT Theorem 4.2.4.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=275) for spaces.
 
 Book-local copies, recorded as consolidation debt:
-* `cospanPosetInclusion`, `squareConeChart_apex` and `squareConeChart_base` repeat the private
-  `cospanInSquare`, `bookPullbackChart_apex` and `bookPullbackChart_base` of
-  `Chapter6/LeftExactLocalizations/Forward.lean`, which could use these public versions;
 * `pointSectionSpaceIso_family` repeats the private lemma of the same name in
   `Chapter4/SpacesLimitExistence.lean`;
 * the two-out-of-three helpers for simplicial homotopy equivalences between Kan complexes

@@ -55,6 +55,55 @@ theorem uncurry_nerveFunctorCategoryComparison (A D : Type u)
       nerveProdComparison A (A ⥤ D) ≫ nerveMap (ordinaryDiagramEvaluation A D) :=
   MonoidalClosed.uncurry_curry _
 
+/-- At a vertex, the comparison represents the nerve of the original functor. -/
+theorem nerveFunctorCategoryComparison_vertex (F : A ⥤ D) :
+    (SSet.functionSpaceVertexEquiv (nerve A) (nerve D)).symm
+      ((nerveFunctorCategoryComparison A D).app (op ⦋0⦌) (nerveEquiv.symm F)) =
+        nerveMap F := by
+  let x : (nerve (A ⥤ D)) _⦋0⦌ := nerveEquiv.symm F
+  have hc {X K Y : SSet.{u}} (f : X ⊗ K ⟶ Y) (v : K _⦋0⦌) :
+      (SSet.functionSpaceVertexEquiv X Y).symm ((MonoidalClosed.curry f).app (op ⦋0⦌) v) =
+        CartesianMonoidalCategory.lift (𝟙 X) (SSet.const v) ≫ f := by
+    have hv : SSet.yonedaEquiv (SSet.const v : (Δ[0] : SSet.{u}) ⟶ K) = v :=
+      SSet.yonedaEquiv_const _
+    apply (SSet.functionSpaceVertexEquiv X Y).injective
+    rw [Equiv.apply_symm_apply, ← hv, ← SSet.yonedaEquiv_comp,
+      ← MonoidalClosed.curry_natural_left, SSet.functionSpaceVertexEquiv, Equiv.trans_apply,
+      Equiv.trans_apply, Iso.homCongr_apply, Iso.refl_hom, Category.comp_id,
+      MonoidalClosed.curryHomEquiv'_apply, MonoidalClosed.curry',
+      ← MonoidalClosed.curry_natural_left]
+    rw [hv]
+    congr 2
+  change (SSet.functionSpaceVertexEquiv (nerve A) (nerve D)).symm
+    ((MonoidalClosed.curry (nerveProdComparison A (A ⥤ D) ≫
+      nerveMap (ordinaryDiagramEvaluation A D))).app (op ⦋0⦌) x) = _
+  rw [hc]
+  apply SSet.hom_ext
+  intro n
+  apply ConcreteCategory.hom_ext
+  intro z
+  simp only [NatTrans.comp_app, ConcreteCategory.comp_apply, nerveProdComparison_app, nerveMap_app]
+  change ((z.prod' ((nerve (A ⥤ D)).map (n.unop.const _ 0).op x)) ⋙
+    ordinaryDiagramEvaluation A D) = z ⋙ F
+  refine CategoryTheory.Functor.ext (fun _ => rfl) ?_
+  intro i j f
+  dsimp [x, nerveEquiv, nerve, CategoryTheory.Functor.prod']
+  let t := (SimplexCategory.toCat.map (n.unop.const ⦋0⦌ 0)).toFunctor
+  change (ordinaryDiagramEvaluation A D).map (X := (z.obj i, F)) (Y := (z.obj j, F))
+    (z.map f, (ComposableArrows.mk₀ F).map (t.map f)) = _
+  have ht : (ComposableArrows.mk₀ F).map (t.map f) = 𝟙 F := by
+    have h : t.map f = 𝟙 (t.obj i) := by
+      change (show (0 : Fin 1) ⟶ 0 from t.map f) = 𝟙 (0 : Fin 1)
+      exact Subsingleton.elim _ _
+    rw [h]
+    change (ComposableArrows.mk₀ F).map (𝟙 (0 : Fin 1)) = 𝟙 F
+    exact CategoryTheory.Functor.map_id _ _
+  rw [ht, ordinaryDiagramEvaluation_map]
+  simp only [NatTrans.id_app, Category.comp_id]
+  change F.map (z.map f) = 𝟙 _ ≫ F.map (z.map f) ≫ 𝟙 _
+  simp
+
+
 private theorem nerveProdComparison_natural (F : A ⥤ D) (G : P ⥤ E) :
     (nerveMap F ⊗ₘ nerveMap G) ≫ nerveProdComparison D E =
       nerveProdComparison A P ≫ nerveMap (F.prod G) := by

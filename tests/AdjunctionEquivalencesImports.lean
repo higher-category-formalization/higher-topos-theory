@@ -16,7 +16,7 @@ example : List Lean.Name :=
     ``AdjunctionUnitTransformation.isUnit_of_strict,
     ``IsQuasicategoryLeftAdjoint.of_areHomotopic_left,
     ``IsQuasicategoryLeftAdjoint.of_areHomotopic_right,
-    ``isQuasicategoryLeftAdjoint_of_areHomotopic_id,
+    ``isQuasicategoryLeftAdjoint_of_areHomotopic_id, ``isQuasicategoryLeftAdjoint_of_iso,
     ``IsQuasicategoryLeftAdjoint.nonempty_adjunction]
 
 -- If `f ≫ e` is left adjoint to `g`, for an equivalence `e`, then `f` is left adjoint to `e ≫ g`.

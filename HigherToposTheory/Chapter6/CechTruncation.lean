@@ -45,8 +45,11 @@ colimit cone maps to it (`nonempty_rightMappingSpace_apex_of_isColimitDiagram`).
 This part uses only that `C` is a quasicategory and that `V` is a colimit of `U•`. It holds
 for every simplicial object `U•` and every cone over `U•` with apex `X`, so it does not need
 the semitopos hypotheses of HTT Definition 6.2.3.1. The first part, that `p₀` is a
-monomorphism, is not proved here. The pullback and colimit-comparison steps it needs are in
-`HigherToposTheory.Chapter6.ColimitTransformations`.
+monomorphism, is proved downstream. `CechTruncation.isTruncatedObject_apex_of_isCechNerveOf`
+(`Chapter6/CechMonomorphism`) derives it from a Cartesian transformation whose source is a colimit
+diagram, `Chapter6/CechDecalage` takes the shift of the Čech nerve for it, and
+`CechTruncation.isTruncation_of_isCechNerveOf` (`Chapter6/CechShiftedSquares`) states both parts
+for every Čech nerve.
 -/
 
 public section

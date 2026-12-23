@@ -264,8 +264,8 @@ theorem sheafDirectImage_sheafOpenRestriction :
     Category.id_comp]
 
 /-- **Restriction to an open subspace is left adjoint to the direct image**, for every open
-embedding of topological spaces and every quasicategory of coefficients. The unit is the
-restriction `F(U) ⟶ F(U ∩ j(V))`. -/
+embedding of topological spaces and every quasicategory of coefficients. The statement is that an
+adjunction exists. In the proof its unit is the restriction `F(U) ⟶ F(U ∩ j(V))`. -/
 theorem sheafOpenRestriction_isLeftAdjoint :
     IsQuasicategoryLeftAdjoint (sheafOpenRestriction hj C) (sheafDirectImage j C) :=
   isQuasicategoryLeftAdjoint_fullSubcategoryPre_of_le (imageOpens hj) (preimageOpens j) _ _
