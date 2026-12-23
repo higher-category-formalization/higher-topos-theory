@@ -21,14 +21,14 @@ examples and a non-example:
    non-constant binary products `X = P₀ × P₁` and `B = P₀ × P₂`, witness that both are ∞-topoi via
    `isInfinityTopos_pi`, verify projection morphisms and universal detection via
    `isLTopMorphism_pi_proj` and `isLTopMorphism_into_pi_iff`, and exercise `admitsSmallProducts_LTop`
-   and `preservesSmallProducts_LTop_ι`.
+   and `preservesSmallProducts_LTop_ι`. The product `P₀ × P₁` with its two projections is a
+   product cone in `LTop` (`exists_isLimitDiagram_LTop_productCone`).
 2. **Non-constant moving Joyal homotopy pullback (HTT Lemmas 5.4.5.4, 5.4.5.5, and 6.3.2.2):**
    The projection `p : P₀ × P₁ ⟶ P₀` is both a categorical fibration and an `LTop`-morphism, and
    `q : P₀ × P₂ ⟶ P₀` is an `LTop`-morphism. Their strict pullback square over `P₀` is Joyal
    homotopy Cartesian, gives a pullback limit cone in `largeCatInfinity.{0}` via
    `isLimitDiagram_largeCatInfinityPullbackCone`, induces Joyal homotopy Cartesian squares of
-   undercategories (`IsJoyalHomotopyCartesian.undercategory`), creates/detects colimits and limits
-   (`IsJoyalHomotopyCartesian.colimits`, `IsJoyalHomotopyCartesian.limits`), and has `LTop`-morphism
+   undercategories (`IsJoyalHomotopyCartesian.undercategory`), and has `LTop`-morphism
    projections detecting `LTop`-morphisms into the pullback (`isLTopMorphism_pullback_legs`,
    `isLTopMorphism_into_pullback_iff`).
 3. **Non-example for `IsLTopMorphism`:**
@@ -156,6 +156,16 @@ example :
     fun Z f ↦ isLTopMorphism_into_pi_iff (fun j : ULift.{1} (Fin 2) ↦ family01 j.down) f,
     admitsSmallProducts_LTop.{0},
     preservesSmallProducts_LTop_ι.{0}⟩
+
+/-- **Moving Example 1′ (HTT Proposition 6.3.2.1, last sentence):**
+The non-constant product `P(Δ⁰) × P(Δ¹)` together with its projections, as the strict product cone
+in `largeCatInfinity.{0}`, factors through `LTop.{0}` and is a product diagram there. -/
+example :
+    let C : ULift.{1} (Fin 2) → SmallQuasicategory.{1} := fun j ↦
+      ⟨family01 j.down, family01_quasicategory j.down⟩
+    ∃ q : simplicialLeftCone (nerve (Discrete (ULift.{2} (ULift.{1} (Fin 2))))) ⟶ LTop.{0},
+      q ≫ LTop.{0}.ι = largeCatInfinityProductCone C ∧ IsLimitDiagram q :=
+  exists_isLimitDiagram_LTop_productCone _ (fun j ↦ family01_topos j.down)
 
 /-- **Moving Example 2 (HTT Lemmas 5.4.5.4 & 5.4.5.5, Cat̂∞ pullbacks, and 6.3.2.2 detection):**
 The pullback of the non-constant projections `P(Δ⁰) × P(Δ¹) ⟶ P(Δ⁰)` (a categorical fibration and

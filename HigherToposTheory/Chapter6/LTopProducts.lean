@@ -23,7 +23,7 @@ import Mathlib.SetTheory.Cardinal.Regular
 /-!
 # Small products of ∞-topoi (HTT Proposition 6.3.2.1)
 
-This module proves [HTT Proposition 6.3.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=620):
+This module proves [HTT Proposition 6.3.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=621):
 1. Any `u`-small product `∏ᶜ X` of ∞-topoi in `SSet.{u + 1}` is again an ∞-topos; this is
    `isInfinityTopos_pi` of `HigherToposTheory.Chapter6.ProductInfinityTopos`, used here.
 2. The ∞-category `LTop.{u}` of ∞-topoi admits all `u`-small products
@@ -431,6 +431,76 @@ private theorem largeCatInfinityProductCone_factors_LTop {ι : Type u}
         have := NatTrans.naturality_apply q α.op x
         rw [← this]; exact hEdge _), Subcomplex.lift_ι _ _⟩
 
+/-- **HTT Proposition 6.3.2.1 (last sentence).** For a small family of ∞-topoi `C i`, the
+product `∏ C i` with its projections, i.e. the cone `largeCatInfinityProductCone C` in
+`Cat̂∞` (with apex `largeCatInfinityProductCone_point` and legs
+`largeCatInfinityProductCone_edge`), factors through `LTop.{u}` and is a product (limit)
+diagram there. -/
+theorem exists_isLimitDiagram_LTop_productCone {ι : Type u}
+    (C : ULift.{u + 1} ι → SmallQuasicategory.{u + 1})
+    (hC : ∀ i, IsInfinityTopos.{u, u + 1} (C i).1) :
+    ∃ q : simplicialLeftCone (nerve (Discrete (ULift.{u + 2} (ULift.{u + 1} ι)))) ⟶ LTop.{u},
+      q ≫ LTop.{u}.ι = largeCatInfinityProductCone C ∧ IsLimitDiagram q := by
+  let I := ULift.{u + 1} ι
+  let J := ULift.{u + 2} I
+  obtain ⟨qJ, hqJ⟩ := largeCatInfinityProductCone_factors_LTop C hC
+  refine ⟨qJ, hqJ, ?_⟩
+
+  let P : SmallQuasicategory.{u + 1} :=
+    ⟨∏ᶜ (fun i : I ↦ (C i).1), quasicategory_pi_of_factors (fun i ↦ (C i).2)⟩
+  have hPt : catInfinity.vertexEquiv (SSet.yonedaEquiv
+      (simplicialLeftConePoint.app (nerve (Discrete J)) ≫ qJ ≫ LTop.{u}.ι)) = P := by
+    rw [hqJ, largeCatInfinityProductCone_point, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  apply isLimitDiagram_LTop_of_detection qJ (by rw [hqJ]; exact isLimitDiagram_largeCatInfinityProductCone C)
+  intro Z hZ f hf
+  apply isLTopMorphism_of_eqToHom_right (congrArg Subtype.val hPt)
+  apply (isLTopMorphism_into_pi_iff (fun i : I ↦ (C i).1) _).2
+  intro i
+  let k : (nerve (Discrete J)) _⦋0⦌ := nerveEquiv.symm (Discrete.mk (ULift.up i))
+  have hfk := hf k
+  have hEdgeEq : leftConeEdge (qJ ≫ LTop.{u}.ι) k =
+      ((catInfinity.edgeEquiv P (C i)).symm (Limits.Pi.π (fun j : I ↦ (C j).1) i)).val := by
+    rw [hqJ]
+    exact largeCatInfinityProductCone_edge C k
+  have hSrcEq : (largeCatInfinity.{u}).δ (1 : Fin 2) (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k)) =
+      SSet.yonedaEquiv (simplicialLeftConePoint.app (nerve (Discrete J)) ≫ qJ ≫ LTop.{u}.ι) := by
+    rw [hEdgeEq, hqJ, largeCatInfinityProductCone_point]
+    have h1 := ((catInfinity.edgeEquiv P (C i)).symm (Limits.Pi.π (fun j : I ↦ (C j).1) i)).property.1
+    apply catInfinity.vertexEquiv.injective
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    change catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2)
+      (SSet.yonedaEquiv ((catInfinity.edgeEquiv P (C i)).symm (Limits.Pi.π (fun j : I ↦ (C j).1) i)).val)) = P
+    rw [← SSet.yonedaEquiv_naturality] at h1
+    exact h1
+  have hTgtEq : catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2)
+      (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k))) = C i := by
+    rw [hEdgeEq]
+    have h0 := ((catInfinity.edgeEquiv P (C i)).symm (Limits.Pi.π (fun j : I ↦ (C j).1) i)).property.2
+    rw [← SSet.yonedaEquiv_naturality] at h0
+    exact h0
+  have hFComp : f ≫ eqToHom (congrArg Subtype.val hPt) ≫ Limits.Pi.π (fun j : I ↦ (C j).1) i =
+      (f ≫ eqToHom (congrArg Subtype.val (congrArg catInfinity.vertexEquiv hSrcEq.symm)) ≫
+        catInfinityEdgeFunctor (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k))) ≫
+        eqToHom (congrArg Subtype.val hTgtEq) := by
+    have hFun : catInfinityEdgeFunctor (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k)) =
+        eqToHom (congrArg Subtype.val (congrArg catInfinity.vertexEquiv hSrcEq)) ≫
+        eqToHom (congrArg Subtype.val hPt) ≫ Limits.Pi.π (fun j : I ↦ (C j).1) i ≫
+        eqToHom (congrArg Subtype.val hTgtEq.symm) := by
+      have hSymm := catInfinity_edgeEquiv_symm_eqToHom (C₀' := P) (C₁' := C i) rfl rfl
+        (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k))
+        ((congrArg catInfinity.vertexEquiv hSrcEq).trans hPt) hTgtEq
+      rw [Equiv.symm_apply_apply] at hSymm
+      have hInj := (catInfinity.edgeEquiv P (C i)).symm.injective (Subtype.ext (hSymm.trans hEdgeEq))
+      have hRes := congrArg (fun m ↦ eqToHom (congrArg Subtype.val (congrArg catInfinity.vertexEquiv hSrcEq)) ≫
+        eqToHom (congrArg Subtype.val hPt) ≫ m ≫ eqToHom (congrArg Subtype.val hTgtEq.symm)) hInj
+      simpa only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
+        Category.id_comp, Category.comp_id] using hRes
+    rw [hFun]
+    simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.comp_id]
+  rw [Category.assoc, hFComp]
+  exact isLTopMorphism_of_eqToHom_right (congrArg Subtype.val hTgtEq.symm)
+    (by simpa only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id] using hfk)
+
 /-- **HTT Proposition 6.3.2.1 (existence of products in `LTop`).** The ∞-category `LTop.{u}`
 admits all `u`-small products, and every such product has a limit cone preserved by the
 inclusion `LTop.{u}.ι : LTop.{u} ⟶ largeCatInfinity.{u}`. -/
@@ -459,7 +529,7 @@ theorem exists_preserved_smallProduct_LTop (A : Type (u + 2)) [Small.{u} A]
     catInfinity.vertexEquiv (LTop.{u}.ι.app (op ⦋0⦌) (X (e.symm (ULift.up i))))
   have hC : ∀ i, IsInfinityTopos.{u, u + 1} (C i).1 := fun i ↦
     (mem_LTop_vertex_iff _).1 (X (e.symm (ULift.up i))).property
-  obtain ⟨qJ, hqJ⟩ := largeCatInfinityProductCone_factors_LTop C hC
+  obtain ⟨qJ, hqJ, hqJlim⟩ := exists_isLimitDiagram_LTop_productCone C hC
   let qA : simplicialLeftCone (nerve (Discrete A)) ⟶ LTop.{u} :=
     simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 2}) ×ₘ eNerve.hom) ≫ qJ
   have hqAIota : qA ≫ LTop.{u}.ι =
@@ -488,61 +558,7 @@ theorem exists_preserved_smallProduct_LTop (A : Type (u + 2)) [Small.{u} A]
     rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
     dsimp only [C]
     rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-  have hLimJ : IsLimitDiagram qJ := by
-    let P : SmallQuasicategory.{u + 1} :=
-      ⟨∏ᶜ (fun i : I ↦ (C i).1), quasicategory_pi_of_factors (fun i ↦ (C i).2)⟩
-    have hPt : catInfinity.vertexEquiv (SSet.yonedaEquiv
-        (simplicialLeftConePoint.app (nerve (Discrete J)) ≫ qJ ≫ LTop.{u}.ι)) = P := by
-      rw [hqJ, largeCatInfinityProductCone_point, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-    apply isLimitDiagram_LTop_of_detection qJ (by rw [hqJ]; exact isLimitDiagram_largeCatInfinityProductCone C)
-    intro Z hZ f hf
-    apply isLTopMorphism_of_eqToHom_right (congrArg Subtype.val hPt)
-    apply (isLTopMorphism_into_pi_iff (fun i : I ↦ (C i).1) _).2
-    intro i
-    let k : (nerve (Discrete J)) _⦋0⦌ := nerveEquiv.symm (Discrete.mk (ULift.up i))
-    have hfk := hf k
-    have hEdgeEq : leftConeEdge (qJ ≫ LTop.{u}.ι) k =
-        ((catInfinity.edgeEquiv P (C i)).symm (Limits.Pi.π (fun j : I ↦ (C j).1) i)).val := by
-      rw [hqJ]
-      exact largeCatInfinityProductCone_edge C k
-    have hSrcEq : (largeCatInfinity.{u}).δ (1 : Fin 2) (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k)) =
-        SSet.yonedaEquiv (simplicialLeftConePoint.app (nerve (Discrete J)) ≫ qJ ≫ LTop.{u}.ι) := by
-      rw [hEdgeEq, hqJ, largeCatInfinityProductCone_point]
-      have h1 := ((catInfinity.edgeEquiv P (C i)).symm (Limits.Pi.π (fun j : I ↦ (C j).1) i)).property.1
-      apply catInfinity.vertexEquiv.injective
-      rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-      change catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2)
-        (SSet.yonedaEquiv ((catInfinity.edgeEquiv P (C i)).symm (Limits.Pi.π (fun j : I ↦ (C j).1) i)).val)) = P
-      rw [← SSet.yonedaEquiv_naturality] at h1
-      exact h1
-    have hTgtEq : catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2)
-        (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k))) = C i := by
-      rw [hEdgeEq]
-      have h0 := ((catInfinity.edgeEquiv P (C i)).symm (Limits.Pi.π (fun j : I ↦ (C j).1) i)).property.2
-      rw [← SSet.yonedaEquiv_naturality] at h0
-      exact h0
-    have hFComp : f ≫ eqToHom (congrArg Subtype.val hPt) ≫ Limits.Pi.π (fun j : I ↦ (C j).1) i =
-        (f ≫ eqToHom (congrArg Subtype.val (congrArg catInfinity.vertexEquiv hSrcEq.symm)) ≫
-          catInfinityEdgeFunctor (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k))) ≫
-          eqToHom (congrArg Subtype.val hTgtEq) := by
-      have hFun : catInfinityEdgeFunctor (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k)) =
-          eqToHom (congrArg Subtype.val (congrArg catInfinity.vertexEquiv hSrcEq)) ≫
-          eqToHom (congrArg Subtype.val hPt) ≫ Limits.Pi.π (fun j : I ↦ (C j).1) i ≫
-          eqToHom (congrArg Subtype.val hTgtEq.symm) := by
-        have hSymm := catInfinity_edgeEquiv_symm_eqToHom (C₀' := P) (C₁' := C i) rfl rfl
-          (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k))
-          ((congrArg catInfinity.vertexEquiv hSrcEq).trans hPt) hTgtEq
-        rw [Equiv.symm_apply_apply] at hSymm
-        have hInj := (catInfinity.edgeEquiv P (C i)).symm.injective (Subtype.ext (hSymm.trans hEdgeEq))
-        have hRes := congrArg (fun m ↦ eqToHom (congrArg Subtype.val (congrArg catInfinity.vertexEquiv hSrcEq)) ≫
-          eqToHom (congrArg Subtype.val hPt) ≫ m ≫ eqToHom (congrArg Subtype.val hTgtEq.symm)) hInj
-        simpa only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-          Category.id_comp, Category.comp_id] using hRes
-      rw [hFun]
-      simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.comp_id]
-    rw [Category.assoc, hFComp]
-    exact isLTopMorphism_of_eqToHom_right (congrArg Subtype.val hTgtEq.symm)
-      (by simpa only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id] using hfk)
+  have hLimJ : IsLimitDiagram qJ := hqJlim
   have hTransport {S : SSet.{u + 2}} (r : simplicialLeftCone (nerve (Discrete J)) ⟶ S)
       (hr : IsLimitDiagram r) :
       IsLimitDiagram (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 2}) ×ₘ eNerve.hom) ≫ r) := by

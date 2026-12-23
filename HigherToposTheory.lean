@@ -427,6 +427,7 @@ public import HigherToposTheory.Chapter2.CovariantPerfectness
 public import HigherToposTheory.Chapter2.CovariantModelCategory
 public import HigherToposTheory.Chapter2.CovariantQuillenBaseChange
 public import HigherToposTheory.Chapter2.CovariantSimplicialModel
+public import HigherToposTheory.Chapter2.CovariantBaseChangeEquivalence
 public import HigherToposTheory.Chapter2.ContravariantModelCategory
 public import HigherToposTheory.Chapter2.ContravariantSimplicialModel
 public import HigherToposTheory.Chapter2.ContravariantEnrichedHom
@@ -499,6 +500,7 @@ public import HigherToposTheory.Chapter3.MarkedSliceQuillenChain
 public import HigherToposTheory.Chapter3.MarkedAnodyne
 public import HigherToposTheory.Chapter3.MarkedHornSliceGenerators
 public import HigherToposTheory.Chapter3.MarkedStraighteningAnodyne
+public import HigherToposTheory.Chapter3.MarkedStraighteningQuillenEquivalence
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter3.RelativeNerve
 public import HigherToposTheory.Chapter3.RelativeNerveBaseChange
@@ -1217,6 +1219,7 @@ public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 public import HigherToposTheory.Chapter5.StronglySaturatedClosure
 public import HigherToposTheory.Chapter5.SaturatedArrowRetracts
 public import HigherToposTheory.Chapter5.SaturatedClosure
+public import HigherToposTheory.Chapter5.SaturatedOrdinaryNerveWeakSaturation
 public import HigherToposTheory.Chapter5.StronglySaturatedPreimages
 public import HigherToposTheory.Chapter5.StronglySaturatedSpaceTensor
 public import HigherToposTheory.Chapter5.StronglySaturatedUndercategories
@@ -1277,6 +1280,7 @@ public import HigherToposTheory.Chapter6.ColimitTransformations
 public import HigherToposTheory.Chapter6.MonomorphismCriteria
 public import HigherToposTheory.Chapter6.CechMonomorphism
 public import HigherToposTheory.Chapter6.CechDecalage
+public import HigherToposTheory.Chapter6.SquareShapeCharts
 public import HigherToposTheory.Chapter6.SquareShapeComparison
 public import HigherToposTheory.Chapter6.CechShiftedSquares
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismDescent
@@ -1343,6 +1347,7 @@ public import HigherToposTheory.Chapter7.InitialSourceMonomorphisms
 public import HigherToposTheory.Chapter7.EckmannHiltonGroupObjects
 public import HigherToposTheory.Chapter7.ClosedComplementLocality
 public import HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
+public import HigherToposTheory.Chapter7.ClosedComplementSubtopos
 public import HigherToposTheory.Chapter7.ClosedComplementClassOrder
 public import HigherToposTheory.Chapter7.HomotopyDimension
 public import HigherToposTheory.Chapter7.HeytingVanishing
@@ -1663,3 +1668,11 @@ public import HigherToposTheory.Chapter7.HypercompleteGlobalSections
 public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
+public import HigherToposTheory.Chapter6.CotopologicalLocalizations
+public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
+public import HigherToposTheory.Chapter6.SliceProducts
+public import HigherToposTheory.Chapter6.SphereHomotopyGroups
+public import HigherToposTheory.Chapter6.SphereHomotopyGroupsDiagonal
+public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos
+public import HigherToposTheory.Chapter6.SphereHomotopyGroupsInverseImage
+public import HigherToposTheory.Chapter6.SphereHomotopyGroupsZero
