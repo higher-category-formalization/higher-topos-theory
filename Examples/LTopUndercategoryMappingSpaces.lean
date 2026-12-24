@@ -125,6 +125,7 @@ theorem component_ne_of_matchesSections {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     (m' : σ'.MatchesSections h' (sliceUnitSection η) β')
     (hne : HomotopyCategory.homMk a ≠ HomotopyCategory.homMk a') :
     π₀.mk (SSet.yonedaEquiv σ) ≠ π₀.mk (SSet.yonedaEquiv σ') := by
+  have := π.targetTopos.quasicategory_ambient
   intro e
   obtain ⟨γ, hγ, hγ'⟩ :=
     (component_eq_iff_exists_matchesSections π η hη ρ θ hθ σ σ' h h').1 e
