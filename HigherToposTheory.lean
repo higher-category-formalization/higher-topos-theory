@@ -1888,6 +1888,8 @@ public import HigherToposTheory.Chapter7.HomotopyGroupCommGrp
 public import HigherToposTheory.Chapter7.HomotopyGroupLoopObjects
 public import HigherToposTheory.Chapter7.SlicePullbackFunctors
 public import HigherToposTheory.Foundations.NaturalMonoidStructures
+public import HigherToposTheory.Foundations.PathTorsorComparison
+public import HigherToposTheory.Foundations.TorsorGroupComparison
 public import HigherToposTheory.Chapter7.EilenbergMacLaneClassification
 public import HigherToposTheory.Chapter7.NervePointedObjects
 public import HigherToposTheory.Chapter5.AdjunctionFullSubcategories
