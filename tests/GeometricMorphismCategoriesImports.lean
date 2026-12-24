@@ -8,7 +8,7 @@ open HigherToposTheory
 example : List Lean.Name :=
   [``IsGeometricPushforward, ``IsAlgebraicMorphismMap, ``geometricMorphisms,
     ``algebraicMorphisms, ``geometricMorphisms_quasicategory, ``algebraicMorphisms_quasicategory,
-    ``exists_algebraicToGeometricEquivalence, ``internalComp, ``geometricPostcomposition,
+    ``exists_algebraicToGeometricEquivalence_of_section, ``internalComp, ``geometricPostcomposition,
     ``algebraicPrecomposition, ``geometricPostcomposition_eval, ``algebraicPrecomposition_eval,
     ``exists_paired_of_geometric, ``exists_paired_of_algebraic, ``exists_composePaired,
     ``categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposition]

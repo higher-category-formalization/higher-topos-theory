@@ -30,6 +30,7 @@ import all HigherToposTheory.Chapter5.PresheafAmbient
 import all HigherToposTheory.Chapter5.PrintedOppositeYonedaRestriction
 import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
 import all HigherToposTheory.Chapter6.GeometricMorphismCategories
+import all HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 import all HigherToposTheory.Chapter6.PresheafLeftExactness
 
 /-!
