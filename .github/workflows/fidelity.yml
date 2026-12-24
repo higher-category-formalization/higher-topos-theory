@@ -1,0 +1,27 @@
+name: Statement fidelity pilot
+on:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compare the merge candidate with its first parent
+        shell: bash
+        run: |
+          git show HEAD^1:ci/fidelity.py > "$RUNNER_TEMP/base.py" || {
+            if git cat-file -e HEAD^1:ci/fidelity.py; then exit 1; fi
+            echo "Introducing the pilot. Inspect its own results separately."
+            python3 -I ci/fidelity.py HEAD^1 HEAD
+            exit
+          }
+          python3 -I "$RUNNER_TEMP/base.py" HEAD^1 HEAD
+      - name: Test the candidate harness
+        run: python3 -B -m unittest tests.test_fidelity
