@@ -61,7 +61,8 @@ abbrev nerveIsoEdge (p : x ⟶ y) : Edge (i.hom.app (op ⦋0⦌) (simplicialNerv
     (i.hom.app (op ⦋0⦌) (simplicialNerveVertex y)) :=
   (simplicialNerveEdge p).map i.hom
 
-private def arrowNerveEdge (p : x ⟶ y) : CoherentNerveEdge (C := B) x y :=
+/-- The edge of `N(B)` given by an arrow of `B`, as a coherent nerve edge. -/
+@[expose] def arrowNerveEdge (p : x ⟶ y) : CoherentNerveEdge (C := B) x y :=
   ⟨SSet.yonedaEquiv.symm (simplicialNerveEdge p).edge,
     ⟨(coherentNerveEdge_source _).trans (congrArg (fun s ↦ EnrichedFunctor.obj s
       coherentIntervalSource) 
@@ -94,10 +95,11 @@ private theorem coherentNerveEdgeEquiv_arrowNerveEdge (p : x ⟶ y) :
   refine (eHomEquiv_thickeningFunctorHom (C := ForgetEnrichment SSet.{u} B) _ _).symm.trans ?_
   exact congrArg (eHomEquiv SSet.{u}) (simplicialNerveEdgeHom_ordinaryToSimplicialNerve p)
 
-private abbrev nerveIsoOp : C.op ≅ simplicialNerveFunctor.obj (NativeCoherentOpposite.O B) :=
+/-- The isomorphism of `C.op` with the coherent nerve of the opposite of `B`, for `C ≅ N(B)`. -/
+abbrev nerveIsoOp : C.op ≅ simplicialNerveFunctor.obj (NativeCoherentOpposite.O B) :=
   opFunctor.mapIso i.symm ≪≫ coherentNerveOpIso B
 
-private theorem opEdgeMap_nerveIsoEdge (p : x ⟶ y) :
+theorem opEdgeMap_nerveIsoEdge (p : x ⟶ y) :
     opEdgeMap (SSet.yonedaEquiv.symm (nerveIsoEdge i p).edge) ≫ (nerveIsoOp i).hom =
       (arrowNerveEdge p).op.val := by
   have h : SSet.yonedaEquiv.symm (nerveIsoEdge i p).edge =
@@ -129,13 +131,13 @@ private theorem yonedaEquiv_opposite_iso {p : (Δ[0] : SSet.{u}) ⟶ C}
   simp only [Category.assoc]
   rfl
 
-private theorem coherentNerveEdgeOfPoint_eHomEquiv (p : x ⟶ y) :
+theorem coherentNerveEdgeOfPoint_eHomEquiv (p : x ⟶ y) :
     coherentNerveEdgeOfPoint (C := NativeCoherentOpposite.O B) (b := .op y) (c := .op x)
       (eHomEquiv SSet.{u} p) = (arrowNerveEdge p).op := by
   refine (coherentNerveEdgeOfPoint_eq _).trans ((Equiv.symm_apply_eq _).2 ?_)
   exact ((coherentNerveEdgeEquiv_op _).trans (coherentNerveEdgeEquiv_arrowNerveEdge p)).symm
 
-private theorem const_eHomEquiv (p : x ⟶ y) :
+theorem const_eHomEquiv (p : x ⟶ y) :
     (SSet.const ((eHomEquiv SSet.{u} p).app (op ⦋0⦌) PUnit.unit) :
       (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y)) =
       SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv (C := NativeCoherentOpposite.O B)
@@ -212,17 +214,21 @@ def undercategoryHomotopy {p : x ⟶ y} {φ : x ⟶ z} (t : (Δ[0] : SSet.{u}) �
 
 /-- *The canonical comparison* of the fibre of `q` over `φ` with the mapping space from `p` to `φ`
 in `C_{x/}`, where `k : Hom(y, z) ⟶ E` and `q : E ⟶ Hom(x, z)` factor the composition with `p`.
-Up to homotopy, the map `Θ` is the composite of the following maps for the opposite category:
+The opposite of `C` is the coherent nerve of the opposite `A` of `B` (`nerveIsoOp`), and the
+composition with `p` in `B` is the postcomposition with `p` in `A`. The property means that `Θ` is
+`IsArrowComparison` for `A`, `p`, `φ`, `k` and `q`; the factor `eqToHom` only rewrites the point `φ`
+of `Hom(x, z)`. So `Θ` is homotopic to the composite of the following maps:
 
 - the comparison of the fibre of `q` with the fibre of the space of triangles with last edge `p`,
   determined by `k` and the strict composition triangles (`IsFibreComparison`,
   `strictCompositionTriangle`),
-- the isomorphism of this fibre with the opposite of the homotopy fibre of the precomposition,
+- the isomorphism of this fibre with the opposite of the homotopy fibre of the precomposition
+  (`precompositionFiberOpIso`),
 - the natural isomorphism of a space with its opposite (`oppositeKanIso`),
 - the isomorphism of the homotopy fibre with the mapping space (`precompositionFiberIso`).
 
 These maps determine `Θ` up to homotopy (`IsUndercategoryComparison.unique`). -/
-def IsUndercategoryComparison (p : x ⟶ y) (φ : x ⟶ z) {E : SSet.{u}}
+@[expose] def IsUndercategoryComparison (p : x ⟶ y) (φ : x ⟶ z) {E : SSet.{u}}
     (k : (y ⟶[SSet.{u}] z) ⟶ E) (q : E ⟶ (x ⟶[SSet.{u}] z))
     (Θ : pullback q (SSet.const ((eHomEquiv SSet.{u} φ).app (op ⦋0⦌) PUnit.unit) :
           (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z)) ⟶

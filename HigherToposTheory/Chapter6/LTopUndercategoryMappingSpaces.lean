@@ -297,8 +297,20 @@ theorem LTopUnderPoint.MatchesSections.congr {X A Z : LTopStrict.{u}} {p : X.val
   obtain ⟨s, hs⟩ := h₁
   exact ⟨s, hβ ▸ hs⟩
 
-/-- *The canonical comparison in the undercategory of `LTop`.* This is `IsUndercategoryComparison`
-for the evaluation `ψ ↦ (p ≫ ψ, ψ(α))` and the projection from the pairs `(φ, β)` to `φ`. -/
+/-- *The canonical comparison in the undercategory of `LTop`.* The property is
+`IsUndercategoryComparison` with the following data:
+
+- the coherent nerve is `LTop`, by `lTopNerveIso`,
+- the arrows are `p : X ⟶ A` and `φ : X ⟶ Z`, as arrows of `lTopSimplicial` (`LTopStrict.hom`),
+- `k : Hom(A, Z) ⟶ E` is the evaluation `ψ ↦ (p ≫ ψ, ψ(α))` (`lTopSectionEvaluation`), where `E` is
+  the space of the pairs of an inverse image functor `φ' : X ⟶ Z` and a section `1 ⟶ φ'(U)`,
+- `q : E ⟶ Hom(X, Z)` is the projection to `φ'` (`lTopSectionPairsProjection`).
+
+So `Θ` is homotopic to the composite of the comparison of the fibres of `E` and of the space of
+triangles with first edge `p` (`IsFibreComparison`), the isomorphism of the latter with the opposite
+of a homotopy fibre of the composition with `p`, the natural isomorphism of a space with its
+opposite, and the isomorphism `precompositionFiberIso` with the mapping space. This determines `Θ`
+up to homotopy (`IsLTopUnderComparison.unique`). -/
 def IsLTopUnderComparison {X A : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
     (hp : IsInverseImageFunctor p) {U : X.val.1 _⦋0⦌} {o : A.val.1 _⦋0⦌}
     (α : Edge o (p.app (op ⦋0⦌) U)) (ho : IsFinal A.val.1 o) (Z : LTopStrict.{u})

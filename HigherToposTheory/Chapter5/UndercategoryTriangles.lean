@@ -337,10 +337,15 @@ private theorem postcompositionTriangle_compositionSpaceOpIso
 
 include hf hg in
 /-- *The comparison of the mapping spaces of an undercategory with the homotopy fibres of a
-composition*, for maps with a named source `p₀`. The map `Θ` is homotopic to the comparison of the
-homotopy fibres of the precomposition, followed by the canonical isomorphism with the mapping
-space. -/
-def IsArrowComparison {p₀ : (Δ[0] : SSet.{u}) ⟶ C} (h₁ : sourcePoint ≫ arrowCone f = p₀)
+composition*, for edges `f` and `g` of `C` with a named source `p₀`. Here `C.op ≅ N(A)`, and `f` and
+`g` are given by the arrows `u : b ⟶ c` and `w : a ⟶ c` of `A`. The property means: there is a map
+`Θ₀` from the fibre of `q` over `w` to the homotopy fibre over `g` of the precomposition with `f`,
+such that
+
+- `Θ₀` is the comparison `IsPrecompositionComparison` for `k` and `q`, and
+- `Θ` is homotopic to `Θ₀` followed by the isomorphism `precompositionFiberIso` with the mapping
+  space from `f` to `g`. The last factor `eqToHom` replaces the source of `f` by `p₀`. -/
+@[expose] def IsArrowComparison {p₀ : (Δ[0] : SSet.{u}) ⟶ C} (h₁ : sourcePoint ≫ arrowCone f = p₀)
     (h₂ : sourcePoint ≫ arrowCone g = p₀) {E : SSet.{u}} (k : (a ⟶[SSet.{u}] b) ⟶ E)
     (q : E ⟶ (a ⟶[SSet.{u}] c))
     (Θ : pullback q (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w)) ⟶
