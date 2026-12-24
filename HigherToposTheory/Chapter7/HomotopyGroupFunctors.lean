@@ -104,7 +104,8 @@ private theorem isPullbackSquare_restrict (hC : AdmitsFiniteColimits C.op) (r : 
     IsPullbackSquare (S ≫ restrict r C) :=
   SliceClassification.isPullbackSquare_functor_of_pointwise fun z ↦ by
     rw [Category.assoc, SliceClassification.pre_evaluation]
-    exact SliceClassification.isPullbackSquare_evaluation (isCartesianFibration_target_of_admits hC) hS _
+    exact SliceClassification.isPullbackSquare_evaluation
+      (isCartesianFibration_target_of_admits hC) hS _
 
 omit [C.Quasicategory] in
 private theorem restrict_functionSpaceVertexEquiv (r : Z' ⟶ Z) (F : Z ⟶ C) :

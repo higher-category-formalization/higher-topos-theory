@@ -21,7 +21,7 @@ example : List Lean.Name :=
 -- On homotopy categories, `p` is an equivalence from connected pointed objects to group objects.
 example {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) :
     letI := hX.connectivityAmbient.quasicategory
-    (mapHomotopyCategory
-      (cechUnderlyingGroupoidConnectedPointedToGroupObjects hX.connectivityAmbient)).IsEquivalence :=
+    (mapHomotopyCategory (cechUnderlyingGroupoidConnectedPointedToGroupObjects
+      hX.connectivityAmbient)).IsEquivalence :=
   have := hX.connectivityAmbient.quasicategory
   hX.isCategoricalEquivalence_connectedPointed_groupObjects.isEquivalence_mapHomotopyCategory

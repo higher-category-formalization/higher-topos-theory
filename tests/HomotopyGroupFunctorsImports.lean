@@ -18,7 +18,7 @@ example : List Lean.Name :=
     ``IsInfinityTopos.exists_isPointedHomotopyGroupFunctor,
     ``IsInfinityTopos.exists_homotopyGroupFunctor]
 
--- The restriction of a functor `πₙ` on `X_*` to the Eilenberg-MacLane objects of degree `n` is `Ωⁿ`.
+-- On Eilenberg-MacLane objects of degree `n` every functor `πₙ` on `X_*` restricts to `Ωⁿ`.
 example {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X) (n : ℕ)
     (k : (∂Δ[n + 1] : SSet.{u + 1}) _⦋0⦌)
     {P : (pointedObjects X : SSet.{u + 1}) ⟶ (pointedObjects X : SSet.{u + 1})}
