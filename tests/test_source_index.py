@@ -19,6 +19,12 @@ class LedgerTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "unknown status"):
             read_ledger(io.StringIO(HEADER + ROW.replace("planned", "typo") + ",\n"))
 
+    def test_malformed_headers(self):
+        for bad in (HEADER.rstrip() + ",status\n", HEADER.replace("kind", ""),
+                    HEADER.replace("kind", "status"), HEADER.replace("kind,", "")):
+            with self.subTest(header=bad), self.assertRaisesRegex(SystemExit, "canonical ledger"):
+                read_ledger(io.StringIO(bad + ROW + ",note\n"))
+
     def test_wrong_field_count(self):
         for row, count in [(ROW + ",unquoted,comma", 9), (ROW, 7)]:
             with self.subTest(row=row):

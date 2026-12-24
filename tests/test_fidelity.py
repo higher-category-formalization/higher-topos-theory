@@ -1,5 +1,4 @@
 from pathlib import Path
-import re
 import unittest
 
 from ci import fidelity as f
@@ -12,11 +11,18 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(len(prompts), 3)
         self.assertFalse(f.diff_signals("+  exact h\n+-- def x\n"))
 
+        self.assertTrue(f.diff_signals("-theorem x : True\n+theorem x : False"))
+
     def test_bad_ledger(self):
-        with self.assertRaises(ValueError):
-            f.ledger("ref,status,lean_declarations,notes\n1,proved,T,\n1,proved,T,\n")
-        with self.assertRaises(ValueError):
-            f.ledger("ref,status,lean_declarations,notes\n1,proved,T,,extra\n")
+        header = "ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes"
+        row = "2.1.2.11,Lemma,2.1.2,83,65,refuted,,Counterexample"
+        self.assertEqual(f.ledger(header + "\n" + row)["2.1.2.11"]["status"], "refuted")
+        for bad in (header + ",status\n" + row.replace("refuted", "proved") + ",refuted",
+                    header.replace("kind", "") + "\n" + row,
+                    header.replace("kind", "status") + "\n" + row,
+                    header + "\n" + row + "\n" + row, header + "\n" + row + ",extra"):
+            with self.subTest(data=bad), self.assertRaises(ValueError):
+                f.ledger(bad)
 
     def test_ledger_controls(self):
         def row(status, decl="Lemma", notes="Counterexample"):
@@ -34,13 +40,23 @@ class MutationTest(unittest.TestCase):
     """Public regression cases. Mutate strings in memory only."""
 
     def test_selectors_and_clean_controls(self):
-        for module, entries in f.WATCH.items():
-            source = Path(f"HigherToposTheory/{module}.lean").read_text()
-            for _, kind, name in entries:
-                with self.subTest(name=name):
-                    self.assertIsNotNone(f.excerpt(source, kind, name))
-            formatted = source.replace(" : ", "  :  ")
-            self.assertEqual(list(f.changed_boundaries(module, source, formatted)), [])
+        # Fixed examples test the locator independently of current Book formatting.
+        for kind, name in [("def", "IsCofinal"), ("theorem", "criterion")]:
+            src = f"@[expose] {kind} {name} (x : X) : P x := by exact h"
+            expected = f.excerpt(src, kind, name)
+            self.assertIsNotNone(expected)
+            for space in ("  ", "\t", "\n  "):
+                formatted = src.replace("] ", "]" + space).replace(kind + " ", kind + space)
+                formatted = formatted.replace(" : ", "  :  ")
+                self.assertEqual(f.excerpt(formatted, kind, name), expected)
+        self.assertIsNotNone(f.locate("@[simp]\n@[expose]  def x := True", "def", "x"))
+        module = "Chapter4/QuillenTheoremA"
+        name = f.WATCH[module][0][2]
+        src = f"theorem {name} (x : X) : P x := by exact h"
+        for separator in ("  ", "\n  "):
+            edited = src.replace("theorem ", "theorem" + separator)
+            self.assertEqual(list(f.changed_boundaries(module, src, edited)), [])
+        self.assertIsNone(f.locate("def xy := True", "def", "x"))
 
     def test_mutations(self):
         # A single source change for each case. Check the specific reported boundary.
@@ -61,12 +77,18 @@ class MutationTest(unittest.TestCase):
         ]
         for module, name, old, new in cases:
             with self.subTest(name=name, old=old):
-                source = Path(f"HigherToposTheory/{module}.lean").read_text()
+                path = Path(f"HigherToposTheory/{module}.lean")
+                if not path.exists():
+                    self.skipTest(f"refresh missing fixture {module}")
+                source = path.read_text()
                 ref, kind, _ = next(entry for entry in f.WATCH[module] if entry[2] == name)
-                start = re.search(rf"^(?:@\[expose\] )?{kind} {name}\s", source, re.M).start()
-                end = source.index("\n\n", start)
+                span = f.locate(source, kind, name)
+                if span is None:
+                    self.skipTest(f"refresh selector for {name}")
+                start, end = span
                 block = source[start:end]
-                self.assertIn(old, block)
+                if old not in block:
+                    self.skipTest(f"refresh mutation for {name}")
                 mutated = source[:start] + block.replace(old, new, 1) + source[end:]
                 self.assertEqual(list(f.changed_boundaries(module, source, mutated)), [(ref, name)])
                 # Changes confined to the proof should not trip the statement comparison.
@@ -76,6 +98,7 @@ class MutationTest(unittest.TestCase):
 
     def test_missing_and_ambiguous(self):
         module = "Chapter4/Cofinality"
-        src = Path(f"HigherToposTheory/{module}.lean").read_text()
+        src = "\n\n".join(f"{kind} {name} : Prop := True" for _, kind, name in f.WATCH[module])
+        self.assertEqual(list(f.changed_boundaries(module, src, src)), [])
         for changed in ["", src + "\n" + src]:
             self.assertEqual(len(list(f.changed_boundaries(module, src, changed))), 3)

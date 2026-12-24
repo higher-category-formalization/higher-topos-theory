@@ -30,9 +30,11 @@ def blob(rev, path):
 
 def ledger(source):
     reader = csv.DictReader(io.StringIO(source, newline=""), strict=True)
-    required = {"ref", "status", "lean_declarations", "notes"}
-    if not reader.fieldnames or not required.issubset(reader.fieldnames):
-        raise ValueError("incomplete ledger header")
+    # This script runs in isolation from the candidate checkout in pull requests.
+    expected = ["ref", "kind", "subsection", "pdf_page", "printed_page", "status",
+                "lean_declarations", "notes"]
+    if reader.fieldnames != expected:
+        raise ValueError("expected the eight canonical ledger columns in order")
     rows = {}
     for row in reader:
         ref = row["ref"]
@@ -56,6 +58,8 @@ def ledger_diff(old, new):
         if status != row["status"]:
             if status == "refuted" and row["status"] in COVERED:
                 errors.append(f"{ref} refuted → covered. Keep repairs separate or resolve the source dispute.")
+            elif status == "refuted":
+                review.append(f"{ref} refuted → {row['status']} — revisit the original counterexample")
             else:
                 review.append(f"{ref} {status} → {row['status']}")
         elif row != before:
@@ -85,6 +89,8 @@ def diff_signals(patch):
             review.append("inspect options, attributes, instances or trust changes")
     if removed - added:
         review.append(f"check callers of {len(removed - added)} removed or renamed theorem(s)")
+    if removed & added:
+        review.append(f"inspect edits to {len(removed & added)} existing theorem declaration line(s)")
     if counts:
         review.append("review added or edited definition lines " +
                       ", ".join(f"{k} × {v}" for k, v in sorted(counts.items())))
@@ -119,13 +125,24 @@ WATCH = {
 }
 
 
-def excerpt(source, kind, name):
-    """Read just the simple declarations listed above. Fail visibly on ambiguity."""
-    matches = list(re.finditer(r"^(?:@\[expose\] )?" + kind + " " + re.escape(name)
-                               + r"(?=\s)", source, re.M))
+def locate(source, kind, name):
+    """Locate one simple watched declaration, tolerating wrapped attributes and names."""
+    pattern = (r"^[ \t]*(?:@\[[^\]\n]*\]\s*)*" + re.escape(kind) +
+               r"\s+" + re.escape(name) + r"(?=\s)")
+    matches = list(re.finditer(pattern, source, re.M))
     if len(matches) != 1:
         return None
-    block = source[matches[0].start():].split("\n\n", 1)[0]
+    start = matches[0].start()
+    end = source.find("\n\n", matches[0].end())
+    return start, len(source) if end < 0 else end
+
+
+def excerpt(source, kind, name):
+    """Read just the simple declarations listed above. Fail visibly on ambiguity."""
+    span = locate(source, kind, name)
+    if span is None:
+        return None
+    block = source[slice(*span)]
     if ":=" not in block:
         return None
     if kind == "theorem":

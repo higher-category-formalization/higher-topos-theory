@@ -33,7 +33,9 @@ These are selected paths through the proofs. A change prompts reinspection of th
 
 ## Testing the reviewer
 
-Run `python3 -B -m unittest tests.test_fidelity -v`. Seven changes are made in memory, including a change to each definition body, loss of one implication and a reversed slice. The tests also exercise formatting, proof-only edits, missing declarations and duplicate selectors. A notification means that text changed. Some edits would fail elaboration. This is a regression test of the detector, **not a measure of reviewer accuracy**.
+Run `python3 -B -m unittest tests.test_fidelity -v`. A moved selector or stale edit fixture is reported as a skipped case to refresh. Only count mutations actually exercised. A missing or ambiguous watched declaration prompts review when its file changes. The ledger readers require the eight canonical columns in order. The direct transition rule does not preserve the entire status history. Inspect earlier counterexamples on every exit from refuted, including a move back to planned.
+
+Seven changes are made in memory, including a change to each definition body, loss of one implication and a reversed slice. The tests also exercise formatting, proof-only edits, missing declarations and duplicate selectors. A notification means that text changed. Some edits would fail elaboration. This is a regression test of the detector, **not a measure of reviewer accuracy**.
 
 For a separate blinded exercise, give a reader the edition and one candidate statement per passage. Ask for the relevant hypotheses, conclusion, a discriminating example, and a judgment with confidence before revealing the Book implementation or the key below. Another organizer should randomize assignments, retain unchanged controls, and keep new held-out cases out of the public test set.
 
