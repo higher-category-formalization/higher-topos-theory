@@ -1,0 +1,54 @@
+name: Attested Book cache
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'higher-category-formalization/higher-topos-theory' &&
+      github.ref == 'refs/heads/main' &&
+      (vars.HTT_CACHE_MODE == 'publish' ||
+       (github.event_name == 'workflow_dispatch' && vars.HTT_CACHE_MODE == 'pilot'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.pack.outputs.digest }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Install elan and compression tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan zstd
+          df -h .
+      - name: Check pins, build, audit and package Book modules
+        id: pack
+        run: python3 -B -m ci.book_cache
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: htt-${{ github.sha }}-linux-x64-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/htt-cache/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+  attest:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-name: htt-${{ github.sha }}-linux-x64.tar.zst
+          subject-digest: ${{ needs.build.outputs.digest }}
