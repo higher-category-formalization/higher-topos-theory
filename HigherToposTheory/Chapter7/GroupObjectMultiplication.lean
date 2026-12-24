@@ -72,6 +72,19 @@ theorem HasFaceMultiplication.of_map {A : Type u'} [Category.{v'} A] [CartesianM
     rfl
   rw [Functor.map_mul, key, key, key, hi]
 
+/-- A monoidal functor preserves the property. -/
+theorem HasFaceMultiplication.map {A : Type u'} [Category.{v'} A] [CartesianMonoidalCategory A]
+    (F : B ⥤ A) [F.Monoidal] {S : SimplicialObject B} {G : B} [MonObj G]
+    (h : HasFaceMultiplication S G) :
+    letI := F.monObjObj G
+    HasFaceMultiplication (S ⋙ F) (F.obj G) := by
+  let _ := F.monObjObj G
+  obtain ⟨i, hi⟩ := h
+  refine ⟨F.mapIso i, ?_⟩
+  have key (k : Fin 3) : SimplicialObject.δ (S ⋙ F) k ≫ (F.mapIso i).hom = F.map (S.δ k ≫ i.hom) :=
+    (F.map_comp _ _).symm
+  rw [key, key, key, ← Functor.map_mul, hi]
+
 end Multiplication
 
 /-! ### The bar construction -/

@@ -2065,6 +2065,7 @@ public import HigherToposTheory.Chapter7.GeometricMorphismImageTopos
 public import HigherToposTheory.Chapter7.GroupObjectMultiplication
 public import HigherToposTheory.Chapter7.CechNerveSliceLift
 public import HigherToposTheory.Chapter7.CechNerveSliceFaces
+public import HigherToposTheory.Chapter7.LoopGroupComparison
 public import HigherToposTheory.Chapter5.PosetNerveCompactObjects
 public import HigherToposTheory.Chapter5.IndPosets
 public import HigherToposTheory.Chapter5.PostnikovTowers
