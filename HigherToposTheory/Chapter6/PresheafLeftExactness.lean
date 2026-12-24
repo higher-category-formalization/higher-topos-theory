@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter6.GeometricMorphismCategories
+public import HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 public import HigherToposTheory.Chapter5.PresheafAmbient
 public import HigherToposTheory.Chapter5.FilteredSpaceLimitPreservation
 public import HigherToposTheory.Chapter5.IndObjects

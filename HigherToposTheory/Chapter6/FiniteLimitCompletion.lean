@@ -13,6 +13,7 @@ import LeanFormalizations.Quasicategories.FilteredUniverse
 import LeanFormalizations.Quasicategories.RightExactInitialVertices
 import LeanFormalizations.Quasicategories.RightExactUndercategories
 import all HigherToposTheory.Chapter6.GeometricMorphismCategories
+import all HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 import all HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
 import all HigherToposTheory.Chapter6.PresheafLeftExactness
 
