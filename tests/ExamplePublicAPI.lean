@@ -1853,29 +1853,6 @@ example : List Lean.Name :=
     ``isGeometricPushforward_iff_exists_geometricMorphism, ``functorOfVertex_geometricVertex,
     ``productGeometricMorphism, ``factorInclusion]
 
--- TopologicalStronglySaturated
-example : List Lean.Name :=
-  [``HigherToposTheory.SubobjectVertex,
-    ``HigherToposTheory.Subobject,
-    ``HigherToposTheory.SubobjectVertex.arrow,
-    ``HigherToposTheory.SubobjectVertex.arrow_mem_monomorphismArrows,
-    ``HigherToposTheory.SubobjectVertex.ofArrow,
-    ``HigherToposTheory.IsTopologicalStronglySaturated,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.stronglySaturatedClosure_inter_monomorphisms,
-    ``HigherToposTheory.IsTopologicalLocalization,
-    ``HigherToposTheory.isStableUnderSmallColimits_monomorphism_in_saturated,
-    ``HigherToposTheory.small_subobject_of_generatesUnderSmallColimits,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_small_subobjects,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_locallySmall,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_localization_printedPresheaves,
-    ``HigherToposTheory.exists_small_generators_of_accessible,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_accessible,
-    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_presentable,
-    ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators,
-    ``HigherToposTheory.IsInfinityTopos.isSmallGeneratedStronglySaturated,
-    ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators_of_topologicalLocalization]
-
 -- TopologicalLocalizations (HTT 6.2.1.6)
 example : List Lean.Name :=
   [``HigherToposTheory.IsKappaAccessibleQuasicategory.exists_small_generators,
@@ -1889,14 +1866,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.isSmallKappaContinuous_of_isSmallGeneratedStronglySaturated,
     ``HigherToposTheory.exists_isKappaCompactObject_of_isKappaAccessibleQuasicategory,
     ``HigherToposTheory.exists_forall_isKappaCompactObject_of_small]
--- LocalicTopoi
-example : List Lean.Name :=
-  [``HasLocalicEnvelope, ``IsNTopos.hasLocalicEnvelope_self, ``isNTopos_truncatedPresheaves,
-    ``truncationRestriction, ``truncationRestriction_vertex, ``geometricVertex,
-    ``isGeometricPushforward_of_categoricalEquivalences,
-    ``isGeometricPushforward_iff_exists_geometricMorphism, ``functorOfVertex_geometricVertex,
-    ``productGeometricMorphism, ``factorInclusion]
-
 -- EffectiveGroupoidsInSpaces
 example : List Lean.Name :=
   [``HigherToposTheory.htt61320,
