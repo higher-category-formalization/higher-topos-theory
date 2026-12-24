@@ -15,7 +15,39 @@ import all HigherToposTheory.Chapter7.EilenbergMacLaneObjects
 import all HigherToposTheory.Chapter7.PointedGroupObjects
 
 /-!
-# Eilenberg-MacLane objects and group objects of `Disc(X)`
+# Eilenberg-MacLane objects and group objects of the category of discrete objects
+
+Let `X` be an ∞-topos and `Disc X` the ordinary category of its discrete objects (HTT Notation
+5.5.6.2). [HTT Proposition 7.2.2.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=746) (April
+9, 2017, printed p. 728) says that `EM_n(X)` is equivalent to the nerve of the category of pointed
+objects of `Disc X` for `n = 0`, of group objects for `n = 1`, and of commutative group objects for
+`n ≥ 2`. This file constructs these equivalences by loop functors.
+
+* `eilenbergMacLaneLoopUnderlying hC n : EM_n(C) ⟶ N(Disc C)` takes `1 ⟶ X` to the `n`-fold loop
+  object `ΩⁿX`. It is the restriction of `iteratedLoopObject`
+  (`eilenbergMacLaneLoopDiscrete_ι`, `eilenbergMacLaneLoopDiscrete_comp`).
+* `eilenbergMacLaneZeroToNerve hC : EM_0(C) ⟶ N(Disc(C)_*)`,
+  `eilenbergMacLaneOneToGrp hC : EM_1(C) ⟶ N(Grp(Disc C))` and
+  `eilenbergMacLaneToCommGrp hC _ n : EM_{n+2}(C) ⟶ N(CommGrp(Disc C))` lift this functor along
+  the functors which forget the base point or the group structure
+  (`eilenbergMacLaneZeroToNerve_forget`, `areHomotopic_eilenbergMacLaneOneToGrp_forget`,
+  `areHomotopic_eilenbergMacLaneToCommGrp_forget`).
+* They are categorical equivalences for an ∞-topos
+  (`IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneZeroToNerve`,
+  `IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneOneToGrp`,
+  `IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneToCommGrp`). More generally `C` may be
+  any ∞-category with `ConnectivityAmbient C` in which groupoid objects are effective.
+
+The proof is by induction on `n`. One has `EM_0(C) ≅ (τ≤0 C)_*` and `EM_{n+1}(C) ≃ Grp(EM_n(C))`.
+Lemma 7.2.2.10 gives `Grp(EM_0(C)) ≃ Grp(τ≤0 C) ≃ Grp(N(Disc C)) ≃ N(Grp(Disc C))`, and the
+Eckmann–Hilton argument gives `Grp(N(Grp D)) ≃ N(CommGrp D)` and `Grp(N(CommGrp D)) ≃ N(CommGrp D)`.
+
+HTT describes the equivalences by the homotopy groups `πₙ` of Definition 6.5.1.1. Here they are
+described by `Ωⁿ`; the comparison of the two is not part of this file.
+
+The category `Disc C` has finite products
+(`ConnectivityAmbient.hasFiniteProducts_discreteObjectsCategory`). They are a parameter
+`[CartesianMonoidalCategory (discreteObjectsCategory C)]`.
 -/
 
 public section
@@ -560,10 +592,11 @@ include hX
 
 /-- **HTT Lemmas 7.2.2.10 and 7.2.2.11** for an ∞-topos: the loop functor is an equivalence
 `EM_{m+1}(X) ≃ Grp(EM_m(X))`. Groupoid objects of `X` are effective by HTT Theorem 6.1.0.6. -/
-theorem IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects' (m : ℕ) :
+theorem IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects (m : ℕ) :
     SimplicialMap.IsCategoricalEquivalence
       (eilenbergMacLaneToGroupObjects hX.connectivityAmbient m) :=
-  hX.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects hX.isEffectiveGroupoid m
+  hX.connectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects
+    hX.isEffectiveGroupoid m
 
 /-- **HTT Proposition 7.2.2.12, degree `0`.** For an ∞-topos `X`, `EM_0(X)` is equivalent to the
 nerve of the ordinary category of pointed objects of `Disc X`. -/
