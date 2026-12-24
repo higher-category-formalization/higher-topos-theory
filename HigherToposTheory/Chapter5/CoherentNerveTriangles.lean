@@ -6,6 +6,23 @@ import all HigherToposTheory.Chapter1.EnrichedOrdinalTail
 import all HigherToposTheory.Chapter5.CoherentNerveHomFibers
 import all HigherToposTheory.Chapter2.EnrichedCartesianSquares
 
+/-!
+# The homotopy of a triangle in a coherent nerve
+
+A triangle in the coherent nerve of a simplicial category `A`, with edges `v : a ⟶ b`, `u : b ⟶ c`
+and `w : a ⟶ c`, contains an edge of `Hom(a, c)` from `w` to `u ∘ v`. We call it the homotopy of the
+triangle.
+
+- `triangleHomotopy`: the homotopy of a triangle.
+- `postcompositionTriangle`, `postcompositionHomotopy`: the triangle and the homotopy of a point of
+  the postcomposition space of `u`.
+- `exists_section_postcompositionHomotopy`: the postcomposition space of `u` has a section over the
+  space of the arrows `v`, whose third edge is `u ∘ v`. Every point of the postcomposition space is
+  joined with the value of the section at `v` by an edge over its homotopy. The edge is the
+  tetrahedron with vertices `a`, `a`, `b`, `c` in which the path through the second `a` goes to the
+  path through `b`.
+-/
+
 public section
 
 open CategoryTheory Limits MonoidalCategory Opposite SSet
@@ -29,12 +46,14 @@ local notation "T" => cosimplicialThickening
 /-- The vertices on the `l`-th path of a simplex of a Hom of an ordinal thickening. -/
 private abbrev pathSet {J : Type u} [LinearOrder J] {i j : SimplicialThickening J} {k : ℕ}
     (x : (i ⟶[SSet.{u}] j) _⦋k⦌) (l : Fin (k + 1)) : Set J :=
-  SimplicialThickening.Path.I (i := i.as) (j := j.as) (Functor.obj (C := Fin (k + 1)) (D := i ⟶ j) x l)
+  SimplicialThickening.Path.I (i := i.as) (j := j.as)
+    (Functor.obj (C := Fin (k + 1)) (D := i ⟶ j) x l)
 
 private theorem pathSet_ext {J : Type u} [LinearOrder J] {i j : SimplicialThickening J} {k : ℕ}
     {x y : (i ⟶[SSet.{u}] j) _⦋k⦌} (h : ∀ l, pathSet x l = pathSet y l) : x = y :=
   have : Quiver.IsThin (i ⟶ j) := inferInstanceAs (Quiver.IsThin (SimplicialThickening.Path _ _))
-  nerve.ext_of_isThin (C := i ⟶ j) (n := op ⦋k⦌) (funext fun l ↦ SimplicialThickening.Path.ext (h l))
+  nerve.ext_of_isThin (C := i ⟶ j) (n := op ⦋k⦌)
+    (funext fun l ↦ SimplicialThickening.Path.ext (h l))
 
 private theorem left_mem_pathSet {J : Type u} [LinearOrder J] {i j : SimplicialThickening J}
     {k : ℕ} (x : (i ⟶[SSet.{u}] j) _⦋k⦌) (l : Fin (k + 1)) : i.as ∈ pathSet x l :=
@@ -81,7 +100,8 @@ private abbrev firstCollapse : ULift.{u} (Fin 4) →o ULift.{u} (Fin 3) :=
 /-- The image of a path in the tetrahedron. The vertices `0` and `1` go to `0`. A path through `1`
 and `3` goes to the path through the middle vertex. -/
 private def tetraPath {i j : SimplicialThickening (ULift.{u} (Fin 4))} (p : i ⟶ j) :
-    (SimplicialThickening.mk (firstCollapse i.as)) ⟶ SimplicialThickening.mk (firstCollapse j.as) where
+    (SimplicialThickening.mk (firstCollapse i.as)) ⟶
+      SimplicialThickening.mk (firstCollapse j.as) where
   I := firstCollapse '' p.I ∪ {t | t = ⟨1⟩ ∧ ⟨1⟩ ∈ p.I ∧ ⟨3⟩ ∈ p.I}
   left := Or.inl ⟨_, p.left, rfl⟩
   right := Or.inl ⟨_, p.right, rfl⟩
@@ -291,8 +311,15 @@ private theorem inL_tetra : (T).map (inL₁ 1) ≫ tetra.{u} =
 private theorem inR_tetra : (T).map (inR₁ 1) ≫ tetra.{u} = (T).map (inR₁ 0) := by
   refine thickening_functor_ext (fun ⟨⟨i⟩⟩ ↦ ?_) fun ⟨⟨i⟩⟩ ⟨⟨j⟩⟩ k x l ↦ ?_
   · fin_cases i <;> rfl
-  · refine (pathSet_eq_pair (a := ⟨i.val + 1, by change _ < 3; have : i.val < 2 := i.isLt; omega⟩) (b := ⟨j.val + 1, by change _ < 3; have : j.val < 2 := j.isLt; omega⟩) ?_ ?_ (by change j.val + 1 ≤ i.val + 1 + 1; have : j.val < 2 := j.isLt; omega) _ l).trans
-      (pathSet_eq_pair ?_ ?_ (by change j.val + 1 ≤ i.val + 1 + 1; have : j.val < 2 := j.isLt; omega) _ l).symm
+  · have hi : i.val + 1 < 3 := by
+      have : i.val < 2 := i.isLt
+      omega
+    have hj : j.val + 1 < 3 := by
+      have : j.val < 2 := j.isLt
+      omega
+    have hij : j.val + 1 ≤ i.val + 1 + 1 := by omega
+    refine (pathSet_eq_pair (a := ⟨i.val + 1, hi⟩) (b := ⟨j.val + 1, hj⟩) ?_ ?_ hij _ l).trans
+      (pathSet_eq_pair ?_ ?_ hij _ l).symm
     · fin_cases i <;> rfl
     · fin_cases j <;> rfl
     · fin_cases i <;> rfl
@@ -346,8 +373,10 @@ private theorem chain_middleEdge :
   fin_cases t
   · exact iff_of_true (left_mem_pathSet _ l) (left_mem_pathSet _ l)
   · refine (one_mem_middleEdge y l).trans (Iff.trans ?_
-      (MixedPathQuotient.mem_prefix (Functor.obj (C := Fin (k + 1)) (D := MixedPathQuotient.pt.{u} (0 : Fin 2) ⟶ MixedPathQuotient.tip 1) x l) 1))
-    let s := MixedPathQuotient.pathPrefix (Functor.obj (C := Fin (k + 1)) (D := MixedPathQuotient.pt.{u} (0 : Fin 2) ⟶ MixedPathQuotient.tip 1) x l)
+      (MixedPathQuotient.mem_prefix (Functor.obj (C := Fin (k + 1))
+        (D := MixedPathQuotient.pt.{u} (0 : Fin 2) ⟶ MixedPathQuotient.tip 1) x l) 1))
+    let s := MixedPathQuotient.pathPrefix (Functor.obj (C := Fin (k + 1))
+      (D := MixedPathQuotient.pt.{u} (0 : Fin 2) ⟶ MixedPathQuotient.tip 1) x l)
     change (Finset.max' (α := ULift.{u} (Fin 2)) s.finset s.nonempty).down = 1 ↔ _
     constructor
     · intro h
@@ -416,7 +445,8 @@ local notation "ν" => coherentNerveVertex
 
 private theorem weightZeroLeg_mate {X : SSet.{u}} (κ : (Δ[1] : SSet.{u}) ⟶ X) :
     rightMappingSingularSimplexEquiv coherentRealizationObjectsIso X ⦋1⦌ (SSet.yonedaEquiv
-        (κ ≫ (projectionMate coherentRightMappingAdjunction coherentRightMappingProjection).app X)) =
+        (κ ≫ (projectionMate coherentRightMappingAdjunction
+          coherentRightMappingProjection).app X)) =
       (rightMappingCoherentWeightProjection coherentRealizationObjectsIso
         coherentRealizationStdSimplexIso coherentRightMapping_preserves).app ⦋1⦌ ≫ κ := by
   have h := rightMappingRealizationProjection_mate_app coherentRealizationObjectsIso.{u}
@@ -426,9 +456,9 @@ private theorem weightZeroLeg_mate {X : SSet.{u}} (κ : (Δ[1] : SSet.{u}) ⟶ X
   rw [← coherentRightMappingProjection_eq]
   exact congrArg _ (SSet.yonedaEquiv_comp _ _)
 
-/-- An edge of a right mapping space of the coherent nerve is given by a triangle whose first edge is
-degenerate. The canonical map from the enriched Hom sends the homotopy of this triangle to the given
-edge. -/
+/-- An edge of a right mapping space of the coherent nerve is given by a triangle whose first edge
+is degenerate. The canonical map from the enriched Hom sends the homotopy of this triangle to
+the given edge. -/
 private theorem triangleHomotopy_homToNerve {a c : A}
     (t : (Δ[1] : SSet.{u}) ⟶ HigherToposTheory.rightMappingSpace (ν a) (ν c)) :
     triangleHomotopy (coneFunctor a c t) (coneFunctor_zero a c t) (coneFunctor_last a c t) ≫
@@ -452,7 +482,8 @@ variable {a b c : A} {u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)}
 /-- The simplicial functor of the triangle given by a point of the postcomposition space. -/
 def postcompositionTriangle (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
     (T).obj ⦋2⦌ ⟶ A :=
-  SSet.yonedaEquiv ((simplicialJoinStdIso 0 1).inv ≫ (simplicialOvercategoryFiberHomEquiv _ _ _ t).val)
+  SSet.yonedaEquiv ((simplicialJoinStdIso 0 1).inv ≫
+    (simplicialOvercategoryFiberHomEquiv _ _ _ t).val)
 
 /-- The simplex of the coherent nerve given by a simplicial functor. -/
 private def simplexOf {n : SimplexCategory} (G : (T).obj n ⟶ A) :

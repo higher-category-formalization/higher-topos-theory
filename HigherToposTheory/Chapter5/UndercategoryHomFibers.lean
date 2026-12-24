@@ -22,8 +22,8 @@ postcomposition. The module `UndercategoryNerveMappingSpaces` states the result 
   to the homotopy fibre of a postcomposition in the coherent nerve.
 - `undercategoryVertex m`: the object of `C_{x/}` given by an edge `m` with source `x`.
 - `leftMappingSpaceEdge t`: the edge given by a point `t` of a mapping space.
-- `exists_equivalence_precompositionFiber`: the equivalence of the homotopy fibres, with its value on
-  points.
+- `exists_equivalence_precompositionFiber`: the equivalence of the homotopy fibres, with its value
+  on points.
 -/
 
 public section

@@ -13,8 +13,8 @@ import all HigherToposTheory.Chapter6.LTopSlicePushouts
 Let `U` be an object of an ∞-topos `X`. An object of `sectionPairs U D` is a pair of an inverse
 image functor `q : X ⟶ D` and a section `β : 1 ⟶ q(U)`. Let `c : q ⟶ r` be an arrow of `Fun*(X, D)`.
 We show that `c` lifts to an arrow of pairs from `(q, β)` to `(r, γ)` if and only if the square with
-sides `β`, `γ`, `c_U` and an arrow between the final objects commutes in the homotopy category of `D`
-(`exists_edge_sectionPair_iff`).
+sides `β`, `γ`, `c_U` and an arrow between the final objects commutes in the homotopy category of
+`D` (`exists_edge_sectionPair_iff`).
 -/
 
 public section
@@ -46,6 +46,18 @@ theorem inverseImageEdgeAt_edge {q r : X ⟶ D} {hq : IsInverseImageFunctor q}
     (U : X _⦋0⦌) : (inverseImageEdgeAt c U).edge =
       (inverseImageEvaluation U D).app (op ⦋1⦌) c.edge := by
   rfl
+
+/-- The value at `U` of an equivalence of inverse image functors is an equivalence. -/
+theorem isIso_homMk_inverseImageEdgeAt {q r : X ⟶ D} {hq : IsInverseImageFunctor q}
+    {hr : IsInverseImageFunctor r} (c : Edge (inverseImageVertex hq) (inverseImageVertex hr))
+    [IsIso (homMk c)] (U : X _⦋0⦌) : IsIso (homMk (inverseImageEdgeAt c U)) := by
+  have h : IsIso (homMk (c.map (inverseImageEvaluation U D))) :=
+    inferInstanceAs (IsIso ((mapHomotopyCategory (inverseImageEvaluation U D)).map (homMk c)))
+  have key {x y x' y' : D _⦋0⦌} (e : Edge x y) (hx : x = x') (hy : y = y') [IsIso (homMk e)] :
+      IsIso (homMk (e.ofEq hx hy)) := by
+    subst hx hy
+    exact ‹IsIso (homMk e)›
+  exact key _ _ _
 
 private theorem mem_pointedObjects_edge {C : SSet.{u}}
     {v w : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌} (F : Edge v w)

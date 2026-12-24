@@ -18,9 +18,13 @@ Let `B` be an ∞-category isomorphic to the coherent nerve of a simplicial cate
 complexes, and let `Hom(y, z) ⟶ E ⟶ Hom(x, z)` be a factorization of the composition with `p` into
 an equivalence `k` and a Kan fibration `q`. Then the fibre of `q` over `φ` is equivalent to the
 mapping space from `p` to `φ` in the undercategory of `B` at `x`
-(`exists_equivalence_leftMappingSpace_undercategoryVertex`). A point `P` of the fibre goes to a map
-whose underlying arrow `ψ : y ⟶ z` satisfies `k(ψ) ≃ P` in `E`. This is weaker than
-an equivalence in the fibre, so `ψ` alone does not determine `P`.
+(`exists_equivalence_leftMappingSpace_undercategoryVertex`).
+
+A map `t` from `p` to `φ` is a triangle. It consists of an arrow `ψ : y ⟶ z` and a homotopy from `φ`
+to `ψ ∘ p` (`undercategoryHomotopy`). A point `P` of the fibre goes to the path component of `t` if
+and only if `P` is joined with `k(ψ)` by an edge of `E` over this homotopy. So the description takes
+place in the homotopy fibre of the composition with `p`, and it determines the equivalence on path
+components.
 
 The equivalence is not shown to be natural in `z` or `φ`.
 -/
@@ -282,7 +286,8 @@ theorem undercategoryHomotopy_endpoints [C.Quasicategory] {p : x ⟶ y} {φ : x 
       stdSimplex.δ (0 : Fin 2) ≫ undercategoryHomotopy i t =
         (SSet.const ((eHomEquiv SSet.{u} ψ).app (op ⦋0⦌) PUnit.unit) :
           (Δ[0] : SSet.{u}) ⟶ (y ⟶[SSet.{u}] z)) ≫ eHomWhiskerRight SSet.{u} p z := by
-  obtain ⟨E, k, q, hq, hk, hkq⟩ := exists_replacement_by_kanFibration (eHomWhiskerRight SSet.{u} p z)
+  obtain ⟨E, k, q, hq, hk, hkq⟩ := exists_replacement_by_kanFibration
+    (eHomWhiskerRight SSet.{u} p z)
   obtain ⟨Θ, hΘ, -, H⟩ := exists_equivalence_leftMappingSpace_undercategoryVertex i p φ
     (hyz := hyz) (hxz := hxz) hk hkq
   let w : (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z) :=

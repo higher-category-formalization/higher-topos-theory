@@ -19,6 +19,8 @@ import Mathlib.Topology.Order
 
 - There is a map from `X_{/U}` to `X_{/V}` in the undercategory of `LTop` at `X` if and only if
   there is an arrow `V ⟶ U` in `X`.
+- Two maps from `X_{/U}` to `X_{/V}` under `X` with the same underlying functor lie in different path
+  components if they match arrows `V ⟶ U` which are not homotopic.
 - Let `X` be the ∞-topos of sheaves on the Sierpiński space, let `U` be the subterminal sheaf of the
   open point and let `1` be a final object. Then there is no map from `X_{/U}` to `X_{/1}` under
   `X`, but there is one in the other direction.
@@ -87,11 +89,46 @@ theorem exists_functor_of_edge {X : SSet.{u + 1}} {U V : X _⦋0⦌} (a : Edge V
   obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
   obtain ⟨θ, hθ⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hρ
   obtain ⟨Θ, -, H⟩ := exists_equivalence_leftMappingSpace_lTop_slice_slice π η hη ρ θ hθ
-  obtain ⟨ψ, hψ, h⟩ := exists_inverseImageFunctor_leftMappingSpaceEdge _ _
-    (SSet.yonedaEquiv.symm (ULift.up ((cylinderMappingFiberVertexEquiv V U).symm a)) ≫ Θ)
-  obtain ⟨β, hβ⟩ := exists_edge_of_homotopyCategory_hom
-    (HomotopyCategory.homMk (sliceUnitSection θ) ≫ HomotopyCategory.homMk (a.map ρ.inverseImage))
-  exact ⟨ψ, hψ, (H a hψ h β hβ).areHomotopic⟩
+  let σ : LTopUnderPoint (X := LTopStrict.of π.targetTopos) (A := LTopStrict.of π.sourceTopos)
+      (Z := LTopStrict.of ρ.sourceTopos) (.of_geometricMorphism π) (.of_geometricMorphism ρ) :=
+    SSet.yonedaEquiv.symm (ULift.up ((cylinderMappingFiberVertexEquiv V U).symm a)) ≫ Θ
+  obtain ⟨ψ, hψ, h⟩ := σ.exists_hasFunctor
+  have := ρ.sourceTopos.quasicategory_ambient
+  exact ⟨ψ, hψ, σ.areHomotopic h⟩
+
+/-- Two maps `σ` and `σ'` from `X_{/U}` to `X_{/V}` under `X` with the same functor `ψ` can differ.
+If they match the sections given by arrows `a` and `a'` which are not homotopic, then they lie in
+different path components. Here `σ` and `σ'` differ only in the equivalence from `ρ*` to `π* ≫ ψ`. -/
+theorem component_ne_of_matchesSections {X : SSet.{u + 1}} {U V : X _⦋0⦌}
+    [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
+    [(simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
+    (π : GeometricMorphism.{u, u + 1}
+      (simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
+    (η : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) π.inverseImage)
+    (hη : η.IsUnit)
+    (ρ : GeometricMorphism.{u, u + 1}
+      (simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
+    (θ : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) ρ.inverseImage)
+    (hθ : θ.IsUnit)
+    (σ σ' : LTopUnderPoint (X := LTopStrict.of π.targetTopos) (A := LTopStrict.of π.sourceTopos)
+      (Z := LTopStrict.of ρ.sourceTopos) (.of_geometricMorphism π) (.of_geometricMorphism ρ))
+    {ψ : simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X) ⟶
+      simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)}
+    {hψ : IsInverseImageFunctor ψ} (h : σ.HasFunctor hψ) (h' : σ'.HasFunctor hψ) (a a' : Edge V U)
+    {β β' : Edge (overcategoryVertex (Edge.id V)) (ρ.inverseImage.app (op ⦋0⦌) U)}
+    (hβ : HomotopyCategory.homMk β = HomotopyCategory.homMk (sliceUnitSection θ) ≫
+      HomotopyCategory.homMk (a.map ρ.inverseImage))
+    (hβ' : HomotopyCategory.homMk β' = HomotopyCategory.homMk (sliceUnitSection θ) ≫
+      HomotopyCategory.homMk (a'.map ρ.inverseImage))
+    (m : σ.MatchesSections h (sliceUnitSection η) β)
+    (m' : σ'.MatchesSections h' (sliceUnitSection η) β')
+    (hne : HomotopyCategory.homMk a ≠ HomotopyCategory.homMk a') :
+    π₀.mk (SSet.yonedaEquiv σ) ≠ π₀.mk (SSet.yonedaEquiv σ') := by
+  intro e
+  obtain ⟨γ, hγ, hγ'⟩ :=
+    (component_eq_iff_exists_matchesSections π η hη ρ θ hθ σ σ' h h').1 e
+  exact hne (homMk_eq_of_matchesSections π η hη ρ θ hθ σ h a a' hβ hβ' m
+    (hγ.congr (hγ'.unique (isFinal_overcategoryVertex_id U) m')))
 
 /-- The ∞-topos of sheaves on the Sierpiński space. -/
 noncomputable abbrev sierpinskiSheaves : SSet.{1} :=

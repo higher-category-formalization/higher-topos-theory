@@ -18,8 +18,8 @@ import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
 Let `r : Q ⟶ M` be a map of simplicial sets and let `γ` be an edge of `M`.
 
 - `PathOver r γ x y`: the points `x` and `y` of `Q` are joined by an edge over `γ`.
-- `PathOver.trans_const`, `PathOver.const_trans`, `PathOver.of_common_target`: composition with edges
-  over constant paths, if `r` is a Kan fibration.
+- `PathOver.trans_const`, `PathOver.const_trans`, `PathOver.of_common_target`: composition with
+  edges over constant paths, if `r` is a Kan fibration.
 - `pathOver_iff_map_eq`: two points of a fibre are joined by an edge over the constant path if and
   only if they lie in the same path component of the fibre.
 -/
@@ -227,7 +227,8 @@ theorem exists_pathOver_of_target (r : Q ⟶ M) [Fibration r] {γ : (Δ[1] : SSe
   have : IsRightFibration r := fun n i hi ↦
     (SSet.modelCategoryQuillen.fibration_iff r).1 inferInstance _
       (SSet.modelCategoryQuillen.horn_ι_mem_J (n + 1) i)
-  have := rightAnodyneExtensions_terminalEndpoint r ((isRightFibration_iff_rightFibrations r).1 this)
+  have := rightAnodyneExtensions_terminalEndpoint r
+    ((isRightFibration_iff_rightFibrations r).1 this)
   have sq : CommSq y (stdSimplex.δ (0 : Fin 2)) r γ := ⟨h.symm⟩
   exact ⟨_, sq.lift, rfl, sq.fac_left, sq.fac_right⟩
 

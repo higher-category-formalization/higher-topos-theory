@@ -20,8 +20,8 @@ import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 Let `u : b ⟶ c` be an arrow of a simplicial category `A` with Kan Homs, and let `w : a ⟶ c` be an
 arrow. The homotopy fibre over `w` of the composition `Hom(a, b) ⟶ Hom(a, c)` is equivalent to the
 fibre over `w` of the space of triangles with last edge `u` in the coherent nerve. We describe the
-equivalence on points. A triangle with edges `v`, `u` and `w` has a homotopy from `w` to `u ∘ v`, and
-it corresponds to the pair of `v` and this homotopy.
+equivalence on points. A triangle with edges `v`, `u` and `w` has a homotopy from `w` to `u ∘ v`,
+and it corresponds to the pair of `v` and this homotopy.
 
 - `exists_equivalence_postcompositionFiber`: the equivalence, with its description on points.
 -/
@@ -48,6 +48,7 @@ local notation "ν" => coherentNerveVertex
 variable [(simplicialNerveFunctor.obj A).Quasicategory] (a : A) {b c : A}
   (u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c))
 
+omit [(simplicialNerveFunctor.obj A).Quasicategory] in
 /-- The canonical map is injective on points. -/
 theorem homToNerve_point_injective {a b : A} {x y : (Δ[0] : SSet.{u}) ⟶ (a ⟶[SSet.{u}] b)}
     (h : x ≫ homToNerve a b = y ≫ homToNerve a b) : x = y := by

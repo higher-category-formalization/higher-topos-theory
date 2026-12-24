@@ -19,7 +19,6 @@ module shows that the passage to the opposite category does not change this homo
 - `leftMappingSpaceTriangle t`: the triangle given by a point `t` of a mapping space.
 - `exists_equivalence_leftMappingSpace_undercategory`: the mapping space of the undercategory as a
   homotopy fibre of a composition map, with its description on points by triangles.
-- `triangleHomotopy_reverse`: the homotopy of the opposite triangle.
 -/
 
 public section
@@ -280,7 +279,8 @@ private theorem pointArrowInv_assoc :
   have h : (pointArrowInv.{u} ≫ (joinAssoc Δ[0] Δ[0] Δ[0]).inv) ≫ arrowPointMap = 𝟙 _ :=
     (Category.assoc _ _ _).trans ((congrArg (pointArrowInv ≫ ·) key').trans pointArrowInv_map)
   exact (Category.comp_id _).symm.trans ((congrArg (_ ≫ ·) arrowPointMap_inv.symm).trans
-    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ arrowPointInv) h).trans (Category.id_comp _))))
+    ((Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ arrowPointInv) h).trans (Category.id_comp _))))
 
 private theorem leftMappingSpaceTriangle_eq {f g : ArrowShape.{u} ⟶ C}
     (h : sourcePoint ≫ g = sourcePoint ≫ f)

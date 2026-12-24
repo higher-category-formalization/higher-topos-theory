@@ -36,11 +36,36 @@ example : List Lean.Name := [
   ``exists_equivalence_leftMappingSpace_undercategoryVertex,
   ``AdjunctionUnitTransformation.exists_mappingSpace_equivalence_homMk,
   ``lTopHomPoint,
+  ``PathOver,
+  ``pathOver_iff_map_eq,
+  ``exists_edge_sectionPair_iff,
+  ``isIso_homMk_inverseImageEdgeAt,
+  ``LTopUnderPoint,
+  ``LTopUnderPoint.HasFunctor,
+  ``LTopUnderPoint.exists_hasFunctor,
+  ``LTopUnderPoint.comparison,
+  ``LTopUnderPoint.isIso_homMk_comparison,
+  ``LTopUnderPoint.areHomotopic,
+  ``LTopUnderPoint.MatchesSections,
+  ``LTopUnderPoint.MatchesSections.unique,
+  ``LTopUnderPoint.MatchesSections.congr,
+  ``component_eq_iff_exists_matchesSections,
+  ``homMk_eq_of_matchesSections,
   ``exists_equivalence_leftMappingSpace_lTop,
-  ``exists_inverseImageFunctor_leftMappingSpaceEdge,
   ``exists_equivalence_leftMappingSpace_lTop_slice_slice]
 
 /-- An importing module sees that the functor under `X` is determined by its edge. -/
 example {A Z : LTopStrict.{u}} {ψ ψ' : A.val.1 ⟶ Z.val.1} (hψ : IsInverseImageFunctor ψ)
     (hψ' : IsInverseImageFunctor ψ') (h : lTopEdge hψ = lTopEdge hψ') : ψ = ψ' := by
   rw [← lTopEdgeFunctor_lTopEdge hψ, h, lTopEdgeFunctor_lTopEdge]
+
+/-- An importing module sees what it means to match sections. -/
+example {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1} {hp : IsInverseImageFunctor p}
+    {φ : X.val.1 ⟶ Z.val.1} {hφ : IsInverseImageFunctor φ} (σ : LTopUnderPoint hp hφ)
+    {ψ : A.val.1 ⟶ Z.val.1} {hψ : IsInverseImageFunctor ψ} (h : σ.HasFunctor hψ)
+    {U : X.val.1 _⦋0⦌} {o : A.val.1 _⦋0⦌} (α : Edge o (p.app (op ⦋0⦌) U)) {t : Z.val.1 _⦋0⦌}
+    (β : Edge t (φ.app (op ⦋0⦌) U)) (s : Edge t (ψ.app (op ⦋0⦌) o))
+    (hs : HomotopyCategory.homMk β ≫
+        HomotopyCategory.homMk (inverseImageEdgeAt (σ.comparison h) U) =
+      HomotopyCategory.homMk s ≫ HomotopyCategory.homMk (α.map ψ)) : σ.MatchesSections h α β :=
+  ⟨s, hs⟩

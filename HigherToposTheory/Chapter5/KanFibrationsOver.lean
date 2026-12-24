@@ -14,8 +14,9 @@ import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 
 Let `B` be a Kan complex. A map `H ⟶ B` can be replaced by a Kan fibration `E ⟶ B` along a homotopy
 equivalence `H ⟶ E`. Two such replacements are homotopy equivalent over `B`, in a way compatible
-with the maps from `H` up to homotopy (`exists_equivalence_over_of_replacements`). So the fibre of
-`E ⟶ B` is a model of the homotopy fibre of `H ⟶ B` which does not depend on the choice of `E`.
+with the maps from `H` up to homotopy (`exists_equivalence_over_of_replacements`). At each point of
+`H` this homotopy is an edge over a constant path of `B`. So the fibre of `E ⟶ B` is a model of the
+homotopy fibre of `H ⟶ B` which does not depend on the choice of `E`.
 -/
 
 public section

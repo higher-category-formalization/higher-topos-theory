@@ -965,9 +965,13 @@ public import HigherToposTheory.Chapter5.UndercategoryFilteredColimits
 public import HigherToposTheory.Chapter5.UndercategoryMappingFiber
 public import HigherToposTheory.Chapter4.KanComplexOpposite
 public import HigherToposTheory.Chapter5.UndercategoryFiberOpposite
+public import HigherToposTheory.Chapter5.PathsOver
 public import HigherToposTheory.Chapter5.KanFibrationsOver
+public import HigherToposTheory.Chapter5.CoherentNerveTriangles
 public import HigherToposTheory.Chapter5.CoherentNerveHomFibers
+public import HigherToposTheory.Chapter5.PostcompositionFiberPoints
 public import HigherToposTheory.Chapter5.UndercategoryHomFibers
+public import HigherToposTheory.Chapter5.UndercategoryTriangles
 public import HigherToposTheory.Chapter5.UndercategoryNerveMappingSpaces
 public import HigherToposTheory.Chapter5.AdjointMappingSpaceVertices
 public import HigherToposTheory.Chapter5.PushoutUndercategoryMapping
@@ -1640,6 +1644,7 @@ public import HigherToposTheory.Chapter6.LTopEdges
 public import HigherToposTheory.Chapter6.SquareCorners
 public import HigherToposTheory.Chapter6.LTopSlicePushouts
 public import HigherToposTheory.Chapter6.LTopSliceMappingSpaces
+public import HigherToposTheory.Chapter6.SectionPairEdges
 public import HigherToposTheory.Chapter6.LTopUndercategoryMappingSpaces
 public import HigherToposTheory.Chapter6.ProductDiagramLegs
 public import HigherToposTheory.Chapter6.ConnectiveObjects
