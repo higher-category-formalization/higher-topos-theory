@@ -1233,6 +1233,30 @@ example : List Lean.Name :=
     ``HigherToposTheory.markedStraighteningProductPointComparison,
     ``HigherToposTheory.markedStraighteningProductPointComparison_cartesianEquivalence,
     ``HigherToposTheory.markedStraighteningProductPointComparison_natural_right]
+-- CechNerveEilenbergMacLane (HTT Proposition 6.2.3.17 and Lemma 7.2.2.11)
+example : List Lean.Name :=
+  [``isTruncatedMorphism_iff_of_pullbackSquare_effectiveEpimorphism,
+    ``connectedPointedObjects, ``arrowVertexOfEdge_mem_connectedPointedObjects_iff,
+    ``cechUnderlyingGroupoidConnectedPointed,
+    ``ConnectivityAmbient.isEffectiveEpimorphism_pointed_iff_isConnectedObject,
+    ``ConnectivityAmbient.isTruncatedObject_iff_pointed,
+    ``ConnectivityAmbient.isNConnectiveObject_succ_iff_pointed,
+    ``ConnectivityAmbient.isCategoricalEquivalence_cechUnderlyingGroupoid_connectedPointed_effectiveGroupObjects,
+    ``ConnectivityAmbient.exists_loopObject,
+    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_of_isPullbackSquare,
+    ``isTruncatedMorphism_of_pullbackSquare, ``isPullbackSquare_cechSquare,
+    ``IsCechNerveOf.exists_isSquareWithSides_cechSquare,
+    ``IsCechNerveOf.exists_isSquareWithSides_cechSquare_zero,
+    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_of_isCechNerveOf,
+    ``IsInfinityTopos.isEilenbergMacLaneObject_succ_iff_of_isCechNerveOf,
+    ``eilenbergMacLaneGroupObjects, ``mem_eilenbergMacLaneGroupObjects_iff,
+    ``eilenbergMacLaneGroupObjects_le_groupObjects, ``eilenbergMacLaneGroupObjectsForget,
+    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_cechUnderlyingGroupoid,
+    ``ConnectivityAmbient.exists_eilenbergMacLaneGroupObject_of_isEilenbergMacLaneObject,
+    ``ConnectivityAmbient.exists_isEilenbergMacLaneObject_of_isEffectiveGroupoid,
+    ``ConnectivityAmbient.essImage_cechUnderlyingGroupoid_eilenbergMacLaneObjects,
+    ``IsInfinityTopos.exists_eilenbergMacLaneGroupObject_of_isEilenbergMacLaneObject,
+    ``IsInfinityTopos.essImage_cechUnderlyingGroupoid_eilenbergMacLaneObjects]
 
 -- DuggerPresheafPresentation
 example : List Lean.Name :=
