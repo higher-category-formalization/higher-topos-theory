@@ -52,17 +52,187 @@ open SliceClassification
 
 noncomputable section
 
+/-! ### Edges of a core in a larger universe -/
+
+section Core
+
+variable {K B : SSet.{u}} {H : SSet.{u + 1}}
+  (e : H ≅ (SSet.uliftFunctor.{u + 1, u}).obj (equivalenceCore B : SSet.{u}))
+
+/-- The edge of `B` given by an edge of a copy of its core. -/
+private def coreEdge (h : (Δ[1] : SSet.{u + 1}) ⟶ H) : B _⦋1⦌ :=
+  (e.hom.app (op ⦋1⦌) (SSet.yonedaEquiv h)).down.val
+
+private theorem yonedaEquiv_δ {X : SSet.{u}} (i : Fin 2) (h : (Δ[1] : SSet.{u}) ⟶ X) :
+    SSet.yonedaEquiv (stdSimplex.δ i ≫ h) = X.δ i (SSet.yonedaEquiv h) := by
+  apply SSet.yonedaEquiv.symm.injective
+  rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+
+private theorem δ_coreEdge {h : (Δ[1] : SSet.{u + 1}) ⟶ H} {i : Fin 2}
+    {b : (equivalenceCore B : SSet.{u}) _⦋0⦌}
+    (hi : (stdSimplex.δ i ≫ h) ≫ e.hom = SSet.const (ULift.up b)) :
+    B.δ i (coreEdge e h) = b.val := by
+  have h₁ := congrArg SSet.yonedaEquiv hi
+  rw [Category.assoc, yonedaEquiv_δ, SSet.yonedaEquiv_comp] at h₁
+  replace h₁ := h₁.trans (SSet.yonedaEquiv_const
+    (X := (SSet.uliftFunctor.{u + 1, u}).obj (equivalenceCore B : SSet.{u})) (ULift.up b))
+  exact congrArg (fun a ↦ (ULift.down a).val) h₁
+
+/-- Edges of the core of the total space of a left fibration over a given edge of the core of the
+base. -/
+private theorem pathOver_core_iff [K.Quasicategory] [B.Quasicategory] {q : K ⟶ B} (hq : IsLeftFibration q)
+    (h : (Δ[1] : SSet.{u + 1}) ⟶ H) (v w : K _⦋0⦌) :
+    PathOver ((SSet.uliftFunctor.{u + 1, u}).map (equivalenceCoreMap q) ≫ e.inv) h
+        (SSet.yonedaEquiv.symm (ULift.up (equivalenceCoreVertex v)))
+        (SSet.yonedaEquiv.symm (ULift.up (equivalenceCoreVertex w))) ↔
+      ∃ E : Edge v w, q.app (op ⦋1⦌) E.edge = coreEdge e h := by
+  constructor
+  · rintro ⟨m, h₁, h₀, hm⟩
+    have h₂ := (yonedaEquiv_δ 1 m).symm.trans ((congrArg SSet.yonedaEquiv h₁).trans
+      (Equiv.apply_symm_apply _ _))
+    have h₃ := (yonedaEquiv_δ 0 m).symm.trans ((congrArg SSet.yonedaEquiv h₀).trans
+      (Equiv.apply_symm_apply _ _))
+    refine ⟨Edge.mk (SSet.yonedaEquiv m).down.val (congrArg (fun a ↦ (ULift.down a).val) h₂)
+      (congrArg (fun a ↦ (ULift.down a).val) h₃), ?_⟩
+    rw [← Category.assoc, Iso.comp_inv_eq] at hm
+    have h₄ := congrArg SSet.yonedaEquiv hm
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp] at h₄
+    exact congrArg (fun a ↦ (ULift.down a).val) h₄
+  · rintro ⟨E, hE⟩
+    let b : (Δ[1] : SSet.{u}) ⟶ (equivalenceCore B : SSet.{u}) :=
+      SSet.yonedaEquiv.symm (e.hom.app (op ⦋1⦌) (SSet.yonedaEquiv h)).down
+    have hb : SSet.yonedaEquiv.symm E.edge ≫ q = b ≫ (equivalenceCore B).ι := by
+      rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp, hE]
+      rfl
+    let l := (IsLeftFibration.isPullback_equivalenceCoreMap hq).lift _ _ hb
+    have l₁ : (SSet.yonedaEquiv l).val = E.edge := by
+      have := congrArg SSet.yonedaEquiv
+        ((IsLeftFibration.isPullback_equivalenceCoreMap hq).lift_fst _ _ hb)
+      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at this
+      exact this
+    have l₂ : (equivalenceCoreMap q).app (op ⦋1⦌) (SSet.yonedaEquiv l) =
+        (e.hom.app (op ⦋1⦌) (SSet.yonedaEquiv h)).down := by
+      have := congrArg SSet.yonedaEquiv
+        ((IsLeftFibration.isPullback_equivalenceCoreMap hq).lift_snd _ _ hb)
+      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at this
+      exact this
+    let m : (Δ[1] : SSet.{u + 1}) ⟶
+        (SSet.uliftFunctor.{u + 1, u}).obj (equivalenceCore K : SSet.{u}) :=
+      SSet.yonedaEquiv.symm (ULift.up (SSet.yonedaEquiv l))
+    refine ⟨m, ?_, ?_, ?_⟩
+    · refine (stdSimplex.δ_comp_yonedaEquiv_symm _ _).trans ?_
+      exact congrArg SSet.yonedaEquiv.symm (congrArg ULift.up (Subtype.ext
+        ((congrArg (K.δ 1) l₁).trans E.src_eq)))
+    · refine (stdSimplex.δ_comp_yonedaEquiv_symm _ _).trans ?_
+      exact congrArg SSet.yonedaEquiv.symm (congrArg ULift.up (Subtype.ext
+        ((congrArg (K.δ 0) l₁).trans E.tgt_eq)))
+    · rw [← Category.assoc, Iso.comp_inv_eq]
+      refine (SSet.yonedaEquiv_symm_comp _ _).trans ((Equiv.symm_apply_eq _).2 ?_)
+      exact (congrArg ULift.up l₂).trans (SSet.yonedaEquiv_comp h e.hom).symm
+
+end Core
+
+/-! ### Points of mapping spaces in the undercategory -/
+
 /-- The point of a mapping space of `LTop` given by an inverse image functor. -/
 abbrev lTopHomPoint {X Z : LTopStrict.{u}} {φ : X.val.1 ⟶ Z.val.1} (hφ : IsInverseImageFunctor φ) :
     (Δ[0] : SSet.{u + 2}) ⟶ (X ⟶[SSet.{u + 2}] Z) :=
   SSet.const ((eHomEquiv SSet.{u + 2} (LTopStrict.hom hφ)).app (op ⦋0⦌) PUnit.unit)
 
+private theorem lTopHomPoint_homIso {X Z : LTopStrict.{u}} {φ : X.val.1 ⟶ Z.val.1}
+    (hφ : IsInverseImageFunctor φ) : lTopHomPoint hφ ≫ (lTopHomIso X Z).hom =
+      SSet.const (ULift.up (inverseImageCoreVertex hφ)) :=
+  (SSet.const_comp _ _).trans (congrArg SSet.const ((congrArg (fun a ↦
+    (lTopHomIso X Z).hom.app (op ⦋0⦌) (a.app (op ⦋0⦌) PUnit.unit))
+      (LTopStrict.eHomEquiv_hom hφ)).trans (lTopHomIso_lTopArrow hφ)))
+
+/-- The points of a mapping space in the undercategory of `LTop` at `X`, from `p : X ⟶ A` to
+`φ : X ⟶ Z`. -/
+abbrev LTopUnderPoint {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
+    (hp : IsInverseImageFunctor p) {φ : X.val.1 ⟶ Z.val.1} (hφ : IsInverseImageFunctor φ) :=
+  (Δ[0] : SSet.{u + 2}) ⟶ leftMappingSpace (undercategoryVertex (lTopEdge hp))
+    (undercategoryVertex (lTopEdge hφ))
+
+/-- The point `σ` has the underlying functor `ψ : A ⟶ Z`. -/
+def LTopUnderPoint.HasFunctor {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
+    {hp : IsInverseImageFunctor p} {φ : X.val.1 ⟶ Z.val.1} {hφ : IsInverseImageFunctor φ}
+    (σ : LTopUnderPoint hp hφ) {ψ : A.val.1 ⟶ Z.val.1} (hψ : IsInverseImageFunctor ψ) : Prop :=
+  leftMappingSpaceEdge σ ≫ simplicialUndercategoryProjection _ =
+    SSet.yonedaEquiv.symm (lTopEdge hψ).edge
+
+private theorem lTopHomPoint_comp {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
+    (hp : IsInverseImageFunctor p) {ψ : A.val.1 ⟶ Z.val.1} (hψ : IsInverseImageFunctor ψ) :
+    lTopHomPoint hψ ≫ eHomWhiskerRight SSet.{u + 2} (LTopStrict.hom hp) Z =
+      lTopHomPoint (hp.comp hψ) := by
+  refine (cancel_mono (lTopHomIso X Z).hom).1 ?_
+  refine Eq.trans ?_ (lTopHomPoint_homIso (hp.comp hψ)).symm
+  refine (Category.assoc _ _ _).trans ((congrArg (lTopHomPoint hψ ≫ ·)
+    (LTopStrict.eHomWhiskerRight_hom hp Z)).trans ?_)
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) (lTopHomPoint_homIso hψ)).trans ?_)
+  refine (SSet.const_comp _ _).trans (congrArg SSet.const (congrArg ULift.up (Subtype.ext ?_)))
+  refine Eq.trans ?_ (inverseImageCoreVertex_val (hp.comp hψ)).symm
+  exact (congrArg ((inverseImageRestriction hp Z.val.1).app (op ⦋0⦌))
+    (inverseImageCoreVertex_val hψ)).trans (inverseImageRestriction_vertex hp hψ)
+
+/-- The homotopy from `φ` to `p ≫ ψ` given by a map `σ` with underlying functor `ψ`, as an edge of
+the mapping space of `LTop`. -/
+def LTopUnderPoint.homotopy {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
+    {hp : IsInverseImageFunctor p} {φ : X.val.1 ⟶ Z.val.1} {hφ : IsInverseImageFunctor φ}
+    (σ : LTopUnderPoint hp hφ) : (Δ[1] : SSet.{u + 2}) ⟶ (X ⟶[SSet.{u + 2}] Z) :=
+  undercategoryHomotopy (B := lTopSimplicial.{u}) lTopNerveIso.{u}
+    (p := LTopStrict.hom hp) (φ := LTopStrict.hom hφ) σ
+
+theorem LTopUnderPoint.homotopy_endpoints {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
+    {hp : IsInverseImageFunctor p} {φ : X.val.1 ⟶ Z.val.1} {hφ : IsInverseImageFunctor φ}
+    (σ : LTopUnderPoint hp hφ) {ψ : A.val.1 ⟶ Z.val.1} {hψ : IsInverseImageFunctor ψ}
+    (h : σ.HasFunctor hψ) :
+    stdSimplex.δ (1 : Fin 2) ≫ σ.homotopy = lTopHomPoint hφ ∧
+      stdSimplex.δ (0 : Fin 2) ≫ σ.homotopy = lTopHomPoint (hp.comp hψ) := by
+  have : (LTop.{u} : SSet.{u + 2}).Quasicategory := quasicategory_LTop
+  have h₁ := kanComplex_lTopSimplicial_hom A Z
+  have h₂ := kanComplex_lTopSimplicial_hom X Z
+  obtain ⟨h₃, h₄⟩ := undercategoryHomotopy_endpoints (B := lTopSimplicial.{u}) lTopNerveIso.{u}
+    (hyz := h₁) (hxz := h₂) (p := LTopStrict.hom hp) (φ := LTopStrict.hom hφ) σ
+      (LTopStrict.hom hψ) h
+  exact ⟨h₃, h₄.trans (lTopHomPoint_comp hp hψ)⟩
+
+/-- **The comparison of a point.** A map `σ` from `p : X ⟶ A` to `φ : X ⟶ Z` in the undercategory of
+`LTop` at `X`, with underlying functor `ψ`, contains an equivalence from `φ` to `p ≫ ψ`. It is given
+here as an edge of the ∞-category `Fun*(X, Z)`. -/
+def LTopUnderPoint.comparison {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
+    {hp : IsInverseImageFunctor p} {φ : X.val.1 ⟶ Z.val.1} {hφ : IsInverseImageFunctor φ}
+    (σ : LTopUnderPoint hp hφ) {ψ : A.val.1 ⟶ Z.val.1} {hψ : IsInverseImageFunctor ψ}
+    (h : σ.HasFunctor hψ) : Edge (inverseImageVertex hφ) (inverseImageVertex (hp.comp hψ)) :=
+  Edge.mk (coreEdge (lTopHomIso X Z) σ.homotopy)
+    ((δ_coreEdge (lTopHomIso X Z) ((congrArg (· ≫ (lTopHomIso X Z).hom)
+      (σ.homotopy_endpoints h).1).trans (lTopHomPoint_homIso hφ))).trans
+        (inverseImageCoreVertex_val hφ))
+    ((δ_coreEdge (lTopHomIso X Z) ((congrArg (· ≫ (lTopHomIso X Z).hom)
+      (σ.homotopy_endpoints h).2).trans (lTopHomPoint_homIso (hp.comp hψ)))).trans
+        (inverseImageCoreVertex_val (hp.comp hψ)))
+
+/-- Let `α : 1 ⟶ p(U)` and `β : 1 ⟶ φ(U)` be sections. A map `σ` from `p` to `φ` in the undercategory
+of `LTop`, with underlying functor `ψ`, *matches the sections* if its equivalence from `φ` to
+`p ≫ ψ` lifts to an arrow of pairs from `(φ, β)` to `(p ≫ ψ, ψ(α))`. So the equivalence takes the
+section `β` to `ψ(α)`. -/
+def LTopUnderPoint.MatchesSections {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
+    {hp : IsInverseImageFunctor p} {φ : X.val.1 ⟶ Z.val.1} {hφ : IsInverseImageFunctor φ}
+    (σ : LTopUnderPoint hp hφ) {ψ : A.val.1 ⟶ Z.val.1} {hψ : IsInverseImageFunctor ψ}
+    (h : σ.HasFunctor hψ) {U : X.val.1 _⦋0⦌} {o : A.val.1 _⦋0⦌} (α : Edge o (p.app (op ⦋0⦌) U))
+    (ho : IsFinal A.val.1 o) {t : Z.val.1 _⦋0⦌} (β : Edge t (φ.app (op ⦋0⦌) U))
+    (ht : IsFinal Z.val.1 t) : Prop :=
+  ∃ E : Edge (sectionPair Z.property hφ β ht)
+      (sectionPair Z.property (hp.comp hψ) (α.map ψ) (hψ.isFinal ho)),
+    (pullback.snd (pointedObjectsTarget Z.val.1) (inverseImageEvaluation U Z.val.1)).app (op ⦋1⦌)
+      E.edge = (σ.comparison h).edge
+
 /-- **Mapping spaces in the undercategory of `LTop`.** Let `p : X ⟶ A` be an inverse image functor
 and let `α : 1 ⟶ p(U)` be an arrow of `A` with final source, such that evaluation at `α` identifies
 the maps from `A` to `Z` with the pairs of an inverse image functor on `X` and a section. For
 `φ : X ⟶ Z` the space of sections of `φ(U)` is equivalent to the mapping space from `p` to `φ` in
-the undercategory of `LTop` at `X`. If the point `P` goes to a map with underlying functor `ψ`, then
-`P` is equivalent to the pair `(p ≫ ψ, ψ(α))`. -/
+the undercategory of `LTop` at `X`. Let `σ` be such a map with underlying functor `ψ`. A point `P`
+goes to the path component of `σ` if and only if `P` is joined with the pair `(p ≫ ψ, ψ(α))` by an
+edge over the homotopy from `φ` to `p ≫ ψ` given by `σ`. -/
 theorem exists_equivalence_leftMappingSpace_lTop {X A : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
     (hp : IsInverseImageFunctor p) {U : X.val.1 _⦋0⦌} {o : A.val.1 _⦋0⦌}
     (α : Edge o (p.app (op ⦋0⦌) U)) (ho : IsFinal A.val.1 o) (Z : LTopStrict.{u})
@@ -70,20 +240,19 @@ theorem exists_equivalence_leftMappingSpace_lTop {X A : LTopStrict.{u}} {p : X.v
     (hφ : IsInverseImageFunctor φ) :
     ∃ Θ : pullback (lTopSectionPairsProjection U Z) (lTopHomPoint hφ) ⟶
         leftMappingSpace (undercategoryVertex (lTopEdge hp)) (undercategoryVertex (lTopEdge hφ)),
-      categoricalEquivalences Θ ∧ ∀ (P : (Δ[0] : SSet.{u + 2}) ⟶ _) {ψ : A.val.1 ⟶ Z.val.1}
-        (hψ : IsInverseImageFunctor ψ),
-        leftMappingSpaceEdge (P ≫ Θ) ≫ simplicialUndercategoryProjection _ =
-          SSet.yonedaEquiv.symm (lTopEdge hψ).edge →
-        toKanHomotopyCategory.map (P ≫ pullback.fst _ _) =
-          toKanHomotopyCategory.map (lTopHomPoint hψ ≫ lTopSectionEvaluation hp α ho Z) := by
+      categoricalEquivalences Θ ∧ ∀ (P : (Δ[0] : SSet.{u + 2}) ⟶ _) (σ : LTopUnderPoint hp hφ)
+        {ψ : A.val.1 ⟶ Z.val.1} (hψ : IsInverseImageFunctor ψ), σ.HasFunctor hψ →
+        (toKanHomotopyCategory.map (P ≫ Θ) = toKanHomotopyCategory.map σ ↔
+          PathOver (lTopSectionPairsProjection U Z) σ.homotopy (P ≫ pullback.fst _ _)
+            (lTopHomPoint hψ ≫ lTopSectionEvaluation hp α ho Z)) := by
   have : (LTop.{u} : SSet.{u + 2}).Quasicategory := quasicategory_LTop
   have h₁ := kanComplex_lTopSimplicial_hom A Z
   have h₂ := kanComplex_lTopSimplicial_hom X Z
   have h₃ := fibration_lTopSectionPairsProjection U Z
-  obtain ⟨Θ, hΘ, H⟩ := exists_equivalence_leftMappingSpace_undercategoryVertex
+  obtain ⟨Θ, hΘ, -, H⟩ := exists_equivalence_leftMappingSpace_undercategoryVertex
     (B := lTopSimplicial.{u}) lTopNerveIso.{u} (LTopStrict.hom hp) (LTopStrict.hom hφ)
     (hyz := h₁) (hxz := h₂) hα (lTopSectionEvaluation_projection _ _ _ _)
-  exact ⟨Θ, hΘ, fun P ψ hψ h ↦ H P (LTopStrict.hom hψ) h⟩
+  exact ⟨Θ, hΘ, fun P σ ψ hψ h ↦ H P σ (LTopStrict.hom hψ) h⟩
 
 /-- Every point of a mapping space in the undercategory of `LTop` has an underlying inverse image
 functor. -/
@@ -247,21 +416,14 @@ private theorem exists_lTopSectionPairs_fiber {X Z : LTopStrict.{u}}
 
 /-! ### Path components -/
 
-/-- Points of a Kan complex with the same class in the homotopy category lie in the same path
+/-- Points have the same class in the homotopy category if and only if they lie in the same path
 component. -/
-private theorem component_eq_of_map_eq {K : SSet.{u}} {a b : K _⦋0⦌}
-    (h : toKanHomotopyCategory.map (SSet.yonedaEquiv.symm a) =
-      toKanHomotopyCategory.map (SSet.yonedaEquiv.symm b)) : π₀.mk a = π₀.mk b := by
-  apply (localizedSimplexEquiv toKanHomotopyCategory ⦋0⦌ K).injective
-  rw [localizedSimplexEquiv_vertex, localizedSimplexEquiv_vertex, h]
-
-private theorem component_eq_of_uliftFunctor {K : SSet.{u}} {a b : K _⦋0⦌}
-    (h : π₀.mk (X := (SSet.uliftFunctor.{u + 1, u}).obj K) (ULift.up a) =
-      π₀.mk (X := (SSet.uliftFunctor.{u + 1, u}).obj K) (ULift.up b)) : π₀.mk a = π₀.mk b := by
-  refine congrArg (π₀.lift (X := (SSet.uliftFunctor.{u + 1, u}).obj K)
-    (fun v ↦ π₀.mk (X := K) (ULift.down v)) fun v w e ↦ ?_) h
-  exact π₀.sound (Edge.mk e.edge.down (congrArg ULift.down e.src_eq)
-    (congrArg ULift.down e.tgt_eq))
+private theorem component_eq_iff {K : SSet.{u}} (x y : (Δ[0] : SSet.{u}) ⟶ K) :
+    π₀.mk (SSet.yonedaEquiv x) = π₀.mk (SSet.yonedaEquiv y) ↔
+      toKanHomotopyCategory.map x = toKanHomotopyCategory.map y := by
+  rw [← (localizedSimplexEquiv toKanHomotopyCategory ⦋0⦌ K).injective.eq_iff,
+    localizedSimplexEquiv_vertex, localizedSimplexEquiv_vertex, Equiv.symm_apply_apply,
+    Equiv.symm_apply_apply]
 
 private theorem component_uliftFunctor {K : SSet.{u}} {a b : K _⦋0⦌} (h : π₀.mk a = π₀.mk b) :
     π₀.mk (X := (SSet.uliftFunctor.{u + 1, u}).obj K) (ULift.up a) =
@@ -313,11 +475,11 @@ slices in `LTop` under `X`.** Let `U` and `V` be objects of an ∞-topos `X`, wi
 images `π* : X ⟶ X_{/U}` and `ρ* : X ⟶ X_{/V}`. The mapping space `Map_X(V, U)` is equivalent to the
 mapping space from `π*` to `ρ*` in the undercategory of `LTop` at `X`.
 
-The equivalence is described on points. Let `a : V ⟶ U` be an arrow and let `ψ : X_{/U} ⟶ X_{/V}` be
-the functor under the image of `a`. Then `ψ` sends the pair of `π*` and the diagonal section
-`1 ⟶ π*(U)` to a pair equivalent to `ρ*` with the section `1 ⟶ ρ*(V) ⟶ ρ*(U)` given by `a`. By
-`IsMapOfSectionPairs.unique` this determines `ψ` up to equivalence. It does not determine the image
-of `a`, because the equivalence of `π* ≫ ψ` with `ρ*` that belongs to this point is not used. -/
+The equivalence is described on points. A map `σ` from `π*` to `ρ*` consists of a functor
+`ψ : X_{/U} ⟶ X_{/V}` and an equivalence of `ρ*` with `π* ≫ ψ` (`LTopUnderPoint.comparison`). An
+arrow `a : V ⟶ U` goes to the path component of `σ` if and only if this equivalence takes the
+section `1 ⟶ ρ*(V) ⟶ ρ*(U)` given by `a` to the image under `ψ` of the diagonal section
+`1 ⟶ π*(U)` (`LTopUnderPoint.MatchesSections`). -/
 theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
     [(simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
@@ -336,20 +498,18 @@ theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} 
           (undercategoryVertex (lTopEdge (X := LTopStrict.of π.targetTopos)
             (Y := LTopStrict.of ρ.sourceTopos) (.of_geometricMorphism ρ))),
       categoricalEquivalences Θ ∧ ∀ (a : Edge V U)
+        (σ : LTopUnderPoint (X := LTopStrict.of π.targetTopos) (A := LTopStrict.of π.sourceTopos)
+          (Z := LTopStrict.of ρ.sourceTopos) (.of_geometricMorphism π) (.of_geometricMorphism ρ))
         {ψ : simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X) ⟶
           simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)}
-        (hψ : IsInverseImageFunctor ψ),
-        leftMappingSpaceEdge (SSet.yonedaEquiv.symm
-            (ULift.up ((cylinderMappingFiberVertexEquiv V U).symm a)) ≫ Θ) ≫
-              simplicialUndercategoryProjection _ =
-          SSet.yonedaEquiv.symm (lTopEdge (X := LTopStrict.of π.sourceTopos)
-            (Y := LTopStrict.of ρ.sourceTopos) hψ).edge →
-        ∀ β : Edge (overcategoryVertex (Edge.id V)) (ρ.inverseImage.app (op ⦋0⦌) U),
-          homMk β = homMk (sliceUnitSection θ) ≫ homMk (a.map ρ.inverseImage) →
-          IsMapOfSectionPairs ρ.sourceTopos (.of_geometricMorphism π) (sliceUnitSection η)
-            (@isFinal_overcategoryVertex_id _ π.targetTopos.quasicategory_ambient U)
-            (.of_geometricMorphism ρ) β
-            (@isFinal_overcategoryVertex_id _ π.targetTopos.quasicategory_ambient V) hψ := by
+        {hψ : IsInverseImageFunctor ψ} (h : σ.HasFunctor hψ)
+        (β : Edge (overcategoryVertex (Edge.id V)) (ρ.inverseImage.app (op ⦋0⦌) U)),
+        homMk β = homMk (sliceUnitSection θ) ≫ homMk (a.map ρ.inverseImage) →
+        (π₀.mk (Θ.app (op ⦋0⦌) (ULift.up ((cylinderMappingFiberVertexEquiv V U).symm a))) =
+            π₀.mk (SSet.yonedaEquiv σ) ↔
+          σ.MatchesSections h (sliceUnitSection η)
+            (@isFinal_overcategoryVertex_id _ π.targetTopos.quasicategory_ambient U) β
+            (@isFinal_overcategoryVertex_id _ π.targetTopos.quasicategory_ambient V)) := by
   have := π.targetTopos.quasicategory_ambient
   have := quasicategory_inverseImageFunctors X
     (simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X))
@@ -368,31 +528,37 @@ theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} 
     (simplicialOvercategoryProjection_overcategoryVertex (Edge.id V)) U
   refine ⟨(SSet.uliftFunctor.{u + 2, u + 1}).map d₁ ≫ d ≫ Θ, categoricalEquivalences.comp_mem _ _
     (categoricalEquivalences_uliftFunctor_map hd₁) (categoricalEquivalences.comp_mem _ _ hd hΘ),
-    fun a ψ hψ h β hβ ↦ ?_⟩
+    fun a σ ψ hψ h β hβ ↦ ?_⟩
   obtain ⟨b, hb⟩ := (cylinderMappingFiberVertexEquiv _ _).symm.surjective
     (d₁.app (op ⦋0⦌) ((cylinderMappingFiberVertexEquiv _ _).symm a))
   have hab := hda a
   rw [← hb, Equiv.apply_symm_apply] at hab
   have hbβ := component_uliftFunctor
     ((homMk_eq_iff_cylinderMappingFiber_component_eq b β).1 (hab.trans hβ.symm))
-  have hbβ' := component_map (d ≫ pullback.fst _ _) (hdβ b) (hdβ β) hbβ
-  let P : (Δ[0] : SSet.{u + 2}) ⟶
-      (SSet.uliftFunctor.{u + 2, u + 1}).obj (cylinderMappingFiber V U) :=
-    SSet.yonedaEquiv.symm (ULift.up ((cylinderMappingFiberVertexEquiv V U).symm a))
-  have hP := H (P ≫ (SSet.uliftFunctor.{u + 2, u + 1}).map d₁ ≫ d) hψ
-    ((congrArg (fun a ↦ leftMappingSpaceEdge a ≫ simplicialUndercategoryProjection _)
-      ((Category.assoc _ _ _).trans (congrArg (P ≫ ·) (Category.assoc _ _ _)))).trans h)
-  have hP' : (P ≫ (SSet.uliftFunctor.{u + 2, u + 1}).map d₁ ≫ d) ≫ pullback.fst _ _ =
-      SSet.yonedaEquiv.symm (ULift.up (equivalenceCoreVertex (sectionPair ρ.sourceTopos
-        (.of_geometricMorphism ρ) b (isFinal_overcategoryVertex_id V)))) := by
-    refine (Category.assoc _ _ _).trans ((congrArg (P ≫ ·) (Category.assoc _ _ _)).trans ?_)
-    refine (SSet.yonedaEquiv_symm_comp _ _).trans (congrArg SSet.yonedaEquiv.symm ?_)
-    exact (congrArg (fun v ↦ (d ≫ pullback.fst _ _).app (op ⦋0⦌) (ULift.up v)) hb.symm).trans
-      (hdβ b)
-  have hc := component_eq_of_map_eq (((congrArg toKanHomotopyCategory.map hP').symm.trans hP).trans
-    (congrArg toKanHomotopyCategory.map (lTopSectionEvaluation_point _ _ _ hψ)))
-  exact (nonempty_iso_homotopyCategory_iff_π₀_equivalenceCore _ _).2
-    (component_eq_of_uliftFunctor (hc.symm.trans hbβ'))
+  let v : (Δ[0] : SSet.{u + 2}) ⟶ (SSet.uliftFunctor.{u + 2, u + 1}).obj
+      (cylinderMappingFiber (sliceOne V) (ρ.inverseImage.app (op ⦋0⦌) U)) :=
+    SSet.yonedaEquiv.symm (ULift.up ((cylinderMappingFiberVertexEquiv _ _).symm β))
+  have h₁ := H (v ≫ d) σ hψ h
+  have h₂ : (v ≫ d) ≫ pullback.fst _ _ = SSet.yonedaEquiv.symm (ULift.up
+      (equivalenceCoreVertex (sectionPair ρ.sourceTopos (.of_geometricMorphism ρ) β
+        (isFinal_overcategoryVertex_id V)))) := by
+    refine (Category.assoc _ _ _).trans ((SSet.yonedaEquiv_symm_comp _ _).trans ?_)
+    exact congrArg SSet.yonedaEquiv.symm (hdβ β)
+  have h₃ : SSet.yonedaEquiv ((v ≫ d) ≫ Θ) = (d ≫ Θ).app (op ⦋0⦌)
+      (ULift.up ((cylinderMappingFiberVertexEquiv _ _).symm β)) := by
+    refine (congrArg SSet.yonedaEquiv (Category.assoc _ _ _)).trans ?_
+    exact (SSet.yonedaEquiv_comp _ _).trans (congrArg _ (Equiv.apply_symm_apply _ _))
+  have h₄ := component_map (d ≫ Θ) (congrArg (fun x ↦ (d ≫ Θ).app (op ⦋0⦌) (ULift.up x)) hb)
+    h₃.symm hbβ
+  refine (iff_of_eq (congrArg (· = π₀.mk (SSet.yonedaEquiv σ)) h₄)).trans ?_
+  refine (component_eq_iff _ _).trans (h₁.trans ?_)
+  refine (iff_of_eq (congrArg₂ (PathOver _ σ.homotopy) h₂
+    (lTopSectionEvaluation_point _ _ _ hψ))).trans ?_
+  exact pathOver_core_iff (K := sectionPairs U (simplicialOvercategory
+      (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X))) (B := inverseImageFunctors X
+        (simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)))
+    (lTopHomIso (LTopStrict.of π.targetTopos) (LTopStrict.of ρ.sourceTopos))
+    (isLeftFibration_sectionPairs_snd ρ.sourceTopos U) σ.homotopy _ _
 
 end
 
