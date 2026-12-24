@@ -1452,6 +1452,9 @@ public import HigherToposTheory.Chapter6.SheafPushforwardCriterion
 public import HigherToposTheory.Chapter6.SliceConnectivity
 public import HigherToposTheory.Chapter6.ConnectivityInvariance
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
+public import HigherToposTheory.Chapter6.RightFibrationFibreLoops
+public import HigherToposTheory.Chapter6.MappingSpaceLoops
+public import HigherToposTheory.Chapter6.MappingSpaceLoopTorsor
 public import HigherToposTheory.Chapter6.MapsToDiscreteObjects
 public import HigherToposTheory.Chapter6.SlicePullbacks
 public import HigherToposTheory.Chapter6.LimitsInSlices
@@ -1887,6 +1890,7 @@ public import HigherToposTheory.Chapter7.HomotopyGroupBasePoint
 public import HigherToposTheory.Chapter7.HomotopyGroupCommGrp
 public import HigherToposTheory.Chapter7.HomotopyGroupLoopObjects
 public import HigherToposTheory.Chapter7.SlicePullbackFunctors
+public import HigherToposTheory.Foundations.FundamentalGroupHomotopyCategory
 public import HigherToposTheory.Foundations.NaturalMonoidStructures
 public import HigherToposTheory.Foundations.PathTorsorComparison
 public import HigherToposTheory.Foundations.TorsorGroupComparison
