@@ -59,8 +59,8 @@ theorem IsLocallyOfHomotopyDimensionLE.hasEnoughPoints_sheavesOfSpace {n : WithB
   fun _ _ _ h ↦ hn.isIso_iff_forall_isIso_map.2 fun x ↦ h (pointOfSpace x)
 
 /-- For every topological space `X`, the ∞-topos `Shv(X)` has enough points if and only if it is
-hypercomplete. One direction is [HTT Remark
-6.5.4.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=703). -/
+hypercomplete. This is stated in item (6) of the list after HTT Counterexample 6.5.4.8
+([PDF p. 704](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=704), printed p. 686). -/
 theorem hasEnoughPoints_sheavesOfSpace_iff :
     HasEnoughPoints (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) ↔
       hypercompletion (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) = ⊤ :=

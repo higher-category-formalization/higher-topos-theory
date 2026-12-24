@@ -10,8 +10,7 @@ public import HigherToposTheory.Chapter7.SheafStalks
 import HigherToposTheory.Chapter5.AdjunctionComposition
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
-import HigherToposTheory.Chapter5.LeftAdjointUniqueness
-import HigherToposTheory.Chapter5.RightAdjointUniqueness
+import HigherToposTheory.Chapter5.LeftAdjointSpaces
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import HigherToposTheory.Chapter7.ClosedSubspaceSheaves
 import HigherToposTheory.Chapter7.DirectImageStalks
@@ -41,7 +40,9 @@ This is a form for topological spaces of [HTT Corollary
 * `surjective_of_isFullyFaithful_sheafPullback`: if `p^*` is fully faithful, then `p` is surjective.
 * `isIso_unit_map_sheafEvaluation`: if `p^*` is fully faithful, then `Γ(V, F) ⟶ Γ(p⁻¹ V, p^* F)` is
   an equivalence (Vietoris–Begle).
-* `areHomotopic_shape_of_isFullyFaithful`: in this case `X` and `Y` have the same shape.
+* `isIso_shapeMap_of_isFullyFaithful`: in this case the map `Γ(Y, K) ⟶ Γ(X, K)` is an equivalence
+  for every space `K`, so `p` induces an equivalence of shapes. In particular the two shapes are
+  homotopic functors (`areHomotopic_shape_of_isFullyFaithful`).
 
 ## Proof
 
@@ -118,8 +119,11 @@ variable (X : Type (u + 1)) [TopologicalSpace X]
 /-- **Trivial shape.** The ∞-topos `Shv(X)` has trivial shape if the global sections
 `Γ : Shv(X) ⟶ 𝒮` have a left exact and fully faithful left adjoint, the constant sheaf functor.
 Equivalently, `K ⟶ Γ(X, K)` is an equivalence for every constant sheaf `K`, see
-`hasTrivialSheafShape_iff_isIso_unit`. This is HTT Definition 7.1.6.11 for sheaves of spaces on a
-topological space. -/
+`hasTrivialSheafShape_iff_isIso_unit`. For sheaves of spaces on a topological space this is the form
+of the condition in [HTT Remark
+7.1.6.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=733). HTT Definition 7.1.6.11 asks
+that the shape `K ↦ Γ(X, K)` is equivalent to the identity functor of `𝒮`. The two conditions are
+equivalent by `hasTrivialSheafShape_iff_areHomotopic`. -/
 @[expose] def HasTrivialSheafShape : Prop :=
   ∃ c : spaces.{u} ⟶ (sheavesOfSpace X spaces.{u} : SSet.{u + 1}),
     IsQuasicategoryLeftAdjoint c (sheafGlobalSections X spaces.{u}) ∧ IsLeftExact c ∧
@@ -180,7 +184,8 @@ theorem isFullyFaithful_iff_of_rightAdjoint_comp {C C₁ D : SSet.{u}} [C.Quasic
     fun hf ↦ isFullyFaithful_of_common_rightAdjoint het h (heff.comp hf)⟩
 
 /-- `Shv(X)` has trivial shape if and only if its shape `K ↦ Γ(X, K)` is homotopic to the identity
-functor of `𝒮`. -/
+functor of `𝒮`, as in [HTT Definition
+7.1.6.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=733). -/
 theorem hasTrivialSheafShape_iff_areHomotopic :
     HasTrivialSheafShape X ↔
       AreHomotopic (constantSheafFunctor X ≫ sheafGlobalSections X spaces.{u}) (𝟙 _) :=
@@ -273,12 +278,25 @@ theorem areHomotopic_constantSheafFunctor_sheafPullback (p : C(X, Y)) :
   have h := isQuasicategoryLeftAdjoint_comp _ _ _ _ (constantSheafFunctor_isLeftAdjoint Y)
     (sheafPullback_isLeftAdjoint p)
   rw [sheafDirectImage_sheafGlobalSections] at h
-  exact h.areHomotopic_leftAdjoint (constantSheafFunctor_isLeftAdjoint X)
+  exact h.areHomotopic_of_commonRightAdjoint (constantSheafFunctor_isLeftAdjoint X)
+
+/-- **The map of shapes.** If `p^* : Shv(Y) ⟶ Shv(X)` is fully faithful, then `p` induces an
+equivalence of shapes: for every space `K` the map `Γ(Y, K) ⟶ Γ(Y, p_* p^* K) = Γ(X, p^* K)` on the
+global sections of the constant sheaf `K`, induced by the unit `η`, is an equivalence. The sheaf
+`p^* K` is the constant sheaf on `X`, see `areHomotopic_constantSheafFunctor_sheafPullback`. This is
+the case of topological spaces of [HTT Remark
+7.3.6.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=799). -/
+theorem isIso_shapeMap_of_isFullyFaithful (h : SimplicialMap.IsFullyFaithful (sheafPullback p))
+    (η : AdjunctionUnitTransformation (sheafPullback p) (sheafDirectImage p spaces.{u}))
+    (hη : η.IsUnit) (K : spaces.{u} _⦋0⦌) :
+    IsIso (homMk ((η.component ((constantSheafFunctor Y).app (op ⦋0⦌) K)).map
+      (sheafGlobalSections Y spaces.{u}))) :=
+  isIso_unit_map_sheafEvaluation h η hη _ ⊤
 
 /-- **Invariance of the shape.** If `p^* : Shv(Y) ⟶ Shv(X)` is fully faithful, then `X` and `Y` have
 the same shape: the functors `K ↦ Γ(X, K)` and `K ↦ Γ(Y, K)`, with values the global sections of
-constant sheaves, are homotopic. This is the case of topological spaces of [HTT Remark
-7.3.6.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=799). -/
+constant sheaves, are homotopic. That the map induced by `p` is an equivalence is
+`isIso_shapeMap_of_isFullyFaithful`. -/
 theorem areHomotopic_shape_of_isFullyFaithful
     (h : SimplicialMap.IsFullyFaithful (sheafPullback p)) :
     AreHomotopic (constantSheafFunctor X ≫ sheafGlobalSections X spaces.{u})
@@ -374,7 +392,7 @@ theorem isIso_map_sheafPullback_iff_isStalkEquivalence {T : Type (u + 1)} [Topol
     IsIso (homMk (f.map (sheafPullback i))) ↔ IsStalkEquivalence f (i t) := by
   have hi : IsClosedEmbedding i :=
     i.continuous.isClosedEmbedding (Function.injective_of_subsingleton i)
-  have h := (sheafPullback_isLeftAdjoint i).areHomotopic_leftAdjoint
+  have h := (sheafPullback_isLeftAdjoint i).areHomotopic_of_commonRightAdjoint
     (sheafInverseImage_isLeftAdjoint.{u + 1, u} hasLeftExactFilteredColimits_spaces
       admitsSmallLimits_spaces hi)
   exact (h.isIso_homMk_map_iff f).trans (isIso_map_sheafInverseImage_iff hi.injective f t rfl)

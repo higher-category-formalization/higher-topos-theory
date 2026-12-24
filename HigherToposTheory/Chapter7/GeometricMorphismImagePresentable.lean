@@ -44,10 +44,9 @@ The source describes `Y'` as `Ind_τ(Y₀)` with [HTT Propositions 5.3.5.10 and
 5.3.5.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=424). This is not needed here: `Y'`
 is defined as a class of objects of `X`.
 
-What remains of the proposition is that `Y` is an ∞-topos in the sense of `IsInfinityTopos`. The
-source deduces this from the presentability of `Y` with Giraud's axioms ([HTT Theorem
-6.1.0.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=547)). See
-`GeometricMorphism.exists_factorization_of_isInfinityTopos` for the factorization of `f`.
+The source deduces from the presentability of `Y` that `Y` is an ∞-topos, with Giraud's axioms
+([HTT Theorem 6.1.0.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=547)). For the rest of
+the proposition see `HigherToposTheory.Chapter7.GeometricMorphismImageTopos`.
 -/
 
 public section

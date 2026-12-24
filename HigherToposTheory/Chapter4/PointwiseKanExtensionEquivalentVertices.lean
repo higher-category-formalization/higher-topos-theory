@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter4.PointwiseKanExtensionTheorem
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionDegenerateLink
 import HigherToposTheory.Chapter4.RelativeColimitInvariance
+public import HigherToposTheory.Chapter4.RelativeColimits
 import all HigherToposTheory.Chapter4.RelativeColimits
 import LeanFormalizations.Quasicategories.CartesianCoherentSlicePath
 import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
@@ -120,7 +121,9 @@ private theorem linkEvaluation_restriction (i : A ⟶ C) {U V : SSet.{u}}
   subst τ
   exact linkEvaluation_restrict i σ k
 
-private theorem isRelativeColimitDiagram_iff_book {K : SSet.{u}} (p : D ⟶ E)
+/-- The relative colimit test used in the construction of pointwise extensions agrees with the
+relative colimit diagrams of HTT Definition 4.3.1.1. -/
+theorem isRelativeColimitDiagram_iff_relativeColimits {K : SSet.{u}} (p : D ⟶ E)
     (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ D) :
     IsRelativeColimitDiagram p q ↔ HigherToposTheory.IsRelativeColimitDiagram p q :=
   (isRelativeColimitDiagram_iff_rlp p q).trans
@@ -206,7 +209,7 @@ theorem isRelativeColimitDiagram_linkEvaluation_iff_of_equivalenceEdge
   have h (b : Fin 2) :
       IsRelativeColimitDiagram p (q b) ↔ HigherToposTheory.IsRelativeColimitDiagram p
         (simplicialJoinBifunctor.map (𝟙 (relativeLink i f) ×ₘ coherentEndpoint b) ≫ (H ≫ F)) := by
-    rw [isRelativeColimitDiagram_iff_book]
+    rw [isRelativeColimitDiagram_iff_relativeColimits]
     have hi := isCofinal_of_trivialKanFibrations (trivialKanFibrations_linkRestrict_equivalenceEdge i f hf b)
     rw [← Category.assoc, hH b, Category.assoc]
     exact trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCofinal p hi (q b)

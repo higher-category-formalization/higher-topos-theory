@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimi
 public import HigherToposTheory.Chapter6.RelativelyCompactFilteredApex
 public import HigherToposTheory.Chapter6.ZeroToposClassification
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
+public import HigherToposTheory.Chapter5.PresheafUniversalProperty
 public import HigherToposTheory.Chapter5.SmallFilteredPosets
 import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
 import HigherToposTheory.Chapter4.DiagramDecompositionColimitComparison
@@ -43,6 +44,9 @@ and [HTT Proposition 5.4.2.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#pag
   (`exists_subdiagram_decomposition`); in particular, every `τ`-compact object is a
   retract of one such `τ`-small `κ`-filtered stage colimit
   (`exists_retract_of_smallSubdiagramColimit`).
+* For every regular cardinal `τ`, a `τ`-compact object that is the colimit of a `u`-small diagram
+  is a retract of the colimit over a `τ`-small subcomplex
+  (`exists_retract_of_smallSubcomplexColimit`).
 -/
 
 public section
@@ -1063,6 +1067,121 @@ theorem exists_retract_of_smallSubdiagramColimit {X B : SSet.{u + 1}} [X.Quasica
       rw [← Category.assoc s, hs, eI.inv_hom_id] }⟩⟩
 
 end SubdiagramDecomposition
+
+/-! ### Small subdiagrams at an arbitrary regular cardinal (HTT Corollary 4.2.3.11) -/
+
+section SubcomplexDecomposition
+
+open DiagramDecomposition
+
+/-- The poset of `τ`-small subcomplexes of a `u`-small simplicial set has a `u`-small nerve. -/
+private theorem small_nerve_smallSubcomplex (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K]
+    (τ : Cardinal.{u}) : FunctorToTypes.Small.{u} (nerve (SmallSubcomplex K τ)) := by
+  have hK (d : SimplexCategoryᵒᵖ) : Small.{u} (K.obj d) := inferInstance
+  let mem (A : SmallSubcomplex K τ) (n : ℕ) : Set (K _⦋n⦌) := A.val.obj (op ⦋n⦌)
+  have hmem : Function.Injective mem := fun A B h ↦ by
+    refine Subtype.ext (Subfunctor.ext (funext fun d ↦ ?_))
+    exact congrFun h d.unop.len
+  have : Small.{u} (SmallSubcomplex K τ) := small_of_injective hmem
+  rintro ⟨⟨n⟩⟩
+  exact small_of_injective (β := Fin (n + 1) → SmallSubcomplex K τ)
+    (f := fun s : ComposableArrows (SmallSubcomplex K τ) n ↦ s.obj) fun s t h ↦
+      ComposableArrows.ext (fun i ↦ congrFun h i) (by subsingleton)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Let `x` be a `τ`-compact object that is equivalent to the colimit of a `u`-small diagram
+`K ⟶ X`, where `τ` is any regular cardinal. Then `x` is a retract in `hX` of the colimit of the
+restriction of the diagram to a `τ`-small subcomplex of `K`.
+
+The colimits over the `τ`-small subcomplexes form a `τ`-filtered diagram with colimit `x`
+(HTT Corollaries 4.2.3.10 and 4.2.3.11). In contrast to `exists_retract_of_smallSubdiagramColimit`,
+no relation between `τ` and an accessibility rank is needed, because all small colimits exist. -/
+theorem exists_retract_of_smallSubcomplexColimit {X K : SSet.{u + 1}} [X.Quasicategory]
+    [FunctorToTypes.Small.{u} K] (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
+    {τ : Cardinal.{u}} (hτ : τ.IsRegular)
+    (c : simplicialRightCone K ⟶ X) (hc : IsColimitDiagram c)
+    {x : X _⦋0⦌} (hx : IsKappaCompactObject.{u + 1, u, u} τ x)
+    (e : SSet.HomotopyCategory.mk (colimitConeApex c) ≅ SSet.HomotopyCategory.mk x) :
+    ∃ (A : K.Subcomplex) (cA : simplicialRightCone (A : SSet.{u + 1}) ⟶ X),
+      HasCardinalLT (A : SSet.{u + 1}).N τ ∧
+      simplicialRightConeDiagram.app (A : SSet.{u + 1}) ≫ cA =
+        A.ι ≫ simplicialRightConeDiagram.app K ≫ c ∧
+      IsColimitDiagram cA ∧
+      Nonempty (Retract (SSet.HomotopyCategory.mk x)
+        (SSet.HomotopyCategory.mk (colimitConeApex cA))) := by
+  let p : K ⟶ X := simplicialRightConeDiagram.app K ≫ c
+  let F := subcomplexDiagram (smallSubcomplexFamily K τ)
+  let : FunctorToTypes.Small.{u} (nerve (SmallSubcomplex K τ)) := small_nerve_smallSubcomplex K τ
+  have hRight : IsRightAnodyne (nerveInclusion F) := by
+    obtain ⟨hnd, hdeg⟩ := smallSubcomplexFamily_simplexLiftConditions K hτ
+    exact isRightAnodyne_nerveInclusion F hnd hdeg
+  -- Choose a colimit cone on every small subcomplex and extend `p` to the decomposition.
+  have hStage (A : SmallSubcomplex K τ) :
+      ∃ q : simplicialRightCone (F.obj A).left ⟶ X,
+        simplicialRightConeDiagram.app (F.obj A).left ≫ q = (F.obj A).hom ≫ p ∧
+          IsColimitDiagram q := by
+    let : FunctorToTypes.Small.{u} (F.obj A).left := fun d ↦
+      small_of_injective (β := K.obj d) (f := fun s : A.val.obj d ↦ s.val) Subtype.val_injective
+    exact hColim ((F.obj A).hom ≫ p)
+  choose q hqbase hqcol using hStage
+  obtain ⟨r, hrPrefix, hrCone⟩ := exists_decomposition_extension F p q hqbase hqcol
+  -- Transfer the colimit `c` to the poset of small subcomplexes.
+  let vK := (simplicialUndercategoryVertexEquiv p).symm ⟨c, rfl⟩
+  have hvKinit : SimplicialMap.IsHInitial vK :=
+    (isInfinityColimit_iff_isHInitial p vK).1
+      ((isInfinityColimit_iff_isColimitDiagram p vK).2 (by simpa [vK] using hc))
+  have hvKproj : (simplicialUndercategoryProjection p).app (op ⦋0⦌) vK = colimitConeApex c := by
+    apply SSet.yonedaEquiv.symm.injective
+    rw [← SSet.yonedaEquiv_symm_comp, simplicialUndercategoryProjection_homEquiv,
+      ← simplicialUndercategoryVertexEquiv_apply_val, Equiv.apply_symm_apply]
+    exact (Equiv.symm_apply_apply SSet.yonedaEquiv _).symm
+  obtain ⟨vI, hvIproj, hvIinit⟩ :=
+    (exists_colimit_at_iff F p r hrPrefix (fun A ↦ (hrCone A).symm ▸ hqcol A)
+      hRight (colimitConeApex c)).1 ⟨vK, hvKproj, hvKinit⟩
+  let cI : simplicialRightCone (nerve (SmallSubcomplex K τ)) ⟶ X :=
+    (simplicialUndercategoryVertexEquiv (nerveInclusion F ≫ r) vI).val
+  have hcIbase : simplicialRightConeDiagram.app _ ≫ cI = nerveInclusion F ≫ r :=
+    (simplicialUndercategoryVertexEquiv (nerveInclusion F ≫ r) vI).property
+  have hcIcol : IsColimitDiagram cI := (isInfinityColimit_iff_isColimitDiagram _ vI).1
+    ((isInfinityColimit_iff_isHInitial _ vI).2 hvIinit)
+  have hcIapex : colimitConeApex cI = colimitConeApex c := by
+    have h1 : (simplicialUndercategoryProjection (nerveInclusion F ≫ r)).app (op ⦋0⦌) vI =
+        colimitConeApex cI := by
+      apply SSet.yonedaEquiv.symm.injective
+      rw [← SSet.yonedaEquiv_symm_comp, simplicialUndercategoryProjection_homEquiv,
+        ← simplicialUndercategoryVertexEquiv_apply_val]
+      exact (Equiv.symm_apply_apply SSet.yonedaEquiv _).symm
+    exact h1.symm.trans hvIproj
+  -- Factor `x` through one stage of the `τ`-filtered diagram.
+  let eI : SSet.HomotopyCategory.mk (colimitConeApex cI) ≅ SSet.HomotopyCategory.mk x :=
+    eqToIso (congrArg SSet.HomotopyCategory.mk hcIapex) ≪≫ e
+  have hy : simplicialRightConePoint.app _ ≫ cI = SSet.const (colimitConeApex cI) := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_const]
+    rfl
+  obtain ⟨k, s, hs⟩ := exists_factor_along_filteredConeLeg
+    (SmallSubcomplex.isKappaFiltered_nerve hτ) cI hcIcol hy hx eI.inv
+  let A : SmallSubcomplex K τ := nerveEquiv k
+  have hk : nerveEquiv.symm A = k := Equiv.symm_apply_apply nerveEquiv k
+  have hqapex : colimitConeApex (q A) =
+      (simplicialRightConeDiagram.app _ ≫ cI).app (op ⦋0⦌) k := by
+    rw [hcIbase, ← hk, ← hrCone A]
+    change SSet.yonedaEquiv (simplicialRightConePoint.app (F.obj A).left ≫ coneMap F A ≫ r) = _
+    rw [SSet.yonedaEquiv_comp]
+    change r.app (op ⦋0⦌)
+        ((coneMap F A).app (op ⦋0⦌) (simplicialRightConeVertex (F.obj A).left)) =
+      r.app (op ⦋0⦌) ((nerveInclusion F).app (op ⦋0⦌) (nerveEquiv.symm A))
+    congr 1
+    exact (coneMap_vertex F A).trans rfl
+  refine ⟨A.val, q A, A.property, hqbase A, hqcol A, ⟨{
+    i := s ≫ eqToHom (congrArg SSet.HomotopyCategory.mk hqapex.symm)
+    r := eqToHom (congrArg SSet.HomotopyCategory.mk hqapex) ≫
+      SSet.HomotopyCategory.homMk (coneLegEdge cI hy k) ≫ eI.hom
+    retract := by
+      simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+      rw [← Category.assoc s, hs, eI.inv_hom_id] }⟩⟩
+
+end SubcomplexDecomposition
 
 end
 

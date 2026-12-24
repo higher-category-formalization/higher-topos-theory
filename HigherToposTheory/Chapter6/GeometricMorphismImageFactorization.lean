@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter6.AlgebraicGeometricMorphisms
 
 import HigherToposTheory.Chapter5.RightAdjointUniqueness
+import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
@@ -18,7 +19,7 @@ Proposition 6.3.6.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=653), `
 and `f` factors as `X ⟶ Y ⟶ Z`, where the inverse image of the first morphism is the inclusion
 `Y ⊆ X` and the second morphism is algebraic.
 
-This file proves the parts of the proposition which do not use that `Y` is presentable:
+This file proves the parts of the proposition which do not use that `Y` is an ∞-topos:
 
 * `GeometricMorphism.admitsSmallColimits_image`, `GeometricMorphism.admitsFiniteColimits_op_image`:
   the image has small colimits and finite limits.
@@ -27,9 +28,9 @@ This file proves the parts of the proposition which do not use that `Y` is prese
 * `GeometricMorphism.toImage`: the inverse image `f^*` as a functor to the image, which again
   preserves small colimits and finite limits.
 * `GeometricMorphism.exists_factorization_of_isInfinityTopos`: *if* the image is an ∞-topos, then
-  `f` factors as in the proposition. The hypothesis is the missing part of the proposition: the
-  source proves that the image is presentable, and deduces the hypothesis from the characterization
-  of ∞-topoi in [HTT Theorem 6.1.0.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=547).
+  `f` factors as in the proposition. The hypothesis always holds, and the factorization without it
+  is `GeometricMorphism.exists_factorization`, in
+  `HigherToposTheory.Chapter7.GeometricMorphismImageTopos`.
 
 The uniqueness of [HTT Remark
 6.3.6.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=654) needs no such hypothesis. Let `f`
@@ -55,38 +56,6 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
-
-/-! ### Homotopies in a full subcategory -/
-
-/-- The inclusion of a full subcategory which is closed under equivalence reflects homotopies of
-functors. -/
-private theorem areHomotopic_of_comp_ι {A C : SSet.{u}} [C.Quasicategory]
-    (P : ObjectProperty C.HomotopyCategory) {a b : A ⟶ (fullSubcategory C P : SSet.{u})}
-    (h : AreHomotopic (a ≫ (fullSubcategory C P).ι) (b ≫ (fullSubcategory C P).ι)) :
-    AreHomotopic a b := by
-  obtain ⟨H, h₀, h₁⟩ :=
-    LeanFormalizations.Quasicategories.exists_coherentCylinder_of_functionSpaceIsoClass_eq
-      ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h)
-  have hH : Subcomplex.range H ≤ fullSubcategory C P := by
-    refine range_le_fullSubcategory_of_vertices P H fun ⟨x, v⟩ ↦ ?_
-    have hv : v = coherentIso.x₀ ∨ v = coherentIso.x₁ := by
-      have hw : ∀ w : WalkingIso.{u}, w = WalkingIso.zero ∨ w = WalkingIso.one := by
-        rintro ⟨⟨_ | _⟩⟩
-        exacts [.inl rfl, .inr rfl]
-      exact (hw (nerveEquiv v)).imp (fun h ↦ nerveEquiv.injective h)
-        fun h ↦ nerveEquiv.injective h
-    rcases hv with rfl | rfl
-    · have h := ConcreteCategory.congr_hom (congr_app h₀ (op ⦋0⦌)) x
-      exact (congrArg (fun c ↦ P (HomotopyCategory.mk c)) h).mpr
-        ((mem_fullSubcategory_obj_zero P _).1 (a.app (op ⦋0⦌) x).property)
-    · have h := ConcreteCategory.congr_hom (congr_app h₁ (op ⦋0⦌)) x
-      exact (congrArg (fun c ↦ P (HomotopyCategory.mk c)) h).mpr
-        ((mem_fullSubcategory_obj_zero P _).1 (b.app (op ⦋0⦌) x).property)
-  refine (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2
-    (LeanFormalizations.Quasicategories.functionSpaceIsoClass_eq_of_coherentCylinder
-       (Subcomplex.lift H hH) ?_ ?_)
-  · rw [← cancel_mono (fullSubcategory C P).ι, Category.assoc, Subcomplex.lift_ι, h₀]
-  · rw [← cancel_mono (fullSubcategory C P).ι, Category.assoc, Subcomplex.lift_ι, h₁]
 
 /-! ### Stable subcategories of a stable subcategory -/
 
@@ -276,8 +245,9 @@ theorem exists_equivalence_image {g : GeometricMorphism.{u, u + 1} X Y}
       subst hP
       exact ⟨_, categoricalEquivalences_toEssentialImage hg, toEssentialImage_ι _⟩
     exact key _ (imageObjects_eq_essentialImageProperty hfac hg hh)
-  refine ⟨k, hk, hkι, areHomotopic_of_comp_ι _ ?_,
-    fun k' hk' ↦ areHomotopic_of_comp_ι _ (hkι.symm ▸ hk')⟩
+  refine ⟨k, hk, hkι, SliceClassification.areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩ ?_,
+    fun k' hk' ↦ SliceClassification.areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩
+      (hkι.symm ▸ hk')⟩
   rw [Category.assoc]
   exact (congrArg (fun a ↦ AreHomotopic (h.inverseImage ≫ a) _) hkι).mpr
     (f.toImage_ι.symm ▸ hfac.symm)
@@ -310,8 +280,8 @@ variable (f) in
 /-- **[HTT Proposition 6.3.6.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=653), if the
 image is an ∞-topos.** If the image of `f : X ⟶ Z` is an ∞-topos, then `f` is a composite of
 geometric morphisms `g` from `X` to the image and `h` from the image to `Z`, where `g^*` is the
-inclusion of the image, which is fully faithful, and `h` is algebraic. The source proves that the
-hypothesis always holds. -/
+inclusion of the image, which is fully faithful, and `h` is algebraic. The hypothesis always holds,
+by `GeometricMorphism.image_isInfinityTopos`. -/
 theorem exists_factorization_of_isInfinityTopos
     (hY : IsInfinityTopos.{u, u + 1} (f.image : SSet.{u + 1})) :
     ∃ (g : GeometricMorphism.{u, u + 1} X f.image) (h : GeometricMorphism.{u, u + 1} f.image Z),

@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 public import HigherToposTheory.Chapter5.IndObjects
+import HigherToposTheory.Chapter5.SmallAccessibleIdempotentComplete
 import HigherToposTheory.Chapter1.AccessibleSubcategoryCriterion
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter2.UndercategoryLeftFibration
@@ -1921,49 +1922,6 @@ equivalence `indObjects C₀ κ ⟶ C`. -/
 `κ`-accessible for some `u`-small regular cardinal `κ`. -/
 @[expose] def IsIndAccessible (C : SSet.{u + 1}) : Prop :=
   ∃ κ : Cardinal.{u}, IsIndKappaAccessible.{u} C κ
-
-set_option backward.isDefEq.respectTransparency false in
-/-- For every `u`-small quasicategory `C₀ : SSet.{u}` and regular cardinal `κ : Cardinal.{u}`,
-`indObjects C₀ κ` satisfies the compact-generation form `IsKappaAccessibleQuasicategory`. -/
-theorem isKappaAccessibleQuasicategory_indObjects (C₀ : SSet.{u}) [C₀.Quasicategory]
-    {κ : Cardinal.{u}} (hκ : κ.IsRegular) :
-    IsKappaAccessibleQuasicategory.{u + 1, u, u} (indObjects C₀ κ : SSet.{u + 1}) κ := by
-  let U := (SSet.uliftFunctor.{u + 1, u}).obj C₀
-  have hUq : U.Quasicategory := (quasicategory_ulift_iff C₀).2 inferInstance
-  have hUs : FunctorToTypes.Small.{u} U := fun d ↦
-    small_of_injective ULift.down_injective
-  refine ⟨hasSmallKappaFilteredColimits_indObjects C₀ hκ,
-    U, hUq, hUs, printedIndYoneda C₀ hκ, printedIndYoneda_isFullyFaithful C₀ hκ,
-    fun b ↦ ?_, fun X ↦ ?_⟩
-  · rcases b with ⟨b⟩
-    exact isKappaCompactObject_printedIndYonedaVertex hκ b
-  · let K := printedYonedaDensityIndex C₀ X.val
-    have hKs : FunctorToTypes.Small.{u} K := printedYonedaDensityIndex_degreewiseSmall C₀ X.val
-    have hKf : IsKappaFiltered K κ :=
-      (isKappaFiltered_printedYonedaDensityIndex_iff_indKanExtension X.val).2
-        ((mem_indObjects_obj_zero C₀ κ X.val).1 X.property)
-    let d : K ⟶ U := linkProjection (printedYonedaEmbedding C₀) (SSet.const X.val)
-    let c : simplicialRightCone K ⟶ (indObjects C₀ κ : SSet.{u + 1}) :=
-      indYonedaDensityCone C₀ κ hκ X
-    have hc_ι : c ≫ (indObjects C₀ κ).ι = printedYonedaDensityCone C₀ X.val :=
-      indYonedaDensityCone_ι C₀ κ hκ X
-    have hcd : simplicialRightConeDiagram.app K ≫ c = d ≫ printedIndYoneda C₀ hκ := by
-      apply (cancel_mono (indObjects C₀ κ).ι).1
-      rw [Category.assoc, hc_ι, Category.assoc, printedIndYoneda_ι]
-      exact printedYonedaDensityCone_diagram C₀ X.val
-    have hcCol : IsColimitDiagram c := isColimitDiagram_indYonedaDensityCone C₀ κ hκ X
-    have hApexEq : c.app (op ⦋0⦌) (simplicialRightConeVertex K) = X := by
-      apply Subtype.ext
-      have h1 : (c ≫ (indObjects C₀ κ).ι).app (op ⦋0⦌) (simplicialRightConeVertex K) =
-          (printedYonedaDensityCone C₀ X.val).app (op ⦋0⦌) (simplicialRightConeVertex K) :=
-        ConcreteCategory.congr_hom (NatTrans.congr_app hc_ι (op ⦋0⦌)) _
-      have h2 : (printedYonedaDensityCone C₀ X.val).app (op ⦋0⦌) (simplicialRightConeVertex K) =
-          X.val := by
-        have := congrArg SSet.yonedaEquiv (printedYonedaDensityCone_apex C₀ X.val)
-        rw [SSet.yonedaEquiv_const] at this
-        exact this
-      exact h1.trans h2
-    exact ⟨K, hKs, hKf, d, c, hcd, hcCol, ⟨eqToIso (congrArg SSet.HomotopyCategory.mk hApexEq)⟩⟩
 
 /-- **HTT Proposition 5.4.2.2 (1)⇒(3)**: every `κ`-accessible quasicategory in the literal
 `Ind_κ`-presentation sense of Definition 5.4.2.1 satisfies `IsKappaAccessibleQuasicategory`. -/

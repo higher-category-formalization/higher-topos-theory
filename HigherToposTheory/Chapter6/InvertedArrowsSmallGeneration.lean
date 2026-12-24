@@ -23,25 +23,33 @@ import all HigherToposTheory.Chapter6.NTopoi
 # Small generation of the class of arrows inverted by a continuous functor
 
 Let `C` be a presentable quasicategory, let `E` be an accessible one and let `G : C ⟶ E` be a
-functor which commutes with small `ρ`-filtered colimits for some regular
-cardinal `ρ`. We show that the
-class of arrows of `C` which `G` takes to equivalences is of small generation as soon as it is
+functor which commutes with small `ρ`-filtered colimits for some regular cardinal `ρ`. We show that
+the class of arrows of `C` which `G` takes to equivalences is of small generation as soon as it is
 strongly saturated. The functor `G` need not preserve other colimits.
+
+More generally, let `E j` be a small family of accessible quasicategories with functors
+`M j : Fun(Δ¹, C) ⟶ Fun(Δ¹, E j)` whose sources and targets commute with small `ρ`-filtered
+colimits. The same holds for the class of the arrows `m` such that all `M j m` are equivalences. The
+functors `M j` need not come from functors `C ⟶ E j`.
 
 ## Outline
 
-For arbitrarily large `κ`, the quasicategory `E` is equivalent to `Ind_κ` of a small quasicategory
-`S`. So an arrow of `E` is an equivalence exactly when its images under a small family of
-`κ`-continuous functors `H s : E ⟶ spaces` are equivalences, one for each object `s` of `S`. Each
-composite `G ≫ H s` defines a transformation of space-valued functors on the quasicategory of arrows
-of `C`, whose value at an arrow `m` is the map of spaces `H s (G m)`. A map from a `κ`-compact arrow
-to an arrow inverted by `G` then factors through a `τ`-compact arrow inverted by `G`, for a suitable
-`τ` (`exists_compact_factorization_of_equivalenceTests`). The `τ`-compact arrows form a small set up
-to equivalence, and `isSmallGeneratedStronglySaturated_of_compact_factorizations` applies.
+For arbitrarily large `κ`, the quasicategory `E j` is equivalent to `Ind_κ` of a small quasicategory
+`S`. So an arrow of `E j` is an equivalence exactly when its images under a small family of
+`κ`-continuous functors `H s : E j ⟶ spaces` are equivalences, one for each object `s` of `S`.
+Together with `M j` each `H s` defines a transformation of space-valued functors on the
+quasicategory of arrows of `C`, whose value at an arrow `m` is the map of spaces `H s (M j m)`. A
+map from a `κ`-compact arrow to an arrow in the class then factors through a `τ`-compact arrow in
+the class, for a suitable `τ` (`exists_compact_factorization_of_equivalenceTests`). The `τ`-compact
+arrows form a small set up to equivalence, and
+`isSmallGeneratedStronglySaturated_of_compact_factorizations` applies.
 
-## Main result
+## Main results
 
-* `isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp`
+* `isSmallGeneratedStronglySaturated_of_mem_iff_forall_isEquivalenceEdge`: a small family of
+  functors on arrows.
+* `isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp`: the arrows inverted by one
+  functor `G : C ⟶ E`.
 -/
 
 public section
@@ -164,30 +172,6 @@ private theorem isEquivalenceEdge_functorTest_iff [C.Quasicategory] (H : C ⟶ s
   refine (isEquivalenceEdge_comp_iff spacesValueUniverseLift_isFullyFaithful _).trans ?_
   exact ⟨isEquivalenceEdge_of_ulift.{u + 1, u + 2} _, isEquivalenceEdge_ulift _⟩
 
-private theorem isContinuousTest_functorTest [C.Quasicategory] {κ : Cardinal.{u}}
-    (hC : PresheafAmbient.AdmitsSmallColimits.{u, u + 1} C) {H : C ⟶ spaces.{u}}
-    (hH : ∀ {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K], IsKappaFiltered K κ →
-      ∀ c : simplicialRightCone K ⟶ C, IsColimitDiagram c → IsColimitDiagram (c ≫ H)) :
-    IsContinuousTest κ (functorTest H) := by
-  intro K _ hK c hc
-  have key (i : Fin 2) : IsColimitDiagram (IndAmbient.liftCone.{u + 1, u + 2} c ≫
-      Up.{u}.map (arrowEndpoint C i ≫ H) ≫ spacesValueUniverseLift.{u}) := by
-    have : FunctorToTypes.Small.{u} (Up.{u}.obj K) := fun d ↦
-      small_of_injective (f := ULift.down) ULift.down_injective
-    have h₁ : IsColimitDiagram (c ≫ arrowEndpoint C i) :=
-      (isColimitDiagram_functorSimplicialSet_iff c fun s ↦
-        hC (K := K) ((simplicialRightConeDiagram.app K ≫ c) ≫ evalAtVertex s C)).1 hc
-          (stdSimplex.obj₀Equiv.symm i)
-    have h₂ := preservesSmallColimits_spacesValueUniverseLift _
-      ((IndAmbient.isColimitDiagram_liftCone_iff.{u + 1, u + 2} _).2 (hH hK _ h₁))
-    refine Eq.mp (congrArg (IsColimitDiagram (K := Up.{u}.obj K)) ?_) h₂
-    refine (Category.assoc _ _ _).trans (Eq.trans ?_ (Category.assoc _ _ _).symm)
-    refine congrArg (_ ≫ ·) ?_
-    exact (congrArg (· ≫ spacesValueUniverseLift.{u}) ((congrArg Up.{u}.map
-      (Category.assoc c _ H)).trans (Up.{u}.map_comp c _))).trans (Category.assoc _ _ _)
-  rw [(ι_functorTest H).1, (ι_functorTest H).2]
-  exact ⟨key 0, key 1⟩
-
 private theorem functorTest_app (H : C ⟶ spaces.{u}) (x : (Ar C) _⦋0⦌)
     (i : (Δ[1] : SSet.{u + 2}) _⦋0⦌) : ∃ j : Fin 2,
       (functorTest H).app (op ⦋0⦌) (ULift.up x, i) =
@@ -199,6 +183,64 @@ private theorem functorTest_app (H : C ⟶ spaces.{u}) (x : (Ar C) _⦋0⦌)
   refine Eq.trans ?_ h
   refine congrArg ((functorTest H).app (op ⦋0⦌)) (Prod.ext rfl ?_)
   exact (const_app_zero (X := Up.{u}.obj (Ar C)) _ _).symm
+
+/-- The test of a functor `H` on `E`, transported along a functor `M` from the arrows of `C` to the
+arrows of `E`. -/
+private def transportedTest {E : SSet.{u + 1}} (M : Ar C ⟶ Ar E) (H : E ⟶ spaces.{u}) :
+    Up.{u}.obj (Ar C) ⊗ (Δ[1] : SSet.{u + 2}) ⟶ spaces.{u + 1} :=
+  Up.{u}.map M ▷ _ ≫ functorTest H
+
+private theorem ι_transportedTest {E : SSet.{u + 1}} (M : Ar C ⟶ Ar E) (H : E ⟶ spaces.{u}) :
+    (ι₀ ≫ transportedTest M H =
+      Up.{u}.map (M ≫ arrowEndpoint E 0 ≫ H) ≫ spacesValueUniverseLift.{u}) ∧
+        ι₁ ≫ transportedTest M H =
+          Up.{u}.map (M ≫ arrowEndpoint E 1 ≫ H) ≫ spacesValueUniverseLift.{u} := by
+  obtain ⟨h₀, h₁⟩ := ι_functorTest H
+  constructor
+  · rw [Functor.map_comp, Category.assoc, ← h₀]
+    rfl
+  · rw [Functor.map_comp, Category.assoc, ← h₁]
+    rfl
+
+private theorem isEquivalenceEdge_transportedTest_iff {E : SSet.{u + 1}} [E.Quasicategory]
+    (M : Ar C ⟶ Ar E) (H : E ⟶ spaces.{u}) (x : (Ar C) _⦋0⦌) :
+    IsEquivalenceEdge (equivalenceTestEdge (transportedTest M H) x) ↔
+      IsEquivalenceEdge (edgeOfArrowVertex (M.app (op ⦋0⦌) x) ≫ H) := by
+  have h : equivalenceTestEdge (transportedTest M H) x =
+      equivalenceTestEdge (functorTest H) (M.app (op ⦋0⦌) x) := by
+    change lift (SSet.const _) (𝟙 _) ≫ _ ▷ _ ≫ functorTest H = lift (SSet.const _) (𝟙 _) ≫ _
+    rw [lift_whiskerRight_assoc]
+    exact congrArg (fun q ↦ lift q (𝟙 _) ≫ functorTest H) (SSet.const_comp _ _)
+  rw [h]
+  exact isEquivalenceEdge_functorTest_iff H (M.app (op ⦋0⦌) x)
+
+private theorem isContinuousTest_transportedTest {E : SSet.{u + 1}} {κ : Cardinal.{u}}
+    {M : Ar C ⟶ Ar E} {H : E ⟶ spaces.{u}}
+    (hH : ∀ (i : Fin 2) {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K], IsKappaFiltered K κ →
+      ∀ c : simplicialRightCone K ⟶ Ar C, IsColimitDiagram c →
+        IsColimitDiagram (c ≫ M ≫ arrowEndpoint E i ≫ H)) :
+    IsContinuousTest κ (transportedTest M H) := by
+  intro K _ hK c hc
+  have key (i : Fin 2) : IsColimitDiagram (IndAmbient.liftCone.{u + 1, u + 2} c ≫
+      Up.{u}.map (M ≫ arrowEndpoint E i ≫ H) ≫ spacesValueUniverseLift.{u}) := by
+    have : FunctorToTypes.Small.{u} (Up.{u}.obj K) := fun d ↦
+      small_of_injective (f := ULift.down) ULift.down_injective
+    have h₂ := preservesSmallColimits_spacesValueUniverseLift _
+      ((IndAmbient.isColimitDiagram_liftCone_iff.{u + 1, u + 2} _).2 (hH i hK _ hc))
+    refine Eq.mp (congrArg (IsColimitDiagram (K := Up.{u}.obj K)) ?_) h₂
+    refine (Category.assoc _ _ _).trans (Eq.trans ?_ (Category.assoc _ _ _).symm)
+    refine congrArg (_ ≫ ·) ?_
+    exact (congrArg (· ≫ spacesValueUniverseLift.{u}) (Up.{u}.map_comp c _)).trans
+      (Category.assoc _ _ _)
+  rw [(ι_transportedTest M H).1, (ι_transportedTest M H).2]
+  exact ⟨key 0, key 1⟩
+
+private theorem transportedTest_app {E : SSet.{u + 1}} (M : Ar C ⟶ Ar E) (H : E ⟶ spaces.{u})
+    (x : (Ar C) _⦋0⦌) (i : (Δ[1] : SSet.{u + 2}) _⦋0⦌) : ∃ j : Fin 2,
+      (transportedTest M H).app (op ⦋0⦌) (ULift.up x, i) =
+        spacesValueUniverseLift.{u}.app (op ⦋0⦌)
+          (ULift.up ((M ≫ arrowEndpoint E j ≫ H).app (op ⦋0⦌) x)) :=
+  functorTest_app H (M.app (op ⦋0⦌) x) i
 
 end Test
 
@@ -304,6 +346,96 @@ end FunctorEquivalenceTest
 
 open FunctorEquivalenceTest
 
+/-- **Arrows inverted by a small family of continuous functors on arrows.** Let `C` be presentable,
+let `E j` be a small family of accessible quasicategories and let `M j` be functors from the arrows
+of `C` to the arrows of `E j`. Suppose that for one regular cardinal `ρ` the source and the target
+of `M j` commute with small `ρ`-filtered colimits. If the class `W` of the arrows `m` of `C` such
+that every `M j m` is an equivalence is strongly saturated, then it is of small generation. -/
+theorem isSmallGeneratedStronglySaturated_of_mem_iff_forall_isEquivalenceEdge
+    {C : SSet.{u + 1}} [C.Quasicategory] (hC : IsPresentableQuasicategory.{u, u + 1} C)
+    {J : Type u} {E : J → SSet.{u + 1}} [∀ j, (E j).Quasicategory]
+    (hE : ∀ j, IsAccessibleQuasicategory.{u, u + 1} (E j))
+    {M : ∀ j, (ihom (Δ[1] : SSet.{u + 1})).obj C ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj (E j)}
+    {ρ : Cardinal.{u}} (hρ : ρ.IsRegular)
+    (hM : ∀ (j : J) (i : Fin 2) {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K],
+      IsKappaFiltered K ρ →
+        ∀ c : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj C, IsColimitDiagram c →
+          IsColimitDiagram (c ≫ M j ≫ arrowEndpoint (E j) i))
+    {W : Set ((Δ[1] : SSet.{u + 1}) ⟶ C)}
+    (hWM : ∀ m, m ∈ W ↔
+      ∀ j, IsEquivalenceEdge (edgeOfArrowVertex ((M j).app (op ⦋0⦌) (arrowVertex m))))
+    (hW : LocalEquivalences.IsStronglySaturated.{u + 1, u} W) :
+    IsSmallGeneratedStronglySaturated.{u + 1, u} W := by
+  refine isSmallGeneratedStronglySaturated_of_compact_factorizations hC hW fun κ hκ ↦ ?_
+  have hAr : IsAccessibleQuasicategory.{u, u + 1} ((ihom (Δ[1] : SSet.{u + 1})).obj C) :=
+    hC.1.finitePosetDiagrams _ (stdSimplexIsoULiftNerve 1)
+  have : ((ihom (Δ[1] : SSet.{u + 1})).obj C).Quasicategory := quasicategory_ihom _ C
+  obtain ⟨κ₁, hκ₁, hκκ₁, hρκ₁, hArκ, hEκ⟩ : ∃ κ₁ : Cardinal.{u}, κ₁.IsRegular ∧ κ ≤ κ₁ ∧ ρ ≤ κ₁ ∧
+      IsKappaAccessibleQuasicategory.{u + 1, u, u} ((ihom (Δ[1] : SSet.{u + 1})).obj C) κ₁ ∧
+      ∀ j, IsKappaAccessibleQuasicategory.{u + 1, u, u} (E j) κ₁ := by
+    obtain ⟨-, κC, hκC⟩ := hAr
+    choose _ κE hκE using hE
+    let μ : Cardinal.{u} := max Cardinal.aleph0 (max (max κ ρ) (max κC (Cardinal.sum κE)))
+    have hμ : Cardinal.aleph0 ≤ μ := le_max_left _ _
+    have hle : μ ≤ Order.succ ((2 : Cardinal.{u}) ^ μ) :=
+      (Cardinal.cantor μ).le.trans (Order.le_succ _)
+    have hreg : (Order.succ ((2 : Cardinal.{u}) ^ μ)).IsRegular :=
+      Cardinal.isRegular_succ (hμ.trans (Cardinal.cantor μ).le)
+    have hB : max (max κ ρ) (max κC (Cardinal.sum κE)) ≤ μ := le_max_right _ _
+    exact ⟨_, hreg, ((le_max_left _ _).trans ((le_max_left _ _).trans hB)).trans hle,
+      ((le_max_right _ _).trans ((le_max_left _ _).trans hB)).trans hle,
+      hκC.of_hasSharpCardinalBound hreg (hasSharpCardinalBound_succ_two_pow
+        ((le_max_left _ _).trans ((le_max_right _ _).trans hB)) hμ),
+      fun j ↦ (hκE j).of_hasSharpCardinalBound hreg (hasSharpCardinalBound_succ_two_pow
+        ((Cardinal.le_sum κE j).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hB)))
+        hμ)⟩
+  choose Γ H hH hdet using fun j ↦ exists_detecting_functors (hEκ j)
+  let T (γ : Σ j, Γ j) := transportedTest (M γ.1) (H γ.1 γ.2)
+  obtain ⟨P, r, hr, hP⟩ := exists_compact_representatives hAr κ₁
+  obtain ⟨μ₀, hμ₀⟩ := exists_isEssentiallyCardinalSmallSpace_lift
+    fun q : (Σ j, Γ j) × P × Fin 2 ↦
+      (M q.1.1 ≫ arrowEndpoint (E q.1.1) q.2.2 ≫ H q.1.1 q.1.2).app (op ⦋0⦌) (r q.2.1)
+  obtain ⟨τ, hτ, hτ₀, hκτ, hSharp, hΓτ, hμτ⟩ : ∃ τ : Cardinal.{u}, τ.IsRegular ∧
+      Cardinal.aleph0 < τ ∧ κ₁ < τ ∧ HasSharpCardinalBound κ₁ τ ∧
+        Cardinal.mk (Σ j, Γ j) < τ ∧ μ₀ < τ := by
+    let μ : Cardinal.{u} := max Cardinal.aleph0 (max κ₁ (max (Cardinal.mk (Σ j, Γ j)) μ₀))
+    have hμ : Cardinal.aleph0 ≤ μ := le_max_left _ _
+    have hlt : μ < Order.succ ((2 : Cardinal.{u}) ^ μ) :=
+      (Cardinal.cantor μ).trans (Order.lt_succ _)
+    have hB : max κ₁ (max (Cardinal.mk (Σ j, Γ j)) μ₀) ≤ μ := le_max_right _ _
+    exact ⟨_, Cardinal.isRegular_succ (hμ.trans (Cardinal.cantor μ).le), hμ.trans_lt hlt,
+      ((le_max_left _ _).trans hB).trans_lt hlt,
+      hasSharpCardinalBound_succ_two_pow ((le_max_left _ _).trans hB) hμ,
+      ((le_max_left _ _).trans ((le_max_right _ _).trans hB)).trans_lt hlt,
+      ((le_max_right _ _).trans ((le_max_right _ _).trans hB)).trans_lt hlt⟩
+  obtain ⟨Q, r', hr', hQ⟩ := exists_compact_representatives hAr τ
+  have : Fact κ₁.IsRegular := ⟨hκ₁⟩
+  have : Fact τ.IsRegular := ⟨hτ⟩
+  -- An arrow lies in `W` if and only if the tests given by the functors `H j γ` hold.
+  have htest (x : ((ihom (Δ[1] : SSet.{u + 1})).obj C) _⦋0⦌) :
+      edgeOfArrowVertex x ∈ W ↔ ∀ γ, IsEquivalenceEdge (equivalenceTestEdge (T γ) x) := by
+    rw [hWM, arrowVertex_edgeOfArrowVertex, Sigma.forall]
+    refine forall_congr' fun j ↦ (hdet j _).trans (forall_congr' fun γ ↦ ?_)
+    exact (isEquivalenceEdge_transportedTest_iff (M j) (H j γ) x).symm
+  refine ⟨Set.range (fun q : {q // edgeOfArrowVertex (r' q) ∈ W} ↦
+    edgeOfArrowVertex (r' q)), small_range _, by rintro _ ⟨q, rfl⟩; exact q.2, fun a n ha hn g ↦ ?_⟩
+  obtain ⟨s, hs, hsW, h, k, hhk⟩ := exists_compact_factorization_of_equivalenceTests hArκ hκτ hSharp
+    hτ₀ ((hasCardinalLT_iff_cardinal_mk_lt _ _).2 hΓτ) T
+    (fun γ ↦ isContinuousTest_transportedTest fun i {K} _ hK c hc ↦ by
+      have h := hH γ.1 γ.2 hK _ (hM γ.1 i (hK.of_le hρ hρκ₁) c hc)
+      exact h)
+    (fun γ x hx i ↦ by
+      obtain ⟨j, hj⟩ := transportedTest_app (M γ.1) (H γ.1 γ.2) x i
+      rw [hj]
+      obtain ⟨p, ⟨e⟩⟩ := hP x hx
+      exact isEssentiallyCardinalSmallSpace_lift_congr
+        ((mapHomotopyCategory (M γ.1 ≫ arrowEndpoint (E γ.1) j ≫ H γ.1 γ.2)).mapIso e)
+        (hμ₀ τ hμτ (γ, p, j)))
+    (ha.of_le hκ₁ hκκ₁) ((htest n).1 hn) g
+  obtain ⟨q, ⟨e⟩⟩ := hQ s hs
+  have hq : edgeOfArrowVertex (r' q) ∈ W :=
+    (htest _).2 fun γ ↦ (isEquivalenceEdge_equivalenceTestEdge_congr ⟨e⟩).2 (hsW γ)
+  exact ⟨r' q, ⟨⟨q, hq⟩, rfl⟩, h ≫ e.inv, e.hom ≫ k, by simp [hhk]⟩
 
 /-- **Arrows inverted by a continuous functor.** Let `C` be presentable, let `E` be accessible and
 let `G : C ⟶ E` commute with small `ρ`-filtered colimits for some `ρ`. If the class `W` of arrows of
@@ -315,72 +447,20 @@ theorem isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp {C E
     {W : Set ((Δ[1] : SSet.{u + 1}) ⟶ C)} (hWG : ∀ m, m ∈ W ↔ IsEquivalenceEdge (m ≫ G))
     (hW : LocalEquivalences.IsStronglySaturated.{u + 1, u} W) :
     IsSmallGeneratedStronglySaturated.{u + 1, u} W := by
-  refine isSmallGeneratedStronglySaturated_of_compact_factorizations hC hW fun κ hκ ↦ ?_
-  have hAr : IsAccessibleQuasicategory.{u, u + 1} ((ihom (Δ[1] : SSet.{u + 1})).obj C) :=
-    hC.1.finitePosetDiagrams _ (stdSimplexIsoULiftNerve 1)
-  have : ((ihom (Δ[1] : SSet.{u + 1})).obj C).Quasicategory := quasicategory_ihom _ C
   obtain ⟨ρ, hG⟩ := hG
-  obtain ⟨κ₁, hκ₁, hκκ₁, hρκ₁, hArκ, hEκ⟩ : ∃ κ₁ : Cardinal.{u}, κ₁.IsRegular ∧ κ ≤ κ₁ ∧ ρ ≤ κ₁ ∧
-      IsKappaAccessibleQuasicategory.{u + 1, u, u} ((ihom (Δ[1] : SSet.{u + 1})).obj C) κ₁ ∧
-      IsKappaAccessibleQuasicategory.{u + 1, u, u} E κ₁ := by
-    obtain ⟨-, κC, hκC⟩ := hAr
-    obtain ⟨-, κE, hκE⟩ := hE
-    let μ : Cardinal.{u} := max Cardinal.aleph0 (max (max κ ρ) (max κC κE))
-    have hμ : Cardinal.aleph0 ≤ μ := le_max_left _ _
-    have hle : μ ≤ Order.succ ((2 : Cardinal.{u}) ^ μ) :=
-      (Cardinal.cantor μ).le.trans (Order.le_succ _)
-    have hreg : (Order.succ ((2 : Cardinal.{u}) ^ μ)).IsRegular :=
-      Cardinal.isRegular_succ (hμ.trans (Cardinal.cantor μ).le)
-    have hM : max (max κ ρ) (max κC κE) ≤ μ := le_max_right _ _
-    exact ⟨_, hreg, ((le_max_left _ _).trans ((le_max_left _ _).trans hM)).trans hle,
-      ((le_max_right _ _).trans ((le_max_left _ _).trans hM)).trans hle,
-      hκC.of_hasSharpCardinalBound hreg (hasSharpCardinalBound_succ_two_pow
-        ((le_max_left _ _).trans ((le_max_right _ _).trans hM)) hμ),
-      hκE.of_hasSharpCardinalBound hreg (hasSharpCardinalBound_succ_two_pow
-        ((le_max_right _ _).trans ((le_max_right _ _).trans hM)) hμ)⟩
-  obtain ⟨Γ, H, hH, hdet⟩ := exists_detecting_functors hEκ
-  obtain ⟨P, r, hr, hP⟩ := exists_compact_representatives hAr κ₁
-  obtain ⟨μ₀, hμ₀⟩ := exists_isEssentiallyCardinalSmallSpace_lift
-    fun q : Γ × P × Fin 2 ↦ (arrowEndpoint C q.2.2 ≫ G ≫ H q.1).app (op ⦋0⦌) (r q.2.1)
-  obtain ⟨τ, hτ, hτ₀, hκτ, hSharp, hΓτ, hμτ⟩ : ∃ τ : Cardinal.{u}, τ.IsRegular ∧
-      Cardinal.aleph0 < τ ∧ κ₁ < τ ∧ HasSharpCardinalBound κ₁ τ ∧ Cardinal.mk Γ < τ ∧ μ₀ < τ := by
-    let μ : Cardinal.{u} := max Cardinal.aleph0 (max κ₁ (max (Cardinal.mk Γ) μ₀))
-    have hμ : Cardinal.aleph0 ≤ μ := le_max_left _ _
-    have hlt : μ < Order.succ ((2 : Cardinal.{u}) ^ μ) :=
-      (Cardinal.cantor μ).trans (Order.lt_succ _)
-    have hM : max κ₁ (max (Cardinal.mk Γ) μ₀) ≤ μ := le_max_right _ _
-    exact ⟨_, Cardinal.isRegular_succ (hμ.trans (Cardinal.cantor μ).le), hμ.trans_lt hlt,
-      ((le_max_left _ _).trans hM).trans_lt hlt,
-      hasSharpCardinalBound_succ_two_pow ((le_max_left _ _).trans hM) hμ,
-      ((le_max_left _ _).trans ((le_max_right _ _).trans hM)).trans_lt hlt,
-      ((le_max_right _ _).trans ((le_max_right _ _).trans hM)).trans_lt hlt⟩
-  obtain ⟨Q, r', hr', hQ⟩ := exists_compact_representatives hAr τ
-  have : Fact κ₁.IsRegular := ⟨hκ₁⟩
-  have : Fact τ.IsRegular := ⟨hτ⟩
-  -- An arrow is inverted by `G` if and only if the tests given by the functors `H γ` hold.
-  have htest (x : ((ihom (Δ[1] : SSet.{u + 1})).obj C) _⦋0⦌) :
-      edgeOfArrowVertex x ∈ W ↔
-        ∀ γ, IsEquivalenceEdge (equivalenceTestEdge (functorTest (G ≫ H γ)) x) :=
-    ((hWG _).trans (hdet _)).trans (forall_congr' fun γ ↦ by
-      rw [isEquivalenceEdge_functorTest_iff, Category.assoc])
-  refine ⟨Set.range (fun q : {q // edgeOfArrowVertex (r' q) ∈ W} ↦
-    edgeOfArrowVertex (r' q)), small_range _, by rintro _ ⟨q, rfl⟩; exact q.2, fun a n ha hn g ↦ ?_⟩
-  obtain ⟨s, hs, hsW, h, k, hhk⟩ := exists_compact_factorization_of_equivalenceTests hArκ hκτ hSharp
-    hτ₀ ((hasCardinalLT_iff_cardinal_mk_lt _ _).2 hΓτ) (fun γ ↦ functorTest (G ≫ H γ))
-    (fun γ ↦ isContinuousTest_functorTest hC.2 fun {K} _ hK c hc ↦ by
-      have h := hH γ hK _ (hG.preserves_colimit (hK.of_le hG.isRegular hρκ₁) c hc)
-      exact h)
-    (fun γ x hx i ↦ by
-      obtain ⟨j, hj⟩ := functorTest_app (G ≫ H γ) x i
-      rw [hj]
-      obtain ⟨p, ⟨e⟩⟩ := hP x hx
-      exact isEssentiallyCardinalSmallSpace_lift_congr
-        ((mapHomotopyCategory (arrowEndpoint C j ≫ G ≫ H γ)).mapIso e) (hμ₀ τ hμτ (γ, p, j)))
-    (ha.of_le hκ₁ hκκ₁) ((htest n).1 hn) g
-  obtain ⟨q, ⟨e⟩⟩ := hQ s hs
-  have hq : edgeOfArrowVertex (r' q) ∈ W :=
-    (htest _).2 fun γ ↦ (isEquivalenceEdge_equivalenceTestEdge_congr ⟨e⟩).2 (hsW γ)
-  exact ⟨r' q, ⟨⟨q, hq⟩, rfl⟩, h ≫ e.inv, e.hom ≫ k, by simp [hhk]⟩
+  refine isSmallGeneratedStronglySaturated_of_mem_iff_forall_isEquivalenceEdge hC
+    (J := PUnit) (E := fun _ ↦ E) (fun _ ↦ hE) (M := fun _ ↦ (ihom (Δ[1] : SSet.{u + 1})).map G)
+    hG.isRegular (fun _ i {K} _ hK c hc ↦ ?_) (fun m ↦ ?_) hW
+  · have h₁ : IsColimitDiagram (c ≫ arrowEndpoint C i) :=
+      (isColimitDiagram_functorSimplicialSet_iff c fun s ↦
+        hC.2 (K := K) ((simplicialRightConeDiagram.app K ≫ c) ≫ evalAtVertex s C)).1 hc
+          (stdSimplex.obj₀Equiv.symm i)
+    have h₂ := hG.preserves_colimit hK _ h₁
+    exact h₂
+  · rw [forall_const, hWG]
+    have h : ((ihom (Δ[1] : SSet.{u + 1})).map G).app (op ⦋0⦌) (arrowVertex m) =
+        arrowVertex (m ≫ G) := arrowVertex_map G m
+    rw [h, edgeOfArrowVertex_arrowVertex]
 
 end
 

@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 
 import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
-import all HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
+import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 

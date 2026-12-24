@@ -209,7 +209,11 @@ images
   Shv(Z; C) --i_*-->  Shv(Y; C)
 ```
 is left adjointable: the canonical map `i^* p_* ⟶ p'_* i'^*`, the mate of `p_* i'_* = i_* p'_*`, is
-an equivalence. -/
+an equivalence.
+
+The conditions on `Z`, `W` and `p'` are redundant, see
+`isLeftAdjointableSquare_sheafDirectImage_locallyClosed`, which also treats locally closed
+embeddings. -/
 theorem isLeftAdjointableSquare_sheafDirectImage (hp : IsProperMap p) (hp' : IsProperMap p')
     (hi : IsClosedEmbedding i) (hi' : IsClosedEmbedding i') (h : ∀ w, p (i' w) = i (p' w))
     (hW : ∀ x z, p x = i z → ∃ w, i' w = x ∧ p' w = z) :
@@ -244,7 +248,9 @@ theorem isLeftAdjointableSquare_sheafDirectImage_restrictPreimage (hp : IsProper
 end BaseChange
 
 /-- **Proper base change along a closed embedding, for sheaves of spaces.** As elsewhere in the
-Book, `Shv(X)` is formed on the copy of `X` in the next universe. -/
+Book, `Shv(X)` is formed on the copy of `X` in the next universe. The conditions on
+`Z`, `W` and `p'` are redundant, see
+`isLeftAdjointableSquare_sheafDirectImage_locallyClosed_spaces`. -/
 theorem isLeftAdjointableSquare_sheafDirectImage_spaces {X Y Z W : Type u} [TopologicalSpace X]
     [TopologicalSpace Y] [TopologicalSpace Z] [TopologicalSpace W] [T2Space X] [T2Space Y]
     [T2Space Z] [T2Space W] [LocallyCompactSpace X] [LocallyCompactSpace Y] [LocallyCompactSpace Z]

@@ -587,11 +587,11 @@ private theorem cancel_middle {V : Type*} [Category* V] {A B D D' M N P R : V} (
     (a ≫ b ≫ i.inv) ≫ (i.hom ≫ c ≫ d ≫ e) ≫ f = a ≫ b ≫ c ≫ d ≫ e ≫ f := by
   simp
 
+attribute [local instance] kanComplex_fatUndercategoryFiber in
 /-- The isomorphism `F_p ≅ Map(x, -) ^ [K]` is induced by the isomorphisms of fibres
 `fatUndercategoryConstFiberIso`. So these isomorphisms are natural in `H`, as stated in HTT
 Notation 4.4.4.8. -/
-theorem undercategoryHomotopyActionConstIso_app (K : SSet.{u}) (x y : C _⦋0⦌)
-    [(fatUndercategoryFiber (SSet.const x : Δ[0] ⟶ C) (SSet.const y)).KanComplex] :
+theorem undercategoryHomotopyActionConstIso_app (K : SSet.{u}) (x y : C _⦋0⦌) :
     ((undercategoryHomotopyActionConstIso K x).app (v C y)).hom =
       (undercategoryHomotopyActionObjIso (SSet.const x : K ⟶ C) y).hom ≫
         (Q).map (fatUndercategoryConstFiberIso K x y).hom ≫

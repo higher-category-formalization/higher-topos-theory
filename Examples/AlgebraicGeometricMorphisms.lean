@@ -88,14 +88,14 @@ theorem isEmpty_hom_inclusionVertex {a b : Bool} (h : a ≠ b) :
       (homMk (overVertexEdgeStruct twoPoints (inclusionVertex.{u} b))))).symm
   exact (congrArg ULift.down h₃).symm
 
-/-- **An algebraic morphism whose inverse image is not essentially surjective**: the projection of
-the slice of spaces over the space with two points. -/
+/-- **An étale, hence algebraic, morphism whose inverse image is not essentially surjective**: the
+projection of the slice of spaces over the space with two points. -/
 theorem exists_isAlgebraic_not_essSurj : ∃ π : GeometricMorphism.{u, u + 1}
     (simplicialOvercategory (SSet.const twoPoints : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u}))
       spaces.{u},
-    π.IsAlgebraic ∧ ¬ (mapHomotopyCategory π.inverseImage).EssSurj := by
+    π.IsEtale ∧ π.IsAlgebraic ∧ ¬ (mapHomotopyCategory π.inverseImage).EssSurj := by
   obtain ⟨π, hπ, hE⟩ := isInfinityTopos_spaces.exists_isEtale_slice twoPoints.{u}
-  refine ⟨π, hE.isAlgebraic, fun h ↦ ?_⟩
+  refine ⟨π, hE, hE.isAlgebraic, fun h ↦ ?_⟩
   have : spaces.{u}.Quasicategory := isInfinityTopos_spaces.quasicategory_ambient
   have := quasicategory_simplicialOvercategory
     (SSet.const twoPoints : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})

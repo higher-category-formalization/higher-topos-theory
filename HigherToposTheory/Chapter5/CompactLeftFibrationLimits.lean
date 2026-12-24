@@ -12,6 +12,7 @@ import all HigherToposTheory.Chapter5.CompactLeftFibrationBaseChange
 import HigherToposTheory.Chapter4.KappaSmallColimitPreservation
 import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter4.SectionSpaceGluing
+import HigherToposTheory.Chapter4.SimplexCategoryCardinality
 import LeanFormalizations.Quasicategories.CofinalComposition
 import all LeanFormalizations.Quasicategories.FilteredUniverse
 import LeanFormalizations.Quasicategories.InitialVertexLeftAnodyne
@@ -36,6 +37,7 @@ its base classify the values of `F`, hence are `κ`-continuous, and Lemma 5.3.4.
   `IsHomotopyLimit` in `isCovariantHomotopyLimit_iff_isHomotopyLimit`.
 * `IsKappaCompactLeftFibration.of_isCovariantHomotopyLimit`: Lemma 5.3.4.8 (3).
 * `IsKappaCompactLeftFibration.piObj`: products of `κ`-small families.
+* `isKappaCompactLeftFibration_limit`: the limit of an injectively fibrant diagram.
 * `hasCardinalLT_nerve_nonDegenerate_of_arrow`: for uncountable `κ`, the smallness condition on the
   index category only counts arrows.
 -/
@@ -378,9 +380,10 @@ theorem leftFibrations_of_isCovariantInjectivelyFibrant {F : J ⥤ Over C}
   rw [← he]
   exact leftFibrations.comp_mem _ _ (leftFibrations.of_isIso _) h
 
-/-- The limit of an injectively fibrant `κ`-small diagram of `κ`-compact left fibrations is
-`κ`-compact. -/
-private theorem isKappaCompactLeftFibration_limit [UnivLE.{w, u}] {κ : Cardinal.{v}}
+/-- The limit of an injectively fibrant `κ`-small diagram of `κ`-compact left fibrations is a
+`κ`-compact left fibration. A diagram of left fibrations need not have a strict cone which is a
+homotopy limit; the limit of an injectively fibrant replacement is then the homotopy limit. -/
+theorem isKappaCompactLeftFibration_limit [UnivLE.{w, u}] {κ : Cardinal.{v}}
     (hC : HasSmallKappaFilteredColimits.{u, v, w} C κ) (hJ : HasCardinalLT (nerve J).N κ)
     {F : J ⥤ Over C} (hF : IsCovariantInjectivelyFibrant F)
     (hF' : ∀ j, IsKappaCompactLeftFibration.{u, v, w} κ (F.obj j)) :
@@ -411,31 +414,9 @@ than `κ` arrows. For `κ = ℵ₀` this fails: the nerve of a nontrivial finite
 nondegenerate simplices in all dimensions. -/
 theorem hasCardinalLT_nerve_nonDegenerate_of_arrow {A : Type u} [Category.{v} A]
     {κ : Cardinal.{w}} (hκ : Cardinal.aleph0 < κ) (hA : HasCardinalLT (Arrow A) κ) :
-    HasCardinalLT (nerve A).N κ := by
-  have hlist {T : Type (max u v)} (hT : HasCardinalLT T κ) : HasCardinalLT (List T) κ := by
-    unfold HasCardinalLT at hT ⊢
-    refine (Cardinal.lift_le.mpr (Cardinal.mk_list_le_max T)).trans_lt ?_
-    rw [Cardinal.lift_max]
-    exact max_lt (by simpa using hκ) hT
-  let encode (x : (nerve A).S) : List (Arrow A) × List (Arrow A) :=
-    let σ : ComposableArrows A x.dim := x.simplex
-    (List.ofFn fun i ↦ Arrow.mk (𝟙 (σ.obj i)), List.ofFn (fun i : Fin x.dim ↦
-      Arrow.mk (σ.map' i (i + 1) (hjn := Nat.succ_le_of_lt i.isLt))))
-  have hS : HasCardinalLT (nerve A).S κ := by
-    refine (hasCardinalLT_prod hκ.le (hlist hA) (hlist hA)).of_injective encode fun s t h ↦ ?_
-    obtain ⟨n, F, rfl⟩ := s.mk_surjective
-    obtain ⟨m, G, rfl⟩ := t.mk_surjective
-    have hn : n + 1 = m + 1 := by
-      simpa only [encode, List.length_ofFn] using congrArg (fun p ↦ p.1.length) h
-    obtain rfl : n = m := Nat.succ.inj hn
-    apply (SSet.S.ext_iff F G).2
-    have hObj (i) : F.obj i = G.obj i :=
-      congrArg (fun a : Arrow A ↦ a.left) (congrFun (List.ofFn_injective (congrArg Prod.fst h)) i)
-    refine ComposableArrows.ext hObj fun i hi ↦ ?_
-    have hArrow := congrFun (List.ofFn_injective (congrArg Prod.snd h)) (⟨i, hi⟩ : Fin n)
-    obtain ⟨_, _, he⟩ := (Arrow.mk_eq_mk_iff _ _).1 hArrow
-    exact he
-  exact hS.of_injective (fun x ↦ x.toS) fun x y h ↦ (SSet.N.ext_iff x y).2 h
+    HasCardinalLT (nerve A).N κ :=
+  (hasCardinalLT_simplices_nerve_of_arrow hκ hA).of_injective SSet.N.toS
+    fun x y h ↦ (SSet.N.ext_iff x y).2 h
 
 /-- A cone over a diagram in `Over C` exhibits a homotopy limit for the covariant model structure:
 the diagram has a pointwise covariant equivalence to an injectively fibrant one, and the comparison
@@ -493,7 +474,8 @@ theorem isCovariantHomotopyLimit_iff_isHomotopyLimit [HomotopicalAlgebra.ModelCa
 /-- **HTT Lemma 5.3.4.8 (3).** A `κ`-small homotopy limit of `κ`-compact left fibrations over `C`
 is `κ`-compact. The indexing category `J` is `κ`-small when its nerve has fewer than `κ`
 nondegenerate simplices. This includes finite products and homotopy pullbacks for every `κ`, and
-homotopy limits of towers for uncountable `κ`. -/
+homotopy limits of towers for uncountable `κ`. The index category lies in the universe of `C`; a
+category in `Type`, such as the shape of cospans, is lifted to it by `AsSmall`. -/
 theorem IsKappaCompactLeftFibration.of_isCovariantHomotopyLimit [UnivLE.{w, u}]
     {κ : Cardinal.{v}} (hC : HasSmallKappaFilteredColimits.{u, v, w} C κ)
     (hJ : HasCardinalLT (nerve J).N κ) {F : J ⥤ Over C}

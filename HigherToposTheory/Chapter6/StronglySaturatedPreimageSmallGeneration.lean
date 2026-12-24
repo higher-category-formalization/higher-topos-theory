@@ -57,7 +57,7 @@ section Local
 variable {D : SSet.{u}} [D.Quasicategory] {S : Set ((Δ[1] : SSet.{u}) ⟶ D)}
 
 /-- Locality is invariant under equivalence of objects. -/
-private theorem isLocal_of_iso {z z' : D _⦋0⦌}
+theorem isLocal_of_iso {z z' : D _⦋0⦌}
     (i : HomotopyCategory.mk z ≅ HomotopyCategory.mk z') (hz : IsLocal S z) : IsLocal S z' := by
   intro f hf
   obtain ⟨g, hg⟩ := exists_edge_of_homotopyCategory_hom i.hom
@@ -73,7 +73,7 @@ private theorem isLocal_of_iso {z z' : D _⦋0⦌}
 
 /-- If every object maps by an arrow in `S` to an object local for `S`, then every
 `S`-equivalence lies in `S`. -/
-private theorem mem_of_isLocalEquivalence (hD : AdmitsSmallColimits.{w, u} D)
+theorem mem_of_isLocalEquivalence (hD : AdmitsSmallColimits.{w, u} D)
     (hS : IsStronglySaturated.{u, w} S)
     (hloc : ∀ x : D _⦋0⦌, ∃ (y : D _⦋0⦌) (e : D.Edge x y),
       SSet.yonedaEquiv.symm e.edge ∈ S ∧ IsLocal S y)
@@ -112,37 +112,71 @@ private theorem mem_of_isLocalEquivalence (hD : AdmitsSmallColimits.{w, u} D)
 
 end Local
 
-/-- A strongly saturated class of small generation in a presentable quasicategory `D` consists of
-the arrows inverted by an endofunctor of `D` which commutes with small `κ`-filtered colimits for
-some `κ`. -/
-private theorem exists_endofunctor_of_isSmallGenerated {D : SSet.{u + 1}} [D.Quasicategory]
-    (hD : IsPresentableQuasicategory.{u, u + 1} D) {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ D)}
+/-- The property of being local for `S`. -/
+private abbrev localProperty {D : SSet.{u}} (S : Set ((Δ[1] : SSet.{u}) ⟶ D)) :
+    ObjectProperty D.HomotopyCategory :=
+  fun z ↦ IsLocal S (HomotopyCategory.objEquiv z)
+
+section Reflection
+
+variable {D : SSet.{u + 1}} [D.Quasicategory] {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ D)}
+
+/-- Locality for a small set of generators is locality for the class. -/
+private theorem isLocal_of_isLocal_generators (hD : AdmitsSmallColimits.{u, u + 1} D)
+    {T : Set ((Δ[1] : SSet.{u + 1}) ⟶ D)} (hT : stronglySaturatedClosure.{u + 1, u} T = S)
+    {z : D _⦋0⦌} (hz : IsLocal T z) : IsLocal S z := by
+  rw [isLocal_iff_nativePrecomposition] at hz ⊢
+  rw [← hT]
+  exact (stronglySaturatedClosure_subset_iff
+    (SaturatedFactorization.isStronglySaturated_isIso_nativePrecomposition hD z)).2 hz
+
+private theorem exists_edge_mem_isLocal_of_isSmallGenerated
+    (hD : IsPresentableQuasicategory.{u, u + 1} D) (hS : IsStronglySaturated.{u + 1, u} S)
+    (hS' : IsSmallGeneratedStronglySaturated.{u + 1, u} S) (x : D _⦋0⦌) :
+    ∃ (y : D _⦋0⦌) (e : D.Edge x y), SSet.yonedaEquiv.symm e.edge ∈ S ∧ IsLocal S y := by
+  obtain ⟨T, _, hTS, hT⟩ := hS'
+  obtain ⟨y, e, he, hy⟩ := IsPresentableQuasicategory.exists_edge_mem_isLocal.{u + 1, u} hD
+    (isSmallGeneratedSaturated_saturatedClosure T) x
+  exact ⟨y, e, (saturatedClosure_subset_iff (hS.isSaturated
+    (hasInitialObject_of_admitsSmallColimits hD.2))).2 hTS he,
+    isLocal_of_isLocal_generators hD.2 hT fun f hf ↦ hy f (subset_saturatedClosure T hf)⟩
+
+/-- An edge in `S` with a target local for `S` is a localization morphism. -/
+private theorem isLocalizationMorphism_of_mem_of_isLocal {x y : D _⦋0⦌}
+    (e : D.Edge x y) (he : SSet.yonedaEquiv.symm e.edge ∈ S) (hy : IsLocal S y) :
+    IsLocalizationMorphism (localProperty S) (SSet.yonedaEquiv.symm e.edge) := by
+  refine (isLocalizationMorphism_iff _ _).2 ⟨?_, fun z hz ↦ ?_⟩
+  · rw [edgeMap_target e]
+    exact hy
+  · exact (isIso_nativePrecomposition_iff_isIso_eHomWhiskerRight z _).1
+      ((isLocal_iff_nativePrecomposition S z).1 hz _ he)
+
+/-- The local objects of a strongly saturated class of small generation form a reflective
+subcategory. -/
+private theorem isReflectiveSubcategory_localProperty (hD : IsPresentableQuasicategory.{u, u + 1} D)
     (hS : IsStronglySaturated.{u + 1, u} S)
     (hS' : IsSmallGeneratedStronglySaturated.{u + 1, u} S) :
-    ∃ L : D ⟶ D, (∃ κ : Cardinal.{u}, IsKappaContinuousOfSize L κ) ∧
-      ∀ m, m ∈ S ↔ IsEquivalenceEdge (m ≫ L) := by
+    ∃ L : D ⟶ (fullSubcategory D (localProperty S) : SSet.{u + 1}),
+      IsQuasicategoryLeftAdjoint L (fullSubcategory D (localProperty S)).ι := by
+  refine isReflectiveSubcategory_of_forall_exists_isLocalizationMorphism _ fun x ↦ ?_
+  obtain ⟨y, e, he, hy⟩ := exists_edge_mem_isLocal_of_isSmallGenerated hD hS hS' x
+  exact ⟨SSet.yonedaEquiv.symm e.edge, edgeMap_source e,
+    isLocalizationMorphism_of_mem_of_isLocal e he hy⟩
+
+/-- Every reflector onto the local objects of a strongly saturated class `S` of small generation
+commutes with small `κ`-filtered colimits for some `κ`, as an endofunctor of `D`, and inverts
+exactly the arrows in `S`. -/
+private theorem isKappaContinuousOfSize_and_mem_iff_of_reflector
+    (hD : IsPresentableQuasicategory.{u, u + 1} D) (hS : IsStronglySaturated.{u + 1, u} S)
+    (hS' : IsSmallGeneratedStronglySaturated.{u + 1, u} S)
+    {L₀ : D ⟶ (fullSubcategory D (localProperty S) : SSet.{u + 1})}
+    (hL₀ : IsQuasicategoryLeftAdjoint L₀ (fullSubcategory D (localProperty S)).ι) :
+    (∃ κ : Cardinal.{u},
+      IsKappaContinuousOfSize (L₀ ≫ (fullSubcategory D (localProperty S)).ι) κ) ∧
+        ∀ m, m ∈ S ↔ m ∈ invertedArrows (L₀ ≫ (fullSubcategory D (localProperty S)).ι) := by
+  have hloc := exists_edge_mem_isLocal_of_isSmallGenerated hD hS hS'
   obtain ⟨T, _, hTS, hT⟩ := hS'
-  have hinit : HasInitialObject D := hasInitialObject_of_admitsSmallColimits hD.2
-  have hTloc {z : D _⦋0⦌} (hz : IsLocal T z) : IsLocal S z := by
-    rw [isLocal_iff_nativePrecomposition] at hz ⊢
-    rw [← hT]
-    exact (stronglySaturatedClosure_subset_iff
-      (SaturatedFactorization.isStronglySaturated_isIso_nativePrecomposition hD.2 z)).2 hz
-  have hloc (x : D _⦋0⦌) : ∃ (y : D _⦋0⦌) (e : D.Edge x y),
-      SSet.yonedaEquiv.symm e.edge ∈ S ∧ IsLocal S y := by
-    obtain ⟨y, e, he, hy⟩ := IsPresentableQuasicategory.exists_edge_mem_isLocal.{u + 1, u} hD
-      (isSmallGeneratedSaturated_saturatedClosure T) x
-    exact ⟨y, e, (saturatedClosure_subset_iff (hS.isSaturated hinit)).2 hTS he,
-      hTloc fun f hf ↦ hy f (subset_saturatedClosure T hf)⟩
-  let P : ObjectProperty D.HomotopyCategory := fun z ↦ IsLocal S (HomotopyCategory.objEquiv z)
-  obtain ⟨L₀, hL₀⟩ := isReflectiveSubcategory_of_forall_exists_isLocalizationMorphism P fun x ↦ by
-    obtain ⟨y, e, he, hy⟩ := hloc x
-    refine ⟨SSet.yonedaEquiv.symm e.edge, edgeMap_source e, (isLocalizationMorphism_iff P _).2
-      ⟨?_, fun z hz ↦ ?_⟩⟩
-    · rw [edgeMap_target e]
-      exact hy
-    · exact (isIso_nativePrecomposition_iff_isIso_eHomWhiskerRight z _).1
-        ((isLocal_iff_nativePrecomposition S z).1 hz _ he)
+  let P := localProperty S
   have hPq : (fullSubcategory D P : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory P
   let L := L₀ ≫ (fullSubcategory D P).ι
   have hff := isFullyFaithful_fullSubcategory_ι P
@@ -162,9 +196,10 @@ private theorem exists_endofunctor_of_isSmallGenerated {D : SSet.{u + 1}} [D.Qua
     rw [← hL.isLocalEquivalence_invertedArrows_iff]
     refine Iff.trans ⟨fun hm z hz ↦ hz m hm, mem_of_isLocalEquivalence hD.2 hS hloc⟩ ?_
     exact forall_congr' fun z ↦ by rw [himg]
-  refine ⟨L, (hL.exists_isKappaContinuousOfSize_iff hD.1).2
-    ⟨T, fun m hm ↦ (hSL m).1 (hTS hm), inferInstance, fun z hz ↦ (himg z).2 (hTloc hz)⟩,
-    fun m ↦ (hSL m).trans (isIso_homMk_iff_nonempty_invStruct _).symm⟩
+  exact ⟨(hL.exists_isKappaContinuousOfSize_iff hD.1).2 ⟨T, fun m hm ↦ (hSL m).1 (hTS hm),
+    inferInstance, fun z hz ↦ (himg z).2 (isLocal_of_isLocal_generators hD.2 hT hz)⟩, hSL⟩
+
+end Reflection
 
 /-! ### The main theorem -/
 
@@ -182,13 +217,16 @@ theorem IsSmallGeneratedStronglySaturated.preimage {C D : SSet.{u + 1}} [C.Quasi
   have hS' : IsStronglySaturated.{u + 1, u} S := by
     obtain ⟨T, -, -, rfl⟩ := hS
     exact isStronglySaturated_stronglySaturatedClosure T
-  obtain ⟨L, ⟨κ, hκ⟩, hL⟩ := exists_endofunctor_of_isSmallGenerated hD hS' hS
+  obtain ⟨L₀, hL₀⟩ := isReflectiveSubcategory_localProperty hD hS' hS
+  obtain ⟨⟨κ, hκ⟩, hL⟩ := isKappaContinuousOfSize_and_mem_iff_of_reflector hD hS' hS hL₀
+  let L := L₀ ≫ (fullSubcategory D (localProperty S)).ι
   refine isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp hC hD.1 (G := f ≫ L)
     ⟨κ, inferInstance, inferInstance, hκ.isRegular, fun {_} _ _ p ↦ hC.2 p,
       fun {K} _ hK c hc ↦ ?_⟩ (fun m ↦ ?_) (hS'.preimage f hC.2 hD.2 hf)
   · have h := hκ.preserves_colimit hK _ (hf c hc)
     exact h
-  · rw [Set.mem_preimage, hL, Category.assoc]
+  · rw [Set.mem_preimage, hL, ← Category.assoc]
+    exact (isIso_homMk_iff_nonempty_invStruct _).symm
 
 end
 
