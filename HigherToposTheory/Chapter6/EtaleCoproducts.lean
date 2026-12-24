@@ -156,7 +156,7 @@ theorem exists_isCoproductDiagram_rTopEt {A : Type (u + 2)} [Small.{u} A]
     fun _ _ h ↦ WideSubcategory.ext h
   obtain ⟨q₀, hb, hq₀⟩ := admitsSmallCoproducts_rTop A fun a ↦ (X a).1
   have hb' : simplicialJoinInl _ _ ≫ q₀ = discreteDiagram X ≫ S.ι := hb.trans
-    (discreteNerve_hom_ext fun a ↦ (discreteDiagram_app_zero _ a).trans
+    (discreteNerve_hom_ext_of_vertices fun a ↦ (discreteDiagram_app_zero _ a).trans
       (congrArg Subtype.val (discreteDiagram_app_zero X a)).symm)
   have hleg (k : (nerve (Discrete A)) _⦋0⦌) : (colimitConeLeg q₀ k).edge ∈ S.obj (op ⦋1⦌) := by
     obtain ⟨a, rfl⟩ : ∃ a, discreteVertex a = k :=
@@ -245,7 +245,7 @@ theorem preservesSmallCoproducts_rTopEt_ι :
     (colimitConeDiagram q).app (op ⦋0⦌) (discreteVertex a)
   refine isColimitDiagram_comp_of_same_base _ hq' hq ?_ hι
   rw [h]
-  exact discreteNerve_hom_ext fun a ↦ (discreteDiagram_app_zero
+  exact discreteNerve_hom_ext_of_vertices fun a ↦ (discreteDiagram_app_zero
     (fun a ↦ (colimitConeDiagram q).app (op ⦋0⦌) (discreteVertex a)) a).symm
 
 end

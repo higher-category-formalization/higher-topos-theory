@@ -56,7 +56,7 @@ family to a coproduct diagram. -/
     IsCoproductDiagram q → IsCoproductDiagram (q ≫ f)
 
 /-- A diagram on a discrete category is determined by its values. -/
-theorem discreteNerve_hom_ext {A : Type u} {C : SSet.{u}} {f g : nerve (Discrete A) ⟶ C}
+theorem discreteNerve_hom_ext_of_vertices {A : Type u} {C : SSet.{u}} {f g : nerve (Discrete A) ⟶ C}
     (h : ∀ a, f.app (op ⦋0⦌) (discreteVertex a) = g.app (op ⦋0⦌) (discreteVertex a)) : f = g := by
   rw [← cancel_epi (discreteNerveIsoCoproduct A).inv]
   refine Sigma.hom_ext _ _ fun a ↦ ?_
@@ -202,7 +202,7 @@ theorem admitsSmallCoproducts_rTop : AdmitsSmallCoproducts.{u} (rTop.{u} : SSet.
   have : (simplicialNerveFunctor.obj rTopSimplicial.{u}).Quasicategory :=
     @SimplicialNerve.quasicategory (ForgetEnrichment SSet.{u + 2} rTopSimplicial.{u}) _ _
       kanComplex_rTopSimplicial_hom
-  refine ⟨q ≫ rTopNerveIso.{u}.hom, discreteNerve_hom_ext fun a ↦ ?_,
+  refine ⟨q ≫ rTopNerveIso.{u}.hom, discreteNerve_hom_ext_of_vertices fun a ↦ ?_,
     (isColimitDiagram_comp_iff_of_categoricalEquivalences
       (MorphismProperty.of_isIso _ rTopNerveIso.{u}.hom) q).2 hq⟩
   refine Eq.trans ?_ (discreteDiagram_app_zero X a).symm

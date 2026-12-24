@@ -99,7 +99,7 @@ abbrev rTopSimplicial : SmallSimplicialCategory.{u + 2} := rTopSubcategory.{u}.t
 
 /-- A vertex of the ∞-category of large ∞-categories lies in `RTop` if and only if it is an
 ∞-topos. -/
-theorem mem_rTop_vertex_iff (x : (largeCatInfinity.{u}) _⦋0⦌) :
+theorem mem_rTop_vertex_iff_isInfinityTopos (x : (largeCatInfinity.{u}) _⦋0⦌) :
     x ∈ rTop.{u}.obj (op ⦋0⦌) ↔ IsInfinityTopos.{u, u + 1} (vertexCarrier x) := by
   refine ⟨fun h ↦ isInfinityTopos_of_mem_rTop ⟨x, h⟩, fun h ↦ ?_⟩
   have h' : (toposVertex h).1 = x := catInfinity.vertexEquiv.{u + 1}.symm_apply_apply x
@@ -110,15 +110,15 @@ theorem range_nerve_rTopInclusion :
     Subcomplex.range (simplicialNerveFunctor.map rTopSubcategory.{u}.inclusion) = rTop.{u} := by
   have hv (x : (largeCatInfinity.{u}) _⦋0⦌) : x ∈ rTop.{u}.obj (op ⦋0⦌) ↔
       rTopSubcategory.{u}.objs (EnrichedFunctor.obj x (SimplicialThickening.mk (ULift.up 0))) :=
-    (mem_rTop_vertex_iff x).trans
+    (mem_rTop_vertex_iff_isInfinityTopos x).trans
       (iff_of_eq (congrArg rTopSubcategory.{u}.objs (coherentNerveVertexEquiv_eval x)))
   have he (e : (largeCatInfinity.{u}) _⦋1⦌)
       (h₁ : (largeCatInfinity.{u}).δ 1 e ∈ rTop.{u}.obj (op ⦋0⦌))
       (h₀ : (largeCatInfinity.{u}).δ 0 e ∈ rTop.{u}.obj (op ⦋0⦌)) : e ∈ rTop.{u}.obj (op ⦋1⦌) ↔
       rTopSubcategory.{u}.IsArrow e := by
     refine (edge_mem_rTop_iff (v := ⟨_, h₁⟩) (w := ⟨_, h₀⟩) (Edge.mk' e)).trans ?_
-    refine (isGeometricMorphism_iff_isRightGeometricMorphism ((mem_rTop_vertex_iff _).1 h₁)
-      ((mem_rTop_vertex_iff _).1 h₀) _).symm.trans ?_
+    refine (isGeometricMorphism_iff_isRightGeometricMorphism ((mem_rTop_vertex_iff_isInfinityTopos _).1 h₁)
+      ((mem_rTop_vertex_iff_isInfinityTopos _).1 h₀) _).symm.trans ?_
     refine Iff.trans ?_ (iff_of_eq (congrArg rTopSubcategory.{u}.IsArrow
       (Equiv.apply_symm_apply SSet.yonedaEquiv e)))
     exact (rTopSubcategory.{u}.isArrow_iff _).symm
