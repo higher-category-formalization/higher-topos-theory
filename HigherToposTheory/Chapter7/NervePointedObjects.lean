@@ -103,7 +103,8 @@ private def arrowDiagramNerveIso : nerve (Arrow D) ≅ nerve (Two.{u} ⥤ D) whe
   hom_inv_id := congrArg nerveMap (arrowToDiagram_comp D)
   inv_hom_id := congrArg nerveMap (diagramToArrow_comp D)
 
-private def preIso {J K : SSet.{u}} (e : J ≅ K) (X : SSet.{u}) : (ihom K).obj X ≅ (ihom J).obj X where
+private def preIso {J K : SSet.{u}} (e : J ≅ K) (X : SSet.{u}) :
+    (ihom K).obj X ≅ (ihom J).obj X where
   hom := (MonoidalClosed.pre e.hom).app X
   inv := (MonoidalClosed.pre e.inv).app X
   hom_inv_id := by
@@ -203,7 +204,8 @@ private def nervePointedObjectsHom :
     nerve (PointedObjectCategory D) ⟶ (pointedObjects (nerve D) : SSet.{u}) :=
   Subcomplex.lift (nerveMap (ObjectProperty.ι _) ≫ (nerveArrowCategoryIso D).hom) <| by
     rintro ⟨⟨n⟩⟩ _ ⟨x, rfl⟩
-    exact (app_mem_pointedObjects_iff (nerveArrowCategoryIso_hom_source D) _).2 fun i ↦ (x.obj i).property
+    exact (app_mem_pointedObjects_iff (nerveArrowCategoryIso_hom_source D) _).2
+      fun i ↦ (x.obj i).property
 
 private instance : IsIso (nervePointedObjectsHom D) := by
   have h : ∀ n, IsIso ((nervePointedObjectsHom D).app n) := by

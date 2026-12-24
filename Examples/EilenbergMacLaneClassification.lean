@@ -43,7 +43,8 @@ instance : components.{u}.IsEquivalence := inferInstanceAs discreteSpacesπ₀.{
 instance : components.{u}.Braided := .ofChosenFiniteProducts _
 
 instance : components.{u}.mapGrp.IsEquivalence where
-  essSurj := ⟨fun G ↦ Functor.essImage_mapGrp.2 (Functor.EssSurj.mem_essImage (F := components) G.X)⟩
+  essSurj := ⟨fun G ↦ Functor.essImage_mapGrp.2
+    (Functor.EssSurj.mem_essImage (F := components) G.X)⟩
 
 /-- Group objects of the category of discrete spaces are groups. -/
 def groupOfDiscrete : Grp Disc.{u} ⥤ GrpCat.{u} :=
