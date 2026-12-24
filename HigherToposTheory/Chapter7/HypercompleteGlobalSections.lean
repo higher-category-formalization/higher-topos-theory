@@ -15,11 +15,10 @@ import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 import HigherToposTheory.Chapter7.LocalizedColimitCones
 import HigherToposTheory.Chapter7.SmallestNeighborhoodsHypercomplete
 import HigherToposTheory.Chapter7.StrictSheafDiagrams
-import all HigherToposTheory.Chapter1.SubquotientChains
+import HigherToposTheory.Chapter1.SubquotientChains
 import all HigherToposTheory.Chapter5.AdjointCompactObjects
-import all HigherToposTheory.Chapter5.FilteredSpaceColimits
+import HigherToposTheory.Chapter5.FilteredSpaceColimits
 import all HigherToposTheory.Chapter5.SmallUndercategoryFilteredColimits
-import all HigherToposTheory.Chapter7.CoherentGlobalSections
 import all HigherToposTheory.Chapter7.NonHypercompleteCoherentSpace
 import all HigherToposTheory.Chapter7.StrictCompactOpenSheaves
 
@@ -37,7 +36,9 @@ this fails for the `∞`-category `Shv(X)^` of hypercomplete sheaves:
   colimit is not preserved by the global sections functor.
 * `not_isSmallKappaContinuous_hypercompletion_sequences`: the global sections functor of `Shv(X)^`
   does not commute with small filtered colimits.
-* `not_isCompactObject_hypercompletion_sequences`: the final object of `Shv(X)^` is not compact.
+* `exists_not_isColimitDiagram_compactTestCone_hypercompletion_sequences`: the functor corepresented
+  by the final object of `Shv(X)^` does not preserve the colimit of this sequence. In particular the
+  final object is not compact (`not_isCompactObject_hypercompletion_sequences`).
 
 Lurie also says that `Shv(X)^` has no compact objects except for its initial object. This is not
 treated here.
@@ -470,13 +471,17 @@ theorem not_isSmallKappaContinuous_hypercompletion_sequences :
   have := small_index.{u}
   exact hΓ (h.preserves_colimit isKappaFiltered_index r hr)
 
-/-- **HTT Counterexample 6.5.4.5, compactness.** For the same space `X`, the final object of the
-`∞`-category of hypercomplete sheaves of spaces on `X` is not compact. -/
-theorem not_isCompactObject_hypercompletion_sequences
+/-- For the same space `X`, let `t` be a final object of the `∞`-category of hypercomplete sheaves
+of spaces on `X`. There is a sequence of hypercomplete sheaves whose colimit is not preserved by the
+functor corepresented by `t`. -/
+theorem exists_not_isColimitDiagram_compactTestCone_hypercompletion_sequences
     {t : (hypercompletion (sheavesOfSpace (ULift.{u + 1} Sequences.{u}) spaces.{u}).toSSet).toSSet
-      _⦋0⦌} (ht : IsFinal _ t) : ¬ IsCompactObject.{u + 1, u} t := by
-  intro h
+      _⦋0⦌} (ht : IsFinal _ t) :
+    ∃ r : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve (ULift.{u} ℕ))) ⟶
+        (hypercompletion (sheavesOfSpace (ULift.{u + 1} Sequences.{u}) spaces.{u}).toSSet).toSSet,
+      IsColimitDiagram r ∧ ¬ IsColimitDiagram (compactTestCone t r) := by
   obtain ⟨r, hr, hΓ⟩ := exists_isColimitDiagram_hypercompletion_sequences.{u}
+  refine ⟨r, hr, fun h ↦ ?_⟩
   obtain ⟨L, hL, hlex⟩ := exists_leftAdjoint_sheafEvaluation_top (Y := ULift.{u + 1} Sequences.{u})
   let ι := hypercompletionInclusion Sheaves.{u}
   let s := L.app (op ⦋0⦌) (spaces.ofKan onePointSpace.{u})
@@ -488,10 +493,8 @@ theorem not_isCompactObject_hypercompletion_sequences
     obtain ⟨h₁⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 hs').isTerminal_homotopyCategory
     obtain ⟨h₂⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht).isTerminal_homotopyCategory
     exact ⟨h₁.uniqueUpToIso h₂⟩
-  have h' := (isCompactObject_iff_isKappaCompactObject.{u + 1, u, u} s').1
-    (h.of_retract ⟨i.hom, i.inv, i.hom_inv_id⟩)
-  have := small_index.{u}
-  have h₁ := (compactTestCone_iff_geometric _ _).1 (h'.2 isKappaFiltered_index r hr)
+  have h₁ := (compactTestCone_iff_geometric _ _).1
+    (IsColimitDiagram.compactTestCone_of_retract ⟨i.hom, i.inv, i.hom_inv_id⟩ h)
   -- The inclusion of the hypercomplete sheaves is fully faithful.
   have h₂ : LeftFibrationCovariantZigzag (sliceRestriction (point s') r)
       (sliceRestriction (point s) (r ≫ ι)) :=
@@ -503,6 +506,17 @@ theorem not_isCompactObject_hypercompletion_sequences
   have h₄ := (h₃.geometric_restriction_iff (simplicialRightConeDiagram.app _)).1
     ((h₂.geometric_restriction_iff (simplicialRightConeDiagram.app _)).1 h₁)
   exact hΓ (isColimitDiagram_of_geometric_pointedBaseInclusion _ h₄)
+
+/-- **HTT Counterexample 6.5.4.5, compactness.** For the same space `X`, the final object of the
+`∞`-category of hypercomplete sheaves of spaces on `X` is not compact. -/
+theorem not_isCompactObject_hypercompletion_sequences
+    {t : (hypercompletion (sheavesOfSpace (ULift.{u + 1} Sequences.{u}) spaces.{u}).toSSet).toSSet
+      _⦋0⦌} (ht : IsFinal _ t) : ¬ IsCompactObject.{u + 1, u} t := by
+  intro h
+  obtain ⟨r, hr, h'⟩ := exists_not_isColimitDiagram_compactTestCone_hypercompletion_sequences ht
+  have := small_index.{u}
+  exact h' (((isCompactObject_iff_isKappaCompactObject.{u + 1, u, u} t).1 h).2
+    isKappaFiltered_index r hr)
 
 end
 

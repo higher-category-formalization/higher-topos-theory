@@ -3,8 +3,8 @@ module
 public import HigherToposTheory.Chapter6.PresheafMappingContractibility
 public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 
-import all HigherToposTheory.Chapter6.GrothendieckTopologies
-import all HigherToposTheory.Chapter6.SubterminalPresheaves
+import HigherToposTheory.Chapter6.GrothendieckTopologies
+import HigherToposTheory.Chapter6.SubterminalPresheaves
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import all HigherToposTheory.Chapter7.ClosedComplementLocality

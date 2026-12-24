@@ -38,7 +38,6 @@ The categories `C` and `D` may be large and need not have the same universes, as
 noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory HomotopicalAlgebra MorphismProperty
-open LeanFormalizations.Quasicategories (enrichedFunctorTransport)
 
 universe s v u v₁ u₁ v₂ u₂ v' u'
 

@@ -1171,7 +1171,7 @@ private theorem yonedaIdentityEval_naturality {A B : SSet.{u}} [A.Quasicategory]
   let a₀ : realizationSingularCategory A := printedYonedaObject a
   let b₀ : realizationSingularCategory B := printedYonedaObject (f.app (op ⦋0⦌) a)
   let RSf : realizationSingularCategory A ⟶ realizationSingularCategory B :=
-    realizationSingularMap f
+    realizationSingularFunctor f
   have hRSf_obj : RSf.obj a₀ = b₀ := by
     have hNat := (ConcreteCategory.congr_hom (NatTrans.congr_app
       (topologicalCoherentRealizationAdjunction.unit.naturality f) (op ⦋0⦌)) a).symm

@@ -399,7 +399,7 @@ private theorem largeCatInfinityProductCone_factors_LTop {ι : Type u}
       rw [hHomMap, ← Category.assoc,
         show coherentIntervalPathIso.hom ≫ SemiCartesianMonoidalCategory.toUnit _ = 𝟙 (𝟙_ SSet.{u + 2}) from
           SemiCartesianMonoidalCategory.toUnit_unique _ _, Category.id_comp]
-    have hEdgeF : catInfinityEdgeFunctor (q.app (op ⦋1⦌) e) =
+    have hEdgeF : catInfinityArrowFunctor (q.app (op ⦋1⦌) e) =
         eqToHom (congrArg Subtype.val hSrc) ≫ fArr ≫ eqToHom (congrArg Subtype.val hTgt.symm) := by
       have h := catInfinity_edgeEquiv_symm_eqToHom (C₀' := F.obj (arr.obj 0))
         (C₁' := F.obj (arr.obj 1)) rfl rfl (q.app (op ⦋1⦌) e) hSrc hTgt
@@ -480,9 +480,9 @@ theorem exists_isLimitDiagram_LTop_productCone {ι : Type u}
     exact h0
   have hFComp : f ≫ eqToHom (congrArg Subtype.val hPt) ≫ Limits.Pi.π (fun j : I ↦ (C j).1) i =
       (f ≫ eqToHom (congrArg Subtype.val (congrArg catInfinity.vertexEquiv hSrcEq.symm)) ≫
-        catInfinityEdgeFunctor (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k))) ≫
+        catInfinityArrowFunctor (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k))) ≫
         eqToHom (congrArg Subtype.val hTgtEq) := by
-    have hFun : catInfinityEdgeFunctor (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k)) =
+    have hFun : catInfinityArrowFunctor (SSet.yonedaEquiv (leftConeEdge (qJ ≫ LTop.{u}.ι) k)) =
         eqToHom (congrArg Subtype.val (congrArg catInfinity.vertexEquiv hSrcEq)) ≫
         eqToHom (congrArg Subtype.val hPt) ≫ Limits.Pi.π (fun j : I ↦ (C j).1) i ≫
         eqToHom (congrArg Subtype.val hTgtEq.symm) := by

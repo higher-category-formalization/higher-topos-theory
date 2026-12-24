@@ -19,7 +19,8 @@ import Mathlib.Topology.Separation.CompletelyRegular
    Let `f` be the morphism from the skyscraper sheaf at `c` with values in a set with two elements
    to the final sheaf. The inverse image functor of the point `o` inverts `f`, and
    the one of `c` does not. So the point `o` alone does not detect equivalences. Since `f` is not
-   `∞`-connective, the characterization of these morphisms by stalks needs both points.
+   `∞`-connective, the point `c` cannot be left out in the characterization of these morphisms by
+   stalks.
 -/
 
 open CategoryTheory HigherToposTheory SSet TopologicalSpace

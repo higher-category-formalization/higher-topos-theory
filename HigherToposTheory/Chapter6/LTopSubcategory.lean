@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.CatInfinity
 public import HigherToposTheory.Chapter3.CatInfinityTriangles
+public import HigherToposTheory.Chapter5.PresentableSubcategories
 public import HigherToposTheory.Chapter6.GeometricMorphismComposition
 public import HigherToposTheory.Chapter6.SmallLimitReduction
 import all HigherToposTheory.Chapter2.HomotopySubcategories
@@ -33,31 +34,6 @@ namespace HigherToposTheory
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-
-/-- The identity functor preserves `u`-small colimits. -/
-theorem preservesSmallColimits_id (C : SSet.{v}) :
-    PresheafAmbient.PreservesSmallColimits.{u} (𝟙 C) := by
-  intro K _ q hq
-  rw [Category.comp_id]
-  exact hq
-
-/-- A composite of `u`-small-colimit-preserving functors preserves `u`-small colimits. -/
-theorem preservesSmallColimits_comp {B C D : SSet.{v}} {f : B ⟶ C} {g : C ⟶ D}
-    (hf : PresheafAmbient.PreservesSmallColimits.{u} f)
-    (hg : PresheafAmbient.PreservesSmallColimits.{u} g) :
-    PresheafAmbient.PreservesSmallColimits.{u} (f ≫ g) := by
-  intro K _ q hq
-  rw [← Category.assoc]
-  exact hg (q ≫ f) (hf q hq)
-
-/-- Homotopic functors preserve `u`-small colimits together. -/
-theorem preservesSmallColimits_iff_of_areHomotopic {C D : SSet.{v}} [D.Quasicategory]
-    {f g : C ⟶ D} (h : AreHomotopic f g) :
-    PresheafAmbient.PreservesSmallColimits.{u} f ↔
-      PresheafAmbient.PreservesSmallColimits.{u} g :=
-  forall₃_congr fun _ _ q ↦
-    ⟨fun hq hCol ↦ (isColimitDiagram_comp_iff_of_areHomotopic h q).1 (hq hCol),
-     fun hq hCol ↦ (isColimitDiagram_comp_iff_of_areHomotopic h q).2 (hq hCol)⟩
 
 /-- The morphism condition of HTT Definition 6.3.1.5(2): a functor between ∞-topoi in
 `SSet.{u + 1}` preserves `u`-small colimits and finite limits. -/
@@ -328,7 +304,7 @@ theorem areHomotopic_of_catInfinity_homMk_eq {C D : SmallQuasicategory.{u}}
   exact hHom.symm
 
 /-- Extract the underlying functor `C.1 ⟶ D.1` of a 1-simplex in `catInfinity.{u}`. -/
-def catInfinityEdgeFunctor (e : (catInfinity.{u}) _⦋1⦌) :
+def catInfinityArrowFunctor (e : (catInfinity.{u}) _⦋1⦌) :
     (catInfinity.vertexEquiv ((catInfinity.{u}).δ (1 : Fin 2) e)).1 ⟶
       (catInfinity.vertexEquiv ((catInfinity.{u}).δ (0 : Fin 2) e)).1 :=
   catInfinity.edgeEquiv _ _ ⟨SSet.yonedaEquiv.symm e, by
@@ -554,7 +530,7 @@ theorem mem_LTop_edge_iff (e : (largeCatInfinity.{u}) _⦋1⦌) :
     e ∈ LTop.{u}.obj (op ⦋1⦌) ↔
       IsInfinityTopos.{u, u + 1} (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2) e)).1 ∧
       IsInfinityTopos.{u, u + 1} (catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2) e)).1 ∧
-      IsLTopMorphism.{u} (catInfinityEdgeFunctor e) := by
+      IsLTopMorphism.{u} (catInfinityArrowFunctor e) := by
   constructor
   · rintro ⟨r, hr⟩
     have hEq : r ⋙ LTopHInclusion.{u} = ComposableArrows.mk₁ (HomotopyCategory.homMk (Edge.mk' e)) :=
@@ -595,7 +571,7 @@ theorem mem_LTop_edge_iff (e : (largeCatInfinity.{u}) _⦋1⦌) :
         (hx0' : x₀ = (largeCatInfinity.{u}).δ (1 : Fin 2) e)
         (hx1' : x₁ = (largeCatInfinity.{u}).δ (0 : Fin 2) e),
         IsLTopMorphism.{u} (catInfinity.edgeEquiv _ _ (coherentEdgeOfEdge (Edge.mk e hx0'.symm hx1'.symm))) →
-        IsLTopMorphism.{u} (catInfinityEdgeFunctor e) := by
+        IsLTopMorphism.{u} (catInfinityArrowFunctor e) := by
       intro x₀ x₁ hx0' hx1' h
       cases hx0'; cases hx1'
       exact h
@@ -629,11 +605,11 @@ private theorem catInfinity_edgeEquiv_symm_eqToHom {C₀ C₁ C₀' C₁' : Smal
     ((catInfinity.edgeEquiv C₀' C₁').symm
       (eqToHom (congrArg Subtype.val h0) ≫
         eqToHom (congrArg Subtype.val (he0.trans h0).symm) ≫
-        catInfinityEdgeFunctor e ≫
+        catInfinityArrowFunctor e ≫
         eqToHom (congrArg Subtype.val (he1.trans h1.symm)) ≫
         eqToHom (congrArg Subtype.val h1))).val = SSet.yonedaEquiv.symm e := by
   cases h0; cases h1; cases he0; cases he1
-  dsimp only [catInfinityEdgeFunctor]
+  dsimp only [catInfinityArrowFunctor]
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id, Equiv.symm_apply_apply]
 
 /-- **Limit Detection in `LTop`.** A left cone `q : Δ⁰ ⋆ K ⟶ LTop` whose underlying cone in
@@ -657,7 +633,7 @@ theorem isLimitDiagram_LTop_of_detection {K : SSet.{u + 2}} (q : simplicialLeftC
             SSet.yonedaEquiv (simplicialLeftConePoint.app K ≫ q ≫ LTop.{u}.ι) =
               (largeCatInfinity.{u}).δ (1 : Fin 2)
                 (SSet.yonedaEquiv (leftConeEdge (q ≫ LTop.{u}.ι) k)))) ≫
-          catInfinityEdgeFunctor (SSet.yonedaEquiv (leftConeEdge (q ≫ LTop.{u}.ι) k)))) →
+          catInfinityArrowFunctor (SSet.yonedaEquiv (leftConeEdge (q ≫ LTop.{u}.ι) k)))) →
       IsLTopMorphism.{u} f) :
     IsLimitDiagram q := by
   apply isLimitDiagram_of_subcomplex_edgeDetection isVertexEdgeDetermined_LTop q hLim
@@ -686,12 +662,12 @@ theorem isLimitDiagram_LTop_of_detection {K : SSet.{u + 2}} (q : simplicialLeftC
   let A := catInfinity.vertexEquiv (SSet.yonedaEquiv (simplicialLeftConePoint.app K ≫ q ≫ LTop.{u}.ι))
   have hTgtEq : catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2) (SSet.yonedaEquiv e)) = A :=
     congrArg catInfinity.vertexEquiv hTgt
-  let f : Z.1 ⟶ A.1 := catInfinityEdgeFunctor (SSet.yonedaEquiv e) ≫ eqToHom (congrArg Subtype.val hTgtEq)
+  let f : Z.1 ⟶ A.1 := catInfinityArrowFunctor (SSet.yonedaEquiv e) ≫ eqToHom (congrArg Subtype.val hTgtEq)
   apply isLTopMorphism_of_eqToHom_right (congrArg Subtype.val hTgtEq)
   apply hDetect Z hZ f
   intro k
   obtain ⟨σ, hσ₂, hσ₀, hσ₁⟩ := hComp k
-  have hLong : IsLTopMorphism.{u} (catInfinityEdgeFunctor (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ σ))) :=
+  have hLong : IsLTopMorphism.{u} (catInfinityArrowFunctor (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ σ))) :=
     ((mem_LTop_edge_iff _).1 hσ₁).2.2
   have hConeSrc : (largeCatInfinity.{u}).δ (1 : Fin 2)
       (SSet.yonedaEquiv (leftConeEdge (q ≫ LTop.{u}.ι) k)) =
@@ -706,7 +682,7 @@ theorem isLimitDiagram_LTop_of_detection {K : SSet.{u + 2}} (q : simplicialLeftC
       ((largeCatInfinity.{u}).δ (1 : Fin 2) (SSet.yonedaEquiv (leftConeEdge (q ≫ LTop.{u}.ι) k))) = A :=
     congrArg catInfinity.vertexEquiv hConeSrc
   let g : A.1 ⟶ B.1 := eqToHom (congrArg Subtype.val hConeSrcEq.symm) ≫
-    catInfinityEdgeFunctor (SSet.yonedaEquiv (leftConeEdge (q ≫ LTop.{u}.ι) k))
+    catInfinityArrowFunctor (SSet.yonedaEquiv (leftConeEdge (q ≫ LTop.{u}.ι) k))
   have hLongSrc : (largeCatInfinity.{u}).δ (1 : Fin 2)
       (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ σ)) =
       (largeCatInfinity.{u}).δ (1 : Fin 2) (SSet.yonedaEquiv e) := by
@@ -724,7 +700,7 @@ theorem isLimitDiagram_LTop_of_detection {K : SSet.{u + 2}} (q : simplicialLeftC
       ((largeCatInfinity.{u}).δ (0 : Fin 2) (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ σ))) = B :=
     congrArg catInfinity.vertexEquiv hLongTgt
   let h : Z.1 ⟶ B.1 := eqToHom (congrArg Subtype.val hLS.symm) ≫
-    catInfinityEdgeFunctor (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ σ)) ≫
+    catInfinityArrowFunctor (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ σ)) ≫
     eqToHom (congrArg Subtype.val hLT)
   have hHom : AreHomotopic h (f ≫ g) := by
     apply areHomotopic_catInfinity_twoSimplex σ

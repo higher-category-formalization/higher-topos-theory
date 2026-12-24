@@ -27,6 +27,10 @@ functors of `F` and `G`.
   of a unit transformation in the sense of HTT 5.2.2.7.
 - `exists_derivedFunctor_comparison_onNerves`: the same for the literal nerves, if the objects of
   `C` and `D` lie in one universe.
+
+`HigherToposTheory.Chapter5.DerivedQuillenReplacementComparison` compares the total derived functors
+with chosen fibrant and cofibrant replacements. It works in the model categories only, without the
+functors `f` and `g`.
 -/
 
 public section

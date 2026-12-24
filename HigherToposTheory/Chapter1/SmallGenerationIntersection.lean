@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter1.InitialPrefixTree
 import all HigherToposTheory.Chapter1.CompactArrowGenerators
 import all HigherToposTheory.Chapter1.GoodResidualExtension
 import all HigherToposTheory.Chapter1.GoodSubtreeExhaustion
+import HigherToposTheory.Chapter1.PresentableArrowCategories
 import HigherToposTheory.Chapter3.MarkedCofibrations
 import all HigherToposTheory.Chapter1.AccessibleSubcategoryCriterion
 import Mathlib.CategoryTheory.Presentable.Comma
@@ -41,11 +42,7 @@ variable {C : Type u} [Category.{v} C] [IsLocallyPresentable.{w} C]
 local instance : HasColimitsOfSize.{w,w} (Arrow C) where
   has_colimits_of_shape _ := Arrow.hasColimitsOfShape
 
-private instance : IsLocallyPresentable.{w} (Arrow C) where
-  exists_cardinal := by
-    obtain ⟨ρ, _, _⟩ := IsLocallyPresentable.exists_cardinal.{w} C
-    let : IsCardinalAccessibleCategory (Arrow C) ρ := inferInstance
-    exact ⟨ρ, inferInstance, ⟨⟩⟩
+private instance : IsLocallyPresentable.{w} (Arrow C) := isLocallyPresentable_arrow C
 
 variable {κ τ : Cardinal.{w}} [Fact κ.IsRegular] [Fact τ.IsRegular]
   [IsCardinalAccessibleCategory.{w} C τ]

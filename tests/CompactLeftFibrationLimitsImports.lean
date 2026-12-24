@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter4.SimplexCategoryCardinality
 import HigherToposTheory.Chapter5.CompactLeftFibrationLimits
 
 open CategoryTheory Limits MorphismProperty Opposite SSet LeanFormalizations.Quasicategories
@@ -38,7 +39,8 @@ example {κ : Cardinal.{2}} (hκ : Cardinal.aleph0 < κ) :
 
 example : List Lean.Name :=
   [``IsCovariantHomotopyLimit, ``isCovariantInjectivelyFibrant_iff,
-    ``leftFibrations_of_isCovariantInjectivelyFibrant, ``IsKappaCompactLeftFibration.piObj,
+    ``leftFibrations_of_isCovariantInjectivelyFibrant, ``isKappaCompactLeftFibration_limit,
+    ``hasCardinalLT_simplices_nerve_of_arrow, ``IsKappaCompactLeftFibration.piObj,
     ``leftFibrations_relativeNerveOverProjection, ``isPullback_relativeNerveOverProjection,
     ``trivialKanFibrations_sectionSpaceRestriction_relativeNerveOver]
 

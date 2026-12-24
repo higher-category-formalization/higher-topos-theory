@@ -623,6 +623,17 @@ private theorem isIso_derivedMappingInto_map_iff_of_replacement
     rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, h]
   rw [← isIso_comp_right_iff (Q.map i.op) (Q.map a.op), w, isIso_comp_left_iff]
 
+/-- For a cofibration between cofibrant objects, the derived restriction into `X` is an isomorphism
+exactly when the restriction of simplicial mapping spaces is a trivial Kan fibration. -/
+theorem isIso_derivedMappingInto_map_iff_rlp (T : SimplicialTensorCotensor (C := C))
+    (hT : T.IsModelCompatible) (X : C) [IsFibrant X] {A B : C}
+    [IsCofibrant A] [IsCofibrant B] (i : A ⟶ B) [Cofibration i] :
+    IsIso ((derivedMappingInto T hT X).map ((Qₘ).map i).op) ↔
+      (monomorphisms SSet.{s}).rlp (preₘ i X) := by
+  let : Fibration (preₘ i X) := pre_fibration T hT i
+  exact (isIso_derivedMappingInto_map_iff T hT X i).trans
+    (rlp_monomorphisms_iff_simplicialGeometricWeakEquivalences_of_fibration _).symm
+
 /-- **HTT Lemma A.3.7.1.** In a left proper simplicial model category, a
 cofibration is an equivalence relative to a class of homotopy-category arrows
 exactly when restriction along the original map is a trivial Kan fibration
@@ -649,11 +660,9 @@ theorem isDerivedLocalEquivalence_iff_mapping_trivialKanFibration
   let : WeakEquivalence j := weakEquivalence_of_precomp_of_fac (pushout.inl_desc d.p i d.fac)
   have localCriterion (X : C) [IsFibrant X] :
       IsIso ((derivedMappingInto T hT X).map ((Qₘ).map i).op) ↔
-        (monomorphisms SSet.{s}).rlp (preₘ i' X) := by
-    let : Fibration (preₘ i' X) := pre_fibration T hT i'
-    exact (isIso_derivedMappingInto_map_iff_of_replacement T hT i i' f d.p d.fac X).trans
-      ((isIso_derivedMappingInto_map_iff T hT X i').trans
-        (rlp_monomorphisms_iff_simplicialGeometricWeakEquivalences_of_fibration _).symm)
+        (monomorphisms SSet.{s}).rlp (preₘ i' X) :=
+    (isIso_derivedMappingInto_map_iff_of_replacement T hT i i' f d.p d.fac X).trans
+      (isIso_derivedMappingInto_map_iff_rlp T hT X i')
   -- The two vertex fibers are compared using the original weak equivalence
   -- under A and the mapping-space pullback square of the actual pushout.
   have compareFibers (X : C) [IsFibrant X] (t : A ⟶ X) :

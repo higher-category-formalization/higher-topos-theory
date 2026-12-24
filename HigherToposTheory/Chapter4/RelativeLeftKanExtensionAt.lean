@@ -43,9 +43,8 @@ variable {P}
 construction of pointwise extensions. -/
 theorem isRelativeLeftKanExtensionAt_iff {p : D ⟶ E} {F : B ⟶ D} {x : B _⦋0⦌} :
     IsRelativeLeftKanExtensionAt P p F x ↔
-      IsRelativeColimitDiagram p (inducedCommaCone P F x) := by
-  rw [IsRelativeLeftKanExtensionAt, isRelativeColimitDiagram_iff_shared,
-    ← isRelativeColimitDiagram_iff_rlp]
+      IsRelativeColimitDiagram p (inducedCommaCone P F x) :=
+  (isRelativeColimitDiagram_iff_relativeColimits p _).symm
 
 /-- **HTT Definition 4.3.2.2.** For a commutative diagram with original map `F₀` and base map
 `G`, the extension `F` is a `p`-left Kan extension of `F₀` exactly when it is one at every

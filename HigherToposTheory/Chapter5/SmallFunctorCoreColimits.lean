@@ -1,18 +1,15 @@
 module
 
 public import HigherToposTheory.Chapter1.FunctorSimplicialSets
+public import HigherToposTheory.Chapter5.FilteredEquivalenceCores
 public import LeanFormalizations.Quasicategories.EquivalenceCore
 public import LeanFormalizations.Quasicategories.CardinalSmallness
 public import Mathlib.CategoryTheory.Presentable.IsCardinalFiltered
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import Mathlib.CategoryTheory.Limits.Types.Colimits
 
-import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.CategoryTheory.Limits.EssentiallySmall
 import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-import LeanFormalizations.Quasicategories.CoherentIntervalSimplices
-import LeanFormalizations.Quasicategories.CoherentIsomorphismExtensions
-import LeanFormalizations.Quasicategories.FilteredQuasicategoryColimits
 import LeanFormalizations.Quasicategories.SimplicialCardinalPresentability
 
 /-!
@@ -74,14 +71,6 @@ private theorem isKappaSmall_tensor_stdSimplex {K : SSet.{u}} {κ : Cardinal.{u}
   exact hasCardinalLT_prod hκ.le (hasCardinalLT_degree_of_isKappaSmall hK d)
     (hasCardinalLT_of_finite _ κ hκ.le)
 
-private theorem isKappaSmall_coherentIso {κ : Cardinal.{u}} [Fact κ.IsRegular]
-    (hκ : Cardinal.aleph0 < κ) : IsKappaSmall SSet.coherentIso.{u} κ := by
-  apply isKappaSmall_of_degree hκ
-  intro n
-  let : Finite (SSet.coherentIso.{u} _⦋n⦌) :=
-    Finite.of_equiv _ (SSet.coherentIso.simplexVerticesEquiv n).symm
-  exact hasCardinalLT_of_finite _ κ hκ.le
-
 -- This is the evaluation comparison from Shared's FilteredColimitFiniteCotensor,
 -- used with cardinal presentability rather than finite presentability.
 private def smallIhomEvaluationIso (K : SSet.{u}) (n : SimplexCategoryᵒᵖ) :
@@ -111,92 +100,17 @@ theorem preservesCardinalFilteredColimits_ihom {K : SSet.{u}} {κ : Cardinal.{u}
   exact preservesColimitsOfShape_of_natIso (smallIhomEvaluationIso K n)
 
 
-private theorem exists_stage_with_inverse {J : Type v} [Category.{w} J]
-    [EssentiallySmall.{u} J] {κ : Cardinal.{u}} [Fact κ.IsRegular] [IsCardinalFiltered J κ]
-    (hκ : Cardinal.aleph0 < κ) {F : J ⥤ SSet.{u}} {c : Cocone F} (hc : IsColimit c)
-    [c.pt.Quasicategory] (j : J) (x : (F.obj j) _⦋1⦌)
-    (hx : Nonempty (Edge.mk' ((c.ι.app j).app (op ⦋1⦌) x)).InvStruct) :
-    ∃ (k : J) (f : j ⟶ k), Nonempty (Edge.mk' ((F.map f).app (op ⦋1⦌) x)).InvStruct := by
-  let : CategoryTheory.IsFiltered J := isFiltered_of_isCardinalFiltered J κ
-  let edge : (Δ[1] : SSet.{u}) ⟶ SSet.coherentIso := yonedaEquiv.symm SSet.coherentIso.hom.edge
-  let d := yonedaEquiv.symm ((c.ι.app j).app (op ⦋1⦌) x)
-  have hd : Nonempty (Edge.mk' (yonedaEquiv d)).InvStruct := by
-    dsimp only [d]
-    rwa [Equiv.apply_symm_apply]
-  obtain ⟨g, hg⟩ := (nonempty_invStruct_iff_exists_coherentIso_extension (X := c.pt) d).mp hd
-  obtain ⟨k, a, ha⟩ := exists_factor_of_isKappaSmall hc (isKappaSmall_coherentIso hκ) g
-  let E := (evaluation SimplexCategoryᵒᵖ (Type u)).obj (op ⦋1⦌)
-  let : HasColimitsOfShape J (Type u) := hasColimitsOfShape_of_essentiallySmall J (Type u)
-  let : PreservesColimit F E := by dsimp [E]; infer_instance
-  have hEq : (E.mapCocone c).ι.app j x = (E.mapCocone c).ι.app k (yonedaEquiv (edge ≫ a)) := by
-    change (c.ι.app j).app _ x = (c.ι.app k).app _ (yonedaEquiv (edge ≫ a))
-    rw [← SSet.yonedaEquiv_comp, Category.assoc, ha, hg, Equiv.apply_symm_apply]
-  obtain ⟨l, f, b, h⟩ :=
-    (Types.FilteredColimit.isColimit_eq_iff _ (isColimitOfPreserves E hc)).mp hEq
-  refine ⟨l, f, ⟨(SSet.coherentIso.invStructHom.map (a ≫ F.map b)).ofEq ?_⟩⟩
-  change (a ≫ F.map b).app _ SSet.coherentIso.hom.edge = (F.map f).app _ x
-  change (F.map f).app _ x = (F.map b).app _ (yonedaEquiv (edge ≫ a)) at h
-  rw [h, SSet.yonedaEquiv_comp, show yonedaEquiv edge = _ from Equiv.apply_symm_apply _ _]
-  rfl
-
-private theorem exists_stage_core_simplex {J : Type v} [Category.{w} J]
-    [EssentiallySmall.{u} J] {κ : Cardinal.{u}} [Fact κ.IsRegular] [IsCardinalFiltered J κ]
-    (hκ : Cardinal.aleph0 < κ) {F : J ⥤ SSet.{u}} {c : Cocone F} (hc : IsColimit c)
-    [c.pt.Quasicategory] (n : SimplexCategoryᵒᵖ) (x : (equivalenceCore c.pt : SSet.{u}).obj n) :
-    ∃ (j : J) (y : (equivalenceCore (F.obj j) : SSet.{u}).obj n),
-      (equivalenceCoreMap (c.ι.app j)).app n y = x := by
-  let E := (evaluation SimplexCategoryᵒᵖ (Type u)).obj n
-  let : HasColimitsOfShape J (Type u) := hasColimitsOfShape_of_essentiallySmall J (Type u)
-  let : PreservesColimit F E := by dsimp [E]; infer_instance
-  obtain ⟨j, y, hy⟩ := Types.jointly_surjective_of_isColimit (isColimitOfPreserves E hc) x.val
-  change (c.ι.app j).app n y = x.val at hy
-  have hedge (θ : ⦋1⦌ ⟶ n.unop) :
-      ∃ (k : J) (f : j ⟶ k),
-        Nonempty (Edge.mk' ((F.map f).app (op ⦋1⦌) ((F.obj j).map θ.op y))).InvStruct := by
-    apply exists_stage_with_inverse hκ hc
-    have h := NatTrans.naturality_apply (c.ι.app j) θ.op y
-    rw [h, hy]
-    exact x.property θ
-  choose k f hf using hedge
-  have hθ : HasCardinalLT (⦋1⦌ ⟶ n.unop) κ := hasCardinalLT_of_finite _ κ hκ.le
-  obtain ⟨m, a, b, hab⟩ := IsCardinalFiltered.wideSpan f hθ
-  refine ⟨m, ⟨(F.map b).app n y, ?_⟩, ?_⟩
-  · intro θ
-    obtain ⟨t⟩ := hf θ
-    refine ⟨(t.map (F.map (a θ))).ofEq ?_⟩
-    change (F.map (a θ)).app _ ((F.map (f θ)).app _ ((F.obj j).map θ.op y)) =
-      (F.obj m).map θ.op ((F.map b).app n y)
-    rw [← NatTrans.naturality_apply]
-    simpa only [Functor.map_comp, NatTrans.comp_app, types_comp_apply] using
-      congrArg (fun g : j ⟶ m ↦ (F.map g).app _ ((F.obj j).map θ.op y)) (hab θ)
-  · apply Subtype.ext
-    change (c.ι.app m).app n ((F.map b).app n y) = x.val
-    rw [← types_comp_apply, ← NatTrans.comp_app, c.w, hy]
-
 /-- The actual equivalence core sends the specified colimit of quasicategories to a colimit
 in simplicial sets. Eventual invertibility only needs witnesses for the edges of one simplex. -/
 def isColimit_equivalenceCoreMapCocone {J : Type v} [Category.{w} J]
     [EssentiallySmall.{u} J] {κ : Cardinal.{u}} [Fact κ.IsRegular] [IsCardinalFiltered J κ]
     (hκ : Cardinal.aleph0 < κ) {F : J ⥤ SSet.{u}} {c : Cocone F} (hc : IsColimit c)
     (hF : ∀ j, (F.obj j).Quasicategory) : IsColimit (equivalenceCoreFunctor.mapCocone c) := by
+  -- Keep the hypotheses of the original Book API; only ordinary filteredness is needed here.
+  let _ := hκ
+  let _ := hF
   let : CategoryTheory.IsFiltered J := isFiltered_of_isCardinalFiltered J κ
-  let : c.pt.Quasicategory := quasicategory_of_filtered_isColimit hc hF
-  apply evaluationJointlyReflectsColimits
-  intro n
-  let E := (evaluation SimplexCategoryᵒᵖ (Type u)).obj n
-  let : HasColimitsOfShape J (Type u) := hasColimitsOfShape_of_essentiallySmall J (Type u)
-  let : PreservesColimit F E := by dsimp [E]; infer_instance
-  change IsColimit (E.mapCocone (equivalenceCoreFunctor.mapCocone c))
-  refine Types.FilteredColimit.isColimitOf _ _ ?_ ?_
-  · intro x
-    obtain ⟨j, y, hy⟩ := exists_stage_core_simplex hκ hc n x
-    exact ⟨j, y, hy.symm⟩
-  · intro j k x y h
-    have h' : (E.mapCocone c).ι.app j x.val = (E.mapCocone c).ι.app k y.val :=
-      congrArg Subtype.val h
-    obtain ⟨l, f, g, he⟩ :=
-      (Types.FilteredColimit.isColimit_eq_iff _ (isColimitOfPreserves E hc)).mp h'
-    exact ⟨l, f, g, Subtype.ext he⟩
+  exact isColimit_filteredEquivalenceCoreMapCocone hc
 
 /-- In the ordinary simplicial-set colimit calculation of HTT 5.4.1.2, the core
 of the function simplicial set out of a `κ`-small domain preserves the given cocone. -/

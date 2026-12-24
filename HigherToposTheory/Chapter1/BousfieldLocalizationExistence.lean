@@ -8,6 +8,7 @@ public import Mathlib.CategoryTheory.Presentable.LocallyPresentable
 import all HigherToposTheory.Chapter1.BousfieldLocalizationGenerators
 import HigherToposTheory.Chapter1.AccessibleSubcategoryInverseImage
 import HigherToposTheory.Chapter1.PerfectModelRecognition
+import HigherToposTheory.Chapter1.PresentableArrowCategories
 import HigherToposTheory.Chapter1.SmallObjectPreservation
 import HigherToposTheory.Chapter1.SmithAccessibleArrowClasses
 import Mathlib.CategoryTheory.Presentable.Comma
@@ -89,15 +90,6 @@ theorem IsAccessibleSubcategory.inverseImage
       (hLocal τ (hθμ.trans_lt hμτ) (hasSharpCardinalBound_succ_two_pow (hρθ.trans hθμ) hμ))
   let : F.IsCardinalAccessible τ := F.isCardinalAccessible_of_le (hκμ.trans hμτ.le)
   exact ⟨τ, inferInstance, hP'.inverseImage F⟩
-
-private theorem mapArrow_isCardinalAccessible [HasColimitsOfSize.{w, w} C]
-    (F : C ⥤ D) (κ : Cardinal.{w}) [Fact κ.IsRegular] [F.IsCardinalAccessible κ] :
-    F.mapArrow.IsCardinalAccessible κ where
-  preservesColimitOfShape J _ _ := by
-    let := F.preservesColimitsOfShape_of_isCardinalAccessible κ J
-    refine ⟨fun {_} ↦ ⟨fun {_} hc ↦ ⟨Comma.fstSndJointlyReflectColimit ?_ ?_⟩⟩⟩
-    · exact isColimitOfPreserves F (isColimitOfPreserves Arrow.leftFunc hc)
-    · exact isColimitOfPreserves F (isColimitOfPreserves Arrow.rightFunc hc)
 
 private def toPoint [HasTerminal C] : C ⥤ Arrow C where
   obj X := Arrow.mk (terminal.from X)
@@ -241,11 +233,7 @@ theorem isAccessibleSubcategory_bousfieldWeakEquivalences [IsLocallyPresentable.
   have hLX (X : C) := hlocal (L.obj X) (by
     have h : G.rlp (d.p.app (toPoint.obj X)) := d.hp _
     rwa [show d.p.app (toPoint.obj X) = terminal.from (L.obj X) from terminal.hom_ext _ _] at h)
-  let : HasColimitsOfSize.{w, w} (Arrow C) := ⟨fun _ _ ↦ Arrow.hasColimitsOfShape⟩
-  let : IsLocallyPresentable.{w} (Arrow C) := by
-    obtain ⟨σ, _, _⟩ := IsLocallyPresentable.exists_cardinal.{w} C
-    let : IsCardinalLocallyPresentable (Arrow C) σ := {}
-    exact ⟨σ, inferInstance, inferInstance⟩
+  let : IsLocallyPresentable.{w} (Arrow C) := isLocallyPresentable_arrow C
   obtain ⟨τ, _, -, -, hτ⟩ := smith_accessible_arrowClasses I J hI hJ
   have hEq : (fun f : Arrow C ↦ W f.hom) =
       ObjectProperty.inverseImage (fun f : Arrow C ↦ weakEquivalences C f.hom) L.mapArrow := by
@@ -278,8 +266,8 @@ the original model and its image in the original homotopy category is `S`-local.
 
 The source assumes in addition that `S` consists of cofibrations. The proof replaces each map in
 `S` by a weakly equivalent cofibration between cofibrant objects, so this is not needed. The
-replacement is also necessary for cofibrations whose domain is not cofibrant. The maps in
-`S` are always weak equivalences of `M`, by `le_bousfieldWeakEquivalences`. -/
+replacement may also be needed for cofibrations whose domain is not cofibrant. The maps in `S` are
+always weak equivalences of `M`, by `le_bousfieldWeakEquivalences`. -/
 theorem exists_bousfieldLocalization [IsLocallyPresentable.{w} C]
     (hL : IsLeftProper C) (I J : MorphismProperty C) [IsSmall.{w} I] [IsSmall.{w} J]
     (hI : cofibrations C = weakSaturation.{w} I)

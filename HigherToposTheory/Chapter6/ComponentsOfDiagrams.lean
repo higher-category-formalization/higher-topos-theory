@@ -10,9 +10,6 @@ import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 import HigherToposTheory.Chapter5.RightExact
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
-import all HigherToposTheory.Chapter1.SpacesComponents
-import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
-import all HigherToposTheory.Chapter6.SubterminalPresheaves
 import all HigherToposTheory.Chapter7.InfinityToposConnectivity
 
 /-!
@@ -184,9 +181,9 @@ private theorem bijective_comp_of_bijective_componentsAt
     have hn ⦃x y : K _⦋0⦌⦄ (e : Edge x y) : homMk (e.map b) ≫ t y = t x ≫ homMk (e.map c) := by
       refine (bijective_comp_of_bijective_spacesπ₀_map (hmx x) (hc y)).1 ?_
       dsimp only
-      rw [← Category.assoc, ← Category.assoc, ← homMk_functionSpaceEdgeValue_naturality, ht,
+      rw [← Category.assoc, ← Category.assoc, ← functionSpaceEdgeValue_naturality, ht,
         Category.assoc, ht]
-      exact homMk_functionSpaceEdgeValue_naturality g e
+      exact functionSpaceEdgeValue_naturality g e
     obtain ⟨f, hf⟩ := exists_edge_functionSpace_of_natural b c hc t hn
     obtain ⟨g', hg'⟩ := exists_edge_of_homotopyCategory_hom (homMk m ≫ homMk f)
     refine ⟨homMk f, hg'.symm.trans (homMk_eq_of_functionSpaceEdgeValue hc fun x ↦ ?_)⟩
@@ -266,11 +263,7 @@ private theorem exists_functorSpaces_localization (hX : IsInfinityTopos.{u, u + 
   let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory := by
     obtain ⟨M, -, -⟩ := hAdj; exact M.sourceQuasicategory
   change PresheafAmbient.presheaves.{u, u + 1} C ≅ D at e
-  have he : IsLeftExact e.inv := by
-    let : D.op.Quasicategory := quasicategory_op
-    let : (PresheafAmbient.presheaves.{u, u + 1} C).op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.inv))
+  have he : IsLeftExact e.inv := isLeftExact_of_isIso e.inv
   refine ⟨K, e.inv ≫ L, R ≫ e.hom,
     hAdj.of_endpointIso e.symm (Iso.refl X) (by simp) (by simp), ?_, he.comp hL⟩
   exact hR.comp ((SimplicialFunctor.isGeometricEquivalence_iff _).1
