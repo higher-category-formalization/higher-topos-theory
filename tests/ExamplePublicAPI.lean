@@ -129,9 +129,9 @@ example : List Lean.Name := [
   ``faceFanFunctor_obj_right_face]
 -- OrdinaryNerveCones
 example : List Lean.Name := [
-  ``nerveConeDiagram,
-  ``isLimitDiagram_nerveConeDiagram_whisker_iff,
-  ``isLimitDiagram_nerveConeDiagram_pullbackCone_iff,
+  ``coneNerveDiagram,
+  ``isLimitDiagram_coneNerveDiagram_whisker_iff,
+  ``isLimitDiagram_coneNerveDiagram_pullbackCone_iff,
   ``isProductDiagram_emptyProductCone_nerve_iff,
   ``emptyProductCone]
 -- IdempotentCompleteSlices
