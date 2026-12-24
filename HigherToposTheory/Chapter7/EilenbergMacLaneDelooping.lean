@@ -223,6 +223,56 @@ Eilenberg-MacLane objects of degree `m`. -/
           (mem_eilenbergMacLaneObjects_iff.1 v.2).connectedPointedObjectProperty).2
             (mem_eilenbergMacLaneObjects_iff.1 v.2)))
 
+/-- `eilenbergMacLaneLoopGroup` is the restriction of `loopGroupObject`. -/
+@[reassoc]
+theorem eilenbergMacLaneLoopGroup_ι {C : SSet.{u}} (hC : ConnectivityAmbient C) (m : ℕ) :
+    letI := hC.quasicategory
+    eilenbergMacLaneLoopGroup hC m ≫ (eilenbergMacLaneGroupObjects C m).ι =
+      Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects (m + 1)) ≫
+        loopGroupObject C hC.hasZeroTruncationLimits ≫ (groupObjects _).ι :=
+  Subcomplex.lift_ι _ _
+
+/-- Eilenberg-MacLane objects of a fixed degree are closed under equivalences of pointed
+objects. -/
+private theorem isEilenbergMacLaneObject_of_iso {C : SSet.{u}} (hC : ConnectivityAmbient C) {m : ℕ}
+    {x y : (pointedObjects C : SSet.{u}) _⦋0⦌} (e : HomotopyCategory.mk x ≅ HomotopyCategory.mk y)
+    (hy : IsEilenbergMacLaneObject m y.1) : IsEilenbergMacLaneObject m x.1 := by
+  let := hC.quasicategory
+  have e' : HomotopyCategory.mk ((arrowEndpoint C 1).app (op ⦋0⦌) x.1) ≅
+      HomotopyCategory.mk ((arrowEndpoint C 1).app (op ⦋0⦌) y.1) :=
+    (mapHomotopyCategory (pointedObjectsTarget C)).mapIso e
+  obtain ⟨-, hT, hN⟩ := isEilenbergMacLaneObject_iff.1 hy
+  exact isEilenbergMacLaneObject_iff.2 ⟨isFinal_of_mem_pointedObjects x.2,
+    (isTruncatedObject_iff_of_iso e' _).2 hT,
+    hC.isNConnectiveObject_of_retract e'.hom e'.inv e'.hom_inv_id hN⟩
+
+/-- **HTT Lemmas 7.2.2.10 and 7.2.2.11.** The loop group functor is an equivalence from the
+Eilenberg-MacLane objects of degree `m + 1` to the group objects of `C_*` whose terms are
+Eilenberg-MacLane objects of degree `m`. -/
+theorem ConnectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneLoopGroup {C : SSet.{u}}
+    (hC : ConnectivityAmbient C)
+    (hEffective : ∀ U : SimplicialObjectIn C, IsGroupoidObject U → IsEffectiveGroupoid U)
+    (m : ℕ) : SimplicialMap.IsCategoricalEquivalence (eilenbergMacLaneLoopGroup hC m) := by
+  let := hC.quasicategory
+  refine isCategoricalEquivalence_of_restrict_fullSubcategory
+    (eilenbergMacLaneObjects_succ_le_connectedPointedObjects C m)
+    (eilenbergMacLaneGroupObjects_le_groupObjects C m)
+    (hC.isCategoricalEquivalence_loopGroupObject_connectedPointed hEffective) ?_ ?_ ?_
+  · apply (cancel_mono (groupObjects _).ι).1
+    exact eilenbergMacLaneLoopGroup_ι hC m
+  · intro x y hx hy ⟨e⟩
+    induction x using SSet.HomotopyCategory.rec with
+    | mk a =>
+      induction y using SSet.HomotopyCategory.rec with
+      | mk b =>
+        refine ⟨hx, fun k ↦ ?_⟩
+        obtain ⟨e'⟩ := nonempty_iso_degree_of_iso e k
+        exact isEilenbergMacLaneObject_of_iso hC e' (hy.2 k)
+  · intro a ha
+    exact (hC.loopGroupObject_mem_eilenbergMacLaneGroupObjects_iff m
+      ((Subcomplex.homOfLE (connectedPointedObjects_le_pointedObjects C)).app (op ⦋0⦌) a)
+      ((mem_fullSubcategory_obj_zero _ _).1 a.2)).1 ((mem_fullSubcategory_obj_zero _ _).2 ha)
+
 end
 
 end HigherToposTheory
