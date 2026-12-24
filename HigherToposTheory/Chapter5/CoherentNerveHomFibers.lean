@@ -21,7 +21,8 @@ an arrow `w : a ⟶ c`. We compare it with the fibre over `w` of a Kan fibration
 `u_* : Hom(a, b) ⟶ Hom(a, c)`.
 
 - `homToNerve a b`: the canonical map from `Hom(a, b)` to the right mapping space of the nerve.
-- `exists_equivalence_postcompositionFiber`: the comparison, with its value on arrows.
+- `PostcompositionSpace a u`: the fibre of `N(A)_{/u}` over `a`, with its restrictions
+  `postcompositionSource` and `postcompositionTarget` to the endpoints of `u`.
 -/
 
 public section
@@ -143,75 +144,6 @@ theorem categoricalEquivalences_postcompositionSource :
   rw [trivialKanFibrations_eq_rlp_monomorphisms,
     ← SSet.categoricalFibrations_inf_categoricalEquivalences] at h
   exact h.2
-
-/-- A strict section over the postcomposition. -/
-private theorem exists_section [(a ⟶[SSet.{u}] b).KanComplex] :
-    ∃ s : (a ⟶[SSet.{u}] b) ⟶ PostcompositionSpace a u, categoricalEquivalences s ∧
-      s ≫ postcompositionSource a u = homToNerve a b ∧
-      s ≫ postcompositionTarget a u = enrichedHomPostcompose a u ≫ homToNerve a c := by
-  obtain ⟨s, h₁, h₂⟩ := exists_overcategoryFiber_section_postcompose a u
-  have h₃ : (homToNerve a b ≫ s) ≫ postcompositionSource a u = homToNerve a b := by
-    rw [Category.assoc, h₁, Category.comp_id]
-  refine ⟨homToNerve a b ≫ s, categoricalEquivalences.of_postcomp _ _
-    (categoricalEquivalences_postcompositionSource a u)
-    (by rw [h₃]; exact categoricalEquivalences_homToNerve a b), h₃, ?_⟩
-  rw [← cancel_mono (coherentNerveRightMappingIsoOfObjects a c).hom, Category.assoc,
-    Category.assoc, ← Category.assoc s, h₂, homToNerve, homToNerve]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-  exact ((projectionMate coherentRightMappingAdjunction
-    coherentRightMappingProjection).naturality _).symm
-
-/-- **The homotopy fibre of a postcomposition.** Let `k : Hom(a, b) ⟶ E` be an equivalence and
-`q : E ⟶ Hom(a, c)` a Kan fibration such that `k ≫ q` is the composition with `u : b ⟶ c`. The fibre
-of `q` over an arrow `w : a ⟶ c` is equivalent to the fibre over `w` of the restriction of
-`N(A)_{/u} ×_{N(A)} {a}` to the target of `u`. The equivalence is the restriction of a map `d` of
-total spaces. The composite of `k`, `d` and the restriction to the source of `u` is homotopic to the
-canonical map `Hom(a, b) ⟶ Hom^R(a, b)`. -/
-theorem exists_equivalence_postcompositionFiber [(a ⟶[SSet.{u}] b).KanComplex]
-    [(a ⟶[SSet.{u}] c).KanComplex] {E : SSet.{u}} {k : (a ⟶[SSet.{u}] b) ⟶ E}
-    {q : E ⟶ (a ⟶[SSet.{u}] c)} [Fibration q] (hk : categoricalEquivalences k)
-    (hkq : k ≫ q = enrichedHomPostcompose a u) (w : (Δ[0] : SSet.{u}) ⟶ (a ⟶[SSet.{u}] c)) :
-    ∃ (d : E ⟶ PostcompositionSpace a u)
-      (D : pullback q w ⟶ pullback (postcompositionTarget a u) (w ≫ homToNerve a c)),
-      categoricalEquivalences d ∧ d ≫ postcompositionTarget a u = q ≫ homToNerve a c ∧
-      toKanHomotopyCategory.map (k ≫ d ≫ postcompositionSource a u) =
-        toKanHomotopyCategory.map (homToNerve a b) ∧
-      categoricalEquivalences D ∧ D ≫ pullback.fst _ _ = pullback.fst _ _ ≫ d := by
-  obtain ⟨s, hs, hs₁, hs₂⟩ := exists_section a u
-  have := fibration_postcompositionTarget a u
-  have : (HigherToposTheory.rightMappingSpace (ν a) (ν c)).KanComplex :=
-    HigherToposTheory.rightMappingSpace_kanComplex _ _
-  have hP : (PostcompositionSpace a u).KanComplex := kanComplex_simplicialOvercategoryFiber _ _
-  let r := postcompositionTarget a u
-  let h := homToNerve a c
-  have := kanFibration_pullback_snd r h
-  have : (pullback r h).KanComplex := isFibrant_of_fibration (pullback.snd r h)
-  have hf : categoricalEquivalences (pullback.fst r h) := by
-    have h₀ := hasSimplicialHomotopyInverse_pullback_snd_of_fibration h r
-      ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1
-        (categoricalEquivalences_homToNerve a c))
-    have := kanFibration_pullback_fst h r
-    have : (pullback h r).KanComplex := isFibrant_of_fibration (pullback.fst h r)
-    rw [← pullbackSymmetry_hom_comp_snd]
-    exact categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _)
-      ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).2 h₀)
-  have hl : categoricalEquivalences (pullback.lift (f := r) (g := h) s _ hs₂) :=
-    categoricalEquivalences.of_postcomp _ _ hf (by rwa [pullback.lift_fst])
-  obtain ⟨d, hd, hd₁, hd₂⟩ := exists_equivalence_over_of_replacements (p := q)
-    (q := pullback.snd r h) hk hl (by rw [hkq, pullback.lift_snd])
-  have : (Δ[0] : SSet.{u}).KanComplex := kanComplex_point
-  let e : pullback (pullback.snd r h) w ≅ pullback r (w ≫ h) := pullbackLeftPullbackSndIso r h w
-  refine ⟨d ≫ pullback.fst r h, pullback.lift (pullback.fst q w ≫ d) (pullback.snd q w)
-    (by rw [Category.assoc, hd₁, pullback.condition]) ≫ e.hom,
-    categoricalEquivalences.comp_mem _ _ hd hf, ?_, ?_,
-    categoricalEquivalences.comp_mem _ _
-      (categoricalEquivalences_pullbackMap_of_kanFibrations hd hd₁ w)
-      (categoricalEquivalences.of_isIso _), ?_⟩
-  · rw [Category.assoc, pullback.condition, ← Category.assoc, hd₁]
-  · rw [Category.assoc, ← Category.assoc, Functor.map_comp, hd₂, ← Functor.map_comp,
-      ← Category.assoc, pullback.lift_fst, hs₁]
-  · rw [Category.assoc, pullbackLeftPullbackSndIso_hom_fst, ← Category.assoc, pullback.lift_fst,
-      Category.assoc]
 
 end
 
