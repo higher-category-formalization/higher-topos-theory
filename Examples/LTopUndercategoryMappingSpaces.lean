@@ -21,6 +21,8 @@ import Mathlib.Topology.Order
   there is an arrow `V ⟶ U` in `X`.
 - Two maps from `X_{/U}` to `X_{/V}` under `X` with the same underlying functor lie in different
   path components if they match arrows `V ⟶ U` which are not homotopic.
+- The canonical equivalence of `Map_X(V, U)` with this mapping space is not canonical any more after
+  a self-map of `Map_X(V, U)` that is not homotopic to the identity.
 - Let `X` be the ∞-topos of sheaves on the Sierpiński space, let `U` be the subterminal sheaf of the
   open point and let `1` be a final object. Then there is no map from `X_{/U}` to `X_{/1}` under
   `X`, but there is one in the other direction.
@@ -61,7 +63,7 @@ theorem nonempty_sliceMappingSpace_iff {X : SSet.{u + 1}} {U V : X _⦋0⦌}
   have := ρ.sourceTopos.quasicategory_ambient
   obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
   obtain ⟨θ, hθ⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hρ
-  obtain ⟨Θ, hΘ, -⟩ := exists_equivalence_leftMappingSpace_lTop_slice_slice π η hη ρ θ hθ
+  obtain ⟨Θ, hΘ, -, -⟩ := exists_equivalence_leftMappingSpace_lTop_slice_slice π η hη ρ θ hθ
   have : (LTop.{u} : SSet.{u + 2}).Quasicategory := quasicategory_LTop
   have := quasicategory_simplicialUndercategory
     (SSet.const (lTopVertex (.of π.targetTopos)) : (Δ[0] : SSet.{u + 2}) ⟶ LTop.{u})
@@ -88,7 +90,7 @@ theorem exists_functor_of_edge {X : SSet.{u + 1}} {U V : X _⦋0⦌} (a : Edge V
   have := ρ.sourceTopos.quasicategory_ambient
   obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
   obtain ⟨θ, hθ⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hρ
-  obtain ⟨Θ, -, H⟩ := exists_equivalence_leftMappingSpace_lTop_slice_slice π η hη ρ θ hθ
+  obtain ⟨Θ, -, -, -⟩ := exists_equivalence_leftMappingSpace_lTop_slice_slice π η hη ρ θ hθ
   let σ : LTopUnderPoint (X := LTopStrict.of π.targetTopos) (A := LTopStrict.of π.sourceTopos)
       (Z := LTopStrict.of ρ.sourceTopos) (.of_geometricMorphism π) (.of_geometricMorphism ρ) :=
     SSet.yonedaEquiv.symm (ULift.up ((cylinderMappingFiberVertexEquiv V U).symm a)) ≫ Θ
@@ -131,6 +133,39 @@ theorem component_ne_of_matchesSections {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     (component_eq_iff_exists_matchesSections π η hη ρ θ hθ σ σ' h h').1 e
   exact hne (homMk_eq_of_matchesSections π η hη ρ θ hθ σ h a a' hβ hβ' m
     (hγ.congr (hγ'.unique (isFinal_overcategoryVertex_id U) m')))
+
+/-- The canonical equivalence cannot be changed by a self-map of `Map_X(V, U)`: if `g ≫ Θ` is also
+canonical, then `g` is homotopic to the identity. For example, let `X` be the ∞-topos of spaces, `V`
+a point and `U` a circle. The composite of `Θ` with the reflection of the circle has the same
+description on points as `Θ`, but it is not canonical. -/
+theorem exists_canonical_equivalence {X : SSet.{u + 1}} {U V : X _⦋0⦌}
+    [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
+    [(simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
+    (π : GeometricMorphism.{u, u + 1}
+      (simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
+    (η : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) π.inverseImage)
+    (hη : η.IsUnit)
+    (ρ : GeometricMorphism.{u, u + 1}
+      (simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)) X)
+    (θ : AdjunctionUnitTransformation (simplicialOvercategoryProjection _) ρ.inverseImage)
+    (hθ : θ.IsUnit) :
+    ∃ Θ : (SSet.uliftFunctor.{u + 2, u + 1}).obj (cylinderMappingFiber V U) ⟶ sliceMappingSpace π ρ,
+      SSet.categoricalEquivalences Θ ∧ IsSliceComparison π η ρ θ Θ ∧
+        ∀ g, IsSliceComparison π η ρ θ (g ≫ Θ) →
+          toKanHomotopyCategory.map g = 𝟙 (toKanHomotopyCategory.obj _) := by
+  have := π.targetTopos.quasicategory_ambient
+  obtain ⟨Θ, hΘ, h, -⟩ := exists_equivalence_leftMappingSpace_lTop_slice_slice π η hη ρ θ hθ
+  refine ⟨Θ, hΘ, h, fun g hg ↦ ?_⟩
+  have : (LTop.{u} : SSet.{u + 2}).Quasicategory := quasicategory_LTop
+  have := quasicategory_simplicialUndercategory
+    (SSet.const (lTopVertex (.of π.targetTopos)) : (Δ[0] : SSet.{u + 2}) ⟶ LTop.{u})
+  have : (sliceMappingSpace π ρ).KanComplex := leftMappingSpace_kanComplex _ _
+  have := cylinderMappingFiber_kanComplex V U
+  have : IsIso (toKanHomotopyCategory.map Θ) := (isIso_toKanHomotopyCategory_map_iff_of_kan _).2
+    ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan Θ).1 hΘ)
+  have e := hg.unique _ _ hη _ _ h
+  rw [Functor.map_comp] at e
+  exact (cancel_mono (toKanHomotopyCategory.map Θ)).1 (e.trans (Category.id_comp _).symm)
 
 /-- The ∞-topos of sheaves on the Sierpiński space. -/
 noncomputable abbrev sierpinskiSheaves : SSet.{1} :=

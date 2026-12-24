@@ -17,6 +17,9 @@ equivalence `H ⟶ E`. Two such replacements are homotopy equivalent over `B`, i
 with the maps from `H` up to homotopy (`exists_equivalence_over_of_replacements`). At each point of
 `H` this homotopy is an edge over a constant path of `B`. So the fibre of `E ⟶ B` is a model of the
 homotopy fibre of `H ⟶ B` which does not depend on the choice of `E`.
+
+On the fibres over a point the equivalence is the comparison of fibres (`IsFibreComparison`), which
+is unique up to homotopy (`IsFibreComparison.unique`).
 -/
 
 public section
@@ -64,7 +67,8 @@ theorem map_comp_congr {K L M : SSet.{u}} {x y : K ⟶ L}
   rw [Functor.map_comp, h, Functor.map_comp]
 
 /-- The map of fibres over `w` given by a map `x : E ⟶ G` over `B`. -/
-@[expose] noncomputable def fibreMap {E G B : SSet.{u}} {p : E ⟶ B} {q : G ⟶ B} (x : E ⟶ G) (h : x ≫ q = p)
+@[expose] noncomputable def fibreMap {E G B : SSet.{u}} {p : E ⟶ B} {q : G ⟶ B}
+    (x : E ⟶ G) (h : x ≫ q = p)
     (w : (Δ[0] : SSet.{u}) ⟶ B) : pullback p w ⟶ pullback q w :=
   pullback.lift (pullback.fst p w ≫ x) (pullback.snd p w)
     (by rw [Category.assoc, h, pullback.condition])
@@ -122,7 +126,8 @@ private theorem isIso_map_fibreMap {E G B : SSet.{u}} [B.KanComplex] {p : E ⟶ 
 for `k` and `l` are homotopic. -/
 theorem IsFibreComparison.unique {H E G B : SSet.{u}} [H.KanComplex] [B.KanComplex] {k : H ⟶ E}
     {p : E ⟶ B} {l : H ⟶ G} {q : G ⟶ B} [Fibration p] [Fibration q]
-    (hk : categoricalEquivalences k) {w : (Δ[0] : SSet.{u}) ⟶ B} {D D' : pullback p w ⟶ pullback q w}
+    (hk : categoricalEquivalences k) {w : (Δ[0] : SSet.{u}) ⟶ B}
+    {D D' : pullback p w ⟶ pullback q w}
     (h : IsFibreComparison k p l q w D) (h' : IsFibreComparison k p l q w D') :
     toKanHomotopyCategory.map D = toKanHomotopyCategory.map D' := by
   obtain ⟨Z₁, j₁, F₁, hF₁, hj₁, hk₁, hl₁, e₁⟩ := h

@@ -26,6 +26,9 @@ and only if `P` is joined with `k(ψ)` by an edge of `E` over this homotopy. So 
 place in the homotopy fibre of the composition with `p`, and it determines the equivalence on path
 components.
 
+The equivalence is the composite of named maps (`IsUndercategoryComparison`), and this determines it
+up to homotopy (`IsUndercategoryComparison.unique`).
+
 The equivalence is not shown to be natural in `z` or `φ`.
 -/
 
@@ -255,7 +258,8 @@ theorem IsUndercategoryComparison.unique [C.Quasicategory] {p : x ⟶ y} {φ : x
     ((congrArg (_ ≫ ·) h₀).trans ((Functor.map_comp _ _ _).symm.trans
       (congrArg toKanHomotopyCategory.map e').symm)))
 
-private theorem exists_equivalence_leftMappingSpace_undercategoryVertex_aux [C.Quasicategory] (p : x ⟶ y)
+private theorem exists_equivalence_leftMappingSpace_undercategoryVertex_aux [C.Quasicategory]
+    (p : x ⟶ y)
     (φ : x ⟶ z) [hyz : (y ⟶[SSet.{u}] z).KanComplex] [hxz : (x ⟶[SSet.{u}] z).KanComplex]
     {E : SSet.{u}} {k : (y ⟶[SSet.{u}] z) ⟶ E} {q : E ⟶ (x ⟶[SSet.{u}] z)} [hq : Fibration q]
     {w : (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z)} (hw : w = SSet.yonedaEquiv.symm

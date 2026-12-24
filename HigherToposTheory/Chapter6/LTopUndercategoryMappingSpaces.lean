@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter5.UndercategoryNerveMappingSpaces
 public import HigherToposTheory.Chapter6.LTopSliceMappingSpaces
-import HigherToposTheory.Chapter5.AdjointMappingSpaceVertices
+public import HigherToposTheory.Chapter5.AdjointMappingSpaceVertices
 import HigherToposTheory.Chapter1.LocalizedKanMaps
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 import HigherToposTheory.Chapter2.HomotopicMorphisms
@@ -44,10 +44,17 @@ The functor `ψ` alone does not determine the path component. For example, let `
 spaces with an action of a discrete group `G`, and let `U = V = G`. Then `Map_X(V, U)` is `G`, but
 all functors `ψ` are equivalent. The points differ in the equivalence from `ρ*` to `π* ≫ ψ`.
 
-The description on points determines the equivalence on path components only. It does not determine
-the effect on higher homotopy groups: for `X` the ∞-topos of spaces, `V` a point and `U` a circle
-both mapping spaces are connected, so the description holds for every equivalence. The equivalence
-is not shown to be natural in `U` and `V`.
+The description on points determines the equivalence on path components only. For example, let `X`
+be the ∞-topos of spaces, `V` a point and `U` a circle. Then both mapping spaces are connected, so
+the description holds for every equivalence. The equivalence itself is determined as follows.
+
+- `IsSliceComparison`: the map is homotopic to a composite of named maps. The first is given by the
+  adjunction, the second by the pairs `(ρ*, β)`, and the third by the evaluation
+  `ψ ↦ (π* ≫ ψ, ψ(δ))` at the diagonal section `δ`.
+- `IsSliceComparison.unique`: two such maps are homotopic. So the equivalence of the remark is
+  canonical.
+
+The equivalence is not shown to be natural in `U` and `V`.
 -/
 
 public section
@@ -290,8 +297,8 @@ theorem LTopUnderPoint.MatchesSections.congr {X A Z : LTopStrict.{u}} {p : X.val
   obtain ⟨s, hs⟩ := h₁
   exact ⟨s, hβ ▸ hs⟩
 
-/-- *The canonical comparison in the undercategory of `LTop`.* This is `IsUndercategoryComparison` for
-the evaluation `ψ ↦ (p ≫ ψ, ψ(α))` and the projection from the pairs `(φ, β)` to `φ`. -/
+/-- *The canonical comparison in the undercategory of `LTop`.* This is `IsUndercategoryComparison`
+for the evaluation `ψ ↦ (p ≫ ψ, ψ(α))` and the projection from the pairs `(φ, β)` to `φ`. -/
 def IsLTopUnderComparison {X A : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
     (hp : IsInverseImageFunctor p) {U : X.val.1 _⦋0⦌} {o : A.val.1 _⦋0⦌}
     (α : Edge o (p.app (op ⦋0⦌) U)) (ho : IsFinal A.val.1 o) (Z : LTopStrict.{u})
@@ -386,7 +393,7 @@ private theorem isPullback_of_eq {K L M N : SSet.{u}} {a : K ⟶ L} {b : K ⟶ M
 
 /-- The map `e` sends an arrow `β : t ⟶ φ(U)` to the pair `(φ, β)`: the first component of `e` is
 the inclusion of `Map(t, φ(U))` in the arrows of `Z`, and the second component is constant. -/
-def IsSectionPairInclusion {X Z : SSet.{u + 1}} {φ : X ⟶ Z} (hφ : IsInverseImageFunctor φ)
+@[expose] def IsSectionPairInclusion {X Z : SSet.{u + 1}} {φ : X ⟶ Z} (hφ : IsInverseImageFunctor φ)
     (U : X _⦋0⦌) {t : Z _⦋0⦌} (e : cylinderMappingFiber t (φ.app (op ⦋0⦌) U) ⟶
       (equivalenceCore (sectionPairs U Z) : SSet.{u + 1})) : Prop :=
   (e ≫ (equivalenceCore (sectionPairs U Z)).ι ≫
@@ -612,7 +619,7 @@ Up to homotopy, `Θ` is the composite of the following three maps:
   evaluation `ψ ↦ (π* ≫ ψ, ψ(δ))` at the diagonal section `δ : 1 ⟶ π*(U)`.
 
 By `IsSliceComparison.unique` this determines `Θ` up to homotopy. -/
-def IsSliceComparison {X : SSet.{u + 1}} {U V : X _⦋0⦌}
+@[expose] def IsSliceComparison {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
     [(simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
     (π : GeometricMorphism.{u, u + 1}
@@ -644,7 +651,8 @@ def IsSliceComparison {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     Θ = (SSet.uliftFunctor.{u + 2, u + 1}).map d₁ ≫ d ≫ Θ₀
 
 private theorem map_uliftFunctor_congr {K L : SSet.{u}} [L.KanComplex] {d d' : K ⟶ L}
-    (h : Nonempty (SSet.Homotopy d d')) : toKanHomotopyCategory.map ((SSet.uliftFunctor.{v, u}).map d) =
+    (h : Nonempty (SSet.Homotopy d d')) :
+    toKanHomotopyCategory.map ((SSet.uliftFunctor.{v, u}).map d) =
       toKanHomotopyCategory.map ((SSet.uliftFunctor.{v, u}).map d') :=
   (map_into_kan_eq_iff_homotopy_of_geometric_localization toKanHomotopyCategory _ _).2
     ((homotopy_ulift_iff d d').2 h)
@@ -693,7 +701,10 @@ The equivalence is described on points. A map `σ` from `π*` to `ρ*` consists 
 `ψ : X_{/U} ⟶ X_{/V}` and an equivalence of `ρ*` with `π* ≫ ψ` (`LTopUnderPoint.comparison`). An
 arrow `a : V ⟶ U` goes to the path component of `σ` if and only if this equivalence takes the
 section `1 ⟶ ρ*(V) ⟶ ρ*(U)` given by `a` to the image under `ψ` of the diagonal section
-`1 ⟶ π*(U)` (`LTopUnderPoint.MatchesSections`). -/
+`1 ⟶ π*(U)` (`LTopUnderPoint.MatchesSections`).
+
+The equivalence is canonical: it is a composite of named maps (`IsSliceComparison`), which determine
+it up to homotopy (`IsSliceComparison.unique`). -/
 theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
     [(simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]

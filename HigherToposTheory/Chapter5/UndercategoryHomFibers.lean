@@ -367,7 +367,7 @@ private theorem map_oppositePoint_eq_iff {K : SSet.{u}} (y z : (Δ[0] : SSet.{u}
 composite of the following maps: the comparison of fibres for `k` and the strict composition
 triangles, the isomorphism of the postcomposition fibre with the opposite of the precomposition
 fibre, and the natural isomorphism of a space with its opposite. -/
-def IsPrecompositionComparison (h : sourcePoint ≫ arrowCone g = sourcePoint ≫ arrowCone f)
+@[expose] def IsPrecompositionComparison (h : sourcePoint ≫ arrowCone g = sourcePoint ≫ arrowCone f)
     {E : SSet.{u}} (k : (a ⟶[SSet.{u}] b) ⟶ E) (q : E ⟶ (a ⟶[SSet.{u}] c))
     (Θ : pullback q (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w)) ⟶
       PrecompositionFiber (arrowCone f) (arrowCone g) h) : Prop :=
@@ -432,7 +432,8 @@ theorem exists_equivalence_precompositionFiber [C.Quasicategory]
           PathOver q (postcompositionHomotopy (oppositePoint (y ≫ pullback.fst _ _) ≫
             (compositionSpaceOpIso e hf w hg).hom)) (P ≫ pullback.fst _ _) (v ≫ k))) ∧
       IsPrecompositionComparison e hf w hg h k q Θ := by
-  obtain ⟨d, D, hd, hdt, hds, hD, hDf, hDt, hDu⟩ := exists_equivalence_postcompositionFiber a u hk hkq
+  obtain ⟨d, D, hd, hdt, hds, hD, hDf, hDt, hDu⟩ :=
+    exists_equivalence_postcompositionFiber a u hk hkq
     (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w))
   let F := PrecompositionFiber (arrowCone f) (arrowCone g) h
   let I := precompositionFiberOpIso e hf w hg h

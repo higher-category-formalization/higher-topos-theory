@@ -20,6 +20,8 @@ Let `f ⊣ g` be an adjunction of ∞-categories with unit `η`. The spaces `Map
 `Map(x, g(y))` are equivalent. This module proves that the equivalence can be chosen such that it
 sends an arrow `a : f(x) ⟶ y` to `g(a) ∘ η(x)` in the homotopy category
 (`AdjunctionUnitTransformation.exists_mappingSpace_equivalence_homMk`).
+The equivalence represents the map given by `g` and the composition with the unit in the homotopy
+category of spaces (`IsAdjunctionComparison`), so it is determined up to homotopy.
 -/
 
 public section
@@ -148,7 +150,7 @@ def cylinderMappingFiberHomotopyIso [X.Quasicategory] (x y : X _⦋0⦌) :
 private theorem localizedVertex_cylinderMappingFiberHomotopyIso [X.Quasicategory] {x y : X _⦋0⦌}
     (e : Edge x y) : localizedVertex ((cylinderMappingFiberVertexEquiv x y).symm e) ≫
       (cylinderMappingFiberHomotopyIso x y).hom = homotopyEnrichmentEdge e := by
-  letI := isIso_rightMappingSpaceToCylinderFiber x y
+  have := isIso_rightMappingSpaceToCylinderFiber x y
   unfold cylinderMappingFiberHomotopyIso
   rw [← rightMappingSpaceToCylinderFiber_vertexEquiv_symm, localizedVertex_naturality,
     ← localizedVertex_rightMappingSpaceHomotopyIso e]
@@ -159,8 +161,8 @@ variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g :
 /-- *The adjunction map of mapping spaces.* In the homotopy category of spaces the map `d` is the
 map `Map(f(x), y) ⟶ Map(g(f(x)), g(y))` given by `g`, followed by the composition with the unit
 `x ⟶ g(f(x))`. -/
-def IsAdjunctionComparison (η : AdjunctionUnitTransformation f g) (x : C _⦋0⦌) (y : D _⦋0⦌)
-    (d : cylinderMappingFiber (f.app (op ⦋0⦌) x) y ⟶
+@[expose] def IsAdjunctionComparison (η : AdjunctionUnitTransformation f g) (x : C _⦋0⦌)
+    (y : D _⦋0⦌) (d : cylinderMappingFiber (f.app (op ⦋0⦌) x) y ⟶
       cylinderMappingFiber x (g.app (op ⦋0⦌) y)) : Prop :=
   (Q).map d = (cylinderMappingFiberHomotopyIso _ _).hom ≫ η.geometricHomMap x y ≫
     (cylinderMappingFiberHomotopyIso _ _).inv
