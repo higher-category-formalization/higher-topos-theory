@@ -1642,6 +1642,76 @@ open HigherToposTheory.LocalModelStructure in
 example : List Lean.Name :=
   [``isLocalEquivalence_iff_of_isConservativeFamilyOfPoints,
     ``simplicialGeometricWeakEquivalences_invertedBy_components]
+-- HomotopyPullbackColimits (HTT Lemmas 5.4.5.4 & 5.4.5.5)
+example : List Lean.Name :=
+  [``HigherToposTheory.simplicialUndercategoryPostcompTo,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.undercategory,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.colimits,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.op,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.limits]
+
+-- SmallLimitReduction & LTopSubcategory
+example : List Lean.Name :=
+  [``HigherToposTheory.PreservesFiniteLimits,
+    ``HigherToposTheory.AdmitsPullbacks,
+    ``HigherToposTheory.PreservesPullbacks,
+    ``HigherToposTheory.AdmitsSmallProducts,
+    ``HigherToposTheory.PreservesSmallProducts,
+    ``HigherToposTheory.AdmitsSmallLimitsOfSize,
+    ``HigherToposTheory.PreservesSmallLimitsOfSize,
+    ``HigherToposTheory.admitsSmallLimitsOfSize_of_admitsPullbacks_and_products,
+    ``HigherToposTheory.preservesSmallLimitsOfSize_of_preservesPullbacks_and_products,
+    ``HigherToposTheory.IsVertexEdgeDetermined,
+    ``HigherToposTheory.isLimitDiagram_of_subcomplex_edgeDetection,
+    ``HigherToposTheory.IsLTopMorphism,
+    ``HigherToposTheory.LTop,
+    ``HigherToposTheory.quasicategory_LTop,
+    ``HigherToposTheory.mem_LTop_vertex_iff,
+    ``HigherToposTheory.mem_LTop_edge_iff,
+    ``HigherToposTheory.isLimitDiagram_LTop_of_detection]
+
+-- CatInfinityStrictLimits & LTopProducts (HTT Proposition 6.3.2.1)
+example : List Lean.Name :=
+  [``HigherToposTheory.isLimitDiagram_strictCoherentCone_of_strictKanCone,
+    ``HigherToposTheory.largeCatInfinityProductCone,
+    ``HigherToposTheory.isLimitDiagram_largeCatInfinityProductCone,
+    ``HigherToposTheory.admitsSmallProducts_largeCatInfinity,
+    ``HigherToposTheory.isLTopMorphism_pi_proj,
+    ``HigherToposTheory.isLTopMorphism_into_pi_iff,
+    ``HigherToposTheory.exists_preserved_smallProduct_LTop,
+    ``HigherToposTheory.exists_isLimitDiagram_LTop_productCone,
+    ``HigherToposTheory.admitsSmallProducts_LTop,
+    ``HigherToposTheory.preservesSmallProducts_LTop_ι]
+
+-- HTT 6.3.2.1, last sentence: `∏ C i` with its projections is the product in `LTop`.
+example {ι : Type} (C : ULift.{1} ι → HigherToposTheory.SmallQuasicategory.{1})
+    (hC : ∀ i, HigherToposTheory.IsInfinityTopos.{0, 1} (C i).1) :
+    ∃ q : HigherToposTheory.simplicialLeftCone
+        (CategoryTheory.nerve (CategoryTheory.Discrete (ULift.{2} (ULift.{1} ι)))) ⟶
+        HigherToposTheory.LTop.{0},
+      q ≫ HigherToposTheory.LTop.{0}.ι = HigherToposTheory.largeCatInfinityProductCone C ∧
+        HigherToposTheory.IsLimitDiagram q :=
+  HigherToposTheory.exists_isLimitDiagram_LTop_productCone C hC
+
+-- LTopLimits (Cat̂∞ pullbacks, HTT 6.3.2.2 preservation/detection, conditional 6.3.2.3)
+example : List Lean.Name :=
+  [``HigherToposTheory.largeCatInfinityPullbackCone,
+    ``HigherToposTheory.isLimitDiagram_largeCatInfinityPullbackCone,
+    ``HigherToposTheory.admitsPullbacks_largeCatInfinity,
+    ``HigherToposTheory.admitsSmallLimitsOfSize_of_isInfinityTopos,
+    ``HigherToposTheory.admitsSmallColimitsOfSize_of_isInfinityTopos,
+    ``HigherToposTheory.isLTopMorphism_of_categoricalEquivalence,
+    ``HigherToposTheory.isInfinityTopos_of_categoricalEquivalence,
+    ``HigherToposTheory.isLTopMorphism_of_joyalHomotopyCartesian_iff,
+    ``HigherToposTheory.isLTopMorphism_of_joyalHomotopyCartesian_legs,
+    ``HigherToposTheory.isLTopMorphism_into_pullback_iff,
+    ``HigherToposTheory.isLTopMorphism_pullback_legs,
+    ``HigherToposTheory.PullbackToposHypothesis,
+    ``HigherToposTheory.exists_preserved_pullback_LTop_of_pullbackTopos,
+    ``HigherToposTheory.admitsPullbacks_LTop_of_pullbackTopos,
+    ``HigherToposTheory.preservesPullbacks_LTop_ι_of_pullbackTopos,
+    ``HigherToposTheory.admitsSmallLimitsOfSize_LTop_of_pullbackTopos,
+    ``HigherToposTheory.preservesSmallLimitsOfSize_LTop_ι_of_pullbackTopos]
 
 -- IndKanExtension (HTT Lemma 5.3.5.8)
 example : List Lean.Name :=
