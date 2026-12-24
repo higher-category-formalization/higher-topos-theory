@@ -88,9 +88,86 @@ def diff_signals(patch):
     return list(dict.fromkeys(review))
 
 
+# Selected source boundaries. Keep these selectors narrow and inspect upstream
+# meanings and intermediate equivalences independently when dependencies change.
+WATCH = {
+    "Chapter1/WeakContractibility": [
+        ("4.1.3.1", "def", "IsWeaklyContractible"),
+    ],
+    "Chapter2/UndercategoryLeftFibration": [
+        ("1.2.9.5 / 4.1.3.1", "def", "simplicialUndercategoryProjection"),
+    ],
+    "Chapter4/Cofinality": [
+        ("4.1.1.1 / 4.1.3.1", "def", "IsCofinal"),
+        ("4.1.3.1", "theorem", "isCofinal_terminalEndpoint"),
+        ("4.1.3.1", "theorem", "not_isCofinal_initialEndpoint"),
+    ],
+    "Chapter4/QuillenTheoremA": [
+        ("4.1.3.1", "theorem", "isCofinal_iff_isWeaklyContractible_pullback"),
+    ],
+    "Chapter2/SectionHomotopies": [
+        ("2.1.2.11", "theorem", "isLeftAnodyne_of_section_fixedHomotopy"),
+        ("2.1.2.11", "theorem", "exists_fiberwiseHomotopy_section_not_leftAnodyne"),
+    ],
+    "Chapter5/FilteredInitialFiber": [
+        ("5.3.2.6", "theorem", "isWeaklyContractible_initialFiber_of_isCartesianFibration"),
+        ("5.3.2.6", "theorem", "exists_isKappaFiltered_isCartesianFibration_initialFiber_not_kanComplex"),
+    ],
+}
+
+
+def excerpt(source, kind, name):
+    """Read just the simple declarations listed above. Fail visibly on ambiguity."""
+    matches = list(re.finditer(r"^(?:@\[expose\] )?" + kind + " " + re.escape(name)
+                               + r"(?=\s)", source, re.M))
+    if len(matches) != 1:
+        return None
+    block = source[matches[0].start():].split("\n\n", 1)[0]
+    if ":=" not in block:
+        return None
+    if kind == "theorem":
+        block = block.split(":=", 1)[0]
+    return " ".join(block.split())
+
+
+def changed_boundaries(module, before, after):
+    for ref, kind, name in WATCH[module]:
+        old = excerpt(before, kind, name)
+        new = excerpt(after, kind, name)
+        if old is None or new is None or old != new:
+            yield ref, name
+
+
+def impact(base, head, paths):
+    for module in WATCH:
+        path = f"HigherToposTheory/{module}.lean"
+        if path not in paths:
+            continue
+
+        def read(rev):
+            return blob(rev, path) if git("ls-tree", rev, "--", path) else ""
+
+        for ref, name in changed_boundaries(module, read(base), read(head)):
+            yield f"HTT {ref} — recheck {name} and its callers (changed or unreadable)"
+            # Search the base too, so deletion or renaming does not hide old uses.
+            hits = set()
+            for rev in (base, head):
+                result = subprocess.run(["git", "grep", "-l", "-w", "-F", name, rev,
+                                         "--", "HigherToposTheory/*.lean"],
+                                        text=True, stdout=subprocess.PIPE)
+                if result.returncode not in (0, 1):
+                    result.check_returncode()
+                hits.update(line.split(":", 1)[1] for line in result.stdout.splitlines())
+            hits.discard(path)
+            yield f"{name} — {len(hits)} other files with textual mentions across both trees"
+            for hit in sorted(hits):
+                yield f"{name} — inspect {hit}"
+
+
 def compare(base, head):
     errors, review = ledger_diff(ledger(blob(base, LEDGER)), ledger(blob(head, LEDGER)))
     paths = git("diff", "--no-renames", "--name-only", "-z", base, head, "--").split("\0")
+    review.extend(impact(base, head, paths))
     for path in sorted(filter(None, paths)):
         if path.startswith(CONTROLS):
             review.append(f"{path} — independently review changes to checks or dependencies")
