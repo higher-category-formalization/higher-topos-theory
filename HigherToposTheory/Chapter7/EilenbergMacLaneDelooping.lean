@@ -1,8 +1,10 @@
 module
 
 public import HigherToposTheory.Chapter7.EilenbergMacLaneGroupObjects
+public import HigherToposTheory.Chapter7.GroupObjects
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.FiniteCoproductObjects
+import all HigherToposTheory.Chapter4.DiagramSectionTransport
 import all HigherToposTheory.Chapter7.EilenbergMacLaneObjects
 
 /-!
@@ -275,26 +277,52 @@ theorem ConnectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneLoopGroup {
 
 /-! ### Group objects of `EM_m(C)` -/
 
-/-- Postcomposition with `f : C ⟶ D` acts on simplicial objects by composition with `f`. -/
-private theorem simplicialObjectVertexEquiv_map {C D : SSet.{u}} (f : C ⟶ D)
-    (x : (simplicialObjectCategory C) _⦋0⦌) :
-    simplicialObjectVertexEquiv D
-        (((ihom (simplexCategoryNerve.{u}).op).map f).app (op ⦋0⦌) x) =
-      simplicialObjectVertexEquiv C x ≫ f := by
-  have hy : SSet.yonedaEquiv.symm
-      (((ihom (simplexCategoryNerve.{u}).op).map f).app (op ⦋0⦌) x) =
-      SSet.yonedaEquiv.symm x ≫ (ihom (simplexCategoryNerve.{u}).op).map f := by
-    apply SSet.yonedaEquiv.injective
-    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-  dsimp only [simplicialObjectVertexEquiv, Equiv.coe_fn_mk]
-  rw [hy, MonoidalClosed.uncurry_natural_right, Category.assoc]
+/-- The arrow category `Fun(Δ¹, C)` admits finite products. -/
+private theorem admitsFiniteProducts_arrow {C : SSet.{u}} (hC : ConnectivityAmbient C) :
+    AdmitsFiniteProducts ((ihom (Δ[1] : SSet.{u})).obj C) := by
+  let := hC.quasicategory
+  intro A _ p
+  have : (nerve (Discrete A)).Finite := SSet.finite_of_iso (discreteNerveIsoCoproduct A).symm
+  obtain ⟨q, hq, -, -, hlim⟩ := Chapter5.ArrowLimits.exists_pointwiseLimitDiagram_arrow
+    (fun r ↦ hC.exists_isLimitDiagram _ r) p
+  exact ⟨q, hq, hlim⟩
 
-/-- The degree-`k` term of `U ≫ f` is the image under `f` of the degree-`k` term of `U`. -/
-private theorem yonedaEquiv_degree_comp {C D : SSet.{u}} (U : SimplicialObjectIn C) (f : C ⟶ D)
-    (k : ℕ) : SSet.yonedaEquiv (SimplicialObjectIn.degree (U ≫ f) k) =
-      f.app (op ⦋0⦌) (SSet.yonedaEquiv (U.degree k)) := by
-  rw [SimplicialObjectIn.yonedaEquiv_degree, SimplicialObjectIn.yonedaEquiv_degree]
-  rfl
+/-- A simplicial object of `C_*` is a group object of `C_*` if and only if it is one of
+`Fun(Δ¹, C)`. -/
+private theorem isGroupObject_pointedObjects_iff {C : SSet.{u}} (hC : ConnectivityAmbient C)
+    (V : SimplicialObjectIn (pointedObjects C : SSet.{u})) :
+    IsGroupObject V ↔ IsGroupObject (V ≫ (pointedObjects C).ι) := by
+  let := hC.quasicategory
+  have key : ∀ S : ((ihom (Δ[1] : SSet.{u})).obj C).Subcomplex, S = fullSubcategory _ (fun x ↦
+      IsFinal C ((arrowEndpoint C 0).app (op ⦋0⦌) (HomotopyCategory.objEquiv x))) →
+      ∀ V : SimplicialObjectIn (S : SSet.{u}), IsGroupObject V ↔ IsGroupObject (V ≫ S.ι) := by
+    rintro _ rfl V
+    refine isGroupObject_fullSubcategory_iff_of_admitsFiniteProducts
+      (admitsFiniteProducts_arrow hC) (fun A _ q hq hr ↦ ?_) V
+    have : (nerve (Discrete A)).Finite := SSet.finite_of_iso (discreteNerveIsoCoproduct A).symm
+    refine (isTruncatedObject_neg_two_iff_isFinal _).1
+      ((hC.isLimitDiagram_comp_arrowEndpoint hq 0).isTruncatedObject fun v ↦ ?_)
+    exact (isTruncatedObject_neg_two_iff_isFinal _).2
+      ((mem_fullSubcategory_obj_zero _ _).1 (hr _ ⟨v, rfl⟩))
+  refine key _ ?_ V
+  rw [pointedObjects_eq_fullSubcategory]
+  congr 1
+  funext x
+  exact propext (stronglyFinal_iff_isFinal _)
+
+/-- **HTT Corollary 7.2.2.6 for `EM_m(C) ⊆ C_*`.** A simplicial object of `EM_m(C)` is a group
+object of `EM_m(C)` if and only if it is a group object of `C_*`. -/
+theorem ConnectivityAmbient.isGroupObject_eilenbergMacLaneObjects_iff {C : SSet.{u}}
+    (hC : ConnectivityAmbient C) (m : ℕ)
+    (U : SimplicialObjectIn (eilenbergMacLaneObjects C m : SSet.{u})) :
+    IsGroupObject U ↔
+      IsGroupObject (U ≫ Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m)) := by
+  let := hC.quasicategory
+  rw [isGroupObject_pointedObjects_iff hC, Category.assoc]
+  refine isGroupObject_fullSubcategory_iff_of_admitsFiniteProducts
+    (admitsFiniteProducts_arrow hC) (fun A _ q hq hr ↦ ?_) U
+  exact hC.isEilenbergMacLaneObject_of_isProductDiagram hq fun a ↦
+    (mem_fullSubcategory_obj_zero _ _).1 (hr _ ⟨discreteVertex a, rfl⟩)
 
 /-- A functor `F : Z ⟶ C^{Δᵒᵖ}` whose values have all their terms in a full subcategory `P ⊆ C`
 takes `Δᵒᵖ ⊗ Z` into `P`. -/
@@ -326,10 +354,7 @@ private theorem range_uncurry_le_fullSubcategory {Z C : SSet.{u}}
 
 /-- The comparison `Grp(EM_m(C)) ⟶ Grp(C_*)`, with values in the group objects of `C_*` whose terms
 are Eilenberg-MacLane objects of degree `m`. -/
-def groupObjectsEilenbergMacLaneComparison (C : SSet.{u}) (m : ℕ)
-    (hGrp : ∀ U : SimplicialObjectIn (eilenbergMacLaneObjects C m : SSet.{u}),
-      IsGroupObject U ↔
-        IsGroupObject (U ≫ Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m))) :
+def groupObjectsEilenbergMacLaneComparison {C : SSet.{u}} (hC : ConnectivityAmbient C) (m : ℕ) :
     (groupObjects (eilenbergMacLaneObjects C m : SSet.{u}) : SSet.{u}) ⟶
       (eilenbergMacLaneGroupObjects C m : SSet.{u}) :=
   Subcomplex.lift ((groupObjects _).ι ≫ (ihom (simplexCategoryNerve.{u}).op).map
@@ -337,35 +362,29 @@ def groupObjectsEilenbergMacLaneComparison (C : SSet.{u}) (m : ℕ)
     (range_le_fullSubcategory_of_vertices _ _ fun x ↦ by
       refine (mem_fullSubcategory_obj_zero _ _).1 ((mem_eilenbergMacLaneGroupObjects_iff _).2 ?_)
       let j := Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects (C := C) m)
-      have h := simplicialObjectVertexEquiv_map j x.1
+      have h := simplicialObjectVertexEquiv_ihom_map j x.1
       change IsGroupObject (simplicialObjectVertexEquiv (pointedObjects C : SSet.{u})
         (((ihom (simplexCategoryNerve.{u}).op).map j).app (op ⦋0⦌) x.1)) ∧ ∀ k : ℕ,
           IsEilenbergMacLaneObject m (SSet.yonedaEquiv ((simplicialObjectVertexEquiv
             (pointedObjects C : SSet.{u})
               (((ihom (simplexCategoryNerve.{u}).op).map j).app (op ⦋0⦌) x.1)).degree k)).1
       rw [h]
-      refine ⟨(hGrp _).1 ((mem_groupObjects_obj_zero_iff _).1 x.2), fun k ↦ ?_⟩
-      rw [yonedaEquiv_degree_comp]
+      refine ⟨(hC.isGroupObject_eilenbergMacLaneObjects_iff m _).1 ((mem_groupObjects_obj_zero_iff _).1 x.2), fun k ↦ ?_⟩
+      rw [SimplicialObjectIn.degree_comp, SSet.yonedaEquiv_comp]
       exact mem_eilenbergMacLaneObjects_iff.1
         (SSet.yonedaEquiv ((simplicialObjectVertexEquiv _ x.1).degree k)).2)
 
 @[reassoc]
-theorem groupObjectsEilenbergMacLaneComparison_ι (C : SSet.{u}) (m : ℕ)
-    (hGrp : ∀ U : SimplicialObjectIn (eilenbergMacLaneObjects C m : SSet.{u}),
-      IsGroupObject U ↔
-        IsGroupObject (U ≫ Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m))) :
-    groupObjectsEilenbergMacLaneComparison C m hGrp ≫ (eilenbergMacLaneGroupObjects C m).ι =
+theorem groupObjectsEilenbergMacLaneComparison_ι {C : SSet.{u}} (hC : ConnectivityAmbient C) (m : ℕ) :
+    groupObjectsEilenbergMacLaneComparison hC m ≫ (eilenbergMacLaneGroupObjects C m).ι =
       (groupObjects _).ι ≫ (ihom (simplexCategoryNerve.{u}).op).map
         (Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m)) :=
   Subcomplex.lift_ι _ _
 
 /-- `Grp(EM_m(C))` is isomorphic to the full subcategory of `Grp(C_*)` of group objects whose terms
 are Eilenberg-MacLane objects of degree `m`. -/
-theorem isIso_groupObjectsEilenbergMacLaneComparison (C : SSet.{u}) (m : ℕ)
-    (hGrp : ∀ U : SimplicialObjectIn (eilenbergMacLaneObjects C m : SSet.{u}),
-      IsGroupObject U ↔
-        IsGroupObject (U ≫ Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m))) :
-    IsIso (groupObjectsEilenbergMacLaneComparison C m hGrp) := by
+theorem isIso_groupObjectsEilenbergMacLaneComparison {C : SSet.{u}} (hC : ConnectivityAmbient C) (m : ℕ) :
+    IsIso (groupObjectsEilenbergMacLaneComparison hC m) := by
   let j := Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects (C := C) m)
   let K := (simplexCategoryNerve.{u}).op
   have hj : Mono ((ihom K).map j) := Functor.map_mono _ _
@@ -376,7 +395,7 @@ theorem isIso_groupObjectsEilenbergMacLaneComparison (C : SSet.{u}) (m : ℕ)
     refine range_uncurry_le_fullSubcategory F fun z k ↦ ?_
     change IsEilenbergMacLaneObject m (SSet.yonedaEquiv ((simplicialObjectVertexEquiv _
       (((ihom K).map (pointedObjects C).ι).app (op ⦋0⦌) z.1)).degree k))
-    rw [simplicialObjectVertexEquiv_map, yonedaEquiv_degree_comp]
+    rw [simplicialObjectVertexEquiv_ihom_map, SimplicialObjectIn.degree_comp, SSet.yonedaEquiv_comp]
     exact ((mem_eilenbergMacLaneGroupObjects_iff _).1 z.2).2 k
   let G : (eilenbergMacLaneGroupObjects C m : SSet.{u}) ⟶
       simplicialObjectCategory (eilenbergMacLaneObjects C m : SSet.{u}) :=
@@ -392,23 +411,76 @@ theorem isIso_groupObjectsEilenbergMacLaneComparison (C : SSet.{u}) (m : ℕ)
       (groupObjects (eilenbergMacLaneObjects C m : SSet.{u}) : SSet.{u}) :=
     Subcomplex.lift G (range_le_fullSubcategory_of_vertices _ _ fun z ↦ by
       change IsGroupObject (simplicialObjectVertexEquiv _ (G.app (op ⦋0⦌) z))
-      rw [hGrp, ← simplicialObjectVertexEquiv_map]
+      rw [hC.isGroupObject_eilenbergMacLaneObjects_iff, ← simplicialObjectVertexEquiv_ihom_map]
       change IsGroupObject (simplicialObjectVertexEquiv _ ((G ≫ (ihom K).map j).app (op ⦋0⦌) z))
       rw [hG]
       exact ((mem_eilenbergMacLaneGroupObjects_iff _).1 z.2).1)
-  have hL : L ≫ groupObjectsEilenbergMacLaneComparison C m hGrp = 𝟙 _ := by
+  have hL : L ≫ groupObjectsEilenbergMacLaneComparison hC m = 𝟙 _ := by
     apply (cancel_mono (eilenbergMacLaneGroupObjects C m).ι).1
     rw [Category.assoc, groupObjectsEilenbergMacLaneComparison_ι, Category.id_comp,
       ← Category.assoc, show L ≫ (groupObjects _).ι = G from Subcomplex.lift_ι _ _]
     exact hG
-  have hmono : Mono (groupObjectsEilenbergMacLaneComparison C m hGrp) := by
-    have h : Mono (groupObjectsEilenbergMacLaneComparison C m hGrp ≫
+  have hmono : Mono (groupObjectsEilenbergMacLaneComparison hC m) := by
+    have h : Mono (groupObjectsEilenbergMacLaneComparison hC m ≫
         (eilenbergMacLaneGroupObjects C m).ι) := by
       rw [groupObjectsEilenbergMacLaneComparison_ι]
       exact mono_comp _ _
     exact mono_of_mono _ (eilenbergMacLaneGroupObjects C m).ι
-  exact ⟨L, by rw [← cancel_mono (groupObjectsEilenbergMacLaneComparison C m hGrp), Category.assoc,
+  exact ⟨L, by rw [← cancel_mono (groupObjectsEilenbergMacLaneComparison hC m), Category.assoc,
     hL, Category.comp_id, Category.id_comp], hL⟩
+
+/-- The functor `EM_{m+1}(C) ⟶ Grp(EM_m(C))` which takes an Eilenberg-MacLane object `1 ⟶ X` of
+degree `m + 1` to its loop object, a group object of the Eilenberg-MacLane objects of degree `m`. -/
+def eilenbergMacLaneToGroupObjects {C : SSet.{u}} (hC : ConnectivityAmbient C) (m : ℕ) :
+    (eilenbergMacLaneObjects C (m + 1) : SSet.{u}) ⟶
+      (groupObjects (eilenbergMacLaneObjects C m : SSet.{u}) : SSet.{u}) :=
+  letI := isIso_groupObjectsEilenbergMacLaneComparison hC m
+  eilenbergMacLaneLoopGroup hC m ≫ inv (groupObjectsEilenbergMacLaneComparison hC m)
+
+/-- The group object of `EM_m(C)` given by `eilenbergMacLaneToGroupObjects` is, as a simplicial
+object of `C_*`, the loop group. This equation determines the functor. -/
+theorem eilenbergMacLaneToGroupObjects_ι {C : SSet.{u}} (hC : ConnectivityAmbient C) (m : ℕ) :
+    letI := hC.quasicategory
+    eilenbergMacLaneToGroupObjects hC m ≫ (groupObjects _).ι ≫
+        (ihom (simplexCategoryNerve.{u}).op).map
+          (Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m)) =
+      Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects (m + 1)) ≫
+        loopGroupObject C hC.hasZeroTruncationLimits ≫ (groupObjects _).ι := by
+  have := isIso_groupObjectsEilenbergMacLaneComparison hC m
+  rw [← groupObjectsEilenbergMacLaneComparison_ι hC, eilenbergMacLaneToGroupObjects,
+    Category.assoc, IsIso.inv_hom_id_assoc, eilenbergMacLaneLoopGroup_ι]
+
+/-- **HTT Lemmas 7.2.2.10 and 7.2.2.11**, the inductive step of **HTT Proposition 7.2.2.12**: the
+loop functor is an equivalence `EM_{m+1}(C) ≃ Grp(EM_m(C))`. -/
+theorem ConnectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects
+    {C : SSet.{u}} (hC : ConnectivityAmbient C)
+    (hEffective : ∀ U : SimplicialObjectIn C, IsGroupoidObject U → IsEffectiveGroupoid U)
+    (m : ℕ) : SimplicialMap.IsCategoricalEquivalence (eilenbergMacLaneToGroupObjects hC m) := by
+  have := isIso_groupObjectsEilenbergMacLaneComparison hC m
+  exact (hC.isCategoricalEquivalence_eilenbergMacLaneLoopGroup hEffective m).comp
+    (SimplicialMap.IsCategoricalEquivalence.of_isIso _)
+
+/-- The value in degree `1` of the group object of `1 ⟶ X` is the loop object `ΩX`. -/
+theorem eilenbergMacLaneToGroupObjects_evaluation {C : SSet.{u}} (hC : ConnectivityAmbient C)
+    (m : ℕ) :
+    letI := hC.quasicategory
+    eilenbergMacLaneToGroupObjects hC m ≫ (groupObjects _).ι ≫ simplicialObjectEvaluation _ 1 ≫
+        Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m) =
+      Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects (m + 1)) ≫
+        loopObject C hC.hasZeroTruncationLimits := by
+  rw [simplicialObjectEvaluation, diagramEvaluation_naturality, loopObject,
+    ← Category.assoc (groupObjects _).ι, ← Category.assoc, eilenbergMacLaneToGroupObjects_ι]
+  simp only [Category.assoc]
+  rfl
+
+/-- The inductive step of **HTT Proposition 7.2.2.12** in an ∞-topos, with effectiveness of
+groupoid objects (HTT Theorem 6.1.0.6) as the hypothesis `hEffective`. -/
+theorem IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects
+    {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+    (hEffective : ∀ U : SimplicialObjectIn X, IsGroupoidObject U → IsEffectiveGroupoid U)
+    (m : ℕ) : SimplicialMap.IsCategoricalEquivalence
+      (eilenbergMacLaneToGroupObjects hX.connectivityAmbient m) :=
+  hX.connectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects hEffective m
 
 end
 
