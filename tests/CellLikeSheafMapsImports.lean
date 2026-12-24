@@ -16,6 +16,7 @@ universe u
 example : List Lean.Name :=
   [``isFullyFaithful_sheafPullback_iff_forall_hasTrivialSheafShape,
     ``hasTrivialSheafShape_preimage_of_isFullyFaithful, ``isIso_unit_map_sheafEvaluation,
+    ``isIso_shapeMap_of_isFullyFaithful,
     ``hasTrivialSheafShape_iff_isIso_unit, ``isIso_map_sheafPullback_iff_isStalkEquivalence,
     ``isLeftExact_sheafPullback, ``isLeftExact_constantSheafFunctor,
     ``hasTrivialSheafShape_of_contractibleSpace, ``hasTrivialSheafShape_of_convex]

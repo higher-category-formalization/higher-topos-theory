@@ -10,8 +10,11 @@ import HigherToposTheory.Chapter1.CartesianKanMonoidalModel
 import all HigherToposTheory.Chapter1.EnrichedDiagramModels
 import all HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 import all HigherToposTheory.Chapter1.EnrichedDiagramLimits
+import HigherToposTheory.Chapter1.EnrichedModelCategories
+import HigherToposTheory.Chapter3.EnrichedModel.OrdinaryEnrichedDiagrams
 import Mathlib.AlgebraicTopology.ModelCategory.Transport
 import Mathlib.AlgebraicTopology.SimplicialSet.Presentable
+import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 
 /-!
 # The projective model structure on simplicial presheaves
@@ -95,88 +98,7 @@ private instance : (toEnriched (B := B)).EssSurj :=
 
 private instance : (toEnriched (B := B)).IsEquivalence where
 
-/-- The closed self-enrichment of simplicial sets has the Cartesian product as its tensor. -/
-private def selfTensors : EnrichedTensors SSet.{u} SSet.{u} where
-  tensor X K := X ⊗ K
-  unit X K := (ihom.coev X).app K
-  represents X Y K L := by
-    let e : (L ⟶ (ihom (X ⊗ K)).obj Y) ≃ (K ⊗ L ⟶ (ihom X).obj Y) :=
-      ((ihom.adjunction (X ⊗ K)).homEquiv L Y).symm.trans
-        (((α_ X K L).homFromEquiv).trans ((ihom.adjunction X).homEquiv (K ⊗ L) Y))
-    convert e.bijective using 1
-    funext f
-    apply MonoidalClosed.uncurry_injective
-    change MonoidalClosed.uncurry (((ihom.coev X).app K ⊗ₘ f) ≫
-      MonoidalClosed.comp X (X ⊗ K) Y) =
-        MonoidalClosed.uncurry (MonoidalClosed.curry ((α_ X K L).inv ≫ MonoidalClosed.uncurry f))
-    rw [MonoidalClosed.uncurry_curry, MonoidalClosed.uncurry_natural_left, MonoidalClosed.comp_eq,
-      MonoidalClosed.uncurry_curry, MonoidalClosed.compTranspose_eq]
-    apply NatTrans.ext
-    funext n
-    apply ConcreteCategory.hom_ext
-    rintro ⟨x, k, l⟩
-    have h : ((ihom.ev X).app (X ⊗ K)).app n ⟨x, ((ihom.coev X).app K).app n k⟩ = ⟨x, k⟩ :=
-      ConcreteCategory.congr_hom (NatTrans.congr_app (ihom.ev_coev X K) n) ⟨x, k⟩
-    change ((ihom.ev (X ⊗ K)).app Y).app n
-      ⟨((ihom.ev X).app (X ⊗ K)).app n ⟨x, ((ihom.coev X).app K).app n k⟩, f.app n l⟩ = _
-    rw [h]
-    rfl
-
-private def selfCotensors : EnrichedCotensors SSet.{u} SSet.{u} where
-  cotensor Y K := (ihom K).obj Y
-  counit Y K := MonoidalClosed.curry ((β_ _ _).hom ≫ (ihom.ev K).app Y)
-  represents Y X K L := by
-    let s : X ⊗ (L ⊗ K) ≅ K ⊗ (X ⊗ L) := (α_ X L K).symm ≪≫ β_ (X ⊗ L) K
-    let e : (L ⟶ (ihom X).obj ((ihom K).obj Y)) ≃ (L ⊗ K ⟶ (ihom X).obj Y) :=
-      ((ihom.adjunction X).homEquiv L _).symm.trans
-        (((ihom.adjunction K).homEquiv (X ⊗ L) Y).symm.trans
-          (s.symm.homFromEquiv.trans ((ihom.adjunction X).homEquiv (L ⊗ K) Y)))
-    convert e.bijective using 1
-    funext f
-    apply MonoidalClosed.uncurry_injective
-    change MonoidalClosed.uncurry ((f ⊗ₘ MonoidalClosed.curry ((β_ _ _).hom ≫ (ihom.ev K).app Y)) ≫
-      MonoidalClosed.comp X ((ihom K).obj Y) Y) =
-        MonoidalClosed.uncurry (MonoidalClosed.curry (s.hom ≫
-          MonoidalClosed.uncurry (MonoidalClosed.uncurry f)))
-    rw [MonoidalClosed.uncurry_curry, MonoidalClosed.uncurry_natural_left, MonoidalClosed.comp_eq,
-      MonoidalClosed.uncurry_curry, MonoidalClosed.compTranspose_eq]
-    apply NatTrans.ext
-    funext n
-    apply ConcreteCategory.hom_ext
-    rintro ⟨x, l, k⟩
-    have h (g : ((ihom K).obj Y).obj n) :
-        ((ihom.ev ((ihom K).obj Y)).app Y).app n
-          ⟨g, (MonoidalClosed.curry ((β_ _ _).hom ≫ (ihom.ev K).app Y)).app n k⟩ =
-        ((ihom.ev K).app Y).app n ⟨k, g⟩ :=
-      ConcreteCategory.congr_hom (NatTrans.congr_app
-        (MonoidalClosed.whiskerLeft_curry_ihom_ev_app ((ihom K).obj Y) Y
-          ((β_ _ _).hom ≫ (ihom.ev K).app Y)) n) ⟨g, k⟩
-    exact h _
-
 local instance : ModelCategory SSet.{u} := kanQuillenModelCategory
-
-private theorem inverseImage_llp_iff {D E : Type*} [Category* D] [Category* E]
-    (e : D ≌ E) (P : MorphismProperty E) [P.RespectsIso] {X Y : D} (f : X ⟶ Y) :
-    (P.inverseImage e.functor).llp f ↔ P.llp (e.functor.map f) := by
-  refine ⟨fun hf S T g hg ↦ ?_, fun hf S T g hg ↦
-    (e.functor.hasLiftingProperty_iff_of_isEquivalence _ _).1 (hf _ hg)⟩
-  let i : Arrow.mk (e.functor.map (e.inverse.map g)) ≅ Arrow.mk g :=
-    ((Functor.mapArrowFunctor _ _).mapIso e.counitIso).app (Arrow.mk g)
-  exact (HasLiftingProperty.iff_of_arrow_iso_right (e.functor.map f) i).1
-    ((e.functor.hasLiftingProperty_iff_of_isEquivalence _ _).2
-      (hf _ ((arrow_mk_iso_iff P i).2 hg)))
-
-private theorem selfTensors_coefficientMap {X Y : SSet.{u}} (f : X ⟶ Y) (K : SSet.{u}) :
-    selfTensors.coefficientMap f K = MonoidalCategoryStruct.whiskerRight f K := by
-  apply (EnrichedTensors.homEquiv selfTensors.{u} X K (Y ⊗ K)).injective
-  refine (EnrichedTensors.homEquiv_apply selfTensors.{u} X _).trans
-    ((EnrichedTensors.unit_coefficientMap selfTensors.{u} f K).trans
-      (Eq.trans ?_ (EnrichedTensors.homEquiv_apply selfTensors.{u} X _).symm))
-  exact (congrArg ((ihom.coev Y).app K ≫ ·)
-    (MonoidalClosed.enrichedOrdinaryCategorySelf_eHomWhiskerRight (C := SSet.{u}) f (Y ⊗ K))).trans
-      ((MonoidalClosed.coev_app_comp_pre_app (f := f) K).trans (congrArg ((ihom.coev X).app K ≫ ·)
-        (MonoidalClosed.enrichedOrdinaryCategorySelf_eHomWhiskerLeft (C := SSet.{u})
-          X (f ▷ K : X ⊗ K ⟶ Y ⊗ K)).symm))
 
 private theorem whiskerRight_trivialCofibration {X Y : SSet.{u}} (f : X ⟶ Y) (K : SSet.{u})
     (hf : trivialCofibrations SSet.{u} f) : trivialCofibrations SSet.{u} (f ▷ K) := by
@@ -198,6 +120,14 @@ private theorem whiskerRight_trivialCofibration {X Y : SSet.{u}} (f : X ⟶ Y) (
   exact simplicialGeometricWeakEquivalences_tensor f (𝟙 K) hw
     (simplicialGeometricWeakEquivalences.id_mem K)
 
+private theorem coefficientMap_trivialCofibration {X Y : SSet.{u}} (f : X ⟶ Y) (K : SSet.{u})
+    (hf : trivialCofibrations SSet.{u} f) :
+    trivialCofibrations SSet.{u} ((selfEnrichedTensors SSet.{u}).coefficientMap f K) := by
+  let e := selfEnrichedTensorsIso SSet.{u}
+  refine ((trivialCofibrations SSet.{u}).arrow_mk_iso_iff (Arrow.isoMk ((e.app X).app K)
+    ((e.app Y).app K) ?_)).2 (whiskerRight_trivialCofibration f K hf)
+  exact (NatTrans.congr_app (e.hom.naturality f) K).symm
+
 private theorem exists_enrichedModel (B : SmallSimplicialCategory.{u}) :
     ∃ M : ModelCategory (Enriched B), letI := M
       cofibrations (Enriched B) = EnrichedFunctorCategory.projectiveCofibrations ∧
@@ -208,14 +138,12 @@ private theorem exists_enrichedModel (B : SmallSimplicialCategory.{u}) :
   let : IsSmall.{u} SSet.modelCategoryQuillen.I.{u} := isSmall_ofHoms _
   obtain ⟨M, -, hc, hw, hf, -, -⟩ :=
     EnrichedFunctorCategory.exists_projectiveEnrichedDiagramModel_of_preservation (C := Bᵒᵖ)
-      selfTensors.{u} selfCotensors.{u}
+      (selfEnrichedTensors SSet.{u}) (selfEnrichedCotensors fun _ ↦ inferInstance)
       SSet.modelCategoryQuillen.I SSet.modelCategoryQuillen.J
       trivialFibrations_eq_boundaryRlp.symm SSet.modelCategoryQuillen.fibrations_eq.symm (by
         intro x U W f hf y
         rw [EnrichedTensors.freeEvaluation_map_component]
-        change trivialCofibrations SSet.{u} (selfTensors.coefficientMap f _)
-        rw [selfTensors_coefficientMap]
-        exact whiskerRight_trivialCofibration f _ hf)
+        exact coefficientMap_trivialCofibration f _ hf)
   exact ⟨M, hc, hw, hf⟩
 
 variable (B) in
@@ -256,7 +184,7 @@ theorem exists_pointwiseProjectiveModelCategory :
     change (EnrichedProductReflection.Diagram.projectiveTrivialFibrations B).llp = _
     rw [htriv, ← trivialFibrations_llp]
     ext F G f
-    exact inverseImage_llp_iff toEnriched.asEquivalence _ f
+    exact UnitCopower.inverseImage_llp_iff toEnriched.asEquivalence _ f
   exact ⟨ModelCategory.transport toEnriched.asEquivalence hcof hfib hweq, rfl, rfl, rfl⟩
 
 end Transport

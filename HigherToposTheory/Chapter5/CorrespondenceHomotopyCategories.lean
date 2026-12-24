@@ -253,10 +253,10 @@ theorem exists_isUnit_homotopyAdjunction [C.Quasicategory] [D.Quasicategory]
 end Adjunction
 
 /-- Comparison of the adjunction `homotopyAdjunction` of a correspondence with an adjunction
-`L ⊣ R`. The input is a functor `Ψ` on the homotopy category of the total space which restricts to `k ⋙ L` on
-the source and to `m` on the target, for equivalences `k` and `m`, and which is bijective on mixed
-morphisms. The isomorphisms `α` and `β` are given by `Ψ` on the edges of the two cylinders, and they
-carry the adjunction `hf ⊣ hg` induced by these cylinders to `L ⊣ R`. -/
+`L ⊣ R`. The input is a functor `Ψ` on the homotopy category of the total space which restricts to
+`k ⋙ L` on the source and to `m` on the target, for equivalences `k` and `m`, and which is bijective
+on mixed morphisms. The isomorphisms `α` and `β` are given by `Ψ` on the edges of the two cylinders,
+and they carry the adjunction `hf ⊣ hg` induced by these cylinders to `L ⊣ R`. -/
 theorem exists_homotopyCategory_comparison [IsIso M.source] [IsIso M.target]
     [InnerFibration M.projection] {A' : Type u₁} [Category.{v₁} A'] {B' : Type u₂}
     [Category.{v₂} B'] {k : C.HomotopyCategory ⥤ A'} {m : D.HomotopyCategory ⥤ B'}

@@ -18,7 +18,7 @@ adjoint, given by pointwise left Kan extension; for a target with small limits i
 adjoint, given by pointwise right Kan extension. Both adjoints are strict sections of the
 restriction. For a countable `B` this is part of the construction of the coskeleton,
 [HTT 6.5.3.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=693), April 2017; the general
-statement is [HTT Proposition 4.3.2.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=300).
+statement is [HTT Proposition 4.3.2.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=302).
 -/
 
 public section
@@ -63,7 +63,7 @@ theorem exists_leftKanSection {B D : SSet.{u + 1}} [B.Quasicategory] [D.Quasicat
   let : InnerFibration p := (quasicategory_iff_innerFibration D).1 inferInstance
   have hp := (quasicategory_iff_categoricalFibrations_terminal_from D).1 inferInstance
   obtain ⟨s, hAdj, hs, hImage⟩ := exists_pointwiseKanExtensionSection_leftAdjoint P p G hp
-    (hasPointwiseExtensions_of_smallColimits P hD)
+    (SmallLeftKanAdjoint.hasPointwiseExtensions_of_admitsSmallColimits P hD)
   let eA := terminalSectionSpaceIso (D := D) (i ≫ G)
   let eB := terminalSectionSpaceIso (D := D) G
   let R := sectionSpaceRestriction i p G

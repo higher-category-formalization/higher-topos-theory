@@ -11,7 +11,9 @@ Instances of HTT Proposition 6.2.2.18 with `HigherToposTheory.Chapter6.InitialSh
 - On the open sets of a topological space the empty sieve covers exactly the empty open set. So a
   sheaf is initial exactly when its value on `∅` is contractible and its values on the nonempty
   open sets are empty. On a one-point space the initial sheaf has both kinds of values. In
-  particular it is not the initial presheaf, whose value on `∅` is empty.
+  particular it is not the initial presheaf, whose value on `∅` is empty. Here the sheaves on a
+  space `T` are the objects of `sheavesOnSite (opensTopology T)`. They are not compared with the
+  objects of `sheavesOfSpace T spaces`.
 - For the trivial topology no object is covered by the empty sieve, and a sheaf is initial exactly
   when all its values are empty.
 -/

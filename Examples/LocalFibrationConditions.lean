@@ -3,7 +3,7 @@ module
 import HigherToposTheory.Chapter3.EnrichedModel.KanLocalFibrations
 
 /-!
-# The two conditions of a local fibration are independent
+# The first condition of a local fibration does not imply the second
 
 The inclusion of one object of the enriched walking isomorphism `[1]^~` is an isomorphism
 on mapping objects, so it satisfies condition (i) of HTT Definition A.3.2.9. Its arrow

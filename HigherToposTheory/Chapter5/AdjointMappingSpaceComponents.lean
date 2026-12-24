@@ -47,10 +47,6 @@ local notation "O" => NativeCoherentOpposite.O
 abbrev realizationSingularUnit (A : SSet.{u}) : (R).obj A ⟶ RS A :=
   cgEnrichmentAdjunction.unit.app ((R).obj A)
 
-/-- The action of a simplicial map on realization–singular categories. -/
-abbrev realizationSingularFunctor {A B : SSet.{u}} (f : A ⟶ B) : RS A ⟶ RS B :=
-  cgSingularEnrichmentFunctor.map (topologicalCoherentRealization.map f)
-
 theorem realizationSingularUnit_naturality {A B : SSet.{u}} (f : A ⟶ B) :
     realizationSingularUnit A ≫ realizationSingularFunctor f =
       (R).map f ≫ realizationSingularUnit B :=

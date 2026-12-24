@@ -45,8 +45,9 @@ statements take any `J` with this property.
 
 The proof of Proposition 5.3.5.14 differs from the printed one, which says that the functor
 `C ⟶ Sᵒᵖ` given by an object of `Ind_κ(C)` is `κ`-right exact. Since `Sᵒᵖ` has a final object, that
-can only hold when `C` itself is `κ`-filtered. Here `J` is shown to be `κ`-right exact, by the
-criterion of Proposition 5.3.2.5: for an object `X` of `Ind_κ(C)`, the `∞`-category
+can only hold when `C` itself is `κ`-filtered, compare HTT Remark 5.3.2.11. Here `J` is
+shown to be `κ`-right exact, by the criterion of Proposition 5.3.2.5: for an object `X` of
+`Ind_κ(C)`, the `∞`-category
 `C ×_{Ind_κ(C)} Ind_κ(C)_{/X}` is equivalent to the total space of the right fibration classified by
 `X`, by the Yoneda lemma (HTT Lemma 5.5.2.1), so it is `κ`-filtered. Then Proposition 5.3.2.9
 applies to `J`.

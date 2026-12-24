@@ -40,7 +40,12 @@ with Mathlib's category `CategoryTheory.Ind I` of Ind-objects of `I`.
   `exists_isCategoricalEquivalence_indObjects_nerve_ind`: `Ind(N(I))` is equivalent to the nerve
   of its homotopy category, and to the nerve of `Ind I`.
 * `equivalenceIndOfIndObjectsNerve`: every category `J` with `Ind(N(I)) ≃ N(J)` is equivalent to
-  `Ind I`. So `J` is unique up to equivalence.
+  `Ind I`. So `J` is unique up to equivalence. In
+  `exists_isCategoricalEquivalence_indObjects_nerve_ind` and here the morphisms of `Ind I` and `J`
+  are lifted to the universe of the objects. The variants
+  `exists_isCategoricalEquivalence_indObjects_nerve_ind_self` and
+  `equivalenceIndOfIndObjectsNerveOfLocallySmall` are for categories with morphisms in the universe
+  of `I`.
 * `hasFilteredColimitsOfSize_of_indObjects_nerve_equivalence` and
   `exists_fullyFaithful_compact_generators_of_indObjects_nerve_equivalence`: such a `J` has small
   filtered colimits, and there is a fully faithful functor `I ⥤ J` with compact values, whose image
@@ -78,50 +83,6 @@ noncomputable section
 section Values
 
 variable {K C : SSet.{u}}
-
-private theorem edge_app_zero {K : SSet.{u}} {a b : K _⦋0⦌} (σ : Edge a b) :
-    (SSet.yonedaEquiv.symm σ.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = a := by
-  have h := σ.δ_one_yonedaEquiv_symm
-  rw [stdSimplex.δ_one_eq_const, SSet.const_comp] at h
-  have h' := congrArg SSet.yonedaEquiv h
-  rwa [SSet.yonedaEquiv_const, Equiv.apply_symm_apply] at h'
-
-private theorem edge_app_one {K : SSet.{u}} {a b : K _⦋0⦌} (σ : Edge a b) :
-    (SSet.yonedaEquiv.symm σ.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = b := by
-  have h := σ.δ_zero_yonedaEquiv_symm
-  rw [stdSimplex.δ_zero_eq_const, SSet.const_comp] at h
-  have h' := congrArg SSet.yonedaEquiv h
-  rwa [SSet.yonedaEquiv_const, Equiv.apply_symm_apply] at h'
-
-/-- The values of a morphism of diagrams are natural. -/
-private theorem homMk_functionSpaceEdgeValue_naturality
-    {a b : K ⟶ C} (g : Edge (functionSpaceVertexEquiv K C a) (functionSpaceVertexEquiv K C b))
-    {x y : K _⦋0⦌} (e : Edge x y) :
-    homMk (e.map a) ≫ homMk (functionSpaceEdgeValue g y) =
-      homMk (functionSpaceEdgeValue g x) ≫ homMk (e.map b) := by
-  let G := uncurry (SSet.yonedaEquiv.symm g.edge)
-  let s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C := (SSet.yonedaEquiv.symm e.edge ▷ Δ[1]) ≫ G
-  have h₁ (i : Fin 2) (z : K _⦋0⦌) (hz : (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌)
-      (stdSimplex.obj₀Equiv.symm i) = z) :
-      SSet.yonedaEquiv.symm (functionSpaceEdgeValue g z).edge =
-        lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫ s := by
-    rw [functionSpaceEdgeValue_edge, ← SSet.yonedaEquiv_symm_comp, comp_evalAtVertex,
-      ← Category.assoc, lift_whiskerRight, SSet.const_comp, hz]
-  have h₀ (i : Fin 2) (d : K ⟶ C) (hd : ((functionSpaceVertexEquiv K C d)) =
-      ((ihom K).obj C).δ i.rev g.edge) :
-      SSet.yonedaEquiv.symm (e.map d).edge =
-        lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ s := by
-    have hc : (SSet.const (stdSimplex.obj₀Equiv.symm i) : (Δ[1] : SSet.{u}) ⟶ Δ[1]) =
-        stdSimplex.isTerminalObj₀.from _ ≫ stdSimplex.δ i.rev := by
-      match i with
-      | 0 => exact (congrArg _ stdSimplex.δ_one_eq_const).trans (SSet.comp_const _ _) |>.symm
-      | 1 => exact (congrArg _ stdSimplex.δ_zero_eq_const).trans (SSet.comp_const _ _) |>.symm
-    rw [← Category.assoc, lift_whiskerRight, Category.id_comp, hc, ← lift_whiskerLeft,
-      Category.assoc, ← uncurry_natural_left, stdSimplex.δ_comp_yonedaEquiv_symm, ← hd,
-      uncurry_functionSpaceVertex, lift_fst_assoc, SSet.yonedaEquiv_symm_comp]
-    rfl
-  exact homMk_comp_eq_of_square (h₀ 0 a g.src_eq.symm) (h₁ 0 x (edge_app_zero e))
-    (h₁ 1 y (edge_app_one e)) (h₀ 1 b g.tgt_eq.symm)
 
 private theorem homMk_ofEq {X : SSet.{u}} {x y x' y' : X _⦋0⦌} (e : Edge x y) (hx : x = x')
     (hy : y = y') : homMk (e.ofEq hx hy) = eqToHom (congrArg HomotopyCategory.mk hx.symm) ≫
@@ -180,7 +141,7 @@ private def valuesFunctor (K C : SSet.{u}) [K.Quasicategory] [C.Quasicategory] :
         obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom f
         obtain ⟨g, rfl⟩ := exists_edge_of_homotopyCategory_hom φ
         rw [valueHom_homMk, valueHom_homMk]
-        exact homMk_functionSpaceEdgeValue_naturality (diagramEdge g) e }
+        exact functionSpaceEdgeValue_naturality (diagramEdge g) e }
   map_id F := by
     ext X
     refine (congrArg (eqToHom _ ≫ · ≫ eqToHom _)
@@ -418,6 +379,16 @@ variable {I}
 /-- The presheaf of discrete spaces of a presheaf of sets. -/
 def discretePresheaf (P : Iᵒᵖ ⥤ Type u) : (printedPresheaves (nerve I)) _⦋0⦌ :=
   functionSpaceVertexEquiv _ _ ((indexIso I).hom ≫ discreteSpacesDiagram (AsSmall.down ⋙ P))
+
+/-- The value of `discretePresheaf P` at the vertex `i` of `N(I)` is the discrete space `P(i)`. -/
+theorem evaluation_discretePresheaf (P : Iᵒᵖ ⥤ Type u) (i : I) :
+    (evalAtVertex (printedYonedaEvaluationVertex (A := nerve I) (nerveVertex i))
+      spaces.{u}).app (op ⦋0⦌) (discretePresheaf P) =
+        spaces.ofKan (discreteKan (P.obj (op i))) := by
+  refine (eval_functionSpaceVertex _ _).trans ?_
+  let D : LiftedOp I ⥤ Type u := AsSmall.down ⋙ P
+  refine Eq.trans ?_ (discreteSpacesDiagram_vertex D (AsSmall.up.obj (op i)))
+  exact congrArg ((discreteSpacesDiagram D).app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
 
 private theorem printedPresheafMap_discretePresheaf (P : Iᵒᵖ ⥤ Type u) :
     printedPresheafMap (nerve I) (discretePresheaf P) =
@@ -729,6 +700,31 @@ def equivalenceIndOfIndObjectsNerveIso {J : Type (u + 1)} [SmallCategory J]
     N.asEquivalence.inverse.mapIso (eqToIso (congrArg HomotopyCategory.mk
       (nerveEquiv.symm_apply_apply (f.app (op ⦋0⦌) F)).symm)) ≪≫
       (N.asEquivalence.unitIso.app (nerveEquiv (f.app (op ⦋0⦌) F))).symm
+
+/-- The nerve of a locally small category and the nerve of its copy with morphisms in a larger
+universe are isomorphic. -/
+private def nerveLocallySmallIso (J : Type (u + 1)) [Category.{u} J] :
+    (nerve J : SSet.{u + 1}) ≅ nerve (AsSmall.{u + 1, u, u + 1} J) where
+  hom := { app := fun _ ↦ ↾fun x ↦ (x ⋙ AsSmall.up : ComposableArrows _ _) }
+  inv := { app := fun _ ↦ ↾fun x ↦ (x ⋙ AsSmall.down : ComposableArrows _ _) }
+  hom_inv_id := rfl
+  inv_hom_id := rfl
+
+/-- **HTT Remark 5.3.5.6**, the ordinary case, for the category `Ind I` itself: its morphisms are in
+the universe of `I`. -/
+theorem exists_isCategoricalEquivalence_indObjects_nerve_ind_self (I : Type u) [SmallCategory I] :
+    ∃ f : (indObjects (nerve I) Cardinal.aleph0.{u + 1} : SSet.{u + 1}) ⟶ nerve (Ind I),
+      SimplicialMap.IsCategoricalEquivalence f := by
+  obtain ⟨f, hf⟩ := exists_isCategoricalEquivalence_indObjects_nerve_ind I
+  exact ⟨f ≫ (nerveLocallySmallIso (Ind I)).inv, hf.comp (.of_isIso _)⟩
+
+/-- The uniqueness of `equivalenceIndOfIndObjectsNerve` for a locally small category `J`, as in the
+source. -/
+def equivalenceIndOfIndObjectsNerveOfLocallySmall {J : Type (u + 1)} [Category.{u} J]
+    (f : (indObjects (nerve I) Cardinal.aleph0.{u + 1} : SSet.{u + 1}) ⟶ nerve J)
+    (hf : SimplicialMap.IsCategoricalEquivalence f) : Ind I ≌ J :=
+  (equivalenceIndOfIndObjectsNerve (f ≫ (nerveLocallySmallIso J).hom) (hf.comp (.of_isIso _))).trans
+    AsSmall.equiv.symm
 
 /-! ### Representable presheaves -/
 
