@@ -16,12 +16,12 @@ jobs:
       - name: Compare the merge candidate with its first parent
         shell: bash
         run: |
-          git show HEAD^1:ci/fidelity.py > "$RUNNER_TEMP/base.py" || {
-            if git cat-file -e HEAD^1:ci/fidelity.py; then exit 1; fi
+          if git cat-file -e HEAD^1:ci/fidelity.py 2>/dev/null; then
+            git show HEAD^1:ci/fidelity.py > "$RUNNER_TEMP/base.py"
+            python3 -I "$RUNNER_TEMP/base.py" HEAD^1 HEAD
+          else
             echo "Introducing the pilot. Inspect its own results separately."
             python3 -I ci/fidelity.py HEAD^1 HEAD
-            exit
-          }
-          python3 -I "$RUNNER_TEMP/base.py" HEAD^1 HEAD
+          fi
       - name: Test the candidate harness
         run: python3 -B -m unittest tests.test_fidelity

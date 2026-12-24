@@ -30,3 +30,17 @@ All three appear directly in [4.1.3.1](../HigherToposTheory/Chapter4/QuillenTheo
 * [The ordinary nerve criterion](../HigherToposTheory/Chapter4/OrdinaryQuillenTheoremA.lean#L299-L309) rewrites by 4.1.3.1 directly. The [printed corollary 4.1.3.3](../HigherToposTheory/Chapter4/OrdinaryQuillenTheoremA.lean#L311-L320) uses it indirectly through the [simplicial version](../HigherToposTheory/Chapter4/QuillenTheoremA.lean#L165-L170) and needs the nerve comparison.
 
 These are selected paths through the proofs. A change prompts reinspection of the affected statements, without invalidating them automatically.
+
+## Testing the reviewer
+
+Run `python3 -B -m unittest tests.test_fidelity -v`. Seven changes are made in memory, including a change to each definition body, loss of one implication and a reversed slice. The tests also exercise formatting, proof-only edits, missing declarations and duplicate selectors. A notification means that text changed. Some edits would fail elaboration. This is a regression test of the detector, **not a measure of reviewer accuracy**.
+
+For a separate blinded exercise, give a reader the edition and one candidate statement per passage. Ask for the relevant hypotheses, conclusion, a discriminating example, and a judgment with confidence before revealing the Book implementation or the key below. Another organizer should randomize assignments, retain unchanged controls, and keep new held-out cases out of the public test set.
+
+| Passage | Contrast to test | Evidence for adjudication |
+| --- | --- | --- |
+| 2.1.2.11, p. 65 | A homotopy over the base versus one fixing the section throughout | [Fixed-section theorem](../HigherToposTheory/Chapter2/SectionHomotopies.lean#L65-L70) and [counterexample to the weaker hypothesis](../HigherToposTheory/Chapter2/SectionHomotopies.lean#L377-L384) |
+| 4.1.3.1, p. 236 | Drop the converse or swap under and over | Test both directions and both endpoints as above. |
+| 5.3.2.6, p. 392 | Add the Kan conclusion to weak contractibility of the initial fiber | [Weak contractibility](../HigherToposTheory/Chapter5/FilteredInitialFiber.lean#L190-L195) and [non-Kan example](../HigherToposTheory/Chapter5/FilteredInitialFiber.lean#L236-L241) |
+
+Count a detection only if it identifies the intended discrepancy. Report detected changes / planted changes, false alarms / clean controls, and abstentions separately, with the case set and revision. Keep a record of legitimate equivalent formulations. Only a fresh exercise on unseen examples can measure generalization.

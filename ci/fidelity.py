@@ -30,6 +30,9 @@ def blob(rev, path):
 
 def ledger(source):
     reader = csv.DictReader(io.StringIO(source, newline=""), strict=True)
+    required = {"ref", "status", "lean_declarations", "notes"}
+    if not reader.fieldnames or not required.issubset(reader.fieldnames):
+        raise ValueError("incomplete ledger header")
     rows = {}
     for row in reader:
         ref = row["ref"]
