@@ -36,7 +36,7 @@ open CartesianMonoidalCategory
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
-universe u
+universe u w
 
 namespace HigherToposTheory
 
@@ -606,7 +606,7 @@ private theorem limitDiagram_of_pointwise [D.Quasicategory]
 end Pointwise
 
 private def liftBoundaryIso (n : ℕ) :
-    L.obj (∂Δ[n] : SSet.{u}) ≅ (∂Δ[n] : SSet.{u + 1}) :=
+    (SSet.uliftFunctor.{w,u}).obj (∂Δ[n] : SSet.{u}) ≅ (∂Δ[n] : SSet.{max u w}) :=
   NatIso.ofComponents (fun _ ↦ Equiv.toIso
     { toFun := fun x ↦ ⟨ULift.up x.down.val.down, x.down.property⟩
       invFun := fun x ↦ ULift.up ⟨ULift.up x.val.down, x.property⟩
@@ -615,23 +615,40 @@ private def liftBoundaryIso (n : ℕ) :
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem final_ulift {X : SSet.{u}} {x : X _⦋0⦌} (h : IsFinal X x) :
-    IsFinal (L.obj X) (ULift.up x) := by
+    IsFinal ((SSet.uliftFunctor.{w,u}).obj X) (ULift.up x) := by
   intro n f hf
-  let ff := fullyFaithfulSSetULift.{u, u + 1}
-  let b := liftBoundaryIso.{u} (n + 1)
-  let d := uliftStdIso.{u, u + 1} ⦋n + 1⦌
+  let ff := fullyFaithfulSSetULift.{u, w}
+  let b := liftBoundaryIso.{u,w} (n + 1)
+  let d := uliftStdIso.{u, w} ⦋n + 1⦌
   let f' := ff.preimage (b.hom ≫ f)
-  have hv := congrArg (fun m : L.obj (∂Δ[n + 1] : SSet.{u}) ⟶ L.obj X ↦
+  have hv := congrArg (fun m : (SSet.uliftFunctor.{w,u}).obj (∂Δ[n + 1] : SSet.{u}) ⟶ (SSet.uliftFunctor.{w,u}).obj X ↦
     m.app (op ⦋0⦌) (ULift.up (boundaryLastVertex.{u} n))) (ff.map_preimage (b.hom ≫ f))
   change ULift.up (f'.app (op ⦋0⦌) (boundaryLastVertex n)) =
     f.app (op ⦋0⦌) (boundaryLastVertex n) at hv
   rw [hf] at hv
   obtain ⟨g, hg⟩ := h n f' (ULift.up.inj hv)
-  refine ⟨d.inv ≫ L.map g, ?_⟩
+  refine ⟨d.inv ≫ (SSet.uliftFunctor.{w,u}).map g, ?_⟩
   apply (cancel_epi b.hom).1
-  have hi : b.hom ≫ (boundary (n + 1)).ι = L.map (boundary (n + 1)).ι ≫ d.hom := rfl
+  have hi : b.hom ≫ (boundary (n + 1)).ι = (SSet.uliftFunctor.{w,u}).map (boundary (n + 1)).ι ≫ d.hom := rfl
   rw [← Category.assoc, hi, Category.assoc, d.hom_inv_id_assoc, ← Functor.map_comp, hg]
   exact ff.map_preimage _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem final_of_ulift {X : SSet.{u}} {x : X _⦋0⦌}
+    (h : IsFinal ((SSet.uliftFunctor.{w,u}).obj X) (ULift.up x)) : IsFinal X x := by
+  intro n f hf
+  let V := SSet.uliftFunctor.{w,u}
+  let ff := fullyFaithfulSSetULift.{u,w}
+  let b := liftBoundaryIso.{u,w} (n + 1)
+  let d := uliftStdIso.{u,w} ⦋n + 1⦌
+  have hv : (b.inv ≫ V.map f).app (op ⦋0⦌) (boundaryLastVertex n) = ULift.up x := by
+    change ULift.up (f.app (op ⦋0⦌) (boundaryLastVertex n)) = _
+    rw [hf]
+  obtain ⟨g, hg⟩ := h n (b.inv ≫ V.map f) hv
+  refine ⟨ff.preimage (d.hom ≫ g), ff.map_injective ?_⟩
+  have hi : b.hom ≫ (boundary (n + 1)).ι = V.map (boundary (n + 1)).ι ≫ d.hom := rfl
+  rw [Functor.map_comp, ff.map_preimage, ← Category.assoc, ← hi, Category.assoc, hg,
+    Iso.hom_inv_id_assoc]
 
 private theorem sharedConeVertex {K A : SSet.{u}} (p : K ⟶ A)
     (q : simplicialLeftCone K ⟶ A) (hq : simplicialLeftConeDiagram.app K ≫ q = p) :
@@ -656,39 +673,83 @@ theorem printedYonedaLiftedConeIso_diagram (K : SSet.{u}) :
   apply (Iso.comp_inv_eq _).2
   exact (uliftStdJoinIso_inr.{u, u + 1} ⦋0⦌ K).symm
 
+/-- Change the ambient universe of a left cone, including its cone point. -/
+def uliftLeftConeIso (K : SSet.{u}) :
+    (SSet.uliftFunctor.{w,u}).obj (simplicialLeftCone K) ≅
+      simplicialLeftCone ((SSet.uliftFunctor.{w,u}).obj K) :=
+  uliftStdJoinIso.{u,w} ⦋0⦌ K
+
+/-- The universe change identifies the original base inclusions. -/
+@[reassoc]
+theorem uliftLeftConeIso_inv_diagram (K : SSet.{u}) :
+    simplicialLeftConeDiagram.app ((SSet.uliftFunctor.{w,u}).obj K) ≫
+      (uliftLeftConeIso.{u,w} K).inv =
+        (SSet.uliftFunctor.{w,u}).map (simplicialLeftConeDiagram.app K) :=
+  (Iso.comp_inv_eq _).2 (uliftStdJoinIso_inr.{u,w} ⦋0⦌ K).symm
+
 set_option backward.isDefEq.respectTransparency false in
-/-- The specified cone stays limiting after lifting its simplicial degrees
-to the universe used by the presheaf classifier. -/
-theorem isLimitDiagram_printedYonedaLiftedCone {K A : SSet.{u}} (q : simplicialLeftCone K ⟶ A)
-    (h : IsLimitDiagram q) :
-    IsLimitDiagram ((printedYonedaLiftedConeIso K).inv ≫ (SSet.uliftFunctor.{u + 1,u}).map q) := by
+/-- Changing the ambient universe preserves and reflects the limit of the specified cone. -/
+theorem isLimitDiagram_uliftLeftCone_iff {K A : SSet.{u}} (q : simplicialLeftCone K ⟶ A) :
+    IsLimitDiagram ((uliftLeftConeIso.{u,w} K).inv ≫ (SSet.uliftFunctor.{w,u}).map q) ↔
+      IsLimitDiagram q := by
+  let V := SSet.uliftFunctor.{w,u}
   let p := simplicialLeftConeDiagram.app K ≫ q
   let c := (simplicialOvercategoryVertexEquiv p).symm ⟨q, rfl⟩
   let x := (simplicialOvercategoryIsoShared p).hom.app (op ⦋0⦌) c
-  have hx : IsFinal (leftJoinExtensions p) x := IsFinal.map_iso h (simplicialOvercategoryIsoShared p)
-  let q' := (printedYonedaLiftedConeIso K).inv ≫ L.map q
-  have hq' : simplicialLeftConeDiagram.app (L.obj K) ≫ q' = L.map p := by
-    rw [← Category.assoc, printedYonedaLiftedConeIso_diagram, ← Functor.map_comp]
-  let e := uliftLeftJoinExtensionsIso.{u, u + 1} p
+  let q' := (uliftLeftConeIso.{u,w} K).inv ≫ V.map q
+  have hq' : simplicialLeftConeDiagram.app (V.obj K) ≫ q' = V.map p := by
+    rw [← Category.assoc, uliftLeftConeIso_inv_diagram, ← Functor.map_comp]
+  let e := uliftLeftJoinExtensionsIso.{u,w} p
   have he : e.hom.app (op ⦋0⦌) (ULift.up x) =
-      (Under.homMk q' hq' : (leftJoinExtensions (L.map p)) _⦋0⦌) := by
+      (Under.homMk q' hq' : (leftJoinExtensions (V.map p)) _⦋0⦌) := by
     apply Under.UnderMorphism.ext
     rw [show x = Under.homMk q rfl from sharedConeVertex _ _ _]
     simp only [e, uliftLeftJoinExtensionsIso, NatIso.ofComponents_hom_app]
     change (q' ≫ 𝟙 _ : _ ⟶ _) = q'
     exact Category.comp_id _
-  let c' := (simplicialOvercategoryVertexEquiv (L.map p)).symm ⟨q', hq'⟩
-  have hv := sharedConeVertex (L.map p) q' hq'
-  have hf := IsFinal.map_iso (final_ulift hx) e
-  rw [he, ← hv] at hf
-  have hc := IsFinal.map_iso hf (simplicialOvercategoryIsoShared (L.map p)).symm
-  change IsFinal _ ((simplicialOvercategoryIsoShared (L.map p)).inv.app (op ⦋0⦌)
-    ((simplicialOvercategoryIsoShared (L.map p)).hom.app (op ⦋0⦌) c')) at hc
-  rw [Iso.hom_inv_id_app_apply] at hc
-  have hl := (isInfinityLimit_iff_isLimitDiagram (L.map p) c').1 hc
-  dsimp only [c'] at hl
-  rw [Equiv.apply_symm_apply] at hl
-  exact hl
+  let c' := (simplicialOvercategoryVertexEquiv (V.map p)).symm ⟨q', hq'⟩
+  have hv := sharedConeVertex (V.map p) q' hq'
+  have hc : IsLimitDiagram q ↔ IsFinal _ c := by
+    simpa only [c, Equiv.apply_symm_apply, IsInfinityLimit] using
+      (isInfinityLimit_iff_isLimitDiagram p c).symm
+  have hc' : IsLimitDiagram q' ↔ IsFinal _ c' := by
+    simpa only [c', Equiv.apply_symm_apply, IsInfinityLimit] using
+      (isInfinityLimit_iff_isLimitDiagram (V.map p) c').symm
+  change IsLimitDiagram q' ↔ IsLimitDiagram q
+  rw [hc, hc']
+  have isFinalIso {X Y : SSet.{max u w}} (f : X ≅ Y) (z : X _⦋0⦌) :
+      IsFinal X z ↔ IsFinal Y (f.hom.app (op ⦋0⦌) z) := by
+    constructor
+    · exact fun h ↦ h.map_iso f
+    · intro h
+      have h' := h.map_iso f.symm
+      change IsFinal _ (f.inv.app (op ⦋0⦌) (f.hom.app (op ⦋0⦌) z)) at h'
+      rwa [Iso.hom_inv_id_app_apply] at h'
+  have hh := (isFinalIso (simplicialOvercategoryIsoShared (V.map p)) c')
+  rw [hv, ← he] at hh
+  exact hh.trans ((isFinalIso e (ULift.up x)).symm.trans
+    ((Iff.intro (final_of_ulift.{u,w} (x := x)) (final_ulift.{u,w} (x := x))).trans
+      (by
+        constructor
+        · intro h
+          have h' := h.map_iso (simplicialOvercategoryIsoShared p).symm
+          change IsFinal _ ((simplicialOvercategoryIsoShared p).inv.app (op ⦋0⦌)
+            ((simplicialOvercategoryIsoShared p).hom.app (op ⦋0⦌) c)) at h'
+          rwa [Iso.hom_inv_id_app_apply] at h'
+        · exact fun h ↦ h.map_iso (simplicialOvercategoryIsoShared p))))
+
+/-- The specified limit cone stays limiting in the larger ambient universe. -/
+theorem isLimitDiagram_uliftLeftCone {K A : SSet.{u}} (q : simplicialLeftCone K ⟶ A)
+    (h : IsLimitDiagram q) :
+    IsLimitDiagram ((uliftLeftConeIso.{u,w} K).inv ≫ (SSet.uliftFunctor.{w,u}).map q) :=
+  (isLimitDiagram_uliftLeftCone_iff q).2 h
+
+/-- The specified cone stays limiting after lifting its simplicial degrees
+to the universe used by the presheaf classifier. -/
+theorem isLimitDiagram_printedYonedaLiftedCone {K A : SSet.{u}} (q : simplicialLeftCone K ⟶ A)
+    (h : IsLimitDiagram q) :
+    IsLimitDiagram ((printedYonedaLiftedConeIso K).inv ≫ (SSet.uliftFunctor.{u + 1,u}).map q) :=
+  isLimitDiagram_uliftLeftCone q h
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The literal Yoneda map preserves a limit cone given in the universe
