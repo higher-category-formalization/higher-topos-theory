@@ -17,6 +17,9 @@ the category of discrete objects is given by the homotopy group `π₁`.
 - `IsInfinityTopos.nonempty_iso_eilenbergMacLaneOneToGrp`: it is the pullback along `z` of the
   homotopy group `π₁(x)` with its group structure.
 - `IsInfinityTopos.exists_homotopyGroupFunctor_grp`: the equivalence given by `π₁`.
+
+The comparison is stated for each `z` separately. It is natural in `z` by
+`HigherToposTheory.Chapter7.HomotopyGroupGrpNatural`.
 -/
 
 public section

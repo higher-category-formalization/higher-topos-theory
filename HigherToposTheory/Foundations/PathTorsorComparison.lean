@@ -20,8 +20,8 @@ identifies `E W` with the source of `U₁` as groups.
 - `exists_iso_isMonHom_of_loop_action`: the comparison, if a left adjoint of `E` is given.
 - `exists_iso_isMonHom_of_loop_action'`: the comparison, if `E w` is given as the source of a
   product `v × w`; the left adjoint is constructed.
-- `exists_iso_mul_faces_of_loop_action`: the multiplication of `E W` is given by the faces, without a
-  group structure on `U₁`.
+- `exists_iso_mul_faces_of_loop_action`: the multiplication of `E W` is given by the faces, without
+  a group structure on `U₁`.
 -/
 
 public section
@@ -251,8 +251,8 @@ theorem exists_iso_isMonHom_of_loop_action' (p : H ⥤ B)
     ∃ e : E.obj W ≅ N, IsMonHom e.hom := by
   obtain ⟨L, ε, adj, o, ho⟩ := exists_adjunction_of_loop_action p D κ π hπ hD m hsurj ρ hρ_one
     hρ_map hρ_bij hρ_eq hlift
-  exact exists_iso_isMonHom_of_loop_action p L ε adj o ho ρ hρ_mul hρ_one hρ_map hρ_comp hρ_bij hρ_eq
-    hlift hU₁ h₀ h₁ hU₂ i hi
+  exact exists_iso_isMonHom_of_loop_action p L ε adj o ho ρ hρ_mul hρ_one hρ_map hρ_comp hρ_bij
+    hρ_eq hlift hU₁ h₀ h₁ hU₂ i hi
 
 /-- **The group of loops and the Čech nerve, third form.** In the situation of
 `exists_iso_isMonHom_of_loop_action'` no group structure on `p U₁` is given. There is an isomorphism

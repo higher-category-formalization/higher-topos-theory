@@ -254,7 +254,8 @@ section EilenbergMacLane
 variable {C : SSet.{u}} (hC : ConnectivityAmbient C)
 
 /-- The loop functor `EM_1(C) ⟶ τ≤0 C`, as the term of degree `1` of the Čech nerve. -/
-def discreteCechLoop : (eilenbergMacLaneObjects C 1 : SSet.{u}) ⟶ (truncatedObjects 0 C : SSet.{u}) :=
+def discreteCechLoop :
+    (eilenbergMacLaneObjects C 1 : SSet.{u}) ⟶ (truncatedObjects 0 C : SSet.{u}) :=
   discreteCechGroupObject hC ≫ groupObjectsUnderlying _
 
 /-- The simplicial object of `τ≤0 C` given by the Čech nerve of `v`. -/

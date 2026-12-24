@@ -15,7 +15,30 @@ import all HigherToposTheory.Chapter7.GroupObjectMultiplication
 import all HigherToposTheory.Chapter7.CechNerveGroupNaturality
 
 /-!
-# The functor `π₁` to group objects
+# The homotopy group functor `π₁` to group objects
+
+This is clause (2) of
+[HTT Proposition 7.2.2.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=746) (April 9, 2017,
+printed p. 728) as a statement about the functor `π₁`. Let `X` be an ∞-topos. The functor `π₁` on
+`EM_1(X)` takes `v : 1 ⟶ x` to the pullback `v^* π₁(x)` of the homotopy group of
+[Definition 6.5.1.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=676). We prove that it
+lifts to an equivalence from `EM_1(X)` to the nerve of `Grp(Disc X)`, and that the group structure
+of its value at `v` is the pullback of the one of `π₁(x)`, whose multiplication is induced by the
+comultiplication of the circle.
+
+For the homotopy groups of degree at least two
+(`HigherToposTheory.Chapter7.HomotopyGroupCommGrpNatural`) the comparison of the group structures
+follows from the naturality, by the Eckmann-Hilton argument. This argument is not available here,
+where the group `G` and its opposite are both natural structures. Instead the comparison
+`IsCechNerveOf.hasFaceMultiplication_cotensorEvaluation` of the fundamental group with the Čech
+nerve of a point is applied in the ∞-category `Fun(EM_1(X), X)`, to the natural transformation given
+by the points `1 ⟶ x`, and then evaluated at each of them.
+
+- `isCechNerveOf_cechNerveFamily`: Čech nerves in functor categories are formed pointwise.
+- `exists_natIso_eilenbergMacLaneGrpFunctor`: the comparison, naturally, before the truncation
+  `x ^ S¹ ⟶ π₁(x)`.
+- `exists_natIso_eilenbergMacLaneOne_homotopyGroup`: the comparison after the truncation.
+- `IsInfinityTopos.exists_homotopyGroupFunctor_grp_natural`: the equivalence.
 -/
 
 public section
@@ -36,8 +59,9 @@ noncomputable section
 section TransportStructure
 
 /-- **Transport of structure along a natural isomorphism.** Let `T` be a functor to group objects
-and `A` a natural isomorphism from its underlying functor to `U`. Then `U` lifts to a functor `T'` to
-group objects, equal to `U` after forgetting the structure, such that `A` is an isomorphism `T ≅ T'`. -/
+and `A` a natural isomorphism from its underlying functor to `U`. Then `U` lifts to a functor `T'`
+to group objects, equal to `U` after forgetting the structure, such that `A` is an isomorphism
+`T ≅ T'`. -/
 private theorem exists_grpFunctor_of_iso {K D : Type*} [Category* K] [Category* D]
     [CartesianMonoidalCategory D] {T : K ⥤ Grp D} {U : K ⥤ D}
     (A : T ⋙ Grp.forget D ≅ U) :
@@ -129,7 +153,8 @@ omit [CartesianMonoidalCategory (discreteObjectsCategory C)] in
 /-- The Čech nerve of a point of `C` has the lifting property for pairs of morphisms. -/
 private theorem liftsFacePairs_discreteCechNerve
     (z : (eilenbergMacLaneObjects C 1 : SSet.{u}) _⦋0⦌) :
-    LiftsFacePairs (homotopySimplicialObject (discreteCechNerve hC z ≫ (truncatedObjects 0 C).ι)) := by
+    LiftsFacePairs
+      (homotopySimplicialObject (discreteCechNerve hC z ≫ (truncatedObjects 0 C).ι)) := by
   have hC' := hC.admitsFiniteColimits_op
   have hW := isCechNerveOf_cechNerveFunctor C hC.hasZeroTruncationLimits z.1
   have hs := isFinal_of_mem_pointedObjects (eilenbergMacLaneObjects_le_pointedObjects 1 _ z.2)
@@ -493,8 +518,8 @@ theorem exists_natIso_eilenbergMacLaneOne_homotopyGroup [(discreteObjectsInclusi
   exact h₉ ▸ key
 
 /-- **The functor `π₁` to group objects.** In the situation of
-`exists_natIso_eilenbergMacLaneOne_homotopyGroup`, let `D` be the functor `v ↦ v^* t`, with values in
-the discrete objects. There is a functor `F` to the nerve of `Grp(Disc C)` whose underlying
+`exists_natIso_eilenbergMacLaneOne_homotopyGroup`, let `D` be the functor `v ↦ v^* t`, with values
+in the discrete objects. There is a functor `F` to the nerve of `Grp(Disc C)` whose underlying
 functor is `D`, strictly, such that the group structure of `F(z)` is the pullback of the one of
 `t(z)`. It is homotopic to `eilenbergMacLaneOneToGrp`. -/
 theorem exists_grpFunctor_homotopyGroup [(discreteObjectsInclusion C).Monoidal]
@@ -621,10 +646,11 @@ variable {X : SSet.{u + 1}} [X.Quasicategory]
   [CartesianMonoidalCategory (discreteObjectsCategory X)]
   [CartesianMonoidalCategory X.HomotopyCategory] [(discreteObjectsInclusion X).Monoidal]
 
-/-- **HTT Proposition 7.2.2.12, clause (2), for the functor `π₁`.** Let `X` be an ∞-topos. Let `x` be the functor `(1 ⟶ x) ↦ x` on `EM_1(X)`, and let `b : id_x ⟶ t` be its
-homotopy group `π₁(x)`, formed in the slice of `Fun(EM_1(X), X)` over `x`. Let `P` be the
-pullback along the base points `1 ⟶ x`, and `q` a limit cone which gives `x ^ S¹`. There are a
-truncation `τ : x ^ S¹ ⟶ t` and functors `L`, `D` and `F` on `EM_1(X)` such that
+/-- **HTT Proposition 7.2.2.12, clause (2), for the functor `π₁`.** Let `X` be an ∞-topos.
+Let `x` be the functor `(1 ⟶ x) ↦ x` on `EM_1(X)`, and let `b : id_x ⟶ t` be its homotopy group
+`π₁(x)`, formed in the slice of `Fun(EM_1(X), X)` over `x`. Let `P` be the pullback along the base
+points `1 ⟶ x`, and `q` a limit cone which gives `x ^ S¹`. There are a truncation
+`τ : x ^ S¹ ⟶ t` and functors `L`, `D` and `F` on `EM_1(X)` such that
 
 - `L` is the pullback of `b`, that is, the functor `π₁` to pointed objects, and `D` is its
   underlying functor to the discrete objects;
@@ -633,7 +659,7 @@ truncation `τ : x ^ S¹ ⟶ t` and functors `L`, `D` and `F` on `EM_1(X)` such 
 - for every `z : 1 ⟶ x(z)` the morphism `τ(z) : x(z) ^ S¹ ⟶ t(z)` is a `0`-truncation, and the
   homotopy group `π₁(x(z)) = t(z)` has a group structure for which `τ(z)` is a homomorphism. Its
   unit is the base point `b(z)`, its multiplication is induced by the comultiplication of the
-  sphere, and the group structure of `F(z)` is its pullback along `z`: the identity of the object
+  circle, and the group structure of `F(z)` is its pullback along `z`: the identity of the object
   underlying `F(z)`, followed by the comparison `θ` with the pullback of `t(z)`, is a homomorphism.
 
 The pair `(t, b)` exists by `IsInfinityTopos.exists_isSphereHomotopyGroupFamily`, and its values are
