@@ -2081,3 +2081,6 @@ public import HigherToposTheory.Chapter6.InfinityToposGiraudAxioms
 public import HigherToposTheory.Chapter6.GiraudTheorem
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter6.GiraudTheoremCharacterizations
+public import HigherToposTheory.Chapter6.PullbackSquareProducts
+public import HigherToposTheory.Chapter6.SliceLiftsOverFinal
+public import HigherToposTheory.Chapter6.SlicePullbackProducts
