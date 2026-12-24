@@ -134,6 +134,13 @@ example : List Lean.Name := [
   ``isLimitDiagram_coneNerveDiagram_pullbackCone_iff,
   ``isProductDiagram_emptyProductCone_nerve_iff,
   ``emptyProductCone]
+-- NerveGroupObjects
+example : List Lean.Name := [
+  ``nerveGrpToGroupObjects,
+  ``groupObjectsToNerveGrp,
+  ``groupObjectsUnderlying,
+  ``areHomotopic_nerveGrpToGroupObjects_comp,
+  ``areHomotopic_nerveGrpToGroupObjects_underlying]
 -- IdempotentCompleteSlices
 example : List Lean.Name := [``idempotentComplete_slices]
 -- InitialObjectsHomotopyPullbacks
