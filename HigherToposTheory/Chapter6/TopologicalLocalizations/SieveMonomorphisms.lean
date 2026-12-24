@@ -934,8 +934,8 @@ private theorem printedYoneda_eval_edge_naturality {C : SSet.{u}} (d a b : C _�
     have h1 : (printedYonedaHomotopyFunctor C ⋙ mapHomotopyCategory ev).map (homMk e) =
         homMk e_ev := by
       change (mapHomotopyCategory ev).map ((mapHomotopyCategory (printedYonedaEmbedding C)).map
-        ((uliftHomotopyFunctor C).map (homMk e))) = homMk e_ev
-      rw [uliftHomotopyFunctor_map_homMk, SSet.mapHomotopyCategory_map_homMk,
+        ((uliftHomotopyCategoryFunctor C).map (homMk e))) = homMk e_ev
+      rw [uliftHomotopyCategoryFunctor_map_homMk, SSet.mapHomotopyCategory_map_homMk,
         SSet.mapHomotopyCategory_map_homMk]
       rfl
     exact (congrArg (fun g ↦ spacesπ₀.map g p) h1).trans (spacesπ₀_map_homMk e_ev p)
@@ -1483,8 +1483,8 @@ theorem bijective_mapπ₀_printedYoneda_eval_edge_iff {A : SSet.{u}} (d : A _�
       have h1 : (printedYonedaHomotopyFunctor A ⋙ mapHomotopyCategory ev).map (homMk e_f) =
           homMk e_ev := by
         change (mapHomotopyCategory ev).map ((mapHomotopyCategory (printedYonedaEmbedding A)).map
-          ((uliftHomotopyFunctor A).map (homMk e_f))) = homMk e_ev
-        rw [uliftHomotopyFunctor_map_homMk, SSet.mapHomotopyCategory_map_homMk,
+          ((uliftHomotopyCategoryFunctor A).map (homMk e_f))) = homMk e_ev
+        rw [uliftHomotopyCategoryFunctor_map_homMk, SSet.mapHomotopyCategory_map_homMk,
           SSet.mapHomotopyCategory_map_homMk]
         rfl
       exact (congrArg (fun (g : HomotopyCategory.mk (ev.app (op ⦋0⦌) (printedYonedaVertex (edgeSource f))) ⟶
