@@ -17,9 +17,10 @@ spaces, with fibre product `W`:
 ```
 We show that the canonical map `i^* p_* ⟶ p'_* i'^*` of functors `Shv(X; C) ⟶ Shv(Z; C)` is an
 equivalence. This is the case of closed embeddings of the nonabelian proper base change theorem,
-[HTT Corollary 7.3.1.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774). As in
-[HTT Remark 7.3.1.19](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774) the coefficients `C`
-are more general than spaces: `C` is any quasicategory with small limits and left exact small
+[HTT Corollary 7.3.1.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774). It is printed for
+sheaves of spaces, and
+[HTT Remark 7.3.1.19](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774) discusses sheaves of
+complexes of abelian groups. Here `C` is any quasicategory with small limits and left exact small
 filtered colimits.
 
 The proof does not use sheafification or the theory of ∞-topoi. By the equivalences between sheaves
@@ -34,7 +35,7 @@ given by the values `G(p⁻¹(K))` for the compact subsets `K` of `Z`.
   sheafification.
 - The fibre product may be replaced by any locally compact Hausdorff space `W` with a proper map to
   `Z` and a closed embedding into `X`, such that the square commutes and `W` maps onto the fibre
-  product.
+  product. The map from `W` to the fibre product is then a homeomorphism.
 - Left adjointable squares are those of HTT Definition 7.3.1.2, `IsLeftAdjointableSquare`: the
   square of homotopy categories has left adjoints in the direction of `i_*` and `i'_*`, and the
   canonical transformation between their composites with `p_*` and `p'_*` is an isomorphism. By
@@ -193,8 +194,7 @@ theorem areHomotopic_sheafDirectImage_sheafInverseImage_baseChange (hp : IsPrope
 include hC hLim in
 /-- **Proper base change along a closed embedding**
 ([HTT Corollary 7.3.1.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774) for closed
-embeddings, with coefficients as in
-[Remark 7.3.1.19](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774)). Let
+embeddings, with more general coefficients than spaces). Let
 ```
   W --i'--> X
   |p'       |p
@@ -209,7 +209,11 @@ images
   Shv(Z; C) --i_*-->  Shv(Y; C)
 ```
 is left adjointable: the canonical map `i^* p_* ⟶ p'_* i'^*`, the mate of `p_* i'_* = i_* p'_*`, is
-an equivalence. -/
+an equivalence.
+
+The conditions on `Z`, `W` and `p'` are redundant, see
+`isLeftAdjointableSquare_sheafDirectImage_locallyClosed`, which also treats locally closed
+embeddings. -/
 theorem isLeftAdjointableSquare_sheafDirectImage (hp : IsProperMap p) (hp' : IsProperMap p')
     (hi : IsClosedEmbedding i) (hi' : IsClosedEmbedding i') (h : ∀ w, p (i' w) = i (p' w))
     (hW : ∀ x z, p x = i z → ∃ w, i' w = x ∧ p' w = z) :
@@ -226,25 +230,27 @@ omit [T2Space Z] [T2Space W] [LocallyCompactSpace Z] [LocallyCompactSpace W] [Sm
   [Small.{v} W] in
 /-- **Proper base change to a closed subset.** Let `p : X ⟶ Y` be a proper map of locally compact
 Hausdorff spaces and `T` a closed subset of `Y`. Then base change along the inclusion of `T` holds
-for `p` and its restriction `p⁻¹(T) ⟶ T`. Closed subsets of locally compact spaces are locally
-compact, but this is not found by instance search, so it is an assumption here. -/
+for `p` and its restriction `p⁻¹(T) ⟶ T`. -/
 theorem isLeftAdjointableSquare_sheafDirectImage_restrictPreimage (hp : IsProperMap p) {T : Set Y}
-    (hT : IsClosed T) [LocallyCompactSpace T] [LocallyCompactSpace (p ⁻¹' T)] :
+    (hT : IsClosed T) :
     IsLeftAdjointableSquare (strictSquareIso
       (sheafDirectImage_square (p := p) (i := ⟨((↑) : T → Y), continuous_subtype_val⟩)
         (p' := p.restrictPreimage T) (i' := ⟨((↑) : p ⁻¹' T → X), continuous_subtype_val⟩) C
         fun _ ↦ rfl)) :=
+  have hT' := (hT.preimage p.continuous).isClosedEmbedding_subtypeVal
+  have := hT.isClosedEmbedding_subtypeVal.locallyCompactSpace
+  have := hT'.locallyCompactSpace
   isLeftAdjointableSquare_sheafDirectImage (i := ⟨((↑) : T → Y), continuous_subtype_val⟩)
     (p' := p.restrictPreimage T) (i' := ⟨((↑) : p ⁻¹' T → X), continuous_subtype_val⟩) hC hLim hp
-    (IsProperMap.restrictPreimage hp T) hT.isClosedEmbedding_subtypeVal
-    (hT.preimage p.continuous).isClosedEmbedding_subtypeVal
-    (fun _ ↦ rfl) fun x z h ↦
-      ⟨⟨x, show p x ∈ T from (show p x = z from h) ▸ z.2⟩, rfl, Subtype.ext h⟩
+    (IsProperMap.restrictPreimage hp T) hT.isClosedEmbedding_subtypeVal hT' (fun _ ↦ rfl)
+    fun x z h ↦ ⟨⟨x, show p x ∈ T from (show p x = z from h) ▸ z.2⟩, rfl, Subtype.ext h⟩
 
 end BaseChange
 
 /-- **Proper base change along a closed embedding, for sheaves of spaces.** As elsewhere in the
-Book, `Shv(X)` is formed on the copy of `X` in the next universe. -/
+Book, `Shv(X)` is formed on the copy of `X` in the next universe. The conditions on
+`Z`, `W` and `p'` are redundant, see
+`isLeftAdjointableSquare_sheafDirectImage_locallyClosed_spaces`. -/
 theorem isLeftAdjointableSquare_sheafDirectImage_spaces {X Y Z W : Type u} [TopologicalSpace X]
     [TopologicalSpace Y] [TopologicalSpace Z] [TopologicalSpace W] [T2Space X] [T2Space Y]
     [T2Space Z] [T2Space W] [LocallyCompactSpace X] [LocallyCompactSpace Y] [LocallyCompactSpace Z]

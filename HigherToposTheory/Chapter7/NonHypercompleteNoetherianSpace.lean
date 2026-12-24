@@ -25,7 +25,8 @@ The example is known. It is Example A.13 of K. Aoki, *Tensor triangular geometry
 and sheaves* ([arXiv:2001.00319](https://arxiv.org/abs/2001.00319)), where the proof compares the
 compactness of final objects. Aoki refers to Example A.10 of D. Dugger, S. Hollander and D. C.
 Isaksen, *Hypercovers and simplicial presheaves*
-([arXiv:math/0205027](https://arxiv.org/abs/math/0205027)), which has a site of the same shape and a
+([arXiv:math/0205027](https://arxiv.org/abs/math/0205027); the number is that of the arXiv version,
+Aoki cites it as A9), which has a site of the same shape and a
 presheaf of simplicial abelian groups built from hemispheres and spheres. According to its authors,
 it is a slight modification of an example suggested by C. Simpson.
 
@@ -38,11 +39,11 @@ coherent space with this property, but it is not noetherian.
 * `hypercompletion_sheavesOfSpace_pseudoSphere_ne_top`: `Shv(X)` is not hypercomplete.
 * `not_hasEnoughPoints_sheavesOfSpace_pseudoSphere`: `Shv(X)` does not have enough points.
 * `not_isLocallyOfHomotopyDimensionLE_sheavesOfSpace_pseudoSphere`: `Shv(X)` is not locally of
-  homotopy dimension `≤ n` for any `n`. For a noetherian space of finite Krull dimension it is
-  ([HTT Remark 7.2.4.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=766)), and then it is
-  hypercomplete, since its Heyting dimension is its Krull dimension
-  ([HTT Proposition 7.2.4.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=761)). So one
-  cannot omit the condition that the dimension is finite.
+  homotopy dimension `≤ n` for any `n`. For a noetherian space of finite Krull dimension it is, by
+  [HTT Remark 7.2.4.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=766), since the Heyting
+  dimension is the Krull dimension by
+  [HTT Proposition 7.2.4.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=761), and then it is
+  hypercomplete. So one cannot omit the condition that the dimension is finite.
 * `exists_sheaf_pseudoSphere_isFinal_nhds`: there is a sheaf of spaces on `X` whose values on the
   smallest neighbourhoods of all points are contractible, but whose space of global sections is not.
   So a sheaf of spaces on a space with smallest neighbourhoods is not always the right Kan extension

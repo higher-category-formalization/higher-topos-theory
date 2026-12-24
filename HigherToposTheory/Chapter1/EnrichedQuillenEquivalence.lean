@@ -127,13 +127,8 @@ theorem IsQuillenAdjunction.map_weakEquivalence_of_cofibrant {A : Type u₁} {B 
     [Category.{v₁} A] [Category.{v₂} B] [ModelCategory A] [ModelCategory B]
     {L : A ⥤ B} {R : B ⥤ A} {a : L ⊣ R} (q : IsQuillenAdjunction a)
     {X X' : A} [IsCofibrant X] [IsCofibrant X'] (f : X ⟶ X') [WeakEquivalence f] :
-    WeakEquivalence (L.map f) := by
-  have h := q.leftComparison.naturality f
-  change q.leftDerived.map ((Q[A]).map f) ≫ q.leftComparison.app X' =
-    q.leftComparison.app X ≫ (Q[B]).map (L.map f) at h
-  have : IsIso ((Q[A]).map f) := (weakEquivalence_iff_localization_isIso f).1 inferInstance
-  apply (weakEquivalence_iff_localization_isIso _).2
-  exact (isIso_comp_left_iff (q.leftComparison.app X) _).1 (by rw [← h]; infer_instance)
+    WeakEquivalence (L.map f) :=
+  q.map_cofibrant_weakEquivalence f
 
 private theorem isIso_of_cofibrant_test {M : Type u₀} [Category.{v₀} M] [ModelCategory M]
     {A B : (weakEquivalences M).Localization} (f : A ⟶ B)

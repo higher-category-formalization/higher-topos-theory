@@ -3,8 +3,8 @@ module
 public import HigherToposTheory.Chapter1.BousfieldLocalizationExistence
 public import HigherToposTheory.Chapter1.EnrichedQuillenEquivalence
 
-import all HigherToposTheory.Chapter1.BousfieldLocalizationExistence
-import all HigherToposTheory.Chapter1.BousfieldLocalizationGenerators
+import HigherToposTheory.Chapter1.LocalEquivalenceMappingFibrations
+import HigherToposTheory.Chapter1.PresentableArrowCategories
 import HigherToposTheory.Chapter1.SimplicialQuillenAdjunctionCriterion
 import HigherToposTheory.Chapter1.SmallObjectPreservation
 import HigherToposTheory.Chapter1.SmithAccessibleArrowClasses
@@ -128,14 +128,7 @@ theorem rightDerived_full_and_faithful
     apply (isIso_comp_left_iff (h.leftDerived.map (Q[C].map p)) _).1
     rw [h.leftDerived_map_comp_counit]
     infer_instance
-  have (B : (weakEquivalences D).Localization) : IsIso (h.derivedAdjunction.counit.app B) := by
-    let i := FibrantObject.HoCat.iResolutionObj (Q[D].objPreimage B)
-    have : IsIso (Q[D].map i) := (weakEquivalence_iff_localization_isIso i).1 inferInstance
-    exact (NatTrans.isIso_app_iff_of_iso _
-      ((Q[D].objObjPreimageIso B).symm ≪≫ asIso (Q[D].map i))).2 (hY _)
-  have : IsIso h.derivedAdjunction.counit := NatIso.isIso_of_isIso_app _
-  let e := h.derivedAdjunction.fullyFaithfulROfIsIsoCounit
-  exact ⟨e.full, e.faithful⟩
+  exact h.rightDerived_full_and_faithful_of_isIso_counit fun Y ↦ hY Y
 
 end IsQuillenAdjunction
 
@@ -207,21 +200,19 @@ theorem IsQuillenAdjunction.isFibrantMappingLocal_obj (Z : D) [IsFibrant (G.obj 
   intro A B f hf
   let r := CofibrantGeneratorReplacement.ofHom f
   apply (r.isIso_map_op_iff (derivedMappingInto TC hC (G.obj Z))).2
-  apply (isIso_derivedMappingInto_map_iff TC hC (G.obj Z) r.hom).2
+  apply (isIso_derivedMappingInto_map_iff_rlp TC hC (G.obj Z) r.hom).2
   have hr : WeakEquivalence (F.map r.hom) :=
     (h.leftDerivedInverted_iff_of_cofibrant r.hom).1
       ((h.leftDerivedInverted_iff_of_replacement r.left r.right r.square).2 hf)
   have ht : trivialCofibrations D (F.map r.hom) :=
     ⟨h.map_cofibration _ (mem_cofibrations r.hom), mem_weakEquivalences _⟩
-  let : ModelCategory SSet.{s} := kanQuillenModelCategory
-  exact (weakEquivalence_iff (eHomWhiskerRight SSet.{s} r.hom (G.obj Z))).1
-    (weakOfRlp ((precomp_map_rlp_iff hAdj r.hom Z).1
-      (TD.precomp_rlp_monomorphisms_of_trivialCofibration hD _ ht)))
+  exact (precomp_map_rlp_iff hAdj r.hom Z).1
+    (TD.precomp_rlp_monomorphisms_of_trivialCofibration hD _ ht)
 
 include hD hAdj in
 /-- The class `S` of maps inverted by the left derived functor of a simplicial Quillen adjunction
 is its own class of `S`-equivalences. -/
-theorem IsQuillenAdjunction.bousfieldWeakEquivalences_leftDerivedInverted (hL : IsLeftProper C) :
+theorem IsQuillenAdjunction.bousfieldWeakEquivalences_leftDerivedInverted :
     bousfieldWeakEquivalences TC hC h.leftDerivedInverted = h.leftDerivedInverted := by
   refine le_antisymm ?_ (le_bousfieldWeakEquivalences TC hC _)
   intro X Y f hf
@@ -236,8 +227,8 @@ theorem IsQuillenAdjunction.bousfieldWeakEquivalences_leftDerivedInverted (hL : 
   refine TD.weakEquivalence_of_precomp_rlp_monomorphisms hD _ fun Z hZ ↦ ?_
   have hGZ : IsFibrant (G.obj Z) := h.isFibrant_obj Z
   exact (precomp_map_rlp_iff hAdj r.hom Z).2
-    ((isDerivedLocalEquivalence_iff_mapping_trivialKanFibration TC hC hL _ r.hom).1 hr _
-      (h.isFibrantMappingLocal_obj TC TD hC hD hAdj Z))
+    ((isIso_derivedMappingInto_map_iff_rlp TC hC (G.obj Z) r.hom).1
+      (hr _ (h.isFibrantMappingLocal_obj TC TD hC hD hAdj Z)))
 
 end Enriched
 
@@ -263,13 +254,6 @@ private theorem fromPoint_isCardinalAccessible {C : Type u} [Category.{v} C] [Ha
       exact isColimitOfPreserves K hc
     · change IsColimit ((𝟭 C).mapCocone c)
       exact isColimitOfPreserves (𝟭 C) hc
-
-private theorem isLocallyPresentable_arrow (C : Type u) [Category.{v} C]
-    [IsLocallyPresentable.{w} C] : IsLocallyPresentable.{w} (Arrow C) := by
-  let : HasColimitsOfSize.{w, w} (Arrow C) := ⟨fun _ _ ↦ Arrow.hasColimitsOfShape⟩
-  obtain ⟨σ, _, _⟩ := IsLocallyPresentable.exists_cardinal.{w} C
-  let : IsCardinalLocallyPresentable (Arrow C) σ := {}
-  exact ⟨σ, inferInstance, inferInstance⟩
 
 variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
   [original : ModelCategory C] [target : ModelCategory D] {F : C ⥤ D} {G : D ⥤ C} {adj : F ⊣ G}
@@ -372,7 +356,7 @@ theorem exists_quillenAdjunctionLocalization
       ∃ q : @IsQuillenAdjunction C D _ _ M target F (enrichedUnderlying G) adj,
         (letI := original; h.rightDerived.Full ∧ h.rightDerived.Faithful) →
           (@IsQuillenAdjunction.leftDerived C D _ _ M target F _ adj q).IsEquivalence := by
-  have hS := h.bousfieldWeakEquivalences_leftDerivedInverted TC TD hC hD hAdj hL
+  have hS := h.bousfieldWeakEquivalences_leftDerivedInverted TC TD hC hD hAdj
   have hA := h.isAccessibleSubcategory_leftDerivedInverted I hI I' J' hI' hJ'
   obtain ⟨M, hc, hw, hI₁, hJ₁, hT, hLM, -⟩ :=
     exists_bousfieldLocalization_of_accessible TC hC hL I hI h.leftDerivedInverted (by rwa [hS])

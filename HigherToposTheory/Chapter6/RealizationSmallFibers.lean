@@ -9,7 +9,7 @@ public import LeanFormalizations.Quasicategories.ComponentSubcomplex
 import HigherToposTheory.Chapter1.KanModelStructure
 import HigherToposTheory.Chapter1.LocalizedKanMaps
 import HigherToposTheory.Chapter3.LeftFibrationsOverRightCones
-import all HigherToposTheory.Chapter1.CubicalBoundaryLifting
+import HigherToposTheory.Chapter1.CubicalBoundaryLifting
 import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 import HigherToposTheory.Chapter2.CovariantGeometricEquivalence
 import HigherToposTheory.Chapter2.MinimalModels
@@ -19,6 +19,7 @@ import HigherToposTheory.Chapter4.ColimitSpaceTotalHomotopyType
 import HigherToposTheory.Chapter4.GeometricUniverseLift
 import HigherToposTheory.Chapter4.Idempotents
 import HigherToposTheory.Chapter4.SimplexCategoryCardinality
+import HigherToposTheory.Chapter6.CompactSubobjectStability.SmallKanModel
 import HigherToposTheory.Chapter7.SpacesPointClasses
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
@@ -425,32 +426,6 @@ private theorem KS.total {κ : Cardinal.{v}} [Fact κ.IsRegular] (hκ : ℵ₀ <
   exact KS.of_we ⟨Y, hY, ⟨Iso.refl _⟩⟩
     (simplicialGeometricWeakEquivalences_of_covariantHEquivalences_of_leftFibration φ ht hφ)
 
-private theorem isKappaSmall_undercategory {B : SSet.{w}} {κ : Cardinal.{v}}
-    [Fact κ.IsRegular] (hκ : ℵ₀ < κ) (hB : IsKappaSmall B κ) (b : B _⦋0⦌) :
-    IsKappaSmall (simplicialUndercategory (SSet.const b : (Δ[0] : SSet.{w}) ⟶ B)) κ := by
-  refine isKappaSmall_of_simplices hκ fun n ↦ (hasCardinalLT_simplex hB (0 + n + 1)).of_injective
-    (fun s ↦ SSet.yonedaEquiv ((simplicialJoinStdIso 0 n).inv ≫
-      (simplicialUndercategoryHomEquiv (SSet.const b) Δ[n] (SSet.yonedaEquiv.symm s)).val)) ?_
-  intro s₁ s₂ h
-  apply SSet.yonedaEquiv.symm.injective
-  apply (simplicialUndercategoryHomEquiv (SSet.const b) Δ[n]).injective
-  apply Subtype.ext
-  exact (cancel_epi (simplicialJoinStdIso 0 n).inv).1 (SSet.yonedaEquiv.injective h)
-
-private theorem isKappaSmall_pullback' {A B C : SSet.{w}} (p : A ⟶ C) (q : B ⟶ C)
-    {κ : Cardinal.{v}} [Fact κ.IsRegular] (hκ : ℵ₀ < κ) (hA : IsKappaSmall A κ)
-    (hB : IsKappaSmall B κ) : IsKappaSmall (pullback p q) κ := by
-  refine isKappaSmall_of_simplices hκ fun n ↦ (hasCardinalLT_prod hκ.le
-    (hasCardinalLT_simplex hA n) (hasCardinalLT_simplex hB n)).of_injective
-      (fun s ↦ ((pullback.fst p q).app (op ⦋n⦌) s, (pullback.snd p q).app (op ⦋n⦌) s)) ?_
-  intro s₁ s₂ h
-  apply SSet.yonedaEquiv.symm.injective
-  apply pullback.hom_ext <;> apply SSet.yonedaEquiv.injective <;>
-    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply,
-      Equiv.apply_symm_apply]
-  · exact (Prod.mk.inj h).1
-  · exact (Prod.mk.inj h).2
-
 /-- A Kan fibration between Kan complexes with small models has fibers with small models. -/
 private theorem KS.fiber {κ : Cardinal.{v}} [Fact κ.IsRegular] (hκ : ℵ₀ < κ) {E B : SSet.{w}}
     [B.KanComplex] (p : E ⟶ B) (hp : Fibration p) (hE : KS κ E) (hB : KS κ B) (b : B _⦋0⦌) :
@@ -510,9 +485,10 @@ private theorem KS.fiber {κ : Cardinal.{v}} [Fact κ.IsRegular] (hκ : ℵ₀ <
   -- replace the total space by its small model
   obtain ⟨N, -, hN, hNι⟩ := hE.exists_minimal hκ
   have e : pullback p π' ≅ pullback (p ≫ h) π := pullbackRightPullbackFstIso h π p
-  refine KS.of_iso (KS.of_we ⟨_, isKappaSmall_pullback' (N.ι ≫ p ≫ h) π hκ hN
-    (isKappaSmall_undercategory hκ hM _), ⟨Iso.refl _⟩⟩ (f := pullback.map _ _ (p ≫ h) π N.ι (𝟙 _)
-      (𝟙 _) (by simp) (by simp)) ?_) ((L).mapIso e.symm)
+  refine KS.of_iso (KS.of_we ⟨_, isKappaSmall_pullback (N.ι ≫ p ≫ h) π hκ hN
+    (isKappaSmall_undercategory_const hκ hM _), ⟨Iso.refl _⟩⟩
+      (f := pullback.map _ _ (p ≫ h) π N.ι (𝟙 _) (𝟙 _) (by simp) (by simp)) ?_)
+        ((L).mapIso e.symm)
   refine we_pullback (p := pullback.fst (p ≫ h) π) (p' := pullback.fst _ _) (q := N.ι) ?_ ?_ hNι
   · refine (IsPullback.of_right (h₁₂ := pullback.snd (p ≫ h) π) (v₁₃ := π) (h₂₂ := p ≫ h)
       (h₁₁ := pullback.map _ _ (p ≫ h) π N.ι (𝟙 _) (𝟙 _) (by simp) (by simp)) ?_ (by simp)
@@ -785,7 +761,8 @@ private theorem hasCardinalLT_components_over {κ : Cardinal.{v}} [Fact κ.IsReg
   let : F.obj.KanComplex := F.property
   have hF : KS κ F.obj := (isEssentiallyCardinalSmallSpace_iff hκ _).1 (he R b)
   have hi : Function.Injective (mapπ₀ R.i) :=
-    (bijective_mapπ₀_of_homotopyInverse R.hasSimplicialHomotopyInverse).1
+    (bijective_mapπ₀_of_localized_isIso (L) R.i (isIso_of_we
+      (simplicialGeometricWeakEquivalences_of_homotopyInverse R.hasSimplicialHomotopyInverse))).1
   have key (c : { c // mapπ₀ (spacesHom e).hom c = π₀.mk b }) :
       ∃ z : π₀ F.obj, mapπ₀ (pullback.fst R.p _) z = mapπ₀ R.i c.1 := by
     obtain ⟨v, hv, hvc⟩ := exists_vertex_over R.p R.fibration b (mapπ₀ R.i c.1) (by

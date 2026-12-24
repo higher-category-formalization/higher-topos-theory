@@ -6,11 +6,10 @@ public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
-import all HigherToposTheory.Chapter5.Localizations
+import HigherToposTheory.Chapter5.Localizations
 import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
 import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 import all HigherToposTheory.Chapter5.LocalizationLeftAdjoints
-import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 
 /-!
 # Localization of the cone point of a colimit cone
@@ -44,7 +43,7 @@ variable {C : SSet.{u}} [C.Quasicategory]
 omit [C.Quasicategory] in
 /-- Precomposition with an edge of a full subcategory is an equivalence on the mapping spaces of
 the subcategory if and only if it is one on the mapping spaces of `C`. -/
-private theorem isIso_precompose_iff_map {D : SSet.{u}} [D.Quasicategory] {i : D ⟶ C}
+theorem isIso_precompose_iff_map {D : SSet.{u}} [D.Quasicategory] {i : D ⟶ C}
     (hi : SimplicialMap.IsFullyFaithful i) {a b : D _⦋0⦌} (e : Edge a b) (z : D _⦋0⦌) :
     IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge e)
         (SimplicialMap.homotopyEnrichmentVertex D z)) ↔
@@ -58,7 +57,7 @@ private theorem isIso_precompose_iff_map {D : SSet.{u}} [D.Quasicategory] {i : D
 
 omit [C.Quasicategory] in
 /-- A full subcategory of `C` is a full subcategory of each larger full subcategory. -/
-private theorem exists_isIso_fullSubcategory_of_le {P W : ObjectProperty C.HomotopyCategory}
+theorem exists_isIso_fullSubcategory_of_le {P W : ObjectProperty C.HomotopyCategory}
     (h : ∀ x, P x → W x) :
     ∃ ψ : (fullSubcategory (fullSubcategory C W : SSet.{u})
         (P.inverseImage (mapHomotopyCategory (fullSubcategory C W).ι)) : SSet.{u}) ⟶

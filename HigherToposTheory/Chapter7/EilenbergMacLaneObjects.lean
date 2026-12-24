@@ -12,10 +12,10 @@ import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 # Eilenberg-MacLane objects and their finite products
 
 The third part of [HTT Definition 7.2.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=742)
-(April 9, 2017, printed pp. 724-725) calls a pointed object `1 ⟶ X` of an `∞`-topos an
+(April 9, 2017, printed p. 724) calls a pointed object `1 ⟶ X` of an `∞`-topos an
 *Eilenberg-MacLane object of degree `n`* if `X` is both `n`-truncated and `n`-connective. A pointed
-object is an object of `Fun(Δ¹, 𝒳)` whose source is final, as in `pointedObjects`. The other parts
-of Definition 7.2.2.1, on pointed objects and group objects, are not treated here.
+object is an object of `Fun(Δ¹, 𝒳)` whose source is final, as in `pointedObjects`. The group
+objects of Definition 7.2.2.1 are `groupObjects`.
 
 [HTT Remark 7.2.2.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=743) (printed p. 725) says
 that for every `n ≥ 0` these objects form a full subcategory of `Fun(Δ¹, 𝒳)` which is stable under

@@ -88,7 +88,7 @@ abbrev indexShift : Index.{u} ⥤ Index.{u} :=
 /-- Compare the nerve of the opposite ordinal category with the opposite nerve. -/
 abbrev indexIso := nerveOpIso (AsSmall.{u} SimplexCategory)
 
-open CechShiftedSquares (Interval edgeFunctor yonedaEquiv_symm_mk₁)
+open CechShiftedSquares (edgeFunctor yonedaEquiv_symm_mk₁)
 
 /-- The ordinary comparison as an interval of endofunctors of the ordinal index. -/
 @[expose] def arrowCurried : ULift.{u} (Fin 2) ⥤ (Index.{u} ⥤ Index.{u}) :=
@@ -108,7 +108,7 @@ private theorem arrow_restrict (i : Fin 2) :
   apply ConcreteCategory.hom_ext
   intro x
   refine ComposableArrows.ext (fun _ ↦ rfl) (fun a ha ↦ ?_)
-  have h (g : (ULift.up i : Interval.{u}) ⟶ ULift.up i) :
+  have h (g : (ULift.up i : ULift.{u} (Fin 2)) ⟶ ULift.up i) :
       arrowCurried.{u}.map g = 𝟙 _ := by
     rw [Subsingleton.elim g (𝟙 _), CategoryTheory.Functor.map_id]
   change (arrowCurried.{u}.map (_ : ULift.up i ⟶ ULift.up i)).app _ ≫
@@ -126,7 +126,7 @@ private abbrev FaceCone := Join PointCat.{u} FaceCospan.{u}
 private def squareFunctor {a b : Index.{u}} (g : a ⟶ b) :
     FaceCone.{u} ⥤ Index.{u} :=
   coneToSquarePoset ⋙ squarePosetToProd ⋙
-    (𝟭 Interval.{u}).prod (edgeFunctor g) ⋙ Functor.uncurry.obj arrowCurried.{u}
+    (𝟭 (ULift.{u} (Fin 2))).prod (edgeFunctor g) ⋙ Functor.uncurry.obj arrowCurried.{u}
 
 private abbrev edge {a b : Index.{u}} (g : a ⟶ b) : (Δ[1] : SSet.{u}) ⟶ nerve Index.{u} :=
   SSet.yonedaEquiv.symm (ComposableArrows.mk₁ g)
@@ -140,8 +140,9 @@ private theorem square_eq {a b : Index.{u}} (g : a ⟶ b) :
       ((Δ[1] : SSet.{u}) ◁ ((stdSimplex.isoNerve.{u} 1).hom ≫ nerveMap (edgeFunctor g))) ≫
           arrow =
         ((stdSimplex.isoNerve.{u} 1).hom ⊗ₘ (stdSimplex.isoNerve.{u} 1).hom) ≫
-          nerveProdComparison Interval.{u} Interval.{u} ≫
-            nerveMap ((𝟭 Interval.{u}).prod (edgeFunctor g) ⋙ Functor.uncurry.obj arrowCurried.{u}) :=
+          nerveProdComparison (ULift.{u} (Fin 2)) (ULift.{u} (Fin 2)) ≫
+            nerveMap ((𝟭 (ULift.{u} (Fin 2))).prod (edgeFunctor g) ⋙
+              Functor.uncurry.obj arrowCurried.{u}) :=
     rfl
   rw [h, ← Category.assoc ((stdSimplex.isoNerve.{u} 1).hom ⊗ₘ (stdSimplex.isoNerve.{u} 1).hom),
     tensorHom_isoNerve_comp_nerveProdComparison, Category.assoc]

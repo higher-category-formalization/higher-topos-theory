@@ -199,6 +199,43 @@ theorem isEquivalenceEdge_transformationEdge_iff_of_isColimitDiagram {K : SSet.{
     functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
   exact ⟨i⟩
 
+/-! ### Edges of functor categories -/
+
+section Edges
+
+variable {K C : SSet.{v}} {F G : ((ihom K).obj C) _⦋0⦌} (e : Edge F G)
+
+/-- The transpose of an edge of `Fun(K, C)`, a transformation of diagrams. -/
+private abbrev edgeTransformation : K ⊗ (Δ[1] : SSet.{v}) ⟶ C :=
+  uncurry (SSet.yonedaEquiv.symm e.edge)
+
+private theorem uncurry_vertex (F : ((ihom K).obj C) _⦋0⦌) :
+    uncurry (SSet.yonedaEquiv.symm F) =
+      fst K (Δ[0] : SSet.{v}) ≫ (functionSpaceVertexEquiv K C).symm F := by
+  obtain ⟨F, rfl⟩ := (functionSpaceVertexEquiv K C).surjective F
+  rw [Equiv.symm_apply_apply]
+  exact uncurry_functionSpaceVertex F
+
+private theorem ι₀_edgeTransformation :
+    ι₀ ≫ edgeTransformation e = (functionSpaceVertexEquiv K C).symm F := by
+  have h : (ι₀ : K ⟶ K ⊗ (Δ[1] : SSet.{v})) =
+      lift (𝟙 _) (stdSimplex.isTerminalObj₀.from _) ≫ (_ ◁ stdSimplex.δ (1 : Fin 2)) := by
+    rw [lift_whiskerLeft, stdSimplex.δ_one_eq_const, SSet.comp_const]
+    rfl
+  rw [edgeTransformation, h, Category.assoc, ← uncurry_natural_left, e.δ_one_yonedaEquiv_symm,
+    uncurry_vertex, lift_fst_assoc, Category.id_comp]
+
+private theorem ι₁_edgeTransformation :
+    ι₁ ≫ edgeTransformation e = (functionSpaceVertexEquiv K C).symm G := by
+  have h : (ι₁ : K ⟶ K ⊗ (Δ[1] : SSet.{v})) =
+      lift (𝟙 _) (stdSimplex.isTerminalObj₀.from _) ≫ (_ ◁ stdSimplex.δ (0 : Fin 2)) := by
+    rw [lift_whiskerLeft, stdSimplex.δ_zero_eq_const, SSet.comp_const]
+    rfl
+  rw [edgeTransformation, h, Category.assoc, ← uncurry_natural_left, e.δ_zero_yonedaEquiv_symm,
+    uncurry_vertex, lift_fst_assoc, Category.id_comp]
+
+end Edges
+
 /-! ### Stalks -/
 
 section Definition
@@ -237,31 +274,19 @@ choices of the colimits and of the induced map. For sheaves of spaces they exist
   ∀ Q, IsStalkTransformation f x Q →
     IsEquivalenceEdge (transformationEdge Q (simplicialRightConeVertex _))
 
-/-- The transpose of a sheaf, as a vertex of `Shv(X; C)`, is its diagram. -/
-private theorem uncurry_vertex (F : (sheavesOfSpace X C : SSet.{v}) _⦋0⦌) :
-    uncurry (SSet.yonedaEquiv.symm F ≫ (sheavesOfSpace X C).ι) =
-      fst (nerve (Opens X)ᵒᵖ) (Δ[0] : SSet.{v}) ≫ sheafDiagram F := by
-  refine Eq.trans (congrArg uncurry ?_) (uncurry_functionSpaceVertex (sheafDiagram F))
-  rw [sheafDiagram, Equiv.apply_symm_apply, SSet.yonedaEquiv_symm_comp]
-  rfl
+private theorem sheafTransformation_eq (f : Edge F G) :
+    sheafTransformation f = edgeTransformation (f.map (sheavesOfSpace X C).ι) := by
+  rw [sheafTransformation, edgeTransformation, Edge.map_edge, SSet.yonedaEquiv_symm_comp]
 
 /-- The source of `sheafTransformation f` is the diagram of `F`. -/
 theorem ι₀_sheafTransformation (f : Edge F G) : ι₀ ≫ sheafTransformation f = sheafDiagram F := by
-  have h : (ι₀ : nerve (Opens X)ᵒᵖ ⟶ nerve (Opens X)ᵒᵖ ⊗ (Δ[1] : SSet.{v})) =
-      lift (𝟙 _) (stdSimplex.isTerminalObj₀.from _) ≫ (_ ◁ stdSimplex.δ (1 : Fin 2)) := by
-    rw [lift_whiskerLeft, stdSimplex.δ_one_eq_const, SSet.comp_const]
-    rfl
-  rw [sheafTransformation, h, Category.assoc, ← uncurry_natural_left, ← Category.assoc,
-    f.δ_one_yonedaEquiv_symm, uncurry_vertex, lift_fst_assoc, Category.id_comp]
+  rw [sheafTransformation_eq, ι₀_edgeTransformation]
+  rfl
 
 /-- The target of `sheafTransformation f` is the diagram of `G`. -/
 theorem ι₁_sheafTransformation (f : Edge F G) : ι₁ ≫ sheafTransformation f = sheafDiagram G := by
-  have h : (ι₁ : nerve (Opens X)ᵒᵖ ⟶ nerve (Opens X)ᵒᵖ ⊗ (Δ[1] : SSet.{v})) =
-      lift (𝟙 _) (stdSimplex.isTerminalObj₀.from _) ≫ (_ ◁ stdSimplex.δ (0 : Fin 2)) := by
-    rw [lift_whiskerLeft, stdSimplex.δ_zero_eq_const, SSet.comp_const]
-    rfl
-  rw [sheafTransformation, h, Category.assoc, ← uncurry_natural_left, ← Category.assoc,
-    f.δ_zero_yonedaEquiv_symm, uncurry_vertex, lift_fst_assoc, Category.id_comp]
+  rw [sheafTransformation_eq, ι₁_edgeTransformation]
+  rfl
 
 /-- The value of `sheafTransformation f` at `V` is the map `F(V) ⟶ G(V)`. -/
 theorem transformationEdge_sheafTransformation (f : Edge F G) (V : Opens X) :
@@ -521,8 +546,9 @@ theorem HasCoveringDimLE.isIso_homMk_iff_forall_isStalkEquivalence [T2Space X] [
 /-- **Equivalences are detected on every basis.** Let `X` be a paracompact Hausdorff space of finite
 covering dimension and `B` a basis of the topology. If `F(V) ⟶ G(V)` is an equivalence for every `V`
 in `B`, then `F ⟶ G` is an equivalence. In contrast to `isIso_homMk_of_forall_mem_basis` the basis
-need not be closed under intersections. Without a condition on `X` this fails, see
-[HTT Counterexample 6.5.4.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=704). -/
+need not be closed under intersections. Without a condition on `X` this fails. In
+[HTT Counterexample 6.5.4.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=704), on the
+Hilbert cube, the sheaf has values in `k`-modules, and one passes to the underlying spaces. -/
 theorem HasCoveringDimLE.isIso_homMk_of_isBasis [T2Space X] [ParacompactSpace X] {n : ℕ}
     (hX : HasCoveringDimLE X n) {f : Edge F G} {B : Set (Opens (ULift.{u + 1} X))}
     (hB : Opens.IsBasis B) (hf : ∀ V ∈ B, IsIso (homMk (sheafValueMap f V))) : IsIso (homMk f) :=
@@ -533,7 +559,10 @@ theorem HasCoveringDimLE.isIso_homMk_of_isBasis [T2Space X] [ParacompactSpace X]
 
 /-- **Stalks detect equivalences**, for a space, not necessarily Hausdorff, all of whose open
 subsets are paracompact and normal of finite covering dimension. The dimensions need not have a
-common bound. -/
+common bound. This is relevant only if `X` is not Hausdorff, since otherwise the dimension of `X` is
+a common bound (`HasCoveringDimLE.opens`). Without a common bound
+[HTT Corollary 7.2.1.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=742) does not apply
+directly. -/
 theorem isIso_homMk_iff_forall_isStalkEquivalence [∀ U : Opens X, NormalSpace U]
     [∀ U : Opens X, ParacompactSpace U] (hX : ∀ U : Opens X, ∃ n : ℕ, HasCoveringDimLE U n)
     {f : Edge F G} : IsIso (homMk f) ↔ ∀ x, IsStalkEquivalence f x :=

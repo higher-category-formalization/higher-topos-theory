@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter1.ReedyFactorizationNerve
+import HigherToposTheory.Chapter1.ReedyStagePushout
 import HigherToposTheory.Chapter4.Idempotents
 import Mathlib.Algebra.Order.SuccPred
 import Mathlib.CategoryTheory.SingleObj
@@ -244,6 +245,63 @@ example : e.{0} ≠ 𝟙 X ∧
     IsWeaklyContractible (nerve (retractFiltration.EarlierFactorization secondStage e.{0})) := by
   let T := EarlierFactorization.mk r i r_comp_i y_earlier
   exact ⟨e_ne_id, isWeaklyContractible_earlierFactorization_iff.mpr ⟨T⟩⟩
+
+open scoped CategoryTheory.Join
+
+private theorem retract_distinguished_id (A : WalkingRetract) (g : A ⟶ A) :
+    retractReedy.left g ∨ retractReedy.right g → g = 𝟙 _ := by
+  intro hg
+  cases A
+  · rcases hom_X_X g with h | h
+    · exact h
+    · subst g
+      rcases hg with ⟨s, hs⟩ | ⟨s, hs⟩
+      · rcases hom_X_X s with h | h
+        · exact (e_ne_id (by simpa only [h, Category.id_comp] using hs)).elim
+        · exact (e_ne_id (by simpa only [h, e_comp_e] using hs)).elim
+      · rcases hom_X_X s with h | h
+        · exact (e_ne_id (by simpa only [h, Category.comp_id] using hs)).elim
+        · exact (e_ne_id (by simpa only [h, e_comp_e] using hs)).elim
+  · exact hom_Y_Y g
+
+private theorem adjoined_X : retractFiltration.{0}.adjoined secondStage.{0} = X :=
+  retractFiltration.{0}.stage.symm_apply_apply X
+
+private noncomputable def stageE : retractFiltration.{0}.Endo secondStage.{0} :=
+  eqToHom adjoined_X ≫ e ≫ eqToHom adjoined_X.symm
+
+private theorem conjugate_nonidentity {A B : WalkingRetract} (h : A = B)
+    {x : B ⟶ B} (hx : x ≠ 𝟙 B) : eqToHom h ≫ x ≫ eqToHom h.symm ≠ 𝟙 A := by
+  subst B
+  simpa using hx
+
+private theorem stageE_ne : stageE ≠ 𝟙 _ := conjugate_nonidentity adjoined_X e_ne_id
+
+/-- The actual special-face inclusion for the single nonidentity endomorphism of the retract. -/
+example : SSet.categoricalEquivalences (retractFiltration.{0}.wordBoundaryMap secondStage.{0} [stageE]) :=
+  retractFiltration.{0}.categoricalEquivalence_wordBoundaryMap secondStage.{0} stageE [] stageE_ne
+    (retract_distinguished_id _)
+
+/-- The canonical map of the one-letter cell sends the edge between its two distinguished
+vertices to the original nonidentity endomorphism. -/
+example :
+    let F := retractFiltration.{0}
+    let β := secondStage.{0}
+    let fs : List (F.Endo β) := [stageE]
+    let s₀ : Join Star.{0} (F.EarlierFactorization β stageE) := .left ⟨0⟩
+    let s₁ : Join Star.{0} (F.Outgoing β) := .left ⟨0⟩
+    let arrow : (Join.right (Join.left s₀) : Join (F.Incoming β) (F.wordTail β fs)) ⟶
+      Join.right (Join.right s₁) := (Join.inclRight _ _).map (Join.edge s₀ s₁)
+    (F.wordFunctor β fs).map arrow = F.stageEndo β stageE := by
+  dsimp
+  apply ObjectProperty.hom_ext
+  change stageE ≫ 𝟙 _ = stageE
+  exact Category.comp_id _
+
+example :
+    letI := joyalModelCategory.{0}
+    IsHomotopyPushout (retractFiltration.{0}.stageSquare secondStage.{0}) :=
+  retractFiltration.{0}.stage_homotopyPushout secondStage.{0} (retract_distinguished_id _)
 
 end WalkingRetract
 

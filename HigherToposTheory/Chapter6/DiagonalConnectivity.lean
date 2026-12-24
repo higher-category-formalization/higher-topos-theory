@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter6.IteratedConstantCones
 public import HigherToposTheory.Chapter6.ConnectivityInvariance
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
-import HigherToposTheory.Chapter7.LocalBoundaryFillers
 import all HigherToposTheory.Chapter4.FiniteCofinalDesingularization
 import all HigherToposTheory.Chapter6.SliceConnectivity
 import all HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps

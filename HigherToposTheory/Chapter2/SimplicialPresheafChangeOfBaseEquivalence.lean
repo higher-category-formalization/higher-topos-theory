@@ -921,7 +921,7 @@ private theorem diagUnitAt_free (i : B ⟶ D) (x y : B) (K : SSet.{u}) :
       have h1 : eHomEquiv SSet.{u} (T.generator (op x) K ≫ (K ◁ i.map x x)) =
           eId SSet.{u} (op x) ≫ T.unit K (op x ⟶[SSet.{u}] op x) ≫
             eHomWhiskerLeft SSet.{u} K (K ◁ i.map x x) := by
-        rw [EnrichedTensors.element_postcomp, EnrichedTensors.generator, Equiv.apply_symm_apply,
+        rw [eHomEquiv_comp_eHomWhiskerLeft, EnrichedTensors.generator, Equiv.apply_symm_apply,
           Category.assoc]
       have h2 : eHomEquiv SSet.{u} (T.generator (op (i.obj x)) K) =
           eId SSet.{u} (op (i.obj x)) ≫ T.unit K (op (i.obj x) ⟶[SSet.{u}] op (i.obj x)) :=

@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter1.AccessibleSubcategoryInverseImage
 public import HigherToposTheory.Chapter1.PerfectIsomorphisms
+import HigherToposTheory.Chapter1.PresentableArrowCategories
 import Mathlib.CategoryTheory.Limits.Comma
 import Mathlib.CategoryTheory.Presentable.Comma
 import Mathlib.CategoryTheory.Presentable.Finite
@@ -24,22 +25,12 @@ universe w v₁ v₂ u₁ u₂
 
 namespace HigherToposTheory
 
-private theorem isLocallyPresentable_arrow (C : Type u₁) [Category.{v₁} C]
-    [IsLocallyPresentable.{w} C] : IsLocallyPresentable.{w} (Arrow C) := by
-  obtain ⟨κ, _, _⟩ := IsLocallyPresentable.exists_cardinal.{w} C
-  let h : IsCardinalAccessibleCategory (Arrow C) κ := inferInstance
-  let : HasCardinalFilteredGenerator (Arrow C) κ := h.toHasCardinalFilteredGenerator
-  exact ⟨⟨κ, inferInstance, {}⟩⟩
-
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
 private theorem preservesFilteredColimits_mapArrow [HasColimitsOfSize.{w,w} C] (F : C ⥤ D)
     [PreservesFilteredColimitsOfSize.{w,w} F] :
     PreservesFilteredColimitsOfSize.{w,w} F.mapArrow where
-  preserves_filtered_colimits J _ _ := by
-    refine ⟨fun {_} ↦ ⟨fun {_} h ↦ ⟨Comma.fstSndJointlyReflectColimit ?_ ?_⟩⟩⟩
-    · exact isColimitOfPreserves (Arrow.leftFunc ⋙ F) h
-    · exact isColimitOfPreserves (Arrow.rightFunc ⋙ F) h
+  preserves_filtered_colimits _ _ _ := preservesColimitsOfShape_mapArrow F
 
 attribute [local instance] Cardinal.fact_isRegular_aleph0
 

@@ -1,10 +1,12 @@
 module
 
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
+import HigherToposTheory.Chapter6.ToposAdjointFunctors
 
 /-!
 The module on the geometric morphism of a slice gives the public names on slices of ∞-topoi. Slices
-of slices are found without further imports.
+of slices are found without further imports. The adjoint functor theorem for ∞-topoi is in its own
+module.
 -/
 
 open CategoryTheory HigherToposTheory SSet
@@ -17,7 +19,8 @@ example : List Lean.Name :=
     ``IsInfinityTopos.of_categoricalEquivalences, ``IsInfinityTopos.hasSmallUniversalColimits,
     ``IsInfinityTopos.exists_rightAdjoints_slice, ``IsInfinityTopos.exists_geometricMorphism_slice,
     ``exists_rightAdjoint_simplicialOvercategoryProjection,
-    ``IsQuasicategoryLeftAdjoint.exists_rightAdjoint_pullback_fst]
+    ``IsQuasicategoryLeftAdjoint.exists_rightAdjoint_pullback_fst,
+    ``IsInfinityTopos.exists_rightAdjoint]
 
 -- A geometric morphism from an iterated slice.
 example {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) (y : X _⦋0⦌)

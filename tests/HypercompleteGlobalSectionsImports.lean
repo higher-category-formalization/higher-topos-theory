@@ -30,4 +30,5 @@ example : List Lean.Name := [
   ``exists_isColimitDiagram_sheavesOfSpace_of_strict,
   ``exists_isColimitDiagram_hypercompletion_sequences,
   ``not_isSmallKappaContinuous_hypercompletion_sequences,
+  ``exists_not_isColimitDiagram_compactTestCone_hypercompletion_sequences,
   ``not_isCompactObject_hypercompletion_sequences]

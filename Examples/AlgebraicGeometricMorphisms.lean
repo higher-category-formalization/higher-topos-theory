@@ -88,14 +88,14 @@ theorem isEmpty_hom_inclusionVertex {a b : Bool} (h : a ≠ b) :
       (homMk (overVertexEdgeStruct twoPoints (inclusionVertex.{u} b))))).symm
   exact (congrArg ULift.down h₃).symm
 
-/-- **An algebraic morphism whose inverse image is not essentially surjective**: the projection of
-the slice of spaces over the space with two points. -/
+/-- **An étale, hence algebraic, morphism whose inverse image is not essentially surjective**: the
+projection of the slice of spaces over the space with two points. -/
 theorem exists_isAlgebraic_not_essSurj : ∃ π : GeometricMorphism.{u, u + 1}
     (simplicialOvercategory (SSet.const twoPoints : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u}))
       spaces.{u},
-    π.IsAlgebraic ∧ ¬ (mapHomotopyCategory π.inverseImage).EssSurj := by
+    π.IsEtale ∧ π.IsAlgebraic ∧ ¬ (mapHomotopyCategory π.inverseImage).EssSurj := by
   obtain ⟨π, hπ, hE⟩ := isInfinityTopos_spaces.exists_isEtale_slice twoPoints.{u}
-  refine ⟨π, hE.isAlgebraic, fun h ↦ ?_⟩
+  refine ⟨π, hE, hE.isAlgebraic, fun h ↦ ?_⟩
   have : spaces.{u}.Quasicategory := isInfinityTopos_spaces.quasicategory_ambient
   have := quasicategory_simplicialOvercategory
     (SSet.const twoPoints : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})
@@ -183,9 +183,9 @@ private theorem emptyToPoint_vertex (s : Fin 2) :
     (Iso.hom_inv_id_app_apply (stdSimplex.isoNerve.{u + 1} 1) (op ⦋0⦌) _)
 
 /-- The arrow `∅ ⟶ *` is not equivalent to an identity. -/
-theorem not_essSurj_constant : ¬ (mapHomotopyCategory constant.{u}).EssSurj := by
-  intro h
-  obtain ⟨K, ⟨i⟩⟩ := h.mem_essImage (HomotopyCategory.mk emptyToPoint.{u})
+theorem not_essentialImageProperty_emptyToPoint :
+    ¬ essentialImageProperty constant.{u} (HomotopyCategory.mk emptyToPoint) := by
+  rintro ⟨K, ⟨i⟩⟩
   induction K using HomotopyCategory.rec with | mk K => ?_
   let j (s : Fin 2) := (mapHomotopyCategory (evalAtVertex (vertex.{u} s) spaces.{u})).mapIso i
   have hK : (evalAtVertex (vertex.{u} 0) spaces.{u}).app (op ⦋0⦌) (constant.app (op ⦋0⦌) K) =
@@ -216,6 +216,9 @@ theorem not_essSurj_constant : ¬ (mapHomotopyCategory constant.{u}).EssSurj := 
         eqToHom (congrArg HomotopyCategory.mk h₀)
   exact (π₀DiscreteKanEquiv PEmpty.{u + 1} (spacesπ₀.map φ
     ((π₀DiscreteKanEquiv PUnit.{u + 1}).symm ⟨⟩))).elim
+
+theorem not_essSurj_constant : ¬ (mapHomotopyCategory constant.{u}).EssSurj :=
+  fun h ↦ not_essentialImageProperty_emptyToPoint (h.mem_essImage _)
 
 /-- **A geometric morphism which is not algebraic.** The functor `K ↦ (id : K ⟶ K)` is the inverse
 image of a geometric morphism from the ∞-topos of arrows of spaces to the ∞-topos of spaces. This

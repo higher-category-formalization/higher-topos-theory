@@ -149,6 +149,29 @@ private theorem sheafRestriction_strict_edge {V U : Opens (ULift.{u + 1} X)} (h 
   exact congrArg ((ordinaryToSimplicialNerve KanCat.{u}).app (op ⦋1⦌))
     (ComposableArrows.ext₁ rfl rfl rfl)
 
+/-- **Local fillers of a strict sheaf.** Let the sheaf be given by a presheaf `F` of Kan complexes.
+Suppose that maps from the boundary of the `k`-simplex to the sections of the sheaf over `U` extend
+to the simplex near `x`. Then maps from the boundary to the simplicial set `F(U)` extend near `x` as
+well. -/
+theorem exists_boundary_filler_of_sheafSections {k : ℕ} {U : Opens (ULift.{u + 1} X)} {x : X}
+    (h : ∀ g : (∂Δ[k] : SSet.{u}) ⟶ sheafSections (sheafOfDiagram _ hs) U,
+      ∃ (W : Opens (ULift.{u + 1} X)) (hWU : W ≤ U), ULift.up x ∈ W ∧
+        ∃ φ : (Δ[k] : SSet.{u}) ⟶ sheafSections (sheafOfDiagram _ hs) W,
+          (SSet.boundary k).ι ≫ φ = g ≫ sheafSectionsRestriction _ hWU)
+    (g : (∂Δ[k] : SSet.{u}) ⟶
+      F.obj (op ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr U))) :
+    ∃ (W : Opens X) (hWU : W ≤ (Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr U), x ∈ W ∧
+      ∃ φ : (Δ[k] : SSet.{u}) ⟶ F.obj (op W),
+        (SSet.boundary k).ι ≫ φ = g ≫ F.map (homOfLE hWU).op := by
+  let φ := (Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr
+  obtain ⟨g', hg'⟩ := exists_extension_of_edge (SSet.boundary k).ι
+    (x := sheafValue (sheafOfDiagram _ hs) U) (A := (strictKanDiagram F hF).obj (op (φ U)))
+    (by rw [sheafValue, sheafDiagram_sheafOfDiagram]; exact strictPresheafDiagram_vertex _ F hF U) g
+  obtain ⟨W, hWU, hxW, e⟩ := h g'
+  exact ⟨φ W, φ.monotone hWU, hxW, hg'
+    (by rw [sheafValue, sheafDiagram_sheafOfDiagram]; exact strictPresheafDiagram_vertex _ F hF W)
+    _ _ (sheafRestriction_strict_edge hWU) e⟩
+
 /-- **Connectivity gives local connectivity.** Let `F` be a presheaf of Kan complexes on `X` whose
 diagram is a sheaf. If the map from `F` to a final object of `Shv(X)` is `n`-connective, then for
 every open subset `U`, every `k ≤ n` and every map `g : ∂Δ[k] ⟶ F(U)` there is an open cover of `U`
@@ -164,15 +187,8 @@ theorem IsNConnective.isLocallyConnective
       ∃ h : (Δ[k] : SSet.{u}) ⟶ F.obj (op W),
         (SSet.boundary k).ι ≫ h = g ≫ F.map (homOfLE hWU).op := by
     obtain ⟨U, rfl⟩ := φ.surjective U
-    obtain ⟨g', hg'⟩ := exists_extension_of_edge (SSet.boundary k).ι
-      (x := sheafValue (sheafOfDiagram _ hs) U) (A := (strictKanDiagram F hF).obj (op (φ U)))
-      (by rw [sheafValue, sheafDiagram_sheafOfDiagram]; exact strictPresheafDiagram_vertex _ F hF U)
-      g
-    obtain ⟨W, hWU, hxW, h⟩ := hf.exists_local_boundary_filler ht (by exact_mod_cast hk) g'
-      (x := ULift.up x.1) x.2
-    exact ⟨φ W, φ.monotone hWU, hxW, hg'
-      (by rw [sheafValue, sheafDiagram_sheafOfDiagram]; exact strictPresheafDiagram_vertex _ F hF W)
-      _ _ (sheafRestriction_strict_edge hWU) h⟩
+    exact exists_boundary_filler_of_sheafSections
+      (fun g' ↦ hf.exists_local_boundary_filler ht (by exact_mod_cast hk) g' x.2) g
   choose W hWU hxW h hh using key
   exact ⟨U, W, hWU, fun x hx ↦ Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxW ⟨x, hx⟩⟩, fun x ↦ ⟨h x, hh x⟩⟩
 

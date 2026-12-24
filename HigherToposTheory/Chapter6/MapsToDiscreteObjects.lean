@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 public import HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
 import HigherToposTheory.Chapter5.DiagramsIntoTruncated
 import HigherToposTheory.Chapter6.SlicePullbacks
-import HigherToposTheory.Chapter7.LocalBoundaryFillers
 import all LeanFormalizations.Quasicategories.ArrowHomotopyComparison
 import all LeanFormalizations.Quasicategories.CylinderMappingComponents
 import all HigherToposTheory.Chapter1.CubicalBoundaryLifting

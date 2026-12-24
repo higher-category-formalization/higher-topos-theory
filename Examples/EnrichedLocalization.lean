@@ -16,6 +16,8 @@ Localizing the simplicial category `[1]` at its nonidentity arrow gives a simpli
 category weakly equivalent to the walking isomorphism. The arrow is not invertible in the
 homotopy category of `[1]`, so `[1] ⟶ [1][W⁻¹]` is not a weak equivalence, and the identity
 of `[1]` does not factor through it in the homotopy category of simplicial categories.
+The model structure of HTT Proposition A.3.2.4 on simplicial categories, its left
+properness and the invertibility hypothesis are assumed here.
 
 The second example has all morphisms of sets as weak equivalences of the base. All
 hypotheses of the localization theorems hold there, including the invertibility hypothesis.
@@ -67,7 +69,6 @@ example (M : ModelCategory A) (hMonoidal : (weakEquivalences V).IsMonoidal)
     {J : Type} {L R : J → V} (a : ∀ j, L j ⟶ R j) :
     letI := M
     letI := hMonoidal
-    haveI : HasCoproducts.{0} A := EnrichedCoproducts.hasCoproducts
     weakSaturation.{0} (ofHoms a) = cofibrations V →
     cofibrations A = weakSaturation.{0} (ofHoms (enrichedGenerator.{0,0,1} L R a)) →
     weakEquivalences A = enrichedWeakEquivalences V →
@@ -80,7 +81,6 @@ example (M : ModelCategory A) (hMonoidal : (weakEquivalences V).IsMonoidal)
           (toHoEnrichedCat V).map (toEnrichedLocalization i arrow) ≫ χ = 𝟙 _ := by
   let := M
   let := hMonoidal
-  have : HasCoproducts.{0} A := EnrichedCoproducts.hasCoproducts
   intro hI hC hW hProper hInvert
   have : IsCofibrant (𝟙_ V) := (cofibration_iff _).2 (inferInstanceAs (Mono (initial.to (𝟙_ V))))
   have : IsCofibrant interval := isCofibrant_walkingArrow_unit a hI hC
@@ -170,8 +170,7 @@ local instance : (weakEquivalences (Type)).IsMonoidal := allWeak_isMonoidal allW
 example : ∃ M : ModelCategory (EnrichedCat.{0,1,0} (Type)), letI := M
     IsLeftProper (EnrichedCat.{0,1,0} (Type)) ∧
     weakEquivalences (EnrichedCat.{0,1,0} (Type)) = enrichedWeakEquivalences (Type) ∧
-    EnrichedInvertibility (V := Type) ∧ IsCofibrant (walkingArrow.{0} (𝟙_ (Type))) ∧
-    HasCoproducts.{0} (EnrichedCat.{0,1,0} (Type)) := by
+    EnrichedInvertibility (V := Type) ∧ IsCofibrant (walkingArrow.{0} (𝟙_ (Type))) := by
   obtain ⟨_, _, _, _, _, M, hP, hC, hW, _⟩ :=
     exists_allWeak_enrichedModelCategory (fun _ : Unit ↦ emptyToPoint) allWeak
   let := M
@@ -182,8 +181,7 @@ example : ∃ M : ModelCategory (EnrichedCat.{0,1,0} (Type)), letI := M
     refine ⟨fun {a b} _ ↦ ?_⟩
     let sq : CommSq (↾PEmpty.elim) emptyToPoint p b := ⟨by ext x; exact x.elim⟩
     exact .mk' ⟨sq.lift, initialIsInitial.hom_ext _ _, sq.fac_right⟩
-  refine ⟨M, hP, hW, ?_, isCofibrant_walkingArrow_unit _ rfl hC,
-    EnrichedCoproducts.hasCoproducts⟩
+  refine ⟨M, hP, hW, ?_, isCofibrant_walkingArrow_unit _ rfl hC⟩
   intro C f _ _
   rw [weakEquivalence_iff, hW, enrichedWeakEquivalences_iff_nonempty allWeak]
   exact ⟨fun ⟨x⟩ ↦ ⟨(pushout.inr (walkingArrowToIsomorphism (Type)) f).obj x⟩,
