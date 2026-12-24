@@ -8,7 +8,27 @@ import all HigherToposTheory.Chapter4.DiagramSectionTransport
 import all HigherToposTheory.Chapter7.EilenbergMacLaneObjects
 
 /-!
-# Eilenberg-MacLane objects as group objects
+# Eilenberg-MacLane objects of degree `m + 1` are group objects of those of degree `m`
+
+This is the inductive step in the proof of
+[HTT Proposition 7.2.2.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=746) (April 9, 2017,
+printed p. 728): Lemmas 7.2.2.10 and 7.2.2.11 give an equivalence
+`EM_{m+1}(X) ≃ Grp(EM_m(X))` for an ∞-topos `X`.
+
+- `loopGroupObject C : C_* ⟶ Grp(C_*)` takes a pointed object `1 ⟶ X` to its loop object `ΩX` with
+  its group structure: the Čech nerve of `1 ⟶ X`, followed by the section `Grp(C) ⟶ Grp(C_*)` of
+  Lemma 7.2.2.10. Its value in degree `1` is the loop functor `loopObject C : C_* ⟶ C_*`.
+- `eilenbergMacLaneToGroupObjects hC m : EM_{m+1}(C) ⟶ Grp(EM_m(C))` is the restriction of
+  `loopGroupObject` (`eilenbergMacLaneToGroupObjects_ι`). Here `Grp(EM_m(C))` consists of the group
+  objects of the ∞-category `EM_m(C)`. Its value in degree `1` is the loop object
+  (`eilenbergMacLaneToGroupObjects_evaluation`).
+- `ConnectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects` and
+  `IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects`: this functor is a
+  categorical equivalence if every groupoid object is effective (HTT Theorem 6.1.0.6).
+- `isIso_groupObjectsEilenbergMacLaneComparison`: `Grp(EM_m(C))` is isomorphic to the full
+  subcategory `eilenbergMacLaneGroupObjects C m` of `Grp(C_*)` used for Lemma 7.2.2.11 (2). By
+  Corollary 7.2.2.6 a simplicial object of `EM_m(C)` is a group object there if and only if it is
+  one of `C_*` (`ConnectivityAmbient.isGroupObject_eilenbergMacLaneObjects_iff`).
 -/
 
 public section
@@ -213,7 +233,8 @@ theorem ConnectivityAmbient.loopGroupObject_mem_eilenbergMacLaneGroupObjects_iff
 degree `m + 1` to its loop group, with target the group objects of `C_*` whose terms are
 Eilenberg-MacLane objects of degree `m`. -/
 @[expose] def eilenbergMacLaneLoopGroup {C : SSet.{u}} (hC : ConnectivityAmbient C) (m : ℕ) :
-    (eilenbergMacLaneObjects C (m + 1) : SSet.{u}) ⟶ (eilenbergMacLaneGroupObjects C m : SSet.{u}) :=
+    (eilenbergMacLaneObjects C (m + 1) : SSet.{u}) ⟶
+      (eilenbergMacLaneGroupObjects C m : SSet.{u}) :=
   letI := hC.quasicategory
   Subcomplex.lift
     (Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects (m + 1)) ≫
@@ -369,13 +390,16 @@ def groupObjectsEilenbergMacLaneComparison {C : SSet.{u}} (hC : ConnectivityAmbi
             (pointedObjects C : SSet.{u})
               (((ihom (simplexCategoryNerve.{u}).op).map j).app (op ⦋0⦌) x.1)).degree k)).1
       rw [h]
-      refine ⟨(hC.isGroupObject_eilenbergMacLaneObjects_iff m _).1 ((mem_groupObjects_obj_zero_iff _).1 x.2), fun k ↦ ?_⟩
+      refine ⟨(hC.isGroupObject_eilenbergMacLaneObjects_iff m _).1
+        ((mem_groupObjects_obj_zero_iff _).1 x.2), fun k ↦ ?_⟩
       rw [SimplicialObjectIn.degree_comp, SSet.yonedaEquiv_comp]
       exact mem_eilenbergMacLaneObjects_iff.1
         (SSet.yonedaEquiv ((simplicialObjectVertexEquiv _ x.1).degree k)).2)
 
+/-- The comparison is postcomposition with the inclusion `EM_m(C) ⊆ C_*`. -/
 @[reassoc]
-theorem groupObjectsEilenbergMacLaneComparison_ι {C : SSet.{u}} (hC : ConnectivityAmbient C) (m : ℕ) :
+theorem groupObjectsEilenbergMacLaneComparison_ι {C : SSet.{u}} (hC : ConnectivityAmbient C)
+    (m : ℕ) :
     groupObjectsEilenbergMacLaneComparison hC m ≫ (eilenbergMacLaneGroupObjects C m).ι =
       (groupObjects _).ι ≫ (ihom (simplexCategoryNerve.{u}).op).map
         (Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m)) :=
@@ -383,7 +407,8 @@ theorem groupObjectsEilenbergMacLaneComparison_ι {C : SSet.{u}} (hC : Connectiv
 
 /-- `Grp(EM_m(C))` is isomorphic to the full subcategory of `Grp(C_*)` of group objects whose terms
 are Eilenberg-MacLane objects of degree `m`. -/
-theorem isIso_groupObjectsEilenbergMacLaneComparison {C : SSet.{u}} (hC : ConnectivityAmbient C) (m : ℕ) :
+theorem isIso_groupObjectsEilenbergMacLaneComparison {C : SSet.{u}} (hC : ConnectivityAmbient C)
+    (m : ℕ) :
     IsIso (groupObjectsEilenbergMacLaneComparison hC m) := by
   let j := Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects (C := C) m)
   let K := (simplexCategoryNerve.{u}).op

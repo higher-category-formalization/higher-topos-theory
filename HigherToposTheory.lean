@@ -1840,6 +1840,7 @@ public import HigherToposTheory.Chapter6.TruncationConnectivityDescent
 public import HigherToposTheory.Chapter7.ConnectedPointedObjects
 public import HigherToposTheory.Chapter7.CechNerveEilenbergMacLane
 public import HigherToposTheory.Chapter7.EilenbergMacLaneGroupObjects
+public import HigherToposTheory.Chapter7.EilenbergMacLaneDelooping
 public import HigherToposTheory.Chapter5.AdjunctionFullSubcategories
 public import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
 public import HigherToposTheory.Chapter6.TruncatedPresheafColimits
