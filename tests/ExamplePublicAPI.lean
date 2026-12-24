@@ -105,6 +105,41 @@ example : List Lean.Name := [
   ``isSmallKappaCompact_diagramPoint_of_vertexwise,
   ``HasSmallKappaFilteredColimits.diagramCategory,
   ``HasSmallKappaFilteredColimits.preserves_diagramRestriction]
+-- GroupObjects
+example : List Lean.Name := [
+  ``IsGroupObject,
+  ``IsPointedObject,
+  ``groupObjects,
+  ``mem_groupObjects_obj_zero_iff,
+  ``faceProductDiagram,
+  ``isGroupObject_iff_isProductDiagram,
+  ``IsGroupObject.comp_of_preservesFiniteProductDiagrams,
+  ``SimplicialObjectIn.degree_const,
+  ``AdmitsFiniteProducts,
+  ``IsStableUnderFiniteProductDiagrams,
+  ``isGroupObject_fullSubcategory_iff]
+-- OrdinaryGroupObjects
+example : List Lean.Name := [
+  ``nerveSimplicialObject,
+  ``isGroupObject_nerveSimplicialObject_iff,
+  ``joinCone_pt,
+  ``faceFanFunctor_obj_left,
+  ``faceFanFunctor_obj_left_face,
+  ``faceFanFunctor_obj_right_face]
+-- OrdinaryNerveCones
+example : List Lean.Name := [
+  ``coneNerveDiagram,
+  ``isLimitDiagram_coneNerveDiagram_whisker_iff,
+  ``isLimitDiagram_coneNerveDiagram_pullbackCone_iff,
+  ``isProductDiagram_emptyProductCone_nerve_iff,
+  ``emptyProductCone]
+-- NerveGroupObjects
+example : List Lean.Name := [
+  ``nerveGrpToGroupObjects,
+  ``groupObjectsToNerveGrp,
+  ``groupObjectsUnderlying,
+  ``areHomotopic_nerveGrpToGroupObjects_comp,
+  ``areHomotopic_nerveGrpToGroupObjects_underlying]
 
 -- IdempotentCompleteSlices
 example : List Lean.Name := [``idempotentComplete_slices]
@@ -1233,6 +1268,30 @@ example : List Lean.Name :=
     ``HigherToposTheory.markedStraighteningProductPointComparison,
     ``HigherToposTheory.markedStraighteningProductPointComparison_cartesianEquivalence,
     ``HigherToposTheory.markedStraighteningProductPointComparison_natural_right]
+-- CechNerveEilenbergMacLane (HTT Proposition 6.2.3.17 and Lemma 7.2.2.11)
+example : List Lean.Name :=
+  [``isTruncatedMorphism_iff_of_pullbackSquare_effectiveEpimorphism,
+    ``connectedPointedObjects, ``arrowVertexOfEdge_mem_connectedPointedObjects_iff,
+    ``cechUnderlyingGroupoidConnectedPointed,
+    ``ConnectivityAmbient.isEffectiveEpimorphism_pointed_iff_isConnectedObject,
+    ``ConnectivityAmbient.isTruncatedObject_iff_pointed,
+    ``ConnectivityAmbient.isNConnectiveObject_succ_iff_pointed,
+    ``ConnectivityAmbient.isCategoricalEquivalence_cechUnderlyingGroupoid_connectedPointed_effectiveGroupObjects,
+    ``ConnectivityAmbient.exists_loopObject,
+    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_of_isPullbackSquare,
+    ``isTruncatedMorphism_of_pullbackSquare, ``isPullbackSquare_cechSquare,
+    ``IsCechNerveOf.exists_isSquareWithSides_cechSquare,
+    ``IsCechNerveOf.exists_isSquareWithSides_cechSquare_zero,
+    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_of_isCechNerveOf,
+    ``IsInfinityTopos.isEilenbergMacLaneObject_succ_iff_of_isCechNerveOf,
+    ``eilenbergMacLaneGroupObjects, ``mem_eilenbergMacLaneGroupObjects_iff,
+    ``eilenbergMacLaneGroupObjects_le_groupObjects, ``eilenbergMacLaneGroupObjectsForget,
+    ``ConnectivityAmbient.isEilenbergMacLaneObject_succ_iff_cechUnderlyingGroupoid,
+    ``ConnectivityAmbient.exists_eilenbergMacLaneGroupObject_of_isEilenbergMacLaneObject,
+    ``ConnectivityAmbient.exists_isEilenbergMacLaneObject_of_isEffectiveGroupoid,
+    ``ConnectivityAmbient.essImage_cechUnderlyingGroupoid_eilenbergMacLaneObjects,
+    ``IsInfinityTopos.exists_eilenbergMacLaneGroupObject_of_isEilenbergMacLaneObject,
+    ``IsInfinityTopos.essImage_cechUnderlyingGroupoid_eilenbergMacLaneObjects]
 
 -- DuggerPresheafPresentation
 example : List Lean.Name :=
@@ -1608,8 +1667,8 @@ example : List Lean.Name :=
   , ``HasCartesianArrowPushouts
   , ``arrowSquareHorizontal
   , ``arrowSquareVertical
-  , ``presheaves_admitsSmallColimits
-  , ``presheaves_hasSmallUniversalColimits
+  , ``admitsSmallColimits_presheaves
+  , ``PresheafAmbient.hasSmallUniversalColimits
   , ``presheaves_hasCartesianArrowPushouts
   ]
 
@@ -1867,6 +1926,20 @@ example : List Lean.Name :=
     ``HigherToposTheory.liftedNerveRightConeIso,
     ``HigherToposTheory.isCartesianEdge_liftedNerveCocone_spaces]
 
+-- TopologicalLocalizations (HTT 6.2.1.6)
+example : List Lean.Name :=
+  [``HigherToposTheory.IsKappaAccessibleQuasicategory.exists_small_generators,
+    ``HigherToposTheory.IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_isKappaAccessible,
+    ``HigherToposTheory.isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessible_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessible_and_isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isAccessibleOfSize_and_isLeftExact_of_isTopologicalLocalization,
+    ``HigherToposTheory.isLocal_invertedArrows_iff_isIso_unit,
+    ``HigherToposTheory.isLocal_invertedArrows_iff_mem_essImage,
+    ``HigherToposTheory.isSmallKappaContinuous_of_isSmallGeneratedStronglySaturated,
+    ``HigherToposTheory.exists_isKappaCompactObject_of_isKappaAccessibleQuasicategory,
+    ``HigherToposTheory.exists_forall_isKappaCompactObject_of_small]
+
 -- Filtered colimits in left exact localizations (HTT Example 7.3.4.6)
 example : List Lean.Name := [
   ``IsLocalizationEndofunctor.leftExactColimitSection,
@@ -1949,6 +2022,24 @@ example : List Lean.Name :=
     ``HigherToposTheory.isEffectiveHypercovering_of_isCechNerveOf_isFinal,
     ``HigherToposTheory.isEffectiveHypercovering_const_of_isFinal]
 
+-- Topological localizations and sheaves on a site (HTT §6.2.2)
+example : List Lean.Name :=
+  [``IsTopologicalReflectiveSubcategory,
+    ``representableSubobjectClassesEquivSieve,
+    ``monoOfSieve,
+    ``coveringMonos,
+    ``IsSiteSheaf,
+    ``siteSheaves,
+    ``siteSheaves_eq_sheavesOnSite,
+    ``topologyOfClass,
+    ``stronglySaturatedClosure_coveringMonos_topologyOfClass,
+    ``mem_isLocalEquivalence_coveringMonos_monoOfSieve_iff,
+    ``mem_invertedArrows_iff_mem_sieves,
+    ``eq_of_isSiteSheaf_iff,
+    ``isLocalEquivalence_coveringMonos_iff_mem_stronglySaturatedClosure,
+    ``isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves,
+    ``isLeftExact_plus]
+
 -- AccessibleCoproducts (HTT Lemma 5.4.7.1, Definition 5.4.2.1)
 example : List Lean.Name :=
   [``HigherToposTheory.sigmaObjEquiv,
@@ -1992,7 +2083,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.isKappaAccessibleQuasicategory_indObjects,
     ``HigherToposTheory.IsIndKappaAccessible.isKappaAccessibleQuasicategory,
     ``HigherToposTheory.IsIndAccessible.isAccessibleQuasicategory]
-
 -- EfficientGroupoidRelations and OrdinaryEfficientGroupoids (HTT 6.4.3.1, 6.4.3.2, 6.4.3.3)
 example : List Lean.Name := [
   ``groupoidPairCone,
@@ -3276,6 +3366,94 @@ example : List Lean.Name :=
     ``HigherToposTheory.AccessibleFunctorsDefinition.not_isAccessible_nerve_noColimitPoset,
     ``HigherToposTheory.AccessibleFunctorsDefinition.exists_accessibleFunctor_to_nonAccessible]
 
+-- GiraudTheorem (HTT Proposition 6.1.5.3, Theorem 6.1.0.6) and
+-- InfinityToposGiraudAxioms (HTT 5.5.2.4 pullbacks, 6.1.3.9 (1) ⇔ (4) for presentable
+-- quasicategories, presentability of ∞-topoi, 6.1.3.9 (4) and 6.1.0.6 (1) ⇒ (3) for ∞-topoi)
+example : List Lean.Name :=
+  [``HigherToposTheory.exists_finiteLimitPresheafLocalization_of_giraudAxioms,
+    ``HigherToposTheory.isInfinityTopos_of_giraudAxioms,
+    ``HigherToposTheory.giraudAxioms_of_hasColimitDescent,
+    ``HigherToposTheory.isInfinityTopos_of_hasColimitDescent,
+    ``HigherToposTheory.isInfinityTopos_tfae,
+    ``HigherToposTheory.isInfinityTopos_iff_giraudAxioms,
+    ``HigherToposTheory.isInfinityTopos_tfae_isIndPresentableQuasicategory,
+    ``HigherToposTheory.isInfinityTopos_tfae_isIndAccessible,
+    ``HigherToposTheory.IsPresentableQuasicategory.isInfinityTopos_iff_universal_and_cartesianArrowPushouts,
+    ``HigherToposTheory.presentableHasPullbacks,
+    ``HigherToposTheory.IsPresentableQuasicategory.universal_and_cartesianArrowPushouts_iff_hasColimitDescent,
+    ``HigherToposTheory.IsInfinityTopos.isPresentableQuasicategory_anyUniverse,
+    ``HigherToposTheory.IsInfinityTopos.hasColimitDescent,
+    ``HigherToposTheory.IsInfinityTopos.isCartesianFibration_arrowTarget,
+    ``HigherToposTheory.IsInfinityTopos.hasDisjointCoproducts,
+    ``HigherToposTheory.IsInfinityTopos.isEffectiveGroupoid,
+    ``HigherToposTheory.SmallColimitDescent.universal_and_cartesianArrowPushouts_iff_hasColimitDescent]
+
+-- Accessibility through a compact generator and through an Ind-presentation
+example : List Lean.Name :=
+  [``isKappaAccessibleQuasicategory_iff_inAmbient,
+    ``isAccessibleQuasicategory_iff_isIndAccessibleQuasicategory, ``isAccessibleQuasicategory_ihom]
+
+-- Small limits in presheaves and in their reflective localizations
+example : List Lean.Name :=
+  [``PresheafAmbient.exists_limitDiagram, ``PresheafAmbient.AdmitsSmallColimits.ulift,
+    ``HasPresheafLocalization, ``HasPresheafLocalization.exists_limitDiagram,
+    ``HasPresheafLocalization.exists_limitDiagram_empty, ``HasPresheafLocalization.exists_final,
+    ``isFinal_apex_of_empty_limit]
+
+-- Small limits in presentable quasicategories (HTT 5.5.1.1, 5.5.2.4)
+example : List Lean.Name :=
+  [``isPresentableQuasicategory_tfae, ``IsPresentableQuasicategory.exists_limitDiagram,
+    ``IsPresentableQuasicategory.exists_final, ``isQuasicategoryLeftAdjoint_of_areHomotopic_id]
+
+-- GiraudFromDescent
+example : List Lean.Name :=
+  [``HigherToposTheory.htt61319,
+    ``HigherToposTheory.PresentableHasPullbacks,
+    ``HigherToposTheory.HasColimitDescent,
+    ``HigherToposTheory.HasColimitDescent.hasSmallUniversalColimits,
+    ``HigherToposTheory.HasColimitDescent.hasDisjointCoproducts,
+    ``HigherToposTheory.HasColimitDescent.isEffectiveGroupoid,
+    ``HigherToposTheory.IsGeometricRealization.isCechNerve_of_hasColimitDescent,
+    ``HigherToposTheory.GiraudDisjointness.isPushoutSquare_snd_comp,
+    ``HigherToposTheory.GiraudDisjointness.isPullbackSquare_snd_comp,
+    ``HigherToposTheory.DisjointCoproductPullback.upperLeftCorner]
+-- ElementaryToposCartesianClosed (HTT Remark 6.1.3.11)
+example : List Lean.Name :=
+  [``HigherToposTheory.ElementaryToposCartesianClosed.IsLocallyCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsProductWithFunctor,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsExponentiable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_iff_exists_arrowPullback,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_iff_slicePullback,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_iff_exists_slicePullback,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.exists_isProductWithFunctor,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsProductWithFunctor.areHomotopic,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsExponentiable.exists_rightAdjoint,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsLocallyCartesianClosed.hasUniversalColimits,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsLocallyCartesianClosed.hasSmallUniversalColimits,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.hasRightAdjoint_slicePullback_to_isFinal_iff_isExponentiable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsLocallyCartesianClosed.isCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_of_isInfinityTopos,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianClosed_of_isInfinityTopos,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.spaces_isLocallyCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.spaces_isCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.exists_presheafLocalization_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.admitsSmallLimits_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianFibration_arrowTarget_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.exists_isFinal_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.exists_rightAdjoint_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.hasSmallUniversalColimits_iff_isLocallyCartesianClosed_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianClosed_of_isPresentable_hasSmallUniversalColimits,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianFibration_arrowTarget_nerve_of_isFibered,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isFinal_nerve_of_isTerminal,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isProductWithFunctor_nerve_of_adjunction,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianClosed_nerve_of_adjunctions,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.exists_ordinary_rightAdjoint_overPullback_of_isLocallyCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_nerve_of_adjunctions,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianFibration_arrowTarget_nerve_completeLattice,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isFinal_top_nerve_completeLattice,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianClosed_nerve_iff_isLocale,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_nerve_iff_isLocale]
 -- CoherentDiagramComparison
 example : List Lean.Name :=
   [``HigherToposTheory.CoherentDiagramComparison.underlyingToSingular,
