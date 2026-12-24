@@ -118,7 +118,8 @@ theorem IsCechNerveOf.exists_iso_cotensorEvaluation
     congrArg HomotopyCategory.mk hf
   let j' : HomotopyCategory.mk (overcategoryVertex e) ≅ S.obj (op ⦋0⦌) := j ≪≫ eqToIso hS₀.symm
   obtain ⟨iS⟩ := nonempty_homotopyFaces_iso (V ≫ simplicialOvercategoryProjection _)
-  let iS' : S ⋙ p ≅ AugmentedSimplicialObjectIn.homotopyFaces (V ≫ simplicialOvercategoryProjection _) :=
+  let iS' : S ⋙ p ≅
+      AugmentedSimplicialObjectIn.homotopyFaces (V ≫ simplicialOvercategoryProjection _) :=
     Functor.isoWhiskerLeft augIncl (Functor.isoWhiskerLeft (toHomotopyNerve _)
       (IntervalCorrespondence.mapHomotopyCategoryCompIso V _).symm)
   obtain ⟨i, hi⟩ : HasFaceMultiplication (S ⋙ p) N := hN.of_iso (iS' ≪≫ iS)

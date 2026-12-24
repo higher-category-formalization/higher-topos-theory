@@ -20,8 +20,8 @@ to the identity of `x`, a final object.
 
 - `AugmentedSimplicialObjectIn.exists_sliceLift`: the lift.
 - `AugmentedSimplicialObjectIn.exists_overcategoryVertex_sliceLift`: its term `V₀`.
-- `IsCechNerve.nonempty_isLimit_of_sliceLift`: if `W` is a Čech nerve, then the term `[n + 1]` of the
-  lift is the product of the terms `[n]` and `[0]` in the homotopy category of the slice.
+- `IsCechNerve.nonempty_isLimit_of_sliceLift`: if `W` is a Čech nerve, then the term `[n + 1]` of
+  the lift is the product of the terms `[n]` and `[0]` in the homotopy category of the slice.
 -/
 
 public section
