@@ -6,20 +6,15 @@ public import HigherToposTheory.Chapter5.LocallySmallQuasicategories
 public import HigherToposTheory.Chapter5.PresheafAmbient
 import all HigherToposTheory.Chapter5.RealizationSingularYoneda
 import all HigherToposTheory.Chapter5.PrintedYoneda
-import all HigherToposTheory.Chapter5.RealizationSingularYoneda
 import all HigherToposTheory.Chapter5.PrintedYonedaMapping
-import all HigherToposTheory.Chapter5.RealizationSingularYoneda
 import all HigherToposTheory.Chapter5.PrintedYonedaLimits
 import all HigherToposTheory.Chapter5.YonedaValueUniverse
 import all HigherToposTheory.Chapter5.CompletelyCompactPresheaves
-import all HigherToposTheory.Chapter5.RealizationSingularYoneda
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
-import all HigherToposTheory.Chapter5.RealizationSingularYoneda
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness.LiftedNerveMapping
 import all HigherToposTheory.Chapter5.PresheafLimitsColimits
 import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
 import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
-import all HigherToposTheory.Chapter5.RealizationSingularYoneda
 import all HigherToposTheory.Chapter5.PrintedYonedaNaturality
 import all HigherToposTheory.Chapter5.PresheafAmbient
 import HigherToposTheory.Chapter4.SpacesColimitExistence

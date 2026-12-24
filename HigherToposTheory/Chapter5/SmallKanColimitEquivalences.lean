@@ -3,7 +3,6 @@ module
 public import HigherToposTheory.Chapter5.SmallKanColimitSubdiagrams
 public import HigherToposTheory.Chapter5.SmallFilteredPosets
 import all HigherToposTheory.Chapter5.SmallFilteredPosets
-import all HigherToposTheory.Chapter5.SmallFilteredPosets
 import all HigherToposTheory.Chapter5.SmallKanColimitSubdiagrams
 import all HigherToposTheory.Chapter1.CubicalBoundaryLifting
 import Mathlib.Order.TransfiniteIteration
