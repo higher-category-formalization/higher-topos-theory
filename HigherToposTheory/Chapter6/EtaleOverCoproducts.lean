@@ -22,6 +22,22 @@ import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 
 /-!
 # Étale morphisms out of a coproduct of ∞-topoi
+
+Let `Y` be an ∞-topos.
+
+- `exists_sliceEquivalence_pi_of_isCoproductDiagram`: if `V` is the coproduct of a small family of
+  objects `Uᵢ` of `Y`, then `Y_{/V}` is equivalent to `∏ Y_{/Uᵢ}`, compatibly with the functors from
+  `Y` which are right adjoint to the projections. This follows from
+  [HTT Proposition 6.3.5.14](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=641):
+  the functor `V ↦ Y_{/V}` to `LTopᵒᵖ` and the inclusion of `LTopᵒᵖ` in `Cat∞ᵒᵖ` preserve
+  coproducts, and a coproduct in `Cat∞ᵒᵖ` is a product of ∞-categories.
+- `isEtaleInverseImage_pi_iff`: a functor `g : Y ⟶ ∏ Xᵢ` to a small product of ∞-topoi is an étale
+  inverse image functor if and only if all its components are. If the component at `i` is étale over
+  `Uᵢ`, then `g` is étale over the coproduct of the `Uᵢ`.
+
+The second statement is used in step (a) of the proof of
+[HTT Theorem 6.3.5.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=641).
+The full faithfulness of `U ↦ Y_{/U}` in Remark 6.3.5.10 is not needed.
 -/
 
 public section
@@ -90,7 +106,8 @@ private theorem small_nerve_discrete {A : Type v} [Small.{u} A] :
 
 private theorem quasicategory_of_iso' {X Y : SSet.{u}} (e : X ≅ Y) [Y.Quasicategory] :
     X.Quasicategory := by
-  have : InnerFibration e.hom := (innerFibration_iff e.hom).2 (MorphismProperty.rlp_of_isIso _ e.hom)
+  have : InnerFibration e.hom :=
+    (innerFibration_iff e.hom).2 (MorphismProperty.rlp_of_isIso _ e.hom)
   exact SSet.quasicategory_of_innerFibration e.hom
 
 /-- The slice functor of an ∞-topos carries coproduct diagrams to coproduct diagrams of
@@ -188,7 +205,8 @@ private theorem sliceProduct_of_isCoproductDiagram_ulift {Y : SSet.{u + 1}}
     (Eq.subst (motive := AreHomotopic _) (Category.assoc _ _ _).symm (.refl _))
 
 /-- **Descent for coproducts.** Let `V` be the coproduct of a small family of objects `Uᵢ` of an
-∞-topos `Y`. -/
+∞-topos `Y`. There is an equivalence `Y_{/V} ⟶ ∏ Y_{/Uᵢ}` whose component at `i` is compatible with
+the right adjoints `Y ⟶ Y_{/V}` and `Y ⟶ Y_{/Uᵢ}` of the projections. -/
 theorem exists_sliceEquivalence_pi_of_isCoproductDiagram {Y : SSet.{u + 1}}
     (hY : IsInfinityTopos.{u, u + 1} Y) {ι : Type (u + 1)} [Small.{u} ι]
     {q : simplicialJoin (nerve (Discrete ι)) (Δ[0] : SSet.{u + 1}) ⟶ Y}

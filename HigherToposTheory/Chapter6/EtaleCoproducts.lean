@@ -16,6 +16,22 @@ import all HigherToposTheory.Chapter6.CartesianEdgeColimits
 
 /-!
 # Small coproducts in `RTop^ét`
+
+This is step (a) of the proof of
+[HTT Theorem 6.3.5.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=641):
+the ∞-category `RTop^ét` of ∞-topoi and étale geometric morphisms admits small coproducts
+(`admitsSmallCoproducts_rTopEt`), and the inclusion `RTop^ét ⟶ RTop` preserves them
+(`preservesSmallCoproducts_rTopEt_ι`).
+
+Let `X` be a coproduct in `RTop` of a small family of ∞-topoi `X_a`.
+
+- `IsCoproductDiagram.isEtale_of_pushforward_eq_leg`: the morphisms `X_a ⟶ X` are étale. Up to an
+  equivalence they are the geometric morphisms from the `X_a` to their product as ∞-categories.
+- `IsCoproductDiagram.isEtale_iff_forall_comp`: a geometric morphism `X ⟶ Z` is étale if and only
+  if all the composites `X_a ⟶ X ⟶ Z` are.
+
+So a coproduct diagram of `RTop` lies in `RTop^ét`, and it has the universal property there, since
+`RTop^ét` contains every simplex of `RTop` whose edges it contains.
 -/
 
 public section
@@ -55,7 +71,8 @@ theorem isEtale_of_pushforward_eq_leg (hq : IsCoproductDiagram q) (a : A)
     choose t ht using fun j ↦ (Φ j).sourceTopos.connectivityAmbient.exists_isFinal
     exact (GeometricMorphism.isEtale_iff_of_comp (Φ i) ψ
       (productGeometricMorphism (fun j ↦ (Φ j).sourceTopos) ht i) (h i).symm
-        (EtaleSliceFibration.GeometricMorphism.isEtale_of_categoricalEquivalences_pushforward ψ hψ)).2
+        (EtaleSliceFibration.GeometricMorphism.isEtale_of_categoricalEquivalences_pushforward
+          ψ hψ)).2
           (isEtale_productGeometricMorphism _ ht i)
   rw [← isEtaleRightGeometricMorphism_pushforward_iff] at key ⊢
   rwa [hφ, ← hΦ i]

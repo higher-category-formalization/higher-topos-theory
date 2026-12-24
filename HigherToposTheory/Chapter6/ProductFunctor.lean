@@ -120,7 +120,8 @@ private theorem homMk_comp_eq_eqToHom {C : SSet.{u}} {x y z x' y' : C _⦋0⦌} 
 
 /-- **Transformations into a product functor.** Let `m : ∏_ι Y ⟶ Y` be right adjoint to the
 diagonal. There are transformations `ε i` from `m` to the projections with two properties. A
-morphism `y ⟶ m(v)` in the homotopy category is the same as a family of morphisms `y ⟶ v i`. A family
+morphism `y ⟶ m(v)` in the homotopy category is the same as a family of morphisms `y ⟶ v i`. A
+family
 of transformations `β i : a ⟶ b ≫ pr i` is given by a transformation `a ⟶ b ≫ m`. -/
 theorem exists_productTransformations {ι : Type u} {Y : SSet.{u}} [Y.Quasicategory]
     {m : (∏ᶜ fun _ : ι ↦ Y) ⟶ Y} (hm : IsQuasicategoryLeftAdjoint (Pi.lift fun _ : ι ↦ 𝟙 Y) m) :
@@ -162,7 +163,8 @@ theorem exists_productTransformations {ι : Type u} {Y : SSet.{u}} [Y.Quasicateg
         fun φ : HomotopyCategory.mk ((p i).app (op ⦋0⦌) (d.app (op ⦋0⦌) y)) ⟶
           HomotopyCategory.mk ((p i).app (op ⦋0⦌) v) ↦
             eqToHom (congrArg HomotopyCategory.mk (hdx i y).symm) ≫ φ :=
-      ⟨fun φ ψ h ↦ (cancel_epi _).1 h, fun φ ↦ ⟨eqToHom (congrArg HomotopyCategory.mk (hdx i y)) ≫ φ,
+      ⟨fun φ ψ h ↦ (cancel_epi _).1 h, fun φ ↦ ⟨eqToHom
+        (congrArg HomotopyCategory.mk (hdx i y)) ≫ φ,
         by simp⟩⟩
     refine Eq.mpr (congrArg Function.Bijective (funext fun g ↦ funext fun i ↦ ?_))
       ((Function.Bijective.piMap hc).comp h)
@@ -170,7 +172,8 @@ theorem exists_productTransformations {ι : Type u} {Y : SSet.{u}} [Y.Quasicateg
     refine Eq.trans ?_ (congrArg (eqToHom (congrArg HomotopyCategory.mk (hdx i y).symm) ≫ ·)
       ((mapHomotopyCategory (p i)).map_comp (homMk (g.map d)) (homMk (homEdge ε₀ v))).symm)
     refine Eq.symm ((Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ (mapHomotopyCategory (p i)).map (homMk (homEdge ε₀ v))) (eqToHom_comp_homMk_comm
+      ((congrArg (· ≫ (mapHomotopyCategory (p i)).map (homMk (homEdge ε₀ v)))
+        (eqToHom_comp_homMk_comm
       (hdx i y).symm (hdx i _).symm g ((g.map d).map (p i)) (hdx i _).symm)).trans ?_))
     refine (Category.assoc _ _ _).trans (congrArg (homMk g ≫ ·) ?_)
     exact eqToHom_comp_homMk (hdx i _).symm ((homEdge ε₀ v).map (p i)) _ (hε i v).symm

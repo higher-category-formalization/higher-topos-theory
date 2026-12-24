@@ -13,6 +13,19 @@ import all HigherToposTheory.Chapter6.CatInfinityStrictLimits
 
 /-!
 # Small coproducts of ∞-topoi
+
+- `AdmitsSmallCoproducts C`: every small family of objects of `C` has a coproduct.
+- `PreservesSmallCoproducts f`: the functor `f` carries coproduct diagrams of small families to
+  coproduct diagrams.
+- `admitsSmallCoproducts_rTop`: the ∞-category `RTop` admits small coproducts. This is part of
+  [HTT Proposition 6.3.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=621),
+  which is stated for products in `LTop`.
+
+The coproduct of a family `Xᵢ` of ∞-topoi is their product `X` as ∞-categories, and the morphism
+`Xᵢ ⟶ X` is the right adjoint of the projection. For an ∞-topos `Z`, the space of morphisms from `X`
+to `Z` in `RTop` is the largest Kan complex in `Fun_*(X, Z)`. By
+`categoricalEquivalences_directImageRestriction_pi` it is the product of the spaces of morphisms
+from the `Xᵢ`, and `exists_coproduct_simplicialNerve` applies to `RTop` as a coherent nerve.
 -/
 
 public section
@@ -60,7 +73,8 @@ section Mapping
 
 variable {ι : Type (u + 1)}
 
-private theorem hasTwoOutOfThree : simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
+private theorem hasTwoOutOfThree :
+    simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
   rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
   infer_instance
 
@@ -104,7 +118,8 @@ private theorem weakEquivalence_uliftCore {P : SSet.{u + 1}} [P.Quasicategory]
   exact (equivalenceCoreFunctor.map_comp (Pi.lift r) (Pi.π Q i)).symm.trans
     (congrArg equivalenceCoreMap (Pi.lift_comp_π _ _))
 
-private theorem lift_comp_mapIso {H H' : SSet.{v}} {F G : ι → SSet.{v}} [HasProductsOfShape ι SSet.{v}]
+private theorem lift_comp_mapIso {H H' : SSet.{v}} {F G : ι → SSet.{v}}
+    [HasProductsOfShape ι SSet.{v}]
     (f : ∀ i, H ⟶ F i) (a : ∀ i, F i ≅ G i) (h : H ⟶ H') (g : ∀ i, H' ⟶ G i)
     (hf : ∀ i, f i ≫ (a i).hom = h ≫ g i) :
     Pi.lift f ≫ (Limits.Pi.mapIso a).hom = h ≫ Pi.lift g :=

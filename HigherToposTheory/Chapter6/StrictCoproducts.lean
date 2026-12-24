@@ -67,7 +67,8 @@ private theorem exists_product_simplicialNerve (hKan : ∀ x y : B, (x ⟶[SSet.
       (Pi.lift fun a ↦ eHomWhiskerLeft SSet.{u} z (i a))) :
     ∃ q : simplicialLeftCone (nerve (Discrete A)) ⟶ simplicialNerveFunctor.obj B,
       IsLimitDiagram q ∧ simplicialLeftConeDiagram.app _ ≫ q =
-        nerveMap (Discrete.functor x) ≫ ordinaryToSimplicialNerve (ForgetEnrichment SSet.{u} B) := by
+        nerveMap (Discrete.functor x) ≫
+          ordinaryToSimplicialNerve (ForgetEnrichment SSet.{u} B) := by
   let t : Cone (Discrete.functor x) := Fan.mk s i
   refine ⟨nerveLeftCone t ≫ nerveMap (𝟭 (ForgetEnrichment SSet.{u} B)) ≫
     ordinaryToSimplicialNerve (ForgetEnrichment SSet.{u} B), ?_, ?_⟩
@@ -127,8 +128,8 @@ private theorem exists_coproduct_of_op {C : SSet.{u}} [C.Quasicategory] {A : Typ
     (op ⦋0⦌) v)) (discreteNerveOpIso_inv_discreteVertex a)
 
 /-- **Strict coproducts.** Let `B` be a simplicial category whose Homs are Kan complexes. Arrows
-`i a : x a ⟶ s` of `B` give a coproduct diagram in the coherent nerve of `B` if for every `z` the map
-`Hom(s, z) ⟶ ∏ Hom(x a, z)` is a homotopy equivalence. -/
+`i a : x a ⟶ s` of `B` give a coproduct diagram in the coherent nerve of `B` if for every `z` the
+map `Hom(s, z) ⟶ ∏ Hom(x a, z)` is a homotopy equivalence. -/
 theorem exists_coproduct_simplicialNerve (hKan : ∀ x y : B, (x ⟶[SSet.{u}] y).KanComplex)
     {A : Type u} {x : A → ForgetEnrichment SSet.{u} B} {s : ForgetEnrichment SSet.{u} B}
     (i : ∀ a, x a ⟶ s)

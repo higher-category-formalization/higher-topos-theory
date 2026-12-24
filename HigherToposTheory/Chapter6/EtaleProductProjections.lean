@@ -22,6 +22,22 @@ import HigherToposTheory.Chapter7.InfinityToposConnectivity
 
 /-!
 # The projections of a product of ∞-topoi are étale
+
+This is the first claim in step (a) of the proof of
+[HTT Theorem 6.3.5.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=641).
+Let `X = ∏ Xⱼ` be a product of ∞-topoi and `U` an object of `X` whose component `Uᵢ` is final and
+whose other components are initial.
+
+- `exists_sliceEquivalence_π`: the composite `X_{/U} ⟶ X ⟶ Xᵢ` is an equivalence. If `e` is a
+  homotopy inverse, then `X ⟶ Xᵢ ≃ X_{/U}` is right adjoint to the projection `X_{/U} ⟶ X`.
+- `isEtaleInverseImage_π` and `isEtale_productGeometricMorphism`: so the geometric morphism
+  `Xᵢ ⟶ X` whose inverse image is the projection is étale.
+
+For the equivalence, `X_{/U}` is the product of the slices `(Xⱼ)_{/Uⱼ}`
+(`simplicialOvercategoryPiIso`). The factor `i` is `Xᵢ`. In every other factor all objects are
+final, since initial objects of an ∞-topos are strict. For the adjunction, the left adjoint of the
+projection `X ⟶ Xᵢ` puts an object of `Xᵢ` in place `i` and initial objects in the other places
+(`isQuasicategoryLeftAdjoint_factorInclusion_π`).
 -/
 
 public section

@@ -16,7 +16,21 @@ import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
 
 /-!
-# Right adjoint functors on a product of ∞-categories
+# Direct image functors on a product of ∞-topoi
+
+Let `X = ∏ Xᵢ` be a small product of ∞-topoi and `jᵢ : Xᵢ ⟶ X` the right adjoint of the projection.
+It puts an object of `Xᵢ` in place `i` and final objects in the other places. For an ∞-topos `Y`,
+restriction along the `jᵢ` is an equivalence from `Fun_*(X, Y)` to the product of the `Fun_*(Xᵢ, Y)`
+(`categoricalEquivalences_directImageRestriction_pi`). This is the universal property of `X` as a
+coproduct of the `Xᵢ` in the ∞-category of ∞-topoi and direct image functors.
+
+The inverse sends a family `(gᵢ)` to the functor `x ↦ ∏ gᵢ(xᵢ)`, where the product is taken in `Y`.
+The two composites are computed separately, for functors with a parameter space:
+
+- `areHomotopic_productFunctor`: a right adjoint functor `e : X ⟶ Y` is homotopic to
+  `x ↦ ∏ e(jᵢ(xᵢ))`. An object `x` is the product of the `jᵢ(xᵢ)`, and `e` preserves this product.
+- `areHomotopic_factorInclusion_productFunctor`: if every `gᵢ` preserves final objects, the
+  restriction of `x ↦ ∏ gᵢ(xᵢ)` along `jᵢ` is homotopic to `gᵢ`.
 -/
 
 public section
@@ -70,7 +84,9 @@ variable {ι : Type u} {X : ι → SSet.{u}}
 /-- An object `x` of a product `∏ X i` is, in the homotopy category, the product of the objects
 which have the component of `x` in place `i` and final objects elsewhere. -/
 private theorem bijective_comp_units [(∏ᶜ X).Quasicategory]
-    (hX : ∀ i, (X i).Quasicategory) {t : ∀ j, X j _⦋0⦌} (η : ∀ i, AdjunctionUnitTransformation (Pi.π X i) (factorInclusion t i)) (hη : ∀ i, (η i).IsUnit)
+    (hX : ∀ i, (X i).Quasicategory) {t : ∀ j, X j _⦋0⦌}
+    (η : ∀ i, AdjunctionUnitTransformation (Pi.π X i) (factorInclusion t i))
+    (hη : ∀ i, (η i).IsUnit)
     (h x : (∏ᶜ X) _⦋0⦌) : Function.Bijective
       fun (f : HomotopyCategory.mk h ⟶ HomotopyCategory.mk x) (i : ι) ↦
         (f ≫ homMk (homEdge (η i) x) : HomotopyCategory.mk h ⟶
@@ -200,7 +216,7 @@ theorem areHomotopic_productFunctor (hX : ∀ i, (X i).Quasicategory) {t : ∀ j
   obtain ⟨l, hl⟩ := he z.2
   obtain ⟨θ, hθ⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hl
   have h' := bijective_rightAdjoint (ordinaryAdjunction θ hθ)
-    (fun i ↦ homMk (homEdge (η i) z.1)) 
+    (fun i ↦ homMk (homEdge (η i) z.1))
     (fun h ↦ bijective_comp_units hX η hη (HomotopyCategory.objEquiv h) z.1)
     (HomotopyCategory.mk y)
   have h'' := bijective_congr_edges (fun i ↦ homEdge (β i) z)
@@ -283,7 +299,8 @@ private theorem whiskerRight_parameterFunctor {X A : SSet.{u}} (j : X ⟶ A) (e 
   · simp
   · simp [SSet.comp_const]
 
-/-- Composition with a direct image functor `j : X ⟶ A`, as a functor `Fun_*(A, Y) ⟶ Fun_*(X, Y)`. -/
+/-- Composition with a direct image functor `j : X ⟶ A`, as a functor
+`Fun_*(A, Y) ⟶ Fun_*(X, Y)`. -/
 @[expose] def directImageRestriction {X A : SSet.{u}} {j : X ⟶ A} (hj : IsGeometricMorphism j)
     (Y : SSet.{u}) : (geometricMorphisms A Y : SSet.{u}) ⟶ (geometricMorphisms X Y : SSet.{u}) :=
   Subcomplex.lift ((geometricMorphisms A Y).ι ≫ (pre j).app Y)

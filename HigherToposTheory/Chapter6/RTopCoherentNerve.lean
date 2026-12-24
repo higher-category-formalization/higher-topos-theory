@@ -87,7 +87,7 @@ def rTopSubcategory : SimplicialSubcategory catInfinitySimplicial.{u + 1} where
   id_mem X _ := (congrArg IsGeometricMorphism (homVertexEquiv_eId X)).mpr (by
     have := X.2
     exact NToposGeometricMorphisms.isGeometricMorphism_id X.1)
-  comp_mem f g hf hg := (congrArg IsGeometricMorphism (homVertexEquiv_eComp f g)).mpr 
+  comp_mem f g hf hg := (congrArg IsGeometricMorphism (homVertexEquiv_eComp f g)).mpr
     (isGeometricMorphism_comp hf hg)
   of_edge {X Y f g} e hf := by
     have := X.2
@@ -112,7 +112,8 @@ theorem range_nerve_rTopInclusion :
       rTopSubcategory.{u}.objs (EnrichedFunctor.obj x (SimplicialThickening.mk (ULift.up 0))) :=
     (mem_rTop_vertex_iff x).trans
       (iff_of_eq (congrArg rTopSubcategory.{u}.objs (coherentNerveVertexEquiv_eval x)))
-  have he (e : (largeCatInfinity.{u}) _⦋1⦌) (h₁ : (largeCatInfinity.{u}).δ 1 e ∈ rTop.{u}.obj (op ⦋0⦌))
+  have he (e : (largeCatInfinity.{u}) _⦋1⦌)
+      (h₁ : (largeCatInfinity.{u}).δ 1 e ∈ rTop.{u}.obj (op ⦋0⦌))
       (h₀ : (largeCatInfinity.{u}).δ 0 e ∈ rTop.{u}.obj (op ⦋0⦌)) : e ∈ rTop.{u}.obj (op ⦋1⦌) ↔
       rTopSubcategory.{u}.IsArrow e := by
     refine (edge_mem_rTop_iff (v := ⟨_, h₁⟩) (w := ⟨_, h₀⟩) (Edge.mk' e)).trans ?_
@@ -277,7 +278,8 @@ private theorem coreLift_eq (X Z : SmallQuasicategory.{u + 1}) : coreLift X Z =
 
 private theorem coreLift_restriction {X Y : SmallQuasicategory.{u + 1}} {f : X.1 ⟶ Y.1}
     (hf : IsGeometricMorphism f) (Z : SmallQuasicategory.{u + 1}) :
-    (SSet.uliftFunctor.{u + 2, u + 1}).map (geometricMorphismCoreRestriction hf Z.1) ≫ coreLift X Z =
+    (SSet.uliftFunctor.{u + 2, u + 1}).map (geometricMorphismCoreRestriction hf Z.1) ≫
+      coreLift X Z =
       coreLift Y Z ≫
         (pre ((SSet.uliftFunctor.{u + 2, u + 1}).map f)).app (catInfinity.lift Z) := by
   have h : geometricMorphismCoreRestriction hf Z.1 ≫ (equivalenceCore (geometricMorphisms X.1 Z.1 :
