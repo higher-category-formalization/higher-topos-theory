@@ -64,6 +64,11 @@ noncomputable section
 
 /-! ### The loop functor on Eilenberg-MacLane objects -/
 
+/-- The Eilenberg-MacLane objects of degree `n` of an ∞-category form an ∞-category. -/
+theorem quasicategory_eilenbergMacLaneObjects (C : SSet.{u}) [C.Quasicategory] (n : ℕ) :
+    (eilenbergMacLaneObjects C n : SSet.{u}).Quasicategory :=
+  fullSubcategory_quasicategory _
+
 /-- The two forms of the evaluation `C^{Δᵒᵖ} ⟶ C` in degree `k` agree. -/
 theorem simplicialObjectEvaluation_eq_evalAtDegree (C : SSet.{u}) (k : ℕ) :
     simplicialObjectEvaluation C k = evalAtDegree C k := by

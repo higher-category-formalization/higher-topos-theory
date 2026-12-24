@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter7.EilenbergMacLaneClassification
 import HigherToposTheory.Chapter7.InfinityToposPoints
+import HigherToposTheory.Chapter5.PresheafRecognition
 import Mathlib.CategoryTheory.Monoidal.Internal.Types.Grp
 import Mathlib.GroupTheory.Perm.Fin
 import all HigherToposTheory.Chapter6.DiscretePresheaves
@@ -39,7 +40,7 @@ def components : Disc.{u} ⥤ Type u := discreteSpacesπ₀
 
 instance : components.{u}.IsEquivalence := inferInstanceAs discreteSpacesπ₀.{u}.IsEquivalence
 
-instance : components.{u}.Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+instance : components.{u}.Braided := .ofChosenFiniteProducts _
 
 instance : components.{u}.mapGrp.IsEquivalence where
   essSurj := ⟨fun G ↦ Functor.essImage_mapGrp.2 (Functor.EssSurj.mem_essImage (F := components) G.X)⟩
@@ -49,8 +50,9 @@ def groupOfDiscrete : Grp Disc.{u} ⥤ GrpCat.{u} :=
   components.mapGrp ⋙ GrpTypeEquivalenceGrp.functor
 
 instance : groupOfDiscrete.{u}.IsEquivalence := by
-  unfold groupOfDiscrete
-  infer_instance
+  have : GrpTypeEquivalenceGrp.functor.{u}.IsEquivalence :=
+    grpTypeEquivalenceGrp.isEquivalence_functor
+  exact Functor.isEquivalence_trans _ _
 
 /-- The functor `Ω : EM_1(𝒮) ⟶ N(Grp)`. -/
 def toGroups : (eilenbergMacLaneObjects spaces.{u} 1 : SSet.{u + 1}) ⟶
@@ -79,12 +81,33 @@ theorem nonempty_iso_of_homotopyCategory {D : Type u} [SmallCategory D] {x y : (
 
 /-- Every group is the group of an Eilenberg-MacLane space of degree `1`. -/
 theorem exists_groupOf_iso (G : GrpCat.{0}) : ∃ p, Nonempty (groupOf p ≅ G) := by
-  sorry
+  have := spacesAmbient.{0}.quasicategory
+  have : (eilenbergMacLaneObjects spaces.{0} 1 : SSet.{1}).Quasicategory :=
+    quasicategory_eilenbergMacLaneObjects _ _
+  have := isCategoricalEquivalence_toGroups.isEquivalence_mapHomotopyCategory
+  let y : (nerve (AsSmall.{1} GrpCat.{0})) _⦋0⦌ := nerveEquiv.symm (AsSmall.up.obj G)
+  obtain ⟨p, ⟨e⟩⟩ :=
+    Functor.EssSurj.mem_essImage (F := mapHomotopyCategory toGroups.{0}) (HomotopyCategory.mk y)
+  obtain ⟨j⟩ := nonempty_iso_of_homotopyCategory (D := AsSmall.{1} GrpCat.{0})
+    (x := toGroups.app (op ⦋0⦌) (HomotopyCategory.objEquiv p)) (y := y) ⟨e⟩
+  exact ⟨HomotopyCategory.objEquiv p, ⟨AsSmall.down.mapIso j⟩⟩
+
+/-- The group of a commutative group object of the category of discrete spaces is commutative. -/
+theorem mul_comm_groupOfDiscrete (A : CommGrp Disc.{0}) (a b : groupOfDiscrete.obj A.toGrp) :
+    a * b = b * a :=
+  congr($(IsCommMonObj.mul_comm (components.mapCommGrp.obj A).X) (b, a))
 
 /-- The group of the loop space of an Eilenberg-MacLane space of degree `2` is commutative. -/
 theorem mul_comm_groupOf_loop (q : (eilenbergMacLaneObjects spaces.{0} 2 : SSet.{1}) _⦋0⦌)
     (a b : groupOf ((eilenbergMacLaneLoop spacesAmbient 1).app (op ⦋0⦌) q)) : a * b = b * a := by
-  sorry
+  have h := areHomotopic_eilenbergMacLaneToCommGrp_zero_forget₂Grp spacesAmbient.{0}
+    isInfinityTopos_spaces.isEffectiveGroupoid
+  obtain ⟨i⟩ := nonempty_iso_of_homotopyCategory (h.nonempty_iso_app q)
+  let A : CommGrp Disc.{0} := nerveEquiv ((eilenbergMacLaneToCommGrp spacesAmbient
+    isInfinityTopos_spaces.isEffectiveGroupoid 0).app (op ⦋0⦌) q)
+  let φ := (groupOfDiscrete.mapIso i).groupIsoToMulEquiv
+  exact φ.symm.injective ((φ.symm.map_mul a b).trans
+    ((mul_comm_groupOfDiscrete A _ _).trans (φ.symm.map_mul b a).symm))
 
 /-- There is an Eilenberg-MacLane space of degree `1` for the symmetric group on three letters, and
 it is not equivalent to the loop space of an Eilenberg-MacLane space of degree `2`. -/
