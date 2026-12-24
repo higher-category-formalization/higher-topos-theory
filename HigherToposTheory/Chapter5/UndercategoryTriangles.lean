@@ -362,7 +362,8 @@ theorem IsArrowComparison.unique [(simplicialNerveFunctor.obj A).Quasicategory]
     toKanHomotopyCategory.map Θ = toKanHomotopyCategory.map Θ' := by
   obtain ⟨D, hD, e₁⟩ := H
   obtain ⟨D', hD', e₂⟩ := H'
-  exact e₁.trans ((map_comp_congr (hD.unique e hf w hg hk hD') _).trans e₂.symm)
+  exact e₁.trans ((toKanHomotopyCategory_map_comp_congr
+    (hD.unique e hf w hg hk hD') _).trans e₂.symm)
 
 /-- **Mapping spaces in an undercategory of a coherent nerve.** Let `C.op ≅ N(A)` for a simplicial
 category `A` with Kan Homs, and let `f` and `g` be edges of `C` with the same source `x`, given by

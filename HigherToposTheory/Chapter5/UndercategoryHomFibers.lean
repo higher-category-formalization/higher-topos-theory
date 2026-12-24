@@ -393,7 +393,8 @@ theorem IsPrecompositionComparison.unique [(simplicialNerveFunctor.obj A).Quasic
   obtain ⟨D', hD', e₂⟩ := H'
   have := fibration_postcompositionTarget a u
   have := kanFibration_pullback_snd (postcompositionTarget a u) (homToNerve a c)
-  exact e₁.trans ((congrArg (· ≫ _) (map_comp_congr (hD.unique hk hD') _)).trans e₂.symm)
+  exact e₁.trans ((congrArg (· ≫ _) (toKanHomotopyCategory_map_comp_congr
+    (hD.unique hk hD') _)).trans e₂.symm)
 
 /-- **Mapping spaces in an undercategory of a coherent nerve.** Let `C.op ≅ N(A)` for a simplicial
 category `A` with Kan Homs, and let `f` and `g` be edges of `C` with the same source, given by the

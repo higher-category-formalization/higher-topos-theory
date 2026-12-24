@@ -61,29 +61,23 @@ theorem exists_replacement_by_kanFibration {H B : SSet.{u}} [H.KanComplex] [B.Ka
   have : F.Z.KanComplex := isFibrant_of_fibration F.p
   exact ⟨F.Z, F.i, F.p, inferInstance, categoricalEquivalences_of_anodyne F.hi, F.fac⟩
 
-theorem map_comp_congr {K L M : SSet.{u}} {x y : K ⟶ L}
+theorem toKanHomotopyCategory_map_comp_congr {K L M : SSet.{u}} {x y : K ⟶ L}
     (h : toKanHomotopyCategory.map x = toKanHomotopyCategory.map y) (z : L ⟶ M) :
     toKanHomotopyCategory.map (x ≫ z) = toKanHomotopyCategory.map (y ≫ z) := by
   rw [Functor.map_comp, h, Functor.map_comp]
 
 /-- The map of fibres over `w` given by a map `x : E ⟶ G` over `B`. -/
-@[expose] noncomputable def fibreMap {E G B : SSet.{u}} {p : E ⟶ B} {q : G ⟶ B}
+@[expose] noncomputable def mapOnFibres {E G B : SSet.{u}} {p : E ⟶ B} {q : G ⟶ B}
     (x : E ⟶ G) (h : x ≫ q = p)
     (w : (Δ[0] : SSet.{u}) ⟶ B) : pullback p w ⟶ pullback q w :=
   pullback.lift (pullback.fst p w ≫ x) (pullback.snd p w)
     (by rw [Category.assoc, h, pullback.condition])
 
 @[reassoc]
-theorem fibreMap_fst {E G B : SSet.{u}} {p : E ⟶ B} {q : G ⟶ B} (x : E ⟶ G) (h : x ≫ q = p)
+theorem mapOnFibres_fst {E G B : SSet.{u}} {p : E ⟶ B} {q : G ⟶ B} (x : E ⟶ G) (h : x ≫ q = p)
     (w : (Δ[0] : SSet.{u}) ⟶ B) :
-    fibreMap x h w ≫ pullback.fst q w = pullback.fst p w ≫ x :=
+    mapOnFibres x h w ≫ pullback.fst q w = pullback.fst p w ≫ x :=
   pullback.lift_fst _ _ _
-
-theorem fibreMap_comp {E G K B : SSet.{u}} {p : E ⟶ B} {q : G ⟶ B} {r : K ⟶ B} (x : E ⟶ G)
-    (h : x ≫ q = p) (y : G ⟶ K) (h' : y ≫ r = q) (w : (Δ[0] : SSet.{u}) ⟶ B) :
-    fibreMap (p := p) (q := r) (x ≫ y) (by rw [Category.assoc, h', h]) w =
-      fibreMap x h w ≫ fibreMap y h' w := by
-  apply pullback.hom_ext <;> simp [fibreMap]
 
 /-- **The comparison of fibres.** Let `p : E ⟶ B` and `q : G ⟶ B` be Kan fibrations, with maps
 `k : H ⟶ E` and `l : H ⟶ G` over `B`. A map `D` from the fibre of `p` over `w` to the fibre of `q`
@@ -95,9 +89,9 @@ determines `D` up to homotopy (`IsFibreComparison.unique`). -/
     (w : (Δ[0] : SSet.{u}) ⟶ B) (D : pullback p w ⟶ pullback q w) : Prop :=
   ∃ (Z : SSet.{u}) (j : H ⟶ Z) (F : Z ⟶ pullback p q), Fibration F ∧ categoricalEquivalences j ∧
     j ≫ F ≫ pullback.fst p q = k ∧ j ≫ F ≫ pullback.snd p q = l ∧
-    toKanHomotopyCategory.map (fibreMap (p := F ≫ pullback.fst p q ≫ p) (F ≫ pullback.fst p q)
+    toKanHomotopyCategory.map (mapOnFibres (p := F ≫ pullback.fst p q ≫ p) (F ≫ pullback.fst p q)
         (Category.assoc _ _ _) w ≫ D) =
-      toKanHomotopyCategory.map (fibreMap (F ≫ pullback.snd p q)
+      toKanHomotopyCategory.map (mapOnFibres (F ≫ pullback.snd p q)
         ((Category.assoc _ _ _).trans (congrArg (F ≫ ·) pullback.condition.symm)) w)
 
 private theorem comp_comp_of_isIso {C : Type*} [Category* C] {X Y W : C} (f : X ⟶ Y) [IsIso f]
@@ -105,9 +99,9 @@ private theorem comp_comp_of_isIso {C : Type*} [Category* C] {X Y W : C} (f : X 
   rw [← Category.assoc, show f ≫ g = 𝟙 _ from by rw [← cancel_mono f, Category.assoc, h,
     Category.comp_id, Category.id_comp], Category.id_comp]
 
-private theorem isIso_map_fibreMap {E G B : SSet.{u}} [B.KanComplex] {p : E ⟶ B} {q : G ⟶ B}
+private theorem isIso_map_mapOnFibres {E G B : SSet.{u}} [B.KanComplex] {p : E ⟶ B} {q : G ⟶ B}
     [Fibration p] [Fibration q] {x : E ⟶ G} (hx : categoricalEquivalences x) (h : x ≫ q = p)
-    (w : (Δ[0] : SSet.{u}) ⟶ B) : IsIso (toKanHomotopyCategory.map (fibreMap x h w)) := by
+    (w : (Δ[0] : SSet.{u}) ⟶ B) : IsIso (toKanHomotopyCategory.map (mapOnFibres x h w)) := by
   have : (Δ[0] : SSet.{u}).KanComplex := by
     apply (kanComplex_iff_hornFilling _).2
     intro n i f
@@ -156,34 +150,34 @@ theorem IsFibreComparison.unique {H E G B : SSet.{u}} [H.KanComplex] [B.KanCompl
       simp only [F, Category.assoc]
       rw [← Category.assoc W.i, W.fac, pullback.lift_fst_assoc, hk₁]
     rwa [this]
-  have : IsIso (toKanHomotopyCategory.map (fibreMap (p := F ≫ pullback.fst p q ≫ p)
-      (F ≫ pullback.fst p q) (Category.assoc _ _ _) w)) := isIso_map_fibreMap hx _ w
+  have : IsIso (toKanHomotopyCategory.map (mapOnFibres (p := F ≫ pullback.fst p q ≫ p)
+      (F ≫ pullback.fst p q) (Category.assoc _ _ _) w)) := isIso_map_mapOnFibres hx _ w
   have key {Z : SSet.{u}} {G' : Z ⟶ pullback p q} {D : pullback p w ⟶ pullback q w}
-      (e : toKanHomotopyCategory.map (fibreMap (p := G' ≫ pullback.fst p q ≫ p)
+      (e : toKanHomotopyCategory.map (mapOnFibres (p := G' ≫ pullback.fst p q ≫ p)
           (G' ≫ pullback.fst p q) (Category.assoc _ _ _) w ≫ D) =
-        toKanHomotopyCategory.map (fibreMap (G' ≫ pullback.snd p q)
+        toKanHomotopyCategory.map (mapOnFibres (G' ≫ pullback.snd p q)
           ((Category.assoc _ _ _).trans (congrArg (G' ≫ ·) pullback.condition.symm)) w))
       (a : W.Z ⟶ Z) (ha : F = a ≫ G') :
-      toKanHomotopyCategory.map (fibreMap (p := F ≫ pullback.fst p q ≫ p)
+      toKanHomotopyCategory.map (mapOnFibres (p := F ≫ pullback.fst p q ≫ p)
           (F ≫ pullback.fst p q) (Category.assoc _ _ _) w ≫ D) =
-        toKanHomotopyCategory.map (fibreMap (F ≫ pullback.snd p q)
+        toKanHomotopyCategory.map (mapOnFibres (F ≫ pullback.snd p q)
           ((Category.assoc _ _ _).trans (congrArg (F ≫ ·) pullback.condition.symm)) w) := by
     have ha' : a ≫ G' ≫ pullback.fst p q ≫ p = F ≫ pullback.fst p q ≫ p := by
       rw [ha, Category.assoc]
-    have h₁ : fibreMap (p := F ≫ pullback.fst p q ≫ p) (F ≫ pullback.fst p q)
-        (Category.assoc _ _ _) w = fibreMap a ha' w ≫ fibreMap (G' ≫ pullback.fst p q)
+    have h₁ : mapOnFibres (p := F ≫ pullback.fst p q ≫ p) (F ≫ pullback.fst p q)
+        (Category.assoc _ _ _) w = mapOnFibres a ha' w ≫ mapOnFibres (G' ≫ pullback.fst p q)
           (Category.assoc _ _ _) w := by
-      apply pullback.hom_ext <;> simp [fibreMap, ha]
-    have h₂ : fibreMap (F ≫ pullback.snd p q)
+      apply pullback.hom_ext <;> simp [mapOnFibres, ha]
+    have h₂ : mapOnFibres (F ≫ pullback.snd p q)
         ((Category.assoc _ _ _).trans (congrArg (F ≫ ·) pullback.condition.symm)) w =
-          fibreMap a ha' w ≫ fibreMap (G' ≫ pullback.snd p q)
+          mapOnFibres a ha' w ≫ mapOnFibres (G' ≫ pullback.snd p q)
             ((Category.assoc _ _ _).trans (congrArg (G' ≫ ·) pullback.condition.symm)) w := by
-      apply pullback.hom_ext <;> simp [fibreMap, ha]
+      apply pullback.hom_ext <;> simp [mapOnFibres, ha]
     refine (congrArg (fun m ↦ toKanHomotopyCategory.map (m ≫ D)) h₁).trans ?_
     refine Eq.trans ?_ (congrArg toKanHomotopyCategory.map h₂).symm
     exact (congrArg toKanHomotopyCategory.map (Category.assoc _ _ _)).trans
-      ((Functor.map_comp _ _ _).trans ((congrArg (toKanHomotopyCategory.map (fibreMap a ha' w) ≫ ·)
-        e).trans (Functor.map_comp _ _ _).symm))
+      ((Functor.map_comp _ _ _).trans ((congrArg
+        (toKanHomotopyCategory.map (mapOnFibres a ha' w) ≫ ·) e).trans (Functor.map_comp _ _ _).symm))
   have h₃ := (key e₁ _ rfl).trans (key e₂ _ hF).symm
   rw [Functor.map_comp, Functor.map_comp] at h₃
   exact (cancel_epi _).1 h₃
@@ -246,18 +240,18 @@ theorem exists_equivalence_over_of_replacements {H E G B : SSet.{u}} [H.KanCompl
     have : Fibration (F.p ≫ pullback.fst p q ≫ p) := by
       rw [← Category.assoc]
       infer_instance
-    have h₃ : D = fibreMap s hs₁ w ≫ fibreMap (F.p ≫ pullback.snd p q)
+    have h₃ : D = mapOnFibres s hs₁ w ≫ mapOnFibres (F.p ≫ pullback.snd p q)
         ((Category.assoc _ _ _).trans (congrArg (F.p ≫ ·) pullback.condition.symm)) w := by
       apply pullback.hom_ext
-      · rw [hD, Category.assoc, fibreMap_fst, fibreMap_fst_assoc]
+      · rw [hD, Category.assoc, mapOnFibres_fst, mapOnFibres_fst_assoc]
       · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-    have h₄ : fibreMap s hs₁ w ≫ fibreMap (p := F.p ≫ pullback.fst p q ≫ p)
+    have h₄ : mapOnFibres s hs₁ w ≫ mapOnFibres (p := F.p ≫ pullback.fst p q ≫ p)
         (F.p ≫ pullback.fst p q) (Category.assoc _ _ _) w = 𝟙 _ := by
       apply pullback.hom_ext
-      · rw [Category.assoc, fibreMap_fst, fibreMap_fst_assoc, hs, Category.comp_id,
+      · rw [Category.assoc, mapOnFibres_fst, mapOnFibres_fst_assoc, hs, Category.comp_id,
           Category.id_comp]
       · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-    have := isIso_map_fibreMap (p := F.p ≫ pullback.fst p q ≫ p) (q := p) e₁
+    have := isIso_map_mapOnFibres (p := F.p ≫ pullback.fst p q ≫ p) (q := p) e₁
       (Category.assoc _ _ _) w
     have h₅ := congrArg toKanHomotopyCategory.map h₄
     rw [Functor.map_comp, CategoryTheory.Functor.map_id] at h₅
