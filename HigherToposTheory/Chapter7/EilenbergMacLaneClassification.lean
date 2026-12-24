@@ -2,16 +2,17 @@ module
 
 public import HigherToposTheory.Chapter7.EilenbergMacLaneDelooping
 public import HigherToposTheory.Chapter7.NerveGroupObjects
+public import HigherToposTheory.Chapter7.NervePointedObjects
 public import HigherToposTheory.Chapter6.InfinityToposGiraudAxioms
 import HigherToposTheory.Chapter6.InverseImageFunctors
+import HigherToposTheory.Chapter6.ProductDiagramLegs
 import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
 import HigherToposTheory.Chapter7.ContinuousMapGeometricMorphism
 import all HigherToposTheory.Chapter3.CartesianExponentials
 import all HigherToposTheory.Chapter4.DiagramSectionTransport
-import all HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
-import all HigherToposTheory.Chapter6.OneTopoiGeometricMorphisms
 import all HigherToposTheory.Chapter7.EilenbergMacLaneObjects
+import all HigherToposTheory.Chapter7.PointedGroupObjects
 
 /-!
 # Eilenberg-MacLane objects and group objects of `Disc(X)`
@@ -218,6 +219,89 @@ def eilenbergMacLaneZeroUnderlying (hC : ConnectivityAmbient C) :
     (eilenbergMacLaneObjects C 0 : SSet.{u}) ⟶ nerve (discreteObjectsCategory C) :=
   eilenbergMacLaneZeroToPointed hC ≫ pointedObjectsTarget _ ≫ truncatedObjectsZeroToNerve C
 
+/-- The object of `EM_0(C)` underlying `eilenbergMacLaneZeroToPointed` is the target of
+`1 ⟶ A`. -/
+theorem eilenbergMacLaneZeroToPointed_target_ι (hC : ConnectivityAmbient C) :
+    eilenbergMacLaneZeroToPointed hC ≫ pointedObjectsTarget _ ≫ (truncatedObjects 0 C).ι =
+      (eilenbergMacLaneObjects C 0).ι ≫ arrowEndpoint C 1 := by
+  rw [← eilenbergMacLaneZeroToPointed_ι hC, pointedObjectsTarget]
+  simp only [Category.assoc, LeanFormalizations.Quasicategories.arrowEndpoint_postcomp]
+
+/-- `(τ≤0 C)_* ⟶ N(Disc C)_*`, induced by `τ≤0 C ≃ N(Disc C)`. -/
+private def truncatedPointedToNerve [C.Quasicategory] :
+    (pointedObjects (truncatedObjects 0 C : SSet.{u}) : SSet.{u}) ⟶
+      (pointedObjects (nerve (discreteObjectsCategory C)) : SSet.{u}) :=
+  letI : (truncatedObjects 0 C : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  pointedObjectsMap (truncatedObjectsZeroToNerve C) fun x ↦
+    (isFinal_iff_of_isCategoricalEquivalence isCategoricalEquivalence_truncatedObjectsZeroToNerve
+      x).2
+
+private theorem isCategoricalEquivalence_truncatedPointedToNerve [C.Quasicategory] :
+    SimplicialMap.IsCategoricalEquivalence (truncatedPointedToNerve (C := C)) := by
+  have : (truncatedObjects 0 C : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  have hf := isCategoricalEquivalence_truncatedObjectsZeroToNerve (C := C)
+  have key {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] {f : A ⟶ B}
+      (hf : SimplicialMap.IsCategoricalEquivalence f) {P : ObjectProperty A.HomotopyCategory}
+      {Q : ObjectProperty B.HomotopyCategory}
+      (hQ : ∀ {x y : B.HomotopyCategory}, Nonempty (x ≅ y) → (Q x ↔ Q y))
+      (hPQ : ∀ a : A _⦋0⦌, P (HomotopyCategory.mk a) ↔
+        Q (HomotopyCategory.mk (f.app (op ⦋0⦌) a)))
+      {S : A.Subcomplex} {T : B.Subcomplex} (hS : S = fullSubcategory A P)
+      (hT : T = fullSubcategory B Q) (g : (S : SSet.{u}) ⟶ (T : SSet.{u}))
+      (hg : g ≫ T.ι = S.ι ≫ f) : SimplicialMap.IsCategoricalEquivalence g := by
+    subst hS hT
+    exact isCategoricalEquivalence_fullSubcategoryMap hQ hf hPQ g hg
+  have hiso {x y : (nerve (discreteObjectsCategory C)).HomotopyCategory} (e : Nonempty (x ≅ y))
+      (hx : stronglyFinal _ x) : stronglyFinal _ y :=
+    (stronglyFinal_iff_isFinal _).2
+      (isFinal_of_nonempty_iso ((stronglyFinal_iff_isFinal _).1 hx) e)
+  refine key (hf.functorSimplicialSet_postcomp (Δ[1] : SSet.{u})) ?_ (fun a ↦ ?_)
+    (pointedObjects_eq_fullSubcategory _) (pointedObjects_eq_fullSubcategory _) _
+      (pointedObjectsMap_ι _ _)
+  · rintro x y ⟨e⟩
+    let F := mapHomotopyCategory (arrowEndpoint (nerve (discreteObjectsCategory C)) 0)
+    exact ⟨hiso ⟨F.mapIso e⟩, hiso ⟨F.mapIso e.symm⟩⟩
+  · have h : (arrowEndpoint _ 0).app (op ⦋0⦌) (((ihom (Δ[1] : SSet.{u})).map
+        (truncatedObjectsZeroToNerve C)).app (op ⦋0⦌) a) =
+        (truncatedObjectsZeroToNerve C).app (op ⦋0⦌) ((arrowEndpoint _ 0).app (op ⦋0⦌) a) :=
+      ConcreteCategory.congr_hom (congr_app
+        (LeanFormalizations.Quasicategories.arrowEndpoint_postcomp 0
+          (truncatedObjectsZeroToNerve C)) (op ⦋0⦌)) a
+    refine (stronglyFinal_iff_isFinal (HomotopyCategory.mk _)).trans
+      (Iff.trans ?_ (stronglyFinal_iff_isFinal (HomotopyCategory.mk _)).symm)
+    exact (isFinal_iff_of_isCategoricalEquivalence hf _).symm.trans
+      (iff_of_eq (congrArg (IsFinal _) h.symm))
+
+/-- **HTT Proposition 7.2.2.12, degree `0`.** The functor `EM_0(C) ⟶ N(Disc(C)_*)` to the nerve of
+the ordinary category of pointed objects of `Disc C`. -/
+def eilenbergMacLaneZeroToNerve (hC : ConnectivityAmbient C) :
+    (eilenbergMacLaneObjects C 0 : SSet.{u}) ⟶
+      nerve (PointedObjectCategory (discreteObjectsCategory C)) :=
+  letI := hC.quasicategory
+  eilenbergMacLaneZeroToPointed hC ≫ truncatedPointedToNerve ≫ (nervePointedObjectsIso _).inv
+
+/-- **HTT Proposition 7.2.2.12, degree `0`.** `EM_0(C)` is equivalent to the nerve of the ordinary
+category of pointed objects of `Disc C`. -/
+theorem ConnectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneZeroToNerve
+    (hC : ConnectivityAmbient C) :
+    SimplicialMap.IsCategoricalEquivalence (eilenbergMacLaneZeroToNerve hC) := by
+  have := hC.quasicategory
+  have := isIso_eilenbergMacLaneZeroToPointed hC
+  exact (SimplicialMap.IsCategoricalEquivalence.of_isIso _).comp
+    (isCategoricalEquivalence_truncatedPointedToNerve.comp
+      (SimplicialMap.IsCategoricalEquivalence.of_isIso _))
+
+/-- `eilenbergMacLaneZeroToNerve` commutes strictly with the functors to `N(Disc C)`. -/
+theorem eilenbergMacLaneZeroToNerve_forget (hC : ConnectivityAmbient C) :
+    eilenbergMacLaneZeroToNerve hC ≫ nerveMap (PointedObjectCategory.forget _) =
+      eilenbergMacLaneZeroUnderlying hC := by
+  have := hC.quasicategory
+  rw [← nervePointedObjectsIso_hom_target, eilenbergMacLaneZeroToNerve, Category.assoc,
+    Category.assoc, Iso.inv_hom_id_assoc, eilenbergMacLaneZeroUnderlying, truncatedPointedToNerve,
+    pointedObjectsTarget, pointedObjectsMap_ι_assoc,
+    LeanFormalizations.Quasicategories.arrowEndpoint_postcomp, pointedObjectsTarget,
+    Category.assoc]
+
 end DegreeZero
 
 /-! ### Group objects of `EM_0(C)` -/
@@ -240,6 +324,30 @@ def eilenbergMacLaneLoopUnderlying (hC : ConnectivityAmbient C) (n : ℕ) :
     (eilenbergMacLaneObjects C n : SSet.{u}) ⟶ nerve (discreteObjectsCategory C) :=
   eilenbergMacLaneIteratedLoop hC n ≫ eilenbergMacLaneZeroUnderlying hC
 
+/-- The functor `Ωⁿ : EM_n(C) ⟶ τ≤0 C`, whose composite with `τ≤0 C ≃ N(Disc C)` is
+`eilenbergMacLaneLoopUnderlying`. -/
+def eilenbergMacLaneLoopDiscrete (hC : ConnectivityAmbient C) (n : ℕ) :
+    (eilenbergMacLaneObjects C n : SSet.{u}) ⟶ (truncatedObjects 0 C : SSet.{u}) :=
+  eilenbergMacLaneIteratedLoop hC n ≫ eilenbergMacLaneZeroToPointed hC ≫ pointedObjectsTarget _
+
+theorem eilenbergMacLaneLoopDiscrete_comp (hC : ConnectivityAmbient C) (n : ℕ) :
+    eilenbergMacLaneLoopDiscrete hC n ≫ truncatedObjectsZeroToNerve C =
+      eilenbergMacLaneLoopUnderlying hC n := by
+  simp only [eilenbergMacLaneLoopDiscrete, eilenbergMacLaneLoopUnderlying,
+    eilenbergMacLaneZeroUnderlying, Category.assoc]
+
+/-- As a functor to `C`, `eilenbergMacLaneLoopDiscrete` is the `n`-fold loop functor
+`iteratedLoopObject`. -/
+theorem eilenbergMacLaneLoopDiscrete_ι (hC : ConnectivityAmbient C) (n : ℕ) :
+    letI := hC.quasicategory
+    eilenbergMacLaneLoopDiscrete hC n ≫ (truncatedObjects 0 C).ι =
+      Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects n) ≫
+        iteratedLoopObject C hC.hasZeroTruncationLimits n ≫ pointedObjectsTarget C := by
+  rw [← reassoc_of% eilenbergMacLaneIteratedLoop_ι hC n]
+  simp only [eilenbergMacLaneLoopDiscrete, Category.assoc, eilenbergMacLaneZeroToPointed_target_ι]
+  rfl
+
+/-- `πₙ₊₁` is `πₙ` of the loop object. -/
 theorem eilenbergMacLaneLoopUnderlying_succ (hC : ConnectivityAmbient C) (n : ℕ) :
     eilenbergMacLaneLoopUnderlying hC (n + 1) =
       eilenbergMacLaneLoop hC n ≫ eilenbergMacLaneLoopUnderlying hC n :=
@@ -411,6 +519,76 @@ theorem areHomotopic_eilenbergMacLaneToCommGrp_forget (n : ℕ) :
     exact ih.comp_left _
 
 end Classification
+
+/-! ### The case of an ∞-topos -/
+
+private theorem exists_isLimit_fan {T : SSet.{u}} [T.Quasicategory]
+    (hT : AdmitsFiniteColimits T.op) {A : Type u} [Finite A] (z : A → T _⦋0⦌) :
+    ∃ (p : T.HomotopyCategory) (π : ∀ a, p ⟶ HomotopyCategory.mk (z a)),
+      Nonempty (IsLimit (Fan.mk p π)) := by
+  have : (nerve (Discrete A)).Finite := SSet.finite_of_iso (discreteNerveIsoCoproduct A).symm
+  obtain ⟨v, hv⟩ := admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hT _ (discreteDiagram z)
+  obtain ⟨⟨q, hq⟩, rfl⟩ := (simplicialOvercategoryVertexEquiv _).symm.surjective v
+  have hlim : IsProductDiagram q := by
+    rwa [isInfinityLimit_iff_isLimitDiagram, Equiv.apply_symm_apply] at hv
+  have hz (a : A) : (simplicialJoinInr _ _ ≫ q).app (op ⦋0⦌) (discreteVertex a) = z a := by
+    rw [hq, discreteDiagram_app_zero]
+  obtain rfl : (fun a ↦ (simplicialJoinInr _ _ ≫ q).app (op ⦋0⦌) (discreteVertex a)) = z :=
+    funext hz
+  exact ⟨_, _, hlim.nonempty_isLimit_fan⟩
+
+/-- The category of discrete objects has finite products. -/
+theorem ConnectivityAmbient.hasFiniteProducts_discreteObjectsCategory {C : SSet.{u}}
+    (hC : ConnectivityAmbient C) : HasFiniteProducts (discreteObjectsCategory C) := by
+  have := hC.quasicategory
+  have : (truncatedObjects 0 C : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  have (A : Type u) [Finite A] : HasLimitsOfShape (Discrete A) (discreteObjectsCategory C) := by
+    refine ⟨fun F ↦ ?_⟩
+    obtain ⟨p, π, ⟨h⟩⟩ := exists_isLimit_fan
+      (admitsFiniteColimits_op_truncatedObjects hC.admitsFiniteColimits_op 0)
+      fun a ↦ HomotopyCategory.objEquiv (F.obj ⟨a⟩)
+    have : HasLimit (Discrete.functor (F.obj ∘ Discrete.mk)) := ⟨⟨⟨_, h⟩⟩⟩
+    exact hasLimit_of_iso Discrete.natIsoFunctor.symm
+  exact ⟨fun n ↦ hasLimitsOfShape_of_equivalence
+    (Discrete.equivalence (Equiv.ulift.{u} (α := Fin n)))⟩
+
+section InfinityTopos
+
+variable {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+
+include hX
+
+/-- **HTT Lemmas 7.2.2.10 and 7.2.2.11** for an ∞-topos: the loop functor is an equivalence
+`EM_{m+1}(X) ≃ Grp(EM_m(X))`. Groupoid objects of `X` are effective by HTT Theorem 6.1.0.6. -/
+theorem IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects' (m : ℕ) :
+    SimplicialMap.IsCategoricalEquivalence
+      (eilenbergMacLaneToGroupObjects hX.connectivityAmbient m) :=
+  hX.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects hX.isEffectiveGroupoid m
+
+/-- **HTT Proposition 7.2.2.12, degree `0`.** For an ∞-topos `X`, `EM_0(X)` is equivalent to the
+nerve of the ordinary category of pointed objects of `Disc X`. -/
+theorem IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneZeroToNerve :
+    SimplicialMap.IsCategoricalEquivalence (eilenbergMacLaneZeroToNerve hX.connectivityAmbient) :=
+  hX.connectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneZeroToNerve
+
+variable [CartesianMonoidalCategory (discreteObjectsCategory X)]
+
+/-- **HTT Proposition 7.2.2.12, degree `1`.** For an ∞-topos `X`, `EM_1(X)` is equivalent to the
+nerve of the ordinary category of group objects of `Disc X`. -/
+theorem IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneOneToGrp :
+    SimplicialMap.IsCategoricalEquivalence (eilenbergMacLaneOneToGrp hX.connectivityAmbient) :=
+  hX.connectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneOneToGrp hX.isEffectiveGroupoid
+
+/-- **HTT Proposition 7.2.2.12, degrees `n + 2`.** For an ∞-topos `X`, `EM_{n+2}(X)` is equivalent
+to the nerve of the ordinary category of commutative group objects of `Disc X`. -/
+theorem IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneToCommGrp
+    [BraidedCategory (discreteObjectsCategory X)] (n : ℕ) :
+    SimplicialMap.IsCategoricalEquivalence
+      (eilenbergMacLaneToCommGrp hX.connectivityAmbient hX.isEffectiveGroupoid n) :=
+  hX.connectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneToCommGrp
+    hX.isEffectiveGroupoid n
+
+end InfinityTopos
 
 end
 
