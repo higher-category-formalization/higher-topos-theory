@@ -1871,6 +1871,7 @@ public import HigherToposTheory.Chapter7.CechNerveEilenbergMacLane
 public import HigherToposTheory.Chapter7.EilenbergMacLaneGroupObjects
 public import HigherToposTheory.Chapter7.EilenbergMacLaneDelooping
 public import HigherToposTheory.Chapter7.IteratedLoopObjects
+public import HigherToposTheory.Chapter7.HomotopyGroupBasePoint
 public import HigherToposTheory.Chapter7.HomotopyGroupLoopObjects
 public import HigherToposTheory.Chapter7.EilenbergMacLaneClassification
 public import HigherToposTheory.Chapter7.NervePointedObjects

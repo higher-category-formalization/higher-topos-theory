@@ -938,11 +938,6 @@ section IteratedLoops
 
 variable (C : SSet.{u}) [C.Quasicategory] (hL : GroupoidResolution.HasZeroTruncationLimits C)
 
-/-- The iterated loop functor `Ωⁿ : C_* ⟶ C_*`. -/
-@[expose] def iteratedLoopObject (n : ℕ) :
-    (pointedObjects C : SSet.{u}) ⟶ (pointedObjects C : SSet.{u}) :=
-  Nat.rec (𝟙 _) (fun _ F ↦ loopObject C hL ≫ F) n
-
 @[simp]
 theorem iteratedLoopObject_zero : iteratedLoopObject C hL 0 = 𝟙 _ :=
   rfl

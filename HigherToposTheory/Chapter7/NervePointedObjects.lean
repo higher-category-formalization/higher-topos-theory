@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter5.CompactArrowObjects
 import HigherToposTheory.Chapter6.InverseImageFunctors
 import all HigherToposTheory.Chapter3.CartesianExponentials
+import all HigherToposTheory.Chapter5.SaturatedOrdinaryNerve
 import all HigherToposTheory.Chapter6.OrdinarySimplicialObjects
 
 /-!
@@ -56,19 +57,11 @@ private abbrev Two : Type u := ULift.{u} (Fin 2)
 
 private def twoHom : (⟨0⟩ : Two.{u}) ⟶ ⟨1⟩ := homOfLE (ULift.up_le.2 (Fin.zero_le 1))
 
-private def twoDown : Two.{u} ⥤ Fin 2 := (ULift.orderIso (α := Fin 2)).monotone.functor
-
-private def arrowToDiagram : Arrow D ⥤ Two.{u} ⥤ D where
-  obj f := twoDown ⋙ ComposableArrows.mk₁ f.hom
-  map α := Functor.whiskerLeft twoDown (ComposableArrows.homMk₁ α.left α.right α.w.symm)
-  map_id _ := by ext ⟨i⟩; fin_cases i <;> rfl
-  map_comp _ _ := by ext ⟨i⟩; fin_cases i <;> rfl
-
 private def diagramToArrow : (Two.{u} ⥤ D) ⥤ Arrow D where
   obj F := Arrow.mk (F.map twoHom)
   map α := Arrow.homMk (α.app ⟨0⟩) (α.app ⟨1⟩) (α.naturality twoHom).symm
 
-private theorem arrowToDiagram_comp : arrowToDiagram D ⋙ diagramToArrow D = 𝟭 _ := rfl
+private theorem ordinaryArrowDiagram_comp : ordinaryArrowDiagram D ⋙ diagramToArrow D = 𝟭 _ := rfl
 
 private theorem diagram_ext {F G : Two.{u} ⥤ D} (h₀ : F.obj ⟨0⟩ = G.obj ⟨0⟩)
     (h₁ : F.obj ⟨1⟩ = G.obj ⟨1⟩)
@@ -86,8 +79,8 @@ private theorem diagram_ext {F G : Two.{u} ⥤ D} (h₀ : F.obj ⟨0⟩ = G.obj 
   | 0, 1, f => obtain rfl : f = twoHom := Subsingleton.elim _ _; exact h
   | 1, 0, f => exact absurd (show (1 : Fin 2) ≤ 0 from ULift.up_le.{0, u}.1 (leOfHom f)) (by decide)
 
-private theorem diagramToArrow_comp : diagramToArrow D ⋙ arrowToDiagram D = 𝟭 _ := by
-  have hobj (F : Two.{u} ⥤ D) : (arrowToDiagram D).obj ((diagramToArrow D).obj F) = F := by
+private theorem diagramToArrow_comp : diagramToArrow D ⋙ ordinaryArrowDiagram D = 𝟭 _ := by
+  have hobj (F : Two.{u} ⥤ D) : (ordinaryArrowDiagram D).obj ((diagramToArrow D).obj F) = F := by
     exact diagram_ext D rfl rfl ((Category.id_comp _).trans (Category.comp_id _)).symm
   refine CategoryTheory.Functor.ext hobj fun F G α ↦ ?_
   apply NatTrans.ext
@@ -98,26 +91,15 @@ private theorem diagramToArrow_comp : diagramToArrow D ⋙ arrowToDiagram D = �
   | 1 => exact ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 private def arrowDiagramNerveIso : nerve (Arrow D) ≅ nerve (Two.{u} ⥤ D) where
-  hom := nerveMap (arrowToDiagram D)
+  hom := nerveMap (ordinaryArrowDiagram D)
   inv := nerveMap (diagramToArrow D)
-  hom_inv_id := congrArg nerveMap (arrowToDiagram_comp D)
+  hom_inv_id := congrArg nerveMap (ordinaryArrowDiagram_comp D)
   inv_hom_id := congrArg nerveMap (diagramToArrow_comp D)
 
-private def preIso {J K : SSet.{u}} (e : J ≅ K) (X : SSet.{u}) :
-    (ihom K).obj X ≅ (ihom J).obj X where
-  hom := (MonoidalClosed.pre e.hom).app X
-  inv := (MonoidalClosed.pre e.inv).app X
-  hom_inv_id := by
-    rw [← NatTrans.comp_app, ← MonoidalClosed.pre_map, e.inv_hom_id, MonoidalClosed.pre_id]
-    rfl
-  inv_hom_id := by
-    rw [← NatTrans.comp_app, ← MonoidalClosed.pre_map, e.hom_inv_id, MonoidalClosed.pre_id]
-    rfl
-
-/-- The nerve of the arrow category of `D` is the arrow ∞-category of the nerve of `D`. -/
+/-- The nerve of the arrow category of `D` is the arrow ∞-category of the nerve of `D`. The map is
+`ordinaryArrowNerveComparison D`. -/
 def nerveArrowCategoryIso : nerve (Arrow D) ≅ (ihom (Δ[1] : SSet.{u})).obj (nerve D) :=
-  arrowDiagramNerveIso D ≪≫ nerveFunctorCategoryIso Two.{u} D ≪≫
-    preIso (stdSimplex.isoNerve.{u} 1) (nerve D)
+  arrowDiagramNerveIso D ≪≫ ordinaryArrowNerveIso D
 
 private theorem pre_comp_evalAtVertex {J K X : SSet.{u}} (i : J ⟶ K) (t : J _⦋0⦌) :
     (MonoidalClosed.pre i).app X ≫ evalAtVertex t X = evalAtVertex (i.app (op ⦋0⦌) t) X := by
@@ -150,10 +132,10 @@ private theorem nerveFunctorCategoryComparison_evalAtVertex (A : Type u) [SmallC
 
 private theorem nerveArrowCategoryIso_hom_evalAtVertex (t : (Δ[1] : SSet.{u}) _⦋0⦌) :
     (nerveArrowCategoryIso D).hom ≫ evalAtVertex t (nerve D) =
-      nerveMap (arrowToDiagram D ⋙ (evaluation Two.{u} D).obj
+      nerveMap (ordinaryArrowDiagram D ⋙ (evaluation Two.{u} D).obj
         (nerveEquiv ((stdSimplex.isoNerve.{u} 1).hom.app (op ⦋0⦌) t))) := by
-  rw [nerveArrowCategoryIso, Iso.trans_hom, Iso.trans_hom, nerveFunctorCategoryIso_hom,
-    Category.assoc, Category.assoc, preIso, pre_comp_evalAtVertex,
+  rw [nerveArrowCategoryIso, Iso.trans_hom, ordinaryArrowNerveIso, Iso.trans_hom,
+    nerveFunctorCategoryIso_hom, Category.assoc, Category.assoc, pre_comp_evalAtVertex,
     nerveFunctorCategoryComparison_evalAtVertex]
   rfl
 
