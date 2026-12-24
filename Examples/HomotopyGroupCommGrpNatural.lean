@@ -125,8 +125,9 @@ theorem nerveUnit_edge {K : SSet.{1}} {v w : K _⦋0⦌} (e : Edge v w) :
   exact nerveAdjunction_unit_edge a
 
 /-- **The functor `π₂` detects morphisms.** The functor `D` which underlies `π₂` on `EM_2(𝒮)` is
-faithful on homotopy categories: two morphisms of `EM_2(𝒮)` which agree on `π₂` agree up to homotopy.
-One of its values is a discrete space with two components, the set underlying the group `ℤ/2`. -/
+faithful on homotopy categories: two morphisms of `EM_2(𝒮)` which agree on `π₂` agree up to
+homotopy. One of its values is a discrete space with two components, the set underlying the group
+`ℤ/2`. -/
 theorem exists_faithful_piTwo (k : (∂Δ[3] : SSet.{1}) _⦋0⦌) :
     letI := spacesAmbient.{0}.quasicategory
     ∃ (L : (eilenbergMacLaneObjects spaces.{0} 2 : SSet.{1}) ⟶

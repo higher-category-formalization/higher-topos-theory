@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter7.HomotopyGroupCommGrpNatural
 
 /-!

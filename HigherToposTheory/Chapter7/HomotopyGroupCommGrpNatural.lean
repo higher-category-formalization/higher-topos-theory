@@ -2,21 +2,9 @@ module
 
 public import HigherToposTheory.Chapter7.HomotopyGroupCommGrp
 import HigherToposTheory.Chapter7.HomotopyGroupFunctors
-import HigherToposTheory.Chapter5.CorrespondenceHomotopyCategories
-import HigherToposTheory.Chapter6.FunctorFamilies
-import HigherToposTheory.Chapter6.HomotopyCategoryEvaluation
 public import HigherToposTheory.Chapter6.SphereEvaluationFunctors
-import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
-import HigherToposTheory.Chapter7.LeftAdjointableReflections
-import HigherToposTheory.Chapter7.SlicePullbackFunctors
-import all HigherToposTheory.Chapter2.NCategories
-import all HigherToposTheory.Chapter4.FiniteCofinalDesingularization
-import all HigherToposTheory.Chapter7.FunctorFilteredColimits
 import all HigherToposTheory.Chapter7.HomotopyGroupBasePoint
 import all HigherToposTheory.Chapter7.HomotopyGroupCommGrp
-import all HigherToposTheory.Chapter7.HomotopyGroupLoopObjects
-import all HigherToposTheory.Chapter7.IteratedLoopObjects
-import all HigherToposTheory.Chapter7.PointedGroupObjects
 
 /-!
 # The homotopy group functor to commutative group objects
@@ -26,9 +14,9 @@ This is clause (3) of
 printed p. 728) as a statement about the functor `πₙ₊₂`. Let `X` be an ∞-topos and `n ≥ 0`. The
 functor `πₙ₊₂` on `EM_{n+2}(X)` takes `v : 1 ⟶ x` to the pullback `v^* πₙ₊₂(x)` of the homotopy
 group of [Definition 6.5.1.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=676). This
-pullback is formed in `Fun(EM_{n+2}(X), X)`, for the object `x` given by `(1 ⟶ x) ↦ x`. We prove that `πₙ₊₂`
-lifts to an equivalence from `EM_{n+2}(X)` to the nerve of `CommGrp(Disc X)`, and that the group
-structure of its value at `v` is the pullback of the group structure of `πₙ₊₂(x)`, whose
+pullback is formed in `Fun(EM_{n+2}(X), X)`, for the object `x` given by `(1 ⟶ x) ↦ x`. We prove
+that `πₙ₊₂` lifts to an equivalence from `EM_{n+2}(X)` to the nerve of `CommGrp(Disc X)`, and that
+the group structure of its value at `v` is the pullback of the group structure of `πₙ₊₂(x)`, whose
 multiplication is induced by the comultiplication of the sphere.
 
 `HigherToposTheory.Chapter7.HomotopyGroupCommGrp` compares the values of `πₙ₊₂` with those of the
@@ -161,61 +149,6 @@ abbrev slicePointAt (z : Z _⦋0⦌) {g : ((ihom Z).obj C) _⦋0⦌}
   (b.map (pointSliceMap (evalAtVertex z C) g)).ofEq ((pointSliceMap_overcategoryVertex _ _).trans
     (congrArg overcategoryVertex (Edge.map_id g _))) rfl
 
-/-- Let `P` and `P'` be the pullbacks along `e : s ⟶ g` and along a morphism to `g(z)`. A natural
-isomorphism `θ` from the value at `z` of the first to the second is compatible with the group
-structures of `g ^ Sⁿ⁺¹` and `g(z) ^ Sⁿ⁺¹`. -/
-private theorem isMonHom_fibreAt_natIso
-    [CartesianMonoidalCategory C.HomotopyCategory] {s g : ((ihom Z).obj C) _⦋0⦌}
-    [CartesianMonoidalCategory (simplicialOvercategory
-      (SSet.const g : (Δ[0] : SSet.{u}) ⟶ (ihom Z).obj C)).HomotopyCategory] {e : Edge s g}
-    (P : SlicePullback (SSet.const s) (SSet.const g) (SSet.yonedaEquiv.symm e.edge))
-    {n : ℕ} {q : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[n + 1 + 1] : SSet.{u}) ⟶ (ihom Z).obj C}
-    (hq : simplicialJoinInr _ _ ≫ q = SSet.const g) (hlim : IsLimitDiagram q) (z : Z _⦋0⦌)
-    [(P.fibreFunctorAt z).Monoidal]
-    (hqF : simplicialJoinInr _ _ ≫ q ≫ evalAtVertex z C =
-      SSet.const ((evalAtVertex z C).app (op ⦋0⦌) g))
-    (hlim' : IsLimitDiagram (q ≫ evalAtVertex z C))
-    {s' : C _⦋0⦌} {e' : Edge s' ((evalAtVertex z C).app (op ⦋0⦌) g)}
-    [CartesianMonoidalCategory (simplicialOvercategory
-      (SSet.const ((evalAtVertex z C).app (op ⦋0⦌) g) : (Δ[0] : SSet.{u}) ⟶ C)).HomotopyCategory]
-    (P' : SlicePullback (SSet.const s') (SSet.const _) (SSet.yonedaEquiv.symm e'.edge))
-    [P'.fibreFunctor.Monoidal]
-    (θ : P.fibreFunctorAt z ≅
-      mapHomotopyCategory (pointSliceMap (evalAtVertex z C) g) ⋙ P'.fibreFunctor) :
-    letI := functorSimplicialSet_quasicategory Z C
-    letI := sphereEvaluationGrpObj hq hlim
-    letI := sphereEvaluationGrpObj hqF hlim'
-    letI := (P.fibreFunctorAt z).monObjObj
-      (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex (n + 1))))
-    letI := P'.fibreFunctor.monObjObj
-      (HomotopyCategory.mk (cotensorEvaluation _ hqF (boundaryLastVertex (n + 1))))
-    IsMonHom (θ.hom.app
-        (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex (n + 1)))) ≫
-      P'.fibreFunctor.map (eqToHom (congrArg HomotopyCategory.mk
-        (pointSliceMap_cotensorEvaluation _ hq hqF (boundaryLastVertex (n + 1)))))) := by
-  let F := evalAtVertex z C
-  have : ((ihom Z).obj C).Quasicategory := functorSimplicialSet_quasicategory Z C
-  let _ := sphereEvaluationGrpObj hq hlim
-  let _ := sphereEvaluationGrpObj hqF hlim'
-  let W := HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex (n + 1)))
-  let W₁ := HomotopyCategory.mk (cotensorEvaluation (q ≫ F) hqF (boundaryLastVertex (n + 1)))
-  let _ := (P.fibreFunctorAt z).monObjObj W
-  let _ := P'.fibreFunctor.monObjObj W₁
-  let Φ := mapHomotopyCategory (pointSliceMap F g)
-  let ε : Φ.obj W ≅ W₁ := eqToIso (congrArg HomotopyCategory.mk
-    (pointSliceMap_cotensorEvaluation F hq hqF (boundaryLastVertex (n + 1))))
-  let i₁ : (P.fibreFunctorAt z).obj W ≅ P'.fibreFunctor.obj W₁ :=
-    θ.app W ≪≫ P'.fibreFunctor.mapIso ε
-  refine isMonHom_of_map_fst_mul_snd (P.fibreFunctorAt z) i₁ ?_
-  have key (f : W ⊗ W ⟶ W) : (P.fibreFunctorAt z).map f ≫ i₁.hom =
-      θ.hom.app (W ⊗ W) ≫ P'.fibreFunctor.map (Φ.map f ≫ ε.hom) := by
-    change _ ≫ θ.hom.app W ≫ _ = _
-    rw [← Category.assoc, θ.hom.naturality, Category.assoc, Functor.map_comp]
-    rfl
-  rw [key, key, key, ← MonObj.comp_mul, ← Functor.map_mul]
-  exact congrArg (fun f ↦ θ.hom.app (W ⊗ W) ≫ P'.fibreFunctor.map f)
-    (map_mul_cotensorEvaluation F hq hlim hqF hlim' (fst W W) (snd W W))
-
 end Fibre
 
 /-! ### Natural isomorphisms from morphisms of functors -/
@@ -242,12 +175,6 @@ private theorem comp_comp_eq {D : Type*} [Category* D] {x y y' v v' w : D} {b : 
   rw [Category.assoc, reassoc_of% h, Category.assoc]
 
 variable {C : SSet.{u}} [C.Quasicategory] {Z : SSet.{u}}
-
-/-- An object which is isomorphic to a discrete object is discrete. -/
-private theorem isTruncatedObject_of_iso_discrete' (D : discreteObjectsCategory C) {a : C _⦋0⦌}
-    (i : (discreteObjectsInclusion C).obj D ≅ HomotopyCategory.mk a) : IsTruncatedObject 0 a := by
-  induction D using HomotopyCategory.rec with | mk d => ?_
-  exact (isTruncatedObject_iff_of_iso i 0).1 ((mem_fullSubcategory_obj_zero _ _).1 d.property)
 
 /-- **Pointwise isomorphisms.** Let `m` and `m'` be functors `Z ⟶ C`, and `ε : m ⟶ m'` a morphism
 of `Fun(Z, C)` whose values are equivalences. The values are the components of a natural isomorphism
@@ -428,7 +355,7 @@ theorem exists_natIso_eilenbergMacLane_homotopyGroup [(discreteObjectsInclusion 
         (hsq ((isPullbackSquare_swap _).2 (P.isPullbackSquare_morphismSquare _)))
         ((P.isSquareWithSides_morphismSquare τ).swapSelfProduct.map' (evalAtVertex z C))
         (Iso.refl _) (Category.id_comp _).symm) ?_
-    exact isTruncatedObject_of_iso_discrete' _ (A₀.app (HomotopyCategory.mk z) ≪≫ eqToIso (hz₀ z))
+    exact isTruncatedObject_of_iso_discrete _ (A₀.app (HomotopyCategory.mk z) ≪≫ eqToIso (hz₀ z))
   obtain ⟨B, hB⟩ := exists_natIso_of_edge (P.arrow τ) hiso m₀ m hm₀ hm
   refine ⟨A₀ ≪≫ B, fun z _ s' e' P' _ θ hq' hlim' _ hG h ↦ ?_⟩
   let _ := sphereEvaluationGrpObj hq' hlim'
@@ -741,8 +668,9 @@ composite `x ^ W ≅ x ^ Sⁿ⁺¹ ⊗ x ^ Sⁿ⁺¹ ⟶ t ⊗ t ⟶ t` is `m �
       (homMk τ ⊗ₘ homMk τ) ≫ ν = m ≫ homMk τ ↔ ν = μ[HomotopyCategory.mk t]
 
 private theorem nerveEquiv_nerveMap_app {A B : Type u} [SmallCategory A] [SmallCategory B]
-    (T : A ⥤ B) {v : (nerve A) _⦋0⦌} {w : (nerve B) _⦋0⦌} (h : (nerveMap T).app (op ⦋0⦌) v = w) {a : B}
-    (hw : nerveEquiv w = a) : T.obj (nerveEquiv v) = a := by
+    (T : A ⥤ B) {v : (nerve A) _⦋0⦌} {w : (nerve B) _⦋0⦌}
+    (h : (nerveMap T).app (op ⦋0⦌) v = w) {a : B} (hw : nerveEquiv w = a) :
+    T.obj (nerveEquiv v) = a := by
   subst h hw
   rfl
 
