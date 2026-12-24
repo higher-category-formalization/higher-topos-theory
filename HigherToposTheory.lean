@@ -1814,8 +1814,6 @@ public import HigherToposTheory.Chapter6.LocalModelStructure.Stalks
 public import HigherToposTheory.Chapter6.LocalMorphismClasses
 public import HigherToposTheory.Chapter5.CompactYonedaInInd
 public import HigherToposTheory.Chapter6.ConnectiveProductMorphisms
-public import HigherToposTheory.Chapter5.ClassifiedRightExactness
-public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
 public import HigherToposTheory.Chapter5.IndKanExtension
 public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter5.IndIdempotentCompletionEquivalence
@@ -1872,7 +1870,6 @@ public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 public import HigherToposTheory.Chapter6.EffectiveGroupoidsInSpaces
 public import HigherToposTheory.Chapter6.RelativeNerveCartesianRealization
 public import HigherToposTheory.Chapter6.SpacesCartesianRealization
-public import HigherToposTheory.Chapter6.CotopologicalEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.SliceProducts
 public import HigherToposTheory.Chapter6.SphereHomotopyGroups
 public import HigherToposTheory.Chapter6.SphereHomotopyGroupsDiagonal
