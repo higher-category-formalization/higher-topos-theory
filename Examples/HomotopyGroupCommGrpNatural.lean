@@ -12,10 +12,10 @@ import all Examples.HomotopyGroupCommGrp
 
 On the pointed spaces `v : 1 ⟶ x` in `EM_2(𝒮)` the functor `π₂`, the pullback along `v` of the
 homotopy group of Definition 6.5.1.1 of HTT, lifts to an equivalence with the category of
-commutative group objects of discrete spaces. All the data in the general theorem exist here, and
-the values of the lift are the pullbacks of the group objects `π₂(x)`. We check that the functor
-`π₂` is faithful on the homotopy category of `EM_2(𝒮)`, and that it is not constant: it takes a
-value which is not a point.
+commutative group objects of discrete spaces. We construct all the data which occur in the general
+theorem, so its hypotheses can be satisfied. The values of the lift are the pullbacks of the group
+objects `π₂(x)`. It follows that the functor `π₂` to discrete spaces is faithful on the homotopy
+category of `EM_2(𝒮)`. One of its values is the set `ℤ/2`, so it is not constant with value a point.
 -/
 
 open CategoryTheory Limits Opposite SSet MonoidalClosed HigherToposTheory
@@ -96,11 +96,74 @@ theorem exists_piTwo (k : (∂Δ[3] : SSet.{1}) _⦋0⦌) :
       (eilenbergMacLaneObjects_le_pointedObjects (C := spaces.{0}) 2 _ z.2))
   let J : P'.fibreFunctor.Monoidal := .ofChosenFiniteProducts _
   obtain ⟨θ⟩ := P.nonempty_fibreFunctorAt_iso hC.admitsFiniteColimits_op z rfl P'
-  obtain ⟨G, -, -, -, hobj, hG⟩ := h z (by rw [← Category.assoc, hq, SSet.const_comp]) (hq' z)
+  obtain ⟨G, -, -, -, hobj, hG⟩ := h z ((Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ evalAtVertex z spaces.{0}) hq).trans (SSet.const_comp _ _))) (hq' z)
   have hhom := hG P' θ
   exact ⟨_, x, e, I, P', J, sliceValueAt z t, slicePointAt z b, G, hz.symm,
     hb.isSphereHomotopyGroup hC z,
     ⟨Grp.mkIso (eqToIso hobj ≪≫ θ.app (HomotopyCategory.mk t)) hhom.one_hom hhom.mul_hom⟩⟩
+
+/-- A faithful functor `U` is faithful on edges of nerves. -/
+theorem edge_eq_of_nerveMap {A B : Type 1} [SmallCategory A] [SmallCategory B] (U : A ⥤ B)
+    [U.Faithful] {x y : (nerve A) _⦋0⦌} {f g : Edge x y}
+    (h : (f.map (nerveMap U)).edge = (g.map (nerveMap U)).edge) : f = g := by
+  apply nerve.homEquiv.injective
+  apply U.map_injective
+  have hf (e : Edge x y) : (e.map (nerveMap U)).edge =
+      ComposableArrows.mk₁ (U.map (nerve.homEquiv e)) :=
+    (congrArg ((nerveMap U).app (op ⦋1⦌))
+      ((nerve.mk₁_homEquiv_apply e).trans (ComposableArrows.mk₁_hom _)).symm).trans
+        (nerveMap_app_mk₁ _ _)
+  rw [hf, hf] at h
+  obtain ⟨_, _, h⟩ := (Arrow.mk_eq_mk_iff _ _).1 (congrArg ComposableArrows.arrowEquiv h)
+  simpa using h
+
+/-- The value of `K ⟶ N(h K)` at an edge. -/
+theorem nerveUnit_edge {K : SSet.{1}} {v w : K _⦋0⦌} (e : Edge v w) :
+    (nerveAdjunction.unit.app K).app (op ⦋1⦌) e.edge = ComposableArrows.mk₁ (homMk e) := by
+  obtain ⟨a, rfl, rfl⟩ := e
+  exact nerveAdjunction_unit_edge a
+
+/-- **The functor `π₂` detects morphisms.** The functor `D` which underlies `π₂` on `EM_2(𝒮)` is
+faithful on homotopy categories: two morphisms of `EM_2(𝒮)` which agree on `π₂` agree up to homotopy.
+One of its values is a discrete space with two components, the set underlying the group `ℤ/2`. -/
+theorem exists_faithful_piTwo (k : (∂Δ[3] : SSet.{1}) _⦋0⦌) :
+    letI := spacesAmbient.{0}.quasicategory
+    ∃ (L : (eilenbergMacLaneObjects spaces.{0} 2 : SSet.{1}) ⟶
+        (pointedObjects spaces.{0} : SSet.{1}))
+      (D : (eilenbergMacLaneObjects spaces.{0} 2 : SSet.{1}) ⟶
+        (truncatedObjects 0 spaces.{0} : SSet.{1})),
+      IsPointedHomotopyGroupFunctor 2 k
+        (Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects 2)) L ∧
+      D ≫ (truncatedObjects 0 spaces.{0}).ι = L ≫ pointedObjectsTarget spaces.{0} ∧
+      (∀ {v w : (eilenbergMacLaneObjects spaces.{0} 2 : SSet.{1}) _⦋0⦌} (f g : Edge v w),
+        homMk (f.map D) = homMk (g.map D) → homMk f = homMk g) ∧
+      ∃ v, Nonempty (components.{0}.obj (HomotopyCategory.mk (D.app (op ⦋0⦌) v)) ≃ ZMod 2) := by
+  have := spacesAmbient.{0}.quasicategory
+  have : (eilenbergMacLaneObjects spaces.{0} 2 : SSet.{1}).Quasicategory :=
+    quasicategory_eilenbergMacLaneObjects _ _
+  obtain ⟨L, D, F, hL, hD, hF, hE, -⟩ := exists_piTwo k
+  have := hE.isEquivalence_mapHomotopyCategory
+  refine ⟨L, D, hL, hD, fun {v w} f g h ↦ ?_, ?_⟩
+  · have hedge (e : Edge v w) : ((e.map F).map (nerveMap (CommGrp.forget _))).edge =
+        ComposableArrows.mk₁ (homMk (e.map D)) :=
+      (congrArg (fun p : _ ⟶ nerve Disc.{0} ↦ p.app (op ⦋1⦌) e.edge) hF).trans
+        (nerveUnit_edge (e.map D))
+    have hFfg : f.map F = g.map F :=
+      edge_eq_of_nerveMap (CommGrp.forget Disc.{0}) (by rw [hedge, hedge, h])
+    exact (mapHomotopyCategory F).map_injective (congrArg homMk hFfg)
+  · obtain ⟨A, ⟨φ⟩⟩ := exists_commGrp (Multiplicative (ZMod 2))
+    obtain ⟨p, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (F := mapHomotopyCategory F)
+      (HomotopyCategory.mk (nerveEquiv.symm A))
+    let v := HomotopyCategory.objEquiv p
+    obtain ⟨j⟩ := nonempty_iso_of_homotopyCategory (D := CommGrp Disc.{0})
+      (x := F.app (op ⦋0⦌) v) (y := nerveEquiv.symm A) ⟨e⟩
+    have hv : (nerveEquiv (F.app (op ⦋0⦌) v)).X = HomotopyCategory.mk (D.app (op ⦋0⦌) v) :=
+      (congrArg (fun p : _ ⟶ nerve Disc.{0} ↦ nerveEquiv (p.app (op ⦋0⦌) v)) hF).trans
+        (nerveAdjunction_unit_vertex _)
+    let i : HomotopyCategory.mk (D.app (op ⦋0⦌) v) ≅ A.X :=
+      eqToIso hv.symm ≪≫ (CommGrp.forget _).mapIso j
+    exact ⟨v, ⟨(components.{0}.mapIso i).toEquiv.trans φ.toEquiv⟩⟩
 
 end
 
