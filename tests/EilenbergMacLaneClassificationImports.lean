@@ -22,11 +22,12 @@ include hX
 /-- From degree `3` on, the loop functor is an equivalence of the Eilenberg-MacLane objects of
 degree `n + 3` with those of degree `n + 2`: both are the commutative group objects. -/
 example (n : ℕ) :
-    SimplicialMap.IsCategoricalEquivalence (eilenbergMacLaneLoop hX.connectivityAmbient (n + 2)) :=
+    SimplicialMap.IsCategoricalEquivalence
+      (eilenbergMacLaneLoop hX.connectivityAmbient (n + 2)) := by
   have := hX.connectivityAmbient.hasFiniteProducts_discreteObjectsCategory
-  (hX.isCategoricalEquivalence_eilenbergMacLaneToCommGrp n).of_postcomp
-    (eilenbergMacLaneToCommGrp_succ _ _ n ▸
-      hX.isCategoricalEquivalence_eilenbergMacLaneToCommGrp (n + 1))
+  have h := hX.isCategoricalEquivalence_eilenbergMacLaneToCommGrp (n + 1)
+  rw [eilenbergMacLaneToCommGrp_succ] at h
+  exact (hX.isCategoricalEquivalence_eilenbergMacLaneToCommGrp n).of_postcomp h
 
 /-- Pointed objects of the nerve of `Disc X` are the Eilenberg-MacLane objects of degree `0`. -/
 example : SimplicialMap.IsCategoricalEquivalence
