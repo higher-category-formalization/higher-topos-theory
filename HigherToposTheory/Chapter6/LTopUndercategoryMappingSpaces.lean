@@ -618,8 +618,8 @@ theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} 
 
 /-- **The points of the mapping space.** Two maps `σ` and `σ'` from `π*` to `ρ*` in the
 undercategory of `LTop` at `X` lie in the same path component if and only if they match the same
-section `β : 1 ⟶ ρ*(U)`. So the path component of `σ` is determined by its functor `ψ` together with its
-equivalence from `ρ*` to `π* ≫ ψ`. -/
+section `β : 1 ⟶ ρ*(U)`. So the path component of `σ` is determined by its functor `ψ` together
+with its equivalence from `ρ*` to `π* ≫ ψ`. -/
 theorem component_eq_iff_exists_matchesSections {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
     [(simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
@@ -672,8 +672,8 @@ theorem component_eq_iff_exists_matchesSections {X : SSet.{u + 1}} {U V : X _⦋
   · rintro ⟨γ, hγ, hγ'⟩
     exact h₂.2 (hγ'.congr (hγ.unique (isFinal_overcategoryVertex_id U) (h₁.1 rfl)))
 
-/-- **The points are separated.** If a map `σ` from `π*` to `ρ*` in the undercategory of `LTop` at `X`
-matches the sections `1 ⟶ ρ*(V) ⟶ ρ*(U)` given by two arrows `a` and `a'` from `V` to `U`, then `a`
+/-- **The points are separated.** If a map `σ` from `π*` to `ρ*` in the undercategory of `LTop` at
+`X` matches the sections `1 ⟶ ρ*(V) ⟶ ρ*(U)` given by two arrows `a` and `a'` from `V` to `U`, then `a`
 and `a'` are homotopic. -/
 theorem homMk_eq_of_matchesSections {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]

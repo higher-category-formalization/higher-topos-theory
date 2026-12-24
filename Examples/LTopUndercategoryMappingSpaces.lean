@@ -19,8 +19,8 @@ import Mathlib.Topology.Order
 
 - There is a map from `X_{/U}` to `X_{/V}` in the undercategory of `LTop` at `X` if and only if
   there is an arrow `V ⟶ U` in `X`.
-- Two maps from `X_{/U}` to `X_{/V}` under `X` with the same underlying functor lie in different path
-  components if they match arrows `V ⟶ U` which are not homotopic.
+- Two maps from `X_{/U}` to `X_{/V}` under `X` with the same underlying functor lie in different
+  path components if they match arrows `V ⟶ U` which are not homotopic.
 - Let `X` be the ∞-topos of sheaves on the Sierpiński space, let `U` be the subterminal sheaf of the
   open point and let `1` be a final object. Then there is no map from `X_{/U}` to `X_{/1}` under
   `X`, but there is one in the other direction.
@@ -98,7 +98,8 @@ theorem exists_functor_of_edge {X : SSet.{u + 1}} {U V : X _⦋0⦌} (a : Edge V
 
 /-- Two maps `σ` and `σ'` from `X_{/U}` to `X_{/V}` under `X` with the same functor `ψ` can differ.
 If they match the sections given by arrows `a` and `a'` which are not homotopic, then they lie in
-different path components. Here `σ` and `σ'` differ only in the equivalence from `ρ*` to `π* ≫ ψ`. -/
+different path components. Here `σ` and `σ'` differ only in the equivalence from `ρ*` to
+`π* ≫ ψ`. -/
 theorem component_ne_of_matchesSections {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
     [(simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
