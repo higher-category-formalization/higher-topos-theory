@@ -177,7 +177,8 @@ theorem IsFibreComparison.unique {H E G B : SSet.{u}} [H.KanComplex] [B.KanCompl
     refine Eq.trans ?_ (congrArg toKanHomotopyCategory.map h₂).symm
     exact (congrArg toKanHomotopyCategory.map (Category.assoc _ _ _)).trans
       ((Functor.map_comp _ _ _).trans ((congrArg
-        (toKanHomotopyCategory.map (mapOnFibres a ha' w) ≫ ·) e).trans (Functor.map_comp _ _ _).symm))
+        (toKanHomotopyCategory.map (mapOnFibres a ha' w) ≫ ·) e).trans
+          (Functor.map_comp _ _ _).symm))
   have h₃ := (key e₁ _ rfl).trans (key e₂ _ hF).symm
   rw [Functor.map_comp, Functor.map_comp] at h₃
   exact (cancel_epi _).1 h₃
