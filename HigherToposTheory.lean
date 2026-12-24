@@ -1905,6 +1905,7 @@ public import HigherToposTheory.Chapter6.SphereEvaluationFunctors
 public import HigherToposTheory.Chapter7.HomotopyGroupBasePoint
 public import HigherToposTheory.Chapter7.HomotopyGroupCommGrp
 public import HigherToposTheory.Chapter7.HomotopyGroupGrp
+public import HigherToposTheory.Chapter7.HomotopyGroupGrpNatural
 public import HigherToposTheory.Chapter7.HomotopyGroupCommGrpNatural
 public import HigherToposTheory.Chapter7.PointedConnectedObjectsInfinityTopos
 public import HigherToposTheory.Chapter7.HomotopyGroupFunctors
