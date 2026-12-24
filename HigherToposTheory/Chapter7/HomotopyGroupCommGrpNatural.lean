@@ -684,11 +684,11 @@ truncation `τ : x ^ Sⁿ⁺² ⟶ t` and functors `L`, `D` and `F` on `EM_{n+2}
   underlying functor to the discrete objects;
 - `F` is an equivalence to the nerve of `CommGrp(Disc X)`, homotopic to `eilenbergMacLaneToCommGrp`,
   and `D` is its underlying functor;
-- for every `z : 1 ⟶ x(z)` the homotopy group `πₙ₊₂(x(z))`, the value `t(z)`, has a group structure
-  for which `τ(z)` is a homomorphism. Its unit is the base point `b(z)`, its multiplication is
-  induced by the comultiplication of the sphere, and the group structure of `F(z)` is its pullback
-  along `z`: the identity of the object underlying `F(z)`, followed by the comparison `θ` with the
-  pullback of `t(z)`, is a homomorphism.
+- for every `z : 1 ⟶ x(z)` the morphism `τ(z) : x(z) ^ Sⁿ⁺² ⟶ t(z)` is a `0`-truncation, and the
+  homotopy group `πₙ₊₂(x(z)) = t(z)` has a group structure for which `τ(z)` is a homomorphism. Its
+  unit is the base point `b(z)`, its multiplication is induced by the comultiplication of the
+  sphere, and the group structure of `F(z)` is its pullback along `z`: the identity of the object
+  underlying `F(z)`, followed by the comparison `θ` with the pullback of `t(z)`, is a homomorphism.
 
 The pair `(t, b)` exists by `IsInfinityTopos.exists_isSphereHomotopyGroupFamily`, and its values are
 the homotopy groups of
@@ -729,6 +729,8 @@ theorem IsInfinityTopos.exists_homotopyGroupFunctor_commGrp_natural
         (hq' : simplicialJoinInr _ _ ≫ q ≫ evalAtVertex z X = SSet.const _)
         (hlim' : IsLimitDiagram (q ≫ evalAtVertex z X)),
         letI := sphereEvaluationGrpObj hq' hlim'
+        IsLocalizationMorphism (truncatedObjectProperty 0 _)
+          (SSet.yonedaEquiv.symm (cotensorEdgeAt z τ hq').edge) ∧
         ∃ _ : GrpObj (HomotopyCategory.mk (sliceValueAt z t)),
           IsMonHom (homMk (cotensorEdgeAt z τ hq')) ∧
           homMk (slicePointAt z b) = toUnit _ ≫ η ∧
@@ -783,7 +785,7 @@ theorem IsInfinityTopos.exists_homotopyGroupFunctor_commGrp_natural
         (nerveAdjunction_unit_vertex _)
     exact (congrArg (discreteObjectsInclusion X).obj h₁).trans (congrArg HomotopyCategory.mk
       (((evalAtVertex_app_functionSpaceVertexEquiv _ z).symm).trans (congrArg _ hD')))
-  exact ⟨E, hE, (h.comp (evalAtVertex z X)).homMk_basePoint_eq hlim' hb' hE,
+  exact ⟨hloc, E, hE, (h.comp (evalAtVertex z X)).homMk_basePoint_eq hlim' hb' hE,
     fun _ _ _ _ _ _ _ _ hc _ hp hplim _ hm ν ↦
       hX.sphereHomotopyGroup_mul_iff hc hq' hlim' hp hplim hm hloc hE ν,
     hFz, fun P' _ θ ↦ hFG z P' θ hq' hlim' hE hFz⟩

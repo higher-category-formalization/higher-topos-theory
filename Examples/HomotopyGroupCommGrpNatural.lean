@@ -96,7 +96,7 @@ theorem exists_piTwo (k : (∂Δ[3] : SSet.{1}) _⦋0⦌) :
       (eilenbergMacLaneObjects_le_pointedObjects (C := spaces.{0}) 2 _ z.2))
   let J : P'.fibreFunctor.Monoidal := .ofChosenFiniteProducts _
   obtain ⟨θ⟩ := P.nonempty_fibreFunctorAt_iso hC.admitsFiniteColimits_op z rfl P'
-  obtain ⟨G, -, -, -, hobj, hG⟩ := h z ((Category.assoc _ _ _).symm.trans
+  obtain ⟨-, G, -, -, -, hobj, hG⟩ := h z ((Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ evalAtVertex z spaces.{0}) hq).trans (SSet.const_comp _ _))) (hq' z)
   have hhom := hG P' θ
   exact ⟨_, x, e, I, P', J, sliceValueAt z t, slicePointAt z b, G, hz.symm,
