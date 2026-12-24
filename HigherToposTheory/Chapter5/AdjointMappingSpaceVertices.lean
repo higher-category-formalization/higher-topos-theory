@@ -126,27 +126,52 @@ private theorem exists_equivalence_of_iso {K L : SSet.{u}} [K.KanComplex] [L.Kan
   · refine (map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).1 ?_
     rw [Functor.map_comp, hd, hd', Iso.inv_hom_id, CategoryTheory.Functor.map_id]
 
-/-- The comparison of the fibre of the arrow space with the enriched homotopy category. -/
-private theorem exists_iso_cylinderMappingFiber [X.Quasicategory] (x y : X _⦋0⦌) :
-    ∃ i : (Q).obj (cylinderMappingFiber x y) ≅ (vtx X x ⟶[H] vtx X y), ∀ e : Edge x y,
-      localizedVertex ((cylinderMappingFiberVertexEquiv x y).symm e) ≫ i.hom =
-        homotopyEnrichmentEdge e := by
+private theorem isIso_rightMappingSpaceToCylinderFiber [X.Quasicategory] (x y : X _⦋0⦌) :
+    IsIso ((Q).map (rightMappingSpaceToCylinderFiber x y)) := by
   have := LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex x y
   have := cylinderMappingFiber_kanComplex x y
-  have : IsIso ((Q).map (rightMappingSpaceToCylinderFiber x y)) := by
-    obtain ⟨k, h₁, h₂⟩ := hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber x y
-    refine ⟨(Q).map k, ?_, ?_⟩
-    · rw [← Functor.map_comp, ← CategoryTheory.Functor.map_id]
-      exact (map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).2 h₁
-    · rw [← Functor.map_comp, ← CategoryTheory.Functor.map_id]
-      exact (map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).2 h₂
-  refine ⟨(asIso ((Q).map (rightMappingSpaceToCylinderFiber x y))).symm ≪≫
-    rightMappingSpaceHomotopyIso x y, fun e ↦ ?_⟩
+  obtain ⟨k, h₁, h₂⟩ := hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber x y
+  refine ⟨(Q).map k, ?_, ?_⟩
+  · rw [← Functor.map_comp, ← CategoryTheory.Functor.map_id]
+    exact (map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).2 h₁
+  · rw [← Functor.map_comp, ← CategoryTheory.Functor.map_id]
+    exact (map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).2 h₂
+
+/-- The canonical isomorphism of the fibre of the arrow space with the mapping object of the
+enriched homotopy category. -/
+def cylinderMappingFiberHomotopyIso [X.Quasicategory] (x y : X _⦋0⦌) :
+    (Q).obj (cylinderMappingFiber x y) ≅ (vtx X x ⟶[H] vtx X y) :=
+  letI := isIso_rightMappingSpaceToCylinderFiber x y
+  (asIso ((Q).map (rightMappingSpaceToCylinderFiber x y))).symm ≪≫ rightMappingSpaceHomotopyIso x y
+
+/-- The canonical isomorphism sends the point of an edge to the class of the edge. -/
+private theorem localizedVertex_cylinderMappingFiberHomotopyIso [X.Quasicategory] {x y : X _⦋0⦌}
+    (e : Edge x y) : localizedVertex ((cylinderMappingFiberVertexEquiv x y).symm e) ≫
+      (cylinderMappingFiberHomotopyIso x y).hom = homotopyEnrichmentEdge e := by
+  letI := isIso_rightMappingSpaceToCylinderFiber x y
+  unfold cylinderMappingFiberHomotopyIso
   rw [← rightMappingSpaceToCylinderFiber_vertexEquiv_symm, localizedVertex_naturality,
     ← localizedVertex_rightMappingSpaceHomotopyIso e]
   simp
 
 variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
+
+/-- *The adjunction map of mapping spaces.* In the homotopy category of spaces the map `d` is the
+map `Map(f(x), y) ⟶ Map(g(f(x)), g(y))` given by `g`, followed by the composition with the unit
+`x ⟶ g(f(x))`. -/
+def IsAdjunctionComparison (η : AdjunctionUnitTransformation f g) (x : C _⦋0⦌) (y : D _⦋0⦌)
+    (d : cylinderMappingFiber (f.app (op ⦋0⦌) x) y ⟶
+      cylinderMappingFiber x (g.app (op ⦋0⦌) y)) : Prop :=
+  (Q).map d = (cylinderMappingFiberHomotopyIso _ _).hom ≫ η.geometricHomMap x y ≫
+    (cylinderMappingFiberHomotopyIso _ _).inv
+
+theorem IsAdjunctionComparison.homotopy {η : AdjunctionUnitTransformation f g} {x : C _⦋0⦌}
+    {y : D _⦋0⦌} {d d' : cylinderMappingFiber (f.app (op ⦋0⦌) x) y ⟶
+      cylinderMappingFiber x (g.app (op ⦋0⦌) y)}
+    (h : IsAdjunctionComparison η x y d) (h' : IsAdjunctionComparison η x y d') :
+    Nonempty (SSet.Homotopy d d') := by
+  have := cylinderMappingFiber_kanComplex x (g.app (op ⦋0⦌) y)
+  exact (map_into_kan_eq_iff_homotopy_of_geometric_localization Q _ _).1 (h.trans h'.symm)
 
 /-- **The mapping space equivalence of an adjunction on points.** Let `η` be the unit of an
 adjunction `f ⊣ g`. There is an equivalence `Map(f(x), y) ≃ Map(x, g(y))` which sends an arrow
@@ -154,17 +179,19 @@ adjunction `f ⊣ g`. There is an equivalence `Map(f(x), y) ≃ Map(x, g(y))` wh
 theorem AdjunctionUnitTransformation.exists_mappingSpace_equivalence_homMk
     (η : AdjunctionUnitTransformation f g) (hη : η.IsUnit) (x : C _⦋0⦌) (y : D _⦋0⦌) :
     ∃ d : cylinderMappingFiber (f.app (op ⦋0⦌) x) y ⟶ cylinderMappingFiber x (g.app (op ⦋0⦌) y),
-      categoricalEquivalences d ∧ ∀ a : Edge (f.app (op ⦋0⦌) x) y,
+      categoricalEquivalences d ∧ (∀ a : Edge (f.app (op ⦋0⦌) x) y,
         homMk (cylinderMappingFiberVertexEquiv _ _
           (d.app (op ⦋0⦌) ((cylinderMappingFiberVertexEquiv _ _).symm a))) =
-            homMk (η.component x) ≫ homMk (a.map g) := by
+            homMk (η.component x) ≫ homMk (a.map g)) ∧ IsAdjunctionComparison η x y d := by
   have := cylinderMappingFiber_kanComplex (f.app (op ⦋0⦌) x) y
   have := cylinderMappingFiber_kanComplex x (g.app (op ⦋0⦌) y)
   have := η.isIso_geometricHomMap hη x y
-  obtain ⟨i, hi⟩ := exists_iso_cylinderMappingFiber (f.app (op ⦋0⦌) x) y
-  obtain ⟨j, hj⟩ := exists_iso_cylinderMappingFiber x (g.app (op ⦋0⦌) y)
+  let i := cylinderMappingFiberHomotopyIso (f.app (op ⦋0⦌) x) y
+  let j := cylinderMappingFiberHomotopyIso x (g.app (op ⦋0⦌) y)
+  have hi (e) : _ ≫ i.hom = _ := localizedVertex_cylinderMappingFiberHomotopyIso e
+  have hj (e) : _ ≫ j.hom = _ := localizedVertex_cylinderMappingFiberHomotopyIso e
   obtain ⟨d, hd, hdi⟩ := exists_equivalence_of_iso (i ≪≫ asIso (η.geometricHomMap x y) ≪≫ j.symm)
-  refine ⟨d, hd, fun a ↦ ?_⟩
+  refine ⟨d, hd, fun a ↦ ?_, hdi⟩
   obtain ⟨b, hb⟩ := exists_edge_of_homotopyCategory_hom (homMk (η.component x) ≫ homMk (a.map g))
   let b : Edge x (g.app (op ⦋0⦌) y) := b
   have hb : homMk b = homMk (η.component x) ≫ homMk (a.map g) := hb
