@@ -14,7 +14,7 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Finite
 # Universal colimits and pointwise monomorphisms in presheaves
 
 Small colimits in `presheaves C = Fun(Cᵒᵖ, spaces)` are universal
-(`presheaves_hasSmallUniversalColimits`), deduced pointwise from universal
+(`printedPresheaves_hasSmallUniversalColimits`), deduced pointwise from universal
 small colimits in `spaces` (`spaces_hasSmallUniversalColimits_original`, HTT
 Lemma 6.1.3.14(1)). Likewise, monomorphisms in `presheaves C` are detected
 pointwise by evaluation at vertices of `C` (`isMonomorphism_presheaves_iff_eval`).
@@ -79,7 +79,7 @@ private theorem evalAtVertex_arrowEndpoint {S D : SSet.{u}} (s : S _⦋0⦌) (i 
 /-- **Small colimits in `presheaves C` are universal.** For every small simplicial
 set `C`, `presheaves C` has universal colimits of all degreewise `u`-small shapes
 in `SSet.{u + 1}`. -/
-theorem presheaves_hasSmallUniversalColimits (C : SSet.{u}) :
+theorem printedPresheaves_hasSmallUniversalColimits (C : SSet.{u}) :
     HasSmallUniversalColimits.{u + 1, u} (presheaves C) := by
   have hp : IsCartesianFibration (arrowEndpoint (presheaves C) 1) :=
     presheaves_arrowTarget_isCartesianFibration C

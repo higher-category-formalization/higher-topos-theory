@@ -48,7 +48,7 @@ private theorem HasSmallKappaFilteredColimits.of_le {C : SSet.{u}} {κ τ : Card
   exists_colimit hK p := hC.exists_colimit (hK.of_le hC.isRegular h) p
 
 /-- A small `κ`-continuous functor is small `τ`-continuous for every regular `τ ≥ κ`. -/
-theorem IsSmallKappaContinuous.of_le {C D : SSet.{u}} {G : D ⟶ C} {κ τ : Cardinal.{v}}
+theorem IsSmallKappaContinuous.of_le_anyShape {C D : SSet.{u}} {G : D ⟶ C} {κ τ : Cardinal.{v}}
     (hG : IsSmallKappaContinuous.{u, v, w} G κ) (hτ : τ.IsRegular) (h : κ ≤ τ) :
     IsSmallKappaContinuous.{u, v, w} G τ where
   domain := hG.domain.of_le hτ h
@@ -66,7 +66,7 @@ theorem IsSmallKappaContinuous.id {C : SSet.{u}} {κ : Cardinal.{v}}
     (congrArg (IsColimitDiagram (K := K)) (Category.comp_id c)).mpr h
 
 /-- Small `κ`-continuous functors compose. -/
-theorem IsSmallKappaContinuous.comp {C D E : SSet.{u}} {κ : Cardinal.{v}}
+theorem IsSmallKappaContinuous.comp_anyShape {C D E : SSet.{u}} {κ : Cardinal.{v}}
     {F : C ⟶ D} {G : D ⟶ E}
     (hF : IsSmallKappaContinuous.{u, v, w} F κ)
     (hG : IsSmallKappaContinuous.{u, v, w} G κ) :

@@ -172,7 +172,7 @@ theorem PresheafAmbient.hasSmallUniversalColimits (A : SSet.{u}) :
   let V := ambientLift.{u,w}
   let P := presheaves.{u,w} A
   have hNative : HasSmallUniversalColimits.{u+1,u} C :=
-    presheaves_hasSmallUniversalColimits A
+    printedPresheaves_hasSmallUniversalColimits A
   have hp : IsCartesianFibration (arrowEndpoint P 1) := by
     apply isCartesianFibration_arrowTarget_iff_cospanLimits.2
     intro d
