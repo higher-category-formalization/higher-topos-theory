@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter6.LocalMorphismClasses
+import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
 
 open HigherToposTheory
 
