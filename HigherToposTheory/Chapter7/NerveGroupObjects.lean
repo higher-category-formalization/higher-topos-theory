@@ -8,7 +8,42 @@ import HigherToposTheory.Chapter5.TruncatedObjects
 import HigherToposTheory.Chapter6.RightFibrationLocalizations
 
 /-!
-# Group objects of nerves as nerves of categories of group objects
+# Group objects of nerves of ordinary categories
+
+For an ordinary category `C` with finite products, the group objects of `N(C)` in the sense of
+[HTT Definition 7.2.2.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=742) are the ordinary
+group objects of `C` ([HTT Example 7.2.2.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=743), April 9,
+2017, printed p. 725). This file states this as an equivalence of ∞-categories in both
+directions, compatible with underlying objects, and adds the two cases used in the proof of
+[HTT Proposition 7.2.2.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=746) (printed
+pp. 728–729).
+
+* `groupObjectsUnderlying C : Grp(C) ⟶ C` is the functor `U ↦ U([1])`. A functor `f : C ⟶ D` which
+  preserves group objects commutes with it (`groupObjectsMap_underlying`). If `f` is a categorical
+  equivalence, so is `Grp(C) ⟶ Grp(D)`: this is `isCategoricalEquivalence_groupObjectsMap` in
+  `HigherToposTheory.Chapter7.PointedGroupObjects`.
+* `nerveGrpToGroupObjects C : N(Grp C) ⟶ Grp(N(C))` and
+  `groupObjectsToNerveGrp C : Grp(N(C)) ⟶ N(Grp C)` are categorical equivalences, inverse to each
+  other up to homotopy. They commute up to homotopy with the functors to `N(C)`
+  (`areHomotopic_nerveGrpToGroupObjects_underlying`,
+  `areHomotopic_groupObjectsToNerveGrp_forget`).
+* `nerveCommGrpToGroupObjectsGrp C : N(CommGrp C) ⟶ Grp(N(Grp C))` and
+  `groupObjectsGrpToNerveCommGrp C` in the other direction are categorical equivalences, compatible
+  with the functors to `N(Grp C)`.
+* `isCategoricalEquivalence_groupObjectsUnderlying_nerve_commGrp`: the functor
+  `Grp(N(CommGrp C)) ⟶ N(CommGrp C)`, `U ↦ U([1])`, is a categorical equivalence.
+
+The first equivalence is the nerve of the bar construction
+(`isCategoricalEquivalence_nerveMap_barConstruction`) for the small category `AsSmall C`. The other
+two follow from it and from the Eckmann–Hilton equivalences `grpGrpEquivCommGrp` and
+`grpCommGrpEquivCommGrp`.
+
+The category `C : Type u` with `Category.{v} C` need not be small; `N(C)` lies in
+`SSet.{max u v}`. A cartesian monoidal structure on `C` is assumed. A category with finite products
+has one (`CartesianMonoidalCategory.ofHasFiniteProducts`), with a unique braiding. Mathlib's
+`nerveMap` needs source and target in the same universes, so the nerve of `Grp C ⥤ C` is
+`nerveGrpForget C`; it is `nerveMap (Grp.forget C)` whenever the latter is defined
+(`nerveGrpForget_eq_nerveMap`).
 -/
 
 public section
@@ -233,8 +268,8 @@ private instance : (smallBar C).IsEquivalence := by
 /-- **HTT Example 7.2.2.2.** The functor `N(Grp C) ⟶ Grp(N(C))` which takes a group object `G` of
 `C` to its bar construction `[n] ↦ Gⁿ`. -/
 def nerveGrpToGroupObjects : nerve (Grp C) ⟶ (groupObjects (nerve C) : SSet.{max u v}) :=
-  (smallNerveIso (Grp C)).hom ≫ nerveMap (smallBar C) ≫ (groupObjectsNerveIso (C := AsSmall C)).hom ≫
-    groupObjectsMap (smallNerveIso C).inv fun U ↦
+  (smallNerveIso (Grp C)).hom ≫ nerveMap (smallBar C) ≫
+    (groupObjectsNerveIso (C := AsSmall C)).hom ≫ groupObjectsMap (smallNerveIso C).inv fun U ↦
       (isGroupObject_comp_iff_of_isCategoricalEquivalence
         (SimplicialMap.IsCategoricalEquivalence.of_isIso _) U).2
 
@@ -305,19 +340,22 @@ theorem areHomotopic_groupObjectsToNerveGrp_comp :
   rw [h]
   exact h'
 
-end OrdinaryGroupObjects
+/-- The nerve `N(Grp C) ⟶ N(C)` of the forgetful functor `Grp C ⥤ C`. -/
+@[expose] def nerveGrpForget : nerve (Grp C) ⟶ nerve C where
+  app n := ↾fun x ↦ ((Grp.forget C).mapComposableArrows n.unop.len).obj x
+  naturality _ _ _ := rfl
 
-section Underlying
-
-attribute [local instance] smallCartesian smallUpMonoidal
-
-variable (C : Type (max u v)) [Category.{v} C] [CartesianMonoidalCategory C]
+/-- `nerveGrpForget C` is `nerveMap (Grp.forget C)` when `Grp C` and `C` lie in the same
+universe. -/
+theorem nerveGrpForget_eq_nerveMap (C : Type (max u v)) [Category.{v} C]
+    [CartesianMonoidalCategory C] : nerveGrpForget C = nerveMap (Grp.forget C) :=
+  rfl
 
 /-- The functor `N(Grp C) ⟶ Grp(N(C))` is compatible with underlying objects: followed by
 `U ↦ U([1])` it is homotopic to the nerve of the forgetful functor `Grp C ⥤ C`. -/
 theorem areHomotopic_nerveGrpToGroupObjects_underlying :
     AreHomotopic (nerveGrpToGroupObjects C ≫ groupObjectsUnderlying (nerve C))
-      (nerveMap (Grp.forget C)) := by
+      (nerveGrpForget C) := by
   have h : nerveGrpToGroupObjects C ≫ groupObjectsUnderlying (nerve C) =
       (smallNerveIso (Grp C)).hom ≫ nerveMap (smallDown (Grp C) ⋙ (smallUp C).mapGrp ⋙
         barConstruction (AsSmall.{0} C) ⋙ IsOrdinaryGroupObject.ι ⋙
@@ -335,7 +373,7 @@ theorem areHomotopic_nerveGrpToGroupObjects_underlying :
 /-- The functor `Grp(N(C)) ⟶ N(Grp C)` is compatible with underlying objects: followed by the
 nerve of the forgetful functor `Grp C ⥤ C` it is homotopic to `U ↦ U([1])`. -/
 theorem areHomotopic_groupObjectsToNerveGrp_forget :
-    AreHomotopic (groupObjectsToNerveGrp C ≫ nerveMap (Grp.forget C))
+    AreHomotopic (groupObjectsToNerveGrp C ≫ nerveGrpForget C)
       (groupObjectsUnderlying (nerve C)) := by
   have h₁ := (areHomotopic_nerveGrpToGroupObjects_underlying C).symm.comp_left
     (groupObjectsToNerveGrp C)
@@ -344,7 +382,7 @@ theorem areHomotopic_groupObjectsToNerveGrp_forget :
   rw [Category.id_comp, Category.assoc] at h₂
   exact h₁.trans h₂
 
-end Underlying
+end OrdinaryGroupObjects
 
 /-! ### Group objects of `N(Grp C)` and `N(CommGrp C)` -/
 
