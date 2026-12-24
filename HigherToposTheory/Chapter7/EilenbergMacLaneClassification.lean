@@ -355,7 +355,7 @@ section Classification
 
 variable {C : SSet.{u}}
 
-/-- The functor `πₙ = Ωⁿ : EM_n(C) ⟶ N(Disc C)`: it takes `1 ⟶ X` to the discrete object
+/-- The functor `Ωⁿ : EM_n(C) ⟶ N(Disc C)`: it takes `1 ⟶ X` to the discrete object
 underlying the `n`-fold loop object `ΩⁿX`. -/
 def eilenbergMacLaneLoopUnderlying (hC : ConnectivityAmbient C) (n : ℕ) :
     (eilenbergMacLaneObjects C n : SSet.{u}) ⟶ nerve (discreteObjectsCategory C) :=
@@ -384,7 +384,7 @@ theorem eilenbergMacLaneLoopDiscrete_ι (hC : ConnectivityAmbient C) (n : ℕ) :
   simp only [eilenbergMacLaneLoopDiscrete, Category.assoc, eilenbergMacLaneZeroToPointed_target_ι]
   rfl
 
-/-- `πₙ₊₁` is `πₙ` of the loop object. -/
+/-- `Ωⁿ⁺¹` is `Ωⁿ` of the loop object. -/
 theorem eilenbergMacLaneLoopUnderlying_succ (hC : ConnectivityAmbient C) (n : ℕ) :
     eilenbergMacLaneLoopUnderlying hC (n + 1) =
       eilenbergMacLaneLoop hC n ≫ eilenbergMacLaneLoopUnderlying hC n :=
@@ -434,7 +434,7 @@ private theorem groupObjectsZeroForget_underlying (hC : ConnectivityAmbient C) :
 
 variable [CartesianMonoidalCategory (discreteObjectsCategory C)]
 
-/-- **HTT Proposition 7.2.2.12, degree `1`.** The functor `π₁ : EM_1(C) ⟶ N(Grp(Disc C))`, which
+/-- **HTT Proposition 7.2.2.12, degree `1`.** The functor `EM_1(C) ⟶ N(Grp(Disc C))` which
 takes `1 ⟶ X` to the discrete object `ΩX` with its group structure. -/
 def eilenbergMacLaneOneToGrp (hC : ConnectivityAmbient C) :
     (eilenbergMacLaneObjects C 1 : SSet.{u}) ⟶ nerve (Grp (discreteObjectsCategory C)) :=
