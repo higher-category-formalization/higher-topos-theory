@@ -59,7 +59,7 @@ clause (3).
   a homomorphism. This concerns the pullback of `x ^ Sⁿ⁺²`, before the truncation to `πₙ₊₂(x)`. At
   each `v` the pullback of the truncation is an isomorphism, since the pullback `Ωⁿ⁺² x` of
   `x ^ Sⁿ⁺²` is discrete. The naturality in `v` of the isomorphism with the pullback of `πₙ₊₂(x)` is
-  not stated.
+  proved in `HigherToposTheory.Chapter7.HomotopyGroupCommGrpNatural`.
 
 ## The argument
 
@@ -709,7 +709,8 @@ every homotopy group `(t, b)` of `x` in the sense of
 has the group structure given by a `0`-truncation `τ : x ^ Sⁿ⁺² ⟶ t`, with unit `b`, and `F(v)` is
 the pullback along `v` of this group object. The isomorphism is stated for each `v` separately. The
 functor `F` is `eilenbergMacLaneToCommGrp`; see `exists_natIso_eilenbergMacLaneCommGrpFunctor` for
-the naturality in `v` before the truncation, and
+the naturality in `v` before the truncation,
+`IsInfinityTopos.exists_homotopyGroupFunctor_commGrp_natural` for the functor `πₙ₊₂`, and
 `exists_iso_eilenbergMacLaneToCommGrp_comultiplication` for the description of the multiplication of
 `t` by the comultiplication of the sphere. -/
 theorem IsInfinityTopos.exists_homotopyGroupFunctor_commGrp (hX : IsInfinityTopos.{u, u + 1} X)

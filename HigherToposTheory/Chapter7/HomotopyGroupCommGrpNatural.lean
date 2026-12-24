@@ -18,7 +18,52 @@ import all HigherToposTheory.Chapter7.HomotopyGroupLoopObjects
 import all HigherToposTheory.Chapter7.IteratedLoopObjects
 import all HigherToposTheory.Chapter7.PointedGroupObjects
 
-/-! doc -/
+/-!
+# The homotopy group functor to commutative group objects
+
+This is clause (3) of
+[HTT Proposition 7.2.2.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=746) (April 9, 2017,
+printed p. 728) as a statement about the functor `πₙ₊₂`. Let `X` be an ∞-topos and `n ≥ 0`. The
+functor `πₙ₊₂` on `EM_{n+2}(X)` takes `v : 1 ⟶ x` to the pullback `v^* πₙ₊₂(x)` of the homotopy
+group of [Definition 6.5.1.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=676). This
+pullback is formed in `Fun(EM_{n+2}(X), X)`, for the object `x` given by `(1 ⟶ x) ↦ x`. We prove that `πₙ₊₂`
+lifts to an equivalence from `EM_{n+2}(X)` to the nerve of `CommGrp(Disc X)`, and that the group
+structure of its value at `v` is the pullback of the group structure of `πₙ₊₂(x)`, whose
+multiplication is induced by the comultiplication of the sphere.
+
+`HigherToposTheory.Chapter7.HomotopyGroupCommGrp` compares the values of `πₙ₊₂` with those of the
+equivalence `eilenbergMacLaneToCommGrp` for each `v` separately, and naturally only before the
+truncation `x ^ Sⁿ⁺² ⟶ πₙ₊₂(x)`. Here the comparison is natural after the truncation.
+
+- `IsInfinityTopos.exists_homotopyGroupFunctor_commGrp_natural`: the result just described. The
+  functor `F` to the nerve of `CommGrp(Disc X)` has the functor `πₙ₊₂` as its underlying functor,
+  strictly, and it is homotopic to `eilenbergMacLaneToCommGrp`.
+- `exists_natIso_eilenbergMacLane_homotopyGroup`: a natural isomorphism from the functor to
+  `CommGrp(Disc C)` given by `eilenbergMacLaneToCommGrp` to the functor `v ↦ v^* πₙ₊₂(x)`. Its value
+  at every `v` is a homomorphism.
+- `exists_commGrpFunctor_homotopyGroup`: the resulting functor to the nerve of `CommGrp(Disc C)`.
+- `IsInducedByComultiplication`: the multiplication of a group object over `x` which is a quotient
+  of `x ^ Sⁿ⁺¹` is the one induced by the comultiplication of the sphere.
+- `SlicePullback.nonempty_fibreFunctorAt_iso`: the value at `z` of a pullback of slices of
+  `Fun(Z, C)` is the pullback of the values.
+
+## The argument
+
+Let `m₀` be the functor `v ↦ v^*(x ^ Sⁿ⁺²)` and `m` the functor `v ↦ v^* πₙ₊₂(x)`. The pullback of
+the truncation is a morphism `m₀ ⟶ m` in `Fun(EM_{n+2}(X), X)`. At every `v` it is a `0`-truncation,
+and `v^*(x ^ Sⁿ⁺²) = Ωⁿ⁺² x` is discrete because `x` is `(n+2)`-truncated. So `m₀ ⟶ m` is a natural
+isomorphism, and we compose it with the isomorphism of
+`exists_natIso_eilenbergMacLaneCommGrpFunctor`.
+The category `CommGrp(Disc X)` is an ordinary category, so functors to its nerve are the same as
+functors from the homotopy category, and nothing is lost there.
+
+The group structure on `πₙ₊₂(x)` is given at each `v`, on the value `t(v)` of the homotopy group `t`
+of the object `x` of `Fun(EM_{n+2}(X), X)`. The values of the pullback in `Fun(EM_{n+2}(X), X)` are
+identified with the pullbacks of the values `t(v)` by any natural isomorphism `θ` between the two
+functors on the slice.
+
+The case `n = 1`, clause (2), is not treated.
+-/
 
 public section
 
@@ -32,6 +77,8 @@ universe u
 namespace HigherToposTheory
 
 noncomputable section
+
+/-! ### Transport of group structures -/
 
 section TransportStructure
 
@@ -80,6 +127,8 @@ private theorem exists_commGrpFunctor_of_iso {K D : Type*} [Category* K] [Catego
 
 end TransportStructure
 
+/-! ### Values of morphisms of slices -/
+
 section Fibre
 
 variable {C : SSet.{u}} [C.Quasicategory] {Z : SSet.{u}}
@@ -112,7 +161,9 @@ abbrev slicePointAt (z : Z _⦋0⦌) {g : ((ihom Z).obj C) _⦋0⦌}
   (b.map (pointSliceMap (evalAtVertex z C) g)).ofEq ((pointSliceMap_overcategoryVertex _ _).trans
     (congrArg overcategoryVertex (Edge.map_id g _))) rfl
 
-/-- compat -/
+/-- Let `P` and `P'` be the pullbacks along `e : s ⟶ g` and along a morphism to `g(z)`. A natural
+isomorphism `θ` from the value at `z` of the first to the second is compatible with the group
+structures of `g ^ Sⁿ⁺¹` and `g(z) ^ Sⁿ⁺¹`. -/
 private theorem isMonHom_fibreAt_natIso
     [CartesianMonoidalCategory C.HomotopyCategory] {s g : ((ihom Z).obj C) _⦋0⦌}
     [CartesianMonoidalCategory (simplicialOvercategory
@@ -167,6 +218,8 @@ private theorem isMonHom_fibreAt_natIso
 
 end Fibre
 
+/-! ### Natural isomorphisms from morphisms of functors -/
+
 section Transformation
 
 private theorem conj_eqToHom {D : Type*} [Category* D] {x y a b x' y' a' b' : D} (hx : x = a)
@@ -199,7 +252,8 @@ private theorem isTruncatedObject_of_iso_discrete' (D : discreteObjectsCategory 
 /-- **Pointwise isomorphisms.** Let `m` and `m'` be functors `Z ⟶ C`, and `ε : m ⟶ m'` a morphism
 of `Fun(Z, C)` whose values are equivalences. The values are the components of a natural isomorphism
 of functors on homotopy categories. -/
-private theorem exists_natIso_of_edge [Z.Quasicategory] {v v' : ((ihom Z).obj C) _⦋0⦌} (ε : Edge v v')
+private theorem exists_natIso_of_edge [Z.Quasicategory] {v v' : ((ihom Z).obj C) _⦋0⦌}
+    (ε : Edge v v')
     (hε : ∀ z : Z _⦋0⦌, IsIso (homMk (ε.map (evalAtVertex z C)))) (m m' : Z ⟶ C)
     (hm : functionSpaceVertexEquiv Z C m = v) (hm' : functionSpaceVertexEquiv Z C m' = v') :
     ∃ B : mapHomotopyCategory m ≅ mapHomotopyCategory m', ∀ (z : Z _⦋0⦌)
@@ -253,6 +307,8 @@ private theorem comp_eq_of_inv {D : Type*} [Category* D] {x y v w : D} {i : x �
 
 end Transformation
 
+/-! ### The natural isomorphism -/
+
 private theorem eqToHom_comp_homMk_ofEq {D : SSet.{u}} [D.Quasicategory] {a a' b : D _⦋0⦌}
     (f : Edge a b) (h : a = a') (h' : HomotopyCategory.mk a = HomotopyCategory.mk a') :
     eqToHom h' ≫ homMk (f.ofEq h rfl) = homMk f := by
@@ -273,6 +329,15 @@ abbrev eilenbergMacLaneTargetVertex (C : SSet.{u}) (n : ℕ) :
   functionSpaceVertexEquiv _ C (Subcomplex.homOfLE
     (eilenbergMacLaneObjects_le_pointedObjects (C := C) n) ≫ pointedObjectsTarget C)
 
+/-- **The homotopy group `πₙ₊₂`, naturally.** Let `x` be the functor `(1 ⟶ x) ↦ x` on `EM_{n+2}(C)`,
+an object of `Fun(EM_{n+2}(C), C)`. Let `τ : x ^ Sⁿ⁺² ⟶ t` be a morphism over `x` whose values are
+`1`-connective, where the values of `t ⟶ x` are `0`-truncated. So `t` is `πₙ₊₂(x)`. Let `m` be the
+functor `v ↦ v^* t` which underlies the pullback of `t` along the base points `1 ⟶ x`. Then the
+functor to `CommGrp(Disc C)` of
+[HTT Proposition 7.2.2.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=746) is naturally
+isomorphic to `m`. The value of the isomorphism at every `z` is a homomorphism, for the group
+structure of `t(z)` for which `τ(z)` is a homomorphism. Here `m(z)` is identified with the pullback
+of `t(z)` by any natural isomorphism `θ` as in `SlicePullback.nonempty_fibreFunctorAt_iso`. -/
 theorem exists_natIso_eilenbergMacLane_homotopyGroup [(discreteObjectsInclusion C).Monoidal]
     (P : SlicePullback (SSet.const _) (SSet.const (eilenbergMacLaneTargetVertex C (n + 2)))
       (SSet.yonedaEquiv.symm (basePointEdge (Subcomplex.homOfLE
@@ -401,7 +466,11 @@ theorem exists_natIso_eilenbergMacLane_homotopyGroup [(discreteObjectsInclusion 
     ((congrArg (θ.hom.app W ≫ ·) h₅.symm).trans (Category.assoc _ _ _).symm))
   exact h₉ ▸ key
 
-/-- strict -/
+/-- **The functor `πₙ₊₂` to commutative group objects.** In the situation of
+`exists_natIso_eilenbergMacLane_homotopyGroup`, let `D` be the functor `v ↦ v^* t`, with values in
+the discrete objects. There is a functor `F` to the nerve of `CommGrp(Disc C)` whose underlying
+functor is `D`, strictly, such that the group structure of `F(z)` is the pullback of the one of
+`t(z)`. It is homotopic to `eilenbergMacLaneToCommGrp`. -/
 theorem exists_commGrpFunctor_homotopyGroup [(discreteObjectsInclusion C).Monoidal]
     (P : SlicePullback (SSet.const _) (SSet.const (eilenbergMacLaneTargetVertex C (n + 2)))
       (SSet.yonedaEquiv.symm (basePointEdge (Subcomplex.homOfLE
@@ -637,9 +706,12 @@ private theorem SlicePullback.exists_basePointEdge_edge_eq_arrow
 
 end Family
 
+/-! ### The homotopy group functor of an ∞-topos -/
+
 section InfinityTopos
 
-variable {X : SSet.{u + 1}} [X.Quasicategory] [CartesianMonoidalCategory (discreteObjectsCategory X)]
+variable {X : SSet.{u + 1}} [X.Quasicategory]
+  [CartesianMonoidalCategory (discreteObjectsCategory X)]
   [BraidedCategory (discreteObjectsCategory X)] [CartesianMonoidalCategory X.HomotopyCategory]
   [(discreteObjectsInclusion X).Monoidal]
 
@@ -668,11 +740,38 @@ composite `x ^ W ≅ x ^ Sⁿ⁺¹ ⊗ x ^ Sⁿ⁺¹ ⟶ t ⊗ t ⟶ t` is `m �
     lift (cotensorMap hp hq hlim i₁ rfl) (cotensorMap hp hq hlim i₂ hc.inr_vertex) ≫
       (homMk τ ⊗ₘ homMk τ) ≫ ν = m ≫ homMk τ ↔ ν = μ[HomotopyCategory.mk t]
 
-/-- headline -/
+private theorem nerveEquiv_nerveMap_app {A B : Type u} [SmallCategory A] [SmallCategory B]
+    (T : A ⥤ B) {v : (nerve A) _⦋0⦌} {w : (nerve B) _⦋0⦌} (h : (nerveMap T).app (op ⦋0⦌) v = w) {a : B}
+    (hw : nerveEquiv w = a) : T.obj (nerveEquiv v) = a := by
+  subst h hw
+  rfl
+
+/-- **HTT Proposition 7.2.2.12, clause (3), for the functor `πₙ₊₂`.** Let `X` be an ∞-topos and
+`n ≥ 0`. Let `x` be the functor `(1 ⟶ x) ↦ x` on `EM_{n+2}(X)`, and let `b : id_x ⟶ t` be its
+homotopy group `πₙ₊₂(x)`, formed in the slice of `Fun(EM_{n+2}(X), X)` over `x`. Let `P` be the
+pullback along the base points `1 ⟶ x`, and `q` a limit cone which gives `x ^ Sⁿ⁺²`. There are a
+truncation `τ : x ^ Sⁿ⁺² ⟶ t` and functors `L`, `D` and `F` on `EM_{n+2}(X)` such that
+
+- `L` is the pullback of `b`, that is, the functor `πₙ₊₂` to pointed objects, and `D` is its
+  underlying functor to the discrete objects;
+- `F` is an equivalence to the nerve of `CommGrp(Disc X)`, homotopic to `eilenbergMacLaneToCommGrp`,
+  and `D` is its underlying functor;
+- for every `z : 1 ⟶ x(z)` the homotopy group `πₙ₊₂(x(z))`, the value `t(z)`, has a group structure
+  for which `τ(z)` is a homomorphism. Its unit is the base point `b(z)`, its multiplication is
+  induced by the comultiplication of the sphere, and the group structure of `F(z)` is its pullback
+  along `z`: the identity of the object underlying `F(z)`, followed by the comparison `θ` with the
+  pullback of `t(z)`, is a homomorphism.
+
+The pair `(t, b)` exists by `IsInfinityTopos.exists_isSphereHomotopyGroupFamily`, and its values are
+the homotopy groups of
+[HTT Definition 6.5.1.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=676) by
+`IsSphereHomotopyGroupFamily.isSphereHomotopyGroup`. The isomorphism `θ` exists by
+`SlicePullback.nonempty_fibreFunctorAt_iso`. -/
 theorem IsInfinityTopos.exists_homotopyGroupFunctor_commGrp_natural
     (hX : IsInfinityTopos.{u, u + 1} X) {n : ℕ} {k : (∂Δ[n + 1 + 1 + 1] : SSet.{u + 1}) _⦋0⦌}
     {t : (simplicialOvercategory (SSet.const (eilenbergMacLaneTargetVertex X (n + 2)) :
-      (Δ[0] : SSet.{u + 1}) ⟶ (ihom (eilenbergMacLaneObjects X (n + 2) : SSet.{u + 1})).obj X)) _⦋0⦌}
+      (Δ[0] : SSet.{u + 1}) ⟶
+        (ihom (eilenbergMacLaneObjects X (n + 2) : SSet.{u + 1})).obj X)) _⦋0⦌}
     {b : Edge (overcategoryVertex (Edge.id (eilenbergMacLaneTargetVertex X (n + 2)))) t}
     (hb : IsSphereHomotopyGroupFamily (n + 2) k b)
     (P : SlicePullback (SSet.const _) (SSet.const (eilenbergMacLaneTargetVertex X (n + 2)))
@@ -706,14 +805,14 @@ theorem IsInfinityTopos.exists_homotopyGroupFunctor_commGrp_natural
           IsMonHom (homMk (cotensorEdgeAt z τ hq')) ∧
           homMk (slicePointAt z b) = toUnit _ ≫ η ∧
           IsInducedByComultiplication hq' hlim' (cotensorEdgeAt z τ hq') ∧
+          ∃ h : (discreteObjectsInclusion X).obj (nerveEquiv (F.app (op ⦋0⦌) z)).X =
+              (P.fibreFunctorAt z).obj (HomotopyCategory.mk t),
           ∀ {s' : X _⦋0⦌} {e' : Edge s'
               ((evalAtVertex z X).app (op ⦋0⦌) (eilenbergMacLaneTargetVertex X (n + 2)))}
             (P' : SlicePullback (SSet.const s') (SSet.const _) (SSet.yonedaEquiv.symm e'.edge))
             [P'.fibreFunctor.Monoidal]
             (θ : P.fibreFunctorAt z ≅
-              mapHomotopyCategory (pointSliceMap (evalAtVertex z X) _) ⋙ P'.fibreFunctor)
-            (h : (discreteObjectsInclusion X).obj (nerveEquiv (F.app (op ⦋0⦌) z)).X =
-              (P.fibreFunctorAt z).obj (HomotopyCategory.mk t)),
+              mapHomotopyCategory (pointSliceMap (evalAtVertex z X) _) ⋙ P'.fibreFunctor),
             letI := (discreteObjectsInclusion X).monObjObj (nerveEquiv (F.app (op ⦋0⦌) z)).X
             letI := P'.fibreFunctor.monObjObj
               (HomotopyCategory.mk (sliceValueAt z t))
@@ -746,10 +845,20 @@ theorem IsInfinityTopos.exists_homotopyGroupFunctor_commGrp_natural
   obtain ⟨hloc, hb'⟩ := h.truncation_evalAtVertex hC hτb hτ ht z
   let _ := sphereEvaluationGrpObj hq' hlim'
   obtain ⟨E, hE, -⟩ := hX.existsUnique_grpObj_sphereHomotopyGroup hq' hlim' hloc
+  have hFz : (discreteObjectsInclusion X).obj (nerveEquiv (F.app (op ⦋0⦌) z)).X =
+      (P.fibreFunctorAt z).obj (HomotopyCategory.mk t) := by
+    have h₀ : (nerveMap (CommGrp.forget (discreteObjectsCategory X))).app (op ⦋0⦌)
+        (F.app (op ⦋0⦌) z) = (truncatedObjectsZeroToNerve X).app (op ⦋0⦌) (D.app (op ⦋0⦌) z) :=
+      congrArg (fun f : Z ⟶ nerve (discreteObjectsCategory X) ↦ f.app (op ⦋0⦌) z) hF
+    have h₁ : (nerveEquiv (F.app (op ⦋0⦌) z)).X = HomotopyCategory.mk (D.app (op ⦋0⦌) z) :=
+      nerveEquiv_nerveMap_app (CommGrp.forget (discreteObjectsCategory X)) h₀
+        (nerveAdjunction_unit_vertex _)
+    exact (congrArg (discreteObjectsInclusion X).obj h₁).trans (congrArg HomotopyCategory.mk
+      (((evalAtVertex_app_functionSpaceVertexEquiv _ z).symm).trans (congrArg _ hD')))
   exact ⟨E, hE, (h.comp (evalAtVertex z X)).homMk_basePoint_eq hlim' hb' hE,
     fun _ _ _ _ _ _ _ _ hc _ hp hplim _ hm ν ↦
       hX.sphereHomotopyGroup_mul_iff hc hq' hlim' hp hplim hm hloc hE ν,
-    fun P' _ θ h ↦ hFG z P' θ hq' hlim' hE h⟩
+    hFz, fun P' _ θ ↦ hFG z P' θ hq' hlim' hE hFz⟩
 
 end InfinityTopos
 
