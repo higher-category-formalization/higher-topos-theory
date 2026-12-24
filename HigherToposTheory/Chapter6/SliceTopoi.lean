@@ -8,11 +8,13 @@ import HigherToposTheory.Chapter2.SliceEquivalences
 import HigherToposTheory.Chapter2.StrongFinality
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.LocalizationColimits
+import HigherToposTheory.Chapter5.PresheafOvercategoryEquivalence
 import HigherToposTheory.Chapter5.PresheafRecognition
 import HigherToposTheory.Chapter5.PresheafSlices
 import HigherToposTheory.Chapter5.RightFibrationColimits
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import HigherToposTheory.Chapter6.LimitsInSlices
+import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter6.UniversalColimits
 import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
@@ -37,10 +39,12 @@ base change of `L` along `X_{/y} ⟶ X` is a localization
 ```
   𝒫(C) ×_X X_{/y} ⟶ X_{/y}.
 ```
-The fibre product is the slice of `𝒫(C)` over `R(y)`, so it is an ∞-category of presheaves on a
-small ∞-category. The localization is left exact by `isLimitDiagram_comp_pullback_fst`, because
-finite limits in a slice are limits of cones in the ambient ∞-category. Its right adjoint preserves
-`κ`-filtered colimits if `R` does, because the projections of slices preserve and reflect colimits.
+The fibre product is equivalent to the slice of `𝒫(C)` over `R(y)`. We do not prove this. Instead we
+show directly that the fibre product is equivalent to an ∞-category of presheaves on a small
+∞-category (`exists_presheafEquivalence_of_isRightFibration`). The localization is left exact by
+`isLimitDiagram_comp_pullback_fst`, because finite limits in a slice are limits of cones in the
+ambient ∞-category. Its right adjoint preserves `κ`-filtered colimits if `R` does, because the
+projections of slices preserve and reflect colimits.
 
 ## Main results
 
@@ -171,11 +175,11 @@ theorem IsQuasicategoryLeftAdjoint.isColimitDiagram_comp_right {P X K : SSet.{v}
 
 /-! ### Recognition and invariance of ∞-topoi -/
 
-/-- The underlying simplicial set of an ∞-topos is a quasicategory. -/
+/-- The underlying simplicial set of an ∞-topos is a quasicategory. This is
+`IsInfinityTopos.quasicategory` of `Chapter6/ToposFibrations.lean`. -/
 theorem IsInfinityTopos.quasicategory_ambient {X : SSet.{max (u + 1) v}}
-    (hX : IsInfinityTopos.{u, v} X) : X.Quasicategory := by
-  obtain ⟨_, _, _, _, ⟨M, -, -⟩, -⟩ := hX
-  exact M.targetQuasicategory
+    (hX : IsInfinityTopos.{u, v} X) : X.Quasicategory :=
+  hX.quasicategory
 
 /-- An ∞-topos has small colimits. -/
 theorem IsInfinityTopos.admitsSmallColimits {X : SSet.{max (u + 1) v}}
@@ -212,26 +216,16 @@ theorem isInfinityTopos_of_presheafEquivalence {S : SSet.{u}} [S.Quasicategory]
   exact (congrArg IsColimitDiagram (show c ≫ (F ≫ L) ≫ R ≫ G = ((c ≫ F ≫ L) ≫ R) ≫ G by
     simp only [Category.assoc])).mpr h
 
-/-- An ∞-category which is equivalent to an ∞-topos is an ∞-topos. -/
+/-- An ∞-category which is equivalent to an ∞-topos is an ∞-topos. Here the equivalence starts at
+the ∞-topos. For the other direction see `IsInfinityTopos.of_categoricalEquivalences_target`. -/
 theorem IsInfinityTopos.of_categoricalEquivalences {X Y : SSet.{max (u + 1) v}} [Y.Quasicategory]
     (hX : IsInfinityTopos.{u, v} X) {e : X ⟶ Y} (he : categoricalEquivalences e) :
     IsInfinityTopos.{u, v} Y := by
   have := hX.quasicategory_ambient
-  obtain ⟨C, _, L, R, adj, hR, hL, κ, hκ⟩ := hX
   obtain ⟨s, h₁, h₂⟩ := exists_homotopyInverse he
-  have hs : categoricalEquivalences s := (categoricalEquivalences_iff_exists_inverse s).2 ⟨e,
+  exact hX.of_categoricalEquivalences_target ((categoricalEquivalences_iff_exists_inverse s).2 ⟨e,
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₂,
-    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₁⟩
-  refine isInfinityTopos_of_presheafEquivalence (categoricalEquivalences.id_mem _)
-    (isQuasicategoryLeftAdjoint_comp _ _ _ _ adj
-      (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₁ h₂))
-    (SimplicialMap.IsFullyFaithful.comp ((SimplicialMap.isGeometricEquivalence_iff _).1
-      (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hs)).1 hR)
-    (hL.comp (isLeftExact_of_isCategoricalEquivalence (.of_categoricalEquivalences _ he)))
-    hκ.isRegular fun hK c hc ↦ ?_
-  refine (congrArg IsColimitDiagram (Category.assoc c s R)).mp ?_
-  exact adj.isColimitDiagram_comp_right hR (hκ.exists_colimit hK) (hκ.preserves_colimit hK) _
-    ((isColimitDiagram_comp_iff_of_categoricalEquivalences hs c).2 hc)
+    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₁⟩)
 
 /-! ### Slices -/
 
@@ -249,7 +243,7 @@ private theorem isInfinityTopos_slice_of_mono {X : SSet.{u + 1}} (hX : IsInfinit
   have := hq.quasicategory_pullback L
   have hLc : PreservesSmallColimits.{u} L := fun c hc ↦ adj.isColimitDiagram_comp c hc
   have hEc : AdmitsSmallColimits.{u} (simplicialOvercategory y₀) :=
-    admitsSmallColimits_diagramSlice (@hXc) y₀
+    admitsSmallColimits_simplicialOvercategory (@hXc) y₀
   have hqc : PreservesSmallColimits.{u} q :=
     preservesSmallColimits_simplicialOvercategoryProjection (@hXc) y₀
   have hPc : AdmitsSmallColimits.{u} (PresheafAmbient.presheaves.{u, u + 1} C) :=

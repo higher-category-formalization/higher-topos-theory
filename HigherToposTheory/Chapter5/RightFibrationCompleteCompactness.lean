@@ -3,9 +3,8 @@ module
 public import HigherToposTheory.Chapter5.CompletelyCompactPresheaves
 public import HigherToposTheory.Chapter4.RightAnodyneJoins
 
-import all HigherToposTheory.Chapter5.CompletelyCompactPresheaves
 import all HigherToposTheory.Chapter5.OvercategoryCompleteCompactness
-import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
+import HigherToposTheory.Chapter5.PrintedPresheafEvaluation
 import HigherToposTheory.Chapter1.KanModelStructure
 import HigherToposTheory.Chapter1.ProperModelCategories
 

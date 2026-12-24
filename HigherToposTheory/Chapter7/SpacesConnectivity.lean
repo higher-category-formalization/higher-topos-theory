@@ -78,10 +78,7 @@ private theorem ambient_spaces : ConnectivityAmbient spaces.{u} where
   exists_isInfinityColimit p := by
     have : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op :=
       small_simplexCategoryNerve_op
-    obtain ⟨q, hq, hc⟩ := exists_colimitDiagram_spaces p
-    refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨q, hq⟩,
-      (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
-    rwa [Equiv.apply_symm_apply]
+    exact exists_isInfinityColimit_spaces p
   hasUniversalColimitsOfShape := by
     have : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op :=
       small_simplexCategoryNerve_op
@@ -292,8 +289,7 @@ private theorem exists_isIso_homMk_of_isPullbackSquare {C : SSet.{u}} [C.Quasica
   exact ⟨_, hs₀⟩
 
 /-- A map of Kan complexes which is an equivalence in `spaces` is a homotopy equivalence. The
-converse
-is `isIso_homMk_spacesEdgeOfHom`. -/
+converse is `isIso_homMk_spacesEdgeOfHom`. -/
 theorem hasSimplicialHomotopyInverse_of_isIso_homMk {X Y : KanCat.{u}} (f : X ⟶ Y)
     (h : IsIso (homMk (spacesEdgeOfHom f))) : HasSimplicialHomotopyInverse f.hom := by
   let := X.property

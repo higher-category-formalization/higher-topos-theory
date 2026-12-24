@@ -15,8 +15,6 @@ import HigherToposTheory.Chapter7.MonotoneCollage
 import HigherToposTheory.Chapter7.ReflectiveTopos
 import HigherToposTheory.Chapter7.SheafBasisEquivalences
 import HigherToposTheory.Chapter7.StalkFunctors
-import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
-import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.SkyscraperSheaves
 
 /-!

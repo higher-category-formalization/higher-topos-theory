@@ -173,7 +173,7 @@ variable (hT : T.IsModelCompatible)
 
 /-- The local equivalences on the original underlying category, detected by
 its derived mapping spaces. -/
-def bousfieldWeakEquivalences (J : MorphismProperty C) : MorphismProperty C :=
+@[expose] def bousfieldWeakEquivalences (J : MorphismProperty C) : MorphismProperty C :=
   fun _ _ i ↦ IsDerivedLocalEquivalence T hT (bousfieldGenerators J) ((Q[A]).map i)
 
 /-- A fibrant representative is local exactly when it inverts the given maps
@@ -222,10 +222,8 @@ private theorem isIso_derivedRestriction_of_weakEquivalence
       (weakEquivalences C).of_postcomp _ _ hp
         (d.fac.symm ▸ (weakEquivalences C).comp_mem _ _ ha hi)⟩
   apply (isIso_derivedMappingInto_map_iff_of_replacement T hT i d.i a d.p d.fac Z).2
-  apply (isIso_derivedMappingInto_map_iff T hT Z d.i).2
-  letI : ModelCategory SSet.{s} := kanQuillenModelCategory
-  exact (weakEquivalence_iff _).1 (weakOfRlp
-    (T.precomp_rlp_of_localized_trivialCofibration hT hB d.i hd inferInstance inferInstance hZ))
+  exact (isIso_derivedMappingInto_map_iff_rlp T hT Z d.i).2
+    (T.precomp_rlp_of_localized_trivialCofibration hT hB d.i hd inferInstance inferInstance hZ)
 
 open LeanFormalizations.Quasicategories (endpointPair endpointInclusion) in
 include T hT in

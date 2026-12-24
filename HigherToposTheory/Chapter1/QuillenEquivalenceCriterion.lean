@@ -112,6 +112,24 @@ theorem weakEquivalence_iff_localization_isIso {X Y : C} (f : X ⟶ Y) :
   exact (weakEquivalence_postcomp_iff f i).1
     ((weakEquivalence_precomp_iff p (f ≫ i)).1 hcomp)
 
+/-- **Ken Brown's lemma.** A functor which sends trivial cofibrations with cofibrant source to weak
+equivalences sends weak equivalences between cofibrant objects to weak equivalences. -/
+theorem map_weakEquivalence_of_trivialCofibrations
+    (hF : ∀ ⦃X Y : C⦄ [IsCofibrant X] (i : X ⟶ Y), trivialCofibrations C i →
+      WeakEquivalence (F.map i))
+    {X Y : C} [IsCofibrant X] [IsCofibrant Y] (f : X ⟶ Y) [WeakEquivalence f] :
+    WeakEquivalence (F.map f) := by
+  let fac := Classical.choice (inferInstance : Nonempty (CofibrantBrownFactorization f))
+  have : WeakEquivalence (F.map fac.i) :=
+    hF _ ((mem_trivialCofibrations_iff _).2 ⟨(cofibration_iff _).2 fac.hi, inferInstance⟩)
+  have : WeakEquivalence (F.map fac.s) :=
+    hF _ ((mem_trivialCofibrations_iff _).2 ⟨inferInstance, inferInstance⟩)
+  have : WeakEquivalence (F.map fac.p) :=
+    weakEquivalence_of_precomp_of_fac (by
+      rw [← F.map_comp, fac.s_p, F.map_id] : F.map fac.s ≫ F.map fac.p = 𝟙 _)
+  rw [← fac.fac, F.map_comp]
+  infer_instance
+
 namespace IsQuillenAdjunction
 
 variable {adj : F ⊣ G} (h : IsQuillenAdjunction adj)
@@ -126,24 +144,12 @@ private theorem map_trivialFibration {X Y : D} (f : X ⟶ Y)
   rw [← cofibrations_rlp] at hf
   exact hf _ (h.map_cofibration i hi)
 
-private theorem map_cofibrant_weakEquivalence {X Y : C} [IsCofibrant X] [IsCofibrant Y]
-    (f : X ⟶ Y) [WeakEquivalence f] : WeakEquivalence (F.map f) := by
-  let fac := Classical.choice (inferInstance : Nonempty (CofibrantBrownFactorization f))
-  have hi : trivialCofibrations C fac.i :=
-    (mem_trivialCofibrations_iff _).2 ⟨(cofibration_iff _).2 fac.hi, inferInstance⟩
-  have hs : trivialCofibrations C fac.s := (mem_trivialCofibrations_iff _).2
-    ⟨inferInstance, inferInstance⟩
-  have : WeakEquivalence (F.map fac.i) :=
-    ((mem_trivialCofibrations_iff _).1 (h.map_trivialCofibration _ hi)).2
-  have : WeakEquivalence (F.map fac.s) :=
-    ((mem_trivialCofibrations_iff _).1 (h.map_trivialCofibration _ hs)).2
-  have : WeakEquivalence (F.map fac.p) :=
-    weakEquivalence_of_precomp_of_fac (by
-      rw [← F.map_comp, fac.s_p, F.map_id] : F.map fac.s ≫ F.map fac.p = 𝟙 _)
-  have eq := F.congr_map fac.fac
-  rw [F.map_comp] at eq
-  rw [← eq]
-  infer_instance
+/-- The left adjoint of a Quillen adjunction preserves weak equivalences between
+cofibrant objects by Ken Brown’s lemma. -/
+theorem map_cofibrant_weakEquivalence {X Y : C} [IsCofibrant X] [IsCofibrant Y]
+    (f : X ⟶ Y) [WeakEquivalence f] : WeakEquivalence (F.map f) :=
+  map_weakEquivalence_of_trivialCofibrations
+    (fun _ _ _ i hi ↦ ((mem_trivialCofibrations_iff _).1 (h.map_trivialCofibration i hi)).2) f
 
 /-- The right adjoint of a Quillen adjunction preserves weak equivalences between
 fibrant objects by Ken Brown’s lemma. -/
@@ -259,6 +265,20 @@ noncomputable def derivedAdjunction : h.leftDerived ⊣ h.rightDerived :=
   letI := h.isLeftDerivedFunctorComp
   letI := h.isRightDerivedFunctorComp
   adj.derived (weakEquivalences C) (weakEquivalences D) h.leftComparison h.rightComparison
+
+/-- The right derived functor is fully faithful as soon as the derived counit is an isomorphism at
+the fibrant objects. -/
+theorem rightDerived_full_and_faithful_of_isIso_counit
+    (hY : ∀ (Y : D) [IsFibrant Y], IsIso (h.derivedAdjunction.counit.app ((Q[D]).obj Y))) :
+    h.rightDerived.Full ∧ h.rightDerived.Faithful := by
+  have (B : (weakEquivalences D).Localization) : IsIso (h.derivedAdjunction.counit.app B) := by
+    let i := FibrantObject.HoCat.iResolutionObj ((Q[D]).objPreimage B)
+    have : IsIso ((Q[D]).map i) := localization_isIso i
+    exact (NatTrans.isIso_app_iff_of_iso _
+      (((Q[D]).objObjPreimageIso B).symm ≪≫ asIso ((Q[D]).map i))).2 (hY _)
+  have : IsIso h.derivedAdjunction.counit := NatIso.isIso_of_isIso_app _
+  let e := h.derivedAdjunction.fullyFaithfulROfIsIsoCounit
+  exact ⟨e.full, e.faithful⟩
 
 /-- Passing an adjoint pair of maps to the localizations commutes with the derived adjunction. -/
 theorem derived_homEquiv {X : C} {Y : D} (f : F.obj X ⟶ Y) :

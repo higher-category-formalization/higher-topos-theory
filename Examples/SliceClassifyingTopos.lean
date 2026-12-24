@@ -58,10 +58,7 @@ theorem hasRetraction_iff {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
       (∃ F, IsInverseImageFunctor F ∧ AreHomotopic (π.inverseImage ≫ F) (𝟙 X)) ↔
         ∃ t : X _⦋0⦌, IsFinal X t ∧ Nonempty (Edge t U) := by
     have := π.sourceTopos.quasicategory_ambient
-    obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
-    exact exists_inverseImageFunctor_slice_iff hX π η hη (sliceUnitSection η) rfl
-      (isFinal_overcategoryVertex_id U) hX
-      (isInverseImageFunctor_id X)
+    exact exists_inverseImageFunctor_slice_iff hX π hπ hX (isInverseImageFunctor_id X)
   constructor
   · rintro ⟨π, F, hπ, hF⟩
     exact (h π hπ).1 ⟨F, hF⟩

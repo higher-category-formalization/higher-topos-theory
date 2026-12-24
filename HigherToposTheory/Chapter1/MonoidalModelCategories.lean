@@ -17,8 +17,7 @@ not depend on the order of the two tensor factors.
 Remark A.3.1.3 mentions a weaker unit condition without naming one. We use the unit axiom of
 Hovey, *Model Categories*, Definition 4.2.6: replacing the unit by a cofibrant object does not
 change its tensor with a cofibrant object, up to weak equivalence. It follows from the source
-condition, by Ken Brown's lemma. The tensor factor has to be cofibrant: a cofibrant unit does
-not make the tensor with an arbitrary object preserve weak equivalences.
+condition, by Ken Brown's lemma. The tensor factor is taken cofibrant, as in Hovey.
 `Examples/MonoidalModelCategories.lean` has a model structure with the weak condition whose
 unit is not cofibrant.
 -/

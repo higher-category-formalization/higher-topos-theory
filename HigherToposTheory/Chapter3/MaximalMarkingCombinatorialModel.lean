@@ -8,6 +8,7 @@ import all HigherToposTheory.Chapter3.MaximalMarkingQuillenEquivalence
 public import HigherToposTheory.Chapter1.AccessibleSubcategories
 import all HigherToposTheory.Chapter1.AccessibleSmithRecognition
 import HigherToposTheory.Chapter1.AccessibleSubcategoryInverseImage
+import HigherToposTheory.Chapter1.PresentableArrowCategories
 import HigherToposTheory.Chapter3.CartesianEquivalenceSaturation
 import all HigherToposTheory.Chapter3.MarkedPresentability
 import HigherToposTheory.Chapter3.SharpRightAnodyne
@@ -39,15 +40,6 @@ private theorem maximalMarkingPreservesColimits (S : SSet.{u}) :
     (Over.postAdjunctionLeft (X := S) sharpCoreAdjunction).isLeftAdjoint
   infer_instance
 
-private theorem isLocallyPresentable_arrow (C : Type (u + 1)) [Category.{u} C]
-    [IsLocallyPresentable.{u} C] : IsLocallyPresentable.{u} (Arrow C) := by
-  let : HasColimitsOfSize.{u, u} (Arrow C) := ⟨fun _ _ ↦ Arrow.hasColimitsOfShape⟩
-  refine ⟨?_⟩
-  obtain ⟨κ, hκ, hC⟩ := IsLocallyPresentable.exists_cardinal.{u} C
-  let : IsCardinalLocallyPresentable C κ := hC
-  let : IsCardinalAccessibleCategory (Arrow C) κ := inferInstance
-  exact ⟨κ, hκ, ⟨⟩⟩
-
 /-- The exact weak class tested by maximal marking is accessible in the arrow
 category of the original marked slice. -/
 theorem isAccessibleSubcategory_maximalMarkingEquivalences (S : SSet.{u}) :
@@ -58,7 +50,8 @@ theorem isAccessibleSubcategory_maximalMarkingEquivalences (S : SSet.{u}) :
   let : IsLocallyPresentable.{u} (MarkedSSetOver S) := isLocallyPresentable_over (sharp.obj S)
   let : IsLocallyPresentable.{u} (Arrow (MarkedSSetOver S)) := isLocallyPresentable_arrow _
   obtain ⟨κ, hκ, hW⟩ := isAccessibleSubcategory_cartesianEquivalences S
-  let : Q.mapArrow.IsCardinalAccessible κ := ⟨fun _ _ _ ↦ preservesColimitsOfShape_mapArrow Q⟩
+  let : Q.IsCardinalAccessible κ := ⟨fun _ _ _ ↦ inferInstance⟩
+  let : Q.mapArrow.IsCardinalAccessible κ := mapArrow_isCardinalAccessible Q κ
   refine ⟨κ, hκ, ?_⟩
   unfold maximalMarkingEquivalences
   exact hW.inverseImage Q.mapArrow

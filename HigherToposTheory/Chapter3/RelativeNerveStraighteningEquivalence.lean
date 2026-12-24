@@ -2,25 +2,35 @@ module
 
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningMate
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningFormula
+public import HigherToposTheory.Chapter3.MarkedRelativeNerveQuillenEquivalence
+public import HigherToposTheory.Chapter3.OrdinaryOppositeMarkedEquivalence
 import HigherToposTheory.Chapter1.QuillenAdjunctionMates
 import all HigherToposTheory.Chapter3.MarkedRelativeNerveUnstraightening
 import HigherToposTheory.Chapter3.CartesianModelOppositeKanBase
 import HigherToposTheory.Chapter3.CartesianMaximalMarkingLocalization
 import HigherToposTheory.Chapter3.ContravariantKanSliceComparison
 import HigherToposTheory.Chapter3.MarkedAnodyneLocalization
-import HigherToposTheory.Chapter3.MarkedRelativeNerveQuillenEquivalence
 import HigherToposTheory.Chapter3.MarkedStraighteningAnodyne
 import HigherToposTheory.Chapter3.MarkedStraighteningCofibrations
-import HigherToposTheory.Chapter3.OrdinaryOppositeMarkedEquivalence
 
 /-!
 # Straightening and the left adjoint of the relative nerve
 
+[HTT Remark 3.2.5.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=213)
+(April 9, 2017, printed p. 195) and
 [HTT Lemma 3.2.5.17](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=219)
 (April 9, 2017, printed pp. 201-202).
 
 Let `C` be a small category and let `φ` be the counit from the coherent realization of `N(C)ᵒᵖ` to
-`Cᵒᵖ`. For every marked simplicial set `X` over `N(C)`, the comparison
+`Cᵒᵖ`. The opposed unstraightening functor `F ↦ (Un⁺_φ(Fᵒᵖ))ᵒᵖ` (`unstraighteningDiagram`) is
+right adjoint to `straighteningDiagram` via `straighteningDiagramAdjunction`, and is a right
+Quillen functor from the projective model structure on `C ⥤ MarkedSSet` to the coCartesian model
+structure on `MarkedSSetOver (nerve C)` (`isQuillenAdjunction_straighteningDiagram`,
+`exists_straighteningDiagramQuillenAdjunction`). The natural comparison
+`relativeNerveToUnstraighteningDiagram` from the marked relative nerve to `unstraighteningDiagram`
+over `N(C)` is a coCartesian equivalence at every projectively fibrant diagram.
+
+For every marked simplicial set `X` over `N(C)`, the comparison
 `α⁺_C(X) : St⁺_φ(Xᵒᵖ) ⟶ 𝔉⁺_X(C)ᵒᵖ` is a Cartesian equivalence at each object of `C`. For every
 simplicial set `X` over `N(C)`, the comparison `α_C(X) : St_φ(Xᵒᵖ) ⟶ 𝔉_X(C)ᵒᵖ` is a weak homotopy
 equivalence at each object of `C`.
@@ -86,20 +96,44 @@ local notation "St" => coherentMarkedStraighteningFunctor (ordinaryOppositeAugme
 local notation "Un" => coherentMarkedUnstraighteningFunctor (ordinaryOppositeAugmentation C)
 local notation "E" => ordinaryOppositeMarkedPresheafFunctor C
 
-private instance : (O).IsEquivalence := MarkedSSet.oppositeOver_isEquivalence _
+attribute [local instance] MarkedSSet.oppositeOver_isEquivalence
 
-/-- Marked straightening, read as a functor to the diagrams on `C`. -/
-private abbrev straighteningDiagram : MarkedSSetOver (nerve C) ⥤ (C ⥤ MarkedSSet.{u}) :=
+/-- Marked straightening, read as a functor to the diagrams on `C`:
+`X ↦ (St⁺_φ(Xᵒᵖ))ᵒᵖ`. -/
+abbrev straighteningDiagram : MarkedSSetOver (nerve C) ⥤ (C ⥤ MarkedSSet.{u}) :=
   O ⋙ St ⋙ (E).inv
 
-/-- Marked unstraightening of the objectwise opposite, read over the nerve of `C`. -/
-private abbrev unstraighteningDiagram : (C ⥤ MarkedSSet.{u}) ⥤ MarkedSSetOver (nerve C) :=
+/-- **HTT Remark 3.2.5.1.** Marked unstraightening of the objectwise opposite, read over the
+original nerve of `C`: `F ↦ (Un⁺_φ(Fᵒᵖ))ᵒᵖ`. -/
+abbrev unstraighteningDiagram : (C ⥤ MarkedSSet.{u}) ⥤ MarkedSSetOver (nerve C) :=
   (E ⋙ Un) ⋙ (O).inv
 
-private abbrev straighteningDiagramAdjunction :
+/-- The adjunction between `straighteningDiagram` and the opposed marked unstraightening functor
+`unstraighteningDiagram` (`F ↦ (Un⁺_φ(Fᵒᵖ))ᵒᵖ`). -/
+abbrev straighteningDiagramAdjunction :
     straighteningDiagram (C := C) ⊣ unstraighteningDiagram :=
   (O).asEquivalence.toAdjunction.comp
     ((coherentMarkedStraighteningAdjunction φ).comp (E).asEquivalence.symm.toAdjunction)
+
+/-- Taking the opposite over `N(C)` of `unstraighteningDiagram` recovers marked coherent
+unstraightening of the objectwise opposite diagram `F ↦ Un⁺_φ(Fᵒᵖ)` over `N(C)ᵒᵖ`. -/
+@[expose] def unstraighteningDiagramOppositeIso :
+    unstraighteningDiagram (C := C) ⋙ MarkedSSet.oppositeOver (nerve C) ≅
+      ordinaryOppositeMarkedPresheafFunctor C ⋙
+        coherentMarkedUnstraighteningFunctor (ordinaryOppositeAugmentation C) :=
+  Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft _ (O).asEquivalence.counitIso ≪≫
+    Functor.rightUnitor _
+
+/-- For any marked diagram `F : C ⥤ MarkedSSet`, the total marked simplicial set of
+`unstraighteningDiagram.obj F` is canonically isomorphic to `(Un⁺_φ(Fᵒᵖ))ᵒᵖ`. -/
+@[expose] def unstraighteningDiagramLeftIso (F : C ⥤ MarkedSSet.{u}) :
+    (unstraighteningDiagram.obj F).left ≅
+      ((coherentMarkedUnstraighteningFunctor (ordinaryOppositeAugmentation C)).obj
+        ((ordinaryOppositeMarkedPresheafFunctor C).obj F)).left.op :=
+  (MarkedSSet.opOpIso _).symm ≪≫
+    MarkedSSet.oppositeFunctor.mapIso
+      ((Over.forget _).mapIso (unstraighteningDiagramOppositeIso.app F))
 
 private abbrev diagramAdjunction : (E).inv ⊣ E := (E).asEquivalence.symm.toAdjunction
 
@@ -146,9 +180,10 @@ variable [ModelCategory (MarkedSSetOver (nerve C))] [ModelCategory (C ⥤ Marked
     (MarkedSSet.cofibrations ⊓ MarkedSSet.absoluteCartesianEquivalences).rlp.functorCategory C)
 
 include hC hW hPC hPF in
-/-- The adjunction of marked straightening and unstraightening for the counit of `C` is Quillen for
-the coCartesian model structure over the nerve and the projective model structure. -/
-private theorem isQuillenAdjunction_straighteningDiagram :
+/-- **HTT Remark 3.2.5.1.** The adjunction of marked straightening and opposed unstraightening for
+the counit of `C` is Quillen for any model structures with the coCartesian classes over `N(C)` and
+the projective classes on `C ⥤ MarkedSSet`. In particular, `F ↦ (Un⁺_φ(Fᵒᵖ))ᵒᵖ` is right Quillen. -/
+theorem isQuillenAdjunction_straighteningDiagram :
     IsQuillenAdjunction (straighteningDiagramAdjunction (C := C)) := by
   have hcof {X Y : MarkedSSetOver (nerve C)} (f : X ⟶ Y)
       (hf : cofibrations (MarkedSSetOver (nerve C)) f) :
@@ -175,17 +210,63 @@ private theorem isQuillenAdjunction_straighteningDiagram :
 
 end Model
 
-/-- The comparison of Corollary 3.2.5.20 as a map between functors to the slice over the nerve. -/
-private def relativeNerveToUnstraighteningDiagram :
+/-- **HTT Remark 3.2.5.1.** For every small category `C`, the coCartesian model structure on
+`MarkedSSetOver (nerve C)` and the projective model structure on `C ⥤ MarkedSSet` exist and make
+`straighteningDiagramAdjunction` a Quillen adjunction. In particular, the opposed unstraightening
+functor `unstraighteningDiagram` (`F ↦ (Un⁺_φ(Fᵒᵖ))ᵒᵖ`) is a right Quillen functor from the
+projective model structure to the coCartesian model structure. -/
+theorem exists_straighteningDiagramQuillenAdjunction (C : Type u) [SmallCategory C] :
+    ∃ (M : ModelCategory (MarkedSSetOver (nerve C)))
+      (P : ModelCategory (C ⥤ MarkedSSet.{u})), letI := M; letI := P
+      HomotopicalAlgebra.cofibrations (MarkedSSetOver (nerve C)) =
+        MarkedSSet.cofibrationsOver (nerve C) ∧
+      weakEquivalences (MarkedSSetOver (nerve C)) =
+        MarkedSSet.cocartesianEquivalences (nerve C) ∧
+      fibrations (MarkedSSetOver (nerve C)) =
+        (MarkedSSet.cofibrationsOver (nerve C) ⊓
+          MarkedSSet.cocartesianEquivalences (nerve C)).rlp ∧
+      HomotopicalAlgebra.cofibrations (C ⥤ MarkedSSet.{u}) =
+        ((MarkedSSet.cofibrations.rlp).functorCategory C).llp ∧
+      weakEquivalences (C ⥤ MarkedSSet.{u}) =
+        MarkedSSet.absoluteCartesianEquivalences.functorCategory C ∧
+      fibrations (C ⥤ MarkedSSet.{u}) =
+        (MarkedSSet.cofibrations ⊓
+          MarkedSSet.absoluteCartesianEquivalences).rlp.functorCategory C ∧
+      IsQuillenAdjunction (straighteningDiagramAdjunction (C := C)) := by
+  obtain ⟨M, hmC, hmW, hmF, -⟩ := MarkedSSet.exists_cocartesianModelCategory (nerve C)
+  obtain ⟨P, hpC, hpW, hpF, -⟩ := exists_markedProjectiveDiagramModel C
+  let : ModelCategory (MarkedSSetOver (nerve C)) := M
+  let : ModelCategory (C ⥤ MarkedSSet.{u}) := P
+  exact ⟨M, P, hmC, hmW, hmF, hpC, hpW, hpF,
+    isQuillenAdjunction_straighteningDiagram hmC hmW hpC hpF⟩
+
+/-- The comparison of Corollary 3.2.5.20 as a natural transformation from the marked relative nerve
+to the opposed unstraightening functor `unstraighteningDiagram` over the original nerve `N(C)`. -/
+@[expose] def relativeNerveToUnstraighteningDiagram :
     markedRelativeNerveFunctor (C := C) ⟶ unstraighteningDiagram where
-  app F := baseAdjunction.homEquiv _ _ (markedRelativeNerveToCoherentUnstraightening F)
+  app F := (O).asEquivalence.toAdjunction.homEquiv _ _
+    (markedRelativeNerveToCoherentUnstraightening F)
   naturality F G η := by
     have hn := (markedRelativeNerveToCoherentUnstraighteningNat C).naturality η
     exact ((baseAdjunction (C := C)).homEquiv_naturality_left _ _).symm.trans
       ((congrArg (baseAdjunction.homEquiv _ _) hn).trans
         ((baseAdjunction (C := C)).homEquiv_naturality_right _ _))
 
-private theorem relativeNerveToUnstraighteningDiagram_cocartesianEquivalence
+/-- Applying `MarkedSSet.oppositeOver (nerve C)` to `relativeNerveToUnstraighteningDiagram.app F`
+and composing with `unstraighteningDiagramOppositeIso` recovers the marked relative-nerve
+comparison `markedRelativeNerveToCoherentUnstraightening F` over `N(C)ᵒᵖ`. -/
+theorem oppositeOver_map_relativeNerveToUnstraighteningDiagram (F : C ⥤ MarkedSSet.{u}) :
+    (MarkedSSet.oppositeOver (nerve C)).map (relativeNerveToUnstraighteningDiagram.app F) ≫
+        (unstraighteningDiagramOppositeIso.app F).hom =
+      markedRelativeNerveToCoherentUnstraightening F := by
+  change (O).map (baseAdjunction.homEquiv _ _ (markedRelativeNerveToCoherentUnstraightening F)) ≫
+      (𝟙 _ ≫ (O).asEquivalence.counit.app _ ≫ 𝟙 _) = _
+  rw [Category.id_comp, Category.comp_id]
+  exact (Adjunction.homEquiv_counit _ _ _ _).symm.trans (Equiv.symm_apply_apply _ _)
+
+/-- At any diagram of naturally marked quasicategories, the comparison
+`relativeNerveToUnstraighteningDiagram.app F` over `N(C)` is a coCartesian equivalence. -/
+theorem relativeNerveToUnstraighteningDiagram_cocartesianEquivalence
     (F : C ⥤ MarkedSSet.{u}) (hQ : ∀ c, (F.obj c).obj.Quasicategory)
     (hM : ∀ c (e : (Δ[1] : SSet.{u}) ⟶ (F.obj c).obj),
       e ∈ (F.obj c).marked ↔ Nonempty (SSet.Edge.mk' (SSet.yonedaEquiv e)).InvStruct) :
@@ -230,6 +311,19 @@ private theorem markedValues_of_isFibrant [ModelCategory (C ⥤ MarkedSSet.{u})]
     exact (hFib (F.obj c)).1 ((isFibrant_iff_of_isTerminal ((terminal.from F).app c) ht).2
       ((fibration_iff _).2 (hA ▸ hp c)))
   exact ⟨fun c ↦ (h c).1, fun c ↦ (h c).2⟩
+
+/-- For any projective model structure on `C ⥤ MarkedSSet` and any projectively fibrant diagram
+`F`, the comparison `relativeNerveToUnstraighteningDiagram.app F` over `N(C)` is a coCartesian
+equivalence. -/
+theorem relativeNerveToUnstraighteningDiagram_cocartesianEquivalence_of_isFibrant
+    [ModelCategory (C ⥤ MarkedSSet.{u})]
+    (hPF : fibrations (C ⥤ MarkedSSet.{u}) =
+      (MarkedSSet.cofibrations ⊓ MarkedSSet.absoluteCartesianEquivalences).rlp.functorCategory C)
+    (F : C ⥤ MarkedSSet.{u}) [IsFibrant F] :
+    MarkedSSet.cocartesianEquivalences (nerve C)
+      (relativeNerveToUnstraighteningDiagram.app F) := by
+  obtain ⟨hQ, hM⟩ := markedValues_of_isFibrant hPF F
+  exact relativeNerveToUnstraighteningDiagram_cocartesianEquivalence F hQ hM
 
 /-- **HTT Lemma 3.2.5.17 (2).** For every marked simplicial set `X` over `N(C)` and every object
 `c`, the map `α⁺_C(X)` is a Cartesian equivalence at `c`. -/

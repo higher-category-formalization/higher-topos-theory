@@ -36,8 +36,8 @@ printed pp. 744–748):
   strongly `0`-connective inside `{1}` itself but not inside `SierpinskiTwo`.
 - **Remark `7.2.4.11`**: Comparison between strong `k`-connectivity and local `k`-connectivity
   (`IsLocallyKanConnective`): every strongly `k`-connective sheaf is locally `k`-connective
-  (`IsStronglyConnectiveIn.isLocallyConnective`), and on a Heyting space of Heyting dimension `≤ n`,
-  every locally `k`-connective sheaf is strongly `(k - n)`-connective
+  (`IsStronglyConnectiveIn.isLocallyKanConnective`), and on a Heyting space of Heyting dimension
+  `≤ n`, every locally `k`-connective sheaf is strongly `(k - n)`-connective
   (`IsLocallyKanConnective.isStronglyConnectiveIn_sub`).
 - **Lemma `7.2.4.12`**: Extension across any monomorphism `i : A ⟶ B` of finite simplicial sets of
   dimension `≤ m` (`IsStronglyConnectiveIn.extend_mono_finite`), with the sharp Heyting dimension
@@ -1820,7 +1820,7 @@ theorem IsHeytingKanSheaf.transport {X Y : Type u} [TopologicalSpace X] [Topolog
 
 /-- **HTT Remark `7.2.4.11` (part 1).** Every strongly `k`-connective sheaf `F` on `V ⊆ X` is
 (locally) `k`-connective. -/
-theorem IsStronglyConnectiveIn.isLocallyConnective {X : Type u} [TopologicalSpace X]
+theorem IsStronglyConnectiveIn.isLocallyKanConnective {X : Type u} [TopologicalSpace X]
     {V : CompactOpens X} {F : (Opens V)ᵒᵖ ⥤ SSet.{v}} {k : ℤ}
     (hF : IsStronglyConnectiveIn V F k) : IsLocallyKanConnective F k := by
   intro U hUc m hm ζ

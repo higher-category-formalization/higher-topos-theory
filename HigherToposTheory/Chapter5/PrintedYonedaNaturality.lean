@@ -470,11 +470,6 @@ theorem areHomotopic_twoVariableHom {B E : SmallSimplicialCategory.{u}}
 
 /-! ### Naturality of `printedYonedaMap` and `printedYonedaEmbedding` -/
 
-/-- The realization–singular enriched functor induced by a map of simplicial sets. -/
-abbrev realizationSingularMap {A B : SSet.{u}} (f : A ⟶ B) :
-    realizationSingularCategory A ⟶ realizationSingularCategory B :=
-  cgSingularEnrichmentFunctor.map (topologicalCoherentRealization.map f)
-
 private abbrev twoVarBase (A : SSet.{u}) :
     A.op ⊗ A ⟶ simplicialNerveFunctor.obj
       (SimplicialCategoryProduct.obj (NativeCoherentOpposite.O (realizationSingularCategory A))
@@ -494,7 +489,7 @@ private theorem printedYonedaMap_eq_twoVarBase (A : SSet.{u}) :
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem topUnit_naturality {A B : SSet.{u}} (f : A ⟶ B) :
-    f ≫ topUnit B = topUnit A ≫ simplicialNerveFunctor.map (realizationSingularMap f) := by
+    f ≫ topUnit B = topUnit A ≫ simplicialNerveFunctor.map (realizationSingularFunctor f) := by
   exact topologicalCoherentRealizationAdjunction.unit.naturality f
 
 set_option backward.isDefEq.respectTransparency false in
@@ -544,10 +539,11 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem twoVarBase_naturality {A B : SSet.{u}} (f : A ⟶ B) :
     (opFunctor.map f ⊗ₘ f) ≫ twoVarBase B =
       twoVarBase A ≫ simplicialNerveFunctor.map (SimplicialCategoryProduct.map
-        (NativeCoherentOpposite.opHom (realizationSingularMap f)) (realizationSingularMap f)) := by
+        (NativeCoherentOpposite.opHom (realizationSingularFunctor f))
+          (realizationSingularFunctor f)) := by
   let CA := realizationSingularCategory A
   let CB := realizationSingularCategory B
-  let F := realizationSingularMap f
+  let F := realizationSingularFunctor f
   refine nerve_product_ext ?_ ?_
   · rw [Category.assoc, twoVarBase_π₁ B, Category.assoc, ← simplicialNerveFunctor.map_comp,
       SimplicialCategoryProduct.map_π₁, simplicialNerveFunctor.map_comp, ← Category.assoc,
@@ -565,7 +561,7 @@ set_option backward.isDefEq.respectTransparency false in
 def printedYonedaMapNaturalityPrism {A B : SSet.{u}} (f : A ⟶ B) :
     (SSet.uliftFunctor.{u + 1, u}).obj (A.op ⊗ A) ⊗ (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u} :=
   ((SSet.uliftFunctor.{u + 1, u}).map (twoVarBase A) ▷ Δ[1]) ≫
-    twoVariableHomPrism (rsKan A) (rsKan B) (realizationSingularMap f)
+    twoVariableHomPrism (rsKan A) (rsKan B) (realizationSingularFunctor f)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem printedYonedaMapNaturalityPrism_ι₀ {A B : SSet.{u}} (f : A ⟶ B) :
@@ -710,11 +706,11 @@ private theorem sharedRightMappingSpaceMap_congr {X Y : SSet.{u}} {f g : X ⟶ Y
 
 set_option backward.isDefEq.respectTransparency false in
 /-- If `f : A ⟶ B` is a fully faithful functor between quasicategories, then
-`realizationSingularMap f` induces geometric weak equivalences on all Hom Kan complexes. -/
-theorem geometric_realizationSingularMap_of_isFullyFaithful {A B : SSet.{u}}
+`realizationSingularFunctor f` induces geometric weak equivalences on all Hom Kan complexes. -/
+theorem geometric_realizationSingularFunctor_of_isFullyFaithful {A B : SSet.{u}}
     [A.Quasicategory] [B.Quasicategory] {f : A ⟶ B} (hf : SimplicialMap.IsFullyFaithful f)
     (x y : realizationSingularCategory A) :
-    simplicialGeometricWeakEquivalences ((realizationSingularMap f).map x y) := by
+    simplicialGeometricWeakEquivalences ((realizationSingularFunctor f).map x y) := by
   let CA := realizationSingularCategory A
   let CB := realizationSingularCategory B
   let : (simplicialNerveFunctor.obj CA).Quasicategory := nerve_quasicategory_of_locallyKan CA (rsKan A)
@@ -745,7 +741,7 @@ theorem geometric_realizationSingularMap_of_isFullyFaithful {A B : SSet.{u}}
       (((categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse _).1 hB).2 _ _)
   have hComp : LeanFormalizations.Quasicategories.rightMappingSpaceMap (topUnit A) a b ≫
       LeanFormalizations.Quasicategories.rightMappingSpaceMap
-        (simplicialNerveFunctor.map (realizationSingularMap f))
+        (simplicialNerveFunctor.map (realizationSingularFunctor f))
         ((topUnit A).app (op ⦋0⦌) a) ((topUnit A).app (op ⦋0⦌) b) =
       LeanFormalizations.Quasicategories.rightMappingSpaceMap f a b ≫
       LeanFormalizations.Quasicategories.rightMappingSpaceMap (topUnit B)
@@ -776,13 +772,14 @@ theorem areHomotopic_printedYonedaEmbedding_of_isFullyFaithful {A B : SSet.{u}}
       printedYonedaMap_eq_twoVarBase A
     have hB : (SSet.uliftFunctor.{u + 1, u}).map (opFunctor.map f ⊗ₘ f) ≫ printedYonedaMap B =
         (SSet.uliftFunctor.{u + 1, u}).map (twoVarBase A) ≫
-        liftedSimplicialNerveMap (pulledTwoVariableHom (rsKan B) (realizationSingularMap f)) := by
+        liftedSimplicialNerveMap
+          (pulledTwoVariableHom (rsKan B) (realizationSingularFunctor f)) := by
       rw [printedYonedaMap_eq_twoVarBase B, ← Functor.map_comp_assoc, twoVarBase_naturality f,
         Functor.map_comp, Category.assoc]
       rfl
     rw [hA, hB]
-    exact (areHomotopic_twoVariableHom (rsKan A) (rsKan B) (realizationSingularMap f)
-      (geometric_realizationSingularMap_of_isFullyFaithful hf)).comp_left _
+    exact (areHomotopic_twoVariableHom (rsKan A) (rsKan B) (realizationSingularFunctor f)
+      (geometric_realizationSingularFunctor_of_isFullyFaithful hf)).comp_left _
   let : coherentIso.{u + 1}.KanComplex := coherentIso_kanComplex
   obtain ⟨H, h₀, h₁⟩ := (areHomotopic_iff_exists_contractibleKanCylinder_hom
     coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).1 hMap

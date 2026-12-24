@@ -14,6 +14,7 @@ import all HigherToposTheory.Chapter5.FilteredSpaceColimits
 import all HigherToposTheory.Chapter6.CoequalizerSelfPullback
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.SimplicialSquareGluing
+import Mathlib.CategoryTheory.Filtered.Final
 
 /-!
 # Sequential diagrams and their steps
@@ -204,17 +205,10 @@ theorem isCofinal_nerveMap_of_isDirected {A B : Type u} [PartialOrder A] [Partia
     [IsDirectedOrder A] {f : A → B} (hf : Monotone f) (h : ∀ b, ∃ a, b ≤ f a) :
     IsCofinal (nerveMap hf.functor) := by
   refine (isCofinal_nerveMap_iff hf.functor).2 fun d ↦ ?_
-  have hom {s t : StructuredArrow d hf.functor} (g : s.right ⟶ t.right) : s ⟶ t :=
-    StructuredArrow.homMk g (Subsingleton.elim _ _)
-  have : Nonempty (StructuredArrow d hf.functor) :=
-    (h d).elim fun a ha ↦ ⟨StructuredArrow.mk (Y := a) (homOfLE ha)⟩
+  have : Nonempty A := (h d).nonempty
   have : CategoryTheory.IsFiltered (StructuredArrow d hf.functor) :=
-    { cocone_objs s t := by
-        obtain ⟨a, h₁, h₂⟩ := exists_ge_ge s.right t.right
-        exact ⟨StructuredArrow.mk (Y := a) (s.hom ≫ hf.functor.map (homOfLE h₁)),
-          hom (homOfLE h₁), hom (homOfLE h₂), trivial⟩
-      cocone_maps _ t f g := ⟨t, 𝟙 t, by
-        rw [StructuredArrow.hom_ext f g (Subsingleton.elim _ _)]⟩ }
+    isFiltered_structuredArrow_of_isFiltered_of_exists hf.functor d
+      ((h d).imp fun _ ha ↦ ⟨homOfLE ha⟩) fun _ _ ↦ ⟨_, 𝟙 _, Subsingleton.elim _ _⟩
   exact isWeaklyContractible_nerve_of_isFiltered
 
 /-- The functor `ℤ≥0 ⥤ A` of a monotone sequence, with the lift of `ℤ≥0` as source. -/

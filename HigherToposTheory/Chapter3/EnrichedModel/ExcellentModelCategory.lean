@@ -11,8 +11,8 @@ public import HigherToposTheory.Chapter3.EnrichedModel.LocalFibrations
 /-!
 # The invertibility hypothesis and excellent model categories
 
-[HTT Notation A.3.2.11 and Definition A.3.2.12]
-(https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=880), printed p. 862, and
+HTT Notation A.3.2.11 and
+[Definition A.3.2.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=880), printed p. 862, and
 [HTT Definition A.3.2.16](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=881),
 printed p. 863, April 2017.
 
@@ -25,6 +25,10 @@ A.3.2.12 is made only for monoidal model categories satisfying the hypotheses of
 A.3.2.4, one of which is that every object is cofibrant. That hypothesis is part of (A5)
 here. Remark A.3.2.17 infers it from (A2), but (A1)–(A4) do not imply it, see
 `SquareZeroCofibrancy.satisfiesAxioms_without_allObjectsCofibrant`.
+
+HTT Definition A.3.1.2 also requires the monoidal structure to be closed. This is not a
+field. It follows from (A1) and (A4) by the adjoint functor theorem, since `V` is
+presentable and `X ⊗ -` preserves small colimits.
 -/
 
 @[expose] public section

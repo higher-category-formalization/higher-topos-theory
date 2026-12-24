@@ -4,7 +4,10 @@ public import HigherToposTheory.Chapter2.CartesianMorphisms
 public import HigherToposTheory.Chapter6.SquareShapeComparison
 
 import HigherToposTheory.Chapter3.CartesianExponentials
+import LeanFormalizations.Quasicategories.CylinderMappingFiber
+import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
+import LeanFormalizations.Quasicategories.RightHornTerminalPrism
 
 /-!
 # Pullback squares in right fibrations
@@ -26,8 +29,8 @@ open CartesianMonoidalCategory (fst snd lift)
 open SSet.HomotopyCategory (homMk homMk_comp_homMk)
 open LeanFormalizations.Quasicategories (arrowEndpoint arrowEndpoint_postcomp
   boundaryOneOfVertices boundaryOneOfVertices_face
-  exists_edge_of_homotopyCategory_hom rightAnodyneExtensions_cartesianPushoutProduct
-  rightAnodyneExtensions_terminalEndpoint)
+  exists_edge_of_homotopyCategory_hom pointCotensorNatIso pointCotensorNatIso_hom_app
+  rightFibrations_iff_terminalEndpointComparison)
 open scoped Simplicial
 
 universe u
@@ -36,22 +39,29 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-- The restriction to `T × {1}` of the homotopy corresponding to a family `a` of arrows is the
-family of targets. -/
-private theorem whiskerLeft_endpoint_uncurry {T E : SSet.{u}}
-    (a : T ⟶ (ihom (Δ[1] : SSet.{u})).obj E) :
-    T ◁ (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫ (β_ T Δ[1]).hom ≫ uncurry a =
-      fst T Δ[0] ≫ a ≫ arrowEndpoint E 1 := by
-  change _ = fst T Δ[0] ≫ a ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 1) E
-  rw [comp_evalAtVertex, ← Category.assoc, ← Category.assoc]
-  congr 1
-  have h : (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) =
-      SSet.const (stdSimplex.obj₀Equiv.symm 1) := by
-    apply SSet.yonedaEquiv.injective
-    ext i
-    fin_cases i
-    rfl
-  apply CartesianMonoidalCategory.hom_ext <;> simp [h, SSet.comp_const]
+/-- The restriction of arrows to the vertex `1` is the target, under the identification of
+`Fun(Δ⁰, X)` with `X`. -/
+private theorem pre_terminalVertex (X : SSet.{u}) :
+    (pre (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1])).app X =
+      arrowEndpoint X 1 ≫ pointCotensorNatIso.inv.app X := by
+  have h : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (ihom (Δ[1] : SSet.{u})).obj X ⟶ Δ[0]) ≫
+      stdSimplex.δ (0 : Fin 2) = SSet.const (stdSimplex.obj₀Equiv.symm 1) := by
+    rw [SSet.const_comp]
+    congr 1
+  have h' := comp_evalAtVertex (stdSimplex.obj₀Equiv.symm 1) (𝟙 ((ihom (Δ[1] : SSet.{u})).obj X))
+  rw [Category.id_comp, ← h] at h'
+  have key : (pre (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1])).app X ≫
+      pointCotensorNatIso.hom.app X = arrowEndpoint X 1 := by
+    refine Eq.trans ?_ h'.symm
+    rw [pointCotensorNatIso_hom_app]
+    apply Eq.trans (b := lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫
+      Δ[0] ◁ (pre (stdSimplex.δ (0 : Fin 2))).app X ≫ (ihom.ev Δ[0]).app X)
+    · rw [CartesianMonoidalCategory.lift_whiskerLeft_assoc, ← Category.assoc,
+        CartesianMonoidalCategory.comp_lift, Category.id_comp, Category.comp_id, SSet.comp_const]
+    · rw [id_tensor_pre_app_comp_ev, CartesianMonoidalCategory.lift_whiskerRight_assoc]
+      rfl
+  rw [← key, Category.assoc, Iso.hom_inv_id_app]
+  exact (Category.comp_id _).symm
 
 /-- For a right fibration `p : E ⟶ X`, the map `Fun(Δ¹, E) ⟶ Fun(Δ¹, X) ×_X E` that sends an arrow
 of `E` to its image in `X` and its target is a trivial Kan fibration. -/
@@ -60,59 +70,24 @@ theorem IsRightFibration.trivialKanFibrations_arrows {E X : SSet.{u}} {p : E ⟶
     trivialKanFibrations (pullback.lift ((ihom (Δ[1] : SSet.{u})).map p) (arrowEndpoint E 1)
       (arrowEndpoint_postcomp 1 p) :
         (ihom (Δ[1] : SSet.{u})).obj E ⟶ pullback (arrowEndpoint X 1) p) := by
+  let q : internalHom.PullbackObjObj (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) p :=
+    { pt := pullback (arrowEndpoint X 1) p
+      fst := pullback.snd _ _ ≫ pointCotensorNatIso.inv.app E
+      snd := pullback.fst _ _
+      isPullback := (IsPullback.of_hasPullback (arrowEndpoint X 1) p).flip.of_iso (Iso.refl _)
+        (pointCotensorNatIso.app E).symm (Iso.refl _) (pointCotensorNatIso.app X).symm
+        (Category.id_comp _).symm ((Category.comp_id _).trans (Category.id_comp _).symm)
+        (pointCotensorNatIso.inv.naturality p)
+        ((pre_terminalVertex X).symm.trans (Category.id_comp _).symm)
+      π := pullback.lift ((ihom (Δ[1] : SSet.{u})).map p) (arrowEndpoint E 1)
+        (arrowEndpoint_postcomp 1 p)
+      π_fst := (Category.assoc _ _ _).symm.trans
+        ((congrArg (· ≫ _) (pullback.lift_snd _ _ _)).trans (pre_terminalVertex E).symm)
+      π_snd := pullback.lift_fst _ _ _ }
   change SSet.modelCategoryQuillen.I.rlp _
   rw [← SSet.rlp_monomorphisms]
-  intro A B i hi
-  have : Mono i := hi
-  refine ⟨fun {a b} sq ↦ ?_⟩
-  have hk : a ≫ (ihom (Δ[1] : SSet.{u})).map p = i ≫ b ≫ pullback.fst _ _ := by
-    rw [← sq.w_assoc, pullback.lift_fst]
-  have hy : a ≫ arrowEndpoint E 1 = i ≫ b ≫ pullback.snd _ _ := by
-    rw [← sq.w_assoc, pullback.lift_snd]
-  let P := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) i
-    (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1])
-  let top : P.pt ⟶ E := P.isPushout.desc (fst B Δ[0] ≫ b ≫ pullback.snd _ _)
-    ((β_ A Δ[1]).hom ≫ uncurry a) (by
-      change i ▷ Δ[0] ≫ fst B Δ[0] ≫ b ≫ pullback.snd _ _ =
-        A ◁ stdSimplex.δ (0 : Fin 2) ≫ (β_ A Δ[1]).hom ≫ uncurry a
-      rw [whiskerLeft_endpoint_uncurry, hy, CartesianMonoidalCategory.whiskerRight_fst_assoc])
-  have hw : top ≫ p = P.ι ≫ (β_ B Δ[1]).hom ≫ uncurry (b ≫ pullback.fst _ _) := by
-    apply P.isPushout.hom_ext
-    · rw [P.isPushout.inl_desc_assoc, P.inl_ι_assoc]
-      change _ = B ◁ stdSimplex.δ (0 : Fin 2) ≫ _
-      rw [whiskerLeft_endpoint_uncurry]
-      simp only [Category.assoc, pullback.condition]
-    · rw [P.isPushout.inr_desc_assoc, P.inr_ι_assoc]
-      change _ = i ▷ Δ[1] ≫ _
-      rw [Category.assoc, ← uncurry_natural_right, hk, uncurry_natural_left,
-        BraidedCategory.braiding_naturality_left_assoc]
-  obtain ⟨l⟩ := ((rightAnodyneExtensions_cartesianPushoutProduct
-    rightAnodyneExtensions_terminalEndpoint P p
-      ((isRightFibration_iff_rightFibrations p).1 hp)).sq_hasLift ⟨hw⟩).exists_lift
-  let m : B ⟶ (ihom (Δ[1] : SSet.{u})).obj E := curry ((β_ B Δ[1]).inv ≫ l.l)
-  have hm : (β_ B Δ[1]).hom ≫ uncurry m = l.l := by
-    rw [uncurry_curry, Iso.hom_inv_id_assoc]
-  refine ⟨⟨⟨m, ?_, ?_⟩⟩⟩
-  · apply uncurry_injective
-    rw [uncurry_natural_left, ← cancel_epi (β_ A Δ[1]).hom,
-      ← BraidedCategory.braiding_naturality_left_assoc, hm]
-    have h := congrArg (P.inr ≫ ·) l.fac_left
-    rw [P.inr_ι_assoc, P.isPushout.inr_desc] at h
-    exact h
-  · apply pullback.hom_ext
-    · rw [Category.assoc, pullback.lift_fst]
-      apply uncurry_injective
-      rw [uncurry_natural_right, ← cancel_epi (β_ B Δ[1]).hom, reassoc_of% hm]
-      exact l.fac_right
-    · rw [Category.assoc, pullback.lift_snd]
-      have h := congrArg (P.inl ≫ ·) l.fac_left
-      rw [P.inl_ι_assoc, P.isPushout.inl_desc] at h
-      change B ◁ stdSimplex.δ (0 : Fin 2) ≫ l.l = _ at h
-      rw [← hm, whiskerLeft_endpoint_uncurry] at h
-      have h₁ : lift (𝟙 B) (stdSimplex.isTerminalObj₀.from B) ≫ fst B Δ[0] = 𝟙 B :=
-        CartesianMonoidalCategory.lift_fst _ _
-      simpa only [reassoc_of% h₁] using
-        congrArg (lift (𝟙 B) (stdSimplex.isTerminalObj₀.from B) ≫ ·) h
+  exact (rightFibrations_iff_terminalEndpointComparison p q).1
+    ((isRightFibration_iff_rightFibrations p).1 hp)
 
 /-! ### Pullback squares -/
 

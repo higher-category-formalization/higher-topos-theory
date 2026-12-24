@@ -15,7 +15,9 @@ Localize the Kan–Quillen model structure at the single map from the two endpoi
 to the edge. This map becomes a weak equivalence. The walking isomorphism has two different
 vertices and is local, since it is contractible. The singular simplicial set of a discrete
 two-point space is a Kan complex which is not local: the map that names its two points does not
-extend over the edge. Hence the localized model structure differs from the original one.
+extend over the edge. Hence the localized model structure differs from the original one. The
+characterization of the fibrant objects then says that the first object is local, and that the
+second one is not.
 -/
 
 open CategoryTheory HigherToposTheory HomotopicalAlgebra Limits MorphismProperty Opposite SSet
@@ -108,14 +110,20 @@ example : ∃ M : ModelCategory SSet.{0},
       modelWeakEquivalences M endpoints ∧
       ¬ modelWeakEquivalences kanQuillenModelCategory endpoints ∧
       modelIsFibrant M coherentIso ∧ coherentIso.x₀.{0} ≠ coherentIso.x₁ ∧
-      twoPoints.KanComplex ∧ ¬ modelIsFibrant M twoPoints := by
+      twoPoints.KanComplex ∧ ¬ modelIsFibrant M twoPoints ∧
+      bousfieldLocalObjects (A := kanQuillenModelCategory) simplicialSetTensorCotensor.{0}
+        simplicialSetTensorCotensor_isModelCompatible localizingMaps
+          ((modelWeakEquivalences kanQuillenModelCategory).Q.obj coherentIso) ∧
+      ¬ bousfieldLocalObjects (A := kanQuillenModelCategory) simplicialSetTensorCotensor.{0}
+        simplicialSetTensorCotensor_isModelCompatible localizingMaps
+          ((modelWeakEquivalences kanQuillenModelCategory).Q.obj twoPoints) := by
   have hK : twoPoints.KanComplex := singularSet_kanComplex _
   have hKan : modelIsFibrant kanQuillenModelCategory twoPoints := (isFibrant_iff _).2 hK
   obtain ⟨hP, hI, hJ, hc, ht⟩ := KanModelStructure.combinatorial.{0}
   let T := simplicialSetTensorCotensor.{0}
   have hT : T.IsModelCompatible := simplicialSetTensorCotensor_isModelCompatible
   have hS := le_bousfieldWeakEquivalences T hT localizingMaps _ ⟨()⟩
-  obtain ⟨M, hcof, hweak, -, -, -, -, -⟩ := exists_bousfieldLocalization.{0} T hT
+  obtain ⟨M, hcof, hweak, -, -, -, -, hfib⟩ := exists_bousfieldLocalization.{0} T hT
     KanModelStructure.leftProper _ _ hc ht localizingMaps
   have hmono : modelCofibrations M = monomorphisms SSet.{0} :=
     hcof.trans SSet.modelCategoryQuillen.cofibrations_eq
@@ -126,11 +134,14 @@ example : ∃ M : ModelCategory SSet.{0},
     have hi : monomorphisms SSet.{0} endpoints := inferInstanceAs (Mono (boundary 1).ι)
     obtain ⟨g, hg⟩ := @exists_extension _ _ N _ _ _ endpoints (hN.ge _ hi) hw h namePoints
     exact namePoints_not_extend g hg
-  refine ⟨M, hmono, hw, fun h ↦ ?_, ?_, coherentIso_x₀_ne_x₁, hK, hnot M hmono hw⟩
-  · exact hnot kanQuillenModelCategory SSet.modelCategoryQuillen.cofibrations_eq h hKan
-  · refine @isFibrant_of_rlp _ _ M _ fun A B i hi ↦ ?_
+  have hlocal : modelIsFibrant M coherentIso := by
+    refine @isFibrant_of_rlp _ _ M _ fun A B i hi ↦ ?_
     have : Mono i := hmono.le _ hi
     exact coherentIso.rlp_terminal_from i ‹_›
+  exact ⟨M, hmono, hw,
+    fun h ↦ hnot kanQuillenModelCategory SSet.modelCategoryQuillen.cofibrations_eq h hKan,
+    hlocal, coherentIso_x₀_ne_x₁, hK, hnot M hmono hw, ((hfib _).1 hlocal).2,
+    fun h ↦ hnot M hmono hw ((hfib _).2 ⟨hKan, h⟩)⟩
 
 end BousfieldLocalizationExistenceExamples
 

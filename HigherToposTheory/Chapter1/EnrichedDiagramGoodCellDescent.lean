@@ -11,6 +11,7 @@ import Mathlib.CategoryTheory.Presentable.Dense
 import Mathlib.CategoryTheory.Presentable.Limits
 import Mathlib.Order.Zorn
 import HigherToposTheory.Chapter1.LowerSubtreeUnion
+import HigherToposTheory.Chapter1.PresentableArrowCategories
 import Mathlib.CategoryTheory.Functor.OfSequence
 import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
 
@@ -454,29 +455,21 @@ section ActionLaws
 
 variable {X Y Z : A} {K L M : V}
 
-private theorem element_postcomp (f : X ⟶ Y) (g : Y ⟶ Z) :
-    eHomEquiv V (f ≫ g) = eHomEquiv V f ≫ eHomWhiskerLeft V X g := by
-  rw [eHomEquiv_comp, eHomWhiskerLeft, tensorHom_def_assoc, unitors_inv_equal,
-    rightUnitor_inv_naturality_assoc]
-
-private theorem element_precomp (f : X ⟶ Y) (g : Y ⟶ Z) :
-    eHomEquiv V (f ≫ g) = eHomEquiv V g ≫ eHomWhiskerRight V f Z := by
-  rw [eHomEquiv_comp, eHomWhiskerRight, tensorHom_def'_assoc, leftUnitor_inv_naturality_assoc]
-
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 private theorem generator_naturality (x : C) (f : X ⟶ Y) :
     T.generator x X ≫ T.coefficientMap f (x ⟶[V] x) = f ≫ T.generator x Y := by
   apply (eHomEquiv V).injective
-  rw [element_postcomp, element_precomp, EnrichedTensors.generator, Equiv.apply_symm_apply,
-    EnrichedTensors.generator, Equiv.apply_symm_apply, assoc, T.unit_coefficientMap, ← assoc]
+  rw [eHomEquiv_comp_eHomWhiskerLeft, eHomEquiv_comp_eHomWhiskerRight,
+    EnrichedTensors.generator, Equiv.apply_symm_apply, EnrichedTensors.generator,
+    Equiv.apply_symm_apply, assoc, T.unit_coefficientMap, ← assoc]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Transpose the unit law from the tensor action to the enriched hom map. -/
 theorem generator_action_iff (x : C) (m : T.tensor X (x ⟶[V] x) ⟶ X) :
     T.generator x X ≫ m = 𝟙 X ↔
       eId V x ≫ T.homEquiv X (x ⟶[V] x) X m = eId V X := by
-  rw [← (eHomEquiv V).injective.eq_iff, eHomEquiv_id, element_postcomp,
+  rw [← (eHomEquiv V).injective.eq_iff, eHomEquiv_id, eHomEquiv_comp_eHomWhiskerLeft,
     EnrichedTensors.generator, Equiv.apply_symm_apply, assoc, ← T.homEquiv_apply]
 
 @[reassoc (attr := simp)]
@@ -617,14 +610,6 @@ private def arrowAdjunction {L R : A ⥤ A} (adj : L ⊣ R) : L.mapArrow ⊣ R.m
     right_triangle := NatTrans.ext (funext fun _ ↦ Arrow.hom_ext _ _
       (by simp)
       (by simp)) }
-
-private theorem arrowAccessible [HasColimitsOfSize.{w,w} A] (R : A ⥤ A)
-    [R.IsCardinalAccessible κ] : R.mapArrow.IsCardinalAccessible κ := by
-  refine ⟨fun J _ _ ↦ ⟨fun {D} ↦ ⟨fun {c} hc ↦ ⟨?_⟩⟩⟩⟩
-  let : PreservesColimitsOfShape J R := R.preservesColimitsOfShape_of_isCardinalAccessible κ J
-  apply Comma.fstSndJointlyReflectColimit (L := 𝟭 A) (R := 𝟭 A)
-  · exact isColimitOfPreserves R (isColimitOfPreserves (Arrow.leftFunc : Arrow A ⥤ A) hc)
-  · exact isColimitOfPreserves R (isColimitOfPreserves (Arrow.rightFunc : Arrow A ⥤ A) hc)
 
 end ArrowTensors
 
@@ -989,7 +974,7 @@ theorem exists_goodCellSlice_intersection [LocallySmall.{w} A]
   have hcompact (x y : C) {X : Arrow A} (U : Under X) (hU : IsCardinalPresentable U κ) :
       IsCardinalPresentable ((Under.post (R.tensor x y)).obj U) κ := by
     let := hU
-    let := arrowAccessible (κ := κ) (S.cotensorCoefficient T (x ⟶[V] y))
+    let := mapArrow_isCardinalAccessible (S.cotensorCoefficient T (x ⟶[V] y)) κ
     exact postUnder_presentable (adj x y) U
   obtain ⟨Q, hQ⟩ := DiagramLowerStages.exists_actionSlice R φ Ps
     (DiagramLowerStages.factorStageStep R φ Ps hcompact hC) hcompact hκ hC B

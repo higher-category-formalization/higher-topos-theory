@@ -9,7 +9,7 @@ public import Mathlib.Topology.UnitInterval
 import HigherToposTheory.Chapter1.SingularKanComplex
 import HigherToposTheory.Chapter1.SingularWeakEquivalences
 import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
-import HigherToposTheory.Chapter5.LeftAdjointUniqueness
+import HigherToposTheory.Chapter5.LeftAdjointSpaces
 import HigherToposTheory.Chapter7.HypercompleteSheaves
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
 import HigherToposTheory.Chapter7.SpacesPointClasses
@@ -19,6 +19,7 @@ import Mathlib.Analysis.Convex.Contractible
 import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.RelativeSingularSectionsSheaf
+import HigherToposTheory.Chapter7.ShapeMappingTests
 
 /-!
 # Contractible spaces have trivial shape
@@ -52,8 +53,10 @@ public section
 
 open CategoryTheory Opposite SSet TopologicalSpace Topology
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse simplicialHomotopyOfCylinder
-  isIso_toKanHomotopyCategory_map_iff_of_kan   exists_edge_of_homotopyCategory_hom)
+  isIso_toKanHomotopyCategory_map_iff_of_kan exists_edge_of_homotopyCategory_hom)
 open HigherToposTheory.FunctorFilteredColimits
+open HigherToposTheory.ShapeMappingTests (productOver singularPrecomp singularPrecompHomotopy
+  singularPrecomp_id)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial unitInterval
 
@@ -97,10 +100,6 @@ section Singular
 
 variable {X W : Type u} [TopologicalSpace X] [TopologicalSpace W] (T : Type u) [TopologicalSpace T]
 
-/-- The projection `X × T ⟶ X`. -/
-private abbrev productOver (X : Type u) [TopologicalSpace X] : Over (TopCat.of X) :=
-  Over.mk (TopCat.ofHom (ContinuousMap.fst : C(X × T, X)))
-
 /-- The simplicial presheaf on `X` whose `n`-simplices on `V` are the maps `V × |Δⁿ| ⟶ T`, written
 as sections of the projection `X × T ⟶ X`. -/
 private abbrev singularPresheaf (X : Type u) [TopologicalSpace X] : (Opens X)ᵒᵖ ⥤ SSet.{u} :=
@@ -138,58 +137,6 @@ private theorem isSheaf_singularPresheaf [T2Space X] [∀ U : Opens X, Paracompa
   exact ⟨φ V, show φ.symm (φ V) ∈ S from (φ.symm_apply_apply V).symm ▸ hV, hxV⟩
 
 variable {T}
-
-/-- Precomposition with a map `g : V' ⟶ V`. -/
-private def singularPrecomp {V : Opens X} {V' : Opens W} (g : C(V', V)) :
-    relativeSingularSet (productOver T X) V ⟶ relativeSingularSet (productOver T W) V' where
-  app n := ↾fun s ↦ ⟨⟨fun z ↦ ((z.1 : W), (s.val (g z.1, z.2)).2), by fun_prop⟩, fun _ ↦ rfl⟩
-  naturality _ _ _ := rfl
-
-private theorem singularPrecomp_val {V : Opens X} {V' : Opens W} (g : C(V', V)) {n}
-    (s : (relativeSingularSet (productOver T X) V).obj n) (z) :
-    ((singularPrecomp g).app n s).val z = ((z.1 : W), (s.val (g z.1, z.2)).2) := rfl
-
-/-- Homotopic maps have homotopic precompositions. -/
-private def singularPrecompHomotopy {V : Opens X} {V' : Opens W} {g g' : C(V', V)}
-    (H : g.Homotopy g') : SSet.Homotopy (singularPrecomp (T := T) g) (singularPrecomp g') :=
-  simplicialHomotopyOfCylinder
-    { app n := ↾fun a ↦ ⟨⟨fun z ↦ ((z.1 : W), (a.1.val (H (parameter a.2 z.2, z.1), z.2)).2),
-        by fun_prop⟩, fun _ ↦ rfl⟩
-      naturality m n f := by
-        apply ConcreteCategory.hom_ext
-        rintro ⟨a, c⟩
-        apply Subtype.ext
-        ext z
-        refine Prod.ext rfl ?_
-        change (a.val (H (parameter ((Δ[1] : SSet.{u}).map f c) z.2, z.1), z.2.map f.unop)).2 =
-          (a.val (H (parameter c (z.2.map f.unop), z.1), z.2.map f.unop)).2
-        have h := parameter_map f.unop c z.2
-        rw [Quiver.Hom.op_unop] at h
-        rw [h]
-        rfl }
-    (by
-      ext n a
-      apply Subtype.ext
-      ext z
-      refine Prod.ext rfl ?_
-      change (a.val (H (parameter (SSet.ι₀.app n a).2 z.2, z.1), z.2)).2 = _
-      rw [parameter_zero, H.apply_zero]
-      rfl)
-    (by
-      ext n a
-      apply Subtype.ext
-      ext z
-      refine Prod.ext rfl ?_
-      change (a.val (H (parameter (SSet.ι₁.app n a).2 z.2, z.1), z.2)).2 = _
-      rw [parameter_one, H.apply_one]
-      rfl)
-
-private theorem singularPrecomp_id (V : Opens X) :
-    singularPrecomp (T := T) (ContinuousMap.id V) = 𝟙 _ := by
-  ext n s
-  apply Subtype.ext
-  ext z
-  exact Prod.ext (s.property z).symm rfl
 
 private theorem hasSimplicialHomotopyInverse_singularPrecomp {V : Opens X} {V' : Opens W}
     [ContractibleSpace V] [ContractibleSpace V'] (g : C(V', V)) :
@@ -328,7 +275,7 @@ private theorem isIso_counit_singularSheaf {n : ℕ} (hX : HasCoveringDimLE X n)
   have hi : IsClosedEmbedding i :=
     i.continuous.isClosedEmbedding (Function.injective_of_subsingleton i)
   have h₁ : AreHomotopic (sheafDirectImage i spaces.{u} ≫ sheafPullback i) (𝟙 _) :=
-    (((sheafPullback_isLeftAdjoint i).areHomotopic_leftAdjoint
+    (((sheafPullback_isLeftAdjoint i).areHomotopic_of_commonRightAdjoint
       (sheafInverseImage_isLeftAdjoint.{u + 1, u} hasLeftExactFilteredColimits_spaces
         admitsSmallLimits_spaces hi)).comp_left _).trans
       (areHomotopic_sheafDirectImage_sheafInverseImage hasLeftExactFilteredColimits_spaces
@@ -427,7 +374,10 @@ private theorem nonempty_iso_globalSections_singularSheaf [ContractibleSpace X] 
 /-- **Contractible spaces have trivial shape.** Let `X` be a locally compact Hausdorff space of
 finite covering dimension, all of whose open subsets are paracompact. If `X` is contractible and the
 contractible open subsets form a basis of its topology, then `X` has trivial shape: the constant
-sheaf functor `𝒮 ⟶ Shv(X)` is fully faithful. -/
+sheaf functor `𝒮 ⟶ Shv(X)` is fully faithful. The conditions besides contractibility come from the
+method of proof. By [HTT Proposition
+7.1.6.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=732) every contractible paracompact
+space has trivial shape. -/
 theorem hasTrivialSheafShape_of_contractibleSpace {n : ℕ} (hX : HasCoveringDimLE X n)
     [ContractibleSpace X]
     (hB : ∀ (x : X) (U : Opens X), x ∈ U → ∃ V ≤ U, x ∈ V ∧ ContractibleSpace V) :

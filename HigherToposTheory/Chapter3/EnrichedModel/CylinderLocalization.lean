@@ -30,7 +30,7 @@ noncomputable section
 
 universe w u
 
-attribute [local instance] enrichedCategory
+attribute [local instance] enrichedCategory EnrichedCoproducts.hasCoproducts
 
 section Extension
 
@@ -59,7 +59,7 @@ theorem walkingArrowToIsomorphism_constant {D : EnrichedCat.{w,u,w} V} (d : D) :
   change (𝟙 _ ≫ 𝟙 _ ≫ eId V d) ≫ 𝟙 _ = eId V d
   simp
 
-variable [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] [HasPushouts (EnrichedCat.{w,u,w} V)]
+variable [HasPushouts (EnrichedCat.{w,u,w} V)]
   {E M D : EnrichedCat.{w,u,w} V} {i : walkingArrow (𝟙_ V) ⟶ E}
   (e : E ⟶ walkingIsomorphism V) (he : i ≫ e = walkingArrowToIsomorphism V)
   {W : Type w} {ψ : W → (walkingArrow (𝟙_ V) ⟶ M)} (j : M ⟶ D) (d : W → D)
@@ -86,7 +86,7 @@ variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [ModelCategory V]
   [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
   [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
   [ModelCategory (EnrichedCat.{w,u,w} V)]
-  [(weakEquivalences V).IsMonoidal] [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)]
+  [(weakEquivalences V).IsMonoidal]
   (hW : weakEquivalences (EnrichedCat.{w,u,w} V) = enrichedWeakEquivalences V)
   (hProper : IsLeftProper (EnrichedCat.{w,u,w} V)) (hInvert : EnrichedInvertibility (V := V))
   {E M D : EnrichedCat.{w,u,w} V} (i : walkingArrow (𝟙_ V) ⟶ E)

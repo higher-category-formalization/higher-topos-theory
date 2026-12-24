@@ -37,12 +37,6 @@ noncomputable section
 
 variable {A A' C C' D D' E E' S : SSet.{u}}
 
-private theorem isRelativeColimitDiagram_iff_book {K : SSet.{u}} (p : D ⟶ E)
-    (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ D) :
-    IsRelativeColimitDiagram p q ↔ HigherToposTheory.IsRelativeColimitDiagram p q :=
-  (isRelativeColimitDiagram_iff_rlp p q).trans
-    (HigherToposTheory.isRelativeColimitDiagram_iff_shared p q).symm
-
 /-- A homotopy-category isomorphism between ambient functors restricts to
 one between their actual comma cones at the same vertex. -/
 def inducedCommaConeHomotopyIso (P : ObjectProperty C.HomotopyCategory)
@@ -73,7 +67,8 @@ theorem isPointwiseRelativeLeftKanExtension_iff_of_homotopyIso
       IsPointwiseRelativeLeftKanExtension P ((fullSubcategory C P).ι ≫ G) p (G ≫ p) G := by
   have h (x : C _⦋0⦌) : IsRelativeColimitDiagram p (inducedCommaCone P F x) ↔
       IsRelativeColimitDiagram p (inducedCommaCone P G x) := by
-    rw [isRelativeColimitDiagram_iff_book, isRelativeColimitDiagram_iff_book]
+    rw [isRelativeColimitDiagram_iff_relativeColimits,
+      isRelativeColimitDiagram_iff_relativeColimits]
     exact isRelativeColimitDiagram_iff_of_homotopyIso p (inducedCommaConeHomotopyIso P e x)
   exact ⟨fun hF ↦ ⟨rfl, rfl, fun x ↦ (h x).1 (hF.pointwise x)⟩,
     fun hG ↦ ⟨rfl, rfl, fun x ↦ (h x).2 (hG.pointwise x)⟩⟩
@@ -224,7 +219,7 @@ theorem isRelativeColimitDiagram_inducedCommaCone_iff_of_categoricalEquivalences
     quasicategory_relativeLink (fullSubcategory C' P').ι (SSet.yonedaEquiv.symm y)
   have hk : IsCofinal (commaLinkMap w x) :=
     isCofinal_of_categoricalEquivalence _ (categoricalEquivalences_commaLinkMap w hg₀ hg x)
-  rw [isRelativeColimitDiagram_iff_book, isRelativeColimitDiagram_iff_book]
+  rw [isRelativeColimitDiagram_iff_relativeColimits, isRelativeColimitDiagram_iff_relativeColimits]
   have htarget : HigherToposTheory.IsRelativeColimitDiagram p (inducedCommaCone P F x) ↔
       HigherToposTheory.IsRelativeColimitDiagram p' (inducedCommaCone P F x ≫ d) :=
     trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_categoricalEquivalences

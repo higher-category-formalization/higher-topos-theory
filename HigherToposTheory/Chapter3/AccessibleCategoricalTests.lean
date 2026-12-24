@@ -1,6 +1,7 @@
 module
 
 import all LeanFormalizations.Quasicategories.CategoricalBrownFactorization
+import HigherToposTheory.Chapter1.PresentableArrowCategories
 import HigherToposTheory.Chapter1.SmallObjectPreservation
 import HigherToposTheory.Chapter3.CountableKanGenerators
 import HigherToposTheory.Chapter5.FilteredColimitQuasicategoryReplacement
@@ -72,14 +73,6 @@ private def categoricalTestRightFactor : Arrow SSet.{u} ⥤ Arrow SSet.{u} where
     (categoricalTestFactorization.p.naturality m)
   map_id f := Arrow.hom_ext _ _ (categoricalTestFactorization.Z.map_id f) rfl
   map_comp f g := Arrow.hom_ext _ _ (categoricalTestFactorization.Z.map_comp f g) rfl
-
-private theorem preservesColimitsOfShape_mapArrow {C D : Type (u + 1)} [Category.{u} C]
-    [Category.{u} D] (P : C ⥤ D) {J : Type u} [SmallCategory J]
-    [HasColimitsOfShape J C] [HasColimitsOfShape J D] [PreservesColimitsOfShape J P] :
-    PreservesColimitsOfShape J P.mapArrow := by
-  refine ⟨fun {_} ↦ ⟨fun {_} h ↦ ⟨Comma.fstSndJointlyReflectColimit ?_ ?_⟩⟩⟩
-  · exact isColimitOfPreserves (Arrow.leftFunc ⋙ P) h
-  · exact isColimitOfPreserves (Arrow.rightFunc ⋙ P) h
 
 private instance categoricalTestRightFactor_accessible :
     categoricalTestRightFactor.{u}.IsCardinalAccessible (Cardinal.aleph.{u} 1) where
