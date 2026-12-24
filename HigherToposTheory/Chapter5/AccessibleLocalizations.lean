@@ -1435,7 +1435,7 @@ theorem isSmallKappaContinuous_of_localObjects_stable {X Y : SSet.{u}}
         (adj.unit.app (HomotopyCategory.mk (X.δ 0 (SSet.yonedaEquiv a))))
     have hColim1 := (colimitCones_iff_of_apexEquivalence W heA_iso).1 (by rwa [hW₀])
     rwa [hW₁] at hColim1
-  exact ⟨hGcont, hLcont, hLcont.comp hGcont⟩
+  exact ⟨hGcont, hLcont, hLcont.comp_anyShape hGcont⟩
 
 /-- **HTT Proposition 5.5.4.2(3), `(iii) ⇒ (ii)`.** If `X` is `κ₀`-accessible and admits small
 colimits, `L ⊣ G` is a localization, and there exists a small subset `S₀ ⊆ invertedArrows L`

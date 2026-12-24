@@ -61,7 +61,7 @@ theorem hasSmallKappaFilteredColimits_presheaves (C : SSet.{u}) {κ : Cardinal.{
     HasSmallKappaFilteredColimits.{u + 1, u, u} (presheaves C) κ where
   quasicategory := inferInstance
   isRegular := hκ
-  exists_colimit {_} _ _ p := presheaves_admitsSmallColimits C p
+  exists_colimit {_} _ _ p := printedPresheaves_admitsSmallColimits C p
 
 /-- A completely compact object in a quasicategory with small `κ`-filtered colimits is
 `κ`-compact for every regular cardinal `κ`. -/

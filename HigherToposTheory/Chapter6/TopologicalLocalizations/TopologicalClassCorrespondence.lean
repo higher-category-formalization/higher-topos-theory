@@ -117,7 +117,7 @@ abbrev siteSheaves {C : SSet.{u}} [C.Quasicategory]
 /-- Small colimits in `presheaves C`, a thin wrapper around `exists_limitAndColimitDiagrams_presheaves`.
 `admitsSmallColimits_presheaves` states the same for the universe-lifted
 `PresheafAmbient.presheaves C`, which is not definitionally `presheaves C`. -/
-theorem presheaves_admitsSmallColimits (C : SSet.{u}) :
+theorem printedPresheaves_admitsSmallColimits (C : SSet.{u}) :
     PresheafAmbient.AdmitsSmallColimits.{u, u + 1} (presheaves C) := by
   intro K hK d
   let : FunctorToTypes.Small.{u} K := hK
@@ -125,7 +125,7 @@ theorem presheaves_admitsSmallColimits (C : SSet.{u}) :
 
 theorem presheaves_hasInitialObject (C : SSet.{u}) :
     HasInitialObject (presheaves C) :=
-  hasInitialObject_of_admitsSmallColimits (presheaves_admitsSmallColimits C)
+  hasInitialObject_of_admitsSmallColimits (printedPresheaves_admitsSmallColimits C)
 
 private theorem δ_yonedaEquiv {X : SSet.{u}} {n : ℕ} (f : (Δ[n + 1] : SSet.{u}) ⟶ X)
     (i : Fin (n + 2)) :
@@ -308,7 +308,7 @@ theorem mem_of_pullback_representables {C : SSet.{u}}
     exact ⟨v, (isInfinityColimit_iff_isColimitDiagram d v).2 (by simpa only [v, Equiv.apply_symm_apply] using hcol)⟩
   have hUniv := ((hasSmallUniversalColimits_tfae
     (presheaves_arrowTarget_isCartesianFibration C) hColim).out 1 5).1
-    (presheaves_hasSmallUniversalColimits C)
+    (printedPresheaves_hasSmallUniversalColimits C)
   have hαTgtColim : IsColimitDiagram (α ≫ arrowEndpoint (presheaves C) 1) := by
     rw [hαTgt]; exact hq
   have hαSrc : IsColimitDiagram (α ≫ arrowEndpoint (presheaves C) 0) :=

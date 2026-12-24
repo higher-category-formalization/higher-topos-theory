@@ -45,7 +45,7 @@ set_option backward.isDefEq.respectTransparency false
 /-! ### Section 1: Homotopy-category Yoneda functor and sieves of arrows into `j(c)` -/
 
 /-- Lift a simplicial set's homotopy category along `SSet.uliftFunctor`. -/
-@[expose] def uliftHomotopyFunctor (C : SSet.{u}) :
+@[expose] def uliftHomotopyCategoryFunctor (C : SSet.{u}) :
     C.HomotopyCategory ⥤ (SSet.uliftFunctor.{u + 1, u}.obj C).HomotopyCategory :=
   let UC := SSet.uliftFunctor.{u + 1, u}.obj C
   CategoryTheory.Quotient.lift _
@@ -64,7 +64,7 @@ set_option backward.isDefEq.respectTransparency false
         (Edge.CompStruct.mk (X := UC) (ULift.up h.simplex)
           (congrArg ULift.up h.d₂) (congrArg ULift.up h.d₀) (congrArg ULift.up h.d₁)))
 
-/-- Inverse of `uliftHomotopyFunctor`. -/
+/-- Inverse of `uliftHomotopyCategoryFunctor`. -/
 @[expose] def uliftHomotopyFunctorInv (C : SSet.{u}) :
     (SSet.uliftFunctor.{u + 1, u}.obj C).HomotopyCategory ⥤ C.HomotopyCategory :=
   let UC := SSet.uliftFunctor.{u + 1, u}.obj C
@@ -86,19 +86,19 @@ set_option backward.isDefEq.respectTransparency false
 
 @[simp]
 theorem uliftHomotopyFunctor_obj_mk {C : SSet.{u}} (x : C _⦋0⦌) :
-    (uliftHomotopyFunctor C).obj (HomotopyCategory.mk x) = HomotopyCategory.mk (ULift.up x) :=
+    (uliftHomotopyCategoryFunctor C).obj (HomotopyCategory.mk x) = HomotopyCategory.mk (ULift.up x) :=
   rfl
 
 @[simp]
 theorem uliftHomotopyFunctor_map_homMk {C : SSet.{u}} {x y : C _⦋0⦌} (e : C.Edge x y) :
-    (uliftHomotopyFunctor C).map (homMk e) =
+    (uliftHomotopyCategoryFunctor C).map (homMk e) =
       homMk (Edge.mk (ULift.up e.edge) (congrArg ULift.up e.src_eq) (congrArg ULift.up e.tgt_eq)) :=
   rfl
 
-/-- `uliftHomotopyFunctor` is an equivalence of categories. -/
+/-- `uliftHomotopyCategoryFunctor` is an equivalence of categories. -/
 def uliftHomotopyEquiv (C : SSet.{u}) :
     C.HomotopyCategory ≌ (SSet.uliftFunctor.{u + 1, u}.obj C).HomotopyCategory where
-  functor := uliftHomotopyFunctor C
+  functor := uliftHomotopyCategoryFunctor C
   inverse := uliftHomotopyFunctorInv C
   unitIso := NatIso.ofComponents (fun x ↦ eqToIso (by
     induction x using HomotopyCategory.rec with | mk v => rfl)) (fun {x y} f ↦ by
@@ -126,7 +126,7 @@ def uliftHomotopyEquiv (C : SSet.{u}) :
 /-- The Yoneda functor on homotopy categories `hC ⥤ h(P(C))`. -/
 @[expose] def printedYonedaHomotopyFunctor (C : SSet.{u}) :
     C.HomotopyCategory ⥤ (presheaves C).HomotopyCategory :=
-  uliftHomotopyFunctor C ⋙ mapHomotopyCategory (printedYonedaEmbedding C)
+  uliftHomotopyCategoryFunctor C ⋙ mapHomotopyCategory (printedYonedaEmbedding C)
 
 @[simp]
 theorem printedYonedaHomotopyFunctor_obj_mk {C : SSet.{u}} (x : C _⦋0⦌) :

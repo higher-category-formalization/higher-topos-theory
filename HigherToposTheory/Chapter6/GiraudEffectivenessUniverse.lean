@@ -68,7 +68,7 @@ private def wideOrdinaryIso : lift.{u+1,w}.obj K.{u} ≅ K'.{max (u+1) w} :=
     TerminalShift.indexIso.{max (u+1) w}
 
 private def nativeZeroLeg : (Δ[1] : SSet.{u+1}) ⟶ simplicialRightCone K.{u} :=
-  liftedNerveIndexEdge ((OrdinaryRightCone.apexIsTerminal OrdinalIndex.{u}).from
+  liftedNerveEdgeHom ((OrdinaryRightCone.apexIsTerminal OrdinalIndex.{u}).from
     (Join.left degreeZero.{u})) ≫ (liftedOrdinaryRightConeIso OrdinalIndex.{u}).hom ≫
       (simplicialRightConeFunctor.mapIso ordinaryIndexComparison.{u}).hom
 
@@ -116,7 +116,7 @@ private theorem nativeZeroLeg_source :
         (Δ[0] : SSet.{u+1}) ⟶ K.{u}) ≫ simplicialRightConeDiagram.app K.{u} := by
   apply (cancel_mono simplicialObjectAugmentationIso.{u+1}.hom).1
   rw [Category.assoc]
-  change stdSimplex.δ (1 : Fin 2) ≫ (liftedNerveIndexEdge _ ≫ augmentationChart.{u}.hom) = _
+  change stdSimplex.δ (1 : Fin 2) ≫ (liftedNerveEdgeHom _ ≫ augmentationChart.{u}.hom) = _
   rw [augmentationChart_edge]
   have hb : simplicialRightConeDiagram.app K.{u} ≫ simplicialObjectAugmentationIso.{u+1}.hom =
       simplicialObjectAugmentationInclusion := simplicialObjectAugmentationIso_inl
@@ -129,7 +129,7 @@ private theorem nativeZeroLeg_target :
     stdSimplex.δ (0 : Fin 2) ≫ nativeZeroLeg.{u} = simplicialRightConePoint.app K.{u} := by
   apply (cancel_mono simplicialObjectAugmentationIso.{u+1}.hom).1
   rw [Category.assoc]
-  change stdSimplex.δ (0 : Fin 2) ≫ (liftedNerveIndexEdge _ ≫ augmentationChart.{u}.hom) = _
+  change stdSimplex.δ (0 : Fin 2) ≫ (liftedNerveEdgeHom _ ≫ augmentationChart.{u}.hom) = _
   rw [augmentationChart_edge]
   have hb : simplicialRightConePoint.app K.{u} ≫ simplicialObjectAugmentationIso.{u+1}.hom =
       simplicialObjectAugmentationPoint := simplicialObjectAugmentationIso_inr

@@ -17,7 +17,7 @@ from spaces: initial objects, pushouts and pullbacks are tested by evaluation
 at every original vertex.
 
 Universality of small colimits in presheaves is
-`presheaves_hasSmallUniversalColimits`
+`printedPresheaves_hasSmallUniversalColimits`
 (`HigherToposTheory.Chapter6.TopologicalLocalizations.PresheafUniversalColimits`).
 -/
 
