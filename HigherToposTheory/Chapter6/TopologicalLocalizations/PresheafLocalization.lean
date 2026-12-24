@@ -538,7 +538,7 @@ private theorem exists_limitDiagram_presheaves_op {A : SSet.{u}} {K : SSet.{u + 
   let : FunctorToTypes.Small.{u} K.op := fun d ↦ hK (op (SimplexCategory.rev.obj d.unop))
   let p' : K.op ⟶ presheaves A :=
     opFunctor.map p ≫ (opFunctorCompOpFunctorIso.app (presheaves A)).hom
-  obtain ⟨c0, hc, hcolim⟩ := presheaves_admitsSmallColimits A p'
+  obtain ⟨c0, hc, hcolim⟩ := printedPresheaves_admitsSmallColimits A p'
   let c : simplicialJoin K.op (Δ[0] : SSet.{u + 1}) ⟶ presheaves A := c0
   let eK := (opFunctorCompOpFunctorIso.app K).symm
   let q : simplicialLeftCone K ⟶ (presheaves A).op :=
@@ -875,7 +875,7 @@ theorem sphereLiftArrow_mem_stronglySaturatedClosure {A : SSet.{u}}
           (categoricalEquivalences.of_isIso eD_to_under.hom) (oppositeLimitConeDiagram d.q)).2
           ((isLimitDiagram_iff_isColimitDiagram_opposite d.q).1 d.hlim)
       have hInitX : HasInitialObject X :=
-        hasInitialObject_of_admitsSmallColimits (presheaves_admitsSmallColimits A)
+        hasInitialObject_of_admitsSmallColimits (printedPresheaves_admitsSmallColimits A)
       have hKsmall : FunctorToTypes.Small.{u} (∂Δ[n + 1] : SSet.{u + 1}).op :=
         fun m ↦ small_boundary (n + 1) (op (SimplexCategory.rev.obj m.unop))
       have hApex_mem := hW.undercategory_colimit hInitX hKsmall qX hqX_colim (fun k ↦ by
@@ -1781,7 +1781,7 @@ private theorem exists_pushout_arrowSquare {A : SSet.{u}}
     let : Small.{u} ((Δ[2] : SSet.{u + 1}).obj d) := small_stdSimplex_ulift ⦋2⦌ d
     exact small_of_injective ((mono_iff_injective _).1
       (inferInstance : Mono ((Λ[2, 0] : (Δ[2] : SSet.{u + 1}).Subcomplex).ι.app d)))
-  obtain ⟨q, hq_base, hq_colim⟩ := presheaves_admitsSmallColimits A span
+  obtain ⟨q, hq_base, hq_colim⟩ := printedPresheaves_admitsSmallColimits A span
   let F : (Δ[1] : SSet.{u + 1}) ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
     curry ((β_ (Δ[1] : SSet.{u + 1}) Δ[1]).inv ≫ cospanConeProductIso.inv ≫
       fiberCofiberSquareShapeIso.hom ≫ q)
@@ -1878,7 +1878,7 @@ private theorem exists_oneStep_extension_arrow {A : SSet.{u}} {I : Type u}
         rw [← hnat]
         exact congrArg _ (stdSimplex.objEquiv.injective (Subsingleton.elim _ _)) }
   obtain ⟨q, hq_base, hq_colim⟩ := exists_colimitDiagram_functorSimplicialSet p_g
-    (fun s ↦ presheaves_admitsSmallColimits A (p_g ≫ evalAtVertex s X))
+    (fun s ↦ printedPresheaves_admitsSmallColimits A (p_g ≫ evalAtVertex s X))
   let u : (Δ[1] : SSet.{u + 1}) ⟶ X :=
     edgeOfArrowVertex (q.app (op ⦋0⦌) (simplicialRightConeVertex K))
   have hu_mem : u ∈ W := hW.colimit (small_nerve_discrete J) hq_colim (fun k ↦ by
@@ -1891,7 +1891,7 @@ private theorem exists_oneStep_extension_arrow {A : SSet.{u}} {I : Type u}
     exact hg _)
   have hq0_colim : IsColimitDiagram (q ≫ arrowEndpoint X 0) :=
     (isColimitDiagram_functorSimplicialSet_iff q
-      (fun s ↦ by rw [hq_base]; exact presheaves_admitsSmallColimits A _)).1 hq_colim
+      (fun s ↦ by rw [hq_base]; exact printedPresheaves_admitsSmallColimits A _)).1 hq_colim
       (stdSimplex.obj₀Equiv.symm 0)
   let repEdge (j : J) : Edge (edgeSource (g j.1)) x :=
     (exists_edge_of_homotopyCategory_hom ((equivShrink _).symm j.2)).choose
@@ -2167,7 +2167,7 @@ theorem exists_local_in_stronglySaturatedClosure_presheaves {A : SSet.{u}}
         φ ≫ homOfEdgeEq (stepFn β hβ z).val (stepFn β hβ z).property rfl :=
     (exists_oneStep_extension_arrow g hW hg_mem z).choose_spec.choose_spec.2 i φ
   obtain ⟨D, hD0, hDsucc, hDlim⟩ :=
-    exists_transfiniteDiagram (presheaves_admitsSmallColimits A) α x stepFn
+    exists_transfiniteDiagram (printedPresheaves_admitsSmallColimits A) α x stepFn
   let v0 : Set.Iic α := ⟨0, Set.mem_Iic.2 (zero_le : (0 : Ordinal.{u}) ≤ α)⟩
   let vα : Set.Iic α := ⟨α, Set.mem_Iic.2 (le_refl α)⟩
   let f : (Δ[1] : SSet.{u + 1}) ⟶ X :=
@@ -2176,7 +2176,7 @@ theorem exists_local_in_stronglySaturatedClosure_presheaves {A : SSet.{u}}
     dsimp only [f]
     rw [edgeSource_nerveIicEdge_comp, hD0]
   have hf_mem : f ∈ W :=
-    transfiniteDiagram_edge_mem_of_isStronglySaturated (presheaves_admitsSmallColimits A)
+    transfiniteDiagram_edge_mem_of_isStronglySaturated (printedPresheaves_admitsSmallColimits A)
       hW D (fun β hβ ↦ by rw [hDsucc β hβ]; exact hstep_mem β hβ _) hDlim
   have hα_lim : Order.IsSuccLimit α := Cardinal.isSuccLimit_ord hκ.aleph0_le
   have hColim_α : IsColimitDiagram ((nerveIicRightConeIso α).hom ≫ D) := by
@@ -2354,7 +2354,7 @@ theorem isReflectiveSubcategory_localObjects_presheaves {A : SSet.{u}}
       Set.ofPred (LocalEquivalences.IsLocalEquivalence S) :=
     (stronglySaturatedClosure_subset_iff
       (LocalEquivalences.isStronglySaturated_isLocalEquivalence
-        (fun K hK p ↦ @presheaves_admitsSmallColimits A K hK p) S)).2
+        (fun K hK p ↦ @printedPresheaves_admitsSmallColimits A K hK p) S)).2
       (fun g hg z hz ↦ hz g hg)
   exact hsub hf_mem
 
@@ -2369,7 +2369,7 @@ theorem isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves {A : SSet
   have hW : LocalEquivalences.IsStronglySaturated.{u + 1, u} W :=
     isStronglySaturated_stronglySaturatedClosure S
   have hLocSat := LocalEquivalences.isStronglySaturated_isLocalEquivalence
-    (fun K hK p ↦ @presheaves_admitsSmallColimits A K hK p) S
+    (fun K hK p ↦ @printedPresheaves_admitsSmallColimits A K hK p) S
   have hsub : W ⊆ Set.ofPred (LocalEquivalences.IsLocalEquivalence S) :=
     (stronglySaturatedClosure_subset_iff hLocSat).2 (fun k hk z hz ↦ hz k hk)
   constructor
@@ -2476,7 +2476,7 @@ theorem isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves {A : SSet
         ((isIso_eEdge_iff (edgeOfSimplicialMap g)).1 (isIso_of_preHom (eEdge (edgeOfSimplicialMap g))))
     have hg_mem : g ∈ W :=
       hW.mem_of_isEquivalenceEdge (hasInitialObject_of_admitsSmallColimits
-        (presheaves_admitsSmallColimits A)) hg_equiv
+        (printedPresheaves_admitsSmallColimits A)) hg_equiv
     have hh_mem : h ∈ W :=
       hσ₂_1 ▸ (hW.twoOfThree σ₂).1 (hσ₂_2.symm ▸ hu₀_mem) hg_mem
     exact hσ₁_2 ▸ (hW.twoOfThree σ₁).2.2 (hσ₁_0.symm ▸ hu₁_mem) hh_mem

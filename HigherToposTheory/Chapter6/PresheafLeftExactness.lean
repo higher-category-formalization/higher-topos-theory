@@ -1609,12 +1609,12 @@ theorem areHomotopic_yoneda_spaceColimit_density {D : SSet.{u}}
 /-! ### Section 4: HTT Proposition 6.1.5.2 for spaces, presheaves, and ∞-topoi -/
 
 /-- `spaces.{u}` admits all `u`-small colimits. -/
-theorem admitsSmallColimits_spaces :
+theorem universalProperty_admitsSmallColimits_spaces :
     PresheafUniversalProperty.AdmitsSmallColimits spaces.{u} :=
   fun {_} _ d ↦ exists_colimitDiagram_spaces d
 
 /-- `printedPresheaves A` admits all `u`-small colimits. -/
-theorem admitsSmallColimits_printedPresheaves (A : SSet.{u}) :
+theorem universalProperty_admitsSmallColimits_printedPresheaves (A : SSet.{u}) :
     PresheafUniversalProperty.AdmitsSmallColimits (printedPresheaves A) :=
   fun {_} _ d ↦ exists_colimitDiagram_functorSimplicialSet d
     (fun _ ↦ exists_colimitDiagram_spaces _)
@@ -1704,7 +1704,7 @@ theorem isLeftExact_of_yoneda_spaces {D : SSet.{u}} [D.Quasicategory]
       (PresheafUniversalProperty.yonedaRestriction D spaces.{u}) :=
     (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
       (PresheafUniversalProperty.categoricalEquivalences_yonedaRestriction D
-        admitsSmallColimits_spaces)
+        universalProperty_admitsSmallColimits_spaces)
   let mkV (H : printedPresheaves D ⟶ spaces.{u})
       (hH : PresheafUniversalProperty.PreservesSmallColimits H) : (Ccol : SSet.{u + 1}) _⦋0⦌ :=
     ⟨SSet.functionSpaceVertexEquiv _ _ H, (mem_fullSubcategory_obj_zero _ _).2 (by

@@ -1889,6 +1889,14 @@ example : List Lean.Name :=
     ``HigherToposTheory.isSmallKappaContinuous_of_isSmallGeneratedStronglySaturated,
     ``HigherToposTheory.exists_isKappaCompactObject_of_isKappaAccessibleQuasicategory,
     ``HigherToposTheory.exists_forall_isKappaCompactObject_of_small]
+-- LocalicTopoi
+example : List Lean.Name :=
+  [``HasLocalicEnvelope, ``IsNTopos.hasLocalicEnvelope_self, ``isNTopos_truncatedPresheaves,
+    ``truncationRestriction, ``truncationRestriction_vertex, ``geometricVertex,
+    ``isGeometricPushforward_of_categoricalEquivalences,
+    ``isGeometricPushforward_iff_exists_geometricMorphism, ``functorOfVertex_geometricVertex,
+    ``productGeometricMorphism, ``factorInclusion]
+
 -- EffectiveGroupoidsInSpaces
 example : List Lean.Name :=
   [``HigherToposTheory.htt61320,
