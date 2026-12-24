@@ -560,7 +560,96 @@ private theorem tetraEdge_target (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpac
     rfl
   exact key (coneFunctor_tetraEdge t) _ _ _ _
 
+private theorem face_zero_triangle (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    (T).map (SimplexCategory.δ (2 : Fin 3)) ≫ postcompositionTriangle t =
+      coneFunctor a b (t ≫ postcompositionSource a u) := by
+  have h : (coneProbe a b (t ≫ postcompositionSource a u)).val =
+      simplicialJoinBifunctor.map (𝟙 _ ×ₘ stdSimplex.δ (1 : Fin 2)) ≫ (join₁ 0).hom ≫
+        simplexOf (postcompositionTriangle t) := by
+    rw [coneProbe, rightMappingSpaceHomEquiv_val, simplicialOvercategoryFiberHomEquiv_restrict,
+      simplexOf_triangle, Iso.hom_inv_id_assoc]
+  symm
+  change SSet.yonedaEquiv ((join₀ 0).inv ≫ (coneProbe a b _).val) = _
+  rw [h, ← Category.assoc (simplicialJoinBifunctor.map _) (join₁ 0).hom, join_restrict_first,
+    ← Category.assoc, Iso.inv_hom_id_assoc, nerveYoneda_pre, yonedaEquiv_simplexOf]
+  rfl
+
+private theorem postcompositionTriangle_one (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    (postcompositionTriangle t).obj ⟨⟨1⟩⟩ = b := by
+  have h := congrArg (fun F : (T).obj ⦋1⦌ ⟶ A ↦ F.obj ⟨⟨1⟩⟩) (face_zero_triangle t)
+  exact h.trans (coneFunctor_last _ _ _)
+
+/-- The last edge of the triangle is `u`. -/
+private theorem lastArrow_triangle (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    lastArrow ≫ homMap (postcompositionTriangle t) (postcompositionTriangle_one t)
+      (postcompositionTriangle_two t) = u := by
+  have h := triangle_right t
+  rw [map_simplexOf] at h
+  have hv := coherentNerveEdgeEquiv_apply (coherentNerveEdgeOfPoint u)
+  rw [coherentNerveEdgeOfPoint_eq, Equiv.apply_symm_apply, ← coherentNerveEdgeOfPoint_eq] at hv
+  replace hv := (SSet.unitHomEquiv _).injective hv
+  refine Eq.trans ?_ hv.symm
+  have e : (T).map (inR₁ 0) ≫ postcompositionTriangle t =
+      SSet.yonedaEquiv (coherentNerveEdgeOfPoint u).val := by
+    rw [← h, yonedaEquiv_simplexOf]
+  have hcomp := homMap_comp e (map_inR₁_obj_source 0) (map_inR₁_obj_target 0)
+    (postcompositionTriangle_one t) (postcompositionTriangle_two t)
+    ((coherentNerveEdge_source _).symm.trans (coherentNerveEdgeOfPoint u).property.1)
+    ((coherentNerveEdge_target _).symm.trans (coherentNerveEdgeOfPoint u).property.2)
+  rw [← hcomp]
+  refine Eq.trans ?_ (Category.assoc _ _ _)
+  exact congrArg (· ≫ homMap (postcompositionTriangle t) (postcompositionTriangle_one t)
+    (postcompositionTriangle_two t)) (pathVertex_map_inR₁ 0).symm
+
+private theorem append_congr {n : ℕ} {F F' : (T).obj ⦋n⦌ ⟶ A} (h : F = F') {x y y' : A}
+    (hx : F'.obj (enrichedOrdinalLast n) = x) (hx' : F.obj (enrichedOrdinalLast n) = x)
+    (hy : y' = y) (v : 𝟙_ SSet.{u} ⟶ (F.obj (enrichedOrdinalLast n) ⟶[SSet.{u}] y'))
+    (w : 𝟙_ SSet.{u} ⟶ (x ⟶[SSet.{u}] y)) (hv : v ≫ eqToHom (by rw [hx', hy]) = w) :
+    appendEnrichedOrdinalArrow F (ForgetEnrichment.homOf SSet.{u} v) =
+      appendEnrichedOrdinalArrow F' (eqToHom (congrArg (ForgetEnrichment.of SSet.{u}) hx) ≫
+        ForgetEnrichment.homOf SSet.{u} w) := by
+  subst h hy hx
+  subst hv
+  simp
+
+private theorem δ_zero_tetraEdge (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    stdSimplex.δ (0 : Fin 2) ≫ tetraEdge t = (t ≫ postcompositionSource a u) ≫ coneSection a u := by
+  apply simplicialOvercategoryFiber_hom_ext
+  rw [δ_tetraEdge_val, face_zero_eq, face_zero_tetra, comp_coneSection, coneSectionProbe,
+    Equiv.apply_symm_apply]
+  refine congrArg (fun G ↦ (join₁ 0).hom ≫ simplexOf G) ?_
+  refine (appendEnrichedOrdinalArrow_post _ _ (postcompositionTriangle t)).trans ?_
+  exact append_congr (face_zero_triangle t) (coneFunctor_last _ _ _)
+    (postcompositionTriangle_one t) (postcompositionTriangle_two t) _ u
+    ((Category.assoc _ _ _).trans (lastArrow_triangle t))
+
+/-- The homotopy of a point of the postcomposition space. -/
+def postcompositionHomotopy (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    (Δ[1] : SSet.{u}) ⟶ (a ⟶[SSet.{u}] c) :=
+  triangleHomotopy (postcompositionTriangle t) (postcompositionTriangle_zero t)
+    (postcompositionTriangle_two t)
+
 end
+
+/-- **The homotopy of a composition triangle.** Let `t` be a point of the fibre of `N(A)_{/u}` over
+`a`, that is, a triangle of the coherent nerve with last edge `u`. The restriction to the source of
+`u` has a section `s`, which is compatible with the composition with `u` as in
+`exists_overcategoryFiber_section_postcompose`, such that each point `t` is connected with its
+value of `s` by an edge over the homotopy of the triangle. -/
+theorem exists_section_postcompositionHomotopy (a : A) {b c : A}
+    (u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)) :
+    ∃ s : HigherToposTheory.rightMappingSpace (ν a) (ν b) ⟶ PostcompositionSpace a u,
+      s ≫ postcompositionSource a u = 𝟙 _ ∧
+      (s ≫ postcompositionTarget a u) ≫ (coherentNerveRightMappingIsoOfObjects a c).hom =
+        (coherentNerveRightMappingIsoOfObjects a b).hom ≫
+          (rightMappingSingular coherentRealizationObjectsIso).map (enrichedHomPostcompose a u) ∧
+      ∀ t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u,
+        ∃ e : (Δ[1] : SSet.{u}) ⟶ PostcompositionSpace a u,
+          stdSimplex.δ (1 : Fin 2) ≫ e = t ∧
+          stdSimplex.δ (0 : Fin 2) ≫ e = (t ≫ postcompositionSource a u) ≫ s ∧
+          e ≫ postcompositionTarget a u = postcompositionHomotopy t ≫ homToNerve a c :=
+  ⟨coneSection a u, coneSection_comp_source a u, coneSectionPostcomp_compare a u, fun t ↦
+    ⟨tetraEdge t, δ_one_tetraEdge t, δ_zero_tetraEdge t, tetraEdge_target t⟩⟩
 
 end
 
