@@ -28,8 +28,8 @@ square over a final object is a product (`IsPullbackSquare.nonempty_isLimit_bina
 
 - `exists_products_of_slicePullback`: the functor of products, with values in the arrows to `x`, and
   its projections.
-- `exists_endofunctor_products_of_slicePullback`: the same as an endofunctor of the homotopy category
-  of the slice.
+- `exists_endofunctor_products_of_slicePullback`: the same as an endofunctor of the homotopy
+  category of the slice.
 -/
 
 public section
@@ -549,11 +549,13 @@ private theorem exists_products_of_isEquivalence (J : H ⥤ H') [J.IsEquivalence
       · have := congrArg J.map h₁
         rw [J.map_comp, hπ] at this
         exact (Category.assoc _ _ _).trans (this.trans
-          ((congrArg (· ≫ π₀ w) (Category.comp_id _)).trans (h.fac (BinaryFan.mk (J.map s.fst) (J.map s.snd)) ⟨.left⟩)).symm)
+          ((congrArg (· ≫ π₀ w) (Category.comp_id _)).trans
+            (h.fac (BinaryFan.mk (J.map s.fst) (J.map s.snd)) ⟨.left⟩)).symm)
       · have := (J.map_comp _ _).symm.trans (congrArg J.map h₂)
         replace this := (congrArg (_ ≫ ·) (hκ w)).symm.trans this
         exact (Category.assoc _ _ _).trans (this.trans
-          ((congrArg (· ≫ κ₀.app w) (Category.comp_id _)).trans (h.fac (BinaryFan.mk (J.map s.fst) (J.map s.snd)) ⟨.right⟩)).symm)
+          ((congrArg (· ≫ κ₀.app w) (Category.comp_id _)).trans
+            (h.fac (BinaryFan.mk (J.map s.fst) (J.map s.snd)) ⟨.right⟩)).symm)
   · exact (Functor.isoWhiskerLeft (D₀ ⋙ J.inv) e.symm) ≪≫
       Functor.isoWhiskerLeft D₀ (Functor.isoWhiskerRight ε p')
 
