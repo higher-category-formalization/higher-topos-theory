@@ -20,7 +20,8 @@ example : List Lean.Name :=
     ``eilenbergMacLaneCommGrpFunctor_obj, ``isEquivalence_eilenbergMacLaneCommGrpFunctor,
     ``exists_natIso_eilenbergMacLaneCommGrpFunctor,
     ``IsInfinityTopos.nonempty_iso_eilenbergMacLaneToCommGrp,
-    ``IsInfinityTopos.exists_homotopyGroupFunctor_commGrp]
+    ``IsInfinityTopos.exists_homotopyGroupFunctor_commGrp,
+    ``IsInfinityTopos.exists_iso_eilenbergMacLaneToCommGrp_comultiplication]
 
 -- The fibre functor is visible: on objects it is the pullback of slices and the projection.
 example {C : SSet.{u}} {s t : C _⦋0⦌} {z : SSet.Edge s t}
@@ -29,3 +30,23 @@ example {C : SSet.{u}} {s t : C _⦋0⦌} {z : SSet.Edge s t}
     P.fibreFunctor.obj (HomotopyCategory.mk a) = HomotopyCategory.mk
       ((simplicialOvercategoryProjection _).app (op ⦋0⦌) (P.functor.app (op ⦋0⦌) a)) :=
   rfl
+
+-- The functor on homotopy categories is determined by `eilenbergMacLaneToCommGrp`, here on an edge.
+example {C : SSet.{u}} [CartesianMonoidalCategory (discreteObjectsCategory C)]
+    [BraidedCategory (discreteObjectsCategory C)] (hC : ConnectivityAmbient C)
+    (hEffective : ∀ U : SimplicialObjectIn C, IsGroupoidObject U → IsEffectiveGroupoid U) (n : ℕ)
+    {v w : (eilenbergMacLaneObjects C (n + 2) : SSet.{u}) _⦋0⦌} (f g : SSet.Edge v w)
+    (h : f.map (eilenbergMacLaneToCommGrp hC hEffective n) =
+      g.map (eilenbergMacLaneToCommGrp hC hEffective n)) :
+    (eilenbergMacLaneCommGrpFunctor hC hEffective n).map (HomotopyCategory.homMk f) =
+      (eilenbergMacLaneCommGrpFunctor hC hEffective n).map (HomotopyCategory.homMk g) := by
+  rw [eilenbergMacLaneCommGrpFunctor_map, eilenbergMacLaneCommGrpFunctor_map, h]
+
+-- It is the functor on homotopy categories induced by `eilenbergMacLaneToCommGrp`.
+example {C : SSet.{u}} [CartesianMonoidalCategory (discreteObjectsCategory C)]
+    [BraidedCategory (discreteObjectsCategory C)] (hC : ConnectivityAmbient C)
+    (hEffective : ∀ U : SimplicialObjectIn C, IsGroupoidObject U → IsEffectiveGroupoid U) (n : ℕ) :
+    eilenbergMacLaneCommGrpFunctor hC hEffective n =
+      mapHomotopyCategory (eilenbergMacLaneToCommGrp hC hEffective n) ⋙
+        (nerveAdjunction.counit.app (Cat.of (CommGrp (discreteObjectsCategory C)))).toFunctor :=
+  eilenbergMacLaneCommGrpFunctor_eq hC hEffective n

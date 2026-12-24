@@ -20,6 +20,8 @@ identifies `E W` with the source of `U₁` as groups.
 - `exists_iso_isMonHom_of_loop_action`: the comparison, if a left adjoint of `E` is given.
 - `exists_iso_isMonHom_of_loop_action'`: the comparison, if `E w` is given as the source of a
   product `v × w`; the left adjoint is constructed.
+- `exists_iso_mul_faces_of_loop_action`: the multiplication of `E W` is given by the faces, without a
+  group structure on `U₁`.
 -/
 
 public section
@@ -126,11 +128,12 @@ theorem exists_iso_isMonHom_of_loop_action (p : H ⥤ B) (L : B ⥤ H) (ε : L �
     (fun f g ↦ hcoc _ f g)
   exact ⟨e, he⟩
 
-/-- **The group of loops and the Čech nerve, second form.** In place of the left adjoint of `E` it
-is assumed that `E w` is naturally the source of a product `D w` of `v` and `w` in `H`, and that
-every object of `B` is the image under `p` of an object with a morphism to `v`. -/
-theorem exists_iso_isMonHom_of_loop_action' (p : H ⥤ B)
-    {E : H ⥤ B} [E.Monoidal] {W v : H} [GrpObj W]
+/-- **The left adjoint of the fibre functor.** Let `E w` be naturally the source of a product `D w`
+of `v` and `w` in `H`, and let every object of `B` be the image under `p` of an object with a
+morphism to `v`. In the presence of the action `ρ` the functor `E` has a left adjoint `L`, a section
+of `p` with values over `v`. -/
+theorem exists_adjunction_of_loop_action (p : H ⥤ B)
+    {E : H ⥤ B} {W v : H} [GrpObj W]
     (D : H ⥤ H) (κ : D ⟶ 𝟭 H) (π : ∀ w, D.obj w ⟶ v)
     (hπ : ∀ {w w'} (f : w ⟶ w'), D.map f ≫ π w' = π w)
     (hD : ∀ w, Nonempty (IsLimit (BinaryFan.mk (π w) (κ.app w)))) (m : D ⋙ p ≅ E)
@@ -142,14 +145,9 @@ theorem exists_iso_isMonHom_of_loop_action' (p : H ⥤ B)
     (hρ_comp : ∀ {d d'} (f : d' ⟶ d) (a : d ⟶ W), ρ (f ≫ a) ≫ f = f ≫ ρ a)
     (hρ_bij : ∀ {d} (o : d ⟶ v), Function.Bijective fun a : d ⟶ W ↦ ρ a ≫ o)
     (hρ_eq : ∀ {d y} (h h' : d ⟶ y), p.map h = p.map h' → ∃ a : d ⟶ W, h' = ρ a ≫ h)
-    (hlift : ∀ {d y : H} (_ : d ⟶ v) (_ : y ⟶ v) (h : p.obj d ⟶ p.obj y), ∃ h', p.map h' = h)
-    {U₁ U₂ : H} {p₀ p₁ : U₁ ⟶ v} (hU₁ : IsLimit (BinaryFan.mk p₀ p₁)) {d₀ d₁ d₂ : U₂ ⟶ U₁}
-    (h₀ : d₁ ≫ p₀ = d₂ ≫ p₀) (h₁ : d₁ ≫ p₁ = d₀ ≫ p₁)
-    (hU₂ : ∀ {d : H} (a b : d ⟶ U₁), a ≫ p₁ = b ≫ p₀ → ∃ c : d ⟶ U₂, c ≫ d₂ = a ∧ c ≫ d₀ = b)
-    {N : B} [GrpObj N] (i : p.obj U₁ ≅ N)
-    (hi : (p.map d₀ ≫ i.hom) * (p.map d₂ ≫ i.hom) = p.map d₁ ≫ i.hom) :
-    letI := E.monObjObj W
-    ∃ e : E.obj W ≅ N, IsMonHom e.hom := by
+    (hlift : ∀ {d y : H} (_ : d ⟶ v) (_ : y ⟶ v) (h : p.obj d ⟶ p.obj y), ∃ h', p.map h' = h) :
+    ∃ (L : B ⥤ H) (_ : L ⋙ p ≅ 𝟭 B) (_ : L ⊣ E) (o : ∀ T, L.obj T ⟶ v),
+      ∀ {T T' : B} (f : T' ⟶ T), L.map f ≫ o T = o T' := by
   have hex {d y : H} (o : d ⟶ v) (o' : y ⟶ v) (h : p.obj d ⟶ p.obj y) :
       ∃ k : d ⟶ y, p.map k = h ∧ k ≫ o' = o := by
     obtain ⟨k, hk⟩ := hlift o o' h
@@ -226,8 +224,162 @@ theorem exists_iso_isMonHom_of_loop_action' (p : H ⥤ B)
         have := m.hom.naturality g
         dsimp at this
         simp [this] }
-  exact exists_iso_isMonHom_of_loop_action p L (NatIso.ofComponents ε fun f ↦ by
-    simp [hL]) adj o (fun f ↦ hLo f) ρ hρ_mul hρ_one hρ_map hρ_comp hρ_bij hρ_eq hlift hU₁ h₀ h₁
-      hU₂ i hi
+  exact ⟨L, NatIso.ofComponents ε fun f ↦ by simp [hL], adj, o, fun f ↦ hLo f⟩
+
+/-- **The group of loops and the Čech nerve, second form.** In place of the left adjoint of `E` it
+is assumed that `E w` is naturally the source of a product `D w` of `v` and `w` in `H`, and that
+every object of `B` is the image under `p` of an object with a morphism to `v`. -/
+theorem exists_iso_isMonHom_of_loop_action' (p : H ⥤ B)
+    {E : H ⥤ B} [E.Monoidal] {W v : H} [GrpObj W]
+    (D : H ⥤ H) (κ : D ⟶ 𝟭 H) (π : ∀ w, D.obj w ⟶ v)
+    (hπ : ∀ {w w'} (f : w ⟶ w'), D.map f ≫ π w' = π w)
+    (hD : ∀ w, Nonempty (IsLimit (BinaryFan.mk (π w) (κ.app w)))) (m : D ⋙ p ≅ E)
+    (hsurj : ∀ T : B, ∃ d : H, Nonempty (d ⟶ v) ∧ Nonempty (p.obj d ≅ T))
+    (ρ : ∀ {d : H}, (d ⟶ W) → (d ⟶ d))
+    (hρ_mul : ∀ {d} (a b : d ⟶ W), ρ (a * b) = ρ a ≫ ρ b)
+    (hρ_one : ∀ d : H, ρ (1 : d ⟶ W) = 𝟙 d)
+    (hρ_map : ∀ {d} (a : d ⟶ W), p.map (ρ a) = 𝟙 _)
+    (hρ_comp : ∀ {d d'} (f : d' ⟶ d) (a : d ⟶ W), ρ (f ≫ a) ≫ f = f ≫ ρ a)
+    (hρ_bij : ∀ {d} (o : d ⟶ v), Function.Bijective fun a : d ⟶ W ↦ ρ a ≫ o)
+    (hρ_eq : ∀ {d y} (h h' : d ⟶ y), p.map h = p.map h' → ∃ a : d ⟶ W, h' = ρ a ≫ h)
+    (hlift : ∀ {d y : H} (_ : d ⟶ v) (_ : y ⟶ v) (h : p.obj d ⟶ p.obj y), ∃ h', p.map h' = h)
+    {U₁ U₂ : H} {p₀ p₁ : U₁ ⟶ v} (hU₁ : IsLimit (BinaryFan.mk p₀ p₁)) {d₀ d₁ d₂ : U₂ ⟶ U₁}
+    (h₀ : d₁ ≫ p₀ = d₂ ≫ p₀) (h₁ : d₁ ≫ p₁ = d₀ ≫ p₁)
+    (hU₂ : ∀ {d : H} (a b : d ⟶ U₁), a ≫ p₁ = b ≫ p₀ → ∃ c : d ⟶ U₂, c ≫ d₂ = a ∧ c ≫ d₀ = b)
+    {N : B} [GrpObj N] (i : p.obj U₁ ≅ N)
+    (hi : (p.map d₀ ≫ i.hom) * (p.map d₂ ≫ i.hom) = p.map d₁ ≫ i.hom) :
+    letI := E.monObjObj W
+    ∃ e : E.obj W ≅ N, IsMonHom e.hom := by
+  obtain ⟨L, ε, adj, o, ho⟩ := exists_adjunction_of_loop_action p D κ π hπ hD m hsurj ρ hρ_mul
+    hρ_one hρ_map hρ_comp hρ_bij hρ_eq hlift
+  exact exists_iso_isMonHom_of_loop_action p L ε adj o ho ρ hρ_mul hρ_one hρ_map hρ_comp hρ_bij hρ_eq
+    hlift hU₁ h₀ h₁ hU₂ i hi
+
+/-- **The group of loops and the Čech nerve, third form.** In the situation of
+`exists_iso_isMonHom_of_loop_action'` no group structure on `p U₁` is given. There is an isomorphism
+of `p U₁` with the group `E W` under which `d₁ = d₀ * d₂`. Moreover `p U₂` maps onto the pairs of
+morphisms to `p U₁`. -/
+theorem exists_iso_mul_faces_of_loop_action (p : H ⥤ B)
+    {E : H ⥤ B} [E.Monoidal] {W v : H} [GrpObj W]
+    (D : H ⥤ H) (κ : D ⟶ 𝟭 H) (π : ∀ w, D.obj w ⟶ v)
+    (hπ : ∀ {w w'} (f : w ⟶ w'), D.map f ≫ π w' = π w)
+    (hD : ∀ w, Nonempty (IsLimit (BinaryFan.mk (π w) (κ.app w)))) (m : D ⋙ p ≅ E)
+    (hsurj : ∀ T : B, ∃ d : H, Nonempty (d ⟶ v) ∧ Nonempty (p.obj d ≅ T))
+    (ρ : ∀ {d : H}, (d ⟶ W) → (d ⟶ d))
+    (hρ_mul : ∀ {d} (a b : d ⟶ W), ρ (a * b) = ρ a ≫ ρ b)
+    (hρ_one : ∀ d : H, ρ (1 : d ⟶ W) = 𝟙 d)
+    (hρ_map : ∀ {d} (a : d ⟶ W), p.map (ρ a) = 𝟙 _)
+    (hρ_comp : ∀ {d d'} (f : d' ⟶ d) (a : d ⟶ W), ρ (f ≫ a) ≫ f = f ≫ ρ a)
+    (hρ_bij : ∀ {d} (o : d ⟶ v), Function.Bijective fun a : d ⟶ W ↦ ρ a ≫ o)
+    (hρ_eq : ∀ {d y} (h h' : d ⟶ y), p.map h = p.map h' → ∃ a : d ⟶ W, h' = ρ a ≫ h)
+    (hlift : ∀ {d y : H} (_ : d ⟶ v) (_ : y ⟶ v) (h : p.obj d ⟶ p.obj y), ∃ h', p.map h' = h)
+    {U₁ U₂ : H} {p₀ p₁ : U₁ ⟶ v} (hU₁ : IsLimit (BinaryFan.mk p₀ p₁)) {d₀ d₁ d₂ : U₂ ⟶ U₁}
+    (h₀ : d₁ ≫ p₀ = d₂ ≫ p₀) (h₁ : d₁ ≫ p₁ = d₀ ≫ p₁) (h₂ : d₂ ≫ p₁ = d₀ ≫ p₀)
+    (hU₂ : ∀ {d : H} (a b : d ⟶ U₁), a ≫ p₁ = b ≫ p₀ → ∃ c : d ⟶ U₂, c ≫ d₂ = a ∧ c ≫ d₀ = b) :
+    letI := E.monObjObj W
+    (∃ i : p.obj U₁ ≅ E.obj W,
+      (p.map d₀ ≫ i.hom) * (p.map d₂ ≫ i.hom) = p.map d₁ ≫ i.hom) ∧
+    ∀ {T : B} (a b : T ⟶ p.obj U₁), ∃ c : T ⟶ p.obj U₂, c ≫ p.map d₂ = a ∧ c ≫ p.map d₀ = b := by
+  obtain ⟨L, ε, adj, o, ho⟩ := exists_adjunction_of_loop_action p D κ π hπ hD m hsurj ρ hρ_mul
+    hρ_one hρ_map hρ_comp hρ_bij hρ_eq hlift
+  let _ : GrpObj (E.obj W) := E.grpObjObj
+  let pair {d : H} (f g : d ⟶ v) : d ⟶ U₁ := hU₁.lift (BinaryFan.mk f g)
+  have pair₀ {d : H} (f g : d ⟶ v) : pair f g ≫ p₀ = f := hU₁.fac _ ⟨.left⟩
+  have pair₁ {d : H} (f g : d ⟶ v) : pair f g ≫ p₁ = g := hU₁.fac _ ⟨.right⟩
+  have pair_ext {d : H} {a b : d ⟶ U₁} (h : a ≫ p₀ = b ≫ p₀) (h' : a ≫ p₁ = b ≫ p₁) : a = b :=
+    BinaryFan.IsLimit.hom_ext hU₁ h h'
+  have comp_pair {d d' : H} (k : d' ⟶ d) (f g : d ⟶ v) :
+      k ≫ pair f g = pair (k ≫ f) (k ≫ g) :=
+    pair_ext (by rw [Category.assoc, pair₀, pair₀]) (by rw [Category.assoc, pair₁, pair₁])
+  let Ψ {T : B} (f g : L.obj T ⟶ v) : T ⟶ p.obj U₁ := ε.inv.app T ≫ p.map (pair f g)
+  have hΨ {T T' : B} (k : T' ⟶ T) (f g : L.obj T ⟶ v) :
+      Ψ (L.map k ≫ f) (L.map k ≫ g) = k ≫ Ψ f g := by
+    dsimp only [Ψ]
+    rw [← comp_pair, p.map_comp]
+    exact (ε.inv.naturality_assoc k _).symm
+  let r {T : B} (a : T ⟶ E.obj W) : L.obj T ⟶ L.obj T := ρ ((adj.homEquiv T W).symm a)
+  have hr_mul {T : B} (a b : T ⟶ E.obj W) : r (a * b) = r a ≫ r b := by
+    simp only [r, homEquiv_symm_mul adj, hρ_mul]
+  have hr_nat {T T' : B} (k : T' ⟶ T) (a : T ⟶ E.obj W) :
+      r (k ≫ a) ≫ L.map k = L.map k ≫ r a := by
+    rw [← hρ_comp]
+    dsimp only [r]
+    rw [adj.homEquiv_naturality_left_symm]
+  have hr_bij {T : B} (f : L.obj T ⟶ v) :
+      Function.Bijective fun a : T ⟶ E.obj W ↦ r a ≫ f :=
+    (hρ_bij f).comp (adj.homEquiv T W).symm.bijective
+  have hr_one (T : B) : r (1 : T ⟶ E.obj W) = 𝟙 _ := by
+    obtain ⟨a, ha⟩ := (hr_bij (o T)).2 (r (1 : T ⟶ E.obj W) ≫ o T)
+    have h : (adj.homEquiv T W).symm (1 : T ⟶ E.obj W) = 1 := by
+      have := homEquiv_symm_mul adj (W := W) (1 : T ⟶ E.obj W) 1
+      rw [mul_one] at this
+      exact left_eq_mul.1 this
+    dsimp only [r]
+    rw [h, hρ_one]
+  have hΨ_act {T : B} (a : T ⟶ E.obj W) (f g : L.obj T ⟶ v) :
+      Ψ (r a ≫ f) (r a ≫ g) = Ψ f g := by
+    dsimp only [Ψ, r]
+    rw [← comp_pair, p.map_comp, hρ_map, Category.id_comp]
+  let e {T : B} (a : T ⟶ E.obj W) : T ⟶ p.obj U₁ := Ψ (o T) (r a⁻¹ ≫ o T)
+  have he_nat {T T' : B} (k : T' ⟶ T) (a : T ⟶ E.obj W) : e (k ≫ a) = k ≫ e a := by
+    dsimp only [e]
+    rw [← hΨ, ho, ← Category.assoc, ← hr_nat, Category.assoc, ho, GrpObj.comp_inv]
+  have hΨ_bij (T : B) : Function.Bijective fun g : L.obj T ⟶ v ↦ Ψ (o T) g := by
+    refine ⟨fun f g h ↦ ?_, fun h ↦ ?_⟩
+    · have h' : p.map (pair (o T) f) = p.map (pair (o T) g) := (cancel_epi (ε.inv.app T)).1 h
+      obtain ⟨a, ha⟩ := hρ_eq _ _ h'
+      have h₀ := congrArg (· ≫ p₀) ha
+      simp only [Category.assoc, pair₀] at h₀
+      have h₁ : a = 1 := (hρ_bij (o T)).1 (by simp only [← h₀, hρ_one, Category.id_comp])
+      rw [h₁, hρ_one, Category.id_comp] at ha
+      rw [← pair₁ (o T) f, ← ha, pair₁]
+    · obtain ⟨k, hk⟩ := hlift (o T) p₀ (ε.hom.app T ≫ h)
+      obtain ⟨a, ha⟩ := (hρ_bij (k ≫ p₀)).2 (o T)
+      refine ⟨ρ a ≫ k ≫ p₁, ?_⟩
+      have : pair (o T) (ρ a ≫ k ≫ p₁) = ρ a ≫ k :=
+        pair_ext (by rw [pair₀, Category.assoc]; exact ha.symm) (by rw [pair₁, Category.assoc])
+      dsimp only [Ψ]
+      rw [this, p.map_comp, hρ_map, Category.id_comp, hk]
+      simp
+  have he_bij (T : B) : Function.Bijective (e : (T ⟶ E.obj W) → (T ⟶ p.obj U₁)) :=
+    (hΨ_bij T).comp ((hr_bij (o T)).comp (Equiv.inv (T ⟶ E.obj W)).bijective)
+  let Y : yoneda.obj (E.obj W) ≅ yoneda.obj (p.obj U₁) := NatIso.ofComponents
+    (fun T ↦ (Equiv.ofBijective _ (he_bij T.unop)).toIso) (by
+      intro T T' k
+      ext a
+      exact he_nat k.unop a)
+  let i : p.obj U₁ ≅ E.obj W := (Yoneda.fullyFaithful.preimageIso Y).symm
+  have hi {T : B} (a : T ⟶ E.obj W) : e a ≫ i.hom = a := by
+    have h : a ≫ i.inv = e a := by
+      have h₁ : i.inv = e (𝟙 _) := rfl
+      rw [h₁, ← he_nat, Category.comp_id]
+    rw [← h, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  have hΨi {T : B} (a b : T ⟶ E.obj W) : Ψ (r a ≫ o T) (r b ≫ o T) ≫ i.hom = b⁻¹ * a := by
+    have h : r b ≫ o T = r a ≫ r (a⁻¹ * b) ≫ o T := by
+      rw [← Category.assoc, ← hr_mul, mul_inv_cancel_left]
+    rw [h, hΨ_act, ← hi (b⁻¹ * a)]
+    dsimp only [e]
+    rw [mul_inv_rev, inv_inv]
+  refine ⟨⟨i, ?_⟩, fun {T} a b ↦ ?_⟩
+  · let T := p.obj U₂
+    obtain ⟨k, hk⟩ := hlift (o T) (d₂ ≫ p₀) (ε.hom.app T)
+    have key (d : U₂ ⟶ U₁) : p.map d = Ψ (k ≫ d ≫ p₀) (k ≫ d ≫ p₁) := by
+      dsimp only [Ψ]
+      rw [show pair (k ≫ d ≫ p₀) (k ≫ d ≫ p₁) = k ≫ d from
+        pair_ext (by rw [pair₀, Category.assoc]) (by rw [pair₁, Category.assoc]), p.map_comp, hk]
+      exact (Iso.inv_hom_id_app_assoc ε T _).symm
+    obtain ⟨a, ha⟩ := (hr_bij (o T)).2 (k ≫ d₂ ≫ p₀)
+    obtain ⟨b, hb⟩ := (hr_bij (o T)).2 (k ≫ d₂ ≫ p₁)
+    obtain ⟨c, hc⟩ := (hr_bij (o T)).2 (k ≫ d₀ ≫ p₁)
+    rw [key d₀, key d₁, key d₂, h₀, h₁, ← h₂, ← ha, ← hb, ← hc, hΨi, hΨi, hΨi]
+    simp [mul_assoc]
+  · obtain ⟨a, rfl⟩ := (he_bij T).2 a
+    obtain ⟨b, rfl⟩ := (he_bij T).2 b
+    obtain ⟨c, hc₂, hc₀⟩ := hU₂ (pair (o T) (r a⁻¹ ≫ o T))
+      (pair (r a⁻¹ ≫ o T) (r a⁻¹ ≫ r b⁻¹ ≫ o T)) (by rw [pair₀, pair₁])
+    refine ⟨ε.inv.app T ≫ p.map c, ?_, ?_⟩
+    · rw [Category.assoc, ← p.map_comp, hc₂]
+    · rw [Category.assoc, ← p.map_comp, hc₀]
+      exact hΨ_act _ _ _
 
 end HigherToposTheory

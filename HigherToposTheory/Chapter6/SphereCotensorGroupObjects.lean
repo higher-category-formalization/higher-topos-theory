@@ -21,8 +21,9 @@ after HTT Definition 6.5.1.1.
 - `homMk_constantPoint_eq`: the unit is the constant map `x ⟶ x ^ Sⁿ`.
 - `isCommMonObj_sphereEvaluation`: the group object is commutative for `n > 1`.
 
-HTT uses the map from the sphere to a wedge of two spheres which collapses the equator. We use the
-group structure on simplicial homotopy groups instead, and we do not compare it with that map.
+HTT uses the comultiplication, a map from the sphere to a wedge of two spheres. We use the group
+structure on simplicial homotopy groups instead. The two are compared in
+`HigherToposTheory.Chapter7.SphereComultiplication`.
 
 The results hold for every choice of finite products `[CartesianMonoidalCategory _]` in the homotopy
 category of the slice.

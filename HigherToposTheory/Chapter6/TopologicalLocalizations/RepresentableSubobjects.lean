@@ -86,7 +86,8 @@ set_option backward.isDefEq.respectTransparency false
 
 @[simp]
 theorem uliftHomotopyCategoryFunctor_obj_mk {C : SSet.{u}} (x : C _⦋0⦌) :
-    (uliftHomotopyCategoryFunctor C).obj (HomotopyCategory.mk x) = HomotopyCategory.mk (ULift.up x) :=
+    (uliftHomotopyCategoryFunctor C).obj (HomotopyCategory.mk x) =
+      HomotopyCategory.mk (ULift.up x) :=
   rfl
 
 @[simp]

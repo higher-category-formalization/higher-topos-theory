@@ -26,7 +26,8 @@ constant map `x ⟶ x ^ Sⁿ` gives a base point `id_x ⟶ πₙ(x)`.
 As everywhere in this library, the construction is a relation and not a chosen object: a pair of an
 object `t` of the slice and a point `b : id_x ⟶ t` either is the homotopy group or not. Existence
 in every ∞-topos is in `HigherToposTheory.Chapter6.SphereHomotopyGroupsInfinityTopos`. For `n > 0`
-the object `πₙ(x)` is a group, as HTT explains after the definition. This is not treated here.
+the object `πₙ(x)` is a group, as HTT explains after the definition. For an ∞-topos this is in
+`HigherToposTheory.Chapter7.SphereHomotopyGroupObjects`.
 
 ## Main definitions
 

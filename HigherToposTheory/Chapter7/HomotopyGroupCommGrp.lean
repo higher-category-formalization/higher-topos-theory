@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter7.HomotopyGroupBasePoint
-public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
+public import HigherToposTheory.Chapter7.SphereComultiplication
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter1.FullSubcategory
 import HigherToposTheory.Chapter5.CorrespondenceHomotopyCategories
@@ -13,6 +13,7 @@ import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
 import HigherToposTheory.Chapter7.SlicePullbackFunctors
 import HigherToposTheory.Foundations.NaturalMonoidStructures
+import all HigherToposTheory.Chapter2.NCategories
 import all HigherToposTheory.Chapter4.FiniteCofinalDesingularization
 import all HigherToposTheory.Chapter7.FunctorFilteredColimits
 import all HigherToposTheory.Chapter7.HomotopyGroupBasePoint
@@ -33,15 +34,32 @@ from the Čech nerve of `1 ⟶ x`. The homotopy group `πₙ₊₂(x)` of
 the slice over `x`, by the group structure of the cotensor `x ^ Sⁿ⁺² ⟶ x`. We prove that the two
 agree.
 
+The group structure of `x ^ Sⁿ⁺² ⟶ x` used here is `sphereEvaluationGrpObj`, which is defined by the
+simplicial homotopy groups of the spaces of morphisms. HTT defines the multiplication of `πₙ₊₂(x)`
+by the comultiplication `Sⁿ⁺² ⟶ Sⁿ⁺² ∨ Sⁿ⁺²`. The two agree by
+`IsSphereComultiplication.isCotensorMap_iff` and `IsInfinityTopos.sphereHomotopyGroup_mul_iff` of
+`HigherToposTheory.Chapter7.SphereComultiplication`, and
+`IsInfinityTopos.exists_iso_eilenbergMacLaneToCommGrp_comultiplication` combines this with
+clause (3).
+
 - `IsInfinityTopos.nonempty_iso_eilenbergMacLaneToCommGrp`: the value of the functor at
   `v : 1 ⟶ x` is the pullback along `v` of the group object `πₙ₊₂(x)`.
 - `IsInfinityTopos.exists_homotopyGroupFunctor_commGrp`: clause (3). It is the equivalence, together
-  with its values.
+  with its values. The isomorphism with the pullback of `πₙ₊₂(x)` is stated for each `v` separately.
+- `IsInfinityTopos.exists_iso_eilenbergMacLaneToCommGrp_comultiplication`: the same for each `v`,
+  where the multiplication of `πₙ₊₂(x)` is the one induced by the comultiplication of the sphere.
+- `eilenbergMacLaneCommGrpFunctor`: the functor from the homotopy category of `EM_{n+2}(C)` to
+  `CommGrp(Disc C)` which is induced by `eilenbergMacLaneToCommGrp`, see
+  `eilenbergMacLaneCommGrpFunctor_eq`, and `eilenbergMacLaneCommGrpFunctor_obj` and
+  `eilenbergMacLaneCommGrpFunctor_map` for its values on objects and morphisms.
 - `exists_natIso_eilenbergMacLaneCommGrpFunctor`: the natural form. Let `x : EM_{n+2}(C) ⟶ C` be the
   functor `(1 ⟶ x) ↦ x`, an object of `Fun(EM_{n+2}(C), C)`. The group object `x ^ Sⁿ⁺² ⟶ x` of the
   slice over `x` pulls back along the base points to a functor on `EM_{n+2}(C)`. There is a natural
   isomorphism from the functor to `CommGrp(Disc C)` to this pullback, and its value at every `v` is
-  a homomorphism. No truncation is needed, since the pullback `Ωⁿ⁺² x` is discrete.
+  a homomorphism. This concerns the pullback of `x ^ Sⁿ⁺²`, before the truncation to `πₙ₊₂(x)`. At
+  each `v` the pullback of the truncation is an isomorphism, since the pullback `Ωⁿ⁺² x` of
+  `x ^ Sⁿ⁺²` is discrete. The naturality in `v` of the isomorphism with the pullback of `πₙ₊₂(x)` is
+  proved in `HigherToposTheory.Chapter7.HomotopyGroupCommGrpNatural`.
 
 ## The argument
 
@@ -131,6 +149,13 @@ theorem preservesFiniteProducts_discreteObjectsInclusion [C.Quasicategory]
   have : (nerve (Discrete A)).Finite := SSet.finite_of_iso (discreteNerveIsoCoproduct A).symm
   exact exists_isLimitDiagram_truncatedObjects hC 0 d
 
+/-- An object which is isomorphic to a discrete object is discrete. -/
+private theorem isTruncatedObject_of_iso_discrete [C.Quasicategory] (D : discreteObjectsCategory C)
+    {a : C _⦋0⦌} (i : (discreteObjectsInclusion C).obj D ≅ HomotopyCategory.mk a) :
+    IsTruncatedObject 0 a := by
+  induction D using HomotopyCategory.rec with | mk d => ?_
+  exact (isTruncatedObject_iff_of_iso i 0).1 ((mem_fullSubcategory_obj_zero _ _).1 d.property)
+
 end Fibre
 
 /-! ### Functors to nerves and homotopy categories -/
@@ -142,15 +167,38 @@ private def transposed {Z : SSet.{u}} {E : Cat.{u, u}} (p : Z ⟶ nerveFunctor.o
     hoFunctor.obj Z ⟶ E :=
   hoFunctor.map p ≫ nerveAdjunction.counit.app E
 
+private theorem unit_comp_transposed {Z : SSet.{u}} {E : Cat.{u, u}}
+    (p : Z ⟶ nerveFunctor.obj E) :
+    nerveAdjunction.unit.app Z ≫ nerveFunctor.map (transposed p) = p := by
+  have h := (nerveAdjunction.homEquiv Z E).apply_symm_apply p
+  rwa [Adjunction.homEquiv_unit, Adjunction.homEquiv_counit] at h
+
 private theorem transposed_obj {Z : SSet.{u}} {E : Cat.{u, u}} (p : Z ⟶ nerveFunctor.obj E)
     (v : Z _⦋0⦌) : (transposed p).toFunctor.obj (HomotopyCategory.mk v) =
       nerveEquiv (C := E) (p.app (op ⦋0⦌) v) := by
-  have h : nerveAdjunction.unit.app Z ≫ nerveFunctor.map (transposed p) = p := by
-    have h := (nerveAdjunction.homEquiv Z E).apply_symm_apply p
-    rwa [Adjunction.homEquiv_unit, Adjunction.homEquiv_counit] at h
   have h' := congrArg (nerveEquiv (C := E))
-    (ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) v)
+    (ConcreteCategory.congr_hom (congr_app (unit_comp_transposed p) (op ⦋0⦌)) v)
   exact (congrArg (transposed p).toFunctor.obj (nerveAdjunction_unit_vertex v).symm).trans h'
+
+/-- Let `T` be a functor on the homotopy category of `Z`, and `p` the corresponding map to the
+nerve. The value of `T` at an edge of `Z` is the morphism given by its image under `p`. -/
+private theorem map_homMk_eq {Z : SSet.{u}} {E : Type u} [SmallCategory E]
+    (T : Z.HomotopyCategory ⥤ E) {p : Z ⟶ nerve E}
+    (h : nerveAdjunction.unit.app Z ≫ nerveMap T = p) {v w : Z _⦋0⦌} (f : Edge v w)
+    (hv : T.obj (HomotopyCategory.mk v) = nerveEquiv (p.app (op ⦋0⦌) v))
+    (hw : T.obj (HomotopyCategory.mk w) = nerveEquiv (p.app (op ⦋0⦌) w)) :
+    T.map (homMk f) = eqToHom hv ≫ nerve.homEquiv (f.map p) ≫ eqToHom hw.symm := by
+  suffices h : ComposableArrows.mk₁ (T.map (homMk f)) =
+      ComposableArrows.mk₁ (nerve.homEquiv (f.map p)) by
+    obtain ⟨_, _, h⟩ := (Arrow.mk_eq_mk_iff _ _).1 (congrArg ComposableArrows.arrowEquiv h)
+    exact h
+  obtain ⟨a, rfl, rfl⟩ := f
+  have ha : p.app (op ⦋1⦌) a = ComposableArrows.mk₁ (T.map (homMk (Edge.mk' a))) := by
+    rw [← h]
+    exact (congrArg ((nerveMap T).app (op ⦋1⦌)) (nerveAdjunction_unit_edge a)).trans
+      (nerveMap_app_mk₁ _ _)
+  refine Eq.trans ?_ (nerve.mk₁_homEquiv_apply ((Edge.mk' a).map p)).symm
+  exact (congrArg (fun x : ComposableArrows E 1 ↦ ComposableArrows.mk₁ x.hom) ha).symm
 
 private theorem isEquivalence_transposed {Z : SSet.{u}} {E : Cat.{u, u}}
     {p : Z ⟶ nerveFunctor.obj E} (hp : SimplicialMap.IsCategoricalEquivalence p) :
@@ -209,6 +257,30 @@ theorem eilenbergMacLaneCommGrpFunctor_obj
     (eilenbergMacLaneCommGrpFunctor hC hEffective n).obj (HomotopyCategory.mk v) =
       nerveEquiv ((eilenbergMacLaneToCommGrp hC hEffective n).app (op ⦋0⦌) v) :=
   transposed_obj (E := Cat.of (CommGrp (discreteObjectsCategory C))) _ v
+
+/-- The value at an edge `f` of the functor on homotopy categories is the morphism which is the
+image of `f` in the nerve of `CommGrp(Disc C)`. The functors `eilenbergMacLaneCommGrpFunctor` and
+`eilenbergMacLaneToCommGrp` have the same values on objects by `eilenbergMacLaneCommGrpFunctor_obj`,
+which gives the two outer morphisms. -/
+theorem eilenbergMacLaneCommGrpFunctor_map
+    {v w : (eilenbergMacLaneObjects C (n + 2) : SSet.{u}) _⦋0⦌} (f : Edge v w) :
+    (eilenbergMacLaneCommGrpFunctor hC hEffective n).map (homMk f) =
+      eqToHom (eilenbergMacLaneCommGrpFunctor_obj hC hEffective n v) ≫
+        nerve.homEquiv (f.map (eilenbergMacLaneToCommGrp hC hEffective n)) ≫
+          eqToHom (eilenbergMacLaneCommGrpFunctor_obj hC hEffective n w).symm :=
+  map_homMk_eq _ (unit_comp_transposed (E := Cat.of (CommGrp (discreteObjectsCategory C)))
+    (eilenbergMacLaneToCommGrp hC hEffective n)) f
+    (transposed_obj (E := Cat.of (CommGrp (discreteObjectsCategory C))) _ v)
+    (transposed_obj (E := Cat.of (CommGrp (discreteObjectsCategory C))) _ w)
+
+/-- `eilenbergMacLaneCommGrpFunctor` is the functor on homotopy categories induced by
+`eilenbergMacLaneToCommGrp`, followed by the isomorphism from the homotopy category of the nerve of
+`CommGrp(Disc C)` to `CommGrp(Disc C)`. -/
+theorem eilenbergMacLaneCommGrpFunctor_eq :
+    eilenbergMacLaneCommGrpFunctor hC hEffective n =
+      mapHomotopyCategory (eilenbergMacLaneToCommGrp hC hEffective n) ⋙
+        (nerveAdjunction.counit.app (Cat.of (CommGrp (discreteObjectsCategory C)))).toFunctor := by
+  exact rfl
 
 /-- The functor `h(EM_{n+2}(C)) ⥤ CommGrp(Disc C)` is an equivalence of categories. -/
 theorem isEquivalence_eilenbergMacLaneCommGrpFunctor :
@@ -271,6 +343,61 @@ private theorem preservesFiniteProducts_fibreAt (hC : AdmitsFiniteColimits C.op)
     exact ⟨q, hq, hlim, h z⟩
   exact Limits.comp_preservesFiniteProducts _ _
 
+/-- Let `P` and `P'` be the pullbacks along `e : s ⟶ g` and along a morphism to `g(z)`. A natural
+isomorphism `θ` from the value at `z` of the first to the second is compatible with the group
+structures of `g ^ Sⁿ⁺¹` and `g(z) ^ Sⁿ⁺¹`. -/
+private theorem isMonHom_fibreAt_natIso
+    [CartesianMonoidalCategory C.HomotopyCategory] {s g : ((ihom Z).obj C) _⦋0⦌}
+    [CartesianMonoidalCategory (simplicialOvercategory
+      (SSet.const g : (Δ[0] : SSet.{u}) ⟶ (ihom Z).obj C)).HomotopyCategory] {e : Edge s g}
+    (P : SlicePullback (SSet.const s) (SSet.const g) (SSet.yonedaEquiv.symm e.edge))
+    {n : ℕ} {q : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[n + 1 + 1] : SSet.{u}) ⟶ (ihom Z).obj C}
+    (hq : simplicialJoinInr _ _ ≫ q = SSet.const g) (hlim : IsLimitDiagram q) (z : Z _⦋0⦌)
+    [(P.fibreFunctorAt z).Monoidal]
+    (hqF : simplicialJoinInr _ _ ≫ q ≫ evalAtVertex z C =
+      SSet.const ((evalAtVertex z C).app (op ⦋0⦌) g))
+    (hlim' : IsLimitDiagram (q ≫ evalAtVertex z C))
+    {s' : C _⦋0⦌} {e' : Edge s' ((evalAtVertex z C).app (op ⦋0⦌) g)}
+    [CartesianMonoidalCategory (simplicialOvercategory
+      (SSet.const ((evalAtVertex z C).app (op ⦋0⦌) g) : (Δ[0] : SSet.{u}) ⟶ C)).HomotopyCategory]
+    (P' : SlicePullback (SSet.const s') (SSet.const _) (SSet.yonedaEquiv.symm e'.edge))
+    [P'.fibreFunctor.Monoidal]
+    (θ : P.fibreFunctorAt z ≅
+      mapHomotopyCategory (pointSliceMap (evalAtVertex z C) g) ⋙ P'.fibreFunctor) :
+    letI := functorSimplicialSet_quasicategory Z C
+    letI := sphereEvaluationGrpObj hq hlim
+    letI := sphereEvaluationGrpObj hqF hlim'
+    letI := (P.fibreFunctorAt z).monObjObj
+      (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex (n + 1))))
+    letI := P'.fibreFunctor.monObjObj
+      (HomotopyCategory.mk (cotensorEvaluation _ hqF (boundaryLastVertex (n + 1))))
+    IsMonHom (θ.hom.app
+        (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex (n + 1)))) ≫
+      P'.fibreFunctor.map (eqToHom (congrArg HomotopyCategory.mk
+        (pointSliceMap_cotensorEvaluation _ hq hqF (boundaryLastVertex (n + 1)))))) := by
+  let F := evalAtVertex z C
+  have : ((ihom Z).obj C).Quasicategory := functorSimplicialSet_quasicategory Z C
+  let _ := sphereEvaluationGrpObj hq hlim
+  let _ := sphereEvaluationGrpObj hqF hlim'
+  let W := HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex (n + 1)))
+  let W₁ := HomotopyCategory.mk (cotensorEvaluation (q ≫ F) hqF (boundaryLastVertex (n + 1)))
+  let _ := (P.fibreFunctorAt z).monObjObj W
+  let _ := P'.fibreFunctor.monObjObj W₁
+  let Φ := mapHomotopyCategory (pointSliceMap F g)
+  let ε : Φ.obj W ≅ W₁ := eqToIso (congrArg HomotopyCategory.mk
+    (pointSliceMap_cotensorEvaluation F hq hqF (boundaryLastVertex (n + 1))))
+  let i₁ : (P.fibreFunctorAt z).obj W ≅ P'.fibreFunctor.obj W₁ :=
+    θ.app W ≪≫ P'.fibreFunctor.mapIso ε
+  refine isMonHom_of_map_fst_mul_snd (P.fibreFunctorAt z) i₁ ?_
+  have key (f : W ⊗ W ⟶ W) : (P.fibreFunctorAt z).map f ≫ i₁.hom =
+      θ.hom.app (W ⊗ W) ≫ P'.fibreFunctor.map (Φ.map f ≫ ε.hom) := by
+    change _ ≫ θ.hom.app W ≫ _ = _
+    rw [← Category.assoc, θ.hom.naturality, Category.assoc, Functor.map_comp]
+    rfl
+  rw [key, key, key, ← MonObj.comp_mul, ← Functor.map_mul]
+  exact congrArg (fun f ↦ θ.hom.app (W ⊗ W) ≫ P'.fibreFunctor.map f)
+    (map_mul_cotensorEvaluation F hq hlim hqF hlim' (fst W W) (snd W W))
+
 /-- **The pullback at a vertex.** The value at `z` of the pullback of the group object
 `g ^ Sⁿ⁺¹ ⟶ g` along `e : s ⟶ g` is the pullback of the group object `g(z) ^ Sⁿ⁺¹ ⟶ g(z)` along
 `e(z)`. -/
@@ -328,16 +455,7 @@ private theorem exists_iso_fibreAt (hC : AdmitsFiniteColimits C.op)
     (pointSliceMap_cotensorEvaluation F hq hqF (boundaryLastVertex (n + 1))))
   let i₁ : (P.fibreFunctorAt z).obj W ≅ P'.fibreFunctor.obj W₁ :=
     θ.app W ≪≫ P'.fibreFunctor.mapIso ε
-  have h₁ : IsMonHom i₁.hom := by
-    refine isMonHom_of_map_fst_mul_snd (P.fibreFunctorAt z) i₁ ?_
-    have key (f : W ⊗ W ⟶ W) : (P.fibreFunctorAt z).map f ≫ i₁.hom =
-        θ.hom.app (W ⊗ W) ≫ P'.fibreFunctor.map (Φ.map f ≫ ε.hom) := by
-      change _ ≫ θ.hom.app W ≫ _ = _
-      rw [← Category.assoc, θ.hom.naturality, Category.assoc, Functor.map_comp]
-      rfl
-    rw [key, key, key, ← MonObj.comp_mul, ← Functor.map_mul]
-    exact congrArg (fun f ↦ θ.hom.app (W ⊗ W) ≫ P'.fibreFunctor.map f)
-      (map_mul_cotensorEvaluation F hq hlim hqF hlim' (fst W W) (snd W W))
+  have h₁ : IsMonHom i₁.hom := isMonHom_fibreAt_natIso P hq hlim z hqF hlim' P' θ
   obtain ⟨i₂, h₂⟩ := exists_iso_cotensorEvaluation hqF hlim' hq' hqlim'
   exact ⟨i₁ ≪≫ P'.fibreFunctor.mapIso i₂, inferInstanceAs
     (IsMonHom (i₁.hom ≫ P'.fibreFunctor.map i₂.hom))⟩
@@ -500,7 +618,7 @@ private theorem exists_iso_cotensorEvaluation_commGrp
     (SSet.const g : (∂Δ[n + 1 + 1 + 1] : SSet.{u}) ⟶ (ihom Z).obj C) fun z ↦
       exists_isLimitDiagram_of_admitsFiniteColimits_op hC' (∂Δ[n + 1 + 1 + 1] : SSet.{u})
         (SSet.const g ≫ evalAtVertex z _)
-  have hprod := hasFiniteProductDiagrams_overcategory 
+  have hprod := hasFiniteProductDiagrams_overcategory
     (FunctorFilteredColimits.admitsFiniteLimits_functor Z C hC') g
   have := hprod.hasFiniteProducts
   let _ : CartesianMonoidalCategory (simplicialOvercategory
@@ -540,12 +658,6 @@ end EilenbergMacLane
 section InfinityTopos
 
 variable {X : SSet.{u + 1}} [X.Quasicategory] {s x : X _⦋0⦌} {e : Edge s x}
-
-/-- An object which is isomorphic to a discrete object is discrete. -/
-private theorem isTruncatedObject_of_iso_discrete (D : discreteObjectsCategory X) {a : X _⦋0⦌}
-    (i : (discreteObjectsInclusion X).obj D ≅ HomotopyCategory.mk a) : IsTruncatedObject 0 a := by
-  induction D using HomotopyCategory.rec with | mk d => ?_
-  exact (isTruncatedObject_iff_of_iso i 0).1 ((mem_fullSubcategory_obj_zero _ _).1 d.property)
 
 /-- **Base change of the truncation.** Let `s` be final. The pullback along `s ⟶ x` of a
 `0`-truncation `τ : a ⟶ t` in the slice over `x` is a `0`-truncation in `X`. -/
@@ -642,8 +754,12 @@ equivalence `F` from `EM_{n+2}(X)` to the nerve of the category of commutative g
 every homotopy group `(t, b)` of `x` in the sense of
 [HTT Definition 6.5.1.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=676), the object `t`
 has the group structure given by a `0`-truncation `τ : x ^ Sⁿ⁺² ⟶ t`, with unit `b`, and `F(v)` is
-the pullback along `v` of this group object. The functor `F` is `eilenbergMacLaneToCommGrp`; see
-`exists_natIso_eilenbergMacLaneCommGrpFunctor` for the naturality in `v`. -/
+the pullback along `v` of this group object. The isomorphism is stated for each `v` separately. The
+functor `F` is `eilenbergMacLaneToCommGrp`; see `exists_natIso_eilenbergMacLaneCommGrpFunctor` for
+the naturality in `v` before the truncation,
+`IsInfinityTopos.exists_homotopyGroupFunctor_commGrp_natural` for the functor `πₙ₊₂`, and
+`exists_iso_eilenbergMacLaneToCommGrp_comultiplication` for the description of the multiplication of
+`t` by the comultiplication of the sphere. -/
 theorem IsInfinityTopos.exists_homotopyGroupFunctor_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
     (n : ℕ) :
     ∃ F : (eilenbergMacLaneObjects X (n + 2) : SSet.{u + 1}) ⟶
@@ -672,6 +788,54 @@ theorem IsInfinityTopos.exists_homotopyGroupFunctor_commGrp (hX : IsInfinityTopo
   intro v _ P _ k t b hb q hq hlim
   obtain ⟨G, τ, hτ, hG, hη⟩ := hb.exists_grpObj hX hq hlim
   exact ⟨G, τ, hτ, hG, hη, hX.nonempty_iso_eilenbergMacLaneToCommGrp v rfl P hq hlim hτ hG⟩
+
+/-- **HTT Proposition 7.2.2.12, clause (3), the values with the multiplication of HTT.** Let
+`v : 1 ⟶ x` be an Eilenberg-MacLane object of degree `n + 2` of an ∞-topos, given as an edge
+`e : s ⟶ x`, and let `(t, b)` be the homotopy group `πₙ₊₂(x)`. Let `c` represent the
+comultiplication of the sphere `Sⁿ⁺²`, with values in the wedge `W`. There are a group structure on
+`t` with unit `b`, a `0`-truncation `τ : x ^ Sⁿ⁺² ⟶ t` which is a homomorphism, and a map
+`m : x ^ W ⟶ x ^ Sⁿ⁺²` induced by the comultiplication, such that
+
+- the multiplication of `t` is the only map `ν : t ⊗ t ⟶ t` for which the composite
+  `x ^ W ≅ x ^ Sⁿ⁺² ⊗ x ^ Sⁿ⁺² ⟶ t ⊗ t ⟶ t` is `m ≫ τ`;
+- the commutative group object of `Disc X` which belongs to `v` under the equivalence
+  `eilenbergMacLaneToCommGrp` is the pullback of the group object `t` along `v`. -/
+theorem IsInfinityTopos.exists_iso_eilenbergMacLaneToCommGrp_comultiplication
+    (hX : IsInfinityTopos.{u, u + 1} X)
+    {n : ℕ} (v : (eilenbergMacLaneObjects X (n + 2) : SSet.{u + 1}) _⦋0⦌)
+    (he : (arrowVertexEdge v.1).edge = e.edge)
+    (P : SlicePullback (SSet.const s) (SSet.const x) (SSet.yonedaEquiv.symm e.edge))
+    [P.fibreFunctor.Monoidal]
+    {k : (∂Δ[n + 1 + 1 + 1] : SSet.{u + 1}) _⦋0⦌}
+    {t : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)) _⦋0⦌}
+    {b : Edge (overcategoryVertex (Edge.id x)) t} (hb : IsSphereHomotopyGroup (n + 2) k b)
+    {W R : SSet.{u + 1}} [R.KanComplex] {r : R _⦋0⦌}
+    {i₁ i₂ : (∂Δ[n + 1 + 1 + 1] : SSet.{u + 1}) ⟶ W} {j : W ⟶ R}
+    {c : (∂Δ[n + 1 + 1 + 1] : SSet.{u + 1}) ⟶ R} (h : IsSphereComultiplication i₁ i₂ j r c)
+    {q : simplicialJoin (Δ[0] : SSet.{u + 1}) (∂Δ[n + 1 + 1 + 1] : SSet.{u + 1}) ⟶ X}
+    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) (hlim : IsLimitDiagram q) :
+    letI := sphereEvaluationGrpObj hq hlim
+    ∃ (_ : GrpObj (HomotopyCategory.mk t))
+      (τ : Edge (cotensorEvaluation q hq (boundaryLastVertex (n + 1 + 1))) t)
+      (p : simplicialJoin (Δ[0] : SSet.{u + 1}) W ⟶ X)
+      (hp : simplicialJoinInr _ _ ≫ p = SSet.const x) (hplim : IsLimitDiagram p)
+      (m : HomotopyCategory.mk (cotensorEvaluation p hp
+        (i₁.app (op ⦋0⦌) (boundaryLastVertex (n + 1 + 1)))) ⟶
+          HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex (n + 1 + 1)))),
+      IsLocalizationMorphism (truncatedObjectProperty 0 _) (SSet.yonedaEquiv.symm τ.edge) ∧
+      IsMonHom (homMk τ) ∧ homMk b = toUnit _ ≫ η[HomotopyCategory.mk t] ∧
+      IsCotensorMap hp hplim hq hlim j h.inl_app c h.comul_app m ∧
+      (∀ ν : HomotopyCategory.mk t ⊗ HomotopyCategory.mk t ⟶ HomotopyCategory.mk t,
+        lift (cotensorMap hp hq hlim i₁ rfl) (cotensorMap hp hq hlim i₂ h.inr_vertex) ≫
+          (homMk τ ⊗ₘ homMk τ) ≫ ν = m ≫ homMk τ ↔ ν = μ[HomotopyCategory.mk t]) ∧
+      Nonempty ((discreteObjectsInclusion X).mapGrp.obj
+          (nerveEquiv ((eilenbergMacLaneToCommGrp hX.connectivityAmbient hX.isEffectiveGroupoid
+            n).app (op ⦋0⦌) v)).toGrp ≅
+        P.fibreFunctor.mapGrp.obj ⟨HomotopyCategory.mk t⟩) := by
+  obtain ⟨G, τ, p, hp, hplim, m, hτ, hG, hη, hm, -, hν⟩ :=
+    hb.exists_grpObj_comultiplication hX h hq hlim
+  exact ⟨G, τ, p, hp, hplim, m, hτ, hG, hη, hm, hν,
+    hX.nonempty_iso_eilenbergMacLaneToCommGrp v he P hq hlim hτ hG⟩
 
 end InfinityTopos
 
