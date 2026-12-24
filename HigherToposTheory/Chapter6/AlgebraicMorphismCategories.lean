@@ -521,8 +521,7 @@ categorical equivalence `Fun^*(Y, X) ⟶ Fun_*(X, Y)ᵒᵖ` pairing each algebra
 with its right adjoint geometric morphism. -/
 theorem exists_algebraicToGeometricEquivalence_of_section {X Y : SSet.{u}}
     [X.Quasicategory] [Y.Quasicategory]
-    (s : (FunLeft Y X : SSet.{u}) ⟶ Paired Y X) (hs : s ≫ leftEndpoint Y X = 𝟙 _)
-    (heq : SSet.categoricalEquivalences (s ≫ rightEndpoint Y X)) :
+    (s : (FunLeft Y X : SSet.{u}) ⟶ Paired Y X) (hs : s ≫ leftEndpoint Y X = 𝟙 _) :
     ∃ Φ : (algebraicMorphisms Y X : SSet.{u}) ⟶ (geometricMorphisms X Y : SSet.{u}).op,
       Φ ≫ SSet.opFunctor.map (geometricToFunRight X Y) =
         algebraicToFunLeft Y X ≫ s ≫ rightEndpoint Y X ∧
@@ -539,6 +538,16 @@ theorem exists_algebraicToGeometricEquivalence_of_section {X Y : SSet.{u}}
   let : (geometricMorphisms X Y : SSet.{u}).Quasicategory := geometricMorphisms_quasicategory X Y
   let : (geometricMorphisms X Y : SSet.{u}).op.Quasicategory := HigherToposTheory.quasicategory_op
   let F : (FunLeft Y X : SSet.{u}) ⟶ (FunRight X Y : SSet.{u}).op := s ≫ rightEndpoint Y X
+  -- Both endpoint projections are trivial Kan fibrations, so any section `s` of the left one
+  -- composes with the right one to a categorical equivalence.
+  have heq : SSet.categoricalEquivalences F := by
+    have hl : SSet.categoricalEquivalences (leftEndpoint Y X) :=
+      SSet.categoricalEquivalence_of_rlp_monomorphisms TwistedAttachment.endpointFibrations.1
+    have hr : SSet.categoricalEquivalences (rightEndpoint Y X) :=
+      SSet.categoricalEquivalence_of_rlp_monomorphisms TwistedAttachment.endpointFibrations.2
+    exact SSet.categoricalEquivalences.comp_mem s (rightEndpoint Y X)
+      (SSet.categoricalEquivalences.of_postcomp s (leftEndpoint Y X) hl
+        (hs.symm ▸ SSet.categoricalEquivalences.id_mem _)) hr
   let fBase : (algebraicMorphisms Y X : SSet.{u}) ⟶ (functorSimplicialSet X Y).op :=
     algebraicToFunLeft Y X ≫ F ≫ SSet.opFunctor.map (FunRight X Y).ι
   have hLand : ∀ v : (algebraicMorphisms Y X : SSet.{u}) _⦋0⦌,

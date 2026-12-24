@@ -65,21 +65,15 @@ and only if `φ^* π^* U` is initial, that is, if `π_* φ_*` belongs to `Fun_*(
 subcategories are closed under equivalence, so the inclusions are categorical fibrations, and Kan
 fibrations on the largest Kan complexes. So the strict pullbacks are homotopy pullbacks.
 
-## What is missing for the fiber product in `RTop`
+## The fiber product in `RTop`
 
 HTT concludes with
 [HTT Theorem 4.2.4.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=275): a square in the
 coherent nerve of a simplicial category with Kan mapping complexes is a pullback if and only if the
 squares of mapping complexes out of every object are homotopy Cartesian.
 `isHomotopyCartesian_equivalenceCore_geometricMorphisms_closedSubtopos` proves the condition on the
-squares. The passage to `RTop` still needs
-
-1. the ∞-category `RTop`
-   ([HTT Definition 6.3.1.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=619)),
-2. the square above as a square in `RTop`, and the identification of the mapping spaces of `RTop`
-   with the Kan complexes `[Z, X]`, compatibly with composition,
-3. Theorem 4.2.4.1 for this square. `HigherToposTheory.Chapter4.StrictKanPullbacks` has only the
-   case of a strict pullback square in the simplicial category of Kan complexes.
+squares. That the square is a pullback in the ∞-category `RTop` is proved in another way in
+`HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct`: the vertical maps are monomorphisms there.
 -/
 
 public section
@@ -574,8 +568,8 @@ an element of `Sub(1_Y)`. Then `X/π^*U` and `Y/U` are ∞-topoi, there is a str
 square of geometric morphisms from `X/π^*U ⟶ Y/U` to `π_* : X ⟶ Y` whose vertical maps are the
 inclusions, the square is left adjointable, and for every ∞-topos `Z` the induced square of the
 ∞-categories `Fun_*(Z, -)` is a pullback and the induced square of the Kan complexes `[Z, -]` is
-homotopy Cartesian. The statement that the square is a pullback in the ∞-category `RTop` is not
-included. -/
+homotopy Cartesian. For the pullback in the ∞-category `RTop` see
+`HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct`. -/
 theorem exists_closedSubtoposSquare {X Y : SSet.{u + 1}} [X.Quasicategory] [Y.Quasicategory]
     (hX : IsInfinityTopos.{u, u + 1} X) (hY : IsInfinityTopos.{u, u + 1} Y) {πL : Y ⟶ X}
     {πR : X ⟶ Y} (adj : IsQuasicategoryLeftAdjoint πL πR) (hL : IsLeftExact πL)

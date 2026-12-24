@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.CofinalUndercategoryEquivalence
+public import HigherToposTheory.Chapter4.SmallCofinalPoset
 public import HigherToposTheory.Chapter5.SmallPosetNerve
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter2.InfinityColimits
@@ -9,14 +10,14 @@ import HigherToposTheory.Chapter2.InfinityColimits
 # The filtered poset cone test
 
 [HTT Remark 5.3.1.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=401)
-(April 2017, printed p. 383). A cofinal map of shapes induces a categorical
-equivalence between the Book undercategories of a diagram and its restriction.
-Thus a cone on the restriction supplies a vertex of the original undercategory.
-Given a cofinal nerve of a `κ`-small poset for every `κ`-small simplicial shape,
-the cone test on `κ`-small poset nerves characterizes `κ`-filteredness. The
-forward direction uses the cardinality bound for nondegenerate simplices of
-a poset nerve. The cofinal approximations used in the converse, from HTT
-Variants 4.2.3.15 and 4.2.3.16, are an explicit hypothesis here.
+(April 2017, printed p. 383). An ∞-category is `κ`-filtered precisely when every
+diagram indexed by the nerve of a `κ`-small poset extends over the right cone.
+The forward direction uses the cardinality bound for nondegenerate simplices of
+a poset nerve. For the converse, a cofinal map of shapes induces a categorical
+equivalence between the Book undercategories of a diagram and its restriction,
+so a cone on the restriction supplies a vertex of the original undercategory.
+The cofinal maps from nerves of `κ`-small posets come from HTT Variant 4.2.3.15
+when `κ` is uncountable and from HTT Variant 4.2.3.16 when `κ = ℵ₀`.
 
 All simplicial sets and the posets are small in the same universe. The regular
 cardinal can lie in a separate universe.
@@ -53,33 +54,26 @@ theorem IsCofinal.nonempty_simplicialUndercategory_iff
       Nonempty ((simplicialUndercategory (i ≫ p)) _⦋0⦌) :=
   (hi.isCategoricalEquivalence_simplicialUndercategoryRestrict p).nonempty_vertices_iff
 
-/-- HTT Remark 5.3.1.12, converse. Given cofinal approximations of all small
-shapes by small poset nerves, the extension test on those nerves suffices for
-Book `κ`-filteredness. -/
+/-- HTT Remark 5.3.1.12, converse. If every diagram indexed by the nerve of a
+`κ`-small poset extends over the right cone, then the quasicategory is
+`κ`-filtered. -/
 theorem isKappaFiltered_of_poset_cone_extension {C : SSet.{u}} [C.Quasicategory]
     {κ : Cardinal.{v}} (hκ : κ.IsRegular)
-    (hposet : ∀ ⦃K : SSet.{u}⦄, HasCardinalLT K.N κ →
-      ∃ (A : Type u) (_ : PartialOrder A), HasCardinalLT A κ ∧
-        ∃ i : nerve A ⟶ K, IsCofinal i)
     (hextend : ∀ (A : Type u) [PartialOrder A], HasCardinalLT A κ → ∀ q : nerve A ⟶ C,
       ∃ g : simplicialRightCone (nerve A) ⟶ C, simplicialRightConeDiagram.app (nerve A) ≫ g = q) :
     IsKappaFiltered C κ := by
   refine (isKappaFiltered_iff_nonempty_simplicialUndercategory C hκ).2 ?_
   intro K hK p
-  obtain ⟨A, hAOrder, hA, i, hi⟩ := hposet hK
+  obtain ⟨A, hAOrder, hA, i, hi⟩ := exists_isCofinal_nerve_hasCardinalLT hκ.aleph0_le hK
   let _ : PartialOrder A := hAOrder
   obtain ⟨g, hg⟩ := hextend A hA (i ≫ p)
   exact (hi.nonempty_simplicialUndercategory_iff p).2
     ⟨(simplicialUndercategoryVertexEquiv (i ≫ p)).symm ⟨g, hg⟩⟩
 
-/-- HTT Remark 5.3.1.12, given the existence of cofinal approximations by small
-poset nerves. A quasicategory is `κ`-filtered precisely when every diagram from
-a `κ`-small poset nerve extends over the Book right cone. -/
+/-- HTT Remark 5.3.1.12. A quasicategory is `κ`-filtered precisely when every
+diagram from the nerve of a `κ`-small poset extends over the Book right cone. -/
 theorem isKappaFiltered_iff_poset_cone_extension {C : SSet.{u}} [C.Quasicategory]
-    {κ : Cardinal.{v}} (hκ : κ.IsRegular)
-    (hposet : ∀ ⦃K : SSet.{u}⦄, HasCardinalLT K.N κ →
-      ∃ (A : Type u) (_ : PartialOrder A), HasCardinalLT A κ ∧
-        ∃ i : nerve A ⟶ K, IsCofinal i) :
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
     IsKappaFiltered C κ ↔
       ∀ (A : Type u) [PartialOrder A], HasCardinalLT A κ → ∀ q : nerve A ⟶ C,
         ∃ g : simplicialRightCone (nerve A) ⟶ C,
@@ -87,6 +81,6 @@ theorem isKappaFiltered_iff_poset_cone_extension {C : SSet.{u}} [C.Quasicategory
   constructor
   · intro hC A _ hA q
     exact hC.extend_posetNerve hA q
-  · exact isKappaFiltered_of_poset_cone_extension hκ hposet
+  · exact isKappaFiltered_of_poset_cone_extension hκ
 
 end HigherToposTheory

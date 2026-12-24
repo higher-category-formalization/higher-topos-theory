@@ -40,8 +40,8 @@ this fails for the `∞`-category `Shv(X)^` of hypercomplete sheaves:
   by the final object of `Shv(X)^` does not preserve the colimit of this sequence. In particular the
   final object is not compact (`not_isCompactObject_hypercompletion_sequences`).
 
-Lurie also says that `Shv(X)^` has no compact objects except for its initial object. This is not
-treated here.
+Lurie also says that `Shv(X)^` has no compact objects except for its initial object. This is proved
+in `Chapter7/HypercompleteCompactObjects.lean`.
 
 ## Proof
 

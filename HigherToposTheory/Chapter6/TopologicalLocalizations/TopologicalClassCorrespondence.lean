@@ -11,6 +11,7 @@ public import HigherToposTheory.Chapter6.TopologicalLocalizations.SieveMonomorph
 
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter5.IndObjects
+import HigherToposTheory.Chapter5.PresheafPresentability
 import HigherToposTheory.Chapter6.ClassifyingObjects
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import HigherToposTheory.Chapter6.SmallUniversalColimits
@@ -114,14 +115,11 @@ abbrev siteSheaves {C : SSet.{u}} [C.Quasicategory]
 
 /-! ### Section 2: Strongly saturated classes in `presheaves C` and Yoneda density -/
 
-/-- Small colimits in `presheaves C`, a thin wrapper around `exists_limitAndColimitDiagrams_presheaves`.
-`admitsSmallColimits_presheaves` states the same for the universe-lifted
-`PresheafAmbient.presheaves C`, which is not definitionally `presheaves C`. -/
+/-- Small colimits in `presheaves C`: `admitsSmallColimits_printedPresheaves` from
+`Chapter5/PresheafPresentability`, kept under this name for downstream users. -/
 theorem printedPresheaves_admitsSmallColimits (C : SSet.{u}) :
-    PresheafAmbient.AdmitsSmallColimits.{u, u + 1} (presheaves C) := by
-  intro K hK d
-  let : FunctorToTypes.Small.{u} K := hK
-  exact (exists_limitAndColimitDiagrams_presheaves d).2
+    PresheafAmbient.AdmitsSmallColimits.{u, u + 1} (presheaves C) :=
+  admitsSmallColimits_printedPresheaves C
 
 theorem presheaves_hasInitialObject (C : SSet.{u}) :
     HasInitialObject (presheaves C) :=

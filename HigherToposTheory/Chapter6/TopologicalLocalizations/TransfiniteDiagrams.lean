@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter6.ZeroTopoiLocales
 public import HigherToposTheory.Chapter2.JoinedAnodyneExtensions
 public import HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
 public import HigherToposTheory.Chapter5.Filtered
@@ -266,19 +267,6 @@ private theorem join_hom_subsingleton_of_preorder {C D : Type (u + 1)} [Preorder
   · change Subsingleton PUnit; infer_instance
   · change Subsingleton PEmpty; infer_instance
   · change Subsingleton (ULift _); infer_instance
-
-private theorem nerve_poset_hom_ext {K : SSet.{u + 1}} {P : Type (u + 1)} [PartialOrder P]
-    {f g : K ⟶ nerve P} (h0 : ∀ x : K _⦋0⦌, f.app (op ⦋0⦌) x = g.app (op ⦋0⦌) x) : f = g := by
-  apply SSet.hom_ext; rintro ⟨n⟩; apply ConcreteCategory.hom_ext; intro s
-  induction n using SimplexCategory.rec with | _ k =>
-  refine ComposableArrows.ext (fun i ↦ ?_) (fun _ _ ↦ Subsingleton.elim _ _)
-  let v : ⦋0⦌ ⟶ ⦋k⦌ := SimplexCategory.const ⦋0⦌ ⦋k⦌ i
-  have hf := ConcreteCategory.congr_hom (f.naturality v.op) s
-  have hg := ConcreteCategory.congr_hom (g.naturality v.op) s
-  have hfg : f.app (op ⦋0⦌) (K.map v.op s) = g.app (op ⦋0⦌) (K.map v.op s) := h0 (K.map v.op s)
-  have hobj (t : (nerve P) _⦋k⦌) : ((nerve P).map v.op t).obj 0 = t.obj i := rfl
-  rw [← hobj, ← hobj]
-  exact congrArg (fun a : (nerve P) _⦋0⦌ ↦ a.obj 0) (hf.symm.trans (hfg.trans hg))
 
 private def joinToIicFunctor (γ : Ordinal.{u}) :
     Join (Set.Iio γ) (ULift.{u + 1} (Fin 1)) ⥤ Set.Iic γ :=

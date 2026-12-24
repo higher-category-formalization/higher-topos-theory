@@ -934,7 +934,7 @@ private theorem printedYoneda_eval_edge_naturality {C : SSet.{u}} (d a b : C _�
     have h1 : (printedYonedaHomotopyFunctor C ⋙ mapHomotopyCategory ev).map (homMk e) =
         homMk e_ev := by
       change (mapHomotopyCategory ev).map ((mapHomotopyCategory (printedYonedaEmbedding C)).map
-        ((uliftHomotopyCategoryFunctor C).map (homMk e))) = homMk e_ev
+        ((uliftHomotopyFunctor C).map (homMk e))) = homMk e_ev
       rw [uliftHomotopyFunctor_map_homMk, SSet.mapHomotopyCategory_map_homMk,
         SSet.mapHomotopyCategory_map_homMk]
       rfl
@@ -1483,7 +1483,7 @@ theorem bijective_mapπ₀_printedYoneda_eval_edge_iff {A : SSet.{u}} (d : A _�
       have h1 : (printedYonedaHomotopyFunctor A ⋙ mapHomotopyCategory ev).map (homMk e_f) =
           homMk e_ev := by
         change (mapHomotopyCategory ev).map ((mapHomotopyCategory (printedYonedaEmbedding A)).map
-          ((uliftHomotopyCategoryFunctor A).map (homMk e_f))) = homMk e_ev
+          ((uliftHomotopyFunctor A).map (homMk e_f))) = homMk e_ev
         rw [uliftHomotopyFunctor_map_homMk, SSet.mapHomotopyCategory_map_homMk,
           SSet.mapHomotopyCategory_map_homMk]
         rfl

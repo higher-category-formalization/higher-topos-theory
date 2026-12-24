@@ -12,7 +12,6 @@ import LeanFormalizations.Quasicategories.OppositeCoconeFibers
 import LeanFormalizations.Quasicategories.FilteredUniverse
 import LeanFormalizations.Quasicategories.RightExactInitialVertices
 import LeanFormalizations.Quasicategories.RightExactUndercategories
-import all HigherToposTheory.Chapter6.GeometricMorphismCategories
 import all HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 import all HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
 import all HigherToposTheory.Chapter6.PresheafLeftExactness
@@ -20,8 +19,8 @@ import all HigherToposTheory.Chapter6.PresheafLeftExactness
 /-!
 # Finite limit completions from HTT Lemma 6.3.4.2
 
-[HTT Lemma 6.3.4.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=627)
-(April 9, 2017, printed p. 609) produces, for a small ∞-category `C` with a
+[HTT Lemma 6.3.4.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=628)
+(April 9, 2017, printed p. 610) produces, for a small ∞-category `C` with a
 small family of `κ`-small cocones, a small `κ`-cocomplete ∞-category `D` under
 `C` whose `κ`-small-colimit-preserving functors are the functors on `C`
 sending the given cocones to colimit cocones. The proof of HTT Proposition
@@ -473,10 +472,10 @@ theorem exists_finiteLimitCompletion (h : SmallColimitCompletionStatement.{u, w}
     ∃ (D : SSet.{u}) (_ : D.Quasicategory) (F : C ⟶ D), AdmitsFiniteColimits D ∧
       (∀ a, IsColimitDiagram (cone a ≫ F)) ∧
       ∀ (E : SSet.{max u w}) [E.Quasicategory], AdmitsFiniteColimits E.op →
-        SimplicialMap.IsFullyFaithful ((leftExactFunctors (IndAmbient.lift.{u, w}.obj D).op E).ι ≫
+        SimplicialMap.IsFullyFaithful ((leftExactFunctionSpace (IndAmbient.lift.{u, w}.obj D).op E).ι ≫
           (pre (SSet.opFunctor.map (IndAmbient.lift.{u, w}.map F))).app E) ∧
         ∀ f : (IndAmbient.lift.{u, w}.obj C).op ⟶ E,
-          (mapHomotopyCategory ((leftExactFunctors (IndAmbient.lift.{u, w}.obj D).op E).ι ≫
+          (mapHomotopyCategory ((leftExactFunctionSpace (IndAmbient.lift.{u, w}.obj D).op E).ι ≫
               (pre (SSet.opFunctor.map (IndAmbient.lift.{u, w}.map F))).app E)).essImage
               (HomotopyCategory.mk (functionSpaceVertexEquiv _ E f)) ↔
             ∀ a, IsColimitDiagram (IndAmbient.liftCone.{u, w} (cone a) ≫
@@ -885,10 +884,10 @@ theorem exists_levelwiseLexCompletion (h : SmallColimitCompletionStatement.{u, w
     ∃ (D' : SSet.{u}) (_ : D'.Quasicategory) (e₀ : K ⊗ D ⟶ D'), AdmitsFiniteColimits D'.op ∧
       (∀ k : K _⦋0⦌, IsLeftExact (section_ k ≫ e₀)) ∧
       ∀ (Y : SSet.{max u w}) [Y.Quasicategory], AdmitsFiniteColimits Y.op →
-        SimplicialMap.IsFullyFaithful ((leftExactFunctors (IndAmbient.lift.{u, w}.obj D') Y).ι ≫
+        SimplicialMap.IsFullyFaithful ((leftExactFunctionSpace (IndAmbient.lift.{u, w}.obj D') Y).ι ≫
           (pre (IndAmbient.lift.{u, w}.map e₀)).app Y) ∧
         ∀ f : IndAmbient.lift.{u, w}.obj (K ⊗ D) ⟶ Y,
-          (mapHomotopyCategory ((leftExactFunctors (IndAmbient.lift.{u, w}.obj D') Y).ι ≫
+          (mapHomotopyCategory ((leftExactFunctionSpace (IndAmbient.lift.{u, w}.obj D') Y).ι ≫
               (pre (IndAmbient.lift.{u, w}.map e₀)).app Y)).essImage
               (HomotopyCategory.mk (functionSpaceVertexEquiv _ Y f)) ↔
             ∀ k : K _⦋0⦌, IsLeftExact (IndAmbient.lift.{u, w}.map (section_ k) ≫ f) := by
@@ -907,10 +906,10 @@ theorem exists_levelwiseLexCompletion (h : SmallColimitCompletionStatement.{u, w
   have hD₀' : AdmitsFiniteColimits D₀.op.op := admitsFiniteColimits_of_iso (opOpIso D₀).symm hD₀
   let V := IndAmbient.lift.{u, w}
   have key : ∀ (Y : SSet.{max u w}) [Y.Quasicategory], AdmitsFiniteColimits Y.op →
-      SimplicialMap.IsFullyFaithful ((leftExactFunctors (V.obj D₀.op) Y).ι ≫
+      SimplicialMap.IsFullyFaithful ((leftExactFunctionSpace (V.obj D₀.op) Y).ι ≫
         (pre (V.map e₀)).app Y) ∧
       ∀ f : V.obj (K ⊗ D) ⟶ Y,
-        (mapHomotopyCategory ((leftExactFunctors (V.obj D₀.op) Y).ι ≫
+        (mapHomotopyCategory ((leftExactFunctionSpace (V.obj D₀.op) Y).ι ≫
             (pre (V.map e₀)).app Y)).essImage
             (HomotopyCategory.mk (functionSpaceVertexEquiv _ Y f)) ↔
           ∀ k : K _⦋0⦌, IsLeftExact (V.map (section_ k) ≫ f) := by
@@ -966,7 +965,7 @@ theorem exists_levelwiseLexCompletion (h : SmallColimitCompletionStatement.{u, w
   have hY : AdmitsFiniteColimits Y.op := admitsFiniteColimits_op_ulift hD₀'
   obtain ⟨-, hES⟩ := key Y hY
   have hmemId : functionSpaceVertexEquiv Y Y (𝟙 Y) ∈
-      (leftExactFunctors Y Y).obj (op ⦋0⦌) := by
+      (leftExactFunctionSpace Y Y).obj (op ⦋0⦌) := by
     have hP : IsLeftExact ((functionSpaceVertexEquiv Y Y).symm (HomotopyCategory.objEquiv
         (HomotopyCategory.mk (functionSpaceVertexEquiv Y Y (𝟙 Y))))) := by
       change IsLeftExact ((functionSpaceVertexEquiv Y Y).symm (functionSpaceVertexEquiv Y Y (𝟙 Y)))
@@ -974,7 +973,7 @@ theorem exists_levelwiseLexCompletion (h : SmallColimitCompletionStatement.{u, w
       exact isLeftExact_id Y
     exact (mem_fullSubcategory_obj_zero (fun v ↦ IsLeftExact
       ((functionSpaceVertexEquiv Y Y).symm (HomotopyCategory.objEquiv v))) _).2 hP
-  have hres : ((leftExactFunctors Y Y).ι ≫ (pre (V.map e₀)).app Y).app (op ⦋0⦌)
+  have hres : ((leftExactFunctionSpace Y Y).ι ≫ (pre (V.map e₀)).app Y).app (op ⦋0⦌)
       ⟨_, hmemId⟩ = functionSpaceVertexEquiv _ Y (V.map e₀) := by
     change ((pre (V.map e₀)).app Y).app (op ⦋0⦌) (functionSpaceVertexEquiv Y Y (𝟙 Y)) = _
     rw [functionSpaceVertexEquiv_pre, Category.comp_id]

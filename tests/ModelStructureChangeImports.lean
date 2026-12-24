@@ -9,5 +9,6 @@ example : List Lean.Name :=
     ``IsQuasicategoryLeftAdjoint.categoricalEquivalences_left,
     ``categoricalEquivalences_of_isAssociatedLeft, ``weakEquivalence_of_cocartesianCylinder,
     ``ModelStructureChange.isEquivalence_leftDerived,
+    ``ModelStructureChange.exists_nerve_equivalence_and_weakEquivalence_of_modelStructures,
     ``ModelStructureChange.exists_nerve_equivalence_of_modelStructures,
     ``ModelStructureChange.categoricalEquivalences_restriction_iff]

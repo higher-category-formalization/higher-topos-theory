@@ -20,12 +20,10 @@ objects that are bifibrant for `P` or for `I`, and which inverts weak equivalenc
 restriction of `Φ` to `N(C°_P)` is a categorical equivalence if and only if the restriction to
 `N(C°_I)` is one.
 
-The remark itself is not proved here. The projective and the injective model structure on the
-ordinary category of enriched functors `𝒞 ⟶ A` are known (HTT Proposition A.3.3.2). The following is
-missing: the simplicial enrichment of this category (HTT Remark A.3.3.4) and its compatibility with
-both model structures; a version of the results below for a chunk, since the theorem needs a model
-structure on the whole category and HTT Definition A.3.4.9 treats chunks with the projective
-structure only; and the comparison map of Proposition 4.2.4.4 as an example of `Φ`.
+The comparison map is treated in `Chapter4/DiagramModelStructureComparison.lean`. That file proves
+the remark for the whole model category `A`, and for a full subcategory `W` of `A` if `W^𝒞` contains
+projective cofibrant and injective fibrant replacements. It does not prove the remark for chunks as
+defined in HTT Definition A.3.4.9, which gives the projective replacements only.
 
 ## Main definitions and results
 
@@ -33,6 +31,8 @@ structure only; and the comparison map of Proposition 4.2.4.4 as an example of `
   category.
 - `EitherBifibrant C I`: the full subcategory of the objects which are bifibrant for the given model
   structure or for `I`.
+- `exists_nerve_equivalence_and_weakEquivalence_of_modelStructures`: the equivalence `f`, with a
+  weak equivalence from each `x` to `f x`.
 - `exists_nerve_equivalence_of_modelStructures`: the equivalence and its compatibility with `Φ`.
 - `categoricalEquivalences_restriction_iff`: the resulting equivalence of the two conditions.
 -/
@@ -264,25 +264,49 @@ variable (hC : IsSimplicialModelCategory.{u} (U C))
 include hC hI hcof hW
 
 /-- Let `I` be a second simplicial model structure with the same weak equivalences and with more
-cofibrations. Then the nerves of the bifibrant objects of the two structures are categorically
-equivalent, by a functor which is compatible with every map `Φ` into an ∞-category which is defined
-on the objects bifibrant for at least one of the two structures and inverts weak equivalences. -/
-theorem exists_nerve_equivalence_of_modelStructures :
+cofibrations. Then there is a categorical equivalence `f : N(C°) ⟶ N(C°_I)` between the nerves of
+the bifibrant objects of the two structures. Every `x` in `C°` has a weak equivalence to `f x`, and
+`f` is compatible with every map `Φ` into an ∞-category which is defined on the objects bifibrant
+for at least one of the two structures and inverts weak equivalences. -/
+theorem exists_nerve_equivalence_and_weakEquivalence_of_modelStructures :
     ∃ f : nerve (BifibrantCategory C) ⟶ nerve (BifibrantCategory (WithModel C I)),
-      categoricalEquivalences f ∧ ∀ {T : SSet.{max u v}} [T.Quasicategory]
-        (Φ : nerve (EitherBifibrant C I) ⟶ T), InvertsWeakEquivalences Φ →
-          AreHomotopic (enrichedNerveMap (firstInclusion C I) ≫ Φ)
-            (f ≫ enrichedNerveMap (secondInclusion C I) ≫ Φ) := by
+      categoricalEquivalences f ∧
+        (∀ x : (nerve (BifibrantCategory C)) _⦋0⦌,
+          ∃ s : ForgetEnrichment.of V (simplicialNerveVertexEquiv (U (BifibrantCategory C)) x).val ⟶
+            ForgetEnrichment.of V (C := C) (simplicialNerveVertexEquiv
+              (U (BifibrantCategory (WithModel C I))) (f.app _ x)).val, WeakEquivalence s) ∧
+        ∀ {T : SSet.{max u v}} [T.Quasicategory]
+          (Φ : nerve (EitherBifibrant C I) ⟶ T), InvertsWeakEquivalences Φ →
+            AreHomotopic (enrichedNerveMap (firstInclusion C I) ≫ Φ)
+              (f ≫ enrichedNerveMap (secondInclusion C I) ≫ Φ) := by
   let q := isQuillenAdjunction hcof hW
   let A := enrichedAdjunction C I
   have := isEquivalence_leftDerived hcof hW
   obtain ⟨f, g, ⟨K, hK⟩, -⟩ := exists_originalDerivedTransitions q A hC hI
   let e := simplifyNerveLift (nerve (BifibrantCategory C))
   let d := simplifyNerveLift (nerve (BifibrantCategory (WithModel C I)))
-  refine ⟨e.inv ≫ f ≫ d.hom, ?_, fun {T} _ Φ hΦ ↦ ?_⟩
+  refine ⟨e.inv ≫ f ≫ d.hom, ?_, fun x ↦ ?_, fun {T} _ Φ hΦ ↦ ?_⟩
   · have hf := categoricalEquivalences_of_isAssociatedLeft q A hC hI ⟨K, hK⟩
     exact ((categoricalEquivalences.cancel_left_of_respectsIso e.inv _).2
       ((categoricalEquivalences.cancel_right_of_respectsIso f d.hom).2 hf))
+  · let M := correspondence (toWithModel C I)
+    let R := enrichedNerveMap (collageFunctor C I)
+    have hs : e.inv ≫ M.sourceInclusion ≫ R = enrichedNerveMap (firstInclusion C I) :=
+      (congrArg (fun k ↦ e.inv ≫ k ≫ R) (correspondence_sourceInclusion _)).trans sourceMap_comp
+    have ht : e.inv ≫ (f ≫ M.targetInclusion) ≫ R =
+        (e.inv ≫ f ≫ d.hom) ≫ enrichedNerveMap (secondInclusion C I) := by
+      refine (congrArg (fun k ↦ e.inv ≫ (f ≫ k) ≫ R) (correspondence_targetInclusion _)).trans ?_
+      have h₁ := congrArg (fun k ↦ (e.inv ≫ f) ≫ k) (targetMap_comp (C := C) (I := I))
+      simpa only [Category.assoc] using h₁
+    have transport {a a' b b' : U C} (ha : a = a') (hb : b = b')
+        (h : ∃ s : a ⟶ b, WeakEquivalence s) : ∃ s : a' ⟶ b', WeakEquivalence s := by
+      subst ha hb
+      exact h
+    exact transport
+      (congrArg (fun k ↦ (simplicialNerveVertexEquiv (U (EitherBifibrant C I)) (k.app _ x)).val) hs)
+      (congrArg (fun k ↦ (simplicialNerveVertexEquiv (U (EitherBifibrant C I)) (k.app _ x)).val) ht)
+      ⟨_, (weakEquivalence_withModel_iff hW _).2
+        (weakEquivalence_of_cocartesianCylinder q A hC hI K hK (e.inv.app _ x))⟩
   · let M := correspondence (toWithModel C I)
     let Ψ : M.total ⟶ T := enrichedNerveMap (collageFunctor C I) ≫ Φ
     let H : SSet.Homotopy (M.sourceInclusion ≫ Ψ) ((f ≫ M.targetInclusion) ≫ Ψ) :=
@@ -327,6 +351,20 @@ theorem exists_nerve_equivalence_of_modelStructures :
       have h₁ := congrArg (fun k ↦ (e.inv ≫ f) ≫ k ≫ Φ) (targetMap_comp (C := C) (I := I))
       exact (comp_regroup _ _ _ _ _).trans (h₁.trans (comp_regroup' _ _ _ _ _))
     exact ht ▸ hs ▸ h
+
+/-- Let `I` be a second simplicial model structure with the same weak equivalences and with more
+cofibrations. Then the nerves of the bifibrant objects of the two structures are categorically
+equivalent, by a functor which is compatible with every map `Φ` into an ∞-category which is defined
+on the objects bifibrant for at least one of the two structures and inverts weak equivalences. -/
+theorem exists_nerve_equivalence_of_modelStructures :
+    ∃ f : nerve (BifibrantCategory C) ⟶ nerve (BifibrantCategory (WithModel C I)),
+      categoricalEquivalences f ∧ ∀ {T : SSet.{max u v}} [T.Quasicategory]
+        (Φ : nerve (EitherBifibrant C I) ⟶ T), InvertsWeakEquivalences Φ →
+          AreHomotopic (enrichedNerveMap (firstInclusion C I) ≫ Φ)
+            (f ≫ enrichedNerveMap (secondInclusion C I) ≫ Φ) :=
+  let ⟨f, hf, _, h⟩ := exists_nerve_equivalence_and_weakEquivalence_of_modelStructures
+    hC hI hcof hW
+  ⟨f, hf, h⟩
 
 /-- **The principle of HTT Remark 4.2.4.5.** Let `Φ` be a map into an ∞-category which is defined on
 the objects bifibrant for at least one of the two model structures and which inverts weak
