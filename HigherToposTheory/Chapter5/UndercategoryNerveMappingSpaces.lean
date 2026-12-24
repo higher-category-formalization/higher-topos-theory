@@ -7,6 +7,7 @@ import all HigherToposTheory.Chapter5.CoherentNerveTriangles
 import all HigherToposTheory.Chapter5.UndercategoryTriangles
 import all HigherToposTheory.Chapter1.SpacesComponents
 import all HigherToposTheory.Chapter5.AdjointMappingSpaceDiagrams
+import HigherToposTheory.Chapter2.CartesianFiberSequences
 import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 
 /-!
@@ -267,6 +268,39 @@ theorem exists_equivalence_leftMappingSpace_undercategoryVertex [C.Quasicategory
   · exact (congrArg (fun m ↦ opEdgeMap m ≫ (nerveIsoOp i).hom) hψ).trans
       (opEdgeMap_nerveIsoEdge i ψ)
   · exact congrArg (fun m ↦ toKanHomotopyCategory.map (m ≫ k)) (const_eHomEquiv ψ).symm
+
+/-- The homotopy of a map `t` from `p` to `φ` with underlying arrow `ψ` starts at `φ` and ends at
+`ψ ∘ p`. -/
+theorem undercategoryHomotopy_endpoints [C.Quasicategory] {p : x ⟶ y} {φ : x ⟶ z}
+    [hyz : (y ⟶[SSet.{u}] z).KanComplex] [hxz : (x ⟶[SSet.{u}] z).KanComplex]
+    (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace (undercategoryVertex (nerveIsoEdge i p))
+      (undercategoryVertex (nerveIsoEdge i φ))) (ψ : y ⟶ z)
+    (hψ : leftMappingSpaceEdge t ≫ simplicialUndercategoryProjection _ =
+      SSet.yonedaEquiv.symm (nerveIsoEdge i ψ).edge) :
+    stdSimplex.δ (1 : Fin 2) ≫ undercategoryHomotopy i t =
+        SSet.const ((eHomEquiv SSet.{u} φ).app (op ⦋0⦌) PUnit.unit) ∧
+      stdSimplex.δ (0 : Fin 2) ≫ undercategoryHomotopy i t =
+        (SSet.const ((eHomEquiv SSet.{u} ψ).app (op ⦋0⦌) PUnit.unit) :
+          (Δ[0] : SSet.{u}) ⟶ (y ⟶[SSet.{u}] z)) ≫ eHomWhiskerRight SSet.{u} p z := by
+  obtain ⟨E, k, q, hq, hk, hkq⟩ := exists_replacement_by_kanFibration (eHomWhiskerRight SSet.{u} p z)
+  obtain ⟨Θ, hΘ, -, H⟩ := exists_equivalence_leftMappingSpace_undercategoryVertex i p φ
+    (hyz := hyz) (hxz := hxz) hk hkq
+  let w : (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z) :=
+    SSet.const ((eHomEquiv SSet.{u} φ).app (op ⦋0⦌) PUnit.unit)
+  have := kanFibration_pullback_snd q w
+  have := kanComplex_point.{u}
+  have : (pullback q w).KanComplex := isFibrant_of_fibration (pullback.snd q w)
+  have := quasicategory_simplicialUndercategory
+    (SSet.const (i.hom.app (op ⦋0⦌) (simplicialNerveVertex x)) : (Δ[0] : SSet.{u}) ⟶ C)
+  have : (leftMappingSpace (undercategoryVertex (nerveIsoEdge i p))
+      (undercategoryVertex (nerveIsoEdge i φ))).KanComplex := leftMappingSpace_kanComplex _ _
+  obtain ⟨P, hP⟩ := exists_map_eq_of_categoricalEquivalences hΘ t
+  obtain ⟨e, e₁, e₀, he⟩ := (H P t ψ hψ).1 hP
+  constructor
+  · rw [← he, ← Category.assoc, e₁, Category.assoc, pullback.condition, ← Category.assoc]
+    exact (congrArg (· ≫ w) (stdSimplex.isTerminalObj₀.hom_ext _ (𝟙 _))).trans (Category.id_comp _)
+  · rw [← he, ← Category.assoc, e₀, Category.assoc]
+    exact congrArg (_ ≫ ·) hkq
 
 end
 

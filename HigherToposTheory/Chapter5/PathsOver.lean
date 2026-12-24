@@ -321,4 +321,18 @@ theorem pathOver_iff_map_eq {r : Q ⟶ M} [Fibration r] {w : (Δ[0] : SSet.{u}) 
     rw [Category.assoc, pullback.condition, ← Category.assoc]
     exact congrArg (· ≫ w) (stdSimplex.isTerminalObj₀.hom_ext _ _)
 
+/-- An equivalence of Kan complexes meets every path component. -/
+theorem exists_map_eq_of_categoricalEquivalences {K L : SSet.{u}} [K.KanComplex] [L.KanComplex]
+    {f : K ⟶ L} (hf : categoricalEquivalences f) (y : (Δ[0] : SSet.{u}) ⟶ L) :
+    ∃ x : (Δ[0] : SSet.{u}) ⟶ K,
+      toKanHomotopyCategory.map (x ≫ f) = toKanHomotopyCategory.map y := by
+  have : IsIso (toKanHomotopyCategory.map f) := (isIso_toKanHomotopyCategory_map_iff_of_kan _).2
+    ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1 hf)
+  obtain ⟨c, hc⟩ := (localizedSimplexEquiv toKanHomotopyCategory ⦋0⦌ K).surjective
+    (toKanHomotopyCategory.map y ≫ inv (toKanHomotopyCategory.map f))
+  obtain ⟨x, rfl⟩ := π₀.mk_surjective c
+  refine ⟨SSet.yonedaEquiv.symm x, ?_⟩
+  rw [Functor.map_comp, ← localizedSimplexEquiv_vertex]
+  exact (congrArg (· ≫ _) hc).trans (by simp)
+
 end HigherToposTheory

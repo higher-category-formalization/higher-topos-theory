@@ -47,6 +47,16 @@ private theorem categoricalEquivalences_of_anodyne {X Y : SSet.{u}} [X.KanComple
     (homotopyInverse_of_anodyne_comparison (i := 𝟙 X) (anodyneExtensions.id_mem X) hi i
       (Category.id_comp i))
 
+/-- A map of Kan complexes is an equivalence followed by a Kan fibration. -/
+theorem exists_replacement_by_kanFibration {H B : SSet.{u}} [H.KanComplex] [B.KanComplex]
+    (f : H ⟶ B) : ∃ (E : SSet.{u}) (k : H ⟶ E) (p : E ⟶ B),
+      Fibration p ∧ categoricalEquivalences k ∧ k ≫ p = f := by
+  let F := factorizationData SSet.modelCategoryQuillen.J.{u}.rlp.llp
+    SSet.modelCategoryQuillen.J.rlp f
+  have : Fibration F.p := (SSet.modelCategoryQuillen.fibration_iff _).2 F.hp
+  have : F.Z.KanComplex := isFibrant_of_fibration F.p
+  exact ⟨F.Z, F.i, F.p, inferInstance, categoricalEquivalences_of_anodyne F.hi, F.fac⟩
+
 /-- **Uniqueness of the replacement by a Kan fibration.** Let `k : H ⟶ E` and `l : H ⟶ G` be
 homotopy equivalences of Kan complexes over a Kan complex `B`, where `E` and `G` are Kan fibrations
 over `B`. There is a homotopy equivalence `d : E ⟶ G` over `B` such that `k ≫ d` is homotopic to
