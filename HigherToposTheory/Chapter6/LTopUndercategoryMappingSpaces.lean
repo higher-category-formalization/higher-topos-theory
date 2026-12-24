@@ -673,8 +673,8 @@ theorem component_eq_iff_exists_matchesSections {X : SSet.{u + 1}} {U V : X _⦋
     exact h₂.2 (hγ'.congr (hγ.unique (isFinal_overcategoryVertex_id U) (h₁.1 rfl)))
 
 /-- **The points are separated.** If a map `σ` from `π*` to `ρ*` in the undercategory of `LTop` at
-`X` matches the sections `1 ⟶ ρ*(V) ⟶ ρ*(U)` given by two arrows `a` and `a'` from `V` to `U`, then `a`
-and `a'` are homotopic. -/
+`X` matches the sections `1 ⟶ ρ*(V) ⟶ ρ*(U)` given by two arrows `a` and `a'` from `V` to
+`U`, then `a` and `a'` are homotopic. -/
 theorem homMk_eq_of_matchesSections {X : SSet.{u + 1}} {U V : X _⦋0⦌}
     [(simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
     [(simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory]
