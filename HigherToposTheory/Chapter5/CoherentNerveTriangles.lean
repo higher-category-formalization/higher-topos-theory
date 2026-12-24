@@ -32,6 +32,19 @@ private theorem pathSet_ext {J : Type u} [LinearOrder J] {i j : SimplicialThicke
   have : Quiver.IsThin (i ⟶ j) := inferInstanceAs (Quiver.IsThin (SimplicialThickening.Path _ _))
   nerve.ext_of_isThin (C := i ⟶ j) (n := op ⦋k⦌) (funext fun l ↦ SimplicialThickening.Path.ext (h l))
 
+private theorem left_mem_pathSet {J : Type u} [LinearOrder J] {i j : SimplicialThickening J}
+    {k : ℕ} (x : (i ⟶[SSet.{u}] j) _⦋k⦌) (l : Fin (k + 1)) : i.as ∈ pathSet x l :=
+  SimplicialThickening.Path.left _
+
+private theorem right_mem_pathSet {J : Type u} [LinearOrder J] {i j : SimplicialThickening J}
+    {k : ℕ} (x : (i ⟶[SSet.{u}] j) _⦋k⦌) (l : Fin (k + 1)) : j.as ∈ pathSet x l :=
+  SimplicialThickening.Path.right _
+
+private theorem le_of_mem_pathSet {J : Type u} [LinearOrder J] {i j : SimplicialThickening J}
+    {k : ℕ} {x : (i ⟶[SSet.{u}] j) _⦋k⦌} {l : Fin (k + 1)} {t : J} (h : t ∈ pathSet x l) :
+    i.as ≤ t ∧ t ≤ j.as :=
+  ⟨SimplicialThickening.Path.left_le _ _ h, SimplicialThickening.Path.le_right _ _ h⟩
+
 private theorem pathSet_eqToHom {J : Type u} [LinearOrder J] {i j i' j' : SimplicialThickening J}
     (hi : i = i') (hj : j = j') {k : ℕ} (x : (i ⟶[SSet.{u}] j) _⦋k⦌) (l : Fin (k + 1)) :
     pathSet ((eqToHom (by rw [hi, hj]) : (i ⟶[SSet.{u}] j) ⟶ (i' ⟶[SSet.{u}] j')).app
@@ -167,6 +180,98 @@ private theorem face_one_tetra : (T).map (SimplexCategory.δ (1 : Fin 4)) ≫ te
     · intro h
       refine Or.inl ⟨_, ⟨_, h, rfl⟩, ?_⟩
       fin_cases t <;> rfl
+
+/-- A path between equal or consecutive vertices. -/
+private theorem pathSet_eq_pair {n : ℕ} {i j : (T).obj ⦋n⦌} {a b : Fin (n + 1)}
+    (hi : i = ⟨⟨a⟩⟩) (hj : j = ⟨⟨b⟩⟩) (h : b.val ≤ a.val + 1) {k : ℕ}
+    (x : (i ⟶[SSet.{u}] j) _⦋k⦌) (l : Fin (k + 1)) : pathSet x l = {⟨a⟩, ⟨b⟩} := by
+  subst hi hj
+  ext ⟨t⟩
+  constructor
+  · intro ht
+    obtain ⟨h₁, h₂⟩ := le_of_mem_pathSet ht
+    replace h₁ : a.val ≤ t.val := h₁
+    replace h₂ : t.val ≤ b.val := h₂
+    rcases (show t = a ∨ t = b by rw [Fin.ext_iff, Fin.ext_iff]; omega) with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · rintro (h | h)
+    · rw [h]
+      exact left_mem_pathSet x l
+    · rw [Set.mem_singleton_iff.1 h]
+      exact right_mem_pathSet x l
+
+private theorem pathSet_comp {J : Type u} [LinearOrder J] {i j r : SimplicialThickening J} {k : ℕ}
+    (x : (i ⟶[SSet.{u}] j) _⦋k⦌) (y : (j ⟶[SSet.{u}] r) _⦋k⦌) (l : Fin (k + 1)) :
+    pathSet ((eComp SSet.{u} i j r).app (op ⦋k⦌) (x, y)) l = pathSet x l ∪ pathSet y l := rfl
+
+private theorem mem_pathSet_whisker {J : Type u} [LinearOrder J] {i j r : SimplicialThickening J}
+    {X : SSet.{u}} (f : X ⟶ (i ⟶[SSet.{u}] j)) {k : ℕ} (x : X _⦋k⦌)
+    (e : ForgetEnrichment.of SSet.{u} j ⟶ ForgetEnrichment.of SSet.{u} r) (l : Fin (k + 1)) :
+    j.as ∈ pathSet ((f ≫ eHomWhiskerLeft SSet.{u} (ForgetEnrichment.of SSet.{u} i) e).app
+      (op ⦋k⦌) x) l :=
+  Or.inl (right_mem_pathSet (f.app (op ⦋k⦌) x) l)
+
+/-- The arrow from the vertex `1` to the vertex `2` of the triangle. -/
+private abbrev lastArrow : 𝟙_ SSet.{u} ⟶
+    ((⟨⟨1⟩⟩ : (T).obj ⦋2⦌) ⟶[SSet.{u}] (⟨⟨2⟩⟩ : (T).obj ⦋2⦌)) :=
+  SimplicialThickening.pathVertex (by decide +revert)
+
+private abbrev thinTriangle : (T).obj ⦋2⦌ ⟶ (T).obj ⦋2⦌ :=
+  appendEnrichedOrdinalArrow ((T).map (SimplexCategory.δ (2 : Fin 3)))
+    (ForgetEnrichment.homOf SSet.{u} lastArrow)
+
+private theorem thinTriangle_obj (i : (T).obj ⦋2⦌) : thinTriangle.obj i = i := by
+  obtain ⟨⟨i⟩⟩ := i
+  by_cases h : i = 2
+  · subst h
+    exact appendEnrichedOrdinalArrow_last _ _
+  · refine (appendEnrichedOrdinalArrow_obj_of_ne_last _ _ (fun h' ↦ h
+      (congrArg (fun j : (T).obj ⦋2⦌ ↦ j.as.down) h'))).trans ?_
+    fin_cases i
+    · rfl
+    · rfl
+    · exact absurd rfl h
+
+private theorem one_mem_thinTriangle {k : ℕ}
+    (x : ((⟨⟨0⟩⟩ : (T).obj ⦋2⦌) ⟶[SSet.{u}] (⟨⟨2⟩⟩ : (T).obj ⦋2⦌)) _⦋k⦌) (l : Fin (k + 1)) :
+    ⟨1⟩ ∈ pathSet ((thinTriangle.map _ _).app (op ⦋k⦌) x) l := by
+  have h := appendEnrichedOrdinalArrow_map_last ((T).map (SimplexCategory.δ (2 : Fin 3)))
+    (ForgetEnrichment.homOf SSet.{u} lastArrow) (i := ⟨⟨0⟩⟩)
+    (fun h' ↦ absurd (congrArg (fun j : (T).obj ⦋2⦌ ↦ j.as.down) h') (by decide))
+  replace h := h.trans (Category.assoc _ _ _).symm
+  have h' := congrArg (fun f ↦ pathSet (f.app (op ⦋k⦌) x) l) h
+  have h₁ := pathSet_eqToHom (thinTriangle_obj ⟨⟨0⟩⟩) (thinTriangle_obj ⟨⟨2⟩⟩)
+    ((thinTriangle.map _ _).app (op ⦋k⦌) x) l
+  rw [← h₁]
+  refine (Set.ext_iff.1 h' ⟨1⟩).2 ?_
+  exact mem_pathSet_whisker _ x _ l
+
+/-- The face opposite to `0` only depends on the edges of the triangle. -/
+private theorem face_zero_tetra : (T).map (SimplexCategory.δ (0 : Fin 4)) ≫ tetra.{u} =
+    thinTriangle := by
+  have h₀ (i : (T).obj ⦋2⦌) : ((T).map (SimplexCategory.δ (0 : Fin 4)) ≫ tetra.{u}).obj i = i := by
+    obtain ⟨⟨i⟩⟩ := i
+    fin_cases i <;> rfl
+  refine thickening_functor_ext (fun i ↦ (h₀ i).trans (thinTriangle_obj i).symm) fun i j k x l ↦ ?_
+  obtain ⟨⟨i⟩⟩ := i
+  obtain ⟨⟨j⟩⟩ := j
+  by_cases h : j.val ≤ i.val + 1
+  · exact (pathSet_eq_pair (h₀ _) (h₀ _) h _ l).trans
+      (pathSet_eq_pair (thinTriangle_obj _) (thinTriangle_obj _) h _ l).symm
+  · obtain ⟨rfl, rfl⟩ := (by decide : ∀ i j : Fin 3, ¬j.val ≤ i.val + 1 → i = 0 ∧ j = 2) i j h
+    have key (I : Set (ULift.{u} (Fin 3))) (h₀ : ⟨0⟩ ∈ I) (h₁ : ⟨1⟩ ∈ I) (h₂ : ⟨2⟩ ∈ I) :
+        I = Set.univ := by
+      refine Set.eq_univ_of_forall fun ⟨t⟩ ↦ ?_
+      fin_cases t <;> assumption
+    refine (key _ ?_ ?_ ?_).trans (key _ ?_ (one_mem_thinTriangle x l) ?_).symm
+    · exact left_mem_pathSet _ l
+    · exact Or.inr ⟨rfl, ⟨_, left_mem_pathSet _ l, rfl⟩, ⟨_, right_mem_pathSet _ l, rfl⟩⟩
+    · exact right_mem_pathSet _ l
+    · have h := left_mem_pathSet ((thinTriangle.map _ _).app (op ⦋k⦌) x) l
+      rwa [congrArg SimplicialThickening.as (thinTriangle_obj ⟨⟨0⟩⟩)] at h
+    · have h := right_mem_pathSet ((thinTriangle.map _ _).app (op ⦋k⦌) x) l
+      rwa [congrArg SimplicialThickening.as (thinTriangle_obj ⟨⟨2⟩⟩)] at h
 
 end
 
