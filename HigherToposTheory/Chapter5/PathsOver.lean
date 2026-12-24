@@ -1,6 +1,13 @@
 module
 
-public import HigherToposTheory.Chapter5.KanFibrationsOver
+public import HigherToposTheory.Chapter2.SimplicialFactorizations
+public import LeanFormalizations.Quasicategories.KanPullbackCospans
+public import LeanFormalizations.Quasicategories.KanReplacement
+public import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
+import HigherToposTheory.Chapter2.CartesianFiberSequences
+import HigherToposTheory.Chapter4.RelativeColimitInvariance
+import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
+import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
@@ -92,6 +99,14 @@ private theorem δ_assoc {K L N P : SSet.{u}} {a : K ⟶ L} {b : L ⟶ N} {c : K
 /-- The constant edge at a point. -/
 abbrev constPath (w : (Δ[0] : SSet.{u}) ⟶ M) : (Δ[1] : SSet.{u}) ⟶ M :=
   stdSimplex.σ (0 : Fin 1) ≫ w
+
+theorem δ_zero_constPath (w : (Δ[0] : SSet.{u}) ⟶ M) :
+    stdSimplex.δ (0 : Fin 2) ≫ constPath w = w := by
+  rw [← Category.assoc, δ_zero_σ, Category.id_comp]
+
+theorem δ_one_constPath (w : (Δ[0] : SSet.{u}) ⟶ M) :
+    stdSimplex.δ (1 : Fin 2) ≫ constPath w = w := by
+  rw [← Category.assoc, δ_one_σ, Category.id_comp]
 
 /-- The points `x` and `y` of `Q` are joined by an edge over the edge `γ` of the base. -/
 @[expose] def PathOver (r : Q ⟶ M) (γ : (Δ[1] : SSet.{u}) ⟶ M) (x y : (Δ[0] : SSet.{u}) ⟶ Q) :
@@ -215,6 +230,28 @@ theorem exists_pathOver_of_target (r : Q ⟶ M) [Fibration r] {γ : (Δ[1] : SSe
   have := rightAnodyneExtensions_terminalEndpoint r ((isRightFibration_iff_rightFibrations r).1 this)
   have sq : CommSq y (stdSimplex.δ (0 : Fin 2)) r γ := ⟨h.symm⟩
   exact ⟨_, sq.lift, rfl, sq.fac_left, sq.fac_right⟩
+
+/-- A trivial Kan fibration lifts an edge of the base with prescribed endpoints. -/
+theorem pathOver_of_trivialKanFibrations {r : Q ⟶ M} (hr : trivialKanFibrations r)
+    {γ : (Δ[1] : SSet.{u}) ⟶ M} {x y : (Δ[0] : SSet.{u}) ⟶ Q}
+    (h₁ : stdSimplex.δ (1 : Fin 2) ≫ γ = x ≫ r) (h₀ : stdSimplex.δ (0 : Fin 2) ≫ γ = y ≫ r) :
+    PathOver r γ x y := by
+  let b := boundaryOneOfVertices (SSet.yonedaEquiv x) (SSet.yonedaEquiv y)
+  have face (i : Fin 2) : boundary.ι i ≫ b = if i = 0 then y else x :=
+    boundaryOneOfVertices_face x y i
+  have : HasLiftingProperty (boundary 1).ι r := (trivialKanFibrations_iff _).1 hr 1
+  have sq : CommSq b (boundary 1).ι r γ := ⟨by
+    apply boundary.hom_ext
+    intro i
+    rw [← Category.assoc, face, ← Category.assoc, boundary.ι_ι]
+    fin_cases i
+    · exact h₀.symm
+    · exact h₁.symm⟩
+  refine ⟨sq.lift, ?_, ?_, sq.fac_right⟩
+  · rw [← boundary.ι_ι, Category.assoc, sq.fac_left, face]
+    rfl
+  · rw [← boundary.ι_ι, Category.assoc, sq.fac_left, face]
+    rfl
 
 /-! ### Fibres -/
 

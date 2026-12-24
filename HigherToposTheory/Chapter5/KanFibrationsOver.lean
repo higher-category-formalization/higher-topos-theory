@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter5.PathsOver
 public import LeanFormalizations.Quasicategories.KanPullbackCospans
 public import LeanFormalizations.Quasicategories.KanReplacement
 public import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
@@ -49,12 +50,13 @@ private theorem categoricalEquivalences_of_anodyne {X Y : SSet.{u}} [X.KanComple
 /-- **Uniqueness of the replacement by a Kan fibration.** Let `k : H ⟶ E` and `l : H ⟶ G` be
 homotopy equivalences of Kan complexes over a Kan complex `B`, where `E` and `G` are Kan fibrations
 over `B`. There is a homotopy equivalence `d : E ⟶ G` over `B` such that `k ≫ d` is homotopic to
-`l`. -/
+`l`. At each point of `H` the two maps are joined by an edge over a constant path. -/
 theorem exists_equivalence_over_of_replacements {H E G B : SSet.{u}} [H.KanComplex] [B.KanComplex]
     {p : E ⟶ B} {q : G ⟶ B} [Fibration p] [Fibration q] {k : H ⟶ E} {l : H ⟶ G}
     (hk : categoricalEquivalences k) (hl : categoricalEquivalences l) (h : k ≫ p = l ≫ q) :
     ∃ d : E ⟶ G, categoricalEquivalences d ∧ d ≫ q = p ∧
-      toKanHomotopyCategory.map (k ≫ d) = toKanHomotopyCategory.map l := by
+      toKanHomotopyCategory.map (k ≫ d) = toKanHomotopyCategory.map l ∧
+      ∀ v : (Δ[0] : SSet.{u}) ⟶ H, PathOver q (constPath (v ≫ k ≫ p)) (v ≫ k ≫ d) (v ≫ l) := by
   have : E.KanComplex := isFibrant_of_fibration p
   have : G.KanComplex := isFibrant_of_fibration q
   have := kanFibration_pullback_fst p q
@@ -73,10 +75,12 @@ theorem exists_equivalence_over_of_replacements {H E G B : SSet.{u}} [H.KanCompl
     categoricalEquivalences.of_precomp _ _ hi (by rwa [h₁])
   have e₂ : categoricalEquivalences (F.p ≫ pullback.snd p q) :=
     categoricalEquivalences.of_precomp _ _ hi (by rwa [h₂])
-  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations (trivialKanFibrations_of_equivalence e₁)
+  have ht := trivialKanFibrations_of_equivalence e₁
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations ht
   have hs' : categoricalEquivalences s :=
     categoricalEquivalences.of_postcomp _ _ e₁ (by rw [hs]; exact categoricalEquivalences.id_mem _)
-  refine ⟨s ≫ F.p ≫ pullback.snd p q, categoricalEquivalences.comp_mem _ _ hs' e₂, ?_, ?_⟩
+  refine ⟨s ≫ F.p ≫ pullback.snd p q, categoricalEquivalences.comp_mem _ _ hs' e₂, ?_, ?_,
+    fun v ↦ ?_⟩
   · rw [Category.assoc, Category.assoc, ← pullback.condition]
     simpa only [Category.assoc, Category.id_comp] using congrArg (· ≫ p) hs
   · have : IsIso (toKanHomotopyCategory.map (F.p ≫ pullback.fst p q)) :=
@@ -86,6 +90,14 @@ theorem exists_equivalence_over_of_replacements {H E G B : SSet.{u}} [H.KanCompl
       rw [← cancel_mono (toKanHomotopyCategory.map (F.p ≫ pullback.fst p q)), ← Functor.map_comp,
         ← Functor.map_comp, h₁, Category.assoc, hs, Category.comp_id]
     rw [← Category.assoc, Functor.map_comp, h₃, ← Functor.map_comp, h₂]
+  · have h₄ : PathOver (F.p ≫ pullback.fst p q) (constPath (v ≫ k)) (v ≫ k ≫ s) (v ≫ F.i) :=
+      pathOver_of_trivialKanFibrations ht
+        (by rw [δ_one_constPath, Category.assoc, Category.assoc, hs, Category.comp_id])
+        (by rw [δ_zero_constPath, Category.assoc, h₁])
+    have h₅ := h₄.map (r' := q) (g := F.p ≫ pullback.snd p q) (m := p)
+      (by rw [Category.assoc, Category.assoc, pullback.condition])
+    simp only [Category.assoc, h₂] at h₅ ⊢
+    exact h₅
 
 /-- Homotopy equivalent Kan fibrations over `B` have homotopy equivalent pullbacks. -/
 theorem categoricalEquivalences_pullbackMap_of_kanFibrations {E G B T : SSet.{u}} [B.KanComplex]
