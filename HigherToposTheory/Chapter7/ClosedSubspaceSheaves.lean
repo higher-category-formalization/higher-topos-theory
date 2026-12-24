@@ -7,6 +7,7 @@ import HigherToposTheory.Chapter2.MinimalModels
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
+import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.MonomorphismCriteria
 import HigherToposTheory.Chapter6.SquareShapeComparison
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
@@ -358,34 +359,6 @@ private theorem cylinderEdge_preCylinder {A B D : SSet.{u}} (h : A ⊗ Δ[1] ⟶
     _ = p ≫ g := by rw [Category.assoc, hG, lift_fst_assoc]
     _ = _ := Category.assoc _ _ _
 
-/-- A cylinder whose two ends lie in a full subcategory lies in it. -/
-private theorem exists_cylinder_lift {A E : SSet.{u}} (P : ObjectProperty A.HomotopyCategory)
-    (K : E ⊗ Δ[1] ⟶ A) (g₀ g₁ : E ⟶ (fullSubcategory A P : SSet.{u}))
-    (h₀ : ι₀ ≫ K = g₀ ≫ (fullSubcategory A P).ι) (h₁ : ι₁ ≫ K = g₁ ≫ (fullSubcategory A P).ι) :
-    ∃ K' : E ⊗ Δ[1] ⟶ (fullSubcategory A P : SSet.{u}),
-      K' ≫ (fullSubcategory A P).ι = K ∧ ι₀ ≫ K' = g₀ ∧ ι₁ ≫ K' = g₁ := by
-  have hK : Subcomplex.range K ≤ fullSubcategory A P := by
-    refine range_le_fullSubcategory_of_vertices _ _ fun z ↦ (mem_fullSubcategory_obj_zero _ _).1 ?_
-    rcases IrreducibleSpaceShape.intervalCases z with hz | hz <;> rw [hz]
-    · exact (ConcreteCategory.congr_hom (congr_app h₀ (op ⦋0⦌)) z.1).symm ▸
-        (g₀.app (op ⦋0⦌) z.1).property
-    · exact (ConcreteCategory.congr_hom (congr_app h₁ (op ⦋0⦌)) z.1).symm ▸
-        (g₁.app (op ⦋0⦌) z.1).property
-  refine ⟨Subcomplex.lift K hK, Subcomplex.lift_ι _ _, ?_, ?_⟩ <;>
-    apply (cancel_mono (fullSubcategory A P).ι).1
-  · rw [Category.assoc, Subcomplex.lift_ι, h₀]
-  · rw [Category.assoc, Subcomplex.lift_ι, h₁]
-
-/-- The inclusion of a full subcategory reflects equivalences. -/
-private theorem isIso_homMk_of_fullSubcategory {A : SSet.{u}} [A.Quasicategory]
-    (P : ObjectProperty A.HomotopyCategory) {x y : (fullSubcategory A P : SSet.{u}) _⦋0⦌}
-    (e : SSet.Edge x y) (h : IsIso (HomotopyCategory.homMk (e.map (fullSubcategory A P).ι))) :
-    IsIso (HomotopyCategory.homMk e) :=
-  have := (isFullyFaithful_fullSubcategory_ι P).ordinary.some.reflectsIsomorphisms
-  have : IsIso ((SSet.mapHomotopyCategory (fullSubcategory A P).ι).map
-    (HomotopyCategory.homMk e)) := h
-  isIso_of_reflects_iso _ (SSet.mapHomotopyCategory (fullSubcategory A P).ι)
-
 /-- On sheaves which are trivial on `U`, restriction to the closed complement of `U` followed by
 direct image is naturally equivalent to the identity, by the restrictions
 `F(V ∪ U) ⟶ F(V)`. -/
@@ -407,14 +380,15 @@ theorem functionSpaceIsoClass_closedRestriction_closedDirectImage [C.Quasicatego
       ι₁_nerveNatTransCylinder, show nerveMap (𝟭 (Opens X)ᵒᵖ) = 𝟙 _ from rfl, pre_id,
       NatTrans.id_app, Category.id_comp]
     exact Category.comp_id j
-  obtain ⟨K', hK', h₀', h₁'⟩ := exists_cylinder_lift _ K (_ ≫ (sheavesTrivialOn C U).ι)
-    (_ ≫ (sheavesTrivialOn C U).ι) (h₀.trans (Category.assoc _ _ _).symm)
-      (h₁.trans (Category.assoc _ _ _).symm)
-  obtain ⟨K'', hK'', h₀'', h₁''⟩ := exists_cylinder_lift _ K' _ _ h₀' h₁'
+  obtain ⟨K', hK', h₀', h₁'⟩ := SliceClassification.exists_cylinder_lift ⟨_, rfl⟩ K
+    (_ ≫ (sheavesTrivialOn C U).ι) (_ ≫ (sheavesTrivialOn C U).ι)
+      (h₀.trans (Category.assoc _ _ _).symm) (h₁.trans (Category.assoc _ _ _).symm)
+  obtain ⟨K'', hK'', h₀'', h₁''⟩ := SliceClassification.exists_cylinder_lift ⟨_, rfl⟩ K' _ _ h₀' h₁'
   rw [← h₀'', ← h₁'']
   refine functionSpaceIsoClass_eq_of_cylinder K'' fun F ↦
     (isIso_homMk_iff_nonempty_invStruct _).1
-      (isIso_homMk_of_fullSubcategory _ _ (isIso_homMk_of_fullSubcategory _ _ ?_))
+      (SliceClassification.isIso_homMk_of_fullSubcategory_ι ⟨_, rfl⟩ _
+        (SliceClassification.isIso_homMk_of_fullSubcategory_ι ⟨_, rfl⟩ _ ?_))
   refine (LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff _).2 fun a ↦ ?_
   obtain ⟨V, rfl⟩ := nerveVertex_surjective a
   have hF := (mem_sheavesTrivialOn_iff F.val).1 F.property

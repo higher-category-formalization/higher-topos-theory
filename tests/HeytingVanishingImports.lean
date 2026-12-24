@@ -65,7 +65,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.IsStronglyConnectiveIn.restrict
   , ``HigherToposTheory.isStronglyConnective_iff_in_top
   , ``HigherToposTheory.IsHeytingKanSheaf.transport
-  , ``HigherToposTheory.IsStronglyConnectiveIn.isLocallyConnective
+  , ``HigherToposTheory.IsStronglyConnectiveIn.isLocallyKanConnective
   , ``HigherToposTheory.IsLocallyKanConnective.isStronglyConnectiveIn_sub
   , ``HigherToposTheory.IsLocallyKanConnective.isStronglyConnective_sub
   , ``HigherToposTheory.constantSheafOnSingleton

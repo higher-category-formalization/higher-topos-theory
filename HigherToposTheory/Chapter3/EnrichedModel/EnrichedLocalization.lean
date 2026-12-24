@@ -6,8 +6,8 @@ import HigherToposTheory.Chapter1.ModelCategoryCobaseCodiagonal
 /-!
 # Localization of an enriched category at a set of morphisms
 
-[HTT Notation A.3.5.1, Remark A.3.5.2, Lemmas A.3.5.3 and A.3.5.4]
-(https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=909), April 2017, printed pp. 891–892.
+HTT [Notation A.3.5.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=909), Remark A.3.5.2,
+Lemmas A.3.5.3 and A.3.5.4, April 2017, printed pp. 891–892.
 
 Fix a factorization `[1] ⟶ E ⟶ [1]~` of the inclusion of the enriched walking arrow in
 the walking isomorphism into a cofibration `i` and a weak equivalence. For a family
@@ -35,14 +35,14 @@ noncomputable section
 
 universe w u
 
-attribute [local instance] enrichedCategory
+attribute [local instance] enrichedCategory EnrichedCoproducts.hasCoproducts
 
 section Construction
 
 variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [HasInitial V]
   [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
   [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
-  [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)] [HasPushouts (EnrichedCat.{w,u,w} V)]
+  [HasPushouts (EnrichedCat.{w,u,w} V)]
   {E C D : EnrichedCat.{w,u,w} V} (i : walkingArrow (𝟙_ V) ⟶ E)
   {W W' : Type w} (ψ : W → (walkingArrow (𝟙_ V) ⟶ C))
 
@@ -207,7 +207,7 @@ end Construction
 variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [HasInitial V]
   [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
   [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
-  [ModelCategory (EnrichedCat.{w,u,w} V)] [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)]
+  [ModelCategory (EnrichedCat.{w,u,w} V)]
   {E C D : EnrichedCat.{w,u,w} V} (i : walkingArrow (𝟙_ V) ⟶ E)
   {W : Type w} (ψ : W → (walkingArrow (𝟙_ V) ⟶ C))
 
@@ -266,7 +266,8 @@ theorem isIso_localizedClassifiedEdge_toEnrichedLocalization (w : W) :
 
 /-- Inverting morphisms that are already equivalences does not change the homotopy type:
 `C ⟶ C[W⁻¹]` is a weak equivalence if and only if every member of the family is an
-equivalence in `C`. For one morphism this is condition (∗') of HTT Remark A.3.2.14. -/
+equivalence in `C`. For one morphism the "if" direction is condition (∗') of HTT
+Remark A.3.2.14. -/
 theorem weakEquivalence_toEnrichedLocalization_iff [Cofibration i] :
     WeakEquivalence (toEnrichedLocalization i ψ) ↔
       ∀ w, IsIso (localizedClassifiedEdge (ψ w)) := by

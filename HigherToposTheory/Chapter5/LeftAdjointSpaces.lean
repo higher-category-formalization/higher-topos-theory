@@ -27,7 +27,8 @@ of `HigherToposTheory.Chapter5.AdjointFunctorCategories`. A vertex consists of a
   (`IsQuasicategoryLeftAdjoint.areHomotopic_of_commonRightAdjoint`).
 
 The companion for right adjoints is `HigherToposTheory.Chapter5.RightAdjointUniqueness`. As there,
-the unit is part of the data: without it the space of left adjoints need not be contractible.
+the unit is part of the data: without it the space of left adjoints need not be contractible. This
+last remark is not formalized.
 -/
 
 public section

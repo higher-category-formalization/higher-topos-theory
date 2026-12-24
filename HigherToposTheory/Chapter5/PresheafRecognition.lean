@@ -9,7 +9,7 @@ public import HigherToposTheory.Chapter5.YonedaColimitGeneration
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
-import HigherToposTheory.Chapter5.FullyFaithfulPresheafFunctors
+import HigherToposTheory.Chapter5.PresheafEquivalenceCriterion
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import LeanFormalizations.Quasicategories.CoherentCylinder
@@ -19,17 +19,14 @@ import all HigherToposTheory.Chapter5.IdempotentCompletionUniversalProperty
 /-!
 # Recognition of presheaf ∞-categories
 
-Let `A` be a small quasicategory and let `C` have small colimits. A colimit-preserving functor
-`F : 𝒫(A) ⟶ C` is an equivalence if its restriction to the representable presheaves is fully
-faithful with completely compact values which generate `C` under small colimits
-(`categoricalEquivalences_presheafFunctor`). Accordingly, a fully faithful functor `g : A ⟶ C` with
-these properties extends to an equivalence `𝒫(A) ⟶ C` (`exists_presheafEquivalence`).
+Let `A` be a small quasicategory and let `C` have small colimits. A fully faithful functor
+`g : A ⟶ C` with completely compact values which generate `C` under small colimits extends to an
+equivalence `𝒫(A) ⟶ C` which preserves small colimits (`exists_presheafEquivalence`).
 
-This is the sufficient direction of
-[HTT Corollary 5.1.6.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=351), stated for the
-presheaves in an arbitrary ambient universe, which is the form needed for ∞-topoi. The full
-criterion and the slices of HTT Corollary 5.1.6.12 are being formalized independently elsewhere in
-the Book.
+This is [HTT Corollary 5.1.6.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=351) for the
+presheaves in an arbitrary ambient universe, which is the form needed for ∞-topoi. The criterion for
+a given functor `𝒫(A) ⟶ C` is `categoricalEquivalences_presheafFunctor_iff` in
+`Chapter5/PresheafEquivalenceCriterion.lean`.
 -/
 
 public section
@@ -146,29 +143,6 @@ theorem AreHomotopic.nonempty_iso_app {X Y : SSet.{u}} [Y.Quasicategory] {f g : 
   obtain ⟨e⟩ := h.nonempty_mapHomotopyCategory_iso
   exact ⟨e.app (HomotopyCategory.mk x)⟩
 
-/-- **HTT Corollary 5.1.6.11**, the sufficient condition. A functor from presheaves which preserves
-small colimits is an equivalence if its restriction to the representable presheaves is fully
-faithful with completely compact values which generate the target under small colimits. -/
-theorem categoricalEquivalences_presheafFunctor (A : SSet.{u}) {C : SSet.{max (u + 1) w}}
-    [C.Quasicategory] {F : PresheafAmbient.presheaves.{u, w} A ⟶ C}
-    (hF : PreservesSmallColimits.{u} F)
-    (hf : SimplicialMap.IsFullyFaithful (PresheafAmbient.yoneda.{u, w} A ≫ F))
-    (hcompact : ∀ a, IsCompletelyCompact.{u}
-      ((PresheafAmbient.yoneda.{u, w} A ≫ F).app (op ⦋0⦌) a))
-    (hgen : MapGeneratesUnderSmallColimits.{u} (PresheafAmbient.yoneda.{u, w} A ≫ F)) :
-    categoricalEquivalences F := by
-  have hff := isFullyFaithful_presheafFunctor A F hF hf fun a ↦ hcompact _
-  refine categoricalEquivalences_of_isFullyFaithful hff ⟨fun y ↦ ?_⟩
-  have h := hgen (essentialImageProperty F) (by
-    rintro _ ⟨a, rfl⟩
-    exact ⟨HomotopyCategory.mk ((PresheafAmbient.yoneda.{u, w} A).app (op ⦋0⦌) a), ⟨Iso.refl _⟩⟩)
-    (isStableUnderSmallColimits_essentialImageProperty
-      (fun {K} hK d ↦ admitsColimitsIndexedBy_presheaves A hK d) hF hff)
-  obtain ⟨y, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective y
-  refine (mem_fullSubcategory_obj_zero (essentialImageProperty F) y).1 ?_
-  rw [h]
-  trivial
-
 /-- **Recognition of presheaves.** Let `C` have small colimits and let `g` be a fully faithful
 functor from a small quasicategory to `C`, with completely compact values which generate `C` under
 small colimits. Then the extension of `g` to presheaves which preserves small colimits is an
@@ -187,10 +161,11 @@ theorem exists_presheafEquivalence (A : SSet.{u}) [A.Quasicategory] {C : SSet.{m
     (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
   obtain ⟨F, hF, hFg⟩ := (isFreeCocompletion_yoneda.{u, w} A).exists_extension
     (D := C) (fun {K} hK d ↦ @hC K hK d) (g := g) (fun _ _ h ↦ (Set.notMem_empty _ h).elim)
-  refine ⟨F, fun {K} hK ↦ hF hK, categoricalEquivalences_presheafFunctor A
-    (fun {K} hK ↦ hF hK) (isFullyFaithful_of_areHomotopic hFg.symm hg) (fun a ↦ ?_) ?_, hFg⟩
-  · obtain ⟨e⟩ := hFg.nonempty_iso_app a
-    exact (isCompletelyCompact_iff_of_iso e).2 (hcompact a)
+  refine ⟨F, fun {K} hK ↦ hF hK, (categoricalEquivalences_presheafFunctor_iff A F
+    (fun {K} hK ↦ hF hK)).2
+      ⟨isFullyFaithful_of_areHomotopic hFg.symm hg, fun a ↦ ?_, ?_⟩, hFg⟩
+  · obtain ⟨e⟩ := hFg.nonempty_iso_app (ULift.up (ULift.up a))
+    exact (isCompletelyCompact_iff_of_iso e).2 (hcompact _)
   · intro P hP hstable
     refine hgen P ?_ hstable
     rintro _ ⟨a, rfl⟩

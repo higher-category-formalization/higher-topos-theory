@@ -496,16 +496,7 @@ private theorem quillenCriterion_of_counit_and_fibrant_image
     rw [Adjunction.homEquiv_counit] at he
     exact (isIso_comp_left_iff (h.leftDerived.map (h.rightComparison.app Y)) _).1
       (he ▸ (inferInstance : IsIso (h.leftComparison.app (R.obj Y) ≫ QD.map f)))
-  let : ∀ Z, IsIso (h.derivedAdjunction.counit.app Z) := fun Z ↦ by
-    let Y := QD.objPreimage Z
-    let j := FibrantObject.HoCat.iResolutionObj Y
-    let : IsIso (QD.map j) := (weakEquivalence_iff_localization_isIso j).1 inferInstance
-    let e := (QD.objObjPreimageIso Z).symm ≪≫ asIso (QD.map j)
-    exact (NatTrans.isIso_app_iff_of_iso _ e).2 (atFibrant _)
-  let : IsIso h.derivedAdjunction.counit := NatIso.isIso_of_isIso_app _
-  let fullyFaithful := h.derivedAdjunction.fullyFaithfulROfIsIsoCounit
-  let : h.rightDerived.Full := fullyFaithful.full
-  let : h.rightDerived.Faithful := fullyFaithful.faithful
+  obtain ⟨_, _⟩ := h.rightDerived_full_and_faithful_of_isIso_counit fun Y ↦ atFibrant Y
   let : h.rightDerived.EssSurj := ⟨fun Z ↦ by
     obtain ⟨Y, hY, f, hf⟩ := hImage (QC.objPreimage Z)
     let : IsFibrant Y := hY

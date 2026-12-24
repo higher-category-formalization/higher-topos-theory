@@ -38,7 +38,7 @@ noncomputable section
 abbrev forwardEdge : (Δ[1] : SSet.{u}) ⟶ coherentIso.{u} :=
   SSet.yonedaEquiv.symm coherentIso.hom.edge
 
-instance : (coherentIso.{u}).KanComplex :=
+local instance : (coherentIso.{u}).KanComplex :=
   (fibration_iff _).2 (antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _
     coherentIso.rlp_terminal_from)
 

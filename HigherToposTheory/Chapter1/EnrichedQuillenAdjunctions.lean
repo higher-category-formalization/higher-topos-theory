@@ -13,8 +13,8 @@ public import HigherToposTheory.Chapter1.SimplicialTensorMate
 for the enriched model categories of Definition A.3.1.5.
 
 * The cotensor form (2'') of the model condition. The action of the cotensor on parameters is
-  determined by the evaluation maps `K ⟶ Map (Y ^ K, Y)`, so the condition does not refer to
-  tensors.
+  determined by the evaluation maps `K ⟶ Map (Y ^ K, Y)`, so the condition does not depend on
+  the choice of tensors.
 * For a simplicial model category, the bijection between the components of `Map (X, Y)` and
   the morphisms in the homotopy category. It is described by the vertices of the enriched
   category and is natural in both variables, without a choice of tensors.
@@ -38,16 +38,6 @@ section Units
 
 variable {V : Type u} [Category.{v} V] [MonoidalCategory V]
   {A : Type a} [Category.{h} A] [EnrichedOrdinaryCategory V A]
-
-theorem eHomEquiv_comp_eHomWhiskerLeft {X Y Z : A} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    eHomEquiv V (f ≫ g) = eHomEquiv V f ≫ eHomWhiskerLeft V X g := by
-  rw [eHomEquiv_comp, eHomWhiskerLeft, tensorHom_def, Category.assoc,
-    unitors_inv_equal, ← rightUnitor_inv_naturality_assoc]
-
-theorem eHomEquiv_comp_eHomWhiskerRight {X Y Z : A} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    eHomEquiv V (f ≫ g) = eHomEquiv V g ≫ eHomWhiskerRight V f Z := by
-  rw [eHomEquiv_comp, eHomWhiskerRight, tensorHom_def', Category.assoc,
-    ← leftUnitor_inv_naturality_assoc]
 
 namespace EnrichedTensors
 

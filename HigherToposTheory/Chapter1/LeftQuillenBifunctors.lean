@@ -4,7 +4,7 @@ public import HigherToposTheory.Chapter1.EnrichedModelLiftingCriteria
 public import Mathlib.CategoryTheory.Functor.Currying
 public import Mathlib.AlgebraicTopology.ModelCategory.IsCofibrant
 
-import Mathlib.AlgebraicTopology.ModelCategory.BrownLemma
+import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 
 /-!
 # Left Quillen bifunctors on product categories
@@ -162,19 +162,10 @@ theorem map_cofibration (X : A) [IsCofibrant X] {K L : B} (j : K ⟶ L) (hj : Co
 /-- Fixing a cofibrant first variable gives a functor that preserves weak equivalences
 between cofibrant objects. -/
 theorem map_weakEquivalence (X : A) [IsCofibrant X] {K L : B} [IsCofibrant K] [IsCofibrant L]
-    (f : K ⟶ L) [WeakEquivalence f] : WeakEquivalence ((F.obj X).map f) := by
-  let d : CofibrantBrownFactorization f := Classical.choice inferInstance
-  have hi := (mem_trivialCofibrations_iff _).1
-    ((h.map_cofibration X d.i ((cofibration_iff _).2 d.hi)).2 inferInstance)
-  have hs := (mem_trivialCofibrations_iff _).1
-    ((h.map_cofibration X d.s inferInstance).2 inferInstance)
-  have := hi.2
-  have := hs.2
-  have : WeakEquivalence ((F.obj X).map d.p) := weakEquivalence_of_precomp_of_fac (fg := 𝟙 _)
-    (f := (F.obj X).map d.s) (by
-      rw [← CategoryTheory.Functor.map_comp, d.s_p, CategoryTheory.Functor.map_id])
-  rw [← d.fac, CategoryTheory.Functor.map_comp]
-  infer_instance
+    (f : K ⟶ L) [WeakEquivalence f] : WeakEquivalence ((F.obj X).map f) :=
+  map_weakEquivalence_of_trivialCofibrations (fun _ _ _ j hj ↦ by
+    obtain ⟨hc, hw⟩ := (mem_trivialCofibrations_iff _).1 hj
+    exact ((mem_trivialCofibrations_iff _).1 ((h.map_cofibration X j hc).2 hw)).2) f
 
 end IsLeftQuillenBifunctor
 

@@ -9,6 +9,7 @@ import HigherToposTheory.Chapter3.MarkedMappingCoreCriterion
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
+import HigherToposTheory.Chapter5.LeftAdjointSpaces
 import HigherToposTheory.Chapter5.SliceAdjunction
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
@@ -904,21 +905,6 @@ end Sufficiency
 
 /-! ### The criterion -/
 
-/-- Any two left adjoints of a functor are homotopic. -/
-private theorem areHomotopic_of_leftAdjoints [C.Quasicategory] [D.Quasicategory] {f' : C ⟶ D}
-    (h : IsQuasicategoryLeftAdjoint f g) (h' : IsQuasicategoryLeftAdjoint f' g) :
-    AreHomotopic f f' := by
-  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation f g).1 h
-  obtain ⟨η', hη'⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation f' g).1 h'
-  obtain ⟨adj, -⟩ := η.exists_adjunction_postcompose hη C
-  obtain ⟨adj', -⟩ := η'.exists_adjunction_postcompose hη' C
-  let i := (adj.leftAdjointUniq adj').app (HomotopyCategory.mk (functionSpaceVertexEquiv C C (𝟙 C)))
-  have hv (a : C ⟶ D) : ((ihom C).map a).app (op ⦋0⦌) (functionSpaceVertexEquiv C C (𝟙 C)) =
-      functionSpaceVertexEquiv C D a := by
-    rw [functionSpaceVertexEquiv_post, Category.id_comp]
-  exact (areHomotopic_iff_nonempty_iso _ _).2 ⟨eqToIso (congrArg HomotopyCategory.mk (hv f).symm) ≪≫
-    i ≪≫ eqToIso (congrArg HomotopyCategory.mk (hv f'))⟩
-
 /-- An étale inverse image has a left adjoint: the composite of the equivalence `Y ≃ X_{/U}` with
 the projection to `X`. This is condition (1) of HTT Proposition 6.3.5.11. -/
 theorem IsEtaleInverseImage.exists_leftAdjoint [C.Quasicategory] (hg : IsEtaleInverseImage g) :
@@ -983,7 +969,6 @@ section Topoi
 
 variable {X Y : SSet.{max (u + 1) v}}
 
-set_option linter.checkUnivs false in
 /-- A geometric morphism `π : X ⟶ Y` is *étale* if its inverse image `Y ⟶ X` is, up to an
 equivalence `X ≃ Y_{/U}`, right adjoint to the projection `Y_{/U} ⟶ Y`. The source defines étale
 geometric morphisms after [HTT Proposition
@@ -992,7 +977,6 @@ image; see `GeometricMorphism.isEtale_iff_pushforward`. -/
 @[expose] def GeometricMorphism.IsEtale (π : GeometricMorphism.{u, v} X Y) : Prop :=
   IsEtaleInverseImage π.inverseImage
 
-set_option linter.checkUnivs false in
 /-- The definition of the source: `π : X ⟶ Y` is étale if and only if its direct image factors, up
 to homotopy, as `X ≃ Y_{/U} ⟶ Y`, where the second functor `q` is right adjoint to the pullback
 functor `p : Y ⟶ Y_{/U}`. -/
@@ -1017,8 +1001,9 @@ theorem GeometricMorphism.isEtale_iff_pushforward (π : GeometricMorphism.{u, v}
     have : (simplicialOvercategory U).Quasicategory := quasicategory_simplicialOvercategory U
     obtain ⟨e', h₁, h₂⟩ := exists_homotopyInverse he
     have h₃ : AreHomotopic (p ≫ e') π.inverseImage :=
-      areHomotopic_of_leftAdjoints (isQuasicategoryLeftAdjoint_comp p e' q e hq
-        (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁)) (hπ.of_areHomotopic_right h)
+      (isQuasicategoryLeftAdjoint_comp p e' q e hq
+        (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁)).areHomotopic_of_commonRightAdjoint
+          (hπ.of_areHomotopic_right h)
     refine ⟨U, e, he, hp.of_areHomotopic_right ?_⟩
     have h₄ := h₂.comp_left p
     have h₅ := h₃.comp_right e

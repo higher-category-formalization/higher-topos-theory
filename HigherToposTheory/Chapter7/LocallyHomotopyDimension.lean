@@ -1,11 +1,13 @@
 module
 
+public import HigherToposTheory.Chapter1.SpacesComponents
 public import HigherToposTheory.Chapter5.YonedaColimitGeneration
 public import HigherToposTheory.Chapter7.HomotopyDimension
 
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter6.ConnectivityInvariance
 import HigherToposTheory.Chapter6.GrothendieckTopologies
+import HigherToposTheory.Chapter6.SliceConnectivity
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 import all HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
@@ -39,7 +41,10 @@ slice with `P(C_{/c})` by Corollary 5.1.6.12 and applies Example 7.2.1.3. We arg
 
 - `IsLocallyOfHomotopyDimensionLE`: HTT Definition 7.2.1.8.
 - `hasHomotopyDimensionLE_iff_of_isFinal`: the choice of the final object does not matter.
+- `exists_comp_eq_of_corepresentableBy`: lifting morphisms out of an object which corepresents the
+  path components of a functor to spaces.
 - `exists_comp_eq_of_isEffectiveEpimorphism_presheaves`: step 1.
+- `hasHomotopyDimensionLE_slice_of_forall_section`: step 2, for `n`-connective morphisms.
 - `hasHomotopyDimensionLE_zero_slice_of_forall_section`: step 2.
 - `isLocallyOfHomotopyDimensionLE_zero_presheaves`: HTT Example 7.2.1.9.
 -/
@@ -96,20 +101,21 @@ theorem hasHomotopyDimensionLE_iff_of_isFinal {C : SSet.{u}} [C.Quasicategory] {
 
 /-! ### Slices over projective objects -/
 
-/-- **Slices of homotopy dimension at most `0`.** If every effective epimorphism onto `x` has a
-section in the homotopy category, then the slice over `x` has homotopy dimension at most `0`. The
-existence of geometric realizations is used to project effective epimorphisms from the slice. -/
-theorem hasHomotopyDimensionLE_zero_slice_of_forall_section {C : SSet.{u}} [C.Quasicategory]
+/-- **Slices of homotopy dimension at most `n`.** If every `n`-connective morphism onto `x` has a
+section in the homotopy category, then the slice over `x` has homotopy dimension at most `n`. The
+existence of geometric realizations is used to project `n`-connective morphisms from the slice. -/
+theorem hasHomotopyDimensionLE_slice_of_forall_section {C : SSet.{u}} [C.Quasicategory]
     (hColim : ∀ p : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit p c) (x : C _⦋0⦌)
-    (h : ∀ (y : C _⦋0⦌) (p : Edge y x), IsEffectiveEpimorphism p →
+    (n : WithBot ℕ)
+    (h : ∀ (y : C _⦋0⦌) (p : Edge y x), IsNConnective (n.map fun k : ℕ ↦ (k : WithTop ℕ)) p →
       ∃ s : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y, s ≫ homMk p = 𝟙 _) :
     HasHomotopyDimensionLE (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C))
-      (overcategoryVertex (Edge.id x)) 0 := by
+      (overcategoryVertex (Edge.id x)) n := by
   let := quasicategory_simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)
   intro z f hf
-  have hp := (isEffectiveEpimorphism_iff_map_sliceProjection _ hColim f).1
-    ((isNConnective_zero_iff f).1 hf)
-  have h' : ∀ {x' : C _⦋0⦌}, x' = x → ∀ (y : C _⦋0⦌) (p : Edge y x'), IsEffectiveEpimorphism p →
+  have hp := (isNConnective_iff_map_sliceProjection _ hColim f _).1 hf
+  have h' : ∀ {x' : C _⦋0⦌}, x' = x → ∀ (y : C _⦋0⦌) (p : Edge y x'),
+      IsNConnective (n.map fun k : ℕ ↦ (k : WithTop ℕ)) p →
       ∃ s : HomotopyCategory.mk x' ⟶ HomotopyCategory.mk y, s ≫ homMk p = 𝟙 _ := by
     rintro _ rfl
     exact h
@@ -126,22 +132,34 @@ theorem hasHomotopyDimensionLE_zero_slice_of_forall_section {C : SSet.{u}} [C.Qu
   obtain ⟨e, -⟩ := exists_edge_of_homotopyCategory_hom l
   exact ⟨e⟩
 
-/-! ### Presheaves -/
+/-- **Slices of homotopy dimension at most `0`.** If every effective epimorphism onto `x` has a
+section in the homotopy category, then the slice over `x` has homotopy dimension at most `0`. See
+`hasHomotopyDimensionLE_slice_of_forall_section` for the general case. -/
+theorem hasHomotopyDimensionLE_zero_slice_of_forall_section {C : SSet.{u}} [C.Quasicategory]
+    (hColim : ∀ p : (simplexCategoryNerve.{u}).op ⟶ C, ∃ c, IsInfinityColimit p c) (x : C _⦋0⦌)
+    (h : ∀ (y : C _⦋0⦌) (p : Edge y x), IsEffectiveEpimorphism p →
+      ∃ s : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y, s ≫ homMk p = 𝟙 _) :
+    HasHomotopyDimensionLE (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C))
+      (overcategoryVertex (Edge.id x)) 0 :=
+  hasHomotopyDimensionLE_slice_of_forall_section hColim x 0 fun y p hp ↦
+    h y p ((isNConnective_zero_iff p).1 hp)
 
-/-- If `y` corepresents the path components of `q : D ⟶ spaces`, then morphisms out of `y` lift
-along every edge which `q` sends to a map surjective on path components. -/
-private theorem exists_comp_eq_of_corepresentableBy {D : SSet.{u + 1}} (q : D ⟶ spaces.{u})
+/-- **Lifting along surjections on path components.** Let `y` be an object which corepresents the
+path components of `q : D ⟶ spaces`. Then morphisms from `y` to `B` in the homotopy category lift
+along every edge `E ⟶ B` which `q` sends to a map surjective on path components. -/
+theorem exists_comp_eq_of_corepresentableBy {D : SSet.{u + 1}} (q : D ⟶ spaces.{u})
     {y : D _⦋0⦌} (Y : (mapHomotopyCategory q ⋙ spacesπ₀).CorepresentableBy (HomotopyCategory.mk y))
-    {E B : D _⦋0⦌} (p : Edge E B) (hp : IsEffectiveEpimorphism (p.map q))
+    {E B : D _⦋0⦌} (p : Edge E B)
+    (hp : Function.Surjective (mapπ₀ (spacesHom (p.map q)).hom))
     (g : HomotopyCategory.mk y ⟶ HomotopyCategory.mk B) :
     ∃ s : HomotopyCategory.mk y ⟶ HomotopyCategory.mk E, s ≫ homMk p = g := by
-  have hsurj : Function.Surjective (mapπ₀ (spacesHom (p.map q)).hom) :=
-    (isEffectiveEpimorphism_spaces_iff_surjective_mapπ₀ _).1 hp
-  obtain ⟨c, hc⟩ := hsurj (Y.homEquiv g)
+  obtain ⟨c, hc⟩ := hp (Y.homEquiv g)
   refine ⟨Y.homEquiv.symm c, Y.homEquiv.injective ?_⟩
   refine (Y.homEquiv_comp _ _).trans ((congrArg _
     ((Y.homEquiv (Y := HomotopyCategory.mk E)).apply_symm_apply c)).trans ?_)
   exact (spacesπ₀_map_homMk (p.map q) c).trans hc
+
+/-! ### Presheaves -/
 
 /-- **Representable presheaves are projective.** Let `p : E ⟶ B` be an effective epimorphism of
 presheaves on a small simplicial set `A`. Then every morphism from a Yoneda image `j(x)` to `B` in
@@ -153,7 +171,8 @@ theorem exists_comp_eq_of_isEffectiveEpimorphism_presheaves {A : SSet.{u}} (x : 
       s ≫ homMk p = g :=
   (nonempty_corepresentableBy_printedYonedaVertex x).elim fun Y ↦
     exists_comp_eq_of_corepresentableBy _ Y p
-      (IsEffectiveEpimorphism.map_evalAtVertex hp (printedYonedaEvaluationVertex x)) g
+      ((isEffectiveEpimorphism_spaces_iff_surjective_mapπ₀ _).1
+        (IsEffectiveEpimorphism.map_evalAtVertex hp (printedYonedaEvaluationVertex x))) g
 
 /-- Presheaves on a small simplicial set admit geometric realizations. -/
 private theorem exists_isInfinityColimit_presheaves (A : SSet.{u})

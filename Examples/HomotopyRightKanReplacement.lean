@@ -24,12 +24,12 @@ private def point : (Δ[0] : SSet.{0}) _⦋0⦌ := SSet.yonedaEquiv (𝟙 _)
 /-- The two actual legs send the source point to different vertices, and the
 same weak replacement collapses those vertices together. -/
 example :
-    (nerveEquiv ((endpointCospan.map WalkingCospan.Hom.inl).app (op ⦋0⦌) point) : Codiscrete Bool).as =
-      false ∧
-    (nerveEquiv ((endpointCospan.map WalkingCospan.Hom.inr).app (op ⦋0⦌) point) : Codiscrete Bool).as =
-      true ∧
-    ((endpoint false ≫ endpointCospanReplacement.hom.app WalkingCospan.one).app (op ⦋0⦌) point) =
-      ((endpoint true ≫ endpointCospanReplacement.hom.app WalkingCospan.one).app (op ⦋0⦌) point) := by
+    (nerveEquiv ((endpointCospan.map WalkingCospan.Hom.inl).app (op ⦋0⦌) point) :
+      Codiscrete Bool).as = false ∧
+    (nerveEquiv ((endpointCospan.map WalkingCospan.Hom.inr).app (op ⦋0⦌) point) :
+      Codiscrete Bool).as = true ∧
+    (endpoint false ≫ endpointCospanReplacement.hom.app WalkingCospan.one).app (op ⦋0⦌) point =
+      (endpoint true ≫ endpointCospanReplacement.hom.app WalkingCospan.one).app (op ⦋0⦌) point := by
   refine ⟨?_, ?_, ?_⟩
   · exact congrArg Codiscrete.as (endpoint_vertex false point)
   · exact congrArg Codiscrete.as (endpoint_vertex true point)

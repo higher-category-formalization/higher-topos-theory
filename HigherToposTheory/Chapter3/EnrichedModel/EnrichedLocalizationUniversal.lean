@@ -35,7 +35,7 @@ noncomputable section
 
 universe w u
 
-attribute [local instance] enrichedCategory
+attribute [local instance] enrichedCategory EnrichedCoproducts.hasCoproducts
 
 variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [ModelCategory V]
   [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
@@ -81,7 +81,7 @@ theorem isIso_localizedClassifiedEdge_comp_iff {C D : EnrichedCat.{w,u,w} V}
   rw [localizedClassifiedEdge_comp]
   exact Iff.rfl
 
-variable [HasCoproducts.{w} (EnrichedCat.{w,u,w} V)]
+variable
   (hW : weakEquivalences (EnrichedCat.{w,u,w} V) = enrichedWeakEquivalences V)
   (hProper : IsLeftProper (EnrichedCat.{w,u,w} V)) (hInvert : EnrichedInvertibility (V := V))
   {E C : EnrichedCat.{w,u,w} V} (i : walkingArrow (𝟙_ V) ⟶ E)

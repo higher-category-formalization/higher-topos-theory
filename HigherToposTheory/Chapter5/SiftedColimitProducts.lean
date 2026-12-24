@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter5.ColimitDiagramRestriction
 import all HigherToposTheory.Chapter5.ColimitDiagramRestriction
@@ -673,34 +674,37 @@ abbrev BinaryProductPreservesColimitsSeparately (K : SSet.{u}) {X : SSet.{u}}
     IsColimitDiagram c → IsColimitDiagram (c ≫ lift (stdSimplex.isTerminalObj₀.from X ≫ x) (𝟙 X)
       ≫ b ≫ evalAtVertex (simplicialLeftConeVertex binaryProductShape) X))
 
-/-- Separate colimit preservation depends only on the product functor up to
-the equivalence comparing product cones with the same two projections. -/
-theorem binaryProductPreservesColimitsSeparately_iff {K X : SSet.{u}} [X.Quasicategory]
-    {b b' : X ⊗ X ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj X}
-    (hb : IsBinaryProductFamily b) (hb' : IsBinaryProductFamily b') :
-    BinaryProductPreservesColimitsSeparately K b ↔ BinaryProductPreservesColimitsSeparately K b' := by
-  let V := X ⊗ X
+/-- Two families of binary product cones with the same feet have homotopic cone points. -/
+theorem areHomotopic_binaryProductApex {V X : SSet.{u}} [X.Quasicategory]
+    {f f' : V ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj X}
+    (hf : ∀ z : V _⦋0⦌,
+      IsLimitDiagram (functorSimplicialSetVertexEquiv _ X (f.app (op ⦋0⦌) z)))
+    (hf' : ∀ z : V _⦋0⦌,
+      IsLimitDiagram (functorSimplicialSetVertexEquiv _ X (f'.app (op ⦋0⦌) z)))
+    (hfoot : ∀ i : Bool, f ≫ evalAtVertex (binaryProductFoot i) X =
+      f' ≫ evalAtVertex (binaryProductFoot i) X) :
+    AreHomotopic (f ≫ evalAtVertex (simplicialLeftConeVertex binaryProductShape) X)
+      (f' ≫ evalAtVertex (simplicialLeftConeVertex binaryProductShape) X) := by
   let L := simplicialLeftCone binaryProductShape
   let a := simplicialLeftConeVertex binaryProductShape
   let : ((ihom V).obj X).Quasicategory := functorSimplicialSet_quasicategory V X
-  have hlim (f : V ⟶ (ihom L).obj X) (hf : IsBinaryProductFamily f) :
-      IsLimitDiagram (swapDiagrams f) := by
+  have hlim (g : V ⟶ (ihom L).obj X) (hg : ∀ z : V _⦋0⦌,
+      IsLimitDiagram (functorSimplicialSetVertexEquiv _ X (g.app (op ⦋0⦌) z))) :
+      IsLimitDiagram (swapDiagrams g) := by
     apply limitDiagram_of_pointwise
     intro z
     rw (config := {transparency := .default}) [swapDiagrams_evaluation]
-    exact hf.isLimit z
-  have hbase : simplicialLeftConeDiagram.app _ ≫ swapDiagrams b =
-      simplicialLeftConeDiagram.app _ ≫ swapDiagrams b' := by
+    exact hg z
+  have hbase : simplicialLeftConeDiagram.app _ ≫ swapDiagrams f =
+      simplicialLeftConeDiagram.app _ ≫ swapDiagrams f' := by
     apply binaryCone_base_eq
     intro i
     rw [swapDiagrams_swapDiagrams, swapDiagrams_swapDiagrams]
-    cases i
-    · exact hb.fst_eq.trans hb'.fst_eq.symm
-    · exact hb.snd_eq.trans hb'.snd_eq.symm
-  obtain ⟨h⟩ := limit_cones_areHomotopic hbase (hlim b hb) (hlim b' hb')
+    exact hfoot i
+  obtain ⟨h⟩ := limit_cones_areHomotopic hbase (hlim f hf) (hlim f' hf')
   let F := SSet.mapHomotopyCategory (evalAtVertex a ((ihom V).obj X))
-  have ha (f : V ⟶ (ihom L).obj X) :
-      F.obj (diagramHomotopyObject (swapDiagrams f)) = diagramHomotopyObject (f ≫ evalAtVertex a X) := by
+  have ha (f : V ⟶ (ihom L).obj X) : F.obj (diagramHomotopyObject (swapDiagrams f)) =
+      diagramHomotopyObject (f ≫ evalAtVertex a X) := by
     change SSet.HomotopyCategory.mk ((evalAtVertex a ((ihom V).obj X)).app (op ⦋0⦌)
       (functionSpaceVertexEquiv L ((ihom V).obj X) (swapDiagrams f))) = _
     congr 1
@@ -712,10 +716,24 @@ theorem binaryProductPreservesColimitsSeparately_iff {K X : SSet.{u}} [X.Quasica
         Equiv.symm_apply_apply]
   rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
     functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv] at h
-  have hh : AreHomotopic (b ≫ evalAtVertex a X) (b' ≫ evalAtVertex a X) := by
-    rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
-      functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
-    exact ⟨eqToIso (ha b).symm ≪≫ F.mapIso h ≪≫ eqToIso (ha b')⟩
+  rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+    functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
+  exact ⟨eqToIso (ha f).symm ≪≫ F.mapIso h ≪≫ eqToIso (ha f')⟩
+
+/-- Separate colimit preservation depends only on the product functor up to
+the equivalence comparing product cones with the same two projections. -/
+theorem binaryProductPreservesColimitsSeparately_iff {K X : SSet.{u}} [X.Quasicategory]
+    {b b' : X ⊗ X ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj X}
+    (hb : IsBinaryProductFamily b) (hb' : IsBinaryProductFamily b') :
+    BinaryProductPreservesColimitsSeparately K b ↔
+      BinaryProductPreservesColimitsSeparately K b' := by
+  let V := X ⊗ X
+  let a := simplicialLeftConeVertex binaryProductShape
+  have hh : AreHomotopic (b ≫ evalAtVertex a X) (b' ≫ evalAtVertex a X) :=
+    areHomotopic_binaryProductApex hb.isLimit hb'.isLimit fun i ↦ by
+      cases i
+      · exact hb.fst_eq.trans hb'.fst_eq.symm
+      · exact hb.snd_eq.trans hb'.snd_eq.symm
   have hcomp (c : simplicialRightCone K ⟶ X) (i : X ⟶ V) :
       IsColimitDiagram (c ≫ i ≫ b ≫ evalAtVertex a X) ↔
         IsColimitDiagram (c ≫ i ≫ b' ≫ evalAtVertex a X) := by

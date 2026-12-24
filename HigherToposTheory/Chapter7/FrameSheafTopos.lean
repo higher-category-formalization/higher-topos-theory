@@ -49,6 +49,9 @@ this is where `P` has to be a frame. The intersection of the two subcategories i
 reflective, by the transfinite construction in `Chapter7/LeftExactReflectionIntersections.lean`: the
 two reflections are applied in turn. Both subcategories are closed under `κ`-filtered colimits for
 some `κ`, and this gives the accessibility.
+
+The composite of the left Kan extension to lower sets with the reflection is the sheafification
+functor (`exists_leftAdjoint_latticeSheafObjects_ι`).
 -/
 
 public section

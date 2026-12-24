@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.PresheafSlices
 
 import HigherToposTheory.Chapter5.RightFibrationColimits
 import HigherToposTheory.Chapter5.IndAmbientCones
+import HigherToposTheory.Chapter5.PresheafOvercategoryEquivalence
 import HigherToposTheory.Chapter5.PrintedPresheafSmallSlices
 import HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
 import HigherToposTheory.Chapter7.PresheafHomotopyDimension
@@ -135,7 +136,6 @@ private def ambientBoundaryIso (n : ℕ) :
       right_inv := fun _ ↦ rfl }) (by intros; rfl)
 
 open LeanFormalizations.Quasicategories in
-set_option backward.isDefEq.respectTransparency false in
 /-- Final objects are preserved by a change of the ambient universe. -/
 theorem isFinal_uliftFunctor {X : SSet.{u}} {x : X _⦋0⦌} (h : IsFinal X x) :
     IsFinal ((SSet.uliftFunctor.{w, u}).obj X) (ULift.up x) := by
@@ -206,7 +206,7 @@ theorem exists_presheafEquivalence_pullback (A : SSet.{u}) [A.Quasicategory]
     small_of_injective ((k.app d).toEquiv.injective)
   obtain ⟨S, _, ⟨i⟩⟩ := exists_smallModel_quasicategory.{u, w} K
   have hDq : AdmitsSmallColimits.{u} (simplicialOvercategory y₀) :=
-    admitsSmallColimits_diagramSlice (@hD) y₀
+    admitsSmallColimits_simplicialOvercategory (@hD) y₀
   have hqc : PreservesSmallColimits.{u} q :=
     preservesSmallColimits_simplicialOvercategoryProjection (@hD) y₀
   obtain ⟨F, hF, hF', -⟩ := exists_presheafEquivalence_of_isRightFibration A S hq'

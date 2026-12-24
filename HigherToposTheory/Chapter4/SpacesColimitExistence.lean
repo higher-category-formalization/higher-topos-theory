@@ -198,6 +198,14 @@ theorem exists_colimitDiagram_spaces {K : SSet.{u + 1}} [FunctorToTypes.Small.{u
   obtain ⟨q, hb, _, hq⟩ := exists_colimitDiagram_spaces_of_geometric_fibreMap b (spaces.ofKan X) g hg
   exact ⟨q, hb, hq⟩
 
+/-- A small diagram of spaces has a colimit, as an object under the diagram. -/
+theorem exists_isInfinityColimit_spaces {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (p : K ⟶ spaces.{u}) : ∃ c, IsInfinityColimit p c := by
+  obtain ⟨q, hq, hc⟩ := exists_colimitDiagram_spaces p
+  refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨q, hq⟩,
+    (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
+  rwa [Equiv.apply_symm_apply]
+
 end
 
 end HigherToposTheory
