@@ -845,6 +845,8 @@ public import HigherToposTheory.Chapter5.InitialObjectsHomotopyPullbacks
 public import HigherToposTheory.Chapter5.JoyalHomotopyPullbackComparison
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 public import HigherToposTheory.Chapter4.OrdinaryNerveCocones
+public import HigherToposTheory.Chapter4.OrdinaryNerveCones
+public import HigherToposTheory.Chapter4.OrdinaryNerveJoinCones
 public import HigherToposTheory.Chapter4.DiagramDecompositionSimplexLiftJoin
 public import HigherToposTheory.Chapter4.DiagramDecompositionNondegenerateAttachment
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
@@ -1504,6 +1506,13 @@ public import HigherToposTheory.Chapter1.KappaGoodCellTreePresentation
 public import HigherToposTheory.Chapter5.SiftedSimplicialSets
 public import HigherToposTheory.Chapter5.SiftedSimplexCategory
 public import HigherToposTheory.Chapter4.NerveProductComparison
+public import HigherToposTheory.Chapter4.FiniteProductDiagrams
+public import HigherToposTheory.Chapter6.SimplicialObjectDegrees
+public import HigherToposTheory.Chapter7.GroupObjects
+public import HigherToposTheory.Chapter7.OrdinaryGroupObjects
+public import HigherToposTheory.Chapter7.GroupNerves
+public import HigherToposTheory.Chapter7.OrdinaryGroupObjectsEquivalence
+public import HigherToposTheory.Chapter7.NerveGroupObjects
 public import HigherToposTheory.Chapter6.FiberwiseLocalization
 public import HigherToposTheory.Chapter6.TruncatedMorphismReflection
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport

@@ -100,6 +100,41 @@ example : List Lean.Name := [
   ``HasSmallKappaFilteredColimits.diagramCategory,
   ``HasSmallKappaFilteredColimits.preserves_diagramRestriction]
 
+-- GroupObjects
+example : List Lean.Name := [
+  ``IsGroupObject,
+  ``IsPointedObject,
+  ``groupObjects,
+  ``mem_groupObjects_obj_zero_iff,
+  ``faceProductDiagram,
+  ``isGroupObject_iff_isProductDiagram,
+  ``IsGroupObject.comp_of_preservesFiniteProductDiagrams,
+  ``SimplicialObjectIn.degree_const,
+  ``AdmitsFiniteProducts,
+  ``IsStableUnderFiniteProductDiagrams,
+  ``isGroupObject_fullSubcategory_iff]
+-- OrdinaryGroupObjects
+example : List Lean.Name := [
+  ``nerveSimplicialObject,
+  ``isGroupObject_nerveSimplicialObject_iff,
+  ``joinCone_pt,
+  ``faceFanFunctor_obj_left,
+  ``faceFanFunctor_obj_left_face,
+  ``faceFanFunctor_obj_right_face]
+-- OrdinaryNerveCones
+example : List Lean.Name := [
+  ``coneNerveDiagram,
+  ``isLimitDiagram_coneNerveDiagram_whisker_iff,
+  ``isLimitDiagram_coneNerveDiagram_pullbackCone_iff,
+  ``isProductDiagram_emptyProductCone_nerve_iff,
+  ``emptyProductCone]
+-- NerveGroupObjects
+example : List Lean.Name := [
+  ``nerveGrpToGroupObjects,
+  ``groupObjectsToNerveGrp,
+  ``groupObjectsUnderlying,
+  ``areHomotopic_nerveGrpToGroupObjects_comp,
+  ``areHomotopic_nerveGrpToGroupObjects_underlying]
 -- IdempotentCompleteSlices
 example : List Lean.Name := [``idempotentComplete_slices]
 -- InitialObjectsHomotopyPullbacks
