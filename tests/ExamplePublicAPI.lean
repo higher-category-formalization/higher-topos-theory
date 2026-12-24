@@ -1583,7 +1583,7 @@ example : List Lean.Name :=
     ``CartesianEdgeColimits.mixedEdge_source,
     ``CartesianEdgeColimits.mixedEdge_target]
 
--- LocalMorphismClasses (HTT Proposition 6.2.3.14)
+-- LocalClassesEffectiveEpimorphisms (HTT Proposition 6.2.3.14)
 example : List Lean.Name :=
   [``IsInfinityTopos.isLocalMorphismClass_iff_descendsAlongEffectiveEpimorphisms,
     ``IsInfinityTopos.isLocalMorphismClass_iff_isCartesianColimitStable,
@@ -1642,6 +1642,76 @@ open HigherToposTheory.LocalModelStructure in
 example : List Lean.Name :=
   [``isLocalEquivalence_iff_of_isConservativeFamilyOfPoints,
     ``simplicialGeometricWeakEquivalences_invertedBy_components]
+-- HomotopyPullbackColimits (HTT Lemmas 5.4.5.4 & 5.4.5.5)
+example : List Lean.Name :=
+  [``HigherToposTheory.simplicialUndercategoryPostcompTo,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.undercategory,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.colimits,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.op,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.limits]
+
+-- SmallLimitReduction & LTopSubcategory
+example : List Lean.Name :=
+  [``HigherToposTheory.PreservesFiniteLimits,
+    ``HigherToposTheory.AdmitsPullbacks,
+    ``HigherToposTheory.PreservesPullbacks,
+    ``HigherToposTheory.AdmitsSmallProducts,
+    ``HigherToposTheory.PreservesSmallProducts,
+    ``HigherToposTheory.AdmitsSmallLimitsOfSize,
+    ``HigherToposTheory.PreservesSmallLimitsOfSize,
+    ``HigherToposTheory.admitsSmallLimitsOfSize_of_admitsPullbacks_and_products,
+    ``HigherToposTheory.preservesSmallLimitsOfSize_of_preservesPullbacks_and_products,
+    ``HigherToposTheory.IsVertexEdgeDetermined,
+    ``HigherToposTheory.isLimitDiagram_of_subcomplex_edgeDetection,
+    ``HigherToposTheory.IsLTopMorphism,
+    ``HigherToposTheory.LTop,
+    ``HigherToposTheory.quasicategory_LTop,
+    ``HigherToposTheory.mem_LTop_vertex_iff,
+    ``HigherToposTheory.mem_LTop_edge_iff,
+    ``HigherToposTheory.isLimitDiagram_LTop_of_detection]
+
+-- CatInfinityStrictLimits & LTopProducts (HTT Proposition 6.3.2.1)
+example : List Lean.Name :=
+  [``HigherToposTheory.isLimitDiagram_strictCoherentCone_of_strictKanCone,
+    ``HigherToposTheory.largeCatInfinityProductCone,
+    ``HigherToposTheory.isLimitDiagram_largeCatInfinityProductCone,
+    ``HigherToposTheory.admitsSmallProducts_largeCatInfinity,
+    ``HigherToposTheory.isLTopMorphism_pi_proj,
+    ``HigherToposTheory.isLTopMorphism_into_pi_iff,
+    ``HigherToposTheory.exists_preserved_smallProduct_LTop,
+    ``HigherToposTheory.exists_isLimitDiagram_LTop_productCone,
+    ``HigherToposTheory.admitsSmallProducts_LTop,
+    ``HigherToposTheory.preservesSmallProducts_LTop_ι]
+
+-- HTT 6.3.2.1, last sentence: `∏ C i` with its projections is the product in `LTop`.
+example {ι : Type} (C : ULift.{1} ι → HigherToposTheory.SmallQuasicategory.{1})
+    (hC : ∀ i, HigherToposTheory.IsInfinityTopos.{0, 1} (C i).1) :
+    ∃ q : HigherToposTheory.simplicialLeftCone
+        (CategoryTheory.nerve (CategoryTheory.Discrete (ULift.{2} (ULift.{1} ι)))) ⟶
+        HigherToposTheory.LTop.{0},
+      q ≫ HigherToposTheory.LTop.{0}.ι = HigherToposTheory.largeCatInfinityProductCone C ∧
+        HigherToposTheory.IsLimitDiagram q :=
+  HigherToposTheory.exists_isLimitDiagram_LTop_productCone C hC
+
+-- LTopLimits (Cat̂∞ pullbacks, HTT 6.3.2.2 preservation/detection, conditional 6.3.2.3)
+example : List Lean.Name :=
+  [``HigherToposTheory.largeCatInfinityPullbackCone,
+    ``HigherToposTheory.isLimitDiagram_largeCatInfinityPullbackCone,
+    ``HigherToposTheory.admitsPullbacks_largeCatInfinity,
+    ``HigherToposTheory.admitsSmallLimitsOfSize_of_isInfinityTopos,
+    ``HigherToposTheory.admitsSmallColimitsOfSize_of_isInfinityTopos,
+    ``HigherToposTheory.isLTopMorphism_of_categoricalEquivalence,
+    ``HigherToposTheory.isInfinityTopos_of_categoricalEquivalence,
+    ``HigherToposTheory.isLTopMorphism_of_joyalHomotopyCartesian_iff,
+    ``HigherToposTheory.isLTopMorphism_of_joyalHomotopyCartesian_legs,
+    ``HigherToposTheory.isLTopMorphism_into_pullback_iff,
+    ``HigherToposTheory.isLTopMorphism_pullback_legs,
+    ``HigherToposTheory.PullbackToposHypothesis,
+    ``HigherToposTheory.exists_preserved_pullback_LTop_of_pullbackTopos,
+    ``HigherToposTheory.admitsPullbacks_LTop_of_pullbackTopos,
+    ``HigherToposTheory.preservesPullbacks_LTop_ι_of_pullbackTopos,
+    ``HigherToposTheory.admitsSmallLimitsOfSize_LTop_of_pullbackTopos,
+    ``HigherToposTheory.preservesSmallLimitsOfSize_LTop_ι_of_pullbackTopos]
 
 -- IndKanExtension (HTT Lemma 5.3.5.8)
 example : List Lean.Name :=
@@ -3652,6 +3722,183 @@ example : List Lean.Name :=
   , ``HigherToposTheory.TruncationTowerFibration.postnikovTowerForget_eq_iso_comp_cocartesianSectionsToPretower
   , ``HigherToposTheory.TruncationTowerFibration.hasConvergentPostnikovTowers_iff_categoricalEquivalences_cocartesianSectionsToPretower
   ]
+-- LocalMorphismClasses (HTT Definition 6.1.3.8)
+example : List Lean.Name :=
+  [``HigherToposTheory.LocalMorphismClasses.equivalenceArrows,
+    ``HigherToposTheory.LocalMorphismClasses.IsColimitDescentArrowClass,
+    ``HigherToposTheory.LocalMorphismClasses.IsLocalMorphismClass,
+    ``HigherToposTheory.LocalMorphismClasses.IsArrowClassCartesianConeColimit,
+    ``HigherToposTheory.LocalMorphismClasses.IsStableUnderSmallCoproducts,
+    ``HigherToposTheory.LocalMorphismClasses.IsStableUnderCartesianArrowPushouts,
+    ``HigherToposTheory.LocalMorphismClasses.IsCoproductAndPushoutDescentArrowClass,
+    ``HigherToposTheory.LocalMorphismClasses.isLocalMorphismClass_iff_arrowClassCartesianConeColimit,
+    ``HigherToposTheory.LocalMorphismClasses.isLocalMorphismClass_iff_coproductAndPushoutDescent,
+    ``HigherToposTheory.LocalMorphismClasses.isLocalMorphismClass_equivalenceArrows,
+    ``HigherToposTheory.LocalMorphismClasses.IsLocalMorphismClass.mem_iff_of_homotopyCategory_iso,
+    ``HigherToposTheory.LocalMorphismClasses.IsLocalMorphismClass.sInter,
+    ``HigherToposTheory.LocalMorphismClasses.IsLocalMorphismClass.iInter,
+    ``HigherToposTheory.LocalMorphismClasses.IsLocalMorphismClass.inter,
+    ``HigherToposTheory.LocalMorphismClasses.IsLocalMorphismClass.preimage_of_descent,
+    ``HigherToposTheory.LocalMorphismClasses.IsLocalMorphismClass.preimage_of_isLeftExact,
+    ``HigherToposTheory.LocalMorphismClasses.IsLocalMorphismClass.preimage_of_isInverseImageFunctor,
+    ``HigherToposTheory.LocalMorphismClasses.IsLocalMorphismClass.preimage_geometricMorphism,
+    ``HigherToposTheory.LocalMorphismClasses.IsLocalMorphismClass.preimage_of_reflectsPullbacks,
+    ``HigherToposTheory.LocalMorphismClasses.isLocalMorphismClass_univ_spaces]
+-- ElementaryToposCartesianClosed (HTT Remark 6.1.3.11)
+example : List Lean.Name :=
+  [``HigherToposTheory.ElementaryToposCartesianClosed.IsLocallyCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsProductWithFunctor,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsExponentiable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_iff_exists_arrowPullback,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_iff_slicePullback,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_iff_exists_slicePullback,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.exists_isProductWithFunctor,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsProductWithFunctor.areHomotopic,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsExponentiable.exists_rightAdjoint,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsLocallyCartesianClosed.hasUniversalColimits,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsLocallyCartesianClosed.hasSmallUniversalColimits,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.hasRightAdjoint_slicePullback_to_isFinal_iff_isExponentiable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.IsLocallyCartesianClosed.isCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_of_isInfinityTopos,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianClosed_of_isInfinityTopos,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.spaces_isLocallyCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.spaces_isCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.exists_presheafLocalization_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.admitsSmallLimits_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianFibration_arrowTarget_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.exists_isFinal_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.exists_rightAdjoint_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.hasSmallUniversalColimits_iff_isLocallyCartesianClosed_of_isPresentable,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianClosed_of_isPresentable_hasSmallUniversalColimits,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianFibration_arrowTarget_nerve_of_isFibered,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isFinal_nerve_of_isTerminal,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isProductWithFunctor_nerve_of_adjunction,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianClosed_nerve_of_adjunctions,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.exists_ordinary_rightAdjoint_overPullback_of_isLocallyCartesianClosed,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_nerve_of_adjunctions,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianFibration_arrowTarget_nerve_completeLattice,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isFinal_top_nerve_completeLattice,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isCartesianClosed_nerve_iff_isLocale,
+    ``HigherToposTheory.ElementaryToposCartesianClosed.isLocallyCartesianClosed_nerve_iff_isLocale]
+-- CartesianClassifierUniqueness (HTT Remark 3.3.2.3)
+example : List Lean.Name :=
+  [``HigherToposTheory.areHomotopic_iff_pullbacks_equivalent,
+    ``HigherToposTheory.areHomotopic_of_pullbacks_equivalent,
+    ``HigherToposTheory.isCartesianFibration_ambientPullback,
+    ``HigherToposTheory.ClassifiesCartesianFibration.areHomotopic,
+    ``HigherToposTheory.ClassifiesCartesianFibration.of_areHomotopic,
+    ``HigherToposTheory.ambientOppositeCatInfinityKappa,
+    ``HigherToposTheory.IsEssentiallyKappaSmallQuasicategory,
+    ``HigherToposTheory.exists_classifiesCartesianFibration_kappa_iff,
+    ``HigherToposTheory.ClassifiesCartesianFibration.areHomotopic_kappa,
+    ``HigherToposTheory.ClassifiesLargeCartesianFibration,
+    ``HigherToposTheory.classifiesCartesianFibration_iff,
+    ``HigherToposTheory.exists_classifiesLargeCartesianFibration_iff,
+    ``HigherToposTheory.ClassifiesLargeCartesianFibration.areHomotopic,
+    ``HigherToposTheory.ClassifiesLargeCartesianFibration.of_areHomotopic,
+    ``HigherToposTheory.ClassifiesLargeCartesianFibration.exists_fiber_equivalence,
+    ``HigherToposTheory.isEssentiallySmallQuasicategory_iff_exists_ulift,
+    ``HigherToposTheory.IsUniversalCartesianFibration,
+    ``HigherToposTheory.isUniversalCartesianFibration_ambient,
+    ``HigherToposTheory.IsUniversalCartesianFibration.exists_equivalence,
+    ``HigherToposTheory.CartesianFibrationsEquivalent.pullback_snd,
+    ``HigherToposTheory.CartesianFibrationsEquivalent.pullback_of_areHomotopic,
+    ``HigherToposTheory.areHomotopic_nerve_of_enrichedTransformation,
+    ``HigherToposTheory.exists_nerve_lift,
+    ``HigherToposTheory.areHomotopic_of_comp_nerve,
+    ``HigherToposTheory.exists_areHomotopic_of_vertices,
+    ``HigherToposTheory.exists_common_diagram,
+    ``HigherToposTheory.exists_unstraightening_fiber_equivalence]
+-- HTT 3.3.3.1
+example : List Lean.Name :=
+  [``cartesianClassifierPullback_rlp,
+    ``rightFibrationPointwiseEquivalence_classifierCoefficientMap,
+    ``cartesianClassifierCoefficientProvider,
+    ``isColimitDiagram_iff_cartesianSectionRestriction,
+    ``isLimitDiagram_opposite_iff_cartesianSectionPullbackRestriction]
+
+-- HTT 3.3.3.2
+example : List Lean.Name :=
+  [``MarkedSSet.categoricalEquivalences_markedMapOverPostcomp,
+    ``MarkedSSet.markedMapOverPointIso,
+    ``cartesianFibrationClassifiedBy_cartesianClassifierPullback,
+    ``cartesianClassifierPullbackRestrictionIso,
+    ``exists_categoricalEquivalence_limit_cartesianSections,
+    ``exists_categoricalEquivalence_limit_cartesianSections_of_catInfinity,
+    ``isLimitDiagram_comp_iso_iff,
+    ``isLimitDiagram_oppositeCoconeDiagram_catInfinity_iff,
+    ``MarkedSSet.markedMapOverPrecomp_comp_postcomp,
+    ``MarkedSSet.markedSectionPullbackIso_naturality,
+    ``MarkedSSet.markedSectionRestriction_naturality,
+    ``LimitSectionCondition,
+    ``coneVertexEvaluation,
+    ``coneSectionRestriction,
+    ``limitSectionsNatIso,
+    ``limitSectionsNatIso_hom_app,
+    ``limitSectionCondition_of_isLimitDiagram,
+    ``cartesianFibrationClassifiedBy_of_isCartesianEquivalence,
+    ``coneSectionsFunctor_obj,
+    ``coneVertexSectionsFunctor_obj,
+    ``restrictedSectionsFunctor_obj,
+    ``coneSectionsFunctor_map,
+    ``coneVertexSectionsFunctor_map,
+    ``restrictedSectionsFunctor_map,
+    ``coneSectionsFunctor_map_eq,
+    ``coneVertexSectionsFunctor_map_eq,
+    ``restrictedSectionsFunctor_map_eq,
+    ``coneVertexEvaluation_app,
+    ``coneSectionRestriction_app,
+    ``limitValueToConeVertexSections,
+    ``categoricalEquivalences_limitValueToConeVertexSections,
+    ``limitConeFibration,
+    ``limitValueSectionsIso,
+    ``limitValueSectionsIso_hom,
+    ``limitCartesianSectionsIso]
+-- LeftExactInfinityCategories (HTT Definition 6.3.4.3)
+example : List Lean.Name :=
+  [``HigherToposTheory.LeftExactInfinityCategories.AdmitsFiniteLimits,
+    ``HigherToposTheory.LeftExactInfinityCategories.admitsFiniteLimits_iff_exists_isInfinityLimit,
+    ``HigherToposTheory.LeftExactInfinityCategories.admitsFiniteLimits_iff_exists_isLimitDiagram,
+    ``HigherToposTheory.LeftExactInfinityCategories.admitsFiniteLimits_iff_of_categoricalEquivalences,
+    ``HigherToposTheory.LeftExactInfinityCategories.isLeftExact_id,
+    ``HigherToposTheory.LeftExactInfinityCategories.isLeftExact_comp,
+    ``HigherToposTheory.LeftExactInfinityCategories.isLeftExact_of_categoricalEquivalences,
+    ``HigherToposTheory.LeftExactInfinityCategories.isLeftExact_iff_of_areHomotopic,
+    ``HigherToposTheory.LeftExactInfinityCategories.edgeToCoherent,
+    ``HigherToposTheory.LeftExactInfinityCategories.edgeFunctor,
+    ``HigherToposTheory.LeftExactInfinityCategories.simplexEdgeFunctor,
+    ``HigherToposTheory.LeftExactInfinityCategories.functorEdge,
+    ``HigherToposTheory.LeftExactInfinityCategories.edgeFunctor_functorEdge_eq,
+    ``HigherToposTheory.LeftExactInfinityCategories.edgeFunctor_id,
+    ``HigherToposTheory.LeftExactInfinityCategories.areHomotopic_edgeFunctor_of_compStruct,
+    ``HigherToposTheory.LeftExactInfinityCategories.homMk_eq_iff_areHomotopic_edgeFunctor,
+    ``HigherToposTheory.LeftExactInfinityCategories.isLeftExact_edgeFunctor_iff_of_homMk_eq,
+    ``HigherToposTheory.LeftExactInfinityCategories.isLeftExact_edgeFunctor_of_compStruct,
+    ``HigherToposTheory.LeftExactInfinityCategories.HCatInfinityLex,
+    ``HigherToposTheory.LeftExactInfinityCategories.mem_hCatInfinityLex_hom_iff_exists,
+    ``HigherToposTheory.LeftExactInfinityCategories.hCatInfinityLexIncl,
+    ``HigherToposTheory.LeftExactInfinityCategories.hCatInfinityLexIncl_obj_injective,
+    ``HigherToposTheory.LeftExactInfinityCategories.hCatInfinityLexNerveIncl,
+    ``HigherToposTheory.LeftExactInfinityCategories.innerFibration_hCatInfinityLexNerveIncl,
+    ``HigherToposTheory.LeftExactInfinityCategories.catInfinityLex,
+    ``HigherToposTheory.LeftExactInfinityCategories.mem_catInfinityLex_obj,
+    ``HigherToposTheory.LeftExactInfinityCategories.catInfinityLexPullback,
+    ``HigherToposTheory.LeftExactInfinityCategories.catInfinityLexNerveLift,
+    ``HigherToposTheory.LeftExactInfinityCategories.catInfinityLex_isPullback,
+    ``HigherToposTheory.LeftExactInfinityCategories.catInfinityLexPullbackIso,
+    ``HigherToposTheory.LeftExactInfinityCategories.catInfinityLexPullbackIso_hom_fst,
+    ``HigherToposTheory.LeftExactInfinityCategories.innerFibration_catInfinityLex_ι,
+    ``HigherToposTheory.LeftExactInfinityCategories.quasicategory_catInfinityLex,
+    ``HigherToposTheory.LeftExactInfinityCategories.mem_catInfinityLex_obj_zero,
+    ``HigherToposTheory.LeftExactInfinityCategories.vertex_mem_catInfinityLex_iff,
+    ``HigherToposTheory.LeftExactInfinityCategories.mem_catInfinityLex_obj_one,
+    ``HigherToposTheory.LeftExactInfinityCategories.edge_mem_catInfinityLex_iff,
+    ``HigherToposTheory.LeftExactInfinityCategories.edge_mem_catInfinityLex_iff_preservesFiniteLimitDiagrams,
+    ``HigherToposTheory.LeftExactInfinityCategories.mem_catInfinityLex_obj_iff_vertices_and_edges,
+    ``HigherToposTheory.LeftExactInfinityCategories.id_edge_mem_catInfinityLex,
+    ``HigherToposTheory.LeftExactInfinityCategories.compStruct_mem_catInfinityLex,
+    ``HigherToposTheory.LeftExactInfinityCategories.categoricalEquivalences_mem_catInfinityLex_iff]
 -- EtaleSliceFibration (HTT Remarks 6.3.5.3 & 6.3.5.10)
 example : List Lean.Name :=
   [``HigherToposTheory.EtaleSliceFibration.LeftGeometricMorphism,
@@ -4000,3 +4247,68 @@ open HigherToposTheory.FreeDiskReplacement in
 example : List Lean.Name :=
   [``nonempty_stab_of_isStablyFree, ``freeComplex, ``inclusion_projection, ``diskHomotopy,
     ``homotopyEquiv, ``exists_bounded_free_replacement]
+-- ProperGeometricMorphisms (HTT Definition 7.3.1.4)
+example : List Lean.Name :=
+  [``HigherToposTheory.ProperGeometricMorphisms.isLeftAdjointable_of_isEquivalence_vertical,
+    ``HigherToposTheory.ProperGeometricMorphisms.quasicategory_of_isInfinityTopos,
+    ``HigherToposTheory.ProperGeometricMorphisms.isQuasicategoryLeftAdjoint_id_of_isInfinityTopos,
+    ``HigherToposTheory.ProperGeometricMorphisms.isLeftExact_id_of_isInfinityTopos,
+    ``HigherToposTheory.ProperGeometricMorphisms.identityGeometricMorphism,
+    ``HigherToposTheory.ProperGeometricMorphisms.identityGeometricMorphism_pushforward,
+    ``HigherToposTheory.ProperGeometricMorphisms.identityGeometricMorphism_inverseImage,
+    ``HigherToposTheory.ProperGeometricMorphisms.toSmallQuasicategory,
+    ``HigherToposTheory.ProperGeometricMorphisms.vertexCarrier,
+    ``HigherToposTheory.ProperGeometricMorphisms.vertexCarrier_quasicategory,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentEdgeOfSimplex,
+    ``HigherToposTheory.ProperGeometricMorphisms.edgeFunctor,
+    ``HigherToposTheory.ProperGeometricMorphisms.IsGeometricMorphismEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.rTop,
+    ``HigherToposTheory.ProperGeometricMorphisms.isInfinityTopos_of_mem_rTop,
+    ``HigherToposTheory.ProperGeometricMorphisms.isGeometricMorphismEdge_of_mem_rTop,
+    ``HigherToposTheory.ProperGeometricMorphisms.innerFibration_rTop_ι,
+    ``HigherToposTheory.ProperGeometricMorphisms.quasicategory_rTop,
+    ``HigherToposTheory.ProperGeometricMorphisms.toposVertex,
+    ``HigherToposTheory.ProperGeometricMorphisms.geometricMorphismEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.geometricMorphismEdge_ι,
+    ``HigherToposTheory.ProperGeometricMorphisms.edgeFunctor_geometricMorphismEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.isIso_homMk_rTop_iff,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareUpperTriangle,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLowerTriangle,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareDiag,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareCornerVertex,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareCorner,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareTopEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareBottomEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLeftEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareRightEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareDiagEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareTopEdge_src,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareTopEdge_tgt,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareBottomEdge_src,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareBottomEdge_tgt,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLeftEdge_src,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLeftEdge_tgt,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareRightEdge_src,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareRightEdge_tgt,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareDiagEdge_src,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareDiagEdge_tgt,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareTop,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareBottom,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLeft,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareRight,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareDiagonal,
+    ``HigherToposTheory.ProperGeometricMorphisms.toposSquareIso,
+    ``HigherToposTheory.ProperGeometricMorphisms.IsLeftAdjointableToposSquare,
+    ``HigherToposTheory.ProperGeometricMorphisms.isLeftAdjointableToposSquare_of_isEquivalence_vertical,
+    ``HigherToposTheory.ProperGeometricMorphisms.isLeftAdjointableToposSquare_of_isEquivalence_horizontal,
+    ``HigherToposTheory.ProperGeometricMorphisms.isPullbackSquare_of_isEquivalence_horizontal,
+    ``HigherToposTheory.ProperGeometricMorphisms.exists_toposSquare_of_areHomotopic,
+    ``HigherToposTheory.ProperGeometricMorphisms.IsCartesianRectangle,
+    ``HigherToposTheory.ProperGeometricMorphisms.isCartesianRectangle_iff_right_and_outer,
+    ``HigherToposTheory.ProperGeometricMorphisms.rectangleRightEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.IsProperGeometricMorphism,
+    ``HigherToposTheory.ProperGeometricMorphisms.isCategoricalEquivalence_squareLeft_of_isPullbackSquare,
+    ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_of_equivalence,
+    ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_id,
+    ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_of_isPullbackSquare,
+    ``HigherToposTheory.ProperGeometricMorphisms.isProperGeometricMorphism_iff_of_areHomotopic]
