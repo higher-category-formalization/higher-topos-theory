@@ -655,9 +655,9 @@ theorem exists_algebraicToGeometricEquivalence (X Y : SSet.{u})
     ∃ Φ : (algebraicMorphisms Y X : SSet.{u}) ⟶ (geometricMorphisms X Y : SSet.{u}).op,
       SSet.categoricalEquivalences Φ := by
   let B := (⊥ : (FunLeft Y X : SSet.{u}).Subcomplex)
-  obtain ⟨s, hs, _, heq⟩ := TwistedAttachment.relativeComparison B.ι
+  obtain ⟨s, hs, -⟩ := TwistedAttachment.relativeComparison B.ι
     (Subcomplex.isInitialBot.to (Paired Y X)) (Subcomplex.isInitialBot.hom_ext _ _)
-  obtain ⟨Φ, _, hΦ, _⟩ := exists_algebraicToGeometricEquivalence_of_section s hs heq
+  obtain ⟨Φ, _, hΦ, _⟩ := exists_algebraicToGeometricEquivalence_of_section s hs
   exact ⟨Φ, hΦ⟩
 
 /-! ### Internal composition maps for HTT Proposition 6.3.4.9 -/
