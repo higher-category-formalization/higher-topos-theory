@@ -38,9 +38,9 @@ automorphism of `(t, b)`. So `σ` is part of the data.
 
 The compatibility of `σ` with `b` is stated in the slice over `X` for some section of `X ^ Sⁿ ⟶ X`,
 and pointwise for the constant spheres. We do not prove that the section is the strict section by
-constant spheres. Naturality in `(X, x)` and the comparison of the group structures for `n ≥ 1` are
-not treated here. The group structure on `t` is in
-`HigherToposTheory.Chapter7.SphereHomotopyGroupObjects`.
+constant spheres. For `n ≥ 1` the bijection is an isomorphism of groups, see
+`HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupIsomorphism`. It is natural in `(X, x)`, see
+`HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupNaturality`.
 -/
 
 public section

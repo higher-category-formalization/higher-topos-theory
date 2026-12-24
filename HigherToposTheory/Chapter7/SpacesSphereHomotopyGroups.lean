@@ -38,10 +38,12 @@ and `b : id_X ⟶ t` is its base point. We pull back along the point `x : * ⟶ 
   slice over `X`, compatible with `b`.
 
 Only the existence of `ρ` and `κ` is stated, so these clauses do not determine `E`. The group
-structure on `t` for `n ≥ 1`, which HTT obtains from the pinch map of the sphere, is not treated
-here. A comparison of the group structures needs a stronger statement. The module
+structure on `t` for `n ≥ 1` is in `HigherToposTheory.Chapter7.SphereHomotopyGroupObjects`. A
+comparison of the group structures needs a stronger statement. The module
 `HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupsDetermined` gives a bijection which is
-determined by the truncation edge.
+determined by the truncation edge, and
+`HigherToposTheory.Chapter7.SpacesSphereHomotopyGroupIsomorphism` proves that it is an isomorphism
+of groups.
 
 ## Method
 
@@ -189,6 +191,19 @@ private theorem exists_strictFibre_comparison {M Q : KanCat.{u}} (p : M ⟶ X)
     (P.isPullbackSquare_objectSquare v)
     (isSquareWithSides_strictKanSquareNerve q r (pointHom x) p hQ.w) h
 
+/-- Truncated objects of the slices of `spaces` are stable under pullback. -/
+private theorem isTruncatedObject_functor {o c : spaces.{u} _⦋0⦌} {η : Edge o c}
+    (P : SlicePullback (SSet.const o) (SSet.const c) (SSet.yonedaEquiv.symm η.edge))
+    {t : (simplicialOvercategory (SSet.const c : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})) _⦋0⦌}
+    (ht : IsTruncatedObject 0 t) : IsTruncatedObject 0 (P.functor.app (op ⦋0⦌) t) := by
+  rw [← overcategoryVertex_overVertexEdgeStruct c t,
+    ← isTruncatedMorphism_iff_isTruncatedObject_overcategory] at ht
+  rw [← overcategoryVertex_overVertexEdgeStruct o (P.functor.app (op ⦋0⦌) t),
+    ← isTruncatedMorphism_iff_isTruncatedObject_overcategory]
+  exact isTruncatedMorphism_left_of_isPullbackSquare (P.isPullbackSquare_objectSquare t)
+    ⟨P.yonedaEquiv_symm_overVertexEdgeStruct_functor t, (P.objectSquare_zero t).symm,
+      (P.objectSquare_one t).symm, P.yonedaEquiv_symm_overVertexEdgeStruct t⟩ ht
+
 /-- **Fibres of a 0-truncation.** Let `τ : v ⟶ t` be a `0`-truncation in the slice over a space.
 Its pullback along any map is a `0`-truncation; in particular it is bijective on components, if the
 target of the pullback is the point. -/
@@ -211,15 +226,8 @@ private theorem bijective_spacesπ₀_functor_map {c : spaces.{u} _⦋0⦌}
   let : (simplicialOvercategory
       (SSet.const o : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})).Quasicategory :=
     quasicategory_simplicialOvercategory _
-  have ht : IsTruncatedObject 0 (P.functor.app (op ⦋0⦌) t) := by
-    have ht := ((isLocalizationMorphism_zero_iff_bijective τ).1 hτ).1
-    rw [← overcategoryVertex_overVertexEdgeStruct c t,
-      ← isTruncatedMorphism_iff_isTruncatedObject_overcategory] at ht
-    rw [← overcategoryVertex_overVertexEdgeStruct o (P.functor.app (op ⦋0⦌) t),
-      ← isTruncatedMorphism_iff_isTruncatedObject_overcategory]
-    exact isTruncatedMorphism_left_of_isPullbackSquare (P.isPullbackSquare_objectSquare t)
-      ⟨P.yonedaEquiv_symm_overVertexEdgeStruct_functor t, (P.objectSquare_zero t).symm,
-        (P.objectSquare_one t).symm, P.yonedaEquiv_symm_overVertexEdgeStruct t⟩ ht
+  have ht : IsTruncatedObject 0 (P.functor.app (op ⦋0⦌) t) :=
+    isTruncatedObject_functor P ((isLocalizationMorphism_zero_iff_bijective τ).1 hτ).1
   have ho := (isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection o).1
     isFinal_onePointSpace
   rw [trivialKanFibrations_eq_rlp_monomorphisms] at ho
@@ -369,6 +377,59 @@ private theorem conePointClass_eq_const_of_edge_eq {K : SSet.{u}} {S : SSet.{u +
   rw [mapπ₀_mk]
   exact h.conePointClass_apexEdge i ha hy p
 
+/-- **The function complex as a cotensor over `X`.** Let `q` be a limit cone over the constant
+diagram `∂Δ[n + 1]` at a space `X`. Its apex is a space `A`, and the comparison `Fun(∂Δ[n + 1], X) ⟶
+A` is an equivalence in the slice over `X`, for the evaluations at the last vertex. It is a section
+of the class map of `q` on path components. -/
+private theorem exists_sphereVertex_comparison {n : ℕ}
+    {q : simplicialJoin (Δ[0] : SSet.{u + 1}) (∂Δ[n + 1] : SSet.{u + 1}) ⟶ spaces.{u}}
+    (hX : simplicialJoinInr _ _ ≫ q = SSet.const (spaces.ofKan X)) (hq : IsLimitDiagram q) :
+    ∃ (A : KanCat.{u}) (hA : simplicialLeftConePoint.app _ ≫ q = SSet.const (spaces.ofKan A))
+      (hY : simplicialLeftConeDiagram.app _ ≫ q = SSet.const (spaces.ofKan X))
+      (φ : sphereMapSpace X n ⟶ A) (ev : Edge (spaces.ofKan A) (spaces.ofKan X))
+      (e₀ : Edge (overcategoryVertex (spacesEdgeOfHom (sphereMapEvaluation X n)))
+        (overcategoryVertex ev)),
+      cotensorEvaluation q hX (boundaryLastVertex n) = overcategoryVertex ev ∧
+      IsIso (homMk e₀) ∧
+      (e₀.map (simplicialOvercategoryProjection _)).edge = (spacesEdgeOfHom φ).edge ∧
+      ∀ g : (∂Δ[n + 1] : SSet.{u}) ⟶ X.obj, conePointClass (a := spaces.ofKan A)
+        (y := spaces.ofKan X) (boundaryULiftIso.{u} (n + 1)) q hA hY
+          (mapπ₀ φ.hom (simplicialMapClass g)) = simplicialMapClass g := by
+  let := X.property
+  let j := boundaryULiftIso.{u} (n + 1)
+  let a := SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) _ ≫ q)
+  let A := spaces.vertexEquiv a
+  have ha : spaces.ofKan A = a := spaces.ofKan_vertexEquiv a
+  have hA : simplicialLeftConePoint.app _ ≫ q = SSet.const (spaces.ofKan A) := by
+    rw [ha]
+    exact (Equiv.symm_apply_apply SSet.yonedaEquiv _).symm.trans
+      (SSet.yonedaEquiv_symm_zero _)
+  have hY : simplicialLeftConeDiagram.app _ ≫ q = SSet.const (spaces.ofKan X) :=
+    hX
+  obtain ⟨φ, hφ, hleg, hcls⟩ := exists_functionComplex_homotopyEquivalence j q hA hY hq
+  obtain ⟨ev₀, hev₀⟩ := exists_edge_cotensorEvaluation q hX (boundaryLastVertex n)
+  let ev : Edge (spaces.ofKan A) (spaces.ofKan X) := ev₀.ofEq ha.symm rfl
+  have hce := cotensorEvaluation_eq_overcategoryVertex (ev := ev) hX hev₀
+  let φ' : sphereMapSpace X n ⟶ A := ObjectProperty.homMk φ
+  have hφi : IsIso (homMk (spacesEdgeOfHom φ')) := isIso_homMk_spacesEdgeOfHom φ' hφ
+  have hφev : homMk (spacesEdgeOfHom φ') ≫ homMk ev =
+      homMk (spacesEdgeOfHom (sphereMapEvaluation X n)) := by
+    obtain ⟨H⟩ := hleg (boundaryLastVertex n) ev (hev₀.trans (by
+      rw [boundaryULiftIso_hom_boundaryLastVertex]; rfl))
+    let ψ : A ⟶ X := spacesHom (x := spaces.ofKan A) (y := spaces.ofKan X) ev
+    have h₁ := homMk_spacesEdgeOfHom_comp φ' ψ
+    have h₂ : homMk (spacesEdgeOfHom (φ' ≫ ψ)) =
+      homMk (spacesEdgeOfHom (sphereMapEvaluation X n)) := homMk_spacesEdgeOfHom_eq_of_homotopy H
+    exact (congrArg (homMk (spacesEdgeOfHom φ') ≫ ·)
+      (congrArg homMk (spacesEdgeOfHom_spacesHom ev).symm)).trans (h₁.symm.trans h₂)
+  obtain ⟨hc⟩ :=
+    LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hφev
+  obtain ⟨e₀, he₀⟩ := exists_edge_overcategoryVertex_of_compStruct hc
+  have he₀i : IsIso (homMk e₀) := isIso_homMk_of_isRightFibration _
+    (isRightFibration_simplicialOvercategoryProjection _) e₀
+      (isIso_homMk_of_edge_eq _ _ he₀.symm hφi)
+  exact ⟨A, hA, hY, φ', ev, e₀, hce, he₀i, he₀, hcls⟩
+
 /-- **The truncation edge.** Let `(t, b)` be the homotopy group `πₙ(X)` of a space `X`. There is a
 `0`-truncation `σ : X ^ Sⁿ ⟶ t` in the slice over `X`, where `X ^ Sⁿ` is the function complex
 `Fun(∂Δ[n + 1], X)` with its evaluation at the last vertex. The base point `b` is the composite of
@@ -396,38 +457,10 @@ theorem IsSphereHomotopyGroup.exists_truncationEdge {n : ℕ}
     quasicategory_simplicialOvercategory _
   obtain ⟨q, κ', h, hq, τ, hτ, hτb⟩ :=
     (isSphereHomotopyGroup_iff_of_basePoint k (boundaryLastVertex n) b).1 hb
+  obtain ⟨A, hA, hY, φ', ev, e₀, hce, he₀i, he₀, hcls⟩ :=
+    exists_sphereVertex_comparison h.inr_comp_target hq
   let j := boundaryULiftIso.{u} (n + 1)
-  let a := SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) _ ≫ q)
-  let A := spaces.vertexEquiv a
-  have ha : spaces.ofKan A = a := spaces.ofKan_vertexEquiv a
-  have hA : simplicialLeftConePoint.app _ ≫ q = SSet.const (spaces.ofKan A) := by
-    rw [ha]
-    exact (Equiv.symm_apply_apply SSet.yonedaEquiv _).symm.trans
-      (SSet.yonedaEquiv_symm_zero _)
-  have hY : simplicialLeftConeDiagram.app _ ≫ q = SSet.const (spaces.ofKan X) :=
-    h.inr_comp_target
-  obtain ⟨φ, hφ, hleg, hcls⟩ := exists_functionComplex_homotopyEquivalence j q hA hY hq
-  obtain ⟨ev₀, hev₀⟩ := exists_edge_cotensorEvaluation q h.inr_comp_target (boundaryLastVertex n)
-  let ev : Edge (spaces.ofKan A) (spaces.ofKan X) := ev₀.ofEq ha.symm rfl
-  have hce := cotensorEvaluation_eq_overcategoryVertex (ev := ev) h.inr_comp_target hev₀
-  let φ' : sphereMapSpace X n ⟶ A := ObjectProperty.homMk φ
-  have hφi : IsIso (homMk (spacesEdgeOfHom φ')) := isIso_homMk_spacesEdgeOfHom φ' hφ
-  have hφev : homMk (spacesEdgeOfHom φ') ≫ homMk ev =
-      homMk (spacesEdgeOfHom (sphereMapEvaluation X n)) := by
-    obtain ⟨H⟩ := hleg (boundaryLastVertex n) ev (hev₀.trans (by
-      rw [boundaryULiftIso_hom_boundaryLastVertex]; rfl))
-    let ψ : A ⟶ X := spacesHom (x := spaces.ofKan A) (y := spaces.ofKan X) ev
-    have h₁ := homMk_spacesEdgeOfHom_comp φ' ψ
-    have h₂ : homMk (spacesEdgeOfHom (φ' ≫ ψ)) =
-      homMk (spacesEdgeOfHom (sphereMapEvaluation X n)) := homMk_spacesEdgeOfHom_eq_of_homotopy H
-    exact (congrArg (homMk (spacesEdgeOfHom φ') ≫ ·)
-      (congrArg homMk (spacesEdgeOfHom_spacesHom ev).symm)).trans (h₁.symm.trans h₂)
-  obtain ⟨hc⟩ :=
-    LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hφev
-  obtain ⟨e₀, he₀⟩ := exists_edge_overcategoryVertex_of_compStruct hc
-  have he₀i : IsIso (homMk e₀) := isIso_homMk_of_isRightFibration _
-    (isRightFibration_simplicialOvercategoryProjection _) e₀
-      (isIso_homMk_of_edge_eq _ _ he₀.symm hφi)
+  let φ := φ'.hom
   let τ₁ := τ.ofEq hce rfl
   let B₁ := (h.constantPoint (boundaryLastVertex n)).ofEq rfl hce
   have hB₁ : homMk B₁ ≫ homMk τ₁ = homMk b := (ofEq_comp hce _ _).trans hτb

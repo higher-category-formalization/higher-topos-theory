@@ -48,8 +48,11 @@ determine it, because `(t, b)` can have automorphisms which are not homomorphism
 The `0`-truncation `τ` is `1`-connective. The `1`-connective morphisms are stable under products,
 because they are stable under base change and composition, and precomposition with a `1`-connective
 morphism is bijective on maps to discrete objects. So the multiplication descends from `e ⊗ e` to
-`t ⊗ t`. This uses only the case of the products `t ⊗ t` and `(t ⊗ t) ⊗ t`; HTT Lemma 6.5.1.2 is not
-proved here.
+`t ⊗ t` (`IsInfinityTopos.bijective_tensorHom_zeroTruncation_comp`). This uses only the case of the
+products `t ⊗ t` and `(t ⊗ t) ⊗ t`; HTT Lemma 6.5.1.2 is not proved here.
+
+HTT defines the multiplication by the comultiplication of the sphere. This gives the same
+multiplication, see `HigherToposTheory.Chapter7.SphereComultiplication`.
 
 The homotopy groups of a morphism `f : x ⟶ y` are those of the object `f` of the ∞-topos `X_{/y}`,
 so the results apply to them. The transport to the slice over `x` is not treated.
@@ -244,6 +247,23 @@ theorem IsInfinityTopos.existsUnique_grpObj_zeroTruncation (hX : IsInfinityTopos
   exact existsUnique_grpObj_isMonHom b₁.1 (b₁.2 _) (h₂.bijective_comp hC ht₂ ht)
     ((h₂.tensorHom hC h₁).bijective_comp hC (isTruncatedObject_tensor hC ht₂ ht) ht).1
 
+/-- **Maps from a product of two `0`-truncations.** Let `τ : e ⟶ t` be a `0`-truncation in an
+∞-topos. Then every map from `e ⊗ e` to a discrete object `z` factors uniquely through
+`τ ⊗ τ : e ⊗ e ⟶ t ⊗ t`. -/
+theorem IsInfinityTopos.bijective_tensorHom_zeroTruncation_comp (hX : IsInfinityTopos.{u, u + 1} X)
+    {e t z : X _⦋0⦌} {τ : Edge e t}
+    (hτ : IsLocalizationMorphism (truncatedObjectProperty 0 X) (SSet.yonedaEquiv.symm τ.edge))
+    (hz : IsTruncatedObject 0 z) :
+    Function.Bijective fun r : HomotopyCategory.mk t ⊗ HomotopyCategory.mk t ⟶
+      HomotopyCategory.mk z ↦ (homMk τ ⊗ₘ homMk τ) ≫ r := by
+  have hC := hX.connectivityAmbient
+  have := hC.quasicategory
+  have ht : truncatedObjectProperty 0 X (HomotopyCategory.mk t) :=
+    ((isLocalizationMorphism_iff_forall_isIso_nativePrecomposition _ τ).1 hτ).1
+  have h₁ : IsConn (connectivityDegreeOfInt (0 + 1)) (homMk τ) :=
+    ⟨τ, rfl, hX.isNConnective_of_isLocalizationMorphism (by norm_num) hτ⟩
+  exact (h₁.tensorHom hC h₁).bijective_comp hC (isTruncatedObject_tensor hC ht ht) hz
+
 /-- The `0`-truncation of a commutative group object is commutative. -/
 theorem IsInfinityTopos.isCommMonObj_zeroTruncation [BraidedCategory X.HomotopyCategory]
     (hX : IsInfinityTopos.{u, u + 1} X) {e t : X _⦋0⦌} [MonObj (HomotopyCategory.mk e)]
@@ -316,7 +336,8 @@ theorem IsConstantConeMorphism.homMk_basePoint_eq
 /-- **The homotopy group `πₙ₊₁(x)` is a group object.** Let `(t, b)` be the homotopy group in the
 sense of HTT Definition 6.5.1.1, for any base point `k` of the sphere. For every limit cone `q`
 there are a `0`-truncation `τ` from `x ^ Sⁿ⁺¹ ⟶ x` to `t` and a structure of a group object on `t`
-such that `τ` is a homomorphism and `b` is the unit. -/
+such that `τ` is a homomorphism and `b` is the unit. The source of `τ` is the evaluation
+`x ^ Sⁿ⁺¹ ⟶ x` at the last vertex of the sphere, not at `k`. -/
 theorem IsSphereHomotopyGroup.exists_grpObj (hX : IsInfinityTopos.{u, u + 1} X)
     {k : (∂Δ[n + 1 + 1] : SSet.{u + 1}) _⦋0⦌} {b : Edge (overcategoryVertex (Edge.id x)) t}
     (hb : IsSphereHomotopyGroup (n + 1) k b) (hq : simplicialJoinInr _ _ ≫ q = SSet.const x)
@@ -383,6 +404,23 @@ theorem existsUnique_grpObj_discreteObjectsCategory (t : (truncatedObjects 0 D :
   let : GrpObj ((mapHomotopyCategory (truncatedObjects 0 D).ι).obj (HomotopyCategory.mk t)) := G₀
   exact existsUnique_grpObj_of_fullyFaithful hF _
 
+/-- **The unit in the category of discrete objects.** Let `u : o ⟶ t` be a morphism of discrete
+objects whose class `b` in the homotopy category of `D` is the unit of `t`. Then `u` is the unit of
+`t` in the category of discrete objects. For `D = X_{/x}`, `o = id_x` and the base point `b` of
+`πₙ(x)` this says that the unit of `πₙ(x)` in `Disc(X_{/x})` is the base point. -/
+theorem eq_unit_of_discreteHomVal_eq {o t : (truncatedObjects 0 D : SSet.{u}) _⦋0⦌}
+    [GrpObj (HomotopyCategory.mk t.val)]
+    [GrpObj (HomotopyCategory.mk t : discreteObjectsCategory D)]
+    (h : ∀ {Z : discreteObjectsCategory D} (f g : Z ⟶ HomotopyCategory.mk t),
+      discreteHomVal (f * g) = discreteHomVal f * discreteHomVal g)
+    (u : (HomotopyCategory.mk o : discreteObjectsCategory D) ⟶ HomotopyCategory.mk t)
+    {b : Edge o.val t.val} (hb : homMk b = toUnit _ ≫ η[HomotopyCategory.mk t.val])
+    (hu : discreteHomVal u = homMk b) : u = toUnit _ ≫ η[HomotopyCategory.mk t] := by
+  change u = 1
+  have h₁ : discreteHomVal u = 1 := hu.trans hb
+  have h₂ : u * u = u := bijective_discreteHomVal.1 (by rw [h, h₁, mul_one])
+  exact mul_eq_left.1 h₂
+
 /-- If `t` is commutative as a monoid object of the homotopy category of `D`, then it is commutative
 in the category of discrete objects. -/
 theorem isCommMonObj_discreteObjectsCategory [BraidedCategory D.HomotopyCategory]
@@ -422,7 +460,9 @@ variable {X : SSet.{u + 1}} [X.Quasicategory] {x : X _⦋0⦌} {n : ℕ}
 /-- **The homotopy group `πₙ₊₁(x)` as a group object of `Disc(X_{/x})`.** Let `(t, b)` be the
 homotopy group in the sense of HTT Definition 6.5.1.1. Then `t` is a group object of the category of
 discrete objects of the slice. Its multiplication is the one of the homotopy category of the slice,
-for which a `0`-truncation `τ` from `x ^ Sⁿ⁺¹ ⟶ x` is a homomorphism and `b` is the unit. -/
+for which a `0`-truncation `τ` from `x ^ Sⁿ⁺¹ ⟶ x` is a homomorphism and `b` is the unit. The source
+of `τ` is the evaluation `x ^ Sⁿ⁺¹ ⟶ x` at the last vertex of the sphere, not at `k`. By
+`eq_unit_of_discreteHomVal_eq` the unit in the category of discrete objects is `b` as well. -/
 theorem IsSphereHomotopyGroup.exists_grpObj_discreteObjectsCategory
     (hX : IsInfinityTopos.{u, u + 1} X) {k : (∂Δ[n + 1 + 1] : SSet.{u + 1}) _⦋0⦌}
     {b : Edge (overcategoryVertex (Edge.id x)) t.val} (hb : IsSphereHomotopyGroup (n + 1) k b)
