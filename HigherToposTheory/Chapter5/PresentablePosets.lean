@@ -17,7 +17,8 @@ bound of the set of its lower bounds. This is HTT Corollary 5.5.2.4 (a presentab
 
 Accessibility is `IsAccessibleQuasicategory`: local smallness and generation under filtered colimits
 by a small set of compact objects, as in HTT Proposition 5.4.2.2(3). HTT Definition 5.4.2.1 asks for
-an equivalence with an ∞-category of Ind-objects. The comparison of the two forms is not proved here.
+an equivalence with an ∞-category of Ind-objects. The two forms are compared in
+`Chapter6/LiteralAccessibility`, which also states HTT Remark 5.5.2.5 in the second form.
 
 ## Main statements
 
