@@ -37,7 +37,7 @@ archive="$tmp/htt-$sha-linux-x64.tar.zst"
 gh attestation verify "$archive" -R "$repo" \
   --signer-workflow "$repo/.github/workflows/book-cache.yml" \
   --source-ref refs/heads/main --source-digest "$sha" --deny-self-hosted-runners
-tar --zstd -tf "$archive" | head -n 20 || exit 1
+tar --zstd -tf "$archive" | sed -n '1,20p'
 ```
 
 Stop on a missing attestation, a mismatch, unsupported flags or an unexpected

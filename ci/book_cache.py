@@ -2,12 +2,25 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
 import tomllib
 
-from ci.join_upgrade import check_lock, check_resolved, check_tree, warm_mathlib
+from ci.join_upgrade import check_lock, check_resolved, check_tree
+
+
+def warm_mathlib(root, lake):
+    # Same scoped cache as the historical join replay, which has its own push trigger.
+    imports = set()
+    for folder in [root / "HigherToposTheory", root / ".lake/packages/lean-formalizations/LeanFormalizations"]:
+        for file in folder.rglob("*.lean"):
+            imports.update(re.findall(r"^(?:(?:public|private|meta) )*import (?:all )?(Mathlib\.[\w.]+)\s*$",
+                                      file.read_text(), re.MULTILINE))
+    if not imports:
+        raise ValueError("no Mathlib imports found")
+    lake("exe", "cache", "get", *sorted(imports))
 
 
 def pack(root, sha, destination):
