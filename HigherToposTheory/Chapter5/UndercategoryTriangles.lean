@@ -172,6 +172,29 @@ def leftMappingSpaceTriangle {p : (Δ[0] : SSet.{u}) ⟶ C} {y z : (simplicialUn
   (simplicialJoinStdIso 0 1).inv ≫
     (simplicialUndercategoryHomEquiv p Δ[1] (leftMappingSpaceEdge t)).val
 
+private theorem map_inl_leftMappingSpaceTriangle {p : (Δ[0] : SSet.{u}) ⟶ C}
+    {y z : (simplicialUndercategory p) _⦋0⦌} (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace y z) :
+    stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) ≫ leftMappingSpaceTriangle t = p := by
+  have h : stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) ≫
+      (simplicialJoinStdIso 0 1).inv = simplicialJoinInl (Δ[0] : SSet.{u}) Δ[1] := by
+    rw [← HigherToposTheory.simplicialJoinStdIso_inl, Category.assoc, Iso.hom_inv_id,
+      Category.comp_id]
+  rw [leftMappingSpaceTriangle]
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans ?_)
+  exact (simplicialUndercategoryHomEquiv p Δ[1] (leftMappingSpaceEdge t)).property
+
+/-- The last edge of the triangle of `t` is the edge of `C` under `t`. -/
+private theorem map_inr_leftMappingSpaceTriangle {p : (Δ[0] : SSet.{u}) ⟶ C}
+    {y z : (simplicialUndercategory p) _⦋0⦌} (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace y z) :
+    stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌) ≫ leftMappingSpaceTriangle t =
+      leftMappingSpaceEdge t ≫ simplicialUndercategoryProjection p := by
+  have h : stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌) ≫
+      (simplicialJoinStdIso 0 1).inv = simplicialJoinInr (Δ[0] : SSet.{u}) Δ[1] := by
+    rw [← HigherToposTheory.simplicialJoinStdIso_inr, Category.assoc, Iso.hom_inv_id,
+      Category.comp_id]
+  rw [leftMappingSpaceTriangle, simplicialUndercategoryProjection_homEquiv]
+  exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h)
+
 /-- The triangle given by a point of the composition space. -/
 private def compositionTriangle {f : ArrowShape.{u} ⟶ C} {p : (Δ[0] : SSet.{u}) ⟶ C}
     (t : (Δ[0] : SSet.{u}) ⟶ CompositionSpace f p) : (Δ[2] : SSet.{u}) ⟶ C :=
