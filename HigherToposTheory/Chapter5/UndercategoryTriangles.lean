@@ -17,12 +17,14 @@ coherent nerve of a simplicial category, the triangle has a homotopy from `g` to
 module shows that the passage to the opposite category does not change this homotopy.
 
 - `leftMappingSpaceTriangle t`: the triangle given by a point `t` of a mapping space.
+- `exists_equivalence_leftMappingSpace_undercategory`: the mapping space of the undercategory as a
+  homotopy fibre of a composition map, with its description on points by triangles.
 - `triangleHomotopy_reverse`: the homotopy of the opposite triangle.
 -/
 
 public section
 
-open CategoryTheory Limits MonoidalCategory Opposite SSet
+open CategoryTheory Limits HomotopicalAlgebra MonoidalCategory Opposite SSet
 open EnrichedCategory
 open LeanFormalizations.Quasicategories
   hiding rightMappingSpace rightMappingSpaceMap rightMappingSpaceHomEquiv
@@ -30,7 +32,7 @@ open LeanFormalizations.Quasicategories
 open LeanFormalizations.Quasicategories.RightMappingComparison (homMap)
 open HigherToposTheory.FiberwiseKanMap (oppositePoint)
 open HigherToposTheory.UndercategoryMappingFiber
-open scoped Simplicial CategoryTheory.Prod
+open scoped Simplicial CategoryTheory.Prod SSet.modelCategoryQuillen
 
 universe u
 
@@ -309,6 +311,111 @@ private theorem postcompositionTriangle_compositionSpaceOpIso
   refine Eq.trans ?_ ((congrArg (· ≫ opFunctor.map (compositionTriangle t) ≫ e.hom)
     join_opIso_triangle.{u}).trans (Category.assoc _ _ _))
   simp only [Category.assoc]
+
+include hf hg in
+/-- **Mapping spaces in an undercategory of a coherent nerve.** Let `C.op ≅ N(A)` for a simplicial
+category `A` with Kan Homs, and let `f` and `g` be edges of `C` with the same source `x`, given by
+the arrows `u : b ⟶ c` and `w : a ⟶ c` of `A`. Let `k : Hom(a, b) ⟶ E` be an equivalence and let
+`q : E ⟶ Hom(a, c)` be a Kan fibration such that `k ≫ q` is the composition with `u`. The fibre of
+`q` over `w` is equivalent to the mapping space from `f` to `g` in `C_{x/}`. If a point `P` of the
+fibre goes to a map from `f` to `g` whose underlying edge of `C` is given by the arrow `v : a ⟶ b`,
+then `P` and `k(v)` lie in the same path component of `E`.
+
+Let `t` be a map from `f` to `g` over the edge of `v`. Its triangle has a homotopy from `w` to
+`u ∘ v`. The point `P` goes to the path component of `t` if and only if `P` is joined with `k(v)` by
+an edge of `E` over this homotopy. -/
+theorem exists_equivalence_leftMappingSpace_undercategory [C.Quasicategory]
+    [(simplicialNerveFunctor.obj A).Quasicategory] [(a ⟶[SSet.{u}] b).KanComplex]
+    [(a ⟶[SSet.{u}] c).KanComplex] (h : sourcePoint ≫ arrowCone g = sourcePoint ≫ arrowCone f)
+    {E : SSet.{u}} {k : (a ⟶[SSet.{u}] b) ⟶ E} {q : E ⟶ (a ⟶[SSet.{u}] c)} [Fibration q]
+    (hk : categoricalEquivalences k) (hkq : k ≫ q = enrichedHomPostcompose a u) :
+    ∃ Θ : pullback q (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w)) ⟶
+        leftMappingSpace (sliceArrow (arrowCone f) (arrowCone f) rfl)
+          (sliceArrow (arrowCone f) (arrowCone g) h),
+      categoricalEquivalences Θ ∧
+      (∀ (P : (Δ[0] : SSet.{u}) ⟶ pullback q (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w)))
+        (v : CoherentNerveEdge a b),
+        opEdgeMap (leftMappingSpaceEdge (P ≫ Θ) ≫
+            simplicialUndercategoryProjection (sourcePoint ≫ arrowCone f)) ≫ e.hom = v.val →
+        toKanHomotopyCategory.map (P ≫ pullback.fst _ _) =
+          toKanHomotopyCategory.map (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a b v) ≫ k)) ∧
+      ∀ (P : (Δ[0] : SSet.{u}) ⟶ pullback q (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a c w)))
+        (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace (sliceArrow (arrowCone f) (arrowCone f) rfl)
+          (sliceArrow (arrowCone f) (arrowCone g) h)) (v : CoherentNerveEdge a b)
+        (G : (T).obj ⦋2⦌ ⟶ A) (h₀ : G.obj ⟨⟨0⟩⟩ = a) (h₂ : G.obj ⟨⟨2⟩⟩ = c),
+        opEdgeMap (leftMappingSpaceEdge t ≫
+            simplicialUndercategoryProjection (sourcePoint ≫ arrowCone f)) ≫ e.hom = v.val →
+        SSet.yonedaEquiv ((stdSimplex.opIso ⦋2⦌).inv ≫ opFunctor.map (leftMappingSpaceTriangle t) ≫
+          e.hom) = G →
+        (toKanHomotopyCategory.map (P ≫ Θ) = toKanHomotopyCategory.map t ↔
+          PathOver q (triangleHomotopy G h₀ h₂) (P ≫ pullback.fst _ _)
+            (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a b v) ≫ k)) := by
+  obtain ⟨Θ, hΘ, H, H'⟩ := exists_equivalence_precompositionFiber e hf w hg h hk hkq
+  refine ⟨Θ ≫ (precompositionFiberIso _ _ h).hom, categoricalEquivalences.comp_mem _ _ hΘ
+    (categoricalEquivalences.of_isIso _), fun P v hv ↦ ?_, fun P t v G h₀ h₂ hv hG ↦ ?_⟩
+  swap
+  · have h₃ := H' P (t ≫ (precompositionFiberIso (arrowCone f) (arrowCone g) h).inv)
+      (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv a b v)) (by
+        refine Eq.trans (congrArg (fun m ↦ oppositePoint m ≫ (targetFiberOpIso e hf w hg).hom)
+          (Category.assoc _ _ _)) ?_
+        exact oppositePoint_undercategoryFiberOpIso e _ _ _
+          (arrowCone_leftMappingSpaceEdge_projection h t).symm v hv)
+    rw [leftMappingSpaceTriangle_eq, ← postcompositionTriangle_compositionSpaceOpIso e hf w hg]
+      at hG
+    have h₄ : triangleHomotopy G h₀ h₂ = postcompositionHomotopy (oppositePoint
+        ((t ≫ (precompositionFiberIso (arrowCone f) (arrowCone g) h).inv) ≫ pullback.fst _ _) ≫
+          (compositionSpaceOpIso e hf w hg).hom) := by
+      subst hG
+      exact congrArg (fun m ↦ postcompositionHomotopy
+        (oppositePoint m ≫ (compositionSpaceOpIso e hf w hg).hom)) (Category.assoc _ _ _).symm
+    rw [h₄, ← h₃, ← cancel_mono (toKanHomotopyCategory.map
+      (precompositionFiberIso (arrowCone f) (arrowCone g) h).inv), ← Functor.map_comp,
+      ← Functor.map_comp]
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  refine (H P _ (P ≫ Θ ≫ pullback.fst _ _ ≫ simplicialUndercategoryFiberRestrict (arrowCone f)
+    targetPoint _) (oppositePoint_undercategoryFiberOpIso e _ _ _ ?_ v hv)).1 rfl
+  rw [arrowCone_leftMappingSpaceEdge_projection]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+
+/-- The equivalence of `exists_equivalence_leftMappingSpace_undercategory` for a named source. -/
+theorem exists_equivalence_leftMappingSpace_of_source_eq {p₀ : (Δ[0] : SSet.{u}) ⟶ C}
+    (h₁ : sourcePoint ≫ arrowCone f = p₀) (h₂ : sourcePoint ≫ arrowCone g = p₀) {F E : SSet.{u}}
+    {r : F ⟶ E} {k : CoherentNerveEdge a b → ((Δ[0] : SSet.{u}) ⟶ E)}
+    {R : ((Δ[0] : SSet.{u}) ⟶ F) → CoherentNerveEdge a b → ∀ G : (T).obj ⦋2⦌ ⟶ A,
+      G.obj ⟨⟨0⟩⟩ = a → G.obj ⟨⟨2⟩⟩ = c → Prop}
+    (H : ∃ Θ : F ⟶ leftMappingSpace (sliceArrow (arrowCone f) (arrowCone f) rfl)
+          (sliceArrow (arrowCone f) (arrowCone g) (h₂.trans h₁.symm)),
+      categoricalEquivalences Θ ∧ (∀ (P : (Δ[0] : SSet.{u}) ⟶ F) (v : CoherentNerveEdge a b),
+        opEdgeMap (leftMappingSpaceEdge (P ≫ Θ) ≫
+            simplicialUndercategoryProjection (sourcePoint ≫ arrowCone f)) ≫ e.hom = v.val →
+        toKanHomotopyCategory.map (P ≫ r) = toKanHomotopyCategory.map (k v)) ∧
+      ∀ (P : (Δ[0] : SSet.{u}) ⟶ F) (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace
+          (sliceArrow (arrowCone f) (arrowCone f) rfl)
+          (sliceArrow (arrowCone f) (arrowCone g) (h₂.trans h₁.symm))) (v : CoherentNerveEdge a b)
+        (G : (T).obj ⦋2⦌ ⟶ A) (h₀ : G.obj ⟨⟨0⟩⟩ = a) (h₂ : G.obj ⟨⟨2⟩⟩ = c),
+        opEdgeMap (leftMappingSpaceEdge t ≫
+            simplicialUndercategoryProjection (sourcePoint ≫ arrowCone f)) ≫ e.hom = v.val →
+        SSet.yonedaEquiv ((stdSimplex.opIso ⦋2⦌).inv ≫ opFunctor.map (leftMappingSpaceTriangle t) ≫
+          e.hom) = G →
+        (toKanHomotopyCategory.map (P ≫ Θ) = toKanHomotopyCategory.map t ↔ R P v G h₀ h₂)) :
+    ∃ Θ : F ⟶ leftMappingSpace ((simplicialUndercategoryVertexEquiv p₀).symm ⟨arrowCone f, h₁⟩)
+          ((simplicialUndercategoryVertexEquiv p₀).symm ⟨arrowCone g, h₂⟩),
+      categoricalEquivalences Θ ∧ (∀ (P : (Δ[0] : SSet.{u}) ⟶ F) (v : CoherentNerveEdge a b),
+        opEdgeMap (leftMappingSpaceEdge (P ≫ Θ) ≫ simplicialUndercategoryProjection p₀) ≫ e.hom =
+          v.val →
+        toKanHomotopyCategory.map (P ≫ r) = toKanHomotopyCategory.map (k v)) ∧
+      ∀ (P : (Δ[0] : SSet.{u}) ⟶ F) (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace
+          ((simplicialUndercategoryVertexEquiv p₀).symm ⟨arrowCone f, h₁⟩)
+          ((simplicialUndercategoryVertexEquiv p₀).symm ⟨arrowCone g, h₂⟩))
+        (v : CoherentNerveEdge a b)
+        (G : (T).obj ⦋2⦌ ⟶ A) (h₀ : G.obj ⟨⟨0⟩⟩ = a) (h₂ : G.obj ⟨⟨2⟩⟩ = c),
+        opEdgeMap (leftMappingSpaceEdge t ≫ simplicialUndercategoryProjection p₀) ≫ e.hom =
+          v.val →
+        SSet.yonedaEquiv ((stdSimplex.opIso ⦋2⦌).inv ≫ opFunctor.map (leftMappingSpaceTriangle t) ≫
+          e.hom) = G →
+        (toKanHomotopyCategory.map (P ≫ Θ) = toKanHomotopyCategory.map t ↔ R P v G h₀ h₂) := by
+  subst h₁
+  exact H
 
 /-! ### Triangles of a coherent nerve and of its opposite -/
 
