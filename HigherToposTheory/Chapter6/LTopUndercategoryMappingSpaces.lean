@@ -42,7 +42,10 @@ The functor `ψ` alone does not determine the path component. For example, let `
 spaces with an action of a discrete group `G`, and let `U = V = G`. Then `Map_X(V, U)` is `G`, but
 all functors `ψ` are equivalent. The points differ in the equivalence from `ρ*` to `π* ≫ ψ`.
 
-The equivalence of mapping spaces is not shown to be natural in `U` and `V`.
+The description on points determines the equivalence on path components only. It does not determine
+the effect on higher homotopy groups: for `X` the ∞-topos of spaces, `V` a point and `U` a circle
+both mapping spaces are connected, so the description holds for every equivalence. The equivalence
+is not shown to be natural in `U` and `V`.
 -/
 
 public section
@@ -168,6 +171,14 @@ def LTopUnderPoint.HasFunctor {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
     (σ : LTopUnderPoint hp hφ) {ψ : A.val.1 ⟶ Z.val.1} (hψ : IsInverseImageFunctor ψ) : Prop :=
   leftMappingSpaceEdge σ ≫ simplicialUndercategoryProjection _ =
     SSet.yonedaEquiv.symm (lTopEdge hψ).edge
+
+/-- The definition of `LTopUnderPoint.HasFunctor`, for importing modules. -/
+theorem LTopUnderPoint.hasFunctor_iff {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
+    {hp : IsInverseImageFunctor p} {φ : X.val.1 ⟶ Z.val.1} {hφ : IsInverseImageFunctor φ}
+    (σ : LTopUnderPoint hp hφ) {ψ : A.val.1 ⟶ Z.val.1} (hψ : IsInverseImageFunctor ψ) :
+    σ.HasFunctor hψ ↔ leftMappingSpaceEdge σ ≫ simplicialUndercategoryProjection _ =
+      SSet.yonedaEquiv.symm (lTopEdge hψ).edge := by
+  rfl
 
 private theorem lTopHomPoint_comp {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
     (hp : IsInverseImageFunctor p) {ψ : A.val.1 ⟶ Z.val.1} (hψ : IsInverseImageFunctor ψ) :

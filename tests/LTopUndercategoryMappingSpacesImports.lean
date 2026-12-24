@@ -42,6 +42,7 @@ example : List Lean.Name := [
   ``isIso_homMk_inverseImageEdgeAt,
   ``LTopUnderPoint,
   ``LTopUnderPoint.HasFunctor,
+  ``LTopUnderPoint.hasFunctor_iff,
   ``LTopUnderPoint.exists_hasFunctor,
   ``LTopUnderPoint.comparison,
   ``LTopUnderPoint.isIso_homMk_comparison,
