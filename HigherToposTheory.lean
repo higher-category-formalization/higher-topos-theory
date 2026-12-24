@@ -2004,6 +2004,7 @@ public import HigherToposTheory.Chapter6.PresheafDisjointCoproducts
 public import HigherToposTheory.Chapter6.GiraudLeftExactness
 public import HigherToposTheory.Chapter6.GiraudTopos
 public import HigherToposTheory.Chapter6.PresheafGiraudPointwise
+public import HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 public import HigherToposTheory.Chapter6.GeometricMorphismDuality
 public import HigherToposTheory.Chapter6.PresheafLeftExactness
 public import HigherToposTheory.Chapter6.PresheafRightAdjoints

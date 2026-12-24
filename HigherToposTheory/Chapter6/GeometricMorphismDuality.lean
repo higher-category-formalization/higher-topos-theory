@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter6.GeometricMorphismCategories
+public import HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import LeanFormalizations.InfinityCosmos.QuasicategoryRepresentableEquivalences
