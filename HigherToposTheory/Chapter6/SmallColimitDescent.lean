@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter6.CartesianEdgeColimits
 public import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
 public import HigherToposTheory.Chapter5.PresheafAmbient
 public import HigherToposTheory.Chapter6.ZeroTopoiLocales
+public import HigherToposTheory.Chapter6.GiraudAxiomsFromDescent
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter6.ArrowPullbacks
 import HigherToposTheory.Chapter6.ColimitTransformations
@@ -28,6 +29,9 @@ that `q` is a colimit cone and `α|K` is Cartesian.
 * `SmallColimitDescent.universal_and_cartesianArrowPushouts_iff_descent`: for a quasicategory `X`
   with pullbacks and small colimits, this property for all `K` and `α` is equivalent to clause (1),
   that is, small colimits are universal and Cartesian transformations are stable under pushouts.
+  The descent property is `HasColimitDescent`
+  (`universal_and_cartesianArrowPushouts_iff_hasColimitDescent`), and the universality half is
+  `HasColimitDescent.hasSmallUniversalColimits`.
 * `IsInfinityTopos.isLimitDiagram_colimitLeg`: `p(x) ≃ colim p ×_{colim q} q(x)`.
 * `IsInfinityTopos.isLimitDiagram_coproductLeg`: `p(a) ≃ (∐ p) ×_{∐ q} q(a)` for an arbitrary small
   family of arrows `p(a) ⟶ q(a)`.
@@ -395,10 +399,7 @@ theorem universal_and_cartesianArrowPushouts_iff_descent
         (IsColimitDiagram (α ≫ arrowEndpoint X 0) ↔ IsCartesianTransformation α) := by
   refine ⟨fun h K _ α hq hK ↦ isColimitDiagram_iff_isCartesianTransformation hColim h.1 h.2 K α
     hq hK, fun h ↦ ⟨fun K _ ↦ ?_, fun s hs hh hv ↦ ?_⟩⟩
-  · have hc (d : K ⟶ X) := hColim d
-    exact (hasUniversalColimitsOfShape_iff_cartesianTransformation hp
-      (exists_isInfinityColimit hc)).2 fun α hα hq ↦
-        (h K α hq (hα.precomp _)).2 hα
+  · exact HasColimitDescent.hasSmallUniversalColimits hp hColim h K
   · have := small_horn.{u, w}
     have hc (d : (Λ[2, 0] : SSet.{w}) ⟶ X) := hColim d
     let c := horn20RightConeIsoSquare.hom ≫ s
@@ -425,6 +426,15 @@ theorem universal_and_cartesianArrowPushouts_iff_descent
       rwa [← Category.assoc, coneLeg_two] at h'
     · have h' := hα (coneLeg (hornVertex 1))
       rwa [← Category.assoc, coneLeg_one] at h'
+
+/-- The descent condition of `universal_and_cartesianArrowPushouts_iff_descent` is
+`HasColimitDescent`, condition (4) of HTT Theorem 6.1.3.9. -/
+theorem universal_and_cartesianArrowPushouts_iff_hasColimitDescent
+    (hp : IsCartesianFibration (arrowEndpoint X 1))
+    (hColim : PresheafAmbient.AdmitsSmallColimits.{u} X) :
+    HasSmallUniversalColimits.{w, u} X ∧ HasCartesianArrowPushouts X ↔
+      HasColimitDescent.{u, w} X :=
+  (universal_and_cartesianArrowPushouts_iff_descent hp hColim).trans Iff.rfl
 
 end Descent
 

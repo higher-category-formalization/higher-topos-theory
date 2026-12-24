@@ -43,7 +43,8 @@ reflective full subcategory as a small family of arrows with the locality condit
 Accessibility of `C` is `IsAccessibleQuasicategory`, the compact generation form of HTT Proposition
 5.4.2.2 (3), and accessibility of `L` is preservation of small `κ`-filtered colimits for some small
 regular `κ`, as in HTT Definition 5.4.2.5. Condition (i) of clause (3), accessibility of the
-essential image, is not treated here.
+essential image, is added in `IsLocalizationEndofunctor.isIndAccessible_tfae`
+(`Chapter6/LiteralAccessibility`), which states clause (3) with HTT Definition 5.4.2.1.
 
 For (ii) ⇒ (iii) take `κ` such that `C` is `κ`-accessible and `L` preserves `κ`-filtered colimits.
 The units `x ⟶ L x` at a small set of generators form `S₀`. For fixed `z`, the arrows inverted by

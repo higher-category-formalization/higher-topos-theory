@@ -3,6 +3,8 @@ module
 public import HigherToposTheory.Chapter6.InfinityToposDescent
 
 import HigherToposTheory.Chapter5.PresheafLimitsColimits
+import HigherToposTheory.Chapter6.PresheafGiraudUniversality
+import HigherToposTheory.Chapter5.PresheafSlices
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import all HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import HigherToposTheory.Chapter6.ToposFibrations
@@ -580,18 +582,6 @@ private theorem ulift_hasCartesianArrowPushouts {B : SSet.{u}} [B.Quasicategory]
   exact ⟨hHoriz 1 ▸ (ulift_isCartesianEdge_arrowTarget_iff.{u, v} _).2 hS₀,
     hVert 1 ▸ (ulift_isCartesianEdge_arrowTarget_iff.{u, v} _).2 hE₀⟩
 
-/-- `PresheafAmbient.presheaves.{u, v} C` admits all `u`-small colimits. -/
-theorem presheaves_admitsSmallColimits (C : SSet.{u}) :
-    PresheafAmbient.AdmitsSmallColimits.{u} (PresheafAmbient.presheaves.{u, v} C) :=
-  ulift_admitsSmallColimits.{u, v} fun {_} _ d ↦ exists_colimitDiagram_functorSpaces d
-
-/-- `PresheafAmbient.presheaves.{u, v} C` has universal `u`-small colimits. -/
-theorem presheaves_hasSmallUniversalColimits (C : SSet.{u}) :
-    HasSmallUniversalColimits.{max (u + 1) v, u} (PresheafAmbient.presheaves.{u, v} C) :=
-  ulift_hasSmallUniversalColimits.{u, v}
-    (fun {_} _ d ↦ exists_colimitDiagram_functorSpaces d)
-    (functorSpaces_hasSmallUniversalColimits ((SSet.uliftFunctor.{u + 1, u}).obj C.op))
-
 /-- `PresheafAmbient.presheaves.{u, v} C` satisfies Clause (2) of HTT Proposition 6.1.3.10. -/
 theorem presheaves_hasCartesianArrowPushouts (C : SSet.{u}) :
     HasCartesianArrowPushouts (PresheafAmbient.presheaves.{u, v} C) :=
@@ -610,8 +600,8 @@ theorem IsInfinityTopos.hasSmallUniversalColimits_anyUniverse {X : SSet.{max (u 
   let : X.Quasicategory := hX.quasicategory
   obtain ⟨C, -, L, R, hAdj, hR, hL, -⟩ := id hX
   refine hAdj.hasUniversalColimits_smallShapes_of_leftExact hR hL (fun J _ p ↦ ?_)
-    (presheaves_hasSmallUniversalColimits.{u, v} C)
-  obtain ⟨q, hq, hc⟩ := presheaves_admitsSmallColimits.{u, v} C p
+    (PresheafAmbient.hasSmallUniversalColimits.{u, v} C)
+  obtain ⟨q, hq, hc⟩ := admitsSmallColimits_presheaves.{u, v} C p
   refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨q, hq⟩,
     (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
   rwa [Equiv.apply_symm_apply]
@@ -625,7 +615,7 @@ theorem IsInfinityTopos.hasCartesianArrowPushouts {X : SSet.{max (u + 1) v}}
   let : X.Quasicategory := hX.quasicategory
   obtain ⟨C, -, L, R, hAdj, hR, hL, -⟩ := id hX
   exact hAdj.hasCartesianArrowPushouts_of_leftExact hR hL
-    (fun d ↦ presheaves_admitsSmallColimits.{u, v} C d)
+    (fun d ↦ admitsSmallColimits_presheaves.{u, v} C d)
     (presheaves_hasCartesianArrowPushouts.{u, v} C)
 
 /-- **HTT Proposition 6.1.3.10(2), Cartesian transformation form.** For every pushout square
