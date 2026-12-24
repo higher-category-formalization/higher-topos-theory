@@ -27,8 +27,8 @@ namespace HigherToposTheory
 
 variable {C : SSet.{u}} [C.Quasicategory] {x : C _⦋0⦌}
 
-/-- **The action of `x ^ S¹` on the slice.** Let `W = x ^ S¹ ⟶ x` be the group object of the homotopy
-category of the slice over `x`. The maps `d ⟶ W` act on every object `d` of the slice by
+/-- **The action of `x ^ S¹` on the slice.** Let `W = x ^ S¹ ⟶ x` be the group object of the
+homotopy category of the slice over `x`. The maps `d ⟶ W` act on every object `d` of the slice by
 endomorphisms which are the identity on the source of `d`. The action is multiplicative and natural.
 It is simply transitive on the morphisms from `d` to an object with final source, and transitive on
 the morphisms `d ⟶ y` with a given image in the homotopy category of `C`. -/

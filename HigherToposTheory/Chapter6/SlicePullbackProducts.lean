@@ -26,7 +26,10 @@ at the vertex `(s, h)` it is the arrow `t ↦ U(max s t, max h t)`. The left and
 natural transformations, and the last corner is the identity of `x`, a final object. A pullback
 square over a final object is a product (`IsPullbackSquare.nonempty_isLimit_binaryFan`).
 
-- `exists_products_of_slicePullback`: the functor of products and its projections.
+- `exists_products_of_slicePullback`: the functor of products, with values in the arrows to `x`, and
+  its projections.
+- `exists_endofunctor_products_of_slicePullback`: the same as an endofunctor of the homotopy category
+  of the slice.
 -/
 
 public section
@@ -497,6 +500,122 @@ theorem exists_products_of_slicePullback [C.Quasicategory]
     eqToIso (congrArg mapHomotopyCategory (ι₀_leftCylinder_source P))⟩⟩
 
 end SlicePullback
+
+/-! ### Products in the slice -/
+
+section Transport
+
+variable {H H' B : Type*} [Category* H] [Category* H'] [Category* B]
+
+/-- A natural family of products `J v × J w` in the target of an equivalence `J` comes from a
+natural family of products `v × w`. -/
+private theorem exists_products_of_isEquivalence (J : H ⥤ H') [J.IsEquivalence] {D₀ : H ⥤ H'}
+    (κ₀ : D₀ ⟶ J) {v : H} (π₀ : ∀ w, D₀.obj w ⟶ J.obj v)
+    (hπ₀ : ∀ {w w'} (f : w ⟶ w'), D₀.map f ≫ π₀ w' = π₀ w)
+    (h₀ : ∀ w, Nonempty (IsLimit (BinaryFan.mk (π₀ w) (κ₀.app w)))) {p : H ⥤ B} {p' : H' ⥤ B}
+    (e : J ⋙ p' ≅ p) :
+    ∃ (D : H ⥤ H) (κ : D ⟶ 𝟭 H) (π : ∀ w, D.obj w ⟶ v),
+      (∀ {w w'} (f : w ⟶ w'), D.map f ≫ π w' = π w) ∧
+        (∀ w, Nonempty (IsLimit (BinaryFan.mk (π w) (κ.app w)))) ∧
+          Nonempty (D ⋙ p ≅ D₀ ⋙ p') := by
+  let ε : J.inv ⋙ J ≅ 𝟭 H' := J.asEquivalence.counitIso
+  have hε {a b : H'} (f : a ⟶ b) : J.map (J.inv.map f) ≫ ε.hom.app b = ε.hom.app a ≫ f :=
+    ε.hom.naturality f
+  let κ (w : H) : J.inv.obj (D₀.obj w) ⟶ w := J.preimage (ε.hom.app _ ≫ κ₀.app w)
+  let π (w : H) : J.inv.obj (D₀.obj w) ⟶ v := J.preimage (ε.hom.app _ ≫ π₀ w)
+  have hκ (w) : J.map (κ w) = ε.hom.app _ ≫ κ₀.app w := J.map_preimage _
+  have hπ (w) : J.map (π w) = ε.hom.app _ ≫ π₀ w := J.map_preimage _
+  refine ⟨D₀ ⋙ J.inv, { app := κ, naturality := fun w w' f ↦ J.map_injective ?_ }, π,
+    fun f ↦ J.map_injective ?_, fun w ↦ ?_, ⟨?_⟩⟩
+  · simp only [Functor.comp_map, Functor.id_map, Functor.map_comp]
+    refine (congrArg (_ ≫ ·) (hκ w')).trans
+      (Eq.trans ?_ (congrArg (· ≫ J.map f) (hκ w)).symm)
+    rw [← Category.assoc, hε, Category.assoc, Category.assoc, κ₀.naturality]
+  · simp only [Functor.comp_map, Functor.map_comp, hπ]
+    rw [← Category.assoc, hε, Category.assoc, hπ₀]
+  · obtain ⟨h⟩ := h₀ w
+    refine ⟨BinaryFan.isLimitMk
+      (fun s ↦ J.preimage (h.lift (BinaryFan.mk (J.map s.fst) (J.map s.snd)) ≫ ε.inv.app _))
+      (fun s ↦ J.map_injective ?_) (fun s ↦ J.map_injective ?_) fun s m h₁ h₂ ↦ ?_⟩
+    · rw [J.map_comp, J.map_preimage, hπ, Category.assoc, Iso.inv_hom_id_app_assoc]
+      exact h.fac _ ⟨.left⟩
+    · rw [J.map_comp, J.map_preimage]
+      refine (congrArg (_ ≫ ·) (hκ w)).trans ?_
+      rw [Category.assoc, Iso.inv_hom_id_app_assoc]
+      exact h.fac _ ⟨.right⟩
+    · apply J.map_injective
+      rw [J.map_preimage, ← cancel_mono (ε.hom.app _), Category.assoc, Iso.inv_hom_id_app]
+      refine BinaryFan.IsLimit.hom_ext h ?_ ?_
+      · have := congrArg J.map h₁
+        rw [J.map_comp, hπ] at this
+        exact (Category.assoc _ _ _).trans (this.trans
+          ((congrArg (· ≫ π₀ w) (Category.comp_id _)).trans (h.fac (BinaryFan.mk (J.map s.fst) (J.map s.snd)) ⟨.left⟩)).symm)
+      · have := (J.map_comp _ _).symm.trans (congrArg J.map h₂)
+        replace this := (congrArg (_ ≫ ·) (hκ w)).symm.trans this
+        exact (Category.assoc _ _ _).trans (this.trans
+          ((congrArg (· ≫ κ₀.app w) (Category.comp_id _)).trans (h.fac (BinaryFan.mk (J.map s.fst) (J.map s.snd)) ⟨.right⟩)).symm)
+  · exact (Functor.isoWhiskerLeft (D₀ ⋙ J.inv) e.symm) ≪≫
+      Functor.isoWhiskerLeft D₀ (Functor.isoWhiskerRight ε p')
+
+end Transport
+
+private theorem map_const_obj {S Y : SSet.{u}} (y : Y _⦋0⦌) (k : S.HomotopyCategory) :
+    (mapHomotopyCategory (SSet.const y : S ⟶ Y)).obj k = HomotopyCategory.mk y := by
+  induction k with | _ k
+  have h : (SSet.const y : S ⟶ Y).app (op ⦋0⦌) k = y := by simp
+  exact congrArg HomotopyCategory.mk h
+
+private theorem map_const_comp_eqToHom {S Y : SSet.{u}} [S.Quasicategory] (y : Y _⦋0⦌)
+    {k k' : S.HomotopyCategory} (f : k ⟶ k') :
+    (mapHomotopyCategory (SSet.const y : S ⟶ Y)).map f ≫ eqToHom (map_const_obj y k') =
+      eqToHom (map_const_obj y k) := by
+  induction k with | _ k
+  induction k' with | _ k'
+  obtain ⟨f, rfl⟩ : ∃ e : Edge k k', homMk e = f :=
+    LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom f
+  have key {a b : Y _⦋0⦌} (e : Edge a b) (ha : a = y) (hb : b = y) (he : e.edge = Y.σ 0 y) :
+      homMk e ≫ eqToHom (congrArg HomotopyCategory.mk hb) =
+        eqToHom (congrArg HomotopyCategory.mk ha) := by
+    subst ha
+    obtain rfl := hb
+    rw [homMk_eq_id_of_edge e he, Category.id_comp]
+  have hσ : SimplexCategory.const ⦋1⦌ ⦋0⦌ 0 = SimplexCategory.σ (0 : Fin 1) :=
+    SimplexCategory.isTerminalZero.hom_ext _ _
+  exact key (f.map (SSet.const y)) (by simp) (by simp) (congrArg
+    (fun g : ⦋1⦌ ⟶ ⦋0⦌ ↦ Y.map g.op y) hσ)
+
+/-- **Products with an object of the slice, second form.** Let `z : s ⟶ x` be a morphism of `C`, and
+let `P` be a pullback functor along `z`. There are an endofunctor `D` of the homotopy category of
+the slice over `x` and natural morphisms `D k ⟶ z` and `D k ⟶ k` which are the projections of a
+product `z × k`. The source of `D k` is naturally isomorphic to the source of the pullback `P k`. -/
+theorem exists_endofunctor_products_of_slicePullback [C.Quasicategory]
+    (hC : IsCartesianFibration (arrowEndpoint C 1)) {s : C _⦋0⦌} {z : Edge s x}
+    (P : SlicePullback (SSet.const s) (SSet.const x) (SSet.yonedaEquiv.symm z.edge)) :
+    ∃ (D : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).HomotopyCategory ⥤
+        (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).HomotopyCategory)
+      (κ : D ⟶ 𝟭 _) (π : ∀ k, D.obj k ⟶ HomotopyCategory.mk (overcategoryVertex z)),
+      (∀ {k k'} (f : k ⟶ k'), D.map f ≫ π k' = π k) ∧
+        (∀ k, Nonempty (IsLimit (BinaryFan.mk (π k) (κ.app k)))) ∧
+          Nonempty (D ⋙ mapHomotopyCategory (simplicialOvercategoryProjection _) ≅
+            mapHomotopyCategory (P.functor ≫ simplicialOvercategoryProjection _)) := by
+  obtain ⟨D₀, κ₀, π₀, h₀, ⟨e₀⟩⟩ := exists_products_of_slicePullback P hC
+  have : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  let y := (sliceToArrows x).app (op ⦋0⦌) (overcategoryVertex z)
+  obtain ⟨D, κ, π, h₁, h₂, ⟨e⟩⟩ := exists_products_of_isEquivalence
+    (mapHomotopyCategory (sliceToArrows x)) κ₀ (v := HomotopyCategory.mk (overcategoryVertex z))
+    (fun k ↦ π₀.app k ≫ eqToHom (map_const_obj y k))
+    (fun {k k'} f ↦ by
+      refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) (π₀.naturality f)).trans ?_)
+      exact (Category.assoc _ _ _).trans
+        (congrArg (π₀.app k ≫ ·) (map_const_comp_eqToHom y f)))
+    (fun k ↦ ⟨BinaryFan.isLimitCompLeftIso _ (eqToHom (map_const_obj y k)) (h₀ k).some⟩)
+    (p := mapHomotopyCategory (simplicialOvercategoryProjection (SSet.const x)))
+    (p' := mapHomotopyCategory (pullback.fst (arrowEndpoint C 1) (SSet.const x) ≫
+      arrowEndpoint C 0))
+    ((IntervalCorrespondence.mapHomotopyCategoryCompIso _ _).symm ≪≫
+      eqToIso (congrArg mapHomotopyCategory (overcategoryToFixedTargetArrowFiber_source _)))
+  exact ⟨D, κ, π, h₁, h₂, ⟨e ≪≫ e₀⟩⟩
 
 end
 
