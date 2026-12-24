@@ -1884,6 +1884,7 @@ public import HigherToposTheory.Chapter7.IteratedLoopObjects
 public import HigherToposTheory.Chapter6.HomotopyCategoryEvaluation
 public import HigherToposTheory.Chapter6.SphereEvaluationFunctors
 public import HigherToposTheory.Chapter7.HomotopyGroupBasePoint
+public import HigherToposTheory.Chapter7.HomotopyGroupCommGrp
 public import HigherToposTheory.Chapter7.HomotopyGroupLoopObjects
 public import HigherToposTheory.Chapter7.SlicePullbackFunctors
 public import HigherToposTheory.Foundations.NaturalMonoidStructures

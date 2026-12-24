@@ -58,7 +58,8 @@ with the functor `π₀`.
 - `IsInfinityTopos.isCategoricalEquivalence_homotopyGroupZero`: the functor `π₀` is an equivalence
   from `EM_0(X)` to the nerve of the category of pointed objects of `Disc X`.
 
-For `n ≥ 1` the group structures of `πₙ(x)` and of `Ωⁿ x` are not compared.
+The group structures of `πₙ(x)` and of `Ωⁿ x` are compared for `n ≥ 2`, on Eilenberg-MacLane objects,
+in `HigherToposTheory.Chapter7.HomotopyGroupCommGrp`. For `n = 1` they are not compared.
 
 ## The proof
 
