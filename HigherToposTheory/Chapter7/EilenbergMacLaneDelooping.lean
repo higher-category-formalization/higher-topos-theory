@@ -273,6 +273,143 @@ theorem ConnectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneLoopGroup {
       ((Subcomplex.homOfLE (connectedPointedObjects_le_pointedObjects C)).app (op ⦋0⦌) a)
       ((mem_fullSubcategory_obj_zero _ _).1 a.2)).1 ((mem_fullSubcategory_obj_zero _ _).2 ha)
 
+/-! ### Group objects of `EM_m(C)` -/
+
+/-- Postcomposition with `f : C ⟶ D` acts on simplicial objects by composition with `f`. -/
+private theorem simplicialObjectVertexEquiv_map {C D : SSet.{u}} (f : C ⟶ D)
+    (x : (simplicialObjectCategory C) _⦋0⦌) :
+    simplicialObjectVertexEquiv D
+        (((ihom (simplexCategoryNerve.{u}).op).map f).app (op ⦋0⦌) x) =
+      simplicialObjectVertexEquiv C x ≫ f := by
+  have hy : SSet.yonedaEquiv.symm
+      (((ihom (simplexCategoryNerve.{u}).op).map f).app (op ⦋0⦌) x) =
+      SSet.yonedaEquiv.symm x ≫ (ihom (simplexCategoryNerve.{u}).op).map f := by
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  dsimp only [simplicialObjectVertexEquiv, Equiv.coe_fn_mk]
+  rw [hy, MonoidalClosed.uncurry_natural_right, Category.assoc]
+
+/-- The degree-`k` term of `U ≫ f` is the image under `f` of the degree-`k` term of `U`. -/
+private theorem yonedaEquiv_degree_comp {C D : SSet.{u}} (U : SimplicialObjectIn C) (f : C ⟶ D)
+    (k : ℕ) : SSet.yonedaEquiv (SimplicialObjectIn.degree (U ≫ f) k) =
+      f.app (op ⦋0⦌) (SSet.yonedaEquiv (U.degree k)) := by
+  rw [SimplicialObjectIn.yonedaEquiv_degree, SimplicialObjectIn.yonedaEquiv_degree]
+  rfl
+
+/-- A functor `F : Z ⟶ C^{Δᵒᵖ}` whose values have all their terms in a full subcategory `P ⊆ C`
+takes `Δᵒᵖ ⊗ Z` into `P`. -/
+private theorem range_uncurry_le_fullSubcategory {Z C : SSet.{u}}
+    {P : ObjectProperty C.HomotopyCategory} (F : Z ⟶ simplicialObjectCategory C)
+    (hF : ∀ (z : Z _⦋0⦌) (k : ℕ), P (HomotopyCategory.mk (SSet.yonedaEquiv
+      ((simplicialObjectVertexEquiv C (F.app (op ⦋0⦌) z)).degree k)))) :
+    Subcomplex.range (MonoidalClosed.uncurry F) ≤ fullSubcategory C P := by
+  refine range_le_fullSubcategory_of_vertices _ _ ?_
+  rintro ⟨a, z⟩
+  obtain ⟨k, rfl⟩ : ∃ k : ℕ, SSet.opObjEquiv.symm (nerveVertex (AsSmall.up.obj ⦋k⦌)) = a := by
+    refine ⟨(AsSmall.down.obj (nerveEquiv (SSet.opObjEquiv a))).len, ?_⟩
+    apply SSet.opObjEquiv.injective
+    exact ComposableArrows.ext₀ rfl
+  have h := hF z k
+  rw [SimplicialObjectIn.yonedaEquiv_degree] at h
+  convert h using 2
+  have hz : SSet.yonedaEquiv.symm (F.app (op ⦋0⦌) z) = SSet.yonedaEquiv.symm z ≫ F := by
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  dsimp only [simplicialObjectVertexEquiv, Equiv.coe_fn_mk]
+  rw [hz, MonoidalClosed.uncurry_natural_left]
+  have hpt (t : (Δ[0] : SSet.{u}) _⦋0⦌) : (SSet.yonedaEquiv.symm z).app (op ⦋0⦌) t = z := by
+    obtain rfl : t = stdSimplex.objEquiv.symm (𝟙 ⦋0⦌) :=
+      stdSimplex.obj₀Equiv.injective ((Fin.eq_zero _).trans (Fin.eq_zero _).symm)
+    exact SSet.yonedaEquiv.apply_symm_apply z
+  exact (congrArg (fun w ↦ (MonoidalClosed.uncurry F).app (op ⦋0⦌)
+    (SSet.opObjEquiv.symm (nerveVertex (AsSmall.up.obj ⦋k⦌)), w)) (hpt _)).symm
+
+/-- The comparison `Grp(EM_m(C)) ⟶ Grp(C_*)`, with values in the group objects of `C_*` whose terms
+are Eilenberg-MacLane objects of degree `m`. -/
+def groupObjectsEilenbergMacLaneComparison (C : SSet.{u}) (m : ℕ)
+    (hGrp : ∀ U : SimplicialObjectIn (eilenbergMacLaneObjects C m : SSet.{u}),
+      IsGroupObject U ↔
+        IsGroupObject (U ≫ Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m))) :
+    (groupObjects (eilenbergMacLaneObjects C m : SSet.{u}) : SSet.{u}) ⟶
+      (eilenbergMacLaneGroupObjects C m : SSet.{u}) :=
+  Subcomplex.lift ((groupObjects _).ι ≫ (ihom (simplexCategoryNerve.{u}).op).map
+      (Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m)))
+    (range_le_fullSubcategory_of_vertices _ _ fun x ↦ by
+      refine (mem_fullSubcategory_obj_zero _ _).1 ((mem_eilenbergMacLaneGroupObjects_iff _).2 ?_)
+      let j := Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects (C := C) m)
+      have h := simplicialObjectVertexEquiv_map j x.1
+      change IsGroupObject (simplicialObjectVertexEquiv (pointedObjects C : SSet.{u})
+        (((ihom (simplexCategoryNerve.{u}).op).map j).app (op ⦋0⦌) x.1)) ∧ ∀ k : ℕ,
+          IsEilenbergMacLaneObject m (SSet.yonedaEquiv ((simplicialObjectVertexEquiv
+            (pointedObjects C : SSet.{u})
+              (((ihom (simplexCategoryNerve.{u}).op).map j).app (op ⦋0⦌) x.1)).degree k)).1
+      rw [h]
+      refine ⟨(hGrp _).1 ((mem_groupObjects_obj_zero_iff _).1 x.2), fun k ↦ ?_⟩
+      rw [yonedaEquiv_degree_comp]
+      exact mem_eilenbergMacLaneObjects_iff.1
+        (SSet.yonedaEquiv ((simplicialObjectVertexEquiv _ x.1).degree k)).2)
+
+@[reassoc]
+theorem groupObjectsEilenbergMacLaneComparison_ι (C : SSet.{u}) (m : ℕ)
+    (hGrp : ∀ U : SimplicialObjectIn (eilenbergMacLaneObjects C m : SSet.{u}),
+      IsGroupObject U ↔
+        IsGroupObject (U ≫ Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m))) :
+    groupObjectsEilenbergMacLaneComparison C m hGrp ≫ (eilenbergMacLaneGroupObjects C m).ι =
+      (groupObjects _).ι ≫ (ihom (simplexCategoryNerve.{u}).op).map
+        (Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m)) :=
+  Subcomplex.lift_ι _ _
+
+/-- `Grp(EM_m(C))` is isomorphic to the full subcategory of `Grp(C_*)` of group objects whose terms
+are Eilenberg-MacLane objects of degree `m`. -/
+theorem isIso_groupObjectsEilenbergMacLaneComparison (C : SSet.{u}) (m : ℕ)
+    (hGrp : ∀ U : SimplicialObjectIn (eilenbergMacLaneObjects C m : SSet.{u}),
+      IsGroupObject U ↔
+        IsGroupObject (U ≫ Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects m))) :
+    IsIso (groupObjectsEilenbergMacLaneComparison C m hGrp) := by
+  let j := Subcomplex.homOfLE (eilenbergMacLaneObjects_le_pointedObjects (C := C) m)
+  let K := (simplexCategoryNerve.{u}).op
+  have hj : Mono ((ihom K).map j) := Functor.map_mono _ _
+  let F : (eilenbergMacLaneGroupObjects C m : SSet.{u}) ⟶
+      simplicialObjectCategory ((ihom (Δ[1] : SSet.{u})).obj C) :=
+    (eilenbergMacLaneGroupObjects C m).ι ≫ (ihom K).map (pointedObjects C).ι
+  have hF : Subcomplex.range (MonoidalClosed.uncurry F) ≤ eilenbergMacLaneObjects C m := by
+    refine range_uncurry_le_fullSubcategory F fun z k ↦ ?_
+    change IsEilenbergMacLaneObject m (SSet.yonedaEquiv ((simplicialObjectVertexEquiv _
+      (((ihom K).map (pointedObjects C).ι).app (op ⦋0⦌) z.1)).degree k))
+    rw [simplicialObjectVertexEquiv_map, yonedaEquiv_degree_comp]
+    exact ((mem_eilenbergMacLaneGroupObjects_iff _).1 z.2).2 k
+  let G : (eilenbergMacLaneGroupObjects C m : SSet.{u}) ⟶
+      simplicialObjectCategory (eilenbergMacLaneObjects C m : SSet.{u}) :=
+    MonoidalClosed.curry (Subcomplex.lift _ hF)
+  have hG : G ≫ (ihom K).map j = (eilenbergMacLaneGroupObjects C m).ι := by
+    have : Mono ((ihom K).map (pointedObjects C).ι) := Functor.map_mono _ _
+    apply (cancel_mono ((ihom K).map (pointedObjects C).ι)).1
+    rw [Category.assoc, ← Functor.map_comp]
+    apply MonoidalClosed.uncurry_injective
+    change MonoidalClosed.uncurry (G ≫ (ihom K).map (eilenbergMacLaneObjects C m).ι) = _
+    rw [MonoidalClosed.uncurry_natural_right, MonoidalClosed.uncurry_curry, Subcomplex.lift_ι]
+  let L : (eilenbergMacLaneGroupObjects C m : SSet.{u}) ⟶
+      (groupObjects (eilenbergMacLaneObjects C m : SSet.{u}) : SSet.{u}) :=
+    Subcomplex.lift G (range_le_fullSubcategory_of_vertices _ _ fun z ↦ by
+      change IsGroupObject (simplicialObjectVertexEquiv _ (G.app (op ⦋0⦌) z))
+      rw [hGrp, ← simplicialObjectVertexEquiv_map]
+      change IsGroupObject (simplicialObjectVertexEquiv _ ((G ≫ (ihom K).map j).app (op ⦋0⦌) z))
+      rw [hG]
+      exact ((mem_eilenbergMacLaneGroupObjects_iff _).1 z.2).1)
+  have hL : L ≫ groupObjectsEilenbergMacLaneComparison C m hGrp = 𝟙 _ := by
+    apply (cancel_mono (eilenbergMacLaneGroupObjects C m).ι).1
+    rw [Category.assoc, groupObjectsEilenbergMacLaneComparison_ι, Category.id_comp,
+      ← Category.assoc, show L ≫ (groupObjects _).ι = G from Subcomplex.lift_ι _ _]
+    exact hG
+  have hmono : Mono (groupObjectsEilenbergMacLaneComparison C m hGrp) := by
+    have h : Mono (groupObjectsEilenbergMacLaneComparison C m hGrp ≫
+        (eilenbergMacLaneGroupObjects C m).ι) := by
+      rw [groupObjectsEilenbergMacLaneComparison_ι]
+      exact mono_comp _ _
+    exact mono_of_mono _ (eilenbergMacLaneGroupObjects C m).ι
+  exact ⟨L, by rw [← cancel_mono (groupObjectsEilenbergMacLaneComparison C m hGrp), Category.assoc,
+    hL, Category.comp_id, Category.id_comp], hL⟩
+
 end
 
 end HigherToposTheory
