@@ -242,6 +242,20 @@ private theorem coherentNerveEdgeOfPoint_target {b c : C}
     rw [Equiv.apply_symm_apply]
     exact (coherentNerveEdgeOfPoint u).property.2)
 
+/-- The source of the nerve edge of an enriched arrow. -/
+theorem stdSimplex_δ_one_coherentNerveEdgeOfPoint {b c : C}
+    (u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)) :
+    stdSimplex.δ (1 : Fin 2) ≫ (coherentNerveEdgeOfPoint u).val =
+      SSet.const ((coherentNerveVertexEquiv C).symm b) :=
+  coherentNerveEdgeOfPoint_source u
+
+/-- The target of the nerve edge of an enriched arrow. -/
+theorem stdSimplex_δ_zero_coherentNerveEdgeOfPoint {b c : C}
+    (u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)) :
+    stdSimplex.δ (0 : Fin 2) ≫ (coherentNerveEdgeOfPoint u).val =
+      SSet.const ((coherentNerveVertexEquiv C).symm c) :=
+  coherentNerveEdgeOfPoint_target u
+
 /-! ### Extending a right mapping-space probe along the enriched arrow -/
 
 private abbrev coneProbe {n : ℕ} (a b : C)
@@ -1028,6 +1042,26 @@ private theorem coneSectionPostcomp_compare (a : C) {b c : C}
   · rw [← Category.assoc, coherentNerveRightMappingIsoOfObjects_coneFunctor,
       coherentNerveRightMappingIsoOfObjects_coneFunctor]
     exact homMap_restrictTarget a u f
+
+/-- **Postcomposition on right mapping spaces of a coherent nerve.** Let `u : b ⟶ c` be an arrow of
+a simplicial category and let `a` be an object. The restriction of `N(C)_{/u} ×_{N(C)} {a}` to the
+source of `u` has a section `s`. Under the identification of the right mapping spaces with singular
+complexes of the enriched Homs, `s` followed by the restriction to the target of `u` is the
+composition with `u`. -/
+theorem exists_overcategoryFiber_section_postcompose (a : C) {b c : C}
+    (u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)) :
+    ∃ s : HigherToposTheory.rightMappingSpace ((coherentNerveVertexEquiv C).symm a)
+          ((coherentNerveVertexEquiv C).symm b) ⟶
+        simplicialOvercategoryFiber (coherentNerveEdgeOfPoint u).val
+          (SSet.const ((coherentNerveVertexEquiv C).symm a)),
+      s ≫ simplicialOvercategoryFiberRestrict (stdSimplex.δ (1 : Fin 2))
+        (stdSimplex_δ_one_coherentNerveEdgeOfPoint u) _ = 𝟙 _ ∧
+      (s ≫ simplicialOvercategoryFiberRestrict (stdSimplex.δ (0 : Fin 2))
+        (stdSimplex_δ_zero_coherentNerveEdgeOfPoint u) _) ≫
+          (coherentNerveRightMappingIsoOfObjects a c).hom =
+        (coherentNerveRightMappingIsoOfObjects a b).hom ≫
+          (rightMappingSingular coherentRealizationObjectsIso).map (enrichedHomPostcompose a u) :=
+  ⟨coneSection a u, coneSection_comp_source a u, coneSectionPostcomp_compare a u⟩
 
 /-! ### Ambient naturality of the cone section -/
 

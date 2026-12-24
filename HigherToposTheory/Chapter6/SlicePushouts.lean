@@ -27,10 +27,11 @@ into an ∞-topos `Z` should give a homotopy pullback square of mapping spaces.
   `Y_{/f*(U)}` is equivalent, over the mapping space from `Y`, to the homotopy pullback of the
   mapping spaces from `X_{/U}` and `Y` over the one from `X`.
 
-This is weaker than the printed remark. The ∞-category `LTop` is not defined here, and mapping
-spaces are the Kan complexes `inverseImageCore`. The projection from the homotopy pullback to the
-mapping space from `X_{/U}` is not identified with the composition with the lower functor of the
-square, and the naturality in `Z` is not stated.
+This is weaker than the printed remark. The pushout square of `LTop` is
+`exists_isPushoutSquare_lTop_slice` in `LTopSlicePushouts`. In the present module mapping spaces are
+the Kan complexes `inverseImageCore`. The projection from the homotopy pullback to the mapping space
+from `X_{/U}` is not identified with the composition with the lower functor of the square, and the
+naturality in `Z` is not stated.
 -/
 
 public section
