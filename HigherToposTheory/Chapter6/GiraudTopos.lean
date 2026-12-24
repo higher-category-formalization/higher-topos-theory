@@ -71,7 +71,7 @@ public theorem exists_finiteSiteLocalization_withCompactModel_above
   have hAccessible : IsKappaContinuousOfSize (L ≫ G) τ := by
     refine ⟨inferInstance, inferInstance, hτ, ?_, ?_⟩
     · intro K _ _ d
-      exact PresheafAmbient.admitsSmallColimits B d
+      exact presheaves_admitsSmallColimits B d
     · intro K _ hK c hc
       rw [← Category.assoc]
       exact hCont hK (c ≫ L) (hL c hc)

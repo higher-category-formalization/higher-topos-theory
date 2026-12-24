@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.FilteredColimitLimitDiagrams
 public import HigherToposTheory.Chapter6.ZeroToposClassification
 
 import HigherToposTheory.Chapter5.CompactSmallColimits
+import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import Mathlib.SetTheory.Cardinal.HasCardinalLT
 import Mathlib.SetTheory.Cardinal.Regular
 
@@ -38,15 +39,6 @@ noncomputable section
 
 /-! ### Monotonicity in the regular cardinal -/
 
-/-- The same small `κ`-filtered colimit cones witness `τ`-filtered colimits at
-every larger regular cardinal `τ ≥ κ`. -/
-private theorem HasSmallKappaFilteredColimits.of_le {C : SSet.{u}} {κ τ : Cardinal.{v}}
-    (hC : HasSmallKappaFilteredColimits.{u, v, w} C κ) (hτ : τ.IsRegular) (h : κ ≤ τ) :
-    HasSmallKappaFilteredColimits.{u, v, w} C τ where
-  quasicategory := hC.quasicategory
-  isRegular := hτ
-  exists_colimit hK p := hC.exists_colimit (hK.of_le hC.isRegular h) p
-
 /-- A small `κ`-continuous functor is small `τ`-continuous for every regular `τ ≥ κ`. -/
 theorem IsSmallKappaContinuous.of_le_anyShape {C D : SSet.{u}} {G : D ⟶ C} {κ τ : Cardinal.{v}}
     (hG : IsSmallKappaContinuous.{u, v, w} G κ) (hτ : τ.IsRegular) (h : κ ≤ τ) :
@@ -76,19 +68,6 @@ theorem IsSmallKappaContinuous.comp_anyShape {C D E : SSet.{u}} {κ : Cardinal.{
   preserves_colimit {K} _ hK c hc :=
     (congrArg (IsColimitDiagram (K := K)) (Category.assoc c F G)).mp
       (hG.preserves_colimit hK _ (hF.preserves_colimit hK c hc))
-
-/-- Every `κ`-compact object is `τ`-compact for every regular `τ ≥ κ`. -/
-private theorem IsKappaCompactObject.of_le {C : SSet.{u}} {κ τ : Cardinal.{v}} {x : C _⦋0⦌}
-    (hx : IsKappaCompactObject.{u, v, w} κ x) (hτ : τ.IsRegular) (h : κ ≤ τ) :
-    IsKappaCompactObject.{u, v, w} τ x :=
-  ⟨hx.1.of_le hτ h, fun hK c hc ↦ hx.2 (hK.of_le hx.1.isRegular h) c hc⟩
-
-/-- An object isomorphic in the homotopy category to a `κ`-compact object is `κ`-compact. -/
-private theorem IsKappaCompactObject.of_iso {C : SSet.{u}} {κ : Cardinal.{v}} {x y : C _⦋0⦌}
-    (e : HomotopyCategory.mk x ≅ HomotopyCategory.mk y)
-    (hy : IsKappaCompactObject.{u, v, w} κ y) :
-    IsKappaCompactObject.{u, v, w} κ x :=
-  hy.of_retract (Retract.ofIso e)
 
 /-- The nondegenerate simplices of a degreewise `w`-small simplicial set form a `w`-small type. -/
 theorem small_nondegenerate_of_small {K : SSet.{u}} [FunctorToTypes.Small.{w} K] :
@@ -137,7 +116,7 @@ theorem exists_isKappaCompactObject_of_isKappaAccessibleQuasicategory
     rw [SSet.yonedaEquiv_comp]
     rfl
   exact ⟨τ, hκ₀_le, hτ_reg,
-    hCompApex.of_iso (e.symm ≪≫ eqToIso (congrArg HomotopyCategory.mk hApexEq.symm))⟩
+    hCompApex.of_iso (e.symm ≪≫ eqToIso (congrArg HomotopyCategory.mk hApexEq.symm)).symm⟩
 
 /-- In a `κ₀`-accessible quasicategory, every `w`-small family of vertices is
 simultaneously `κ`-compact at a single regular cardinal `κ ≥ κ₀`. -/

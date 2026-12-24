@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
+public import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
 public import HigherToposTheory.Chapter6.GiraudCoequalizer
 public import HigherToposTheory.Chapter6.GiraudRepresentableLimits
 public import HigherToposTheory.Chapter6.PresheafGiraudPointwise
@@ -121,7 +122,7 @@ private theorem PresheafAmbient.isLeftExactAt_yoneda_of_giraud {A : SSet.{u}} [A
     (a : (ambientLift.{u,w}.obj ((SSet.uliftFunctor.{u+1,u}).obj A)) _⦋0⦌) :
     IsLeftExactAt L ((yoneda.{u,w} A).app (op ⦋0⦌) a) := by
   apply isLeftExactAt_of_smallDensityCones (yoneda.{u,w} A) (hasSmallDensityCones_ambientYoneda A)
-    (admitsSmallColimits A) L hL hC hX
+    (presheaves_admitsSmallColimits.{u, w} A) L hL hC hX
   intro σ hσ hAt hLeft hRight
   let K : SSet.{max (u+1) w} := Λ[2, 2]
   let : K.Finite := SSet.finite_of_mono (SSet.horn 2 (2 : Fin 3)).ι
@@ -160,7 +161,7 @@ theorem PresheafAmbient.isLeftExact_of_yoneda_of_sourceGiraud {A : SSet.{u}} [A.
     (L : presheaves.{u,w} A ⟶ X) (hL : PreservesSmallColimits.{u} L)
     (hYon : IsLeftExact (yoneda.{u,w} A ≫ L)) : IsLeftExact L := by
   let C := presheaves.{u,w} A
-  let hColC : AdmitsSmallColimits.{u} C := admitsSmallColimits A
+  let hColC : AdmitsSmallColimits.{u} C := presheaves_admitsSmallColimits.{u, w} A
   have hFin : AdmitsFiniteColimits C.op := by
     apply (admitsFiniteColimits_iff_exists_isInfinityColimit C.op).2
     intro K hK d
@@ -217,7 +218,8 @@ theorem PresheafAmbient.isLeftExact_of_yoneda_of_disjoint_effective_source
     (hEffC : ∀ U : SimplicialObjectIn (presheaves.{u,w} B), IsGroupoidObject U → IsEffectiveGroupoid U)
     (L : presheaves.{u,w} B ⟶ X) (hL : PreservesSmallColimits.{u} L)
     (hYon : IsLeftExact (yoneda.{u,w} B ≫ L)) : IsLeftExact L :=
-  isLeftExact_of_yoneda_of_sourceGiraud hB hColX hUnivX hDisX hEffX (hasSmallUniversalColimits B)
+  isLeftExact_of_yoneda_of_sourceGiraud hB hColX hUnivX hDisX hEffX
+    (presheaves_hasSmallUniversalColimits.{u, w} B)
     hDisC hEffC L hL hYon
 
 /-- For the common ambient, the two remaining source properties can be

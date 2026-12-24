@@ -82,9 +82,8 @@ that for every `κ`-cocomplete test quasicategory `E` (in the universe
 `D ⟶ E` to `Fun(C, E)` is fully faithful with essential image the functors
 sending every given cone to a colimit cone.
 
-This is the statement of `ColimitCompletion.Relations.exists_smallColimitCompletion`
-(Hub issue #3329), with its `Relations` structure unfolded into the index type,
-shapes, size bounds and cones. -/
+This is the completion requested in Hub issue #3329, with the index type, shapes,
+size bounds and cones taken as explicit arguments. -/
 @[expose] def SmallColimitCompletionStatement : Prop :=
   ∀ (C : SSet.{u}) [C.Quasicategory] (κ : Cardinal.{u}), κ.IsRegular →
     ∀ (ι : Type u) (shape : ι → SSet.{u}), (∀ a, HasCardinalLT (shape a).N κ) →

@@ -1,19 +1,9 @@
 module
 
-import HigherToposTheory.Chapter1.SimplicialJoin
-import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
-import HigherToposTheory.Chapter2.NerveInnerFibrations
-import HigherToposTheory.Chapter2.RelativeUndercategories
 import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
-import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import HigherToposTheory.Chapter4.CofinalComposition
-import HigherToposTheory.Chapter4.Cofinality
 import HigherToposTheory.Chapter4.RelativeColimitInvariance
-import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
-import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
-import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
-import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
-import Mathlib.CategoryTheory.Discrete.Basic
+import HigherToposTheory.Chapter4.RelativeColimits
 
 /-!
 # Examples and negative controls for HTT Propositions 4.3.1.6–4.3.1.8
@@ -23,22 +13,30 @@ Concrete witnesses for the theorems proved in
 
 1. **Positive witness (HTT Proposition 4.3.1.6)**: transporting a relative colimit along the
    nontrivial categorical equivalence `const x₀ : Δ[0] ⟶ coherentIso` over `Δ[0]`.
-2. **Positive witness (HTT Proposition 4.3.1.7)**: checking `p`-colimit invariance along the
-   cofinal inclusion `stdSimplex.δ 0 : Δ[0] ⟶ Δ[1]`.
+2. **Positive witness (HTT Proposition 4.3.1.7, terminal base)**: checking `p`-colimit invariance
+   along the cofinal inclusion `stdSimplex.δ 0 : Δ[0] ⟶ Δ[1]` over `Δ[0]`.
 3. **Positive witness (HTT Proposition 4.3.1.8)**: lifting a relative colimit along the cofinal
    inclusion `stdSimplex.δ 0 : Δ[0] ⟶ Δ[1]` for the coCartesian fibration `Δ[1] ⟶ Δ[0]`.
-4. **Negative control for HTT Proposition 4.3.1.8 without cofinality**: taking the coCartesian
+4. **Nonterminal-base proper-cofinal witness (HTT Proposition 4.3.1.7)**: over the nonterminal
+   base quasicategory `Δ[1]` and the nontrivial inner fibration
+   `fst : Δ[1] ⊗ Δ[1] ⟶ Δ[1]`, restricting a moving-base cone along the proper cofinal
+   subshape `stdSimplex.δ 0 : Δ[0] ⟶ Δ[1]` preserves the cone apex, restricts the base diagram
+   from `𝟙 Δ[1]` to `stdSimplex.δ 0`, and satisfies both directions of
+   `trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCofinal` (on both a
+   `fst`-colimit cone and a discriminating non-colimit cone sharing the same moving base cone).
+5. **Negative control for HTT Proposition 4.3.1.8 without cofinality**: taking the coCartesian
    fibration `p : nerve (Discrete (ULift Bool)) ⟶ Δ[0]`, the non-cofinal vertex inclusion
    `i : Δ[0] ⟶ nerve (Discrete (ULift Bool))` at `false`, and `q = 𝟙 _`, the restricted diagram
    `i ≫ q` admits a `p`-colimit lifting `(i ⋆ 𝟙 Δ[0]) ≫ q'`, yet `q` admits no cone extending it
    at all (hence no `p`-colimit lifting `q'`).
-5. **Negative control for HTT Proposition 4.3.1.7 without cofinality**: taking the inner fibration
+6. **Negative control for HTT Proposition 4.3.1.7 without cofinality**: taking the inner fibration
    `p : Δ[1] ⟶ Δ[0]`, the non-cofinal vertex inclusion `i = stdSimplex.δ 1 : Δ[0] ⟶ Δ[1]` (at
    vertex `0`), and the cone `q : Δ[1] ⋆ Δ[0] ⟶ Δ[1]` sending `0 ↦ 0, 1 ↦ 1, ∞ ↦ 1`, `q` is a
    `p`-colimit diagram whereas `(i ⋆ 𝟙 Δ[0]) ≫ q` (the edge `0 → 1`) is not.
 -/
 
-open CategoryTheory CategoryTheory.Limits MorphismProperty Opposite SSet HigherToposTheory
+open CategoryTheory CategoryTheory.Limits MonoidalCategory MorphismProperty Opposite SSet
+  HigherToposTheory
 open scoped CategoryTheory.Prod Simplicial
 
 universe u
@@ -745,5 +743,432 @@ theorem prop_4_3_1_7_fails_without_isCofinal :
   have hle : m.toOrderHom 0 ≤ m.toOrderHom 1 := m.toOrderHom.monotone (by decide)
   rw [hm0, hm1] at hle
   exact absurd hle (by decide)
+
+/-! ### Nonterminal-base cofinal relative-colimit invariance (HTT Proposition 4.3.1.7) -/
+
+section NonterminalBase
+
+/-- Nonterminal base quasicategory `Δ[1]` for the moving-base verification of
+HTT Proposition 4.3.1.7. -/
+private abbrev movingI : SSet.{u} := Δ[1]
+
+/-- `movingI = Δ[1]` is nonterminal in `SSet`: its endpoint inclusions `δ 0` and `δ 1` from
+`Δ[0]` are distinct. -/
+private theorem not_nonempty_isTerminal_movingI :
+    ¬ Nonempty (IsTerminal (movingI.{u})) := by
+  rintro ⟨hT⟩
+  have h01 : (SSet.stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ movingI) =
+      SSet.stdSimplex.δ (1 : Fin 2) :=
+    hT.hom_ext _ _
+  have heval := congrArg (fun u : (Δ[0] : SSet.{u}) ⟶ Δ[1] ↦
+      (SSet.stdSimplex.objEquiv (SSet.yonedaEquiv u)).toOrderHom 0) h01
+  exact absurd heval (by decide)
+
+/-- The proper cofinal vertex inclusion `δ 0 : Δ[0] ⟶ Δ[1]` (picking vertex `1`). -/
+private abbrev movingIota : (Δ[0] : SSet.{u}) ⟶ movingI :=
+  SSet.stdSimplex.δ (0 : Fin 2)
+
+/-- `movingIota` is a monomorphism. -/
+private theorem mono_movingIota : Mono (movingIota.{u}) :=
+  ⟨fun _ _ _ ↦ stdSimplex.isTerminalObj₀.hom_ext _ _⟩
+
+/-- `movingIota` is non-surjective on `0`-simplices (missing vertex `0` of `Δ[1]`), confirming
+that `Δ[0] ↪ Δ[1]` is a genuine proper subshape. -/
+private theorem not_surjective_movingIota_zero :
+    ¬ Function.Surjective ((movingIota.{u}).app (op ⦋0⦌)) := by
+  intro hsurj
+  obtain ⟨v, hv⟩ := hsurj (SSet.yonedaEquiv (SSet.stdSimplex.δ (1 : Fin 2) :
+    (Δ[0] : SSet.{u}) ⟶ movingI))
+  have hv_eq : SSet.yonedaEquiv.symm v = 𝟙 (Δ[0] : SSet.{u}) :=
+    stdSimplex.isTerminalObj₀.hom_ext _ _
+  have happ : (movingIota.{u}).app (op ⦋0⦌) v = SSet.yonedaEquiv (movingIota.{u}) := by
+    have hcomp : SSet.yonedaEquiv (SSet.yonedaEquiv.symm v ≫ movingIota.{u}) =
+        (movingIota.{u}).app (op ⦋0⦌) v := by
+      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+    rw [← hcomp, hv_eq, Category.id_comp]
+  have h10 := congrArg (fun x : (Δ[1] : SSet.{u}) _⦋0⦌ ↦
+    (SSet.stdSimplex.objEquiv x).toOrderHom 0) (happ.symm.trans hv)
+  exact absurd h10 (by decide)
+
+/-- `movingIota` is not an isomorphism. -/
+private theorem not_isIso_movingIota : ¬ IsIso (movingIota.{u}) := by
+  intro hIso
+  have hApp : IsIso ((movingIota.{u}).app (op ⦋0⦌)) := inferInstance
+  exact not_surjective_movingIota_zero ((isIso_iff_bijective _).1 hApp).2
+
+/-- Projection `fst : Δ[1] ⊗ Δ[1] ⟶ Δ[1]` onto the first factor, serving as a nontrivial inner
+fibration over the nonterminal base `movingI = Δ[1]`. -/
+private noncomputable abbrev movingP : movingI.{u} ⊗ movingI.{u} ⟶ movingI.{u} :=
+  CartesianMonoidalCategory.fst movingI movingI
+
+/-- `movingP = fst Δ[1] Δ[1]` is the pullback of `Δ[1] ⟶ Δ[0]` along `Δ[1] ⟶ Δ[0]`. -/
+private theorem isPullback_snd_movingP :
+    IsPullback (CartesianMonoidalCategory.snd movingI.{u} movingI.{u}) movingP
+      (stdSimplex.isTerminalObj₀.from movingI) (stdSimplex.isTerminalObj₀.from movingI) :=
+  (IsPullback.of_isLimit_binaryFan_of_isTerminal
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct movingI movingI)
+    stdSimplex.isTerminalObj₀).flip
+
+/-- Diagonal moving-base cone `Δ[1] ⋆ Δ[0] ⟶ Δ[1] ⊗ Δ[1]` lifting `coneMax1` on both factors. -/
+private noncomputable def movingQ :
+    simplicialJoin (movingI.{u}) (Δ[0] : SSet.{u}) ⟶ movingI.{u} ⊗ movingI.{u} :=
+  CartesianMonoidalCategory.lift coneMax1 coneMax1
+
+/-- Cofinal restriction `(movingIota ⋆ 𝟙 Δ[0]) ≫ movingQ : Δ[0] ⋆ Δ[0] ⟶ Δ[1] ⊗ Δ[1]` of the
+same cone `movingQ`. -/
+private noncomputable def movingR :
+    simplicialJoin (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) ⟶ movingI.{u} ⊗ movingI.{u} :=
+  simplicialJoinBifunctor.map (movingIota ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ movingQ
+
+/-- Direct (4.3.1.7-free) verification that `movingP` is an inner fibration and `movingQ`
+satisfies `IsRelativeColimitDiagram movingP movingQ`, obtained by base change from `coneMax1`. -/
+private theorem innerFibration_movingP_and_isRelativeColimitDiagram_movingQ_direct :
+    InnerFibration (movingP.{u}) ∧ IsRelativeColimitDiagram (movingP.{u}) (movingQ.{u}) := by
+  have : InnerFibration (stdSimplex.isTerminalObj₀.from (movingI.{u})) :=
+    (MarkedSSet.isCartesianFibration_toPoint movingI).1
+  have hq_snd : IsRelativeColimitDiagram (stdSimplex.isTerminalObj₀.from (movingI.{u}))
+      (movingQ.{u} ≫ CartesianMonoidalCategory.snd movingI movingI) := by
+    dsimp only [movingQ]
+    rw [CartesianMonoidalCategory.lift_snd]
+    exact isRelativeColimit_coneMax1
+  exact innerFibration_and_isRelativeColimitDiagram_of_isPullback
+    isPullback_snd_movingP movingQ hq_snd
+
+/-- Direct (4.3.1.7-free) verification that the restricted cone `movingR` satisfies
+`IsRelativeColimitDiagram movingP movingR`, obtained directly from vertex-`1` uniqueness on the
+second factor and pullback stability without invoking `isCofinal_delta0`. -/
+private theorem isRelativeColimitDiagram_movingR_direct :
+    IsRelativeColimitDiagram (movingP.{u}) (movingR.{u}) := by
+  have : InnerFibration (stdSimplex.isTerminalObj₀.from (movingI.{u})) :=
+    (MarkedSSet.isCartesianFibration_toPoint movingI).1
+  let r1 : simplicialJoin (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) ⟶ movingI :=
+    simplicialJoinBifunctor.map (movingIota ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ coneMax1
+  have hr1_inl : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ r1 = movingIota := by
+    dsimp only [r1]
+    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc, coneMax1_inl,
+      Category.comp_id]
+  have hExK : ∀ d : SimplexCategoryᵒᵖ,
+      ∃ f : simplicialJoin (Δ[0] : SSet.{u}) Δ[d.unop.len] ⟶ movingI,
+        simplicialJoinInl (Δ[0] : SSet.{u}) Δ[d.unop.len] ≫ f = movingIota := by
+    intro d
+    refine ⟨stdSimplex.isTerminalObj₀.from _ ≫ movingIota, ?_⟩
+    rw [← Category.assoc,
+      stdSimplex.isTerminalObj₀.hom_ext
+        (simplicialJoinInl _ _ ≫ stdSimplex.isTerminalObj₀.from _) (𝟙 _),
+      Category.id_comp]
+  have hExL : ∀ d : SimplexCategoryᵒᵖ,
+      ∃ f : simplicialJoin (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) Δ[d.unop.len] ⟶ movingI,
+        simplicialJoinInl (simplicialJoin Δ[0] Δ[0]) Δ[d.unop.len] ≫ f = r1 := by
+    intro d
+    refine ⟨simplicialJoinBifunctor.map (r1 ×ₘ stdSimplex.isTerminalObj₀.from _) ≫ coneMax1, ?_⟩
+    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc, coneMax1_inl,
+      Category.comp_id]
+  have hL : ∀ d : SimplexCategoryᵒᵖ,
+      Nonempty ((simplicialUndercategory r1).obj d) ∧
+        Subsingleton ((simplicialUndercategory r1).obj d) := fun d ↦
+    unique_undercategory_simplex1_of_top r1 (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0])
+      hr1_inl d (hExL d)
+  have hK : ∀ d : SimplexCategoryᵒᵖ,
+      Nonempty ((simplicialUndercategory
+        (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ r1)).obj d) ∧
+      Subsingleton ((simplicialUndercategory
+        (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ r1)).obj d) := by
+    rw [hr1_inl]
+    exact fun d ↦ unique_undercategory_simplex1_of_top movingIota (𝟙 (Δ[0] : SSet.{u}))
+      (Category.id_comp _) d (hExK d)
+  have hr1_colim : IsRelativeColimitDiagram (stdSimplex.isTerminalObj₀.from (movingI.{u})) r1 :=
+    trivialKanFibrations_relativeComparison_toPoint_of_unique
+      (simplicialJoinInl Δ[0] Δ[0]) r1 hL hK
+  have hr_snd : IsRelativeColimitDiagram (stdSimplex.isTerminalObj₀.from (movingI.{u}))
+      (movingR.{u} ≫ CartesianMonoidalCategory.snd movingI movingI) := by
+    have heq : movingR.{u} ≫ CartesianMonoidalCategory.snd movingI movingI = r1 := by
+      dsimp only [movingR, movingQ, r1]
+      rw [Category.assoc, CartesianMonoidalCategory.lift_snd]
+    rw [heq]
+    exact hr1_colim
+  exact (innerFibration_and_isRelativeColimitDiagram_of_isPullback
+    isPullback_snd_movingP movingR hr_snd).2
+
+/-- Second-factor cone `Δ[1] ⋆ Δ[0] ⟶ Δ[1]` sending `0 ↦ 0, 1 ↦ 0, ∞ ↦ 1`. -/
+private noncomputable def coneZeroToOne :
+    simplicialJoin (movingI.{u}) (Δ[0] : SSet.{u}) ⟶ movingI.{u} :=
+  (simplicialJoinStdIso 1 0).hom ≫ SSet.stdSimplex.σ (0 : Fin 2)
+
+private theorem coneZeroToOne_delta0_inl :
+    (movingIota.{u} ≫ simplicialJoinInl movingI Δ[0]) ≫ coneZeroToOne =
+      SSet.stdSimplex.δ (1 : Fin 2) := by
+  dsimp only [movingIota, coneZeroToOne]
+  rw [Category.assoc, ← Category.assoc (simplicialJoinInl _ _), simplicialJoinStdIso_inl]
+  change SSet.stdSimplex.map (SimplexCategory.δ (0 : Fin 2)) ≫
+      SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋1⦌ ⦋0⦌) ≫
+      SSet.stdSimplex.map (SimplexCategory.σ (0 : Fin 2)) =
+    SSet.stdSimplex.map (SimplexCategory.δ (1 : Fin 2))
+  rw [← SSet.stdSimplex.map_comp, ← SSet.stdSimplex.map_comp]
+  congr 1
+  ext j
+  fin_cases j
+  rfl
+
+private theorem coneZeroToOne_inr :
+    simplicialJoinInr (movingI.{u}) (Δ[0] : SSet.{u}) ≫ coneZeroToOne =
+      SSet.stdSimplex.δ (0 : Fin 2) := by
+  dsimp only [coneZeroToOne]
+  rw [← Category.assoc, simplicialJoinStdIso_inr]
+  change SSet.stdSimplex.map (AugmentedSimplexCategory.inr' ⦋1⦌ ⦋0⦌) ≫
+      SSet.stdSimplex.map (SimplexCategory.σ (0 : Fin 2)) =
+    SSet.stdSimplex.map (SimplexCategory.δ (0 : Fin 2))
+  rw [← SSet.stdSimplex.map_comp]
+  congr 1
+  ext j
+  fin_cases j
+  rfl
+
+/-- Non-colimit cone `Δ[1] ⋆ Δ[0] ⟶ Δ[1] ⊗ Δ[1]` over the same moving base cone `coneMax1` whose
+fiber component sends `(0, 1, ∞) ↦ (0, 0, 1)`. -/
+private noncomputable def movingNonColimQ :
+    simplicialJoin (movingI.{u}) (Δ[0] : SSet.{u}) ⟶ movingI.{u} ⊗ movingI.{u} :=
+  CartesianMonoidalCategory.lift coneMax1 coneZeroToOne
+
+/-- Cofinal restriction `(movingIota ⋆ 𝟙 Δ[0]) ≫ movingNonColimQ` of `movingNonColimQ`. -/
+private noncomputable def movingNonColimR :
+    simplicialJoin (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) ⟶ movingI.{u} ⊗ movingI.{u} :=
+  simplicialJoinBifunctor.map (movingIota ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ movingNonColimQ
+
+/-- `movingNonColimR` fails `IsRelativeColimitDiagram movingP`: its apex is `(1, 1)`, which admits
+no edge over `1` to the competing cone at `(1, 0)`. -/
+private theorem not_isRelativeColimitDiagram_movingNonColimR :
+    ¬ IsRelativeColimitDiagram (movingP.{u}) (movingNonColimR.{u}) := by
+  intro hTriv
+  let inl0 := simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0]
+  let rBase : simplicialJoin (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) ⟶ movingI :=
+    simplicialJoinBifunctor.map (movingIota ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ coneMax1
+  have hrBase_inl : inl0 ≫ rBase = movingIota := by
+    dsimp only [inl0, rBase]
+    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc, coneMax1_inl,
+      Category.comp_id]
+  have hR_fst : movingNonColimR.{u} ≫ movingP = rBase := by
+    dsimp only [movingNonColimR, movingNonColimQ, movingP, rBase]
+    rw [Category.assoc, CartesianMonoidalCategory.lift_fst]
+  have hR_snd_inl : inl0 ≫ movingNonColimR.{u} ≫
+      CartesianMonoidalCategory.snd movingI movingI = SSet.stdSimplex.δ (1 : Fin 2) := by
+    dsimp only [inl0, movingNonColimR, movingNonColimQ]
+    rw [Category.assoc, CartesianMonoidalCategory.lift_snd, ← Category.assoc,
+      simplicialJoinInl_naturality, coneZeroToOne_delta0_inl]
+  let c0 : simplicialJoin (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u}) ⟶ movingI ⊗ movingI :=
+    CartesianMonoidalCategory.lift rBase
+      (stdSimplex.isTerminalObj₀.from _ ≫ SSet.stdSimplex.δ (1 : Fin 2))
+  have hc0 : inl0 ≫ c0 = inl0 ≫ movingNonColimR := by
+    apply CartesianMonoidalCategory.hom_ext
+    · dsimp only [c0]
+      rw [Category.assoc, CartesianMonoidalCategory.lift_fst, Category.assoc, hR_fst]
+    · dsimp only [c0]
+      rw [Category.assoc, CartesianMonoidalCategory.lift_snd, Category.assoc, hR_snd_inl,
+        ← Category.assoc,
+        stdSimplex.isTerminalObj₀.hom_ext
+          (inl0 ≫ stdSimplex.isTerminalObj₀.from _) (𝟙 _),
+        Category.id_comp]
+  let b0 : simplicialJoin (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) Δ[0] ⟶ movingI :=
+    simplicialJoinBifunctor.map (rBase ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ coneMax1
+  have hb0 : simplicialJoinInl (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) Δ[0] ≫ b0 =
+      movingNonColimR ≫ movingP := by
+    dsimp only [b0]
+    rw [hR_fst, ← Category.assoc, simplicialJoinInl_naturality, Category.assoc, coneMax1_inl,
+      Category.comp_id]
+  let u0 : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory (inl0 ≫ movingNonColimR) :=
+    (simplicialUndercategoryHomEquiv (inl0 ≫ movingNonColimR) Δ[0]).symm ⟨c0, hc0⟩
+  let v0 : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory (movingNonColimR ≫ movingP) :=
+    (simplicialUndercategoryHomEquiv (movingNonColimR ≫ movingP) Δ[0]).symm ⟨b0, hb0⟩
+  have huv : u0 ≫ simplicialUndercategoryChange (r := inl0 ≫ movingNonColimR ≫ movingP)
+      (inl0 ≫ movingNonColimR) (𝟙 Δ[0]) movingP (by simp) =
+      v0 ≫ simplicialUndercategoryChange (r := inl0 ≫ movingNonColimR ≫ movingP)
+        (movingNonColimR ≫ movingP) inl0 (𝟙 movingI) (by simp) := by
+    apply (simplicialUndercategoryHomEquiv (inl0 ≫ movingNonColimR ≫ movingP) Δ[0]).injective
+    apply Subtype.ext
+    rw [simplicialUndercategoryHomEquiv_change, simplicialUndercategoryHomEquiv_change]
+    dsimp only [u0, v0]
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply, Category.comp_id]
+    have hid : simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ 𝟙 (Δ[0] : SSet.{u})) =
+        𝟙 (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) := by
+      rw [← prod_id, CategoryTheory.Functor.map_id]
+    rw [hid, Category.id_comp]
+    dsimp only [c0, movingP, b0]
+    rw [CartesianMonoidalCategory.lift_fst, ← Category.assoc, ← CategoryTheory.Functor.map_comp,
+      prod_comp, Category.comp_id, hrBase_inl]
+  let y0 : (Δ[0] : SSet.{u}) ⟶ pullback
+      (simplicialUndercategoryChange (r := inl0 ≫ movingNonColimR ≫ movingP)
+        (inl0 ≫ movingNonColimR) (𝟙 Δ[0]) movingP (by simp))
+      (simplicialUndercategoryChange (r := inl0 ≫ movingNonColimR ≫ movingP)
+        (movingNonColimR ≫ movingP) inl0 (𝟙 movingI) (by simp)) :=
+    pullback.lift u0 v0 huv
+  have hLift : HasLiftingProperty (SSet.boundary (0 : ℕ)).ι
+      (simplicialUndercategoryRelativeComparison inl0 movingNonColimR movingP) :=
+    hTriv _ (MorphismProperty.ofHoms.mk 0)
+  have hbot : (SSet.boundary (0 : ℕ) : Subcomplex (Δ[0] : SSet.{u})) = ⊥ := SSet.boundary_zero
+  let emptyMap : (SSet.boundary (0 : ℕ) : SSet.{u}) ⟶ simplicialUndercategory movingNonColimR :=
+    (eqToIso (congrArg Subcomplex.toSSet hbot)).hom ≫
+      (Subcomplex.isInitialBot (X := (Δ[0] : SSet.{u}))).to _
+  have sq : CommSq emptyMap (SSet.boundary (0 : ℕ)).ι
+      (simplicialUndercategoryRelativeComparison inl0 movingNonColimR movingP) y0 := by
+    refine ⟨?_⟩
+    apply (cancel_epi (eqToIso (congrArg Subcomplex.toSSet hbot)).inv).1
+    exact (Subcomplex.isInitialBot (X := (Δ[0] : SSet.{u}))).hom_ext _ _
+  let x0 : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory movingNonColimR := sq.lift
+  have hx0_u : x0 ≫ simplicialUndercategoryChange (r := inl0 ≫ movingNonColimR)
+      movingNonColimR inl0 (𝟙 (movingI ⊗ movingI)) (by simp) = u0 := by
+    calc x0 ≫ simplicialUndercategoryChange (r := inl0 ≫ movingNonColimR)
+          movingNonColimR inl0 (𝟙 (movingI ⊗ movingI)) (by simp)
+        = x0 ≫ simplicialUndercategoryRelativeComparison inl0 movingNonColimR movingP ≫
+            pullback.fst _ _ := by
+            rw [simplicialUndercategoryRelativeComparison_fst]
+      _ = (x0 ≫ simplicialUndercategoryRelativeComparison inl0 movingNonColimR movingP) ≫
+            pullback.fst _ _ := (Category.assoc _ _ _).symm
+      _ = y0 ≫ pullback.fst _ _ := congrArg (· ≫ pullback.fst _ _) sq.fac_right
+      _ = u0 := pullback.lift_fst _ _ _
+  let F : simplicialJoin (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) Δ[0] ⟶ movingI ⊗ movingI :=
+    (simplicialUndercategoryHomEquiv movingNonColimR Δ[0] x0).val
+  have hF_inl : simplicialJoinInl (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) Δ[0] ≫ F =
+      movingNonColimR :=
+    (simplicialUndercategoryHomEquiv movingNonColimR Δ[0] x0).property
+  have hF_c0 : simplicialJoinBifunctor.map (inl0 ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ F = c0 := by
+    have h := congrArg
+      (fun z ↦ (simplicialUndercategoryHomEquiv (inl0 ≫ movingNonColimR) Δ[0] z).val) hx0_u
+    rw [simplicialUndercategoryHomEquiv_change, Category.comp_id] at h
+    dsimp only [u0] at h
+    rw [Equiv.apply_symm_apply] at h
+    exact h
+  let e : (Δ[1] : SSet.{u}) ⟶ movingI :=
+    (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ×ₘ 𝟙 Δ[0]) ≫
+      F ≫ CartesianMonoidalCategory.snd movingI movingI
+  let m : ⦋1⦌ ⟶ ⦋1⦌ := SSet.stdSimplex.objEquiv (SSet.yonedaEquiv e)
+  have hm0 : m.toOrderHom 0 = 1 := by
+    have hu : SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌) ≫ e =
+        SSet.stdSimplex.δ (0 : Fin 2) := by
+      dsimp only [e]
+      rw [← simplicialJoinStdIso_inl, Category.assoc, Iso.hom_inv_id_assoc,
+        ← Category.assoc, simplicialJoinInl_naturality, Category.assoc,
+        ← Category.assoc (simplicialJoinInl _ _), hF_inl]
+      dsimp only [movingNonColimR, movingNonColimQ]
+      rw [Category.assoc, CartesianMonoidalCategory.lift_snd, ← Category.assoc,
+        simplicialJoinInr_naturality, Category.id_comp, coneZeroToOne_inr]
+    have hcomp := congrArg (fun u : (Δ[0] : SSet.{u}) ⟶ Δ[1] ↦
+      (SSet.stdSimplex.objEquiv (SSet.yonedaEquiv u)).toOrderHom 0) hu
+    rw [simplex1_map_comp_eval] at hcomp
+    exact hcomp
+  have hm1 : m.toOrderHom 1 = 0 := by
+    have hu : SSet.stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌) ≫ e =
+        SSet.stdSimplex.δ (1 : Fin 2) := by
+      dsimp only [e]
+      rw [← simplicialJoinStdIso_inr, Category.assoc, Iso.hom_inv_id_assoc,
+        ← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
+      have h3 : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫
+          simplicialJoinBifunctor.map (inl0 ×ₘ 𝟙 (Δ[0] : SSet.{u})) =
+          simplicialJoinInr (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) Δ[0] := by
+        rw [simplicialJoinInr_naturality, Category.id_comp]
+      rw [← h3, Category.assoc, ← Category.assoc (simplicialJoinBifunctor.map _), hF_c0]
+      dsimp only [c0]
+      rw [CartesianMonoidalCategory.lift_snd, ← Category.assoc,
+        stdSimplex.isTerminalObj₀.hom_ext
+          (simplicialJoinInr _ _ ≫ stdSimplex.isTerminalObj₀.from _) (𝟙 _),
+        Category.id_comp]
+    have hcomp := congrArg (fun u : (Δ[0] : SSet.{u}) ⟶ Δ[1] ↦
+      (SSet.stdSimplex.objEquiv (SSet.yonedaEquiv u)).toOrderHom 0) hu
+    rw [simplex1_map_comp_eval] at hcomp
+    exact hcomp
+  have hle : m.toOrderHom 0 ≤ m.toOrderHom 1 := m.toOrderHom.monotone (by decide)
+  rw [hm0, hm1] at hle
+  exact absurd hle (by decide)
+
+/-- Using the forward direction of HTT Proposition 4.3.1.7
+(`trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCofinal`),
+failure of `IsRelativeColimitDiagram` on `movingNonColimR` implies failure on `movingNonColimQ`. -/
+private theorem not_isRelativeColimitDiagram_movingNonColimQ :
+    ¬ IsRelativeColimitDiagram (movingP.{u}) (movingNonColimQ.{u}) := by
+  have : InnerFibration (movingP.{u}) :=
+    innerFibration_movingP_and_isRelativeColimitDiagram_movingQ_direct.1
+  have : (movingI.{u} ⊗ movingI.{u}).Quasicategory :=
+    SSet.quasicategory_of_innerFibration movingP
+  intro hQ
+  exact not_isRelativeColimitDiagram_movingNonColimR
+    ((trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCofinal
+      movingP isCofinal_delta0 movingNonColimQ).1 hQ)
+
+/-- `movingP : Δ[1] ⊗ Δ[1] ⟶ Δ[1]` is not a trivial Kan fibration, since not every cone over it
+satisfies `IsRelativeColimitDiagram movingP`. -/
+private theorem not_trivialKanFibrations_movingP :
+    ¬ trivialKanFibrations (movingP.{u}) := fun hTriv ↦
+  not_isRelativeColimitDiagram_movingNonColimQ
+    (isRelativeColimitDiagram_of_trivialKanFibrations hTriv movingNonColimQ)
+
+/-- **Nonterminal-base proper-cofinal verification for HTT Proposition 4.3.1.7**:
+over the nonterminal base quasicategory `movingI = Δ[1]`, with the nontrivial inner fibration
+`movingP = fst : Δ[1] ⊗ Δ[1] ⟶ Δ[1]` and the proper cofinal subshape
+`movingIota = stdSimplex.δ 0 : Δ[0] ⟶ Δ[1]`, restricting `movingQ` to
+`movingR = (movingIota ⋆ 𝟙 Δ[0]) ≫ movingQ` preserves the cone apex, restricts the moving base
+diagram from `𝟙 Δ[1]` to `movingIota`, and satisfies both directions of
+`trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCofinal` (while
+discriminating against `movingNonColimQ` over the same base cone `coneMax1`). -/
+theorem prop_4_3_1_7_nonterminalBase_properCofinal :
+    InnerFibration (movingP.{u}) ∧
+    ¬ trivialKanFibrations (movingP.{u}) ∧
+    ¬ Nonempty (IsTerminal (movingI.{u})) ∧
+    IsCofinal (movingIota.{u}) ∧
+    Mono (movingIota.{u}) ∧
+    ¬ Function.Surjective ((movingIota.{u}).app (op ⦋0⦌)) ∧
+    ¬ IsIso (movingIota.{u}) ∧
+    movingR.{u} =
+      simplicialJoinBifunctor.map (movingIota ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ movingQ ∧
+    (simplicialJoinInl movingI Δ[0] ≫ movingQ.{u}) ≫ movingP = 𝟙 movingI ∧
+    (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ movingR.{u}) ≫ movingP = movingIota ∧
+    movingR.{u} ≫ movingP =
+      simplicialJoinBifunctor.map (movingIota ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ (movingQ ≫ movingP) ∧
+    simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ movingR.{u} =
+      simplicialJoinInr movingI Δ[0] ≫ movingQ ∧
+    (IsRelativeColimitDiagram (movingP.{u}) (movingQ.{u}) ↔
+      IsRelativeColimitDiagram (movingP.{u}) (movingR.{u})) ∧
+    IsRelativeColimitDiagram (movingP.{u}) (movingR.{u}) ∧
+    IsRelativeColimitDiagram (movingP.{u}) (movingQ.{u}) ∧
+    movingNonColimQ.{u} ≫ movingP = movingQ ≫ movingP ∧
+    ¬ IsRelativeColimitDiagram (movingP.{u}) (movingNonColimQ.{u}) ∧
+    ¬ IsRelativeColimitDiagram (movingP.{u}) (movingNonColimR.{u}) := by
+  have hp : InnerFibration (movingP.{u}) :=
+    innerFibration_movingP_and_isRelativeColimitDiagram_movingQ_direct.1
+  have : (movingI.{u} ⊗ movingI.{u}).Quasicategory :=
+    SSet.quasicategory_of_innerFibration movingP
+  have hIff : IsRelativeColimitDiagram (movingP.{u}) (movingQ.{u}) ↔
+      IsRelativeColimitDiagram (movingP.{u}) (movingR.{u}) :=
+    trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCofinal
+      movingP isCofinal_delta0 movingQ
+  have hBaseQ : (simplicialJoinInl movingI Δ[0] ≫ movingQ.{u}) ≫ movingP = 𝟙 movingI := by
+    dsimp only [movingQ, movingP]
+    rw [Category.assoc, CartesianMonoidalCategory.lift_fst, coneMax1_inl]
+  have hBaseR : (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ movingR.{u}) ≫ movingP =
+      movingIota := by
+    dsimp only [movingR]
+    rw [← Category.assoc (simplicialJoinInl _ _), simplicialJoinInl_naturality,
+      Category.assoc movingIota, Category.assoc movingIota, hBaseQ, Category.comp_id]
+  have hConeBaseR : movingR.{u} ≫ movingP =
+      simplicialJoinBifunctor.map (movingIota ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ (movingQ ≫ movingP) :=
+    Category.assoc _ _ _
+  have hApex : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ movingR.{u} =
+      simplicialJoinInr movingI Δ[0] ≫ movingQ := by
+    dsimp only [movingR]
+    rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
+  have hNonColimBase : movingNonColimQ.{u} ≫ movingP = movingQ ≫ movingP := by
+    dsimp only [movingNonColimQ, movingQ, movingP]
+    rw [CartesianMonoidalCategory.lift_fst, CartesianMonoidalCategory.lift_fst]
+  -- Exercise both `.1` (from the 4.3.1.7-free proof on `movingQ`) and `.2` (from the
+  -- 4.3.1.7-free proof on `movingR`) of Proposition 4.3.1.7 on `movingQ`.
+  have hR_via_forward : IsRelativeColimitDiagram (movingP.{u}) (movingR.{u}) :=
+    hIff.1 innerFibration_movingP_and_isRelativeColimitDiagram_movingQ_direct.2
+  have hQ_via_backward : IsRelativeColimitDiagram (movingP.{u}) (movingQ.{u}) :=
+    hIff.2 isRelativeColimitDiagram_movingR_direct
+  exact ⟨hp, not_trivialKanFibrations_movingP, not_nonempty_isTerminal_movingI,
+    isCofinal_delta0, mono_movingIota, not_surjective_movingIota_zero, not_isIso_movingIota,
+    rfl, hBaseQ, hBaseR, hConeBaseR, hApex, hIff, hR_via_forward, hQ_via_backward,
+    hNonColimBase, not_isRelativeColimitDiagram_movingNonColimQ,
+    not_isRelativeColimitDiagram_movingNonColimR⟩
+
+end NonterminalBase
 
 end RelativeColimitInvarianceExamples

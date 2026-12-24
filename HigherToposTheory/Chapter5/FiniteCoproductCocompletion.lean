@@ -63,6 +63,16 @@ theorem carriesToColimits_colimitDiagramsIndexedBy {𝒦 : ObjectProperty SSet.{
     CarriesToColimits (colimitDiagramsIndexedBy 𝒦 C) f ↔ PreservesColimitsIndexedBy 𝒦 f :=
   ⟨fun h _ hK q hq ↦ h q ⟨hK, hq⟩, fun h _ q hq ↦ h hq.1 q hq.2⟩
 
+/-- The functors which carry the colimit diagrams of `C` with shapes in `𝒦` to colimit diagrams
+form the full subcategory of the functors which preserve the colimits indexed by `𝒦`. -/
+theorem functorsCarryingToColimits_colimitDiagramsIndexedBy (𝒦 : ObjectProperty SSet.{v})
+    (C D : SSet.{v}) :
+    functorsCarryingToColimits (colimitDiagramsIndexedBy 𝒦 C) D =
+      functorsPreservingColimits 𝒦 C D := by
+  ext d x
+  simp only [functorsCarryingToColimits, functorsPreservingColimits, mem_fullSubcategory_obj,
+    carriesToColimits_colimitDiagramsIndexedBy]
+
 /-- The finite discrete simplicial sets. -/
 @[expose] def finiteDiscreteShapes : ObjectProperty SSet.{v} := fun K ↦
   ∃ (A : Type v) (_ : Finite A), Nonempty (K ≅ nerve (Discrete A))

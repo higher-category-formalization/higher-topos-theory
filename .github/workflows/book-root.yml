@@ -1,0 +1,27 @@
+name: Book root
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  root:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest tests.test_generate_root tests.test_source_index
+      - name: Require the committed root on integration candidates and main
+        if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/integrator/')
+        run: python3 tools/generate_root.py --check
+      - name: Generate in the disposable CI checkout
+        run: |
+          python3 tools/generate_root.py --write
+          python3 tools/generate_root.py --check
+          git diff --stat -- HigherToposTheory.lean

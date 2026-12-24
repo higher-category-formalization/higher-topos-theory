@@ -24,11 +24,6 @@ private theorem small_in_printed_ambient (K : SSet.{max (u+1) w}) [FunctorToType
     FunctorToTypes.Small.{u+1} K :=
   fun d ↦ _root_.small_lift.{_,u+1,u} (K.obj d)
 
-/-- The ambient presheaves have colimits at the original shape bound. -/
-theorem admitsSmallColimits (A : SSet.{u}) :
-    AdmitsSmallColimits.{u} (presheaves.{u,w} A) :=
-  AdmitsSmallColimits.ulift (D := printedPresheaves A) (fun d ↦ exists_colimitDiagram_functorSpaces d)
-
 set_option backward.isDefEq.respectTransparency false in
 private theorem geometric_baseInclusion_iff_iso {K J C E : SSet.{v}}
     (e : J ≅ K) (p : E ⟶ C) (q : simplicialRightCone K ⟶ C) :

@@ -184,13 +184,13 @@ private theorem functorTest_app (H : C ⟶ spaces.{u}) (x : (Ar C) _⦋0⦌)
   refine congrArg ((functorTest H).app (op ⦋0⦌)) (Prod.ext rfl ?_)
   exact (const_app_zero (X := Up.{u}.obj (Ar C)) _ _).symm
 
-/-- The test of a functor `H` on `E`, transported along a functor `M` from the arrows of `C` to the
-arrows of `E`. -/
-private def transportedTest {E : SSet.{u + 1}} (M : Ar C ⟶ Ar E) (H : E ⟶ spaces.{u}) :
-    Up.{u}.obj (Ar C) ⊗ (Δ[1] : SSet.{u + 2}) ⟶ spaces.{u + 1} :=
+/-- The test of a functor `H` on `E`, transported along a functor `M` from `D` to the arrows of
+`E`. -/
+private def transportedTest {D E : SSet.{u + 1}} (M : D ⟶ Ar E) (H : E ⟶ spaces.{u}) :
+    Up.{u}.obj D ⊗ (Δ[1] : SSet.{u + 2}) ⟶ spaces.{u + 1} :=
   Up.{u}.map M ▷ _ ≫ functorTest H
 
-private theorem ι_transportedTest {E : SSet.{u + 1}} (M : Ar C ⟶ Ar E) (H : E ⟶ spaces.{u}) :
+private theorem ι_transportedTest {D E : SSet.{u + 1}} (M : D ⟶ Ar E) (H : E ⟶ spaces.{u}) :
     (ι₀ ≫ transportedTest M H =
       Up.{u}.map (M ≫ arrowEndpoint E 0 ≫ H) ≫ spacesValueUniverseLift.{u}) ∧
         ι₁ ≫ transportedTest M H =
@@ -202,8 +202,8 @@ private theorem ι_transportedTest {E : SSet.{u + 1}} (M : Ar C ⟶ Ar E) (H : E
   · rw [Functor.map_comp, Category.assoc, ← h₁]
     rfl
 
-private theorem isEquivalenceEdge_transportedTest_iff {E : SSet.{u + 1}} [E.Quasicategory]
-    (M : Ar C ⟶ Ar E) (H : E ⟶ spaces.{u}) (x : (Ar C) _⦋0⦌) :
+private theorem isEquivalenceEdge_transportedTest_iff {D E : SSet.{u + 1}} [E.Quasicategory]
+    (M : D ⟶ Ar E) (H : E ⟶ spaces.{u}) (x : D _⦋0⦌) :
     IsEquivalenceEdge (equivalenceTestEdge (transportedTest M H) x) ↔
       IsEquivalenceEdge (edgeOfArrowVertex (M.app (op ⦋0⦌) x) ≫ H) := by
   have h : equivalenceTestEdge (transportedTest M H) x =
@@ -214,10 +214,10 @@ private theorem isEquivalenceEdge_transportedTest_iff {E : SSet.{u + 1}} [E.Quas
   rw [h]
   exact isEquivalenceEdge_functorTest_iff H (M.app (op ⦋0⦌) x)
 
-private theorem isContinuousTest_transportedTest {E : SSet.{u + 1}} {κ : Cardinal.{u}}
-    {M : Ar C ⟶ Ar E} {H : E ⟶ spaces.{u}}
+private theorem isContinuousTest_transportedTest {D E : SSet.{u + 1}} {κ : Cardinal.{u}}
+    {M : D ⟶ Ar E} {H : E ⟶ spaces.{u}}
     (hH : ∀ (i : Fin 2) {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K], IsKappaFiltered K κ →
-      ∀ c : simplicialRightCone K ⟶ Ar C, IsColimitDiagram c →
+      ∀ c : simplicialRightCone K ⟶ D, IsColimitDiagram c →
         IsColimitDiagram (c ≫ M ≫ arrowEndpoint E i ≫ H)) :
     IsContinuousTest κ (transportedTest M H) := by
   intro K _ hK c hc
@@ -235,8 +235,8 @@ private theorem isContinuousTest_transportedTest {E : SSet.{u + 1}} {κ : Cardin
   rw [(ι_transportedTest M H).1, (ι_transportedTest M H).2]
   exact ⟨key 0, key 1⟩
 
-private theorem transportedTest_app {E : SSet.{u + 1}} (M : Ar C ⟶ Ar E) (H : E ⟶ spaces.{u})
-    (x : (Ar C) _⦋0⦌) (i : (Δ[1] : SSet.{u + 2}) _⦋0⦌) : ∃ j : Fin 2,
+private theorem transportedTest_app {D E : SSet.{u + 1}} (M : D ⟶ Ar E) (H : E ⟶ spaces.{u})
+    (x : D _⦋0⦌) (i : (Δ[1] : SSet.{u + 2}) _⦋0⦌) : ∃ j : Fin 2,
       (transportedTest M H).app (op ⦋0⦌) (ULift.up x, i) =
         spacesValueUniverseLift.{u}.app (op ⦋0⦌)
           (ULift.up ((M ≫ arrowEndpoint E j ≫ H).app (op ⦋0⦌) x)) :=

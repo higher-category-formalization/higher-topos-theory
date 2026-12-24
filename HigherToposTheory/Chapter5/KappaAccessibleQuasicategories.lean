@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter5.IndAmbientArrowsPlacement
 public import HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+public import HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
 public import HigherToposTheory.Chapter5.IndAmbientEquivalenceCriterion
 public import Mathlib.Data.List.TFAE
 import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion

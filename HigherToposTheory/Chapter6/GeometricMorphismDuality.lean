@@ -865,13 +865,13 @@ theorem categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposi
     HigherToposTheory.quasicategory_op
   -- Choose sections of `Paired M Y ⟶ FunLeft M Y` and `Paired X Y ⟶ FunLeft X Y`
   let B₁ := (⊥ : (FunLeft M Y : SSet.{u}).Subcomplex)
-  obtain ⟨sMY, hsMY, _, heqMY⟩ := TwistedAttachment.relativeComparison B₁.ι
+  obtain ⟨sMY, hsMY, -⟩ := TwistedAttachment.relativeComparison B₁.ι
     (Subcomplex.isInitialBot.to (Paired M Y)) (Subcomplex.isInitialBot.hom_ext _ _)
-  obtain ⟨ΦMY, hΦMY, hEqΦMY, _⟩ := exists_algebraicToGeometricEquivalence_of_section sMY hsMY heqMY
+  obtain ⟨ΦMY, hΦMY, hEqΦMY, _⟩ := exists_algebraicToGeometricEquivalence_of_section sMY hsMY
   let B₂ := (⊥ : (FunLeft X Y : SSet.{u}).Subcomplex)
-  obtain ⟨sXY, hsXY, _, heqXY⟩ := TwistedAttachment.relativeComparison B₂.ι
+  obtain ⟨sXY, hsXY, -⟩ := TwistedAttachment.relativeComparison B₂.ι
     (Subcomplex.isInitialBot.to (Paired X Y)) (Subcomplex.isInitialBot.hom_ext _ _)
-  obtain ⟨ΦXY, hΦXY, hEqΦXY, _⟩ := exists_algebraicToGeometricEquivalence_of_section sXY hsXY heqXY
+  obtain ⟨ΦXY, hΦXY, hEqΦXY, _⟩ := exists_algebraicToGeometricEquivalence_of_section sXY hsXY
   -- Compose `p : K.op ⟶ Paired X M` with `algebraicToFunLeft M Y ≫ sMY : Fun^*(M, Y) ⟶ Paired M Y`
   obtain ⟨q, hqL, hqR⟩ := exists_composePaired p (algebraicToFunLeft M Y ≫ sMY)
   let q' : K.op ⊗ (algebraicMorphisms M Y : SSet.{u}) ⟶ Paired X Y :=
