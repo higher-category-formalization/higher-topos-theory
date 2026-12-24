@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter5.AdjointMappingSpaceVertices
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter6.LTopSlicePushouts
+public import HigherToposTheory.Chapter6.SectionPairEdges
 public import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 public import LeanFormalizations.Quasicategories.CylinderMappingComponents
 import all HigherToposTheory.Chapter5.AdjunctionUnit
@@ -212,19 +213,15 @@ def LTopUnderPoint.comparison {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
         (inverseImageCoreVertex_val (hp.comp hψ)))
 
 /-- Let `α : 1 ⟶ p(U)` and `β : 1 ⟶ φ(U)` be sections. A map `σ` from `p` to `φ` in the undercategory
-of `LTop`, with underlying functor `ψ`, *matches the sections* if its equivalence from `φ` to
-`p ≫ ψ` lifts to an arrow of pairs from `(φ, β)` to `(p ≫ ψ, ψ(α))`. So the equivalence takes the
-section `β` to `ψ(α)`. -/
-def LTopUnderPoint.MatchesSections {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
+of `LTop`, with underlying functor `ψ` and equivalence `e : φ ≃ p ≫ ψ`, *matches the sections* if
+`e_U ∘ β = ψ(α)` up to the arrow between the sources `1` and `ψ(1)`, in the homotopy category. -/
+@[expose] def LTopUnderPoint.MatchesSections {X A Z : LTopStrict.{u}} {p : X.val.1 ⟶ A.val.1}
     {hp : IsInverseImageFunctor p} {φ : X.val.1 ⟶ Z.val.1} {hφ : IsInverseImageFunctor φ}
     (σ : LTopUnderPoint hp hφ) {ψ : A.val.1 ⟶ Z.val.1} {hψ : IsInverseImageFunctor ψ}
     (h : σ.HasFunctor hψ) {U : X.val.1 _⦋0⦌} {o : A.val.1 _⦋0⦌} (α : Edge o (p.app (op ⦋0⦌) U))
-    (ho : IsFinal A.val.1 o) {t : Z.val.1 _⦋0⦌} (β : Edge t (φ.app (op ⦋0⦌) U))
-    (ht : IsFinal Z.val.1 t) : Prop :=
-  ∃ E : Edge (sectionPair Z.property hφ β ht)
-      (sectionPair Z.property (hp.comp hψ) (α.map ψ) (hψ.isFinal ho)),
-    (pullback.snd (pointedObjectsTarget Z.val.1) (inverseImageEvaluation U Z.val.1)).app (op ⦋1⦌)
-      E.edge = (σ.comparison h).edge
+    {t : Z.val.1 _⦋0⦌} (β : Edge t (φ.app (op ⦋0⦌) U)) : Prop :=
+  ∃ s : Edge t (ψ.app (op ⦋0⦌) o),
+    homMk β ≫ homMk (inverseImageEdgeAt (σ.comparison h) U) = homMk s ≫ homMk (α.map ψ)
 
 /-- **Mapping spaces in the undercategory of `LTop`.** Let `p : X ⟶ A` be an inverse image functor
 and let `α : 1 ⟶ p(U)` be an arrow of `A` with final source, such that evaluation at `α` identifies
@@ -507,9 +504,7 @@ theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} 
         homMk β = homMk (sliceUnitSection θ) ≫ homMk (a.map ρ.inverseImage) →
         (π₀.mk (Θ.app (op ⦋0⦌) (ULift.up ((cylinderMappingFiberVertexEquiv V U).symm a))) =
             π₀.mk (SSet.yonedaEquiv σ) ↔
-          σ.MatchesSections h (sliceUnitSection η)
-            (@isFinal_overcategoryVertex_id _ π.targetTopos.quasicategory_ambient U) β
-            (@isFinal_overcategoryVertex_id _ π.targetTopos.quasicategory_ambient V)) := by
+          σ.MatchesSections h (sliceUnitSection η) β) := by
   have := π.targetTopos.quasicategory_ambient
   have := quasicategory_inverseImageFunctors X
     (simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X))
@@ -554,6 +549,9 @@ theorem exists_equivalence_leftMappingSpace_lTop_slice_slice {X : SSet.{u + 1}} 
   refine (component_eq_iff _ _).trans (h₁.trans ?_)
   refine (iff_of_eq (congrArg₂ (PathOver _ σ.homotopy) h₂
     (lTopSectionEvaluation_point _ _ _ hψ))).trans ?_
+  refine Iff.trans ?_ (exists_edge_sectionPair_iff ρ.sourceTopos β
+    (isFinal_overcategoryVertex_id V) ((sliceUnitSection η).map ψ)
+      (hψ.isFinal (isFinal_overcategoryVertex_id U)) (σ.comparison h))
   exact pathOver_core_iff (K := sectionPairs U (simplicialOvercategory
       (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X))) (B := inverseImageFunctors X
         (simplicialOvercategory (SSet.const V : (Δ[0] : SSet.{u + 1}) ⟶ X)))
