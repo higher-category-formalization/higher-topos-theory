@@ -682,6 +682,12 @@ theorem exists_section_postcompositionHomotopy (a : A) {b c : A}
   ⟨coneSection a u, coneSection_comp_source a u, coneSectionPostcomp_compare a u, fun t ↦
     ⟨tetraEdge t, δ_one_tetraEdge t, δ_zero_tetraEdge t, tetraEdge_target t⟩⟩
 
+/-- The strict composition triangles: an arrow `v : a ⟶ b` goes to the triangle of the coherent
+nerve with edges `v`, `u` and `u ∘ v` in which the homotopy is constant. -/
+def strictCompositionTriangle (a : A) {b c : A} (u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)) :
+    (a ⟶[SSet.{u}] b) ⟶ PostcompositionSpace a u :=
+  homToNerve a b ≫ coneSection a u
+
 end
 
 end HigherToposTheory

@@ -5,6 +5,8 @@ public import HigherToposTheory.Chapter2.EnrichedCartesianSquares
 public import HigherToposTheory.Chapter5.KanFibrationsOver
 public import HigherToposTheory.Chapter5.CoherentNerveTriangles
 import all HigherToposTheory.Chapter5.CoherentNerveHomFibers
+import all HigherToposTheory.Chapter5.CoherentNerveTriangles
+import all HigherToposTheory.Chapter2.EnrichedCartesianSquares
 import all HigherToposTheory.Chapter2.CoherentNerveMappingVertices
 import HigherToposTheory.Chapter2.LocallyCartesianCriterion
 import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
@@ -60,29 +62,40 @@ theorem homToNerve_point_injective {a b : A} {x y : (Δ[0] : SSet.{u}) ⟶ (a �
     Equiv.apply_symm_apply, Equiv.apply_symm_apply, ← SSet.yonedaEquiv_comp,
     ← SSet.yonedaEquiv_comp, h]
 
-/-- A strict section over the postcomposition. -/
-private theorem exists_section [(a ⟶[SSet.{u}] b).KanComplex] :
-    ∃ s : (a ⟶[SSet.{u}] b) ⟶ PostcompositionSpace a u, categoricalEquivalences s ∧
-      s ≫ postcompositionSource a u = homToNerve a b ∧
-      s ≫ postcompositionTarget a u = enrichedHomPostcompose a u ≫ homToNerve a c ∧
-      ∀ (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) (v : Δ[0] ⟶ (a ⟶[SSet.{u}] b)),
-        t ≫ postcompositionSource a u = v ≫ homToNerve a b →
-          PathOver (postcompositionTarget a u) (postcompositionHomotopy t ≫ homToNerve a c)
-            t (v ≫ s) := by
-  obtain ⟨s, h₁, h₂, h₄⟩ := exists_section_postcompositionHomotopy a u
-  have h₃ : (homToNerve a b ≫ s) ≫ postcompositionSource a u = homToNerve a b := by
-    rw [Category.assoc, h₁, Category.comp_id]
-  refine ⟨homToNerve a b ≫ s, categoricalEquivalences.of_postcomp _ _
-    (categoricalEquivalences_postcompositionSource a u)
-    (by rw [h₃]; exact categoricalEquivalences_homToNerve a b), h₃, ?_, fun t v hv ↦ ?_⟩
-  swap
-  · obtain ⟨e, e₁, e₂, e₃⟩ := h₄ t
-    exact ⟨e, e₁, by rw [e₂, hv, Category.assoc], e₃⟩
-  rw [← cancel_mono (coherentNerveRightMappingIsoOfObjects a c).hom, Category.assoc,
-    Category.assoc, ← Category.assoc s, h₂, homToNerve, homToNerve]
+omit [(simplicialNerveFunctor.obj A).Quasicategory] in
+theorem strictCompositionTriangle_source :
+    strictCompositionTriangle a u ≫ postcompositionSource a u = homToNerve a b := by
+  rw [strictCompositionTriangle, Category.assoc, coneSection_comp_source, Category.comp_id]
+
+omit [(simplicialNerveFunctor.obj A).Quasicategory] in
+theorem strictCompositionTriangle_target :
+    strictCompositionTriangle a u ≫ postcompositionTarget a u =
+      enrichedHomPostcompose a u ≫ homToNerve a c := by
+  have h₂ := coneSectionPostcomp_compare a u
+  rw [strictCompositionTriangle, ← cancel_mono (coherentNerveRightMappingIsoOfObjects a c).hom,
+    Category.assoc, Category.assoc, ← Category.assoc (coneSection a u), h₂, homToNerve, homToNerve]
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
   exact ((projectionMate coherentRightMappingAdjunction
     coherentRightMappingProjection).naturality _).symm
+
+theorem categoricalEquivalences_strictCompositionTriangle [(a ⟶[SSet.{u}] b).KanComplex] :
+    categoricalEquivalences (strictCompositionTriangle a u) :=
+  categoricalEquivalences.of_postcomp _ _ (categoricalEquivalences_postcompositionSource a u)
+    (by rw [strictCompositionTriangle_source]; exact categoricalEquivalences_homToNerve a b)
+
+omit [(simplicialNerveFunctor.obj A).Quasicategory] in
+/-- A triangle is joined with the strict triangle of its first edge by an edge over its homotopy. -/
+theorem pathOver_strictCompositionTriangle (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u)
+    (v : Δ[0] ⟶ (a ⟶[SSet.{u}] b)) (hv : t ≫ postcompositionSource a u = v ≫ homToNerve a b) :
+    PathOver (postcompositionTarget a u) (postcompositionHomotopy t ≫ homToNerve a c)
+      t (v ≫ strictCompositionTriangle a u) :=
+  ⟨tetraEdge t, δ_one_tetraEdge t,
+    by rw [δ_zero_tetraEdge, hv, strictCompositionTriangle, Category.assoc], tetraEdge_target t⟩
+
+/-- The strict composition triangles, as a map over `Hom(a, c)`. -/
+def strictCompositionTriangleOver :
+    (a ⟶[SSet.{u}] b) ⟶ pullback (postcompositionTarget a u) (homToNerve a c) :=
+  pullback.lift _ _ (strictCompositionTriangle_target a u)
 
 /-- **The homotopy fibre of a postcomposition.** Let `k : Hom(a, b) ⟶ E` be an equivalence and
 `q : E ⟶ Hom(a, c)` a Kan fibration such that `k ≫ q` is the composition with `u : b ⟶ c`. The fibre
@@ -93,7 +106,10 @@ canonical map `Hom(a, b) ⟶ Hom^R(a, b)`.
 
 A point `t` of the second fibre is a triangle with edges `v : a ⟶ b`, `u` and `w`. It has a homotopy
 from `w` to `u ∘ v`, see `postcompositionHomotopy`. A point `P` of the fibre of `q` goes to the path
-component of `t` if and only if `P` is joined with `k(v)` by an edge of `E` over this homotopy. -/
+component of `t` if and only if `P` is joined with `k(v)` by an edge of `E` over this homotopy.
+
+Up to the canonical isomorphism of the fibres, the equivalence is the comparison of fibres for `k`
+and the strict composition triangles. So it is determined up to homotopy. -/
 theorem exists_equivalence_postcompositionFiber [(a ⟶[SSet.{u}] b).KanComplex]
     [(a ⟶[SSet.{u}] c).KanComplex] {E : SSet.{u}} {k : (a ⟶[SSet.{u}] b) ⟶ E}
     {q : E ⟶ (a ⟶[SSet.{u}] c)} [Fibration q] (hk : categoricalEquivalences k)
@@ -104,14 +120,22 @@ theorem exists_equivalence_postcompositionFiber [(a ⟶[SSet.{u}] b).KanComplex]
       toKanHomotopyCategory.map (k ≫ d ≫ postcompositionSource a u) =
         toKanHomotopyCategory.map (homToNerve a b) ∧
       categoricalEquivalences D ∧ D ≫ pullback.fst _ _ = pullback.fst _ _ ≫ d ∧
-      ∀ (P : (Δ[0] : SSet.{u}) ⟶ pullback q w)
+      (∀ (P : (Δ[0] : SSet.{u}) ⟶ pullback q w)
         (t : (Δ[0] : SSet.{u}) ⟶ pullback (postcompositionTarget a u) (w ≫ homToNerve a c))
         (v : (Δ[0] : SSet.{u}) ⟶ (a ⟶[SSet.{u}] b)),
         (t ≫ pullback.fst _ _) ≫ postcompositionSource a u = v ≫ homToNerve a b →
         (toKanHomotopyCategory.map (P ≫ D) = toKanHomotopyCategory.map t ↔
           PathOver q (postcompositionHomotopy (t ≫ pullback.fst _ _)) (P ≫ pullback.fst q w)
-            (v ≫ k)) := by
-  obtain ⟨s, hs, hs₁, hs₂, hs₃⟩ := exists_section a u
+            (v ≫ k))) ∧
+      IsFibreComparison k q (strictCompositionTriangleOver a u)
+        (pullback.snd (postcompositionTarget a u) (homToNerve a c)) w
+        (D ≫ (pullbackLeftPullbackSndIso (postcompositionTarget a u) (homToNerve a c) w).inv) := by
+  let s := strictCompositionTriangle a u
+  have hs : categoricalEquivalences s := categoricalEquivalences_strictCompositionTriangle a u
+  have hs₁ : s ≫ postcompositionSource a u = homToNerve a b := strictCompositionTriangle_source a u
+  have hs₂ : s ≫ postcompositionTarget a u = enrichedHomPostcompose a u ≫ homToNerve a c :=
+    strictCompositionTriangle_target a u
+  have hs₃ := pathOver_strictCompositionTriangle (u := u) a
   have := fibration_postcompositionTarget a u
   have : (HigherToposTheory.rightMappingSpace (ν a) (ν c)).KanComplex :=
     HigherToposTheory.rightMappingSpace_kanComplex _ _
@@ -131,7 +155,7 @@ theorem exists_equivalence_postcompositionFiber [(a ⟶[SSet.{u}] b).KanComplex]
       ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).2 h₀)
   have hl : categoricalEquivalences (pullback.lift (f := r) (g := h) s _ hs₂) :=
     categoricalEquivalences.of_postcomp _ _ hf (by rwa [pullback.lift_fst])
-  obtain ⟨d, hd, hd₁, hd₂, hd₃⟩ := exists_equivalence_over_of_replacements (p := q)
+  obtain ⟨d, hd, hd₁, hd₂, hd₃, hd₄⟩ := exists_equivalence_over_of_replacements (p := q)
     (q := pullback.snd r h) hk hl (by rw [hkq, pullback.lift_snd])
   have : (Δ[0] : SSet.{u}).KanComplex := kanComplex_point
   let e : pullback (pullback.snd r h) w ≅ pullback r (w ≫ h) := pullbackLeftPullbackSndIso r h w
@@ -146,9 +170,11 @@ theorem exists_equivalence_postcompositionFiber [(a ⟶[SSet.{u}] b).KanComplex]
   have hdr : (d ≫ pullback.fst r h) ≫ r = q ≫ h := by
     rw [Category.assoc, pullback.condition, ← Category.assoc, hd₁]
   refine ⟨d ≫ pullback.fst r h, D, categoricalEquivalences.comp_mem _ _ hd hf, hdr, ?_, hD, hDf,
-    fun P t v hv ↦ ?_⟩
+    fun P t v hv ↦ ?_, hd₄ w _ ?_⟩
   · rw [Category.assoc, ← Category.assoc, Functor.map_comp, hd₂, ← Functor.map_comp,
       ← Category.assoc, pullback.lift_fst, hs₁]
+  swap
+  · rw [Category.assoc, Category.assoc, Iso.hom_inv_id_assoc, pullback.lift_fst]
   have : E.KanComplex := isFibrant_of_fibration q
   have := kanFibration_pullback_snd q w
   have := kanFibration_pullback_snd r (w ≫ h)

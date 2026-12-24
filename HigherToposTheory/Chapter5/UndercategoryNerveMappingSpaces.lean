@@ -207,6 +207,119 @@ def undercategoryHomotopy {p : x ⟶ y} {φ : x ⟶ z} (t : (Δ[0] : SSet.{u}) �
   triangleHomotopy (undercategoryTriangle i t) (undercategoryTriangle_zero i t)
     (undercategoryTriangle_two i t)
 
+/-- *The canonical comparison* of the fibre of `q` over `φ` with the mapping space from `p` to `φ`
+in `C_{x/}`, where `k : Hom(y, z) ⟶ E` and `q : E ⟶ Hom(x, z)` factor the composition with `p`.
+Up to homotopy, the map `Θ` is the composite of the following maps for the opposite category:
+
+- the comparison of the fibre of `q` with the fibre of the space of triangles with last edge `p`,
+  determined by `k` and the strict composition triangles (`IsFibreComparison`,
+  `strictCompositionTriangle`),
+- the isomorphism of this fibre with the opposite of the homotopy fibre of the precomposition,
+- the natural isomorphism of a space with its opposite (`oppositeKanIso`),
+- the isomorphism of the homotopy fibre with the mapping space (`precompositionFiberIso`).
+
+These maps determine `Θ` up to homotopy (`IsUndercategoryComparison.unique`). -/
+def IsUndercategoryComparison (p : x ⟶ y) (φ : x ⟶ z) {E : SSet.{u}}
+    (k : (y ⟶[SSet.{u}] z) ⟶ E) (q : E ⟶ (x ⟶[SSet.{u}] z))
+    (Θ : pullback q (SSet.const ((eHomEquiv SSet.{u} φ).app (op ⦋0⦌) PUnit.unit) :
+          (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z)) ⟶
+        leftMappingSpace (undercategoryVertex (nerveIsoEdge i p))
+          (undercategoryVertex (nerveIsoEdge i φ))) : Prop :=
+  ∃ Θ₀, @IsArrowComparison C (NativeCoherentOpposite.O B) (nerveIsoOp i) (.op z) (.op y) (.op x)
+      _ _ _ ((opEdgeMap_nerveIsoEdge i p).trans
+        (congrArg Subtype.val (coherentNerveEdgeOfPoint_eHomEquiv p)).symm)
+      (arrowNerveEdge φ).op (opEdgeMap_nerveIsoEdge i φ) _
+      (sourcePoint_arrowCone_edge (nerveIsoEdge i p))
+      (sourcePoint_arrowCone_edge (nerveIsoEdge i φ)) E k q Θ₀ ∧
+    Θ = eqToHom (congrArg (fun w ↦ pullback q w) (const_eHomEquiv φ)) ≫ Θ₀
+
+/-- The canonical comparison is unique up to homotopy. -/
+theorem IsUndercategoryComparison.unique [C.Quasicategory] {p : x ⟶ y} {φ : x ⟶ z}
+    [hyz : (y ⟶[SSet.{u}] z).KanComplex] [hxz : (x ⟶[SSet.{u}] z).KanComplex]
+    {E : SSet.{u}} {k : (y ⟶[SSet.{u}] z) ⟶ E} {q : E ⟶ (x ⟶[SSet.{u}] z)} [hq : Fibration q]
+    (hk : categoricalEquivalences k)
+    {Θ Θ' : pullback q (SSet.const ((eHomEquiv SSet.{u} φ).app (op ⦋0⦌) PUnit.unit) :
+          (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z)) ⟶
+        leftMappingSpace (undercategoryVertex (nerveIsoEdge i p))
+          (undercategoryVertex (nerveIsoEdge i φ))}
+    (H : IsUndercategoryComparison i p φ k q Θ) (H' : IsUndercategoryComparison i p φ k q Θ') :
+    toKanHomotopyCategory.map Θ = toKanHomotopyCategory.map Θ' := by
+  have : C.op.Quasicategory := quasicategory_op
+  have : (simplicialNerveFunctor.obj (NativeCoherentOpposite.O B)).Quasicategory :=
+    quasicategory_of_iso (nerveIsoOp i)
+  obtain ⟨Θ₀, h, e⟩ := H
+  obtain ⟨Θ₁, h', e'⟩ := H'
+  have h₀ := @IsArrowComparison.unique C (NativeCoherentOpposite.O B) (nerveIsoOp i) (.op z)
+    (.op y) (.op x) _ _ _ _ _ _ _ hyz hxz _ _ _ E k q hq hk _ _ h h'
+  exact (congrArg toKanHomotopyCategory.map e).trans ((Functor.map_comp _ _ _).trans
+    ((congrArg (_ ≫ ·) h₀).trans ((Functor.map_comp _ _ _).symm.trans
+      (congrArg toKanHomotopyCategory.map e').symm)))
+
+private theorem exists_equivalence_leftMappingSpace_undercategoryVertex_aux [C.Quasicategory] (p : x ⟶ y)
+    (φ : x ⟶ z) [hyz : (y ⟶[SSet.{u}] z).KanComplex] [hxz : (x ⟶[SSet.{u}] z).KanComplex]
+    {E : SSet.{u}} {k : (y ⟶[SSet.{u}] z) ⟶ E} {q : E ⟶ (x ⟶[SSet.{u}] z)} [hq : Fibration q]
+    {w : (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z)} (hw : w = SSet.yonedaEquiv.symm
+      (coherentNerveEdgeEquiv (C := NativeCoherentOpposite.O B) (.op z) (.op x)
+        (arrowNerveEdge φ).op))
+    (hk : categoricalEquivalences k) (hkq : k ≫ q = eHomWhiskerRight SSet.{u} p z) :
+    ∃ Θ : pullback q w ⟶
+        leftMappingSpace (undercategoryVertex (nerveIsoEdge i p))
+          (undercategoryVertex (nerveIsoEdge i φ)),
+      categoricalEquivalences Θ ∧ (∀ (P : (Δ[0] : SSet.{u}) ⟶ _) (ψ : y ⟶ z),
+        leftMappingSpaceEdge (P ≫ Θ) ≫ simplicialUndercategoryProjection _ =
+          SSet.yonedaEquiv.symm (nerveIsoEdge i ψ).edge →
+        toKanHomotopyCategory.map (P ≫ pullback.fst _ _) = toKanHomotopyCategory.map
+          ((SSet.const ((eHomEquiv SSet.{u} ψ).app (op ⦋0⦌) PUnit.unit) :
+            (Δ[0] : SSet.{u}) ⟶ (y ⟶[SSet.{u}] z)) ≫ k)) ∧
+      (∀ (P : (Δ[0] : SSet.{u}) ⟶ _) (t : (Δ[0] : SSet.{u}) ⟶ _) (ψ : y ⟶ z),
+        leftMappingSpaceEdge t ≫ simplicialUndercategoryProjection _ =
+          SSet.yonedaEquiv.symm (nerveIsoEdge i ψ).edge →
+        (toKanHomotopyCategory.map (P ≫ Θ) = toKanHomotopyCategory.map t ↔
+          PathOver q (undercategoryHomotopy i t) (P ≫ pullback.fst _ _)
+            ((SSet.const ((eHomEquiv SSet.{u} ψ).app (op ⦋0⦌) PUnit.unit) :
+              (Δ[0] : SSet.{u}) ⟶ (y ⟶[SSet.{u}] z)) ≫ k))) ∧
+      ∃ Θ₀, @IsArrowComparison C (NativeCoherentOpposite.O B) (nerveIsoOp i) (.op z) (.op y) (.op x)
+          _ _ _ ((opEdgeMap_nerveIsoEdge i p).trans
+            (congrArg Subtype.val (coherentNerveEdgeOfPoint_eHomEquiv p)).symm)
+          (arrowNerveEdge φ).op (opEdgeMap_nerveIsoEdge i φ) _
+          (sourcePoint_arrowCone_edge (nerveIsoEdge i p))
+          (sourcePoint_arrowCone_edge (nerveIsoEdge i φ)) E k q Θ₀ ∧
+        Θ = eqToHom (congrArg (fun w ↦ pullback q w) hw) ≫ Θ₀ := by
+  have : C.op.Quasicategory := quasicategory_op
+  have : (simplicialNerveFunctor.obj (NativeCoherentOpposite.O B)).Quasicategory :=
+    quasicategory_of_iso (nerveIsoOp i)
+  have hf := (opEdgeMap_nerveIsoEdge i p).trans
+    (congrArg Subtype.val (coherentNerveEdgeOfPoint_eHomEquiv p)).symm
+  subst hw
+  have hkq' : k ≫ q = enrichedHomPostcompose (C := NativeCoherentOpposite.O B) (.op z)
+      (b := .op y) (c := .op x) (eHomEquiv SSet.{u} p) := hkq.trans (postcompose_op p z).symm
+  obtain ⟨Θ, hΘ, H, H', H''⟩ := exists_equivalence_leftMappingSpace_of_source_eq
+    (R := fun P v G h₀ h₂ ↦ PathOver q (triangleHomotopy G h₀ h₂) (P ≫ pullback.fst _ _)
+      (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv (C := NativeCoherentOpposite.O B)
+        (.op z) (.op y) v) ≫ k))
+    (S := fun p₀ h₁ h₂ Θ ↦ @IsArrowComparison C (NativeCoherentOpposite.O B) (nerveIsoOp i) (.op z)
+      (.op y) (.op x) _ _ _ hf (arrowNerveEdge φ).op (opEdgeMap_nerveIsoEdge i φ) p₀ h₁ h₂ E k q Θ)
+    (nerveIsoOp i)
+    (sourcePoint_arrowCone_edge (nerveIsoEdge i p)) (sourcePoint_arrowCone_edge (nerveIsoEdge i φ))
+    (@exists_equivalence_leftMappingSpace_undercategory C (NativeCoherentOpposite.O B)
+      (nerveIsoOp i) (.op z) (.op y) (.op x) _ _ _ hf
+      (arrowNerveEdge φ).op (opEdgeMap_nerveIsoEdge i φ) _ _ hyz hxz _ E k q hq hk hkq')
+  refine ⟨Θ, hΘ, fun P ψ hψ ↦ ?_, fun P t ψ hψ ↦ ?_,
+    Θ, H'', (Category.id_comp _).symm⟩
+  swap
+  · have h := H' P t (arrowNerveEdge ψ).op _ (congrArg Opposite.op (undercategoryTriangle_two i t))
+      (congrArg Opposite.op (undercategoryTriangle_zero i t))
+      ((congrArg (fun m ↦ opEdgeMap m ≫ (nerveIsoOp i).hom) hψ).trans (opEdgeMap_nerveIsoEdge i ψ))
+      (yonedaEquiv_opposite_iso i t)
+    refine h.trans ?_
+    have h₁ := triangleHomotopy_reverse (undercategoryTriangle i t)
+      (undercategoryTriangle_zero i t) (undercategoryTriangle_two i t)
+    exact iff_of_eq (congrArg₂ (fun m n ↦ PathOver q m _ (n ≫ k)) h₁ (const_eHomEquiv ψ).symm)
+  refine (H P (arrowNerveEdge ψ).op ?_).trans ?_
+  · exact (congrArg (fun m ↦ opEdgeMap m ≫ (nerveIsoOp i).hom) hψ).trans
+      (opEdgeMap_nerveIsoEdge i ψ)
+  · exact congrArg (fun m ↦ toKanHomotopyCategory.map (m ≫ k)) (const_eHomEquiv ψ).symm
+
 /-- **Mapping spaces in an undercategory of a coherent nerve.** Let `B` be a simplicial category
 with Kan Homs and `C ≅ N(B)`. Let `p : x ⟶ y` and `φ : x ⟶ z` be arrows of `B`. Let
 `k : Hom(y, z) ⟶ E` be an equivalence and `q : E ⟶ Hom(x, z)` a Kan fibration such that `k ≫ q` is
@@ -216,7 +329,10 @@ the composition with `p`. The fibre of `q` over `φ` is equivalent to the mappin
 
 Let `t` be a map from `p` to `φ` with underlying edge `ψ`. The point `P` goes to the path component
 of `t` if and only if `P` is joined with `k(ψ)` by an edge of `E` over the homotopy from `φ` to
-`ψ ∘ p` given by `t` (`undercategoryHomotopy`). -/
+`ψ ∘ p` given by `t` (`undercategoryHomotopy`).
+
+The equivalence is the canonical comparison (`IsUndercategoryComparison`), so it is determined up to
+homotopy. -/
 theorem exists_equivalence_leftMappingSpace_undercategoryVertex [C.Quasicategory] (p : x ⟶ y)
     (φ : x ⟶ z) [hyz : (y ⟶[SSet.{u}] z).KanComplex] [hxz : (x ⟶[SSet.{u}] z).KanComplex]
     {E : SSet.{u}} {k : (y ⟶[SSet.{u}] z) ⟶ E} {q : E ⟶ (x ⟶[SSet.{u}] z)} [hq : Fibration q]
@@ -231,47 +347,15 @@ theorem exists_equivalence_leftMappingSpace_undercategoryVertex [C.Quasicategory
         toKanHomotopyCategory.map (P ≫ pullback.fst _ _) = toKanHomotopyCategory.map
           ((SSet.const ((eHomEquiv SSet.{u} ψ).app (op ⦋0⦌) PUnit.unit) :
             (Δ[0] : SSet.{u}) ⟶ (y ⟶[SSet.{u}] z)) ≫ k)) ∧
-      ∀ (P : (Δ[0] : SSet.{u}) ⟶ _) (t : (Δ[0] : SSet.{u}) ⟶ _) (ψ : y ⟶ z),
+      (∀ (P : (Δ[0] : SSet.{u}) ⟶ _) (t : (Δ[0] : SSet.{u}) ⟶ _) (ψ : y ⟶ z),
         leftMappingSpaceEdge t ≫ simplicialUndercategoryProjection _ =
           SSet.yonedaEquiv.symm (nerveIsoEdge i ψ).edge →
         (toKanHomotopyCategory.map (P ≫ Θ) = toKanHomotopyCategory.map t ↔
           PathOver q (undercategoryHomotopy i t) (P ≫ pullback.fst _ _)
             ((SSet.const ((eHomEquiv SSet.{u} ψ).app (op ⦋0⦌) PUnit.unit) :
-              (Δ[0] : SSet.{u}) ⟶ (y ⟶[SSet.{u}] z)) ≫ k)) := by
-  have : C.op.Quasicategory := quasicategory_op
-  have : (simplicialNerveFunctor.obj (NativeCoherentOpposite.O B)).Quasicategory :=
-    quasicategory_of_iso (nerveIsoOp i)
-  have hf := (opEdgeMap_nerveIsoEdge i p).trans
-    (congrArg Subtype.val (coherentNerveEdgeOfPoint_eHomEquiv p)).symm
-  have hw : (SSet.const ((eHomEquiv SSet.{u} φ).app (op ⦋0⦌) PUnit.unit) :
-      (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z)) =
-      SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv (C := NativeCoherentOpposite.O B) (.op z)
-        (.op x) (arrowNerveEdge φ).op) := const_eHomEquiv φ
-  rw [hw]
-  have hkq' : k ≫ q = enrichedHomPostcompose (C := NativeCoherentOpposite.O B) (.op z)
-      (b := .op y) (c := .op x) (eHomEquiv SSet.{u} p) := hkq.trans (postcompose_op p z).symm
-  obtain ⟨Θ, hΘ, H, H'⟩ := exists_equivalence_leftMappingSpace_of_source_eq
-    (R := fun P v G h₀ h₂ ↦ PathOver q (triangleHomotopy G h₀ h₂) (P ≫ pullback.fst _ _)
-      (SSet.yonedaEquiv.symm (coherentNerveEdgeEquiv (C := NativeCoherentOpposite.O B)
-        (.op z) (.op y) v) ≫ k)) (nerveIsoOp i)
-    (sourcePoint_arrowCone_edge (nerveIsoEdge i p)) (sourcePoint_arrowCone_edge (nerveIsoEdge i φ))
-    (@exists_equivalence_leftMappingSpace_undercategory C (NativeCoherentOpposite.O B)
-      (nerveIsoOp i) (.op z) (.op y) (.op x) _ _ _ hf
-      (arrowNerveEdge φ).op (opEdgeMap_nerveIsoEdge i φ) _ _ hyz hxz _ E k q hq hk hkq')
-  refine ⟨Θ, hΘ, fun P ψ hψ ↦ ?_, fun P t ψ hψ ↦ ?_⟩
-  swap
-  · have h := H' P t (arrowNerveEdge ψ).op _ (congrArg Opposite.op (undercategoryTriangle_two i t))
-      (congrArg Opposite.op (undercategoryTriangle_zero i t))
-      ((congrArg (fun m ↦ opEdgeMap m ≫ (nerveIsoOp i).hom) hψ).trans (opEdgeMap_nerveIsoEdge i ψ))
-      (yonedaEquiv_opposite_iso i t)
-    refine h.trans ?_
-    have h₁ := triangleHomotopy_reverse (undercategoryTriangle i t)
-      (undercategoryTriangle_zero i t) (undercategoryTriangle_two i t)
-    exact iff_of_eq (congrArg₂ (fun m n ↦ PathOver q m _ (n ≫ k)) h₁ (const_eHomEquiv ψ).symm)
-  refine (H P (arrowNerveEdge ψ).op ?_).trans ?_
-  · exact (congrArg (fun m ↦ opEdgeMap m ≫ (nerveIsoOp i).hom) hψ).trans
-      (opEdgeMap_nerveIsoEdge i ψ)
-  · exact congrArg (fun m ↦ toKanHomotopyCategory.map (m ≫ k)) (const_eHomEquiv ψ).symm
+              (Δ[0] : SSet.{u}) ⟶ (y ⟶[SSet.{u}] z)) ≫ k))) ∧
+      IsUndercategoryComparison i p φ k q Θ :=
+  exists_equivalence_leftMappingSpace_undercategoryVertex_aux i p φ (const_eHomEquiv φ) hk hkq
 
 /-- The homotopy of a map `t` from `p` to `φ` with underlying arrow `ψ` starts at `φ` and ends at
 `ψ ∘ p`. -/
@@ -288,7 +372,7 @@ theorem undercategoryHomotopy_endpoints [C.Quasicategory] {p : x ⟶ y} {φ : x 
           (Δ[0] : SSet.{u}) ⟶ (y ⟶[SSet.{u}] z)) ≫ eHomWhiskerRight SSet.{u} p z := by
   obtain ⟨E, k, q, hq, hk, hkq⟩ := exists_replacement_by_kanFibration
     (eHomWhiskerRight SSet.{u} p z)
-  obtain ⟨Θ, hΘ, -, H⟩ := exists_equivalence_leftMappingSpace_undercategoryVertex i p φ
+  obtain ⟨Θ, hΘ, -, H, -⟩ := exists_equivalence_leftMappingSpace_undercategoryVertex i p φ
     (hyz := hyz) (hxz := hxz) hk hkq
   let w : (Δ[0] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] z) :=
     SSet.const ((eHomEquiv SSet.{u} φ).app (op ⦋0⦌) PUnit.unit)
