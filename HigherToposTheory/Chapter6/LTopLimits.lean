@@ -1032,7 +1032,7 @@ theorem isIso_LTop_edge_of_categoricalEquivalence {C D : SmallQuasicategory.{u +
       (Subtype.ext (hEdge.trans (Equiv.symm_apply_apply SSet.yonedaEquiv _)) :
         (catInfinity.edgeEquiv A B).symm _ = (catInfinity.edgeEquiv A B).symm k)
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at hEq
-    have hK : catInfinityEdgeFunctor (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val) =
+    have hK : catInfinityArrowFunctor (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val) =
         eqToHom (congrArg Subtype.val hSrc) ≫ k ≫ eqToHom (congrArg Subtype.val hTgt.symm) := by
       have hCancel := congrArg (fun m ↦ eqToHom (congrArg Subtype.val hSrc) ≫ m ≫
         eqToHom (congrArg Subtype.val hTgt.symm)) hEq
@@ -1665,8 +1665,8 @@ theorem admitsPullbacks_largeCatInfinity :
     congrArg catInfinity.vertexEquiv (by
       rw [delta_yonedaEquiv, delta_yonedaEquiv]
       exact congrArg SSet.yonedaEquiv (horn₂₂.isPushout.w_assoc d).symm)
-  let p : X.1 ⟶ Y.1 := catInfinityEdgeFunctor (SSet.yonedaEquiv e₀₂)
-  let q : B.1 ⟶ Y.1 := catInfinityEdgeFunctor (SSet.yonedaEquiv e₁₂) ≫
+  let p : X.1 ⟶ Y.1 := catInfinityArrowFunctor (SSet.yonedaEquiv e₀₂)
+  let q : B.1 ⟶ Y.1 := catInfinityArrowFunctor (SSet.yonedaEquiv e₁₂) ≫
     eqToHom (congrArg Subtype.val hY)
   have h₀₂ : SSet.yonedaEquiv (horn₂₂.ι₀₂ ≫ d) =
       SSet.yonedaEquiv ((catInfinity.edgeEquiv X Y).symm p).val := by
@@ -1766,7 +1766,7 @@ private theorem ordinaryPosetDiagram_factors_LTop {D : Type (u + 2)} [PartialOrd
       have hApp := congrArg (fun x ↦ (nerveMap F ≫ ordinaryToSimplicialNerve
         (ForgetEnrichment SSet.{u + 2} catInfinitySimplicial.{u + 1})).app (op ⦋1⦌) x) hArrEq
       exact hApp.trans (ordinaryToSimplicialNerve_catInfinity_edge F (homOfLE hle) k hkMap)
-    have hEdgeF : catInfinityEdgeFunctor (q.app (op ⦋1⦌) e) =
+    have hEdgeF : catInfinityArrowFunctor (q.app (op ⦋1⦌) e) =
         eqToHom (congrArg Subtype.val hSrc) ≫ k ≫ eqToHom (congrArg Subtype.val hTgt.symm) := by
       have hEq := catInfinity_edgeEquiv_symm_eqToHom (C₀' := F.obj (arr.obj 0))
         (C₁' := F.obj (arr.obj 1)) rfl rfl (q.app (op ⦋1⦌) e) hSrc hTgt
@@ -1903,7 +1903,7 @@ private theorem largeCatInfinityPullbackCone_factors_LTop
         (SSet.yonedaEquiv (leftConeEdge (qL ≫ LTop.{u}.ι) v))) = F.obj a := by
       rw [hEdgeVal, delta_yonedaEquiv]
       exact ((catInfinity.edgeEquiv P (F.obj a)).symm (pullbackSquareMap p q hp hle)).property.2
-    have hEdgeF : catInfinityEdgeFunctor (SSet.yonedaEquiv (leftConeEdge (qL ≫ LTop.{u}.ι) v)) =
+    have hEdgeF : catInfinityArrowFunctor (SSet.yonedaEquiv (leftConeEdge (qL ≫ LTop.{u}.ι) v)) =
         eqToHom (congrArg Subtype.val hSrcEq) ≫ pullbackSquareMap p q hp hle ≫
           eqToHom (congrArg Subtype.val hTgtEq.symm) := by
       have hEq := catInfinity_edgeEquiv_symm_eqToHom (C₀' := P) (C₁' := F.obj a) rfl rfl
@@ -1919,7 +1919,7 @@ private theorem largeCatInfinityPullbackCone_factors_LTop
     have hComp : f ≫ eqToHom (congrArg Subtype.val hPt) ≫ pullbackSquareMap p q hp hle =
         (f ≫ eqToHom (congrArg (fun x ↦ (catInfinity.vertexEquiv x).1)
           (catInfinity.vertexEquiv.injective (hPt.trans hSrcEq.symm))) ≫
-          catInfinityEdgeFunctor (SSet.yonedaEquiv (leftConeEdge (qL ≫ LTop.{u}.ι) v))) ≫
+          catInfinityArrowFunctor (SSet.yonedaEquiv (leftConeEdge (qL ≫ LTop.{u}.ι) v))) ≫
           eqToHom (congrArg Subtype.val hTgtEq) := by
       rw [hEdgeF]
       simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
@@ -2038,8 +2038,8 @@ theorem exists_preserved_pullback_LTop_of_pullbackTopos
     congrArg catInfinity.vertexEquiv (by
       rw [delta_yonedaEquiv, delta_yonedaEquiv]
       exact congrArg SSet.yonedaEquiv (horn₂₂.isPushout.w_assoc d₀).symm)
-  let p : X.1 ⟶ Y.1 := catInfinityEdgeFunctor (SSet.yonedaEquiv e₀₂)
-  let q : B.1 ⟶ Y.1 := catInfinityEdgeFunctor (SSet.yonedaEquiv e₁₂) ≫
+  let p : X.1 ⟶ Y.1 := catInfinityArrowFunctor (SSet.yonedaEquiv e₀₂)
+  let q : B.1 ⟶ Y.1 := catInfinityArrowFunctor (SSet.yonedaEquiv e₁₂) ≫
     eqToHom (congrArg Subtype.val hY)
   have h₀₂ : SSet.yonedaEquiv (horn₂₂.ι₀₂ ≫ d₀) =
       SSet.yonedaEquiv ((catInfinity.edgeEquiv X Y).symm p).val := by
