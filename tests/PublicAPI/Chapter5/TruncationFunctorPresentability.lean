@@ -1,0 +1,41 @@
+module
+
+import HigherToposTheory
+
+-- TruncationFunctorPresentability
+example : List Lean.Name :=
+  [ ``HigherToposTheory.TruncationFunctorPresentability.IsTruncationFunctor,
+    ``HigherToposTheory.TruncationFunctorPresentability.HasTruncationFunctor,
+    ``HigherToposTheory.TruncationFunctorPresentability.hasTruncationFunctor_iff_isReflectiveSubcategory,
+    ``HigherToposTheory.TruncationFunctorPresentability.truncationFunctor,
+    ``HigherToposTheory.TruncationFunctorPresentability.isTruncationFunctor_truncationFunctor,
+    ``HigherToposTheory.TruncationFunctorPresentability.TruncationFunctorSpace,
+    ``HigherToposTheory.TruncationFunctorPresentability.TruncationFunctorSpace.functor,
+    ``HigherToposTheory.TruncationFunctorPresentability.TruncationFunctorSpace.isTruncationFunctor_functor,
+    ``HigherToposTheory.TruncationFunctorPresentability.TruncationFunctorSpace.exists_functor_eq_iff,
+    ``HigherToposTheory.TruncationFunctorPresentability.TruncationFunctorSpace.nonempty,
+    ``HigherToposTheory.TruncationFunctorPresentability.trivialKanFibrations_truncationFunctorSpace,
+    ``HigherToposTheory.TruncationFunctorPresentability.kanComplex_truncationFunctorSpace,
+    ``HigherToposTheory.TruncationFunctorPresentability.isWeaklyContractible_truncationFunctorSpace,
+    ``HigherToposTheory.TruncationFunctorPresentability.IsTruncationFunctor.areHomotopic,
+    ``HigherToposTheory.TruncationFunctorPresentability.IsTruncationFunctor.areHomotopic_comp_ι,
+    ``HigherToposTheory.TruncationFunctorPresentability.IsTruncationFunctor.areHomotopic_truncationFunctor,
+    ``HigherToposTheory.TruncationFunctorPresentability.essentialImageProperty_truncationFunctor,
+    ``HigherToposTheory.IsInfinityTopos.hasTruncationFunctor,
+    ``HigherToposTheory.IsInfinityTopos.truncationFunctorSpace_contractible,
+    ``HigherToposTheory.TruncationFunctorPresentability.admitsSmallColimits_truncatedObjects,
+    ``HigherToposTheory.TruncationFunctorPresentability.isLocallySmallQuasicategory_truncatedObjects,
+    ``HigherToposTheory.TruncationFunctorPresentability.isPresentableQuasicategory_truncatedObjects_of_isKappaAccessible,
+    ``HigherToposTheory.IsInfinityTopos.admitsSmallColimits_truncatedObjects,
+    ``HigherToposTheory.TruncationFunctorPresentability.hasColimitsOfSize_of_admitsSmallColimits_nerve,
+    ``HigherToposTheory.TruncationFunctorPresentability.hasColimitsOfSize_discreteObjectsCategory,
+    ``HigherToposTheory.IsInfinityTopos.hasColimitsOfSize_discreteObjectsCategory,
+    ``HigherToposTheory.TruncationFunctorPresentability.locallySmall_of_isLocallySmallQuasicategory_nerve,
+    ``HigherToposTheory.TruncationFunctorPresentability.locallySmall_discreteObjectsCategory,
+    ``HigherToposTheory.TruncationFunctorPresentability.isOrdinaryPresentable_of_isPresentableQuasicategory_nerve,
+    ``HigherToposTheory.TruncationFunctorPresentability.isOrdinaryPresentable_discreteObjectsCategory_of_isPresentableQuasicategory,
+    ``HigherToposTheory.TruncationFunctorPresentability.isLocallyPresentable_discreteObjectsCategory_of_isPresentableQuasicategory,
+    ``HigherToposTheory.TruncationFunctorPresentability.isOrdinaryPresentable_discreteObjectsCategory_of_isKappaAccessible,
+    ``HigherToposTheory.isInfinityTopos_spaces,
+    ``HigherToposTheory.isReflectiveSubcategory_hFinal_of_exists_isHFinal,
+    ``HigherToposTheory.isTruncatedObject_neg_two_iff_isFinal ]

@@ -19,7 +19,15 @@ restriction `W ⟶ V` of `g`:
   C ---f---> D
 ```
 The unit is the restriction of the original unit. If `g` is fully faithful, then so is its
-restriction. For example, this applies to the subcategories of truncated objects, as used in
+restriction.
+
+## Main results
+
+- `AdjunctionUnitTransformation.exists_restrict_fullSubcategories`: a transformation from the
+  identity to `f ≫ g` restricts to the full subcategories.
+- `AdjunctionUnitTransformation.IsUnit.restrict_fullSubcategories`: every restriction of a unit
+  is a unit.
+- `IsQuasicategoryLeftAdjoint.restrict_fullSubcategories`: the restricted functors are adjoint. For example, this applies to the subcategories of truncated objects, as used in
 [HTT Theorem 6.4.1.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=658).
 -/
 
@@ -76,37 +84,20 @@ theorem isFullyFaithful_restrict_fullSubcategories {C D : SSet.{u}} [C.Quasicate
   rw [h]
   exact (isFullyFaithful_fullSubcategory_ι W).comp hg
 
-/-- **Restriction of an adjunction to full subcategories.** Let `f` be left adjoint to `g`. If `f`
-restricts to a functor `f'` between full subcategories `V` and `W`, and `g` restricts to a functor
-`g'` from `W` to `V`, then `f'` is left adjoint to `g'`. -/
-theorem IsQuasicategoryLeftAdjoint.restrict_fullSubcategories {C D : SSet.{u}} [C.Quasicategory]
-    [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C} (adj : IsQuasicategoryLeftAdjoint f g)
+/-- **The restricted unit.** Let `η` be a natural transformation from the identity to `f ≫ g`.
+If `f` and `g` restrict to functors `f'` and `g'` between full subcategories `V` and `W`, then `η`
+restricts to a natural transformation from the identity to `f' ≫ g'`: its composite with the
+inclusion of `V` is the restriction of `η` to `V`. -/
+theorem AdjunctionUnitTransformation.exists_restrict_fullSubcategories {C D : SSet.{u}}
+    {f : C ⟶ D} {g : D ⟶ C} (η : AdjunctionUnitTransformation f g)
     {V : ObjectProperty C.HomotopyCategory} {W : ObjectProperty D.HomotopyCategory}
     {f' : (fullSubcategory C V : SSet.{u}) ⟶ (fullSubcategory D W : SSet.{u})}
     {g' : (fullSubcategory D W : SSet.{u}) ⟶ (fullSubcategory C V : SSet.{u})}
     (hf : f' ≫ (fullSubcategory D W).ι = (fullSubcategory C V).ι ≫ f)
     (hg : g' ≫ (fullSubcategory C V).ι = (fullSubcategory D W).ι ≫ g) :
-    IsQuasicategoryLeftAdjoint f' g' := by
-  let : (fullSubcategory C V : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
-  let : (fullSubcategory D W : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+    ∃ θ : AdjunctionUnitTransformation f' g',
+      θ.h ≫ (fullSubcategory C V).ι = (fullSubcategory C V).ι ▷ Δ[1] ≫ η.h := by
   let i := (fullSubcategory C V).ι
-  let j := (fullSubcategory D W).ι
-  -- The two restrictions are the corestrictions of `i ≫ f` and `j ≫ g`.
-  have hf' : Subcomplex.range (i ≫ f) ≤ fullSubcategory D W := by
-    rw [← hf]
-    exact range_le_fullSubcategory_of_vertices _ _ fun x ↦
-      (mem_fullSubcategory_obj_zero _ _).1 (f'.app (op ⦋0⦌) x).property
-  have hg' : Subcomplex.range (j ≫ g) ≤ fullSubcategory C V := by
-    rw [← hg]
-    exact range_le_fullSubcategory_of_vertices _ _ fun x ↦
-      (mem_fullSubcategory_obj_zero _ _).1 (g'.app (op ⦋0⦌) x).property
-  obtain rfl : f' = Subcomplex.lift (i ≫ f) hf' :=
-    (cancel_mono j).1 (hf.trans (Subcomplex.lift_ι _ _).symm)
-  obtain rfl : g' = Subcomplex.lift (j ≫ g) hg' :=
-    (cancel_mono i).1 (hg.trans (Subcomplex.lift_ι _ _).symm)
-  let f' := Subcomplex.lift (i ≫ f) hf'
-  let g' := Subcomplex.lift (j ≫ g) hg'
-  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 adj
   let K : (fullSubcategory C V : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ C := i ▷ Δ[1] ≫ η.h
   have hK₀ : SSet.ι₀ ≫ K = i := by
     have h : SSet.ι₀ ≫ K = i ≫ SSet.ι₀ ≫ η.h := rfl
@@ -127,20 +118,66 @@ theorem IsQuasicategoryLeftAdjoint.restrict_fullSubcategories {C D : SSet.{u}} [
       change K.app (op ⦋0⦌) (x, SSet.stdSimplex.obj₀Equiv.symm 1) =
         ((f' ≫ g').app (op ⦋0⦌) x).val at hx
       exact hx.symm ▸ (mem_fullSubcategory_obj_zero _ _).1 ((f' ≫ g').app (op ⦋0⦌) x).property
-  let θ : AdjunctionUnitTransformation f' g' := simplicialHomotopyOfCylinder (Subcomplex.lift K hK)
+  exact ⟨simplicialHomotopyOfCylinder (Subcomplex.lift K hK)
     ((cancel_mono i).1 (by rw [Category.assoc, Subcomplex.lift_ι, hK₀, Category.id_comp]))
-    ((cancel_mono i).1 (by rw [Category.assoc, Subcomplex.lift_ι, hK₁]))
-  have hθ : θ.h ≫ i = K := Subcomplex.lift_ι K hK
-  refine (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2
-    ⟨θ, θ.isUnit_iff_isIso_geometricHomMap.2 fun x y ↦ ?_⟩
+    ((cancel_mono i).1 (by rw [Category.assoc, Subcomplex.lift_ι, hK₁])),
+    Subcomplex.lift_ι K hK⟩
+
+/-- The components of a restricted unit are the components of the original unit. -/
+theorem AdjunctionUnitTransformation.component_map_of_restrict_fullSubcategories {C D : SSet.{u}}
+    {f : C ⟶ D} {g : D ⟶ C} (η : AdjunctionUnitTransformation f g)
+    {V : ObjectProperty C.HomotopyCategory} {W : ObjectProperty D.HomotopyCategory}
+    {f' : (fullSubcategory C V : SSet.{u}) ⟶ (fullSubcategory D W : SSet.{u})}
+    {g' : (fullSubcategory D W : SSet.{u}) ⟶ (fullSubcategory C V : SSet.{u})}
+    (θ : AdjunctionUnitTransformation f' g')
+    (hθ : θ.h ≫ (fullSubcategory C V).ι = (fullSubcategory C V).ι ▷ Δ[1] ≫ η.h)
+    (x : (fullSubcategory C V : SSet.{u}) _⦋0⦌) :
+    ((θ.component x).map (fullSubcategory C V).ι).edge =
+      (η.component ((fullSubcategory C V).ι.app (op ⦋0⦌) x)).edge := by
+  apply SSet.yonedaEquiv.symm.injective
+  rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, AdjunctionUnitTransformation.component_yoneda,
+    AdjunctionUnitTransformation.component_yoneda]
+  refine ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) hθ)).trans ?_
+  exact (Category.assoc _ _ _).symm.trans
+    (congrArg (· ≫ η.h) (intervalEdge_whiskerRight_ι (fullSubcategory C V).ι x))
+
+/-- **The restricted unit is a unit.** Let `η` be the unit of an adjunction between `f` and `g`,
+and let `f'` and `g'` be restrictions of `f` and `g` to full subcategories `V` and `W`. Then
+every restriction `θ` of `η` is the unit of an adjunction between `f'` and `g'`. -/
+theorem AdjunctionUnitTransformation.IsUnit.restrict_fullSubcategories {C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
+    {η : AdjunctionUnitTransformation f g} (hη : η.IsUnit)
+    {V : ObjectProperty C.HomotopyCategory} {W : ObjectProperty D.HomotopyCategory}
+    {f' : (fullSubcategory C V : SSet.{u}) ⟶ (fullSubcategory D W : SSet.{u})}
+    {g' : (fullSubcategory D W : SSet.{u}) ⟶ (fullSubcategory C V : SSet.{u})}
+    (hf : f' ≫ (fullSubcategory D W).ι = (fullSubcategory C V).ι ≫ f)
+    (hg : g' ≫ (fullSubcategory C V).ι = (fullSubcategory D W).ι ≫ g)
+    (θ : AdjunctionUnitTransformation f' g')
+    (hθ : θ.h ≫ (fullSubcategory C V).ι = (fullSubcategory C V).ι ▷ Δ[1] ≫ η.h) :
+    θ.IsUnit := by
+  let : (fullSubcategory C V : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  let : (fullSubcategory D W : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  let i := (fullSubcategory C V).ι
+  let j := (fullSubcategory D W).ι
+  -- The two restrictions are the corestrictions of `i ≫ f` and `j ≫ g`.
+  have hf' : Subcomplex.range (i ≫ f) ≤ fullSubcategory D W := by
+    rw [← hf]
+    exact range_le_fullSubcategory_of_vertices _ _ fun x ↦
+      (mem_fullSubcategory_obj_zero _ _).1 (f'.app (op ⦋0⦌) x).property
+  have hg' : Subcomplex.range (j ≫ g) ≤ fullSubcategory C V := by
+    rw [← hg]
+    exact range_le_fullSubcategory_of_vertices _ _ fun x ↦
+      (mem_fullSubcategory_obj_zero _ _).1 (g'.app (op ⦋0⦌) x).property
+  obtain rfl : f' = Subcomplex.lift (i ≫ f) hf' :=
+    (cancel_mono j).1 (hf.trans (Subcomplex.lift_ι _ _).symm)
+  obtain rfl : g' = Subcomplex.lift (j ≫ g) hg' :=
+    (cancel_mono i).1 (hg.trans (Subcomplex.lift_ι _ _).symm)
+  let f' := Subcomplex.lift (i ≫ f) hf'
+  let g' := Subcomplex.lift (j ≫ g) hg'
+  refine θ.isUnit_iff_isIso_geometricHomMap.2 fun x y ↦ ?_
   have h := η.isUnit_iff_isIso_geometricHomMap.1 hη (i.app (op ⦋0⦌) x) (j.app (op ⦋0⦌) y)
-  have hcomp : (θ.component x).map i = η.component (i.app (op ⦋0⦌) x) := by
-    apply Edge.ext
-    apply SSet.yonedaEquiv.symm.injective
-    rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, AdjunctionUnitTransformation.component_yoneda]
-    refine ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) hθ)).trans ?_
-    exact (congrArg (· ≫ η.h) (intervalEdge_whiskerRight_ι i x)).trans
-      (η.component_yoneda (i.app (op ⦋0⦌) x)).symm
+  have hcomp : (θ.component x).map i = η.component (i.app (op ⦋0⦌) x) :=
+    Edge.ext (AdjunctionUnitTransformation.component_map_of_restrict_fullSubcategories η θ hθ x)
   have hi := isIso_hMap_of_fullyFaithful i (isFullyFaithful_fullSubcategory_ι _) x
     (g'.app (op ⦋0⦌) y)
   have hj := isIso_hMap_of_fullyFaithful j (isFullyFaithful_fullSubcategory_ι _)
@@ -163,6 +200,24 @@ theorem IsQuasicategoryLeftAdjoint.restrict_fullSubcategories {C D : SSet.{u}} [
   refine (isIso_comp_right_iff _ (homotopyHomMap i (x := x) (y := g'.app (op ⦋0⦌) y) rfl rfl)).1 ?_
   rw [key]
   exact (isIso_comp_left_iff _ _).2 h
+
+/-- **Restriction of an adjunction to full subcategories.** Let `f` be left adjoint to `g`. If `f`
+restricts to a functor `f'` between full subcategories `V` and `W`, and `g` restricts to a functor
+`g'` from `W` to `V`, then `f'` is left adjoint to `g'`. -/
+theorem IsQuasicategoryLeftAdjoint.restrict_fullSubcategories {C D : SSet.{u}} [C.Quasicategory]
+    [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C} (adj : IsQuasicategoryLeftAdjoint f g)
+    {V : ObjectProperty C.HomotopyCategory} {W : ObjectProperty D.HomotopyCategory}
+    {f' : (fullSubcategory C V : SSet.{u}) ⟶ (fullSubcategory D W : SSet.{u})}
+    {g' : (fullSubcategory D W : SSet.{u}) ⟶ (fullSubcategory C V : SSet.{u})}
+    (hf : f' ≫ (fullSubcategory D W).ι = (fullSubcategory C V).ι ≫ f)
+    (hg : g' ≫ (fullSubcategory C V).ι = (fullSubcategory D W).ι ≫ g) :
+    IsQuasicategoryLeftAdjoint f' g' := by
+  let : (fullSubcategory C V : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  let : (fullSubcategory D W : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 adj
+  obtain ⟨θ, hθ⟩ := η.exists_restrict_fullSubcategories hf hg
+  exact (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2
+    ⟨θ, hη.restrict_fullSubcategories hf hg θ hθ⟩
 
 end
 

@@ -20,7 +20,89 @@ reviewing their subsections. The repository uses original notes and Lean
 code with references by number and page. Keep copies of the book, its prose,
 and screenshots out of the repository.
 
+## Generated Book root
+
+For module changes use Python 3.10+ in a clean worktree. Run these commands
+before committing, then stage only the worker files. The first command
+overwrites `HigherToposTheory.lean`. Save any manual edits elsewhere first.
+
+```sh
+python3 tools/generate_root.py --write
+lake --wfail build
+lake env lean tests/AxiomAudit.lean
+```
+
+Leave the generated root out of worker commits. Every new Lean file below
+`HigherToposTheory/` becomes a public import in path order. Keep private
+helpers in the owning module. Use identifier components such as `Chapter5/Foo`.
+`tools/root_legacy.txt` freezes the direct imports in their original order
+above the separator and the indirect modules below it at 93779082. Leave
+this snapshot unchanged. Reusing a legacy path retains its original policy.
+When moving an indirect module or changing its imports, check visibility
+and the audit explicitly.
+
+**Serial integration.** Combine worker changes on `agent/integrator/...`,
+run the three commands above on the combined tree, and commit the generated
+root with the batch. Run `python3 tools/generate_root.py --check` on the
+committed candidate before merging. Never merge a worker head with a stale
+root directly into main. For older PRs that appended imports, keep the base
+root during conflict resolution and regenerate after applying the sources.
+Review any custom root directives separately before regenerating.
+
+The Book root workflow generates in a disposable PR checkout. It requires
+an up-to-date committed root on integration PRs, merge groups and main.
+These Python checks leave the Lean build and explicit audit to the worker
+and integrator.
+
 ## Build
+
+### Download the Book cache
+
+On a fresh checkout, run these commands from the Book repository root.
+Use Git, the pinned Lean toolchain and Python 3.10 or newer. For Python
+3.10–3.13, install `zstandard` with `python -m pip install zstandard` in
+your Python environment. Python 3.14 includes Zstandard support.
+
+```sh
+lake exe cache get
+python tools/get-cache.py
+```
+
+The first command fetches Mathlib dependencies. The second downloads the
+Book's compiled files without credentials. It tries your exact Git HEAD
+first. If that manifest is missing, it tries the latest published cache for
+your Lean toolchain. A **warm start** means the revisions differ. Let Lake
+check the modules you need, for example `lake --wfail build Examples.ArrowBifibrations`.
+Run the full checks below when required. A cache hit alone verifies no changes.
+
+Stop Lean and Lake before restoring. The script checks the archive size and
+SHA-256, then replaces `.lake/build` and keeps the previous directory as
+`.lake/build.backup-<timestamp>`. Allow space for the download, unpacked files
+and any backup. Keep an already warm build unless you need to replace it.
+The archives are unsigned. Only use a source you trust.
+
+Before transferring the archive, the client checks free space on the filesystem
+holding `.lake`. It budgets the download plus 64 MiB, and for restores also
+the expanded size plus 4 KiB per file. This is an estimate. It never deletes
+the existing build to free space.
+
+Only one restore can run per checkout. The lock does not stop Lean or Lake.
+After an interruption, inspect `.lake/htt-restore.lock` for the process ID and
+backup path. Confirm the restore has exited and stop Lean and Lake. If
+`.lake/build` is missing and the recorded backup exists, rename the backup
+to `.lake/build`. If both exist, keep both until you verify the build.
+Remove the stale lock only after these checks. If neither exists, retry the
+restore after clearing the stale lock.
+
+- `--latest` selects the latest cache for the pinned toolchain.
+- `--commit <full-sha>` requires that Book revision with no fallback.
+- `--download-only` saves the verified archive under `.lake/` without restoring.
+
+See [Hub #4117](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4117)
+for build status and requests. If no cache is available, you can still build
+from source.
+
+### Build and verify
 
 The project fixes Lean 4.36.0 and Mathlib's
 [`v4.36.0` revision](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
@@ -38,7 +120,13 @@ import individual modules so unrelated changes to the Book root do not
 invalidate their Lake cache. Run `lake --wfail build Examples.ArrowBifibrations`
 to check one example. The Book never imports examples or tests.
 
-Use `tests/ExamplePublicAPI.lean` for names exported by the Book root and
+Add root export checks to `tests/PublicAPI/<Chapter>/<Module>.lean`, mirroring
+the source path below `HigherToposTheory/`. Import only `HigherToposTheory`
+so a missing export fails the test. Leave `tests/ExamplePublicAPI.lean` for
+legacy checks. The existing `tests.+` glob includes nested files. For example,
+run `lake --wfail build tests.PublicAPI.Chapter5.DiagramSliceAdjunction`.
+
+Use
 `tests/Chapter<N>Imports.lean` for names exported by a group of chapter modules.
 A grouped check only verifies availability across the combined imports. Keep
 a separate narrow test when a particular import must suffice for elaboration,
@@ -62,8 +150,7 @@ Run the Python checks only when their inputs change. Run the source ledger check
 below when `docs/ledger.csv` changes, and `python3 -m unittest
 tests.test_source_index` when `tools/` changes.
 
-On a fresh checkout, `lake exe cache get` can populate Mathlib's compiled cache
-before building. To reproduce the source ledger check, use Python 3 and
+To reproduce the source ledger check, use Python 3 and
 Poppler's `pdftotext`. The check validates the source checksum and reads its PDF
 from standard input.
 

@@ -38,6 +38,25 @@ In every quasicategory with the exactness properties `ConnectivityAmbient`, and 
 - Part (6): `ConnectivityAmbient.isNConnective_of_isPullbackSquare` for arbitrary pullback squares,
   and `ConnectivityAmbient.isNConnective_iff_of_isPullbackSquare` for base change along an effective
   epimorphism.
+- [HTT Proposition 6.5.1.20](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=683):
+  `ConnectivityAmbient.isNConnective_iff_of_section` and
+  `IsInfinityTopos.isNConnective_iff_of_section`. If `s` is a section of `p`, then `p` is
+  `(m + 1)`-connective if and only if `s` is `m`-connective, for every degree `m` including `-1` and
+  `∞`. The cases are `ConnectivityAmbient.isNConnective_zero_of_section`,
+  `ConnectivityAmbient.isNConnective_succ_iff_of_section` and
+  `ConnectivityAmbient.isNConnective_top_iff_of_section`. The finite degrees are a step of the proof
+  of part (5) below, and the degree `∞` follows from them by part (1).
+
+  HTT deduces this from Corollary 6.2.3.12, the long exact sequence (Remark 6.5.1.5),
+  Lemma 6.2.3.16 and Propositions 6.5.1.19 and 7.2.1.14. Here the long exact sequence,
+  Lemma 6.2.3.16 and Proposition 7.2.1.14 are not used. In degree `0`, `p` is an effective
+  epimorphism because the identity `p ∘ s` is, by the cancellation part of Corollary 6.2.3.12
+  (`ConnectivityAmbient.isEffectiveEpimorphism_of_comp`). In higher degrees, `s` is a base change
+  of the diagonal of `p`, and the diagonal criterion for connectivity
+  (`ConnectivityAmbient.isNConnective_succ_iff`) together with part (6) gives the result. The
+  diagonal criterion uses the effective epimorphism case of Proposition 6.5.1.19,
+  `isEffectiveEpimorphism_iff_map_sliceProjection`, through
+  `IsEffectiveEpimorphism.isIso_of_isTruncatedMorphism`.
 
 ## The proof of part (5)
 
@@ -337,7 +356,9 @@ private theorem exists_diagonal (hC : ConnectivityAmbient C) {w y : C _⦋0⦌} 
     (and_congr_right fun _ ↦ isNConnective_iff_of_edge_eq he' _)
 
 /-- A step of the induction: a morphism with a section `s` is one degree more connective than `s`.
-This is HTT Proposition 6.5.1.20 in finite degrees. -/
+This is HTT Proposition 6.5.1.20 in finite degrees, stated with the private degree
+`shiftedDegree`. The public statements are `isNConnective_iff_of_section` and its specializations
+below. -/
 private theorem isNConnective_iff_section (hC : ConnectivityAmbient C) {w y : C _⦋0⦌}
     {s : Edge y w} {p : Edge w y} (hs : homMk s ≫ homMk p = 𝟙 _) (k : ℕ) :
     IsNConnective (shiftedDegree (k + 1)) p ↔ IsNConnective (shiftedDegree k) s := by
@@ -357,6 +378,56 @@ private theorem isNConnective_iff_section (hC : ConnectivityAmbient C) {w y : C 
       ((isNConnective_iff_of_areHomotopic hρ _).1 hρ')
     exact (isNConnective_zero_iff b).1 (hC.isNConnective_of_isPullbackSquare hS₁ h₁
       ((isNConnective_zero_iff s).2 hs'))
+
+section Sections
+
+variable {w y : C _⦋0⦌} {s : Edge y w} {p : Edge w y}
+
+/-- **HTT Proposition 6.5.1.20** in degree `0`. A morphism with a section is an effective
+epimorphism, that is, `0`-connective. -/
+theorem isNConnective_zero_of_section (hC : ConnectivityAmbient C)
+    (hs : homMk s ≫ homMk p = 𝟙 _) : IsNConnective 0 p :=
+  (hC.isNConnective_iff_section hs 0).2 (isNConnective_bot s)
+
+/-- **HTT Proposition 6.5.1.20** in degree `n + 1`. Let `s` be a section of `p`, so that `p ∘ s` is
+homotopic to the identity. Then `p` is `(n + 1)`-connective if and only if `s` is `n`-connective. -/
+theorem isNConnective_succ_iff_of_section (hC : ConnectivityAmbient C)
+    (hs : homMk s ≫ homMk p = 𝟙 _) (n : ℕ) :
+    IsNConnective (((n + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) p ↔
+      IsNConnective ((n : WithTop ℕ) : WithBot (WithTop ℕ)) s :=
+  hC.isNConnective_iff_section hs (n + 1)
+
+/-- **HTT Proposition 6.5.1.20** in degree `∞`. Let `s` be a section of `p`. Then `p` is
+`∞`-connective if and only if `s` is `∞`-connective. -/
+theorem isNConnective_top_iff_of_section (hC : ConnectivityAmbient C)
+    (hs : homMk s ≫ homMk p = 𝟙 _) : IsNConnective ⊤ p ↔ IsNConnective ⊤ s := by
+  rw [isNConnective_top_iff, isNConnective_top_iff]
+  refine ⟨fun h n ↦ (hC.isNConnective_succ_iff_of_section hs n).1 (h (n + 1)), fun h n ↦ ?_⟩
+  cases n with
+  | zero => exact hC.isNConnective_zero_of_section hs
+  | succ n => exact (hC.isNConnective_succ_iff_of_section hs n).2 (h n)
+
+/-- **HTT Proposition 6.5.1.20.** Let `s` be a section of `p`, so that `p ∘ s` is homotopic to the
+identity, and let `m` be a degree, including `-1` and `∞`. Then `p` is `(m + 1)`-connective if and
+only if `s` is `m`-connective. Here `Order.succ m` is `m + 1`, so that `Order.succ ⊥ = 0` and
+`Order.succ ⊤ = ⊤`. In the notation of HTT, `n = m + 1 ≥ 0` is the degree of `p`. -/
+theorem isNConnective_iff_of_section (hC : ConnectivityAmbient C)
+    (hs : homMk s ≫ homMk p = 𝟙 _) (m : WithBot (WithTop ℕ)) :
+    IsNConnective (Order.succ m) p ↔ IsNConnective m s := by
+  cases m with
+  | bot =>
+    rw [WithBot.orderSucc_bot]
+    exact iff_of_true (hC.isNConnective_zero_of_section hs) (isNConnective_bot s)
+  | coe m =>
+    cases m with
+    | top =>
+      rw [WithBot.orderSucc_coe, Order.succ_top]
+      exact hC.isNConnective_top_iff_of_section hs
+    | coe n =>
+      rw [WithBot.orderSucc_coe, WithTop.succ_coe]
+      exact hC.isNConnective_succ_iff_of_section hs n
+
+end Sections
 
 /-! ### Compositions -/
 
@@ -513,6 +584,17 @@ theorem IsInfinityTopos.isNConnective_of_isPullbackSquare (hX : IsInfinityTopos.
       (IsEffectiveEpimorphism q → IsNConnective n f' → IsNConnective n f) :=
   ⟨hX.connectivityAmbient.isNConnective_of_isPullbackSquare hs h,
     fun hq ↦ (hX.connectivityAmbient.isNConnective_iff_of_isPullbackSquare hs h hq).1⟩
+
+/-- **HTT Proposition 6.5.1.20.** Let `f : x ⟶ y` be a morphism of an `∞`-topos and let `s` be a
+section of `f`, so that `f ∘ s` is homotopic to the identity of `y`. For every degree `m`, including
+`-1` and `∞`, the morphism `f` is `(m + 1)`-connective if and only if `s` is `m`-connective. In
+particular, for `n ≥ 0` finite, `f` is `n`-connective if and only if `s` is `(n - 1)`-connective,
+and `f` is `∞`-connective if and only if `s` is. -/
+theorem IsInfinityTopos.isNConnective_iff_of_section (hX : IsInfinityTopos.{u, u + 1} X)
+    {x y : X _⦋0⦌} {f : Edge x y} {s : Edge y x} (hs : homMk s ≫ homMk f = 𝟙 _)
+    (m : WithBot (WithTop ℕ)) :
+    IsNConnective (Order.succ m) f ↔ IsNConnective m s :=
+  hX.connectivityAmbient.isNConnective_iff_of_section hs m
 
 end InfinityTopos
 

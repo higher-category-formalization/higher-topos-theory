@@ -15,7 +15,11 @@ example : List Lean.Name :=
    ``admitsSmallKappaFilteredColimits_indObjects, ``preservesSmallKappaFilteredColimits_of_isPointwiseLeftKan,
    ``exists_isPointwiseLeftKan,
    ``isPointwiseLeftKan_iff_preservesSmallKappaFilteredColimits,
-   ``categoricalEquivalences_yonedaRestriction]
+   ``categoricalEquivalences_yonedaRestriction,
+   ``preservesSmallKappaFilteredColimits_iff_isSmallKappaContinuous,
+   ``preservesSmallKappaFilteredColimits_iff_preservesColimitsIndexedBy,
+   ``continuousFunctors_eq_functorsPreservingColimits,
+   ``printedIndYoneda_eq_indYonedaEmbedding, ``representativeVertices_eq, ``representables_eq]
 
 example (A : SSet.{u}) [A.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular) (D : SSet.{u + 1})
     [D.Quasicategory] (hD : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} D κ) :

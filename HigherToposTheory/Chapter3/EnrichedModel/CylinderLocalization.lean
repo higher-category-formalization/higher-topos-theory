@@ -16,8 +16,8 @@ members of a family to identities, `retractionLocalization` is the canonical ext
 `M[W⁻¹] ⟶ D`. If `j` has a section `s`, this extension is a weak equivalence if and only
 if `g` and `j ≫ s ≫ g` have the same class in `hCat_S` for every `g : M ⟶ A` that carries
 the family to equivalences. This is the condition that the source verifies for the mapping
-cylinder, with a rectification theorem for diagrams (Proposition A.3.4.12). That last step
-is not proved here.
+cylinder, with a rectification theorem for diagrams (Proposition A.3.4.12). The lemma itself
+is in `CylinderLocalizationEquivalence`.
 -/
 
 @[expose] public section

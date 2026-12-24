@@ -9,7 +9,7 @@ example : List Lean.Name :=
    ``AugmentedParallelPair.exists_coequalizerCone_augmentation_triangle,
    ``stableUnderCoequalizers_of_smallDensityCones,
    ``PresheafAmbient.hasZeroTruncationLimits,
-   ``PresheafAmbient.hasSmallUniversalColimits,
+   ``presheaves_hasSmallUniversalColimits,
    ``PresheafAmbient.hasDisjointCoproducts,
    ``PresheafAmbient.isEffectiveGroupoid,
    ``PresheafAmbient.isLeftExact_of_yoneda_of_liftedSpaces,

@@ -1,5 +1,9 @@
 # HTT Book agent instructions
 
+When adding, renaming or deleting modules, follow the [generated root workflow](README.md#generated-book-root).
+Workers build with a locally generated root and leave it out of their commits.
+Only serial integration commits the regenerated root before landing on main.
+
 ## Choose work that advances the whole project
 
 Consider how each Book contribution affects the cost of later proofs here
@@ -57,6 +61,16 @@ for claims, independent review and integration.
 
 ## Verify reuse
 
+Keep an existing warm build. For a fresh Book checkout, follow the
+[cache instructions](README.md#download-the-book-cache) before starting Lean.
+Run `lake exe cache get` for Mathlib and `python tools/get-cache.py` for HTT.
+The latter replaces `.lake/build`. Never restore into an active worktree
+while another process is using its build outputs. Start with the affected
+targets. If Lake unexpectedly starts a broad rebuild, stop and report the
+first invalidation, checkout SHA and cache SHA on the work unit. Check
+[Hub #4117](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4117)
+before requesting another shared build. Report only checks run on your revision.
+
 For dependency changes, test the actual imports in a clean checkout with pinned
 revisions and a committed Lake manifest. For API migrations, check
 representative callers through `import HigherToposTheory` before and after the
@@ -75,7 +89,9 @@ Put mathematical witnesses, non-examples and counterexamples in
 Keep public name checks and import regressions in `tests/`. Both directories
 are part of the default build. Do not import them into the Book.
 
-Put each test in `tests/<Name>.lean`. The default build picks it up as
+For new Book root checks, mirror the module path under `tests/PublicAPI/`,
+import only `HigherToposTheory` and leave `tests/ExamplePublicAPI.lean` unchanged.
+Put each other test in `tests/<Name>.lean`. The default build picks it up as
 `tests.<Name>`, and `lake --wfail build` checks it with warnings fatal. Test
 what the library build does not already show: concrete instances showing that
 hypotheses can be met, counterexamples, and what a `module` import exposes. Do
