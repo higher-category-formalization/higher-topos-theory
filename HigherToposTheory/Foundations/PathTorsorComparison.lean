@@ -19,7 +19,7 @@ identifies `E W` with the source of `U₁` as groups.
 
 - `exists_iso_isMonHom_of_loop_action`: the comparison, if a left adjoint of `E` is given.
 - `exists_iso_isMonHom_of_loop_action'`: the comparison, if `E w` is given as the source of a
-product `v × w`; the left adjoint is constructed.
+  product `v × w`; the left adjoint is constructed.
 -/
 
 public section
@@ -46,8 +46,8 @@ theorem homEquiv_symm_mul {L : B ⥤ H} {E : H ⥤ B} [E.Monoidal] (adj : L ⊣ 
 /-- **The group of loops and the Čech nerve.** Let `W` be a group object of `H` with an action `ρ`
 on all objects which is trivial after `p`, is natural, is simply transitive on the morphisms to `v`,
 and is transitive on the morphisms with a given image under `p`. Let `U₁` be the product `v × v` in
-`H`, let `d₀ d₁ d₂ : U₂ ⟶ U₁` be the faces of the Čech nerve, and let `N` be a group structure on `p
-U₁` with `d₁ = d₀ * d₂`. Let `L ⊣ E` be an adjunction, where `L` is a section of `p` with values
+`H`, let `d₀ d₁ d₂ : U₂ ⟶ U₁` be the faces of the Čech nerve, and let `N` be a group structure on
+`p U₁` with `d₁ = d₀ * d₂`. Let `L ⊣ E` be an adjunction, where `L` is a section of `p` with values
 over `v`. Then the group `E W` is isomorphic to `N`. -/
 theorem exists_iso_isMonHom_of_loop_action (p : H ⥤ B) (L : B ⥤ H) (ε : L ⋙ p ≅ 𝟭 B)
     {E : H ⥤ B} [E.Monoidal] (adj : L ⊣ E) {W v : H} [GrpObj W] (o : ∀ T, L.obj T ⟶ v)

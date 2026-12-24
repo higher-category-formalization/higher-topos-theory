@@ -1455,6 +1455,7 @@ public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 public import HigherToposTheory.Chapter6.RightFibrationFibreLoops
 public import HigherToposTheory.Chapter6.MappingSpaceLoops
 public import HigherToposTheory.Chapter6.MappingSpaceLoopTorsor
+public import HigherToposTheory.Chapter6.CotensorLoopAction
 public import HigherToposTheory.Chapter6.MapsToDiscreteObjects
 public import HigherToposTheory.Chapter6.SlicePullbacks
 public import HigherToposTheory.Chapter6.LimitsInSlices
