@@ -7,7 +7,9 @@ import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.ExponentialAdjunctions
 import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
+import HigherToposTheory.Chapter5.LeftAdjointSpaces
 import HigherToposTheory.Chapter5.PresheafRecognition
+import HigherToposTheory.Chapter5.RightAdjointUniqueness
 import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherToposTheory.Chapter6.SliceCounitSquares
 import HigherToposTheory.Chapter6.SliceInverseImages
@@ -15,7 +17,6 @@ import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import HigherToposTheory.Chapter7.ReflectiveTopos
-import Mathlib.CategoryTheory.Adjunction.Unique
 import LeanFormalizations.Quasicategories.FinalVertexRightAnodyne
 
 /-!
@@ -127,29 +128,6 @@ private theorem exists_homotopy_of_units (η₁ : AdjunctionUnitTransformation l
     rw [Category.assoc, show s ≫ _ = _ from hs, Category.comp_id, Category.id_comp]
   · refine (key a _ _).trans ((congrArg (fun g ↦ homMk (homEdge η₂ a) ≫ R.map g) (hε a)).trans ?_)
     exact (congrArg (homMk (homEdge η₂ a) ≫ ·) (R.map_id _)).trans (Category.comp_id _)
-
-/-- Right adjoints of the same functor are homotopic. -/
-private theorem areHomotopic_of_rightAdjoints (h₁ : IsQuasicategoryLeftAdjoint l r₁)
-    (h₂ : IsQuasicategoryLeftAdjoint l r₂) : AreHomotopic r₁ r₂ := by
-  obtain ⟨η₁, hη₁⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 h₁
-  obtain ⟨η₂, hη₂⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 h₂
-  obtain ⟨H, hH, -⟩ := exists_homotopy_of_units η₁ hη₁ η₂ (bijective_unit η₂ hη₂)
-  exact areHomotopic_of_homotopy H hH
-
-/-- Left adjoints of the same functor are homotopic. -/
-private theorem areHomotopic_of_leftAdjoints {l' : A ⟶ X} {r : X ⟶ A}
-    (h : IsQuasicategoryLeftAdjoint l r) (h' : IsQuasicategoryLeftAdjoint l' r) :
-    AreHomotopic l l' := by
-  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation l r).1 h
-  obtain ⟨η', hη'⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation l' r).1 h'
-  obtain ⟨adj, -⟩ := η.exists_adjunction_postcompose hη A
-  obtain ⟨adj', -⟩ := η'.exists_adjunction_postcompose hη' A
-  let i := (adj.leftAdjointUniq adj').app (HomotopyCategory.mk (functionSpaceVertexEquiv A A (𝟙 A)))
-  have hv (a : A ⟶ X) : ((ihom A).map a).app (op ⦋0⦌) (functionSpaceVertexEquiv A A (𝟙 A)) =
-      functionSpaceVertexEquiv A X a := by
-    rw [functionSpaceVertexEquiv_post, Category.id_comp]
-  exact (areHomotopic_iff_nonempty_iso _ _).2 ⟨eqToIso (congrArg HomotopyCategory.mk (hv l).symm) ≪≫
-    i ≪≫ eqToIso (congrArg HomotopyCategory.mk (hv l'))⟩
 
 /-- The unit of a composite of two adjunctions. -/
 private theorem exists_composite_unit {B : SSet.{u}} [B.Quasicategory] {k : B ⟶ A} {s : A ⟶ B}
@@ -456,7 +434,7 @@ theorem IsEtaleInverseImage.of_comp {X Y Z : SSet.{u + 1}} (hX : IsInfinityTopos
   have hF : IsEtaleInverseImage (e' ≫ f) := by
     refine isEtaleInverseImage_of_slice hX π hπ
       ((isInverseImageFunctor_of_categoricalEquivalences he').comp hf) (hgf.of_areHomotopic ?_)
-    have h₂ := (areHomotopic_of_rightAdjoints hV hπ).comp_right (e' ≫ f)
+    have h₂ := (hV.areHomotopic_rightAdjoint hπ).comp_right (e' ≫ f)
     rw [Category.assoc] at h₂
     exact (hee.comp_left g).symm.trans h₂
   have heE : IsEtaleInverseImage e := by
@@ -501,7 +479,7 @@ theorem GeometricMorphism.isEtale_iff_of_comp_pushforward (f : GeometricMorphism
   have := f.sourceTopos.quasicategory_ambient
   have := g.targetTopos.quasicategory_ambient
   refine isEtale_iff_of_comp f g h ?_ hg
-  exact areHomotopic_of_leftAdjoints (h.adjunction.of_areHomotopic_right hfg)
+  exact (h.adjunction.of_areHomotopic_right hfg).areHomotopic_of_commonRightAdjoint
     (f.comp g).adjunction
 
 /-- For an étale geometric morphism `g`, the geometric morphism `f` is étale if and only if the

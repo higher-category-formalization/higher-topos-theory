@@ -69,7 +69,6 @@ section Definition
 
 variable {X Y Z : SSet.{max (u + 1) v}}
 
-set_option linter.checkUnivs false in
 /-- The objects of the image of a geometric morphism `π : X ⟶ Y`: those which belong to every full
 subcategory of `X` which contains the objects `π^* y` and is stable under small colimits and finite
 limits. -/
@@ -79,14 +78,12 @@ limits. -/
     (∀ y : Y _⦋0⦌, P (HomotopyCategory.mk (π.inverseImage.app (op ⦋0⦌) y))) →
       IsStableUnderSmallColimits.{u} P → IsStableUnderFiniteLimits P → P x
 
-set_option linter.checkUnivs false in
 /-- **[HTT Definition 6.3.6.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=653).** The
 *image* of a geometric morphism `π : X ⟶ Y` is the smallest full subcategory of `X` which contains
 the objects `π^* y` and is stable under small colimits and finite limits. -/
 abbrev image (π : GeometricMorphism.{u, v} X Y) : X.Subcomplex :=
   fullSubcategory X π.imageObjects
 
-set_option linter.checkUnivs false in
 /-- **[HTT Definition 6.3.6.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=653).** A
 geometric morphism `π : X ⟶ Y` is *algebraic* if its image is all of `X`. -/
 @[expose] def IsAlgebraic (π : GeometricMorphism.{u, v} X Y) : Prop :=

@@ -244,15 +244,6 @@ private theorem unitKan_naturality {X Y : KanCat.{u}} (f : X ⟶ Y) :
     f ≫ unitKan Y = unitKan X ≫ singularKan.map (toTop.map f.hom) :=
   ObjectProperty.hom_ext _ (sSetTopAdj.unit.naturality f.hom)
 
-private theorem exists_isInfinityColimit_spaces
-    (p : (simplexCategoryNerve.{u + 1}).op ⟶ spaces.{u}) : ∃ c, IsInfinityColimit p c := by
-  have : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op :=
-    small_simplexCategoryNerve_op
-  obtain ⟨q, hq, hc⟩ := exists_colimitDiagram_spaces p
-  refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨q, hq⟩,
-    (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
-  rwa [Equiv.apply_symm_apply]
-
 /-- If every `n`-connective map to `X` has a section up to homotopy, then so does the inclusion of
 the `n`-skeleton of `X`, after realization. -/
 private theorem isHomotopyRetractOfCWComplex_of_forall_section (X : KanCat.{u}) (n : WithBot ℕ)
@@ -372,6 +363,8 @@ theorem hasHomotopyDimensionLE_slice_spaces_iff (X : KanCat.{u}) (n : WithBot �
         (simplicialOvercategory (SSet.const (spaces.ofKan X) : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u}))
         (overcategoryVertex (Edge.id (spaces.ofKan X))) n ↔
       IsHomotopyRetractOfCWComplex (toTop.obj X.obj) n := by
+  have : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op :=
+    small_simplexCategoryNerve_op
   rw [hasHomotopyDimensionLE_slice_iff_forall_section exists_isInfinityColimit_spaces]
   refine ⟨isHomotopyRetractOfCWComplex_of_forall_section X n, fun h y p hp ↦ ?_⟩
   obtain ⟨Y, rfl⟩ := spaces.vertexEquiv.symm.surjective y

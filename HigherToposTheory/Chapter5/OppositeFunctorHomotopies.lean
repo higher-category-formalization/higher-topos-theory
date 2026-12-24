@@ -1,25 +1,19 @@
 module
 
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
-public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
-import HigherToposTheory.Chapter5.RightAdjointUniqueness
 import all HigherToposTheory.Chapter1.OppositeEdgeHomotopies
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness.OppositeAbsolutePointKan
 import all HigherToposTheory.Chapter7.LeftAdjointableSquares
 
 /-!
-# Uniqueness of left adjoints
+# Functors with homotopic opposites
 
-Any two left adjoints of a functor of ∞-categories are homotopic, that is, equivalent as objects of
-the functor ∞-category. This is dual to the statement for right adjoints in
-`Chapter5/RightAdjointUniqueness.lean`, [HTT Remark
-5.2.2.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=358).
-
-* `areHomotopic_of_opFunctor_map`: functors with homotopic opposites are homotopic.
-* `IsQuasicategoryLeftAdjoint.areHomotopic_leftAdjoint`: uniqueness of left adjoints.
+Two functors of ∞-categories are homotopic, that is, equivalent as objects of the functor
+∞-category, if their opposites are homotopic (`areHomotopic_of_opFunctor_map`). This allows us to
+transfer uniqueness statements between a construction and its dual.
 -/
 
 public section
@@ -61,14 +55,5 @@ theorem areHomotopic_of_opFunctor_map {C D : SSet.{u + 1}} [D.Quasicategory] {f 
     exact ConcreteCategory.congr_hom ((functionSpaceOpIso C D).hom_inv_id_app (op ⦋0⦌)) _
   exact eqToIso (congrArg HomotopyCategory.mk (hk f).symm) ≪≫ k ≪≫
     eqToIso (congrArg HomotopyCategory.mk (hk f'))
-
-/-- **Uniqueness of left adjoints.** Any two left adjoints of the same functor are homotopic, that
-is, equivalent as objects of `Fun(C, D)`. -/
-theorem IsQuasicategoryLeftAdjoint.areHomotopic_leftAdjoint {C D : SSet.{u + 1}} [C.Quasicategory]
-    [D.Quasicategory] {f f' : C ⟶ D} {g : D ⟶ C} (h : IsQuasicategoryLeftAdjoint f g)
-    (h' : IsQuasicategoryLeftAdjoint f' g) : AreHomotopic f f' := by
-  let : C.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
-  let : D.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
-  exact areHomotopic_of_opFunctor_map (h.op.areHomotopic_rightAdjoint h'.op)
 
 end HigherToposTheory

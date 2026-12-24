@@ -8,10 +8,10 @@ public import HigherToposTheory.Chapter7.StrictCompactOpenSheaves
 import HigherToposTheory.Chapter4.PointedColimitSectionCriterion
 import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
-import all HigherToposTheory.Chapter4.FilteredPointedRightCones
+import HigherToposTheory.Chapter4.FilteredPointedRightCones
 import all HigherToposTheory.Chapter5.StrictArrowDiagrams
 import all HigherToposTheory.Chapter7.CoherentGlobalSections
-import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
+import HigherToposTheory.Chapter7.CoherentSpaceSheaves
 
 /-!
 # Strict diagrams of sheaves on a coherent space

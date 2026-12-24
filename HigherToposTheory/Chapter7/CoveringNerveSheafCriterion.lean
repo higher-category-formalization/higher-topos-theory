@@ -111,12 +111,6 @@ theorem simplicialPresheafMappingPrecomp_id (F P : C ⥤ SSet.{u}) :
   rw [id_whiskerRight, Category.id_comp]
   rfl
 
-end Diagram
-
-section Preorder
-
-variable {B : Type u} [Preorder B]
-
 private abbrev simplexId (n : SimplexCategoryᵒᵖ) :
     (stdSimplex.{u}.obj n.unop).obj n :=
   SSet.yonedaEquiv (𝟙 (stdSimplex.{u}.obj n.unop))
@@ -128,7 +122,7 @@ private theorem simplexId_map {m n : SimplexCategoryᵒᵖ} (f : m ⟶ n) :
   have hf := (SSet.yonedaEquiv_naturality f.unop (𝟙 (stdSimplex.{u}.obj m.unop))).symm
   simpa only [Category.comp_id, Quiver.Hom.op_unop] using hf
 
-private def mappingProbeToTensor {P F : Psh B} {K : SSet.{u}}
+private def mappingProbeToTensor {P F : C ⥤ SSet.{u}} {K : SSet.{u}}
     (a : K ⟶ simplicialPresheafMappingSpace P F) : presheafTensor P K ⟶ F where
   app V :=
     { app n := TypeCat.ofHom (fun x ↦ ((a.app n x.2).app V).app n (x.1, simplexId n))
@@ -153,7 +147,7 @@ private def mappingProbeToTensor {P F : Psh B} {K : SSet.{u}}
     exact ConcreteCategory.congr_hom
       (NatTrans.congr_app ((a.app n x.2).naturality f) n) z
 
-private def mappingProbeFromTensor {P F : Psh B} {K : SSet.{u}}
+private def mappingProbeFromTensor {P F : C ⥤ SSet.{u}} {K : SSet.{u}}
     (a : presheafTensor P K ⟶ F) : K ⟶ simplicialPresheafMappingSpace P F where
   app n := TypeCat.ofHom (fun x ↦ presheafTensorMapRight P (SSet.yonedaEquiv.symm x) ≫ a)
   naturality m n f := by
@@ -168,7 +162,9 @@ private def mappingProbeFromTensor {P F : Psh B} {K : SSet.{u}}
       simpa only [Quiver.Hom.op_unop] using SSet.yonedaEquiv_symm_naturality_left f.unop x
     rw [← hy, whiskerLeft_comp, Category.assoc]
 
-private def mappingProbeEquiv (P F : Psh B) (K : SSet.{u}) :
+/-- Maps from a simplicial set into the mapping complex are maps out of the objectwise tensor.
+On `n`-simplices this evaluates the family at the identity simplex of `Δ[n]`. -/
+def simplicialPresheafMappingHomEquiv (P F : C ⥤ SSet.{u}) (K : SSet.{u}) :
     (K ⟶ simplicialPresheafMappingSpace P F) ≃ (presheafTensor P K ⟶ F) where
   toFun := mappingProbeToTensor
   invFun := mappingProbeFromTensor
@@ -206,17 +202,25 @@ private def mappingProbeEquiv (P F : Psh B) (K : SSet.{u}) :
     rw [SSet.yonedaEquiv_symm_app_id]
     rfl
 
-private theorem mappingProbeEquiv_parameter {P F : Psh B} {K L : SSet.{u}} (i : K ⟶ L)
-    (a : L ⟶ simplicialPresheafMappingSpace P F) :
-    mappingProbeEquiv P F K (i ≫ a) =
-      presheafTensorMapRight P i ≫ mappingProbeEquiv P F L a := by
+/-- The transposition of families is natural in the parameter. -/
+theorem simplicialPresheafMappingHomEquiv_parameter {P F : C ⥤ SSet.{u}} {K L : SSet.{u}}
+    (i : K ⟶ L) (a : L ⟶ simplicialPresheafMappingSpace P F) :
+    simplicialPresheafMappingHomEquiv P F K (i ≫ a) =
+      presheafTensorMapRight P i ≫ simplicialPresheafMappingHomEquiv P F L a := by
   rfl
 
-private theorem mappingProbeEquiv_precomp {P Q F : Psh B} {K : SSet.{u}} (f : P ⟶ Q)
-    (a : K ⟶ simplicialPresheafMappingSpace Q F) :
-    mappingProbeEquiv P F K (a ≫ simplicialPresheafMappingPrecomp F f) =
-      presheafTensorMapLeft f K ≫ mappingProbeEquiv Q F K a := by
+/-- The transposition of families is natural in the first diagram. -/
+theorem simplicialPresheafMappingHomEquiv_precomp {P Q F : C ⥤ SSet.{u}} {K : SSet.{u}}
+    (f : P ⟶ Q) (a : K ⟶ simplicialPresheafMappingSpace Q F) :
+    simplicialPresheafMappingHomEquiv P F K (a ≫ simplicialPresheafMappingPrecomp F f) =
+      presheafTensorMapLeft f K ≫ simplicialPresheafMappingHomEquiv Q F K a := by
   rfl
+
+end Diagram
+
+section Preorder
+
+variable {B : Type u} [Preorder B]
 
 private def cotensorPrecomp {K L : SSet.{u}} (i : K ⟶ L) (F : Psh B) :
     F ⋙ ihom L ⟶ F ⋙ ihom K :=
@@ -253,14 +257,14 @@ private def tensorCotensorEquiv (P F : Psh B) (K : SSet.{u}) :
 
 private def mappingCotensorEquiv (P F : Psh B) (K : SSet.{u}) :
     (K ⟶ simplicialPresheafMappingSpace P F) ≃ (P ⟶ F ⋙ ihom K) :=
-  (mappingProbeEquiv P F K).trans (tensorCotensorEquiv P F K)
+  (simplicialPresheafMappingHomEquiv P F K).trans (tensorCotensorEquiv P F K)
 
 private theorem mappingCotensorEquiv_parameter {P F : Psh B} {K L : SSet.{u}} (i : K ⟶ L)
     (a : L ⟶ simplicialPresheafMappingSpace P F) :
     mappingCotensorEquiv P F K (i ≫ a) =
       mappingCotensorEquiv P F L a ≫ cotensorPrecomp i F := by
-  change tensorCotensorEquiv P F K (mappingProbeEquiv P F K (i ≫ a)) = _
-  rw [mappingProbeEquiv_parameter]
+  change tensorCotensorEquiv P F K (simplicialPresheafMappingHomEquiv P F K (i ≫ a)) = _
+  rw [simplicialPresheafMappingHomEquiv_parameter]
   apply NatTrans.ext
   funext V
   change curry ((β_ K (P.obj V)).hom ≫ P.obj V ◁ i ≫ _) =
@@ -271,8 +275,8 @@ private theorem mappingCotensorEquiv_precomp {P Q F : Psh B} {K : SSet.{u}} (f :
     (a : K ⟶ simplicialPresheafMappingSpace Q F) :
     mappingCotensorEquiv P F K (a ≫ simplicialPresheafMappingPrecomp F f) =
       f ≫ mappingCotensorEquiv Q F K a := by
-  change tensorCotensorEquiv P F K (mappingProbeEquiv P F K (a ≫ _)) = _
-  rw [mappingProbeEquiv_precomp]
+  change tensorCotensorEquiv P F K (simplicialPresheafMappingHomEquiv P F K (a ≫ _)) = _
+  rw [simplicialPresheafMappingHomEquiv_precomp]
   apply NatTrans.ext
   funext V
   change curry ((β_ K (P.obj V)).hom ≫ f.app V ▷ K ≫ _) =

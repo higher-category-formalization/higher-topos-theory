@@ -44,7 +44,9 @@ This module formalizes
      (`IsKappaAccessibleQuasicategory.of_hasSharpCardinalBound`).
    * `X^τ` is stable under `κ`-small (hence finite) limits by HTT Proposition 5.4.7.4
      (`IsKappaCompactObject.of_isLimitDiagram_finite`).
-3. For subobject stability of `X^τ`, given `x ∈ X^τ` and a monomorphism `m : u ↣ x`:
+3. For subobject stability of `X^τ`, given `x ∈ X^τ` and a monomorphism `m : u ↣ x`
+   (all but the first step are `IsKappaCompactObject.of_monomorphism_of_retract_colimit`, for an
+   arbitrary `τ`-small diagram `L ⟶ X`):
    * Write `x` as a retract of the colimit `y` of a `τ`-small `κ`-filtered poset diagram
      `dP ≫ f : L ⟶ X` (`exists_retract_of_smallSubdiagramColimit`).
    * Pull `m` back along the retraction `y ⟶ x` via `SlicePullback`: the pullback `m' : u' ↣ y`
@@ -188,41 +190,29 @@ private theorem exists_monomorphism_retract_pullback {X : SSet.{u}} [X.Quasicate
       dsimp only [ψ]
       simp }⟩⟩
 
-/-- Subobject stability of `X^τ`: if `X` is a `κ`-accessible quasicategory with all small colimits
-and universal small colimits, witnessed by `f : B ⟶ X`, and `τ` is a regular cardinal with
-`HasSharpCardinalBound κ τ` such that every subobject of every generator `f(b)` is `τ`-compact,
-then every subobject of a `τ`-compact object is `τ`-compact. -/
-theorem IsKappaCompactObject.of_monomorphism {X B : SSet.{u + 1}}
-    [X.Quasicategory] [B.Quasicategory] [FunctorToTypes.Small.{u} B]
+/-- Let `x` be a retract of the colimit `y` of a `u`-small and `τ`-small diagram `L ⟶ X`, and
+suppose that every subobject of every value of the diagram is `τ`-compact. If small colimits in `X`
+are universal, then every subobject of `x` is `τ`-compact: its pullback to `y` is the colimit of
+its pullbacks to the values of the diagram. -/
+theorem IsKappaCompactObject.of_monomorphism_of_retract_colimit {X L : SSet.{u + 1}}
+    [X.Quasicategory] [FunctorToTypes.Small.{u} L]
     (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
     (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
-    {κ τ : Cardinal.{u}} (hCol : HasSmallKappaFilteredColimits.{u + 1, u, u} X κ)
-    (hτ : τ.IsRegular) (hκτ : HasSharpCardinalBound κ τ)
-    (f : B ⟶ X)
-    (hComp : ∀ b : B _⦋0⦌, IsKappaCompactObject.{u + 1, u, u} κ (f.app (op ⦋0⦌) b))
-    (hGen : ∀ x : X _⦋0⦌, ∃ (J : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} J)
-      (_ : IsKappaFiltered J κ) (d : J ⟶ B) (c : simplicialRightCone J ⟶ X),
-      simplicialRightConeDiagram.app J ≫ c = d ≫ f ∧ IsColimitDiagram c ∧
-      Nonempty (SSet.HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex J)) ≅
-        SSet.HomotopyCategory.mk x))
-    (hSubGen : ∀ (b : B _⦋0⦌) (w : X _⦋0⦌) (m : SSet.Edge w (f.app (op ⦋0⦌) b)),
+    {τ : Cardinal.{u}} (hColτ : HasSmallKappaFilteredColimits.{u + 1, u, u} X τ)
+    (hLN : HasCardinalLT L.N τ) (cP : simplicialRightCone L ⟶ X) (hcPcol : IsColimitDiagram cP)
+    (hSub : ∀ (l : L _⦋0⦌) (w : X _⦋0⦌)
+      (m : SSet.Edge w ((simplicialRightConeDiagram.app L ≫ cP).app (op ⦋0⦌) l)),
       IsMonomorphism m → IsKappaCompactObject.{u + 1, u, u} τ w)
     {u x : X _⦋0⦌} (m : SSet.Edge u x) (hm : IsMonomorphism m)
-    (hx : IsKappaCompactObject.{u + 1, u, u} τ x) :
+    (rX : Retract (SSet.HomotopyCategory.mk x) (SSet.HomotopyCategory.mk (colimitConeApex cP))) :
     IsKappaCompactObject.{u + 1, u, u} τ u := by
-  let : Fact τ.IsRegular := ⟨hτ⟩
-  -- Step 1: Write `x` as a retract of a `τ`-small `κ`-filtered poset colimit `y` of generators.
-  obtain ⟨P, hPP, hPcard, hPfilt, dP, cP, hcPbase, hcPcol, ⟨rX⟩⟩ :=
-    exists_retract_of_smallSubdiagramColimit hCol hτ hκτ f hComp hGen hx
-  let : PartialOrder P := hPP
-  let L : SSet.{u + 1} := nerve (ULift.{u + 1} P)
-  let : FunctorToTypes.Small.{u} L := small_nerve_liftedPoset P
   let y : X _⦋0⦌ := colimitConeApex cP
-  -- Step 2: Pull `m : u ↣ x` back along the retraction `y ⟶ x` to get `m' : u' ↣ y` with `u` a retract of `u'`.
+  -- Step 1: Pull `m : u ↣ x` back along the retraction `y ⟶ x` to get `m' : u' ↣ y` with `u` a
+  -- retract of `u'`.
   have hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv L).1
   obtain ⟨u', m', hm', ⟨rU⟩⟩ := exists_monomorphism_retract_pullback hp m hm rX
   suffices hu' : IsKappaCompactObject.{u + 1, u, u} τ u' from hu'.of_retract rU
-  -- Step 3: Extend `m' : u' ↣ y` to a Cartesian transformation `β : L▷ ⟶ Fun(Δ¹, X)` over `cP`.
+  -- Step 2: Extend `m' : u' ↣ y` to a Cartesian transformation `β : L▷ ⟶ Fun(Δ¹, X)` over `cP`.
   let vm' : ((ihom (Δ[1] : SSet.{u + 1})).obj X) _⦋0⦌ :=
     (arrowVertexEquiv X).symm (SSet.yonedaEquiv.symm m'.edge)
   have hvm'_edge : (arrowVertexEdge vm').edge = m'.edge := by
@@ -239,7 +229,7 @@ theorem IsKappaCompactObject.of_monomorphism {X B : SSet.{u + 1}}
     have hRHS : SSet.yonedaEquiv (simplicialJoinInr L (Δ[0] : SSet.{u + 1}) ≫ cP) = y := rfl
     exact hLHS.trans hRHS.symm
   obtain ⟨β, hβCart, hβTgt, hβApex⟩ := exists_isCartesianTransformation_of_apex hp cP fm' hfm'_tgt
-  -- Step 4: By universal small colimits, `β ≫ arrowEndpoint X 0 : L▷ ⟶ X` is a colimit diagram!
+  -- Step 3: By universal small colimits, `β ≫ arrowEndpoint X 0 : L▷ ⟶ X` is a colimit diagram.
   have hColimL : ∀ d : L ⟶ X, ∃ c, IsInfinityColimit d c := fun d ↦ by
     obtain ⟨q, hqbase, hqcol⟩ := hColim d
     exact ⟨(simplicialUndercategoryVertexEquiv d).symm ⟨q, hqbase⟩,
@@ -247,15 +237,15 @@ theorem IsKappaCompactObject.of_monomorphism {X B : SSet.{u + 1}}
   have hSourceCol : IsColimitDiagram (β ≫ arrowEndpoint X 0) :=
     (hasUniversalColimitsOfShape_iff_cartesianTransformation hp hColimL).1 (hUniv L) β hβCart
       (by rwa [hβTgt])
-  -- Step 5: Identify the apex of `β ≫ arrowEndpoint X 0` with `u'`.
+  -- Step 4: Identify the apex of `β ≫ arrowEndpoint X 0` with `u'`.
   have hApexEq : colimitConeApex (β ≫ arrowEndpoint X 0) = u' := by
     change SSet.yonedaEquiv (simplicialJoinInr L (Δ[0] : SSet.{u + 1}) ≫ (β ≫ arrowEndpoint X 0)) = u'
     have hApex0 : simplicialJoinInr L (Δ[0] : SSet.{u + 1}) ≫ β = fm' := hβApex
     rw [← Category.assoc, hApex0]
     change (arrowEndpoint X 0).app (op ⦋0⦌) vm' = u'
     exact ((arrowVertexEdge vm').src_eq.symm.trans (congrArg (X.δ 1) hvm'_edge)).trans m'.src_eq
-  -- Step 6: Show every base vertex of `β ≫ arrowEndpoint X 0` is a subobject of a generator `f(dP l)`,
-  -- hence `τ`-compact!
+  -- Step 5: Show every base vertex of `β ≫ arrowEndpoint X 0` is a subobject of `cP(l)`,
+  -- hence `τ`-compact.
   have hBaseComp (l : L _⦋0⦌) :
       IsKappaCompactObject.{u + 1, u, u} τ
         ((simplicialRightConeDiagram.app L ≫ (β ≫ arrowEndpoint X 0)).app (op ⦋0⦌) l) := by
@@ -310,26 +300,61 @@ theorem IsKappaCompactObject.of_monomorphism {X B : SSet.{u + 1}}
         (simplicialRightConeDiagram.app L ≫ (β ≫ arrowEndpoint X 0)).app (op ⦋0⦌) l := by
       rw [hF0]; rfl
     have hTgtL : (arrowEndpoint X 1).app (op ⦋0⦌) (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) =
-        f.app (op ⦋0⦌) (dP.app (op ⦋0⦌) l) := by
+        (simplicialRightConeDiagram.app L ≫ cP).app (op ⦋0⦌) l := by
       rw [hF0]
       change ((simplicialJoinInl L (Δ[0] : SSet.{u + 1}) ≫ β) ≫ arrowEndpoint X 1).app (op ⦋0⦌) l = _
       rw [Category.assoc, hβTgt]
-      change (simplicialRightConeDiagram.app L ≫ cP).app (op ⦋0⦌) l = _
-      rw [hcPbase]; rfl
+      rfl
     let mL : SSet.Edge
         ((simplicialRightConeDiagram.app L ≫ (β ≫ arrowEndpoint X 0)).app (op ⦋0⦌) l)
-        (f.app (op ⦋0⦌) (dP.app (op ⦋0⦌) l)) :=
+        ((simplicialRightConeDiagram.app L ≫ cP).app (op ⦋0⦌) l) :=
       eL.ofEq hSrcL hTgtL
     have hmL : IsMonomorphism mL := isMonomorphism_of_edge_eq (e := eL) rfl hF0Mono
-    exact hSubGen (dP.app (op ⦋0⦌) l) _ mL hmL
-  -- Step 7: Apply HTT Corollary 5.3.4.15 (`IsKappaCompactObject.of_isColimitDiagram_smallCardinal`).
-  have hColτ : HasSmallKappaFilteredColimits.{u + 1, u, u} X τ := hCol.of_le hτ hκτ.le
-  have hLN : HasCardinalLT L.N τ :=
-    hasCardinalLT_nerve_of_partialOrder hτ.aleph0_le
-      (hPcard.of_injective ULift.down ULift.down_injective)
+    exact hSub l _ mL hmL
+  -- Step 6: Apply HTT Corollary 5.3.4.15
+  -- (`IsKappaCompactObject.of_isColimitDiagram_smallCardinal`).
   have hCompApex := IsKappaCompactObject.of_isColimitDiagram_smallCardinal
     hColτ hLN (β ≫ arrowEndpoint X 0) hSourceCol hBaseComp
   exact hApexEq ▸ hCompApex
+
+/-- Subobject stability of `X^τ`: if `X` is a `κ`-accessible quasicategory with all small colimits
+and universal small colimits, witnessed by `f : B ⟶ X`, and `τ` is a regular cardinal with
+`HasSharpCardinalBound κ τ` such that every subobject of every generator `f(b)` is `τ`-compact,
+then every subobject of a `τ`-compact object is `τ`-compact. -/
+theorem IsKappaCompactObject.of_monomorphism {X B : SSet.{u + 1}}
+    [X.Quasicategory] [B.Quasicategory] [FunctorToTypes.Small.{u} B]
+    (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    {κ τ : Cardinal.{u}} (hCol : HasSmallKappaFilteredColimits.{u + 1, u, u} X κ)
+    (hτ : τ.IsRegular) (hκτ : HasSharpCardinalBound κ τ)
+    (f : B ⟶ X)
+    (hComp : ∀ b : B _⦋0⦌, IsKappaCompactObject.{u + 1, u, u} κ (f.app (op ⦋0⦌) b))
+    (hGen : ∀ x : X _⦋0⦌, ∃ (J : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} J)
+      (_ : IsKappaFiltered J κ) (d : J ⟶ B) (c : simplicialRightCone J ⟶ X),
+      simplicialRightConeDiagram.app J ≫ c = d ≫ f ∧ IsColimitDiagram c ∧
+      Nonempty (SSet.HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex J)) ≅
+        SSet.HomotopyCategory.mk x))
+    (hSubGen : ∀ (b : B _⦋0⦌) (w : X _⦋0⦌) (m : SSet.Edge w (f.app (op ⦋0⦌) b)),
+      IsMonomorphism m → IsKappaCompactObject.{u + 1, u, u} τ w)
+    {u x : X _⦋0⦌} (m : SSet.Edge u x) (hm : IsMonomorphism m)
+    (hx : IsKappaCompactObject.{u + 1, u, u} τ x) :
+    IsKappaCompactObject.{u + 1, u, u} τ u := by
+  let : Fact τ.IsRegular := ⟨hτ⟩
+  -- Write `x` as a retract of a `τ`-small `κ`-filtered poset colimit `y` of generators.
+  obtain ⟨P, hPP, hPcard, hPfilt, dP, cP, hcPbase, hcPcol, ⟨rX⟩⟩ :=
+    exists_retract_of_smallSubdiagramColimit hCol hτ hκτ f hComp hGen hx
+  let : PartialOrder P := hPP
+  let L : SSet.{u + 1} := nerve (ULift.{u + 1} P)
+  let : FunctorToTypes.Small.{u} L := small_nerve_liftedPoset P
+  have hLN : HasCardinalLT L.N τ :=
+    hasCardinalLT_nerve_of_partialOrder hτ.aleph0_le
+      (hPcard.of_injective ULift.down ULift.down_injective)
+  -- Every value of the diagram is a generator, so its subobjects are `τ`-compact.
+  refine IsKappaCompactObject.of_monomorphism_of_retract_colimit hColim hUniv
+    (hCol.of_le hτ hκτ.le) hLN cP hcPcol (fun l w m' hm' ↦ ?_) m hm rX
+  have hl : (simplicialRightConeDiagram.app L ≫ cP).app (op ⦋0⦌) l =
+      f.app (op ⦋0⦌) (dP.app (op ⦋0⦌) l) := by rw [hcPbase]; rfl
+  exact hSubGen (dP.app (op ⦋0⦌) l) w (m'.ofEq rfl hl) (isMonomorphism_of_edge_eq (e := m') rfl hm')
 
 end SubobjectStabilityHelpers
 

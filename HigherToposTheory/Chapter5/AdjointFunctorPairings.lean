@@ -400,7 +400,7 @@ theorem rightAdjointPairing_ι (C D : SSet.{u}) [C.Quasicategory] [D.Quasicatego
 `mappingSpaceFamily_eq` this expresses it by the Yoneda map of `C`. -/
 theorem leftAdjointPairing_ι (C D : SSet.{u}) [C.Quasicategory] [D.Quasicategory] :
     leftAdjointPairing C D ≫ (BirepresentableDiagrams C D).ι =
-      mappingSpaceFamily
+      mappingSpaceFamily (A := C)
         (snd C D.op ▷ (FunLeft D C : SSet.{u}).op ≫
           opFunctor.map (D ◁ (FunLeft D C).ι ≫ (ihom.ev D).app C))
         (fst (C ⊗ D.op) (FunLeft D C : SSet.{u}).op ≫ fst C D.op) :=

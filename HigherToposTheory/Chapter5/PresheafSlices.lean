@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.RightFibrationPresheaves
 
 import HigherToposTheory.Chapter2.InfinityColimits
 import HigherToposTheory.Chapter5.IndAmbientCones
+import HigherToposTheory.Chapter5.PresheafOvercategoryEquivalence
 
 /-!
 # Slices of presheaf ∞-categories
@@ -12,10 +13,11 @@ import HigherToposTheory.Chapter5.IndAmbientCones
 For a presheaf `X` on a small quasicategory `A`, the slice `𝒫(A)_{/X}` is equivalent to the
 presheaves on the ∞-category of elements of `X`, that is, on a small model of the fibre product
 `A ×_{𝒫(A)} 𝒫(A)_{/X}` (`exists_presheafEquivalence_slice`). This is a version of
-[HTT Corollary 5.1.6.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=351), which is also
-being formalized independently elsewhere in the Book for slices over diagrams.
+[HTT Corollary 5.1.6.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=351), which concerns
+the slices over diagrams of representable presheaves and is proved in
+`Chapter5/PresheafOvercategoryEquivalence.lean`. Here the presheaf `X` is arbitrary.
 
-We also record that slices inherit small colimits, and that the projection preserves them.
+We also record that the projection from a slice preserves small colimits.
 -/
 
 public section
@@ -31,17 +33,6 @@ universe u v w
 namespace HigherToposTheory
 
 noncomputable section
-
-/-- The overcategory of a diagram inherits small colimits. -/
-theorem admitsSmallColimits_diagramSlice {K C : SSet.{v}} [C.Quasicategory]
-    (hC : AdmitsSmallColimits.{u} C) (p : K ⟶ C) :
-    AdmitsSmallColimits.{u} (simplicialOvercategory p) := by
-  intro J _ d
-  obtain ⟨c, hc, hcol⟩ := hC (d ≫ simplicialOvercategoryProjection p)
-  obtain ⟨f, hf, hf', -⟩ := exists_isColimitDiagram_of_exists_isInfinityColimit_postcomp p d
-    ⟨(simplicialUndercategoryVertexEquiv _).symm ⟨c, hc⟩,
-      (isInfinityColimit_iff_isColimitDiagram _ _).2 (by rwa [Equiv.apply_symm_apply])⟩
-  exact ⟨f, hf, hf'⟩
 
 /-- The projection from the overcategory of a diagram detects small colimits. -/
 theorem isColimitDiagram_comp_simplicialOvercategoryProjection_iff {J K C : SSet.{v}}
@@ -113,7 +104,7 @@ theorem exists_presheafEquivalence_simplicialOvercategory (A : SSet.{u}) [A.Quas
   obtain ⟨S, hS, ⟨i⟩⟩ :=
     exists_smallModel_quasicategory.{u, w} (relativeLink (PresheafAmbient.yoneda.{u, w} A) p)
   obtain ⟨F, hF, hF', h⟩ := exists_presheafEquivalence_of_isRightFibration A S hq
-    (admitsSmallColimits_diagramSlice (admitsSmallColimits_presheaves A) p)
+    (admitsSmallColimits_simplicialOvercategory (admitsSmallColimits_presheaves A) p)
     (preservesSmallColimits_simplicialOvercategoryProjection (admitsSmallColimits_presheaves A) p)
     i.hom (categoricalEquivalences.of_isIso i.hom)
   exact ⟨S, hS, i, F, hF, hF', h⟩

@@ -33,7 +33,8 @@ In every quasicategory with the exactness properties `ConnectivityAmbient`, and 
 - Part (5): `ConnectivityAmbient.isNConnective_iff_comp` for commutative triangles in the homotopy
   category, and `ConnectivityAmbient.isNConnective_iff_of_compStruct` for `2`-simplices. The proof
   gives two more precise cancellations, `ConnectivityAmbient.isNConnective_succ_of_comp` and
-  `ConnectivityAmbient.isNConnective_of_comp_of_succ`.
+  `ConnectivityAmbient.isNConnective_of_comp_of_succ`. In degree `∞` the second one is
+  `ConnectivityAmbient.isNConnective_top_of_comp`.
 - Part (6): `ConnectivityAmbient.isNConnective_of_isPullbackSquare` for arbitrary pullback squares,
   and `ConnectivityAmbient.isNConnective_iff_of_isPullbackSquare` for base change along an effective
   epimorphism.
@@ -336,8 +337,7 @@ private theorem exists_diagonal (hC : ConnectivityAmbient C) {w y : C _⦋0⦌} 
     (and_congr_right fun _ ↦ isNConnective_iff_of_edge_eq he' _)
 
 /-- A step of the induction: a morphism with a section `s` is one degree more connective than `s`.
-This is HTT Proposition 6.5.1.20 in finite degrees. It is private because issue 3230 of the
-planning repository is about that proposition. -/
+This is HTT Proposition 6.5.1.20 in finite degrees. -/
 private theorem isNConnective_iff_section (hC : ConnectivityAmbient C) {w y : C _⦋0⦌}
     {s : Edge y w} {p : Edge w y} (hs : homMk s ≫ homMk p = 𝟙 _) (k : ℕ) :
     IsNConnective (shiftedDegree (k + 1)) p ↔ IsNConnective (shiftedDegree k) s := by
@@ -449,6 +449,15 @@ theorem isNConnective_of_comp_of_succ (hC : ConnectivityAmbient C)
     (hh : IsNConnective ((n : WithTop ℕ) : WithBot (WithTop ℕ)) h) :
     IsNConnective ((n : WithTop ℕ) : WithBot (WithTop ℕ)) f :=
   hC.isNConnective_first (k := n + 1) (hC.compStep _) hfg hg hh
+
+/-- In degree `∞` no degree is lost in the other cancellation. Let `h` be a composite of `f` and
+`g`. If `g` and `h` are `∞`-connective, then so is `f`. -/
+theorem isNConnective_top_of_comp (hC : ConnectivityAmbient C) (hfg : homMk f ≫ homMk g = homMk h)
+    (hg : IsNConnective ((⊤ : WithTop ℕ) : WithBot (WithTop ℕ)) g)
+    (hh : IsNConnective ((⊤ : WithTop ℕ) : WithBot (WithTop ℕ)) h) :
+    IsNConnective ((⊤ : WithTop ℕ) : WithBot (WithTop ℕ)) f :=
+  isNConnective_top_iff.2 fun n ↦ hC.isNConnective_of_comp_of_succ hfg
+    (isNConnective_top_iff.1 hg (n + 1)) (isNConnective_top_iff.1 hh n)
 
 /-- **HTT Proposition 6.5.1.16(5).** Let `h` be a composite of `f` and `g`, and let `f` be
 `n`-connective. Then `g` is `n`-connective if and only if `h` is `n`-connective. The degree `n` is

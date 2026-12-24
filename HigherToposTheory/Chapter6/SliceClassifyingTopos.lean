@@ -36,11 +36,11 @@ adjunction `π_! ⊣ π*` by left Kan extensions. Here the inverse functor is co
 the functor `(a ⟶ U) ↦ φ(a) ×_{φ(U)} 1`; see `SliceInverseImages`. In the printed proof the arrow
 `α₀` starts at `1_U` and has target `U`, not the final object of `X`.
 
-The printed corollary says that the composition with `π*` itself is a left fibration. This depends
-on the choice of `π*`, which is only determined up to equivalence: a functor `π*` which identifies
-two objects of `X` does not allow the lifts. An example is the initial object `U`, whose slice is
-contractible, with a constant `π*`, and a contractible `Z` with two objects. This example is not
-formalized. The statement here holds for every choice of `π*`.
+The printed corollary says that the composition with `π*` itself is a left fibration. This can fail
+for every choice of `π*`, which is only determined up to equivalence. Let `U` be the empty space in
+the ∞-category `X` of spaces. Its slice is a point, so every `π*` is constant and identifies all
+objects of `X`, and the lifts of a left fibration do not exist for a contractible `Z` with two
+objects. This example is not formalized. The statement here holds for every choice of `π*`.
 -/
 
 public section
@@ -175,10 +175,13 @@ theorem exists_isClassifyingToposForSections (hX : IsInfinityTopos.{u, u + 1} X)
   exact ⟨π, sliceUnitSection η, isFinal_overcategoryVertex_id U, hπ,
     isClassifyingToposForSections_slice hX π η hη _ rfl _⟩
 
+omit hη hα in
 /-- **HTT Corollary 6.3.5.6.** Composition with `π*` is a left fibration up to equivalence: it is
 the composite of an equivalence `c` and a left fibration `q : E ⟶ Fun*(X, Z)`. The fibre of `q` over
 `φ` is equivalent to the mapping space `Map_Z(1, φ(U))`, for every final object `1` of `Z`. -/
-theorem exists_leftFibration_inverseImageRestriction_slice (hZ : IsInfinityTopos.{u, u + 1} Z) :
+theorem exists_leftFibration_inverseImageRestriction_slice
+    (hπ : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection _) π.inverseImage)
+    (hZ : IsInfinityTopos.{u, u + 1} Z) :
     ∃ (E : SSet.{u + 1}) (c : (inverseImageFunctors
         (simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X)) Z : SSet.{u + 1}) ⟶ E)
       (q : E ⟶ (inverseImageFunctors X Z : SSet.{u + 1})),
@@ -189,8 +192,9 @@ theorem exists_leftFibration_inverseImageRestriction_slice (hZ : IsInfinityTopos
             pullback q (SSet.const φ : (Δ[0] : SSet.{u + 1}) ⟶ _), categoricalEquivalences d := by
   have := hX.quasicategory_ambient
   have := hZ.quasicategory_ambient
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
   refine ⟨sectionPairs U Z, _, pullback.snd _ _,
-    categoricalEquivalences_sectionComparison_slice hX π η hη α hα
+    categoricalEquivalences_sectionComparison_slice hX π η hη (sliceUnitSection η) rfl
       (isFinal_overcategoryVertex_id U) hZ,
     isLeftFibration_sectionPairs_snd hZ U, sectionComparison_snd _ _ _ _, fun φ t ht ↦ ?_⟩
   obtain ⟨c, hc, -⟩ := exists_mappingSpace_equivalence_pointedObjectsTarget_fiber ht
@@ -203,15 +207,20 @@ theorem exists_leftFibration_inverseImageRestriction_slice (hZ : IsInfinityTopos
   exact ⟨c ≫ h.isoPullback.inv,
     categoricalEquivalences.comp_mem _ _ hc (categoricalEquivalences.of_isIso _)⟩
 
-include ho in
+omit hη hα in
 /-- An inverse image functor `φ` on `X` factors up to homotopy through `π* : X ⟶ X_{/U}` and an
 inverse image functor on the slice exactly when `φ(U)` has a section, an arrow with final source. -/
-theorem exists_inverseImageFunctor_slice_iff [X.Quasicategory] (hZ : IsInfinityTopos.{u, u + 1} Z)
+theorem exists_inverseImageFunctor_slice_iff
+    (hπ : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection _) π.inverseImage)
+    (hZ : IsInfinityTopos.{u, u + 1} Z)
     {φ : X ⟶ Z} (hφ : IsInverseImageFunctor φ) :
     (∃ F : simplicialOvercategory (SSet.const U : (Δ[0] : SSet.{u + 1}) ⟶ X) ⟶ Z,
         IsInverseImageFunctor F ∧ AreHomotopic (π.inverseImage ≫ F) φ) ↔
       ∃ t : Z _⦋0⦌, IsFinal Z t ∧ Nonempty (Edge t (φ.app (op ⦋0⦌) U)) := by
+  have := hX.quasicategory_ambient
   have := hZ.quasicategory_ambient
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
+  have ho := isFinal_overcategoryVertex_id U
   have := functorSimplicialSet_quasicategory X Z
   have := quasicategory_inverseImageFunctors X Z
   have := quasicategory_inverseImageFunctors
@@ -220,7 +229,7 @@ theorem exists_inverseImageFunctor_slice_iff [X.Quasicategory] (hZ : IsInfinityT
   constructor
   · rintro ⟨F, hF, H⟩
     obtain ⟨e⟩ := H.nonempty_iso_app U
-    obtain ⟨s, -⟩ := exists_homMk_eq (homMk (α.map F) ≫ e.hom)
+    obtain ⟨s, -⟩ := exists_homMk_eq (homMk ((sliceUnitSection η).map F) ≫ e.hom)
     exact ⟨_, hF.isFinal ho, ⟨s⟩⟩
   · rintro ⟨t, ht, ⟨s⟩⟩
     let v : (Δ[0] : SSet.{u + 1}) ⟶ sectionPairs U Z :=
@@ -228,7 +237,7 @@ theorem exists_inverseImageFunctor_slice_iff [X.Quasicategory] (hZ : IsInfinityT
         rw [SSet.const_comp, SSet.const_comp, pointedObjectsTarget_app_pointedArrow,
           inverseImageEvaluation_app_inverseImageVertex])
     obtain ⟨r, -, hr⟩ := (categoricalEquivalences_iff_exists_inverse _).1
-      (categoricalEquivalences_sectionComparison_slice hX π η hη α hα ho hZ)
+      (categoricalEquivalences_sectionComparison_slice hX π η hη (sliceUnitSection η) rfl ho hZ)
     have hr := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hr
     let x := SSet.yonedaEquiv v
     let F := r.app (op ⦋0⦌) x
@@ -244,11 +253,13 @@ theorem exists_inverseImageFunctor_slice_iff [X.Quasicategory] (hZ : IsInfinityT
       exact inverseImageVertex_val hφ
     have h₂ : (pullback.snd (pointedObjectsTarget Z) (inverseImageEvaluation U Z) ≫
         (inverseImageFunctors X Z).ι).app (op ⦋0⦌) ((r ≫ sectionComparison
-          (IsInverseImageFunctor.of_geometricMorphism π) α ho Z).app (op ⦋0⦌) x) =
+          (IsInverseImageFunctor.of_geometricMorphism π) (sliceUnitSection η) ho Z).app
+            (op ⦋0⦌) x) =
         functionSpaceVertexEquiv X Z
           (π.inverseImage ≫ (functionSpaceVertexEquiv _ Z).symm F.1) := by
       rw [← functionSpaceVertexEquiv_pre, Equiv.apply_symm_apply]
-      have h := (sectionComparison_snd_assoc (IsInverseImageFunctor.of_geometricMorphism π) α ho Z
+      have h := (sectionComparison_snd_assoc (IsInverseImageFunctor.of_geometricMorphism π)
+        (sliceUnitSection η) ho Z
         (inverseImageFunctors X Z).ι).trans (inverseImageRestriction_ι _ Z)
       exact ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋0⦌)) F
     rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,

@@ -15,9 +15,9 @@ import all HigherToposTheory.Chapter6.UniversalColimitsLocalization
 # Colimits in base changes of right fibrations
 
 Let `q : E ⟶ D` be a right fibration and `f : X ⟶ D` a functor such that `E` and `X` have small
-colimits which `q` and `f` preserve. Then the fibre product `X ×_D E` has small colimits, and both
-projections preserve them (`exists_isColimitDiagram_pullback`): a colimit cone in `X` is lifted by
-first lifting its image in `D` to a colimit cone in `E`.
+colimits which `q` and `f` preserve. Then the fibre product `X ×_D E` has small colimits, and the
+projection to `X` preserves them (`exists_isColimitDiagram_pullback`): a colimit cone in `X` is
+lifted by first lifting its image in `D` to a colimit cone in `E`.
 -/
 
 public section
@@ -72,8 +72,8 @@ theorem exists_isColimitDiagram_lift_of_isRightFibration {K E D : SSet.{v}} [E.Q
   exact ⟨joinIntervalConeInclusion K 0 ≫ L, hd, hl,
     isColimitDiagram_of_comp_isRightFibration hq hd.symm hc hcq (hl.symm ▸ hc₀)⟩
 
-/-- For a map of quasicategories, a cone whose image is a colimit cone is itself a colimit cone
-exactly when it is a relative colimit cone. -/
+/-- For an inner fibration of quasicategories, a cone whose image is a colimit cone is itself a
+colimit cone exactly when it is a relative colimit cone. -/
 theorem isRelativeColimitDiagram_iff_of_isColimitDiagram_comp {K E D : SSet.{v}}
     [D.Quasicategory] {q : E ⟶ D} [InnerFibration q] {c : simplicialRightCone K ⟶ E}
     (h : IsColimitDiagram (c ≫ q)) : IsRelativeColimitDiagram q c ↔ IsColimitDiagram c := by

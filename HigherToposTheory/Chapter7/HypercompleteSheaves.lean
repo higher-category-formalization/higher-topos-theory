@@ -2,11 +2,11 @@ module
 
 public import HigherToposTheory.Chapter6.HypercompletionWhitehead
 public import HigherToposTheory.Chapter7.InfinityConnectiveSheaves
+public import HigherToposTheory.Chapter7.ParacompactOpenBasis
 
 import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter7.FibreLocalFillers
 import HigherToposTheory.Chapter7.LocalCoveringDimension
-import HigherToposTheory.Chapter7.ParacompactOpenBasis
 import HigherToposTheory.Chapter7.PullbackSquareFibres
 import HigherToposTheory.Chapter7.SheafBasisEquivalences
 import HigherToposTheory.Chapter7.SheafLimits
@@ -34,10 +34,11 @@ hypercomplete. For a paracompact Hausdorff space `X` of covering dimension `≤ 
 subsets are paracompact of covering dimension `≤ n`, and they generate `Shv(X)` under colimits. So
 `Shv(X)` is locally of homotopy dimension `≤ n` by [HTT Theorem
 7.2.3.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=757), and the result here is a special
-case of the corollary. The corollary covers more spaces, for example Heyting spaces of finite
-Heyting dimension ([HTT Remark 7.2.4.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=766)).
-The general statement is proved in `HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete`.
-The proof below is independent of it and works with local fillers. The book uses the convergence of
+case of the corollary. This is proved in `HigherToposTheory.Chapter7.SheafLocalHomotopyDimension`.
+The corollary covers more spaces, for example Heyting spaces of finite Heyting dimension ([HTT
+Remark 7.2.4.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=766)). The general statement
+is proved in `HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete`. The proof below is
+independent of it and works with local fillers. The book uses the convergence of
 Postnikov towers.
 
 The version without a common bound for the dimensions of the open subsets is not directly a case of
@@ -101,28 +102,6 @@ variable {X : Type u} [TopologicalSpace X]
 
 /-! ### Contractible sections -/
 
-/-- Local fillers for the sections of the sheaf given by a presheaf `G` of Kan complexes are local
-fillers for `G`. -/
-private theorem hasLocalBoundaryFillers_of_sheafSections {G : (Opens X)ᵒᵖ ⥤ SSet.{u}}
-    {hG : ∀ V, (G.obj V).KanComplex} {hs : IsSheaf (strictPresheafDiagramOfSpace G hG)}
-    {U : Opens (ULift.{u + 1} X)}
-    (h : ∀ (k : ℕ), ∀ V ≤ U, ∀ (g : (∂Δ[k] : SSet.{u}) ⟶ sheafSections (sheafOfDiagram _ hs) V),
-      ∀ x ∈ V, ∃ (W : Opens (ULift.{u + 1} X)) (hWV : W ≤ V), x ∈ W ∧
-        ∃ φ : (Δ[k] : SSet.{u}) ⟶ sheafSections (sheafOfDiagram _ hs) W,
-          (SSet.boundary k).ι ≫ φ = g ≫ sheafSectionsRestriction _ hWV) :
-    HasLocalBoundaryFillers G ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr U) := by
-  let φ := (Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr
-  intro V hVU k g x hx
-  obtain ⟨V, rfl⟩ := φ.surjective V
-  obtain ⟨g', hg'⟩ := exists_extension_of_edge (SSet.boundary k).ι
-    (x := sheafValue (sheafOfDiagram _ hs) V) (A := (strictKanDiagram G hG).obj (op (φ V)))
-    (by rw [sheafValue, sheafDiagram_sheafOfDiagram]; exact strictPresheafDiagram_vertex _ G hG V)
-    g
-  obtain ⟨W, hWV, hxW, e⟩ := h k V (φ.le_iff_le.1 hVU) g' (ULift.up x) hx
-  exact ⟨φ W, φ.monotone hWV, hxW, hg'
-    (by rw [sheafValue, sheafDiagram_sheafOfDiagram]; exact strictPresheafDiagram_vertex _ G hG W)
-    _ _ (sheafRestriction_strict_edge hWV) e⟩
-
 /-- **Contractible sections from local fillers.** Let `E` be a sheaf of spaces on `X` and `U` an
 open subset of `X` which is paracompact and normal and has finite covering dimension. Suppose that
 maps from boundaries of simplices to the sections of `E` over open subsets `V` of `U` extend to the
@@ -139,8 +118,11 @@ theorem isFinal_sheafValue_of_local_boundary_fillers
           (SSet.boundary k).ι ≫ φ = g ≫ sheafSectionsRestriction E hWV) :
     IsFinal spaces.{u} (sheafValue E U) := by
   obtain ⟨G, hG, hs, e, e', he', he⟩ := exists_strictSheaf_edges E
-  have hloc := hasLocalBoundaryFillers_of_sheafSections (hs := hs) (U := U) fun k V hVU g x hx ↦
-    exists_local_boundary_filler_of_homMk_comp_eq_id he (h k V hVU) g hx
+  let φ := (Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr
+  have hloc : HasLocalBoundaryFillers G (φ U) := fun V hVU k g x hx ↦ by
+    obtain ⟨V, rfl⟩ := φ.surjective V
+    exact exists_boundary_filler_of_sheafSections (hs := hs) (fun g ↦
+      exists_local_boundary_filler_of_homMk_comp_eq_id he (h k V (φ.le_iff_le.1 hVU)) g hx) g
   have hfin : IsFinal spaces.{u} (sheafValue (sheafOfDiagram _ hs) U) := by
     rw [sheafValue, sheafDiagram_sheafOfDiagram, strictPresheafDiagram_vertex]
     exact isFinal_ofKan_of_rlp_monomorphisms _
@@ -190,6 +172,31 @@ theorem IsNConnective.isIso_homMk_sheavesOfSpace [∀ U : Opens X, NormalSpace U
     have ⟨_, hn⟩ := hX ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr U)
     hf.isIso_homMk_sheafValueMap U hn
 
+/-- The open `Fσ` subsets of a paracompact Hausdorff space `X`, as open subsets of its lift to the
+next universe. -/
+@[expose] def liftedParacompactOpenBasis (X : Type u) [TopologicalSpace X] :
+    Set (Opens (ULift.{u + 1} X)) :=
+  {V | ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr V : Set X) ∈ paracompactOpenBasis X}
+
+/-- The open `Fσ` subsets of a paracompact Hausdorff space form a basis. It is closed under
+intersections by `inter_mem_paracompactOpenBasis`, and its members are paracompact by
+`paracompactSpace_of_mem_paracompactOpenBasis`. -/
+theorem isBasis_liftedParacompactOpenBasis (X : Type u) [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X] : Opens.IsBasis (liftedParacompactOpenBasis X) := by
+  let φ := (Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr
+  refine Opens.isBasis_iff_nbhd.2 fun {U x} hx ↦ ?_
+  obtain ⟨V, hV, hxV, hVU⟩ := isTopologicalBasis_paracompactOpenBasis.exists_subset_of_mem_open
+    (show x.down ∈ (φ U : Set X) from hx) (φ U).isOpen
+  obtain ⟨W, hW⟩ := φ.surjective ⟨V, hV.1⟩
+  have hW' : (φ W : Set X) = V := congrArg _ hW
+  refine ⟨W, ?_, ?_, φ.le_iff_le.1 ?_⟩
+  · change (φ W : Set X) ∈ paracompactOpenBasis X
+    rwa [hW']
+  · change x.down ∈ (φ W : Set X)
+    rwa [hW']
+  · rw [hW]
+    exact hVU
+
 /-- **Equivalences on a paracompact space are detected on paracompact open subsets.** Let `X` be a
 paracompact Hausdorff space and `f : F ⟶ G` a morphism of sheaves of spaces on `X`. If
 `F(V) ⟶ G(V)` is an equivalence for every paracompact open subset `V`, then `f` is an equivalence.
@@ -198,25 +205,9 @@ theorem isIso_homMk_of_forall_paracompactSpace [T2Space X] [ParacompactSpace X]
     {F G : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌} {f : Edge F G}
     (hf : ∀ V : Opens (ULift.{u + 1} X),
       ParacompactSpace ((Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr V) →
-        IsIso (homMk (sheafValueMap f V))) : IsIso (homMk f) := by
-  let φ := (Homeomorph.ulift.{u + 1, u} (X := X)).opensCongr
-  -- The open Fσ subsets form a basis closed under intersections, and they are paracompact.
-  let B : Set (Opens (ULift.{u + 1} X)) := Set.ofPred fun V ↦ (φ V : Set X) ∈ paracompactOpenBasis X
-  have hB : Opens.IsBasis B := by
-    refine Opens.isBasis_iff_nbhd.2 fun {U x} hx ↦ ?_
-    obtain ⟨V, hV, hxV, hVU⟩ := isTopologicalBasis_paracompactOpenBasis.exists_subset_of_mem_open
-      (show x.down ∈ (φ U : Set X) from hx) (φ U).isOpen
-    obtain ⟨W, hW⟩ := φ.surjective ⟨V, hV.1⟩
-    have hW' : (φ W : Set X) = V := congrArg _ hW
-    refine ⟨W, ?_, ?_, φ.le_iff_le.1 ?_⟩
-    · change (φ W : Set X) ∈ paracompactOpenBasis X
-      rwa [hW']
-    · change x.down ∈ (φ W : Set X)
-      rwa [hW']
-    · rw [hW]
-      exact hVU
-  exact isIso_homMk_of_forall_mem_basis hB
-    (fun V hV W hW ↦ inter_mem_paracompactOpenBasis hV hW) fun V hV ↦
+        IsIso (homMk (sheafValueMap f V))) : IsIso (homMk f) :=
+  isIso_homMk_of_forall_mem_basis (isBasis_liftedParacompactOpenBasis X)
+    (fun _ hV _ hW ↦ inter_mem_paracompactOpenBasis hV hW) fun V hV ↦
       hf V (paracompactSpace_of_mem_paracompactOpenBasis hV)
 
 /-- **Whitehead's theorem for sheaves on finite-dimensional spaces.** Let `X` be a paracompact

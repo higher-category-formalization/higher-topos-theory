@@ -16,8 +16,8 @@ So an `∞`-connective morphism of sheaves of spaces is an equivalence on the se
 
 We deduce that `Shv(X)` is hypercomplete if `X` has a basis which is closed under binary
 intersections and consists of open subsets of this kind (`hypercompletion_eq_top_of_smallest_nhds`).
-An example is a finite product of copies of the space with an open point and two closed points. Such
-a space is not Hausdorff, and it can have open subsets which are not normal.
+An example is a finite product of copies of the space with an open point and two closed points. If
+there is at least one factor, then this space is neither Hausdorff nor normal.
 -/
 
 public section

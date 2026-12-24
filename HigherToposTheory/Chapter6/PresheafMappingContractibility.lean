@@ -5,7 +5,7 @@ public import HigherToposTheory.Chapter5.PrintedYonedaMapping
 public import HigherToposTheory.Chapter1.WeakContractibility
 
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
-import all HigherToposTheory.Chapter5.TruncatedObjects
+import HigherToposTheory.Chapter5.TruncatedObjects
 import HigherToposTheory.Chapter5.PrintedPresheafEvaluation
 import HigherToposTheory.Chapter5.CompletelyCompactPresheaves
 import HigherToposTheory.Chapter5.PrintedPresheafDensityColimit

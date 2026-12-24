@@ -203,36 +203,6 @@ section Values
 
 variable {K : SSet.{u + 1}}
 
-/-- The values of a morphism of diagrams are natural. -/
-private theorem homMk_functionSpaceEdgeValue_naturality {C : SSet.{u}} {K : SSet.{u}}
-    {a b : K ⟶ C} (g : Edge (functionSpaceVertexEquiv K C a) (functionSpaceVertexEquiv K C b))
-    {x y : K _⦋0⦌} (e : Edge x y) :
-    homMk (e.map a) ≫ homMk (functionSpaceEdgeValue g y) =
-      homMk (functionSpaceEdgeValue g x) ≫ homMk (e.map b) := by
-  let G := uncurry (SSet.yonedaEquiv.symm g.edge)
-  let s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C := (SSet.yonedaEquiv.symm e.edge ▷ Δ[1]) ≫ G
-  have h₁ (i : Fin 2) (z : K _⦋0⦌) (hz : (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌)
-      (stdSimplex.obj₀Equiv.symm i) = z) :
-      SSet.yonedaEquiv.symm (functionSpaceEdgeValue g z).edge =
-        lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫ s := by
-    rw [functionSpaceEdgeValue_edge, ← SSet.yonedaEquiv_symm_comp, comp_evalAtVertex,
-      ← Category.assoc, lift_whiskerRight, SSet.const_comp, hz]
-  have h₀ (i : Fin 2) (d : K ⟶ C) (hd : ((functionSpaceVertexEquiv K C d)) =
-      ((ihom K).obj C).δ i.rev g.edge) :
-      SSet.yonedaEquiv.symm (e.map d).edge =
-        lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ s := by
-    have hc : (SSet.const (stdSimplex.obj₀Equiv.symm i) : (Δ[1] : SSet.{u}) ⟶ Δ[1]) =
-        stdSimplex.isTerminalObj₀.from _ ≫ stdSimplex.δ i.rev := by
-      match i with
-      | 0 => exact (congrArg _ stdSimplex.δ_one_eq_const).trans (SSet.comp_const _ _) |>.symm
-      | 1 => exact (congrArg _ stdSimplex.δ_zero_eq_const).trans (SSet.comp_const _ _) |>.symm
-    rw [← Category.assoc, lift_whiskerRight, Category.id_comp, hc, ← lift_whiskerLeft,
-      Category.assoc, ← uncurry_natural_left, stdSimplex.δ_comp_yonedaEquiv_symm, ← hd,
-      uncurry_functionSpaceVertex, lift_fst_assoc, SSet.yonedaEquiv_symm_comp]
-    rfl
-  exact homMk_comp_eq_of_square (h₀ 0 a g.src_eq.symm) (h₁ 0 x (SlicePullback.edge_app_zero e))
-    (h₁ 1 y (SlicePullback.edge_app_one e)) (h₀ 1 b g.tgt_eq.symm)
-
 /-- The path components of the value of a diagram of spaces at a vertex. -/
 private def componentsAt (x : K _⦋0⦌) :
     HomotopyCategory ((ihom K).obj spaces.{u}) ⥤ Type u :=
@@ -257,6 +227,19 @@ private theorem componentsAtEquiv_map {a b : K ⟶ spaces.{u}}
     rfl
   exact key (g.map (evalAtVertex x spaces.{u})) _ _ c
 
+/-- Every morphism of diagrams of spaces has a Čech nerve. -/
+theorem exists_isCechNerveOf_functorSpaces {F G : ((ihom K).obj spaces.{u}) _⦋0⦌} (f : Edge F G) :
+    ∃ V : AugmentedSimplicialObjectIn ((ihom K).obj spaces.{u}), IsCechNerveOf V f := by
+  let : ((ihom K).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
+  refine exists_isCechNerveOf_of_hasZeroTruncationLimits
+    (GroupoidResolution.hasZeroTruncationLimits_of_smallLimits fun J hJ D ↦ ?_) f
+  let : FunctorToTypes.Small.{u} J := fun d ↦ by
+    have := hJ d
+    exact @small_lift (J.obj d) this
+  exact exists_limitDiagram_functorSimplicialSet D fun a ↦ by
+    obtain ⟨c, hc, _, hLim⟩ := exists_limitDiagram_spaces (D ≫ evalAtVertex a spaces.{u})
+    exact ⟨c, hc, hLim⟩
+
 /-- **Effective epimorphisms of diagrams of spaces are detected pointwise.** No size condition on
 `K` is needed. The converse is `IsEffectiveEpimorphism.map_evalAtVertex`. -/
 theorem isEffectiveEpimorphism_functorSpaces_of_forall
@@ -264,14 +247,7 @@ theorem isEffectiveEpimorphism_functorSpaces_of_forall
     (h : ∀ x, IsEffectiveEpimorphism (f.map (evalAtVertex x spaces.{u}))) :
     IsEffectiveEpimorphism f := by
   let : ((ihom K).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
-  obtain ⟨V, hV⟩ := exists_isCechNerveOf_of_hasZeroTruncationLimits
-    (GroupoidResolution.hasZeroTruncationLimits_of_smallLimits fun J hJ D ↦ by
-      let : FunctorToTypes.Small.{u} J := fun d ↦ by
-        have := hJ d
-        exact @small_lift (J.obj d) this
-      exact exists_limitDiagram_functorSimplicialSet D fun a ↦ by
-        obtain ⟨c, hc, _, hLim⟩ := exists_limitDiagram_spaces (D ≫ evalAtVertex a spaces.{u})
-        exact ⟨c, hc, hLim⟩) f
+  obtain ⟨V, hV⟩ := exists_isCechNerveOf_functorSpaces f
   refine ⟨V, hV, ?_⟩
   unfold IsSimplicialResolution
   rw [augmentedSimplicialObjectConeEquiv_apply]
@@ -419,7 +395,7 @@ private theorem exists_discrete_quotient {K : SSet.{u + 1}} [K.Quasicategory]
       naturality := fun X Y f ↦ by
         obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom f
         exact (spacesπ₀.map_comp _ _).symm.trans ((congrArg spacesπ₀.map
-          (homMk_functionSpaceEdgeValue_naturality g e)).trans (spacesπ₀.map_comp _ _)) }
+          (functionSpaceEdgeValue_naturality g e)).trans (spacesπ₀.map_comp _ _)) }
   let Ψ := collapse γ
   obtain ⟨χ, hχ⟩ := exists_edge_setDiagram Ψ b (collapseMk γ)
   obtain ⟨τ, hτ⟩ := exists_edge_setDiagram Ψ t (collapsePoint γ _)
@@ -497,13 +473,6 @@ private theorem exists_isInfinityColimit_functorSpaces {J K : SSet.{u + 1}}
     [FunctorToTypes.Small.{u} J] (p : J ⟶ (ihom K).obj spaces.{u}) :
     ∃ c, IsInfinityColimit p c := by
   obtain ⟨q, hq, hc⟩ := exists_colimitDiagram_functorSpaces p
-  refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨q, hq⟩,
-    (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
-  rwa [Equiv.apply_symm_apply]
-
-private theorem exists_isInfinityColimit_spaces {J : SSet.{u + 1}} [FunctorToTypes.Small.{u} J]
-    (p : J ⟶ spaces.{u}) : ∃ c, IsInfinityColimit p c := by
-  obtain ⟨q, hq, hc⟩ := exists_colimitDiagram_spaces p
   refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨q, hq⟩,
     (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
   rwa [Equiv.apply_symm_apply]
@@ -648,11 +617,7 @@ theorem IsInfinityTopos.connectivityAmbient {X : SSet.{u + 1}}
   let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory := by
     obtain ⟨M, -, -⟩ := hAdj; exact M.sourceQuasicategory
   change PresheafAmbient.presheaves.{u, u + 1} C ≅ D at e
-  have he : IsLeftExact e.inv := by
-    let : D.op.Quasicategory := quasicategory_op
-    let : (PresheafAmbient.presheaves.{u, u + 1} C).op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.inv))
+  have he : IsLeftExact e.inv := isLeftExact_of_isIso e.inv
   refine connectivityAmbient_of_localization (K := K) (L := e.inv ≫ L) (R := R ≫ e.hom)
     (hAdj.of_endpointIso e.symm (Iso.refl X) (by simp) (by simp)) ?_ (he.comp hL)
   exact hR.comp ((SimplicialFunctor.isGeometricEquivalence_iff _).1

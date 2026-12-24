@@ -16,8 +16,9 @@ import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
 
 Let `f : C ⟶ D` be a functor of ∞-categories with a right adjoint `g`. Then `f` is fully faithful if
 and only if the unit `x ⟶ g(f(x))` is an equivalence for every object `x` of `C`. This is dual to
-the description of localizations by the counit, [HTT Remark
-5.2.7.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=385).
+the description by the counit of the localizations of [HTT Definition
+5.2.7.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=383), the functors with a fully
+faithful right adjoint.
 
 * `AdjunctionUnitTransformation.isFullyFaithful_iff_isIso_component`: the statement for a unit
   transformation.
@@ -53,7 +54,6 @@ private abbrev homMap {A B : SSet.{u}} (k : A ⟶ B) (x y : A _⦋0⦌) :=
   homotopyHomMap k (x := x) (y := y) rfl rfl
 
 omit [C.Quasicategory] [D.Quasicategory] in
-set_option backward.isDefEq.respectTransparency false in
 private theorem homMap_comp_geometricHomMap (η : AdjunctionUnitTransformation f g) (x y : C _⦋0⦌) :
     homMap f x y ≫ η.geometricHomMap x (f.app (op ⦋0⦌) y) =
       postHom (eVertex C x) (eEdge (η.component y)) := by

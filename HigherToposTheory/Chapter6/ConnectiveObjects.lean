@@ -29,15 +29,18 @@ an element of `WithBot (WithTop ℕ)`, so that `-1` and `∞` are included.
 ## Proofs
 
 HTT deduces the corollary from Proposition 6.5.1.12 and Lemma 6.5.1.2, so from properties of the
-truncation functors. Here only Proposition 6.5.1.16 is used. For two objects, `x × y ⟶ y` is a base
+truncation functors. Here Proposition 6.5.1.16 is used, with its
+two-out-of-three statements for composites. For two objects, `x × y ⟶ y` is a base
 change of `x ⟶ 1`, so it is `n`-connective, and so is its composite with `y ⟶ 1`. By induction, a
 finite family has an `n`-connective iterated pullback `Q` over the final object. Every family of
 morphisms from `w` to the members of the family factors through `Q` in the homotopy category. So the
 cone point of a product diagram is a retract of `Q`.
 
 For retracts, let `x ⟶ Q ⟶ x` be an identity, let `Q` be `(n + 1)`-connective, and let `x` be
-`n`-connective by induction. Then `x ⟶ Q` is `n`-connective, so its retraction `Q ⟶ x` is
-`(n + 1)`-connective, and hence `x` is `(n + 1)`-connective.
+`n`-connective by induction. Then `x ⟶ Q` is `n`-connective
+(`ConnectivityAmbient.isNConnective_of_comp_of_succ`), so its retraction `Q ⟶ x` is
+`(n + 1)`-connective (`ConnectivityAmbient.isNConnective_succ_of_comp`), and hence `x` is
+`(n + 1)`-connective.
 -/
 
 public section
@@ -92,7 +95,7 @@ theorem isNConnectiveObject_of_isFinal [C.Quasicategory] {t : C _⦋0⦌} (ht : 
     rw [HomotopyCategory.homMk_id]
     infer_instance) n⟩
 
-/-- Every object with a morphism to a final object is `(-1)`-connective. -/
+/-- If there is a final object, then every object is `(-1)`-connective. -/
 theorem isNConnectiveObject_bot {x t : C _⦋0⦌} (ht : IsFinal C t) : IsNConnectiveObject ⊥ x := by
   obtain ⟨e, he, he'⟩ := ht.exists_hom x
   exact ⟨t, Edge.mk e he he', ht, isNConnective_bot _⟩
