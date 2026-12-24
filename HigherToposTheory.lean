@@ -2057,6 +2057,7 @@ public import HigherToposTheory.Chapter6.LeftExactPresheafExtensions
 public import HigherToposTheory.Chapter6.AccessiblePresheafLocalizations
 public import HigherToposTheory.Chapter6.ColimitStableSubcategoryTopoi
 public import HigherToposTheory.Chapter7.GeometricMorphismImageTopos
+public import HigherToposTheory.Chapter7.GroupObjectMultiplication
 public import HigherToposTheory.Chapter5.PosetNerveCompactObjects
 public import HigherToposTheory.Chapter5.IndPosets
 public import HigherToposTheory.Chapter5.PostnikovTowers
