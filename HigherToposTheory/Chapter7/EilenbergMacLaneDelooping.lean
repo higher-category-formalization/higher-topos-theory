@@ -152,6 +152,12 @@ theorem loopGroupObject_forget (C : SSet.{u}) [C.Quasicategory]
     (pointedObjects C : SSet.{u}) ⟶ (pointedObjects C : SSet.{u}) :=
   loopGroupObject C hLimits ≫ (groupObjects _).ι ≫ simplicialObjectEvaluation _ 1
 
+/-- `Ωⁿ : C_* ⟶ C_*`. On `EM_n(C)` this is `π_n`: the value is an object of `EM_0(C)`. -/
+@[expose] def iteratedLoopObject (C : SSet.{u}) [C.Quasicategory]
+    (hL : GroupoidResolution.HasZeroTruncationLimits C) (n : ℕ) :
+    (pointedObjects C : SSet.{u}) ⟶ (pointedObjects C : SSet.{u}) :=
+  Nat.rec (𝟙 _) (fun _ F ↦ loopObject C hL ≫ F) n
+
 /-- Connected pointed objects are pointed objects. -/
 theorem connectedPointedObjects_le_pointedObjects (C : SSet.{u}) :
     connectedPointedObjects C ≤ pointedObjects C := by
