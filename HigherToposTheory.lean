@@ -1992,6 +1992,8 @@ public import HigherToposTheory.Chapter7.HomotopyVsCohomologicalDim
 public import HigherToposTheory.Chapter5.IndUniversalProperty
 public import HigherToposTheory.Chapter5.CompactPresheaves
 public import HigherToposTheory.Chapter5.CompactPresheafObjects
+public import HigherToposTheory.Chapter5.IndEquivalenceCriterion
+public import HigherToposTheory.Chapter5.IndAmbientEquivalenceCriterion
 public import HigherToposTheory.Chapter5.IndCompactMappingSpaces
 public import HigherToposTheory.Chapter5.TauCompactSmallLimits
 public import HigherToposTheory.Chapter6.SpacesDisjointCoproducts
