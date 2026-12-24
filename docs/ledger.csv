@@ -952,7 +952,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.5.6.27,Remark,5.5.6,518,500,refuted,,Hub #3225. The two-component BC₂ tower refutes the converse without a Postnikov pretower hypothesis.
 5.5.6.28,Proposition,5.5.6,518,500,planned,,
 5.5.7.1,Definition,5.5.7,519,501,planned,,
-5.5.7.2,Proposition,5.5.7,519,501,planned,,
+5.5.7.2,Proposition,5.5.7,519,501,proved,HigherToposTheory.AdjointKappaContinuity.isKappaCompactObject_map_of_isSmallKappaContinuous | HigherToposTheory.AdjointKappaContinuity.isSmallKappaContinuous_of_indObjects_preservesCompact | HigherToposTheory.AdjointKappaContinuity.isSmallKappaContinuous_of_preservesKappaCompactObjects | HigherToposTheory.AdjointKappaContinuity.isSmallKappaContinuous_iff_preservesKappaCompactObjects,Hub #4034. Both directions and combined equivalence proved unconditionally via corepresented test cones and Ind_κ evaluation.
 5.5.7.3,Corollary,5.5.7,519,501,refuted,,Hub #3298. For the identity localization of sets a countably infinite set is ℵ₁-compact but cannot be a retract of a finite set in (5).
 5.5.7.4,Corollary,5.5.7,520,502,refuted,,Hub #3300. At n = −1 the ω-compactness claims in (3) and (5) fail. See the subterminal-object and retract examples.
 5.5.7.5,Definition,5.5.7,521,503,planned,,
