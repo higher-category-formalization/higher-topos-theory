@@ -3,12 +3,16 @@ module
 public import HigherToposTheory.Chapter5.CoherentNerveHomFibers
 public import HigherToposTheory.Chapter1.CoherentTriangleHom
 import all HigherToposTheory.Chapter1.EnrichedOrdinalTail
+import all HigherToposTheory.Chapter5.CoherentNerveHomFibers
 import all HigherToposTheory.Chapter2.EnrichedCartesianSquares
 
 public section
 
 open CategoryTheory Limits MonoidalCategory Opposite SSet
 open EnrichedCategory
+open LeanFormalizations.Quasicategories
+  hiding rightMappingSpace rightMappingSpaceMap rightMappingSpaceHomEquiv
+    rightMappingSpace_kanComplex
 open LeanFormalizations.Quasicategories.RightMappingComparison (homMap homMap_comp)
 open scoped Simplicial CategoryTheory.Prod
 
@@ -272,6 +276,103 @@ private theorem face_zero_tetra : (T).map (SimplexCategory.δ (0 : Fin 4)) ≫ t
       rwa [congrArg SimplicialThickening.as (thinTriangle_obj ⟨⟨0⟩⟩)] at h
     · have h := right_mem_pathSet ((thinTriangle.map _ _).app (op ⦋k⦌) x) l
       rwa [congrArg SimplicialThickening.as (thinTriangle_obj ⟨⟨2⟩⟩)] at h
+
+/-! ### The homotopy of a triangle -/
+
+/-- The edge from the direct path to the path through the middle vertex. -/
+private abbrev middleEdge : (Δ[1] : SSet.{u}) ⟶
+    ((⟨⟨0⟩⟩ : (T).obj ⦋2⦌) ⟶[SSet.{u}] (⟨⟨2⟩⟩ : (T).obj ⦋2⦌)) :=
+  thickeningTriangleEdge (x := triangleOrdinalVertex 0) (y := triangleOrdinalVertex 1)
+    (z := triangleOrdinalVertex 2) (by decide +revert) (by decide +revert)
+
+private theorem one_mem_middleEdge {k : ℕ} (y : (Δ[1] : SSet.{u}) _⦋k⦌) (l : Fin (k + 1)) :
+    ⟨1⟩ ∈ pathSet (middleEdge.app (op ⦋k⦌) y) l ↔ y l = 1 := by
+  have h (m : Fin 2) : ⟨1⟩ ∈ pathSet (SSet.yonedaEquiv middleEdge.{u}) m ↔ m = 1 := by
+    fin_cases m
+    · refine iff_of_false ?_ (by simp)
+      rintro (h | h)
+      · exact absurd (congrArg ULift.down h) (by decide)
+      · exact absurd (congrArg ULift.down (Set.mem_singleton_iff.1 h)) (by decide)
+    · exact iff_of_true (Or.inl (Or.inr rfl)) rfl
+  exact h (y l)
+
+private theorem chain_middleEdge :
+    MixedPathQuotient.chain.{u} (0 : Fin 2) ≫ subdivisionLastVertex.app ⦋1⦌ ≫ middleEdge.{u} =
+      𝟙 _ := by
+  apply SSet.hom_ext
+  rintro ⟨⟨k⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro x
+  refine pathSet_ext fun l ↦ ?_
+  ext ⟨t⟩
+  let y := (subdivisionLastVertex.app ⦋1⦌).app (op ⦋k⦌)
+    ((MixedPathQuotient.chain (0 : Fin 2)).app (op ⦋k⦌) x)
+  change _ ∈ pathSet (middleEdge.app (op ⦋k⦌) y) l ↔ _ ∈ pathSet x l
+  fin_cases t
+  · exact iff_of_true (left_mem_pathSet _ l) (left_mem_pathSet _ l)
+  · refine (one_mem_middleEdge y l).trans (Iff.trans ?_
+      (MixedPathQuotient.mem_prefix (Functor.obj (C := Fin (k + 1)) (D := MixedPathQuotient.pt.{u} (0 : Fin 2) ⟶ MixedPathQuotient.tip 1) x l) 1))
+    let s := MixedPathQuotient.pathPrefix (Functor.obj (C := Fin (k + 1)) (D := MixedPathQuotient.pt.{u} (0 : Fin 2) ⟶ MixedPathQuotient.tip 1) x l)
+    change (Finset.max' (α := ULift.{u} (Fin 2)) s.finset s.nonempty).down = 1 ↔ _
+    constructor
+    · intro h
+      have h' := Finset.max'_mem (α := ULift.{u} (Fin 2)) s.finset s.nonempty
+      rwa [show Finset.max' (α := ULift.{u} (Fin 2)) s.finset s.nonempty = ⟨1⟩ from
+        ULift.down_injective h] at h'
+    · intro h
+      exact le_antisymm (Fin.le_last _) (Finset.le_max' (α := ULift.{u} (Fin 2)) s.finset _ h)
+  · exact iff_of_true (right_mem_pathSet _ l) (right_mem_pathSet _ l)
+
+private theorem projection_middleEdge {X : SSet.{u}}
+    (g : ((⟨⟨0⟩⟩ : (T).obj ⦋2⦌) ⟶[SSet.{u}] (⟨⟨2⟩⟩ : (T).obj ⦋2⦌)) ⟶ X) :
+    weightZeroLeg 1 ≫ (rightMappingCoherentWeightProjection coherentRealizationObjectsIso
+      coherentRealizationStdSimplexIso coherentRightMapping_preserves).app ⦋1⦌ ≫ middleEdge ≫ g =
+        g := by
+  have h₂ := rightMappingCoherentWeightProjection_mixed coherentRealizationObjectsIso.{u}
+    coherentRealizationStdSimplexIso coherentRightMapping_preserves (0 : Fin 2)
+  have h₃ := congrArg (· ≫ g) chain_middleEdge.{u}
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ middleEdge ≫ g) h₂).trans ?_)
+  exact (Category.assoc _ _ _).trans (h₃.trans (Category.id_comp g))
+
+/-- The homotopy of a triangle of a coherent nerve. A simplicial functor `G` from the thickening of
+the triangle to `A` has an arrow from `G(0)` to `G(2)` and a composite through `G(1)`. This is the
+edge of `Hom(G(0), G(2))` from the first to the second. -/
+def triangleHomotopy {A : SmallSimplicialCategory.{u}} (G : (T).obj ⦋2⦌ ⟶ A) {a c : A}
+    (ha : G.obj ⟨⟨0⟩⟩ = a) (hc : G.obj ⟨⟨2⟩⟩ = c) : (Δ[1] : SSet.{u}) ⟶ (a ⟶[SSet.{u}] c) :=
+  middleEdge ≫ homMap G ha hc
+
+variable {A : SmallSimplicialCategory.{u}}
+
+local notation "ν" => coherentNerveVertex
+
+private theorem weightZeroLeg_mate {X : SSet.{u}} (κ : (Δ[1] : SSet.{u}) ⟶ X) :
+    rightMappingSingularSimplexEquiv coherentRealizationObjectsIso X ⦋1⦌ (SSet.yonedaEquiv
+        (κ ≫ (projectionMate coherentRightMappingAdjunction coherentRightMappingProjection).app X)) =
+      (rightMappingCoherentWeightProjection coherentRealizationObjectsIso
+        coherentRealizationStdSimplexIso coherentRightMapping_preserves).app ⦋1⦌ ≫ κ := by
+  have h := rightMappingRealizationProjection_mate_app coherentRealizationObjectsIso.{u}
+    coherentRealizationStdSimplexIso coherentRightMapping_preserves (SSet.yonedaEquiv κ)
+  rw [Equiv.symm_apply_apply] at h
+  refine Eq.trans ?_ h
+  rw [← coherentRightMappingProjection_eq]
+  exact congrArg _ (SSet.yonedaEquiv_comp _ _)
+
+/-- An edge of a right mapping space of the coherent nerve is given by a triangle whose first edge is
+degenerate. The canonical map from the enriched Hom sends the homotopy of this triangle to the given
+edge. -/
+private theorem triangleHomotopy_homToNerve {a c : A}
+    (t : (Δ[1] : SSet.{u}) ⟶ HigherToposTheory.rightMappingSpace (ν a) (ν c)) :
+    triangleHomotopy (coneFunctor a c t) (coneFunctor_zero a c t) (coneFunctor_last a c t) ≫
+      homToNerve a c = t := by
+  rw [← cancel_mono (coherentNerveRightMappingIsoOfObjects a c).hom, Category.assoc, homToNerve,
+    Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  apply SSet.yonedaEquiv.injective
+  apply (rightMappingSingularSimplexEquiv coherentRealizationObjectsIso _ ⦋1⦌).injective
+  have := epi_weightZeroLeg.{u} 1
+  apply (cancel_epi (weightZeroLeg 1)).1
+  rw [weightZeroLeg_mate, SSet.yonedaEquiv_comp,
+    coherentNerveRightMappingIsoOfObjects_coneFunctor]
+  exact projection_middleEdge _
 
 end
 
