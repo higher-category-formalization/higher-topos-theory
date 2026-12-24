@@ -277,6 +277,41 @@ private theorem face_zero_tetra : (T).map (SimplexCategory.δ (0 : Fin 4)) ≫ t
     · have h := right_mem_pathSet ((thinTriangle.map _ _).app (op ⦋k⦌) x) l
       rwa [congrArg SimplicialThickening.as (thinTriangle_obj ⟨⟨2⟩⟩)] at h
 
+private theorem inL_tetra : (T).map (inL₁ 1) ≫ tetra.{u} =
+    (T).map (SimplexCategory.σ (0 : Fin 1) ≫ inL₁ 0) := by
+  refine thickening_functor_ext (fun ⟨⟨i⟩⟩ ↦ ?_) fun ⟨⟨i⟩⟩ ⟨⟨j⟩⟩ k x l ↦ ?_
+  · fin_cases i <;> rfl
+  · refine (pathSet_eq_pair (a := 0) (b := 0) ?_ ?_ (Nat.zero_le _) _ l).trans
+      (pathSet_eq_pair (a := 0) (b := 0) ?_ ?_ (Nat.zero_le _) _ l).symm
+    · fin_cases i <;> rfl
+    · fin_cases j <;> rfl
+    · fin_cases i <;> rfl
+    · fin_cases j <;> rfl
+
+private theorem inR_tetra : (T).map (inR₁ 1) ≫ tetra.{u} = (T).map (inR₁ 0) := by
+  refine thickening_functor_ext (fun ⟨⟨i⟩⟩ ↦ ?_) fun ⟨⟨i⟩⟩ ⟨⟨j⟩⟩ k x l ↦ ?_
+  · fin_cases i <;> rfl
+  · refine (pathSet_eq_pair (a := ⟨i.val + 1, by change _ < 3; have : i.val < 2 := i.isLt; omega⟩) (b := ⟨j.val + 1, by change _ < 3; have : j.val < 2 := j.isLt; omega⟩) ?_ ?_ (by change j.val + 1 ≤ i.val + 1 + 1; have : j.val < 2 := j.isLt; omega) _ l).trans
+      (pathSet_eq_pair ?_ ?_ (by change j.val + 1 ≤ i.val + 1 + 1; have : j.val < 2 := j.isLt; omega) _ l).symm
+    · fin_cases i <;> rfl
+    · fin_cases j <;> rfl
+    · fin_cases i <;> rfl
+    · fin_cases j <;> rfl
+
+private theorem face_one_eq : AugmentedSimplexCategory.tensorHomOf (SimplexCategory.δ (1 : Fin 2))
+    (𝟙 ⦋1⦌) = SimplexCategory.δ (1 : Fin 4) := by
+  ext i : 3
+  fin_cases i <;> rfl
+
+private theorem face_zero_eq : AugmentedSimplexCategory.tensorHomOf (SimplexCategory.δ (0 : Fin 2))
+    (𝟙 ⦋1⦌) = SimplexCategory.δ (0 : Fin 4) := by
+  ext i : 3
+  fin_cases i <;> rfl
+
+private theorem targetFace_one_eq : targetFace 1 = SimplexCategory.δ (2 : Fin 4) := by
+  ext i : 3
+  fin_cases i <;> rfl
+
 /-! ### The homotopy of a triangle -/
 
 /-- The edge from the direct path to the path through the middle vertex. -/
@@ -343,6 +378,40 @@ def triangleHomotopy {A : SmallSimplicialCategory.{u}} (G : (T).obj ⦋2⦌ ⟶ 
 
 variable {A : SmallSimplicialCategory.{u}}
 
+private theorem triangleHomotopy_face_two (G : (T).obj ⦋2⦌ ⟶ A) {a c : A}
+    (ha : G.obj ⟨⟨0⟩⟩ = a) (hc : G.obj ⟨⟨2⟩⟩ = c) :
+    triangleHomotopy (((T).map (SimplexCategory.δ (2 : Fin 4)) ≫ tetra) ≫ G) ha hc =
+      triangleHomotopy G ha hc := by
+  have h : middleEdge ≫ homMap ((T).map (SimplexCategory.δ (2 : Fin 4)) ≫ tetra.{u})
+      (a := ⟨⟨0⟩⟩) (b := ⟨⟨2⟩⟩) (c := ⟨⟨0⟩⟩) (d := ⟨⟨2⟩⟩) rfl rfl = middleEdge := by
+    apply SSet.hom_ext
+    rintro ⟨⟨k⟩⟩
+    apply ConcreteCategory.hom_ext
+    intro y
+    refine pathSet_ext fun l ↦ ?_
+    ext ⟨t⟩
+    fin_cases t
+    · exact iff_of_true (left_mem_pathSet _ l) (left_mem_pathSet _ l)
+    · have e₁ : ∀ s : Fin 3, (SimplexCategory.σ (0 : Fin 3)).toOrderHom
+          ((SimplexCategory.δ (2 : Fin 4)).toOrderHom s) ≠ 1 := by decide
+      have e₂ : ∀ s : Fin 3, (SimplexCategory.δ (2 : Fin 4)).toOrderHom s = 1 → s = 1 := by decide
+      have key (I : Set (ULift.{u} (Fin 3))) (h₂ : ⟨2⟩ ∈ I) :
+          ⟨1⟩ ∈ (firstCollapse '' ((SimplexCategory.δ (2 : Fin 4)).toOrderHom.uliftMap '' I) ∪
+            {t | t = ⟨1⟩ ∧ ⟨1⟩ ∈ ((SimplexCategory.δ (2 : Fin 4)).toOrderHom.uliftMap '' I) ∧
+              ⟨3⟩ ∈ ((SimplexCategory.δ (2 : Fin 4)).toOrderHom.uliftMap '' I)}) ↔ ⟨1⟩ ∈ I := by
+        constructor
+        · rintro (⟨_, ⟨⟨s⟩, -, rfl⟩, h⟩ | ⟨-, ⟨⟨s⟩, hs, h⟩, -⟩)
+          · exact absurd (congrArg ULift.down h) (e₁ s)
+          · obtain rfl := e₂ s (congrArg ULift.down h)
+            exact hs
+        · exact fun h ↦ Or.inr ⟨rfl, ⟨_, h, rfl⟩, ⟨_, h₂, rfl⟩⟩
+      exact key _ (right_mem_pathSet (middleEdge.app (op ⦋k⦌) y) l)
+    · exact iff_of_true (right_mem_pathSet _ l) (right_mem_pathSet _ l)
+  have h' := homMap_comp (F := (T).map (SimplexCategory.δ (2 : Fin 4)) ≫ tetra.{u}) (G := G) rfl
+    (a := ⟨⟨0⟩⟩) (b := ⟨⟨2⟩⟩) (c := ⟨⟨0⟩⟩) (d := ⟨⟨2⟩⟩) rfl rfl ha hc ha hc
+  refine (congrArg (middleEdge ≫ ·) h').symm.trans ?_
+  exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ homMap G ha hc) h)
+
 local notation "ν" => coherentNerveVertex
 
 private theorem weightZeroLeg_mate {X : SSet.{u}} (κ : (Δ[1] : SSet.{u}) ⟶ X) :
@@ -373,6 +442,125 @@ private theorem triangleHomotopy_homToNerve {a c : A}
   rw [weightZeroLeg_mate, SSet.yonedaEquiv_comp,
     coherentNerveRightMappingIsoOfObjects_coneFunctor]
   exact projection_middleEdge _
+
+/-! ### The tetrahedron of a point of the postcomposition space -/
+
+section
+
+variable {a b c : A} {u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)}
+
+/-- The simplicial functor of the triangle given by a point of the postcomposition space. -/
+def postcompositionTriangle (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    (T).obj ⦋2⦌ ⟶ A :=
+  SSet.yonedaEquiv ((simplicialJoinStdIso 0 1).inv ≫ (simplicialOvercategoryFiberHomEquiv _ _ _ t).val)
+
+/-- The simplex of the coherent nerve given by a simplicial functor. -/
+private def simplexOf {n : SimplexCategory} (G : (T).obj n ⟶ A) :
+    stdSimplex.obj n ⟶ simplicialNerveFunctor.obj A :=
+  (SSet.yonedaEquiv (X := simplicialNerveFunctor.obj A)).symm G
+
+private theorem yonedaEquiv_simplexOf {n : SimplexCategory} (G : (T).obj n ⟶ A) :
+    SSet.yonedaEquiv (simplexOf G) = G :=
+  (SSet.yonedaEquiv (X := simplicialNerveFunctor.obj A)).apply_symm_apply G
+
+private theorem map_simplexOf {m n : SimplexCategory} (k : m ⟶ n) (G : (T).obj n ⟶ A) :
+    stdSimplex.map k ≫ simplexOf G = simplexOf ((T).map k ≫ G) := by
+  apply SSet.yonedaEquiv.injective
+  rw [nerveYoneda_pre, yonedaEquiv_simplexOf, yonedaEquiv_simplexOf]
+
+private theorem simplexOf_triangle (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    simplexOf (postcompositionTriangle t) =
+      (join₁ 0).inv ≫ (simplicialOvercategoryFiberHomEquiv _ _ _ t).val :=
+  SSet.yonedaEquiv.symm_apply_apply _
+
+private theorem triangle_left (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    stdSimplex.map (inL₁ 0) ≫ simplexOf (postcompositionTriangle t) = SSet.const (ν a) := by
+  have h : stdSimplex.map (inL₁ 0) ≫ (join₁ 0).inv = simplicialJoinInl (Δ[0] : SSet.{u}) Δ[1] := by
+    rw [← HigherToposTheory.simplicialJoinStdIso_inl, Category.assoc, Iso.hom_inv_id,
+      Category.comp_id]
+  rw [simplexOf_triangle, ← Category.assoc, h]
+  exact (simplicialOvercategoryFiberHomEquiv _ _ _ t).property.1
+
+private theorem triangle_right (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    stdSimplex.map (inR₁ 0) ≫ simplexOf
+      (postcompositionTriangle t) = (coherentNerveEdgeOfPoint u).val := by
+  have h : stdSimplex.map (inR₁ 0) ≫ (join₁ 0).inv = simplicialJoinInr (Δ[0] : SSet.{u}) Δ[1] := by
+    rw [← HigherToposTheory.simplicialJoinStdIso_inr, Category.assoc, Iso.hom_inv_id,
+      Category.comp_id]
+  rw [simplexOf_triangle, ← Category.assoc, h]
+  exact (simplicialOvercategoryFiberHomEquiv _ _ _ t).property.2
+
+/-- The edge of the postcomposition space given by the tetrahedron of a triangle. -/
+private def tetraEdge (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    (Δ[1] : SSet.{u}) ⟶ PostcompositionSpace a u :=
+  (simplicialOvercategoryFiberHomEquiv _ _ _).symm
+    ⟨(join₁ 1).hom ≫ simplexOf (tetra ≫ postcompositionTriangle t), by
+      rw [← Category.assoc, HigherToposTheory.simplicialJoinStdIso_inl, map_simplexOf,
+        ← Category.assoc, inL_tetra, ← map_simplexOf, Functor.map_comp, Category.assoc,
+        triangle_left, SSet.comp_const, SSet.comp_const], by
+      rw [← Category.assoc, HigherToposTheory.simplicialJoinStdIso_inr, map_simplexOf,
+        ← Category.assoc, inR_tetra, ← map_simplexOf, triangle_right]⟩
+
+private theorem join_restrict_left (i : Fin 2) :
+    simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[1] : SSet.{u})) ≫ (join₁ 1).hom =
+      (join₁ 0).hom ≫ stdSimplex.map (AugmentedSimplexCategory.tensorHomOf
+        (SimplexCategory.δ i) (𝟙 ⦋1⦌)) := by
+  have h := HigherToposTheory.simplicialJoinStdIso_naturality.{u} (SimplexCategory.δ i) (𝟙 ⦋1⦌)
+  rw [CategoryTheory.Functor.map_id] at h
+  exact h
+
+private theorem δ_tetraEdge_val (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) (i : Fin 2) :
+    (simplicialOvercategoryFiberHomEquiv _ _ _ (stdSimplex.δ i ≫ tetraEdge t)).val =
+      (join₁ 0).hom ≫ simplexOf (((T).map (AugmentedSimplexCategory.tensorHomOf
+        (SimplexCategory.δ i) (𝟙 ⦋1⦌)) ≫ tetra) ≫ postcompositionTriangle t) := by
+  rw [simplicialOvercategoryFiberHomEquiv_naturality, tetraEdge, Equiv.apply_symm_apply,
+    ← Category.assoc, join_restrict_left, Category.assoc, map_simplexOf, Category.assoc]
+
+private theorem δ_one_tetraEdge (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    stdSimplex.δ (1 : Fin 2) ≫ tetraEdge t = t := by
+  apply simplicialOvercategoryFiber_hom_ext
+  rw [δ_tetraEdge_val, face_one_eq, face_one_tetra]
+  refine (congrArg (fun G ↦ (join₁ 0).hom ≫ simplexOf G) (Category.id_comp _)).trans ?_
+  rw [simplexOf_triangle, Iso.hom_inv_id_assoc]
+
+private theorem coneFunctor_tetraEdge (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    coneFunctor a c (tetraEdge t ≫ postcompositionTarget a u) =
+      ((T).map (SimplexCategory.δ (2 : Fin 4)) ≫ tetra) ≫ postcompositionTriangle t := by
+  have h : (coneProbe a c (tetraEdge t ≫ postcompositionTarget a u)).val =
+      simplicialJoinBifunctor.map (𝟙 _ ×ₘ stdSimplex.δ (0 : Fin 2)) ≫ (join₁ 1).hom ≫
+        simplexOf (tetra ≫ postcompositionTriangle t) := by
+    rw [coneProbe, rightMappingSpaceHomEquiv_val, simplicialOvercategoryFiberHomEquiv_restrict,
+      tetraEdge, Equiv.apply_symm_apply]
+  change SSet.yonedaEquiv ((join₀ 1).inv ≫ (coneProbe a c _).val) = _
+  rw [h, ← Category.assoc (simplicialJoinBifunctor.map _) (join₁ 1).hom, join_restrict,
+    ← Category.assoc, Iso.inv_hom_id_assoc, nerveYoneda_pre, ← targetFace_one_eq,
+    yonedaEquiv_simplexOf, Category.assoc]
+
+theorem postcompositionTriangle_zero (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    (postcompositionTriangle t).obj ⟨⟨0⟩⟩ = a := by
+  have h := congrArg (fun F : (T).obj ⦋2⦌ ⟶ A ↦ F.obj ⟨⟨0⟩⟩) (coneFunctor_tetraEdge t)
+  exact h.symm.trans (coneFunctor_zero _ _ _)
+
+theorem postcompositionTriangle_two (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    (postcompositionTriangle t).obj ⟨⟨2⟩⟩ = c := by
+  have h := congrArg (fun F : (T).obj ⦋2⦌ ⟶ A ↦ F.obj ⟨⟨2⟩⟩) (coneFunctor_tetraEdge t)
+  exact h.symm.trans (coneFunctor_last _ _ _)
+
+private theorem tetraEdge_target (t : (Δ[0] : SSet.{u}) ⟶ PostcompositionSpace a u) :
+    tetraEdge t ≫ postcompositionTarget a u =
+      triangleHomotopy (postcompositionTriangle t) (postcompositionTriangle_zero t)
+        (postcompositionTriangle_two t) ≫ homToNerve a c := by
+  rw [← triangleHomotopy_homToNerve (tetraEdge t ≫ postcompositionTarget a u),
+    ← triangleHomotopy_face_two (postcompositionTriangle t)]
+  congr 1
+  have key {G G' : (T).obj ⦋2⦌ ⟶ A} (h : G = G') (h₀ : G.obj ⟨⟨0⟩⟩ = a) (h₀' : G'.obj ⟨⟨0⟩⟩ = a)
+      (h₂ : G.obj ⟨⟨2⟩⟩ = c) (h₂' : G'.obj ⟨⟨2⟩⟩ = c) :
+      triangleHomotopy G h₀ h₂ = triangleHomotopy G' h₀' h₂' := by
+    subst h
+    rfl
+  exact key (coneFunctor_tetraEdge t) _ _ _ _
+
+end
 
 end
 
