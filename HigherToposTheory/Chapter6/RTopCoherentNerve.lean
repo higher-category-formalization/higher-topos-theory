@@ -117,7 +117,8 @@ theorem range_nerve_rTopInclusion :
       (h₀ : (largeCatInfinity.{u}).δ 0 e ∈ rTop.{u}.obj (op ⦋0⦌)) : e ∈ rTop.{u}.obj (op ⦋1⦌) ↔
       rTopSubcategory.{u}.IsArrow e := by
     refine (edge_mem_rTop_iff (v := ⟨_, h₁⟩) (w := ⟨_, h₀⟩) (Edge.mk' e)).trans ?_
-    refine (isGeometricMorphism_iff_isRightGeometricMorphism ((mem_rTop_vertex_iff_isInfinityTopos _).1 h₁)
+    refine (isGeometricMorphism_iff_isRightGeometricMorphism
+      ((mem_rTop_vertex_iff_isInfinityTopos _).1 h₁)
       ((mem_rTop_vertex_iff_isInfinityTopos _).1 h₀) _).symm.trans ?_
     refine Iff.trans ?_ (iff_of_eq (congrArg rTopSubcategory.{u}.IsArrow
       (Equiv.apply_symm_apply SSet.yonedaEquiv e)))
