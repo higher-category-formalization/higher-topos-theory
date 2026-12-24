@@ -22,9 +22,9 @@ printed p. 728): Lemmas 7.2.2.10 and 7.2.2.11 give an equivalence
   `loopGroupObject` (`eilenbergMacLaneToGroupObjects_ι`). Here `Grp(EM_m(C))` consists of the group
   objects of the ∞-category `EM_m(C)`. Its value in degree `1` is the loop object
   (`eilenbergMacLaneToGroupObjects_evaluation`).
-- `ConnectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects` and
-  `IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects`: this functor is a
-  categorical equivalence if every groupoid object is effective (HTT Theorem 6.1.0.6).
+- `ConnectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects`: this functor is a
+  categorical equivalence if every groupoid object of `C` is effective. This holds in an ∞-topos by
+  HTT Theorem 6.1.0.6; see `HigherToposTheory.Chapter7.EilenbergMacLaneClassification`.
 - `isIso_groupObjectsEilenbergMacLaneComparison`: `Grp(EM_m(C))` is isomorphic to the full
   subcategory `eilenbergMacLaneGroupObjects C m` of `Grp(C_*)` used for Lemma 7.2.2.11 (2). By
   Corollary 7.2.2.6 a simplicial object of `EM_m(C)` is a group object there if and only if it is
@@ -151,6 +151,12 @@ theorem loopGroupObject_forget (C : SSet.{u}) [C.Quasicategory]
     (hLimits : GroupoidResolution.HasZeroTruncationLimits C) :
     (pointedObjects C : SSet.{u}) ⟶ (pointedObjects C : SSet.{u}) :=
   loopGroupObject C hLimits ≫ (groupObjects _).ι ≫ simplicialObjectEvaluation _ 1
+
+/-- `Ωⁿ : C_* ⟶ C_*`. On `EM_n(C)` this is `π_n`: the value is an object of `EM_0(C)`. -/
+@[expose] def iteratedLoopObject (C : SSet.{u}) [C.Quasicategory]
+    (hL : GroupoidResolution.HasZeroTruncationLimits C) (n : ℕ) :
+    (pointedObjects C : SSet.{u}) ⟶ (pointedObjects C : SSet.{u}) :=
+  Nat.rec (𝟙 _) (fun _ F ↦ loopObject C hL ≫ F) n
 
 /-- Connected pointed objects are pointed objects. -/
 theorem connectedPointedObjects_le_pointedObjects (C : SSet.{u}) :
@@ -497,15 +503,6 @@ theorem eilenbergMacLaneToGroupObjects_evaluation {C : SSet.{u}} (hC : Connectiv
     ← Category.assoc (groupObjects _).ι, ← Category.assoc, eilenbergMacLaneToGroupObjects_ι]
   simp only [Category.assoc]
   rfl
-
-/-- The inductive step of **HTT Proposition 7.2.2.12** in an ∞-topos, with effectiveness of
-groupoid objects (HTT Theorem 6.1.0.6) as the hypothesis `hEffective`. -/
-theorem IsInfinityTopos.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects
-    {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
-    (hEffective : ∀ U : SimplicialObjectIn X, IsGroupoidObject U → IsEffectiveGroupoid U)
-    (m : ℕ) : SimplicialMap.IsCategoricalEquivalence
-      (eilenbergMacLaneToGroupObjects hX.connectivityAmbient m) :=
-  hX.connectivityAmbient.isCategoricalEquivalence_eilenbergMacLaneToGroupObjects hEffective m
 
 end
 

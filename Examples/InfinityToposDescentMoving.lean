@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
+import HigherToposTheory.Chapter5.PresheafSlices
 import all Examples.GeometricMorphismHomotopyDimension
 import all Examples.OriginalArrowPushoutMoving
 
@@ -83,7 +84,7 @@ private theorem presheavesTopos₂ :
   · rw [e.hom_inv_id]
     refine ⟨inferInstance, inferInstance, Cardinal.isRegular_aleph0, ?_, ?_⟩
     · intro K _ _ d
-      exact presheaves_admitsSmallColimits.{0, 2} (Δ[1] : SSet.{0}) d
+      exact admitsSmallColimits_presheaves.{0, 2} (Δ[1] : SSet.{0}) d
     · intro K _ _ c hc
       exact (congrArg (IsColimitDiagram (K := K)) (Category.comp_id c)).mpr hc
 
