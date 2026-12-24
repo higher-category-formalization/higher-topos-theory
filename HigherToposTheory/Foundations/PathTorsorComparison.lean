@@ -128,6 +128,7 @@ theorem exists_iso_isMonHom_of_loop_action (p : H ⥤ B) (L : B ⥤ H) (ε : L �
     (fun f g ↦ hcoc _ f g)
   exact ⟨e, he⟩
 
+omit [CartesianMonoidalCategory B] in
 /-- **The left adjoint of the fibre functor.** Let `E w` be naturally the source of a product `D w`
 of `v` and `w` in `H`, and let every object of `B` be the image under `p` of an object with a
 morphism to `v`. In the presence of the action `ρ` the functor `E` has a left adjoint `L`, a section
@@ -139,10 +140,8 @@ theorem exists_adjunction_of_loop_action (p : H ⥤ B)
     (hD : ∀ w, Nonempty (IsLimit (BinaryFan.mk (π w) (κ.app w)))) (m : D ⋙ p ≅ E)
     (hsurj : ∀ T : B, ∃ d : H, Nonempty (d ⟶ v) ∧ Nonempty (p.obj d ≅ T))
     (ρ : ∀ {d : H}, (d ⟶ W) → (d ⟶ d))
-    (hρ_mul : ∀ {d} (a b : d ⟶ W), ρ (a * b) = ρ a ≫ ρ b)
     (hρ_one : ∀ d : H, ρ (1 : d ⟶ W) = 𝟙 d)
     (hρ_map : ∀ {d} (a : d ⟶ W), p.map (ρ a) = 𝟙 _)
-    (hρ_comp : ∀ {d d'} (f : d' ⟶ d) (a : d ⟶ W), ρ (f ≫ a) ≫ f = f ≫ ρ a)
     (hρ_bij : ∀ {d} (o : d ⟶ v), Function.Bijective fun a : d ⟶ W ↦ ρ a ≫ o)
     (hρ_eq : ∀ {d y} (h h' : d ⟶ y), p.map h = p.map h' → ∃ a : d ⟶ W, h' = ρ a ≫ h)
     (hlift : ∀ {d y : H} (_ : d ⟶ v) (_ : y ⟶ v) (h : p.obj d ⟶ p.obj y), ∃ h', p.map h' = h) :
@@ -250,8 +249,8 @@ theorem exists_iso_isMonHom_of_loop_action' (p : H ⥤ B)
     (hi : (p.map d₀ ≫ i.hom) * (p.map d₂ ≫ i.hom) = p.map d₁ ≫ i.hom) :
     letI := E.monObjObj W
     ∃ e : E.obj W ≅ N, IsMonHom e.hom := by
-  obtain ⟨L, ε, adj, o, ho⟩ := exists_adjunction_of_loop_action p D κ π hπ hD m hsurj ρ hρ_mul
-    hρ_one hρ_map hρ_comp hρ_bij hρ_eq hlift
+  obtain ⟨L, ε, adj, o, ho⟩ := exists_adjunction_of_loop_action p D κ π hπ hD m hsurj ρ hρ_one
+    hρ_map hρ_bij hρ_eq hlift
   exact exists_iso_isMonHom_of_loop_action p L ε adj o ho ρ hρ_mul hρ_one hρ_map hρ_comp hρ_bij hρ_eq
     hlift hU₁ h₀ h₁ hU₂ i hi
 
@@ -280,8 +279,8 @@ theorem exists_iso_mul_faces_of_loop_action (p : H ⥤ B)
     (∃ i : p.obj U₁ ≅ E.obj W,
       (p.map d₀ ≫ i.hom) * (p.map d₂ ≫ i.hom) = p.map d₁ ≫ i.hom) ∧
     ∀ {T : B} (a b : T ⟶ p.obj U₁), ∃ c : T ⟶ p.obj U₂, c ≫ p.map d₂ = a ∧ c ≫ p.map d₀ = b := by
-  obtain ⟨L, ε, adj, o, ho⟩ := exists_adjunction_of_loop_action p D κ π hπ hD m hsurj ρ hρ_mul
-    hρ_one hρ_map hρ_comp hρ_bij hρ_eq hlift
+  obtain ⟨L, ε, adj, o, ho⟩ := exists_adjunction_of_loop_action p D κ π hπ hD m hsurj ρ hρ_one
+    hρ_map hρ_bij hρ_eq hlift
   let _ : GrpObj (E.obj W) := E.grpObjObj
   let pair {d : H} (f g : d ⟶ v) : d ⟶ U₁ := hU₁.lift (BinaryFan.mk f g)
   have pair₀ {d : H} (f g : d ⟶ v) : pair f g ≫ p₀ = f := hU₁.fac _ ⟨.left⟩
@@ -308,14 +307,6 @@ theorem exists_iso_mul_faces_of_loop_action (p : H ⥤ B)
   have hr_bij {T : B} (f : L.obj T ⟶ v) :
       Function.Bijective fun a : T ⟶ E.obj W ↦ r a ≫ f :=
     (hρ_bij f).comp (adj.homEquiv T W).symm.bijective
-  have hr_one (T : B) : r (1 : T ⟶ E.obj W) = 𝟙 _ := by
-    obtain ⟨a, ha⟩ := (hr_bij (o T)).2 (r (1 : T ⟶ E.obj W) ≫ o T)
-    have h : (adj.homEquiv T W).symm (1 : T ⟶ E.obj W) = 1 := by
-      have := homEquiv_symm_mul adj (W := W) (1 : T ⟶ E.obj W) 1
-      rw [mul_one] at this
-      exact left_eq_mul.1 this
-    dsimp only [r]
-    rw [h, hρ_one]
   have hΨ_act {T : B} (a : T ⟶ E.obj W) (f g : L.obj T ⟶ v) :
       Ψ (r a ≫ f) (r a ≫ g) = Ψ f g := by
     dsimp only [Ψ, r]

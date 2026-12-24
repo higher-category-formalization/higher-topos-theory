@@ -2082,6 +2082,7 @@ public import HigherToposTheory.Chapter6.AccessiblePresheafLocalizations
 public import HigherToposTheory.Chapter6.ColimitStableSubcategoryTopoi
 public import HigherToposTheory.Chapter7.GeometricMorphismImageTopos
 public import HigherToposTheory.Chapter7.GroupObjectMultiplication
+public import HigherToposTheory.Chapter7.CechNerveGroupNaturality
 public import HigherToposTheory.Chapter7.CechNerveSliceLift
 public import HigherToposTheory.Chapter7.CechNerveSliceFaces
 public import HigherToposTheory.Chapter7.LoopGroupComparison

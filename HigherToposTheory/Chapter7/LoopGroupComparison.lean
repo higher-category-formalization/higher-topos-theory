@@ -21,6 +21,8 @@ structures on the loop object of `x` at `e`. One is the fibre over `e` of the gr
 `x ^ S¹ ⟶ x` of the slice, whose multiplication is that of the fundamental groups of the spaces
 of morphisms to `x`. The other is given by the face maps of the Čech nerve of `e`.
 
+- `IsCechNerveOf.hasFaceMultiplication_cotensorEvaluation`: the multiplication of the first group is
+  given by the face maps of the Čech nerve.
 - `IsCechNerveOf.exists_iso_cotensorEvaluation`: the two group objects of the homotopy category of
   `C` are isomorphic.
 -/
@@ -75,12 +77,11 @@ private theorem nonempty_iso_overcategoryVertex {s x : C _⦋0⦌} (hs : IsFinal
   have : IsIso l := isIso_of_mono_of_isSplitEpi l
   exact ⟨asIso l⟩
 
-/-- **The fundamental group and the Čech nerve of a point.** Let `W` be a Čech nerve of `e : s ⟶ x`,
-where `s` is final. Let `N` be a group object of the homotopy category with an isomorphism `W₁ ≅ N`
-under which the multiplication is the face map `d₁`, where `W₂` is the product of two copies of `W₁`
-by `d₀` and `d₂`. Then `N` is isomorphic to the pullback along `e` of the group object
-`x ^ S¹ ⟶ x`. -/
-theorem IsCechNerveOf.exists_iso_cotensorEvaluation
+/-- **The fundamental group and the faces of the Čech nerve of a point.** Let `W` be a Čech nerve of
+`e : s ⟶ x`, where `s` is final. There is an isomorphism of `W₁` with the pullback along `e` of the
+group object `x ^ S¹ ⟶ x`, under which the multiplication is the face map `d₁`. Moreover every pair
+of morphisms to `W₁` comes from a morphism to `W₂`, by `d₂` and `d₀`. -/
+theorem IsCechNerveOf.hasFaceMultiplication_cotensorEvaluation
     [CartesianMonoidalCategory C.HomotopyCategory] (hC : IsCartesianFibration (arrowEndpoint C 1))
     {s x : C _⦋0⦌} (hs : IsFinal C s) {e : Edge s x} {W : AugmentedSimplicialObjectIn C}
     (hW : IsCechNerveOf W e)
@@ -89,15 +90,13 @@ theorem IsCechNerveOf.exists_iso_cotensorEvaluation
     (P : SlicePullback (SSet.const s) (SSet.const x) (SSet.yonedaEquiv.symm e.edge))
     [P.fibreFunctor.Monoidal]
     {q : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[2] : SSet.{u}) ⟶ C}
-    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) (hlim : IsLimitDiagram q)
-    {N : C.HomotopyCategory} [GrpObj N]
-    (hN : HasFaceMultiplication (homotopySimplicialObject W.forget) N) :
+    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) (hlim : IsLimitDiagram q) :
     letI := sphereEvaluationGrpObj (n := 0) hq hlim
     letI := P.fibreFunctor.monObjObj
       (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex 1)))
-    ∃ i : P.fibreFunctor.obj
-        (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex 1))) ≅ N,
-      IsMonHom i.hom := by
+    HasFaceMultiplication (homotopySimplicialObject W.forget) (P.fibreFunctor.obj
+      (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex 1)))) ∧
+    LiftsFacePairs (homotopySimplicialObject W.forget) := by
   have : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
     quasicategory_simplicialOvercategory _
   obtain ⟨V, rfl, hV⟩ : ∃ V : AugmentedSimplicialObjectIn (simplicialOvercategory
@@ -122,10 +121,11 @@ theorem IsCechNerveOf.exists_iso_cotensorEvaluation
       AugmentedSimplicialObjectIn.homotopyFaces (V ≫ simplicialOvercategoryProjection _) :=
     Functor.isoWhiskerLeft augIncl (Functor.isoWhiskerLeft (toHomotopyNerve _)
       (IntervalCorrespondence.mapHomotopyCategoryCompIso V _).symm)
-  obtain ⟨i, hi⟩ : HasFaceMultiplication (S ⋙ p) N := hN.of_iso (iS' ≪≫ iS)
   obtain ⟨D, κ, π, hπ, hD, ⟨m⟩⟩ := exists_endofunctor_products_of_slicePullback hC P
   obtain ⟨ρ, hρ_mul, hρ_one, hρ_map, hρ_comp, hρ_bij, hρ_eq⟩ := exists_cotensorLoopAction hq hlim
   let _ := sphereEvaluationGrpObj (n := 0) hq hlim
+  let _ := P.fibreFunctor.monObjObj
+    (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex 1)))
   have hV₀ : IsFinal C ((simplicialOvercategoryProjection _).app (op ⦋0⦌)
       (V.app (op ⦋0⦌) (augmentedSimplexVertex 0))) := by
     rw [hf, simplicialOvercategoryProjection_overcategoryVertex]
@@ -135,18 +135,56 @@ theorem IsCechNerveOf.exists_iso_cotensorEvaluation
     induction d with | _ d
     induction y with | _ y
     exact exists_map_projection_eq_of_isFinal hs (o ≫ j'.inv) (o' ≫ j'.inv) h
-  refine exists_iso_isMonHom_of_loop_action' p (E := P.fibreFunctor) (v := S.obj (op ⦋0⦌)) D κ
-    (fun w ↦ π w ≫ j'.hom) (fun g ↦ by rw [← Category.assoc, hπ])
-    (fun w ↦ ⟨BinaryFan.isLimitCompLeftIso _ j'.hom (hD w).some⟩) m ?_ ρ hρ_mul hρ_one hρ_map
-    hρ_comp (fun o ↦ hρ_bij hV₀ o) hρ_eq hlift l₁
-    (d₀ := S.δ (0 : Fin 3)) (d₁ := S.δ (1 : Fin 3)) (d₂ := S.δ (2 : Fin 3)) ?_ ?_ hU₂ i hi
-  · intro T
+  have hsurj (T : C.HomotopyCategory) :
+      ∃ d, Nonempty (d ⟶ S.obj (op ⦋0⦌)) ∧ Nonempty (p.obj d ≅ T) := by
     induction T with | _ t
     obtain ⟨g, ⟨o⟩⟩ := exists_overcategoryVertex_over_final hs e t
     exact ⟨_, ⟨o ≫ j'.hom⟩, ⟨eqToIso (congrArg HomotopyCategory.mk
       (simplicialOvercategoryProjection_overcategoryVertex g))⟩⟩
-  · exact (S.δ_comp_δ (i := (1 : Fin 2)) (j := (1 : Fin 2)) le_rfl).symm
-  · exact S.δ_comp_δ (i := (0 : Fin 2)) (j := (0 : Fin 2)) le_rfl
+  obtain ⟨⟨i, hi⟩, hpairs⟩ := exists_iso_mul_faces_of_loop_action p (E := P.fibreFunctor)
+    (v := S.obj (op ⦋0⦌)) D κ
+    (fun w ↦ π w ≫ j'.hom) (fun g ↦ by rw [← Category.assoc, hπ])
+    (fun w ↦ ⟨BinaryFan.isLimitCompLeftIso _ j'.hom (hD w).some⟩) m hsurj ρ hρ_mul hρ_one hρ_map
+    hρ_comp (fun o ↦ hρ_bij hV₀ o) hρ_eq hlift l₁
+    (d₀ := S.δ (0 : Fin 3)) (d₁ := S.δ (1 : Fin 3)) (d₂ := S.δ (2 : Fin 3))
+    (S.δ_comp_δ (i := (1 : Fin 2)) (j := (1 : Fin 2)) le_rfl).symm
+    (S.δ_comp_δ (i := (0 : Fin 2)) (j := (0 : Fin 2)) le_rfl)
+    (S.δ_comp_δ (i := (0 : Fin 2)) (j := (1 : Fin 2)) (by decide)) hU₂
+  have h : HasFaceMultiplication (S ⋙ p) (P.fibreFunctor.obj
+      (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex 1)))) := ⟨i, hi⟩
+  have h' : LiftsFacePairs (S ⋙ p) := fun T a b ↦ hpairs a b
+  exact ⟨h.of_iso (iS' ≪≫ iS).symm, h'.of_iso (iS' ≪≫ iS).symm⟩
+
+/-- **The fundamental group and the Čech nerve of a point.** Let `W` be a Čech nerve of `e : s ⟶ x`,
+where `s` is final. Let `N` be a group object of the homotopy category with an isomorphism `W₁ ≅ N`
+under which the multiplication is the face map `d₁`, where `W₂` is the product of two copies of `W₁`
+by `d₀` and `d₂`. Then `N` is isomorphic to the pullback along `e` of the group object
+`x ^ S¹ ⟶ x`. -/
+theorem IsCechNerveOf.exists_iso_cotensorEvaluation
+    [CartesianMonoidalCategory C.HomotopyCategory] (hC : IsCartesianFibration (arrowEndpoint C 1))
+    {s x : C _⦋0⦌} (hs : IsFinal C s) {e : Edge s x} {W : AugmentedSimplicialObjectIn C}
+    (hW : IsCechNerveOf W e)
+    [CartesianMonoidalCategory (simplicialOvercategory
+      (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).HomotopyCategory]
+    (P : SlicePullback (SSet.const s) (SSet.const x) (SSet.yonedaEquiv.symm e.edge))
+    [P.fibreFunctor.Monoidal]
+    {q : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[2] : SSet.{u}) ⟶ C}
+    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) (hlim : IsLimitDiagram q)
+    {N : C.HomotopyCategory} [GrpObj N]
+    (hN : HasFaceMultiplication (homotopySimplicialObject W.forget) N) :
+    letI := sphereEvaluationGrpObj (n := 0) hq hlim
+    letI := P.fibreFunctor.monObjObj
+      (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex 1)))
+    ∃ i : P.fibreFunctor.obj
+        (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex 1))) ≅ N,
+      IsMonHom i.hom := by
+  let _ := sphereEvaluationGrpObj (n := 0) hq hlim
+  let _ : GrpObj (P.fibreFunctor.obj
+    (HomotopyCategory.mk (cotensorEvaluation q hq (boundaryLastVertex 1)))) :=
+      P.fibreFunctor.grpObjObj
+  obtain ⟨⟨i, hi⟩, hS⟩ := hW.hasFaceMultiplication_cotensorEvaluation hC hs P hq hlim
+  obtain ⟨j, hj⟩ := hN
+  exact ⟨i.symm ≪≫ j, isMonHom_of_mul_faces hS i j hi hj⟩
 
 end
 

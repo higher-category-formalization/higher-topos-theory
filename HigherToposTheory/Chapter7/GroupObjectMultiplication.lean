@@ -85,6 +85,47 @@ theorem HasFaceMultiplication.map {A : Type u'} [Category.{v'} A] [CartesianMono
     (F.map_comp _ _).symm
   rw [key, key, key, ← Functor.map_mul, hi]
 
+/-- Every pair of morphisms to `S₁` lifts to a morphism to `S₂` with these faces `d₂` and `d₀`. -/
+@[expose] def LiftsFacePairs (S : SimplicialObject B) : Prop :=
+  ∀ ⦃T : B⦄ (a b : T ⟶ S.obj (op ⦋1⦌)), ∃ c : T ⟶ S.obj (op ⦋2⦌), c ≫ S.δ 2 = a ∧ c ≫ S.δ 0 = b
+
+omit [CartesianMonoidalCategory B] in
+/-- The property is invariant under isomorphisms of simplicial objects. -/
+theorem LiftsFacePairs.of_iso {S S' : SimplicialObject B} (h : LiftsFacePairs S) (e : S' ≅ S) :
+    LiftsFacePairs S' := by
+  intro T a b
+  obtain ⟨c, hc₂, hc₀⟩ := h (a ≫ e.hom.app _) (b ≫ e.hom.app _)
+  have key (k : Fin 3) : (c ≫ e.inv.app (op ⦋2⦌)) ≫ S'.δ k = (c ≫ S.δ k) ≫ e.inv.app _ := by
+    rw [Category.assoc, Category.assoc]
+    exact congrArg (c ≫ ·) (e.inv.naturality _).symm
+  refine ⟨c ≫ e.inv.app _, ?_, ?_⟩
+  · rw [key, hc₂, Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
+  · rw [key, hc₀, Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
+
+/-- Two groups whose multiplications are given by the faces of the same simplicial object are
+isomorphic. -/
+theorem isMonHom_of_mul_faces {S : SimplicialObject B} (hS : LiftsFacePairs S) {G G' : B}
+    [GrpObj G] [GrpObj G'] (i : S.obj (op ⦋1⦌) ≅ G) (j : S.obj (op ⦋1⦌) ≅ G')
+    (hi : (S.δ 0 ≫ i.hom) * (S.δ 2 ≫ i.hom) = S.δ 1 ≫ i.hom)
+    (hj : (S.δ 0 ≫ j.hom) * (S.δ 2 ≫ j.hom) = S.δ 1 ≫ j.hom) : IsMonHom (i.inv ≫ j.hom) := by
+  have key {T : B} (a b : T ⟶ G) :
+      (a * b) ≫ i.inv ≫ j.hom = (a ≫ i.inv ≫ j.hom) * (b ≫ i.inv ≫ j.hom) := by
+    obtain ⟨c, hc₂, hc₀⟩ := hS (b ≫ i.inv) (a ≫ i.inv)
+    have ha : a = c ≫ S.δ 0 ≫ i.hom := by
+      rw [← Category.assoc, hc₀, Category.assoc, i.inv_hom_id, Category.comp_id]
+    have hb : b = c ≫ S.δ 2 ≫ i.hom := by
+      rw [← Category.assoc, hc₂, Category.assoc, i.inv_hom_id, Category.comp_id]
+    have hab : a * b = c ≫ S.δ 1 ≫ i.hom := by rw [ha, hb, ← MonObj.comp_mul, hi]
+    rw [hab, Category.assoc, Category.assoc, i.hom_inv_id_assoc, ← hj, MonObj.comp_mul,
+      ← Category.assoc c, ← Category.assoc c, hc₀, hc₂, Category.assoc, Category.assoc]
+  have h₁ := key (1 : 𝟙_ B ⟶ G) 1
+  rw [mul_one] at h₁
+  refine ⟨?_, ?_⟩
+  · exact (congrArg (· ≫ i.inv ≫ j.hom) (MonObj.one_eq_one G)).trans
+      ((left_eq_mul.1 h₁).trans (MonObj.one_eq_one G').symm)
+  · have h := key (fst G G) (snd G G)
+    rw [MonObj.mul_eq_mul, MonObj.mul_eq_mul, h, MonObj.comp_mul, tensorHom_fst, tensorHom_snd]
+
 end Multiplication
 
 /-! ### The bar construction -/
