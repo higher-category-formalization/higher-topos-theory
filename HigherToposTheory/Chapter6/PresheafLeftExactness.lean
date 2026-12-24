@@ -10,6 +10,7 @@ public import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter5.FixedShapeLimitCompletion
 import HigherToposTheory.Chapter5.RightExactUniverse
 import HigherToposTheory.Chapter6.GiraudLeftExactness
+import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
 import all HigherToposTheory.Chapter5.PresheafAmbient
 import all HigherToposTheory.Chapter5.PrintedOppositeYonedaRestriction
 
@@ -136,8 +137,8 @@ theorem isLeftExact_of_yoneda_presheaves {D E : SSet.{u}} [D.Quasicategory]
     (hF : PresheafAmbient.PreservesSmallColimits.{u} F)
     (hlex : IsLeftExact (PresheafAmbient.yoneda.{u, v} D ≫ F)) :
     IsLeftExact F :=
-  PresheafAmbient.isLeftExact_of_yoneda_giraud hD (PresheafAmbient.admitsSmallColimits E)
-    (PresheafAmbient.hasSmallUniversalColimits E) (PresheafAmbient.hasDisjointCoproducts E)
+  PresheafAmbient.isLeftExact_of_yoneda_giraud hD (presheaves_admitsSmallColimits E)
+    (presheaves_hasSmallUniversalColimits E) (PresheafAmbient.hasDisjointCoproducts E)
     (PresheafAmbient.isEffectiveGroupoid E) F hF hlex
 
 private theorem admitsFiniteColimits_op_ulift {D : SSet.{u}} [D.Quasicategory]
