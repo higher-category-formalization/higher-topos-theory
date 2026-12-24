@@ -162,10 +162,11 @@ private theorem geometric_fixedSourceMap_fibre_iff (x y : B _⦋0⦌) :
       (geometric_iff_homotopyInverse _).symm))
 
 private theorem geometric_rightMappingSpaceMap_of_compact_colimit {K : SSet.{v}}
-    [FunctorToTypes.Small.{u} K] (q : simplicialRightCone K ⟶ B) (x : B _⦋0⦌)
+    (q : simplicialRightCone K ⟶ B) (x : B _⦋0⦌)
     (h : W (pullback.fst (pullback.snd (fixedSourceArrowsTarget x) q)
       (simplicialRightConeDiagram.app K)))
-    (h' : IsCompletelyCompact.{u,v} (F.app (op ⦋0⦌) x)) (hq' : IsColimitDiagram (q ≫ F))
+    (h' : W (pullback.fst (pullback.snd (fixedSourceArrowsTarget (F.app (op ⦋0⦌) x)) (q ≫ F))
+      (simplicialRightConeDiagram.app K)))
     (hv : ∀ k : K _⦋0⦌, W (LeanFormalizations.Quasicategories.rightMappingSpaceMap F x
       ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k))) :
     W (LeanFormalizations.Quasicategories.rightMappingSpaceMap F x (colimitConeApex q)) := by
@@ -201,7 +202,7 @@ private theorem geometric_rightMappingSpaceMap_of_compact_colimit {K : SSet.{v}}
   have ht : W f.left := by
     exact (geometric_iff_of_square (f := ((Over.pullback j).map f).left) (f' := f.left)
       (a := pullback.fst P.hom j) (b := pullback.fst Q.hom j)
-      (pullback.lift_fst _ _ _) h (h' _ hq')).1 hb
+      (pullback.lift_fst _ _ _) h h').1 hb
   have ha : W ((Over.pullback t).map f).left := by
     apply (geometric_iff_of_square (a := pullback.fst P.hom t)
       (b := pullback.fst Q.hom t) (pullback.lift_fst _ _ _) ?_ ?_).2 ht
@@ -487,7 +488,7 @@ theorem geometric_rightMappingSpaceMap_presheafFunctor (A : SSet.{u})
       (IndAmbient.liftFixedSourceIso_target.{u+1,w} (printedYonedaVertex a))
       (isCompletelyCompact_printedYonedaVertex a _ (isColimitDiagram_printedYonedaDensityCone A Y))
     rw [← liftedDensityCone_apex.{u,w} A Y]
-    apply geometric_rightMappingSpaceMap_of_compact_colimit F q _ hc (hcompact a) (hF q hq)
+    apply geometric_rightMappingSpaceMap_of_compact_colimit F q _ hc (hcompact a _ (hF q hq))
     intro k
     obtain ⟨b, hb⟩ := liftedDensityCone_vertex.{u,w} A Y k
     change W (LeanFormalizations.Quasicategories.rightMappingSpaceMap F

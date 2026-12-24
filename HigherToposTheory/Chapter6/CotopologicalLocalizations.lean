@@ -42,8 +42,9 @@ equivalence, hence `s` is an effective epimorphism (`isEffectiveEpimorphism_of_f
 source instead factors `s` as an effective epimorphism followed by a monomorphism, and uses HTT
 Corollary 6.2.3.12 for `F(m)`. The higher degrees follow by induction as in the source: the diagonal
 of `s` is again inverted by `F`, and `s` is `(n + 1)`-connective if it is an effective epimorphism
-with `n`-connective diagonal (HTT Proposition 6.5.1.18). Where the source says that this allows us
-to identify `δ` with the diagonal of `f^*u`, it means `f^*δ`.
+with `n`-connective diagonal (HTT Proposition 6.5.1.18). The source writes `δ` for the diagonal of
+`u` and identifies `δ` with the diagonal of `f^* u`, since `f^*` is left exact. The object which is
+identified with that diagonal is `f^* δ`.
 
 ## Universes
 
@@ -97,19 +98,6 @@ theorem IsQuasicategoryLeftAdjoint.exists_isCechNerveOf_of_leftExact {A X : SSet
     (areHomotopic_of_commSq (i a) (i b) hi)
   exact ⟨V', hV'⟩
 
-private theorem exists_isCechNerveOf_functorSpaces {K : SSet.{u + 1}}
-    {F G : ((ihom K).obj spaces.{u}) _⦋0⦌} (f : Edge F G) :
-    ∃ V : AugmentedSimplicialObjectIn ((ihom K).obj spaces.{u}), IsCechNerveOf V f := by
-  let : ((ihom K).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
-  refine exists_isCechNerveOf_of_hasZeroTruncationLimits
-    (GroupoidResolution.hasZeroTruncationLimits_of_smallLimits fun J hJ D ↦ ?_) f
-  let : FunctorToTypes.Small.{u} J := fun d ↦ by
-    have := hJ d
-    exact @small_lift (J.obj d) this
-  exact exists_limitDiagram_functorSimplicialSet D fun a ↦ by
-    obtain ⟨c, hc, _, hLim⟩ := exists_limitDiagram_spaces (D ≫ evalAtVertex a spaces.{u})
-    exact ⟨c, hc, hLim⟩
-
 /-- Every morphism of an ∞-topos has a Čech nerve. -/
 theorem IsInfinityTopos.exists_isCechNerveOf {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) {a b : X _⦋0⦌} (f : Edge a b) :
@@ -121,11 +109,7 @@ theorem IsInfinityTopos.exists_isCechNerveOf {X : SSet.{u + 1}}
   let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory := by
     obtain ⟨M, -, -⟩ := hAdj; exact M.sourceQuasicategory
   let : (printedPresheaves C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have he : IsLeftExact e.inv := by
-    let : (printedPresheaves C).op.Quasicategory := quasicategory_op
-    let : (PresheafAmbient.presheaves.{u, u + 1} C).op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.inv))
+  have he : IsLeftExact e.inv := isLeftExact_of_isIso e.inv
   refine hAdj.exists_isCechNerveOf_of_leftExact hR hL (fun {a b} g ↦ ?_) f
   obtain ⟨V, hV⟩ := exists_isCechNerveOf_functorSpaces (g.map e.hom)
   have hV' := hV.comp_of_isLeftExact he

@@ -237,8 +237,9 @@ theorem isColimitDiagram_joinCone_yoneda (a b : U)
 
 end Join
 
-/-- The map from the empty simplicial set to the point is not `κ`-right exact, and some Ind-object
-on the point restricts to a presheaf on the empty `∞`-category which is not an Ind-object. -/
+/-- Some Ind-object on the point restricts to a presheaf on the empty `∞`-category which is not an
+Ind-object. By `isKappaRightExact_iff_forall_isIndObject_restrict` the map from the empty simplicial
+set to the point is not `κ`-right exact. -/
 theorem exists_isIndObject_not_isIndObject_restrict {E : SSet.{u}} [E.Quasicategory]
     (hE : IsEmpty (E _⦋0⦌)) (f : E ⟶ Δ[0]) {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
     ∃ F : (printedPresheaves (Δ[0] : SSet.{u})) _⦋0⦌, IsIndObject (Δ[0] : SSet.{u}) κ F ∧

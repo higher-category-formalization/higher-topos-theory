@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter1.DiagramModelStructures
 public import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 public import Mathlib.CategoryTheory.Adjunction.Whiskering
 
+import HigherToposTheory.Chapter1.IdentityQuillenEquivalence
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 
@@ -186,31 +187,9 @@ theorem identity_quillenEquivalence_diagramModels [HasCoproducts.{w} A]
         fibrations (J ⥤ A) = injectiveFibrations J A) :
     ∃ q : @IsQuillenAdjunction (J ⥤ A) (J ⥤ A) _ _ P I _ _ (Adjunction.id),
       (@IsQuillenAdjunction.leftDerived _ _ _ _ P I _ _ _ q).IsEquivalence := by
-  have hC := projectiveCofibrations_le_of_diagramModels P I hP.1 hP.2 hI.1 hI.2.1 hI.2.2
-  have q : @IsQuillenAdjunction (J ⥤ A) (J ⥤ A) _ _ P I _ _ (Adjunction.id) := by
-    refine @IsQuillenAdjunction.mk (J ⥤ A) (J ⥤ A) _ _ P I _ _ (Adjunction.id) ?_ ?_
-    · intro X Y i hi
-      exact hI.1.symm ▸ hC _ hi
-    · intro X Y i hi
-      change (letI := P; (cofibrations (J ⥤ A) ⊓ weakEquivalences (J ⥤ A)) i) at hi
-      change (letI := I; (cofibrations (J ⥤ A) ⊓ weakEquivalences (J ⥤ A)) i)
-      exact ⟨hI.1.symm ▸ hC _ hi.1, hI.2.1.symm ▸ hP.1 ▸ hi.2⟩
-  refine ⟨q, (@IsQuillenAdjunction.left_isEquivalence_iff_criterion _ _ _ _ P I _ _ _ q).2 ?_⟩
-  intro X Y _ _ s
-  change (letI := P; WeakEquivalence s) ↔
-    (letI := I; WeakEquivalence ((Adjunction.id.homEquiv X Y).symm s))
-  have hs : (Adjunction.id.homEquiv X Y).symm s = s := by
-    rw [Adjunction.homEquiv_counit]
-    change s ≫ 𝟙 Y = s
-    exact Category.comp_id _
-  rw [hs]
-  have h1 : (letI := P; WeakEquivalence s ↔ diagramWeakEquivalences J A s) := by
-    let := P
-    rw [weakEquivalence_iff, hP.1]
-  have h2 : (letI := I; WeakEquivalence s ↔ diagramWeakEquivalences J A s) := by
-    let := I
-    rw [weakEquivalence_iff, hI.2.1]
-  exact h1.trans h2.symm
+  refine identity_quillenEquivalence_of_cofibrations_le P I ?_ (hP.1.trans hI.2.1.symm)
+  rw [hI.1]
+  exact projectiveCofibrations_le_of_diagramModels P I hP.1 hP.2 hI.1 hI.2.1 hI.2.2
 
 /-- HTT A.2.8.6. The given Quillen adjunction extends to the actual
 projective and injective diagram models. In both cases its derived functor

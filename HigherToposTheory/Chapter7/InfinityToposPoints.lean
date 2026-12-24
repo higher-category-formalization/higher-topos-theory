@@ -9,6 +9,7 @@ import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
+import HigherToposTheory.Chapter5.RightExact
 import HigherToposTheory.Chapter6.ConnectivityInvariance
 import HigherToposTheory.Chapter6.LimitsInSlices
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
@@ -72,13 +73,6 @@ private theorem adjunction_of_iso {X Y : SSet.{u}} [Y.Quasicategory] (e : X ≅ 
   exact isQuasicategoryLeftAdjoint_section_trivial
     (trivialKanFibrations.of_isIso e.inv) e.hom e.hom_inv_id
 
-private theorem leftExact_of_iso {X Y : SSet.{u + 1}} [X.Quasicategory] [Y.Quasicategory]
-    (f : X ⟶ Y) [IsIso f] : IsLeftExact f := by
-  let : X.op.Quasicategory := quasicategory_op
-  let : Y.op.Quasicategory := quasicategory_op
-  exact (isKappaLeftExact_iff_op _ _).2
-    (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map f))
-
 /-- An ∞-category isomorphic to the ∞-category of presheaves of spaces on a small ∞-category is an
 ∞-topos. -/
 theorem isInfinityTopos_of_iso_presheaves {C : SSet.{u}} [C.Quasicategory] {X : SSet.{u + 1}}
@@ -86,7 +80,7 @@ theorem isInfinityTopos_of_iso_presheaves {C : SSet.{u}} [C.Quasicategory] {X : 
   let j : PresheafAmbient.presheaves.{u, u + 1} C ≅ presheaves C := uliftFunctorSelfIso.{u + 1} _
   let e : PresheafAmbient.presheaves.{u, u + 1} C ≅ X := j ≪≫ i
   refine ⟨C, inferInstance, e.hom, e.inv, adjunction_of_iso e, ?_,
-    leftExact_of_iso e.hom, Cardinal.aleph0, ?_⟩
+    isLeftExact_of_isIso e.hom, Cardinal.aleph0, ?_⟩
   · exact ((SimplicialFunctor.isGeometricEquivalence_iff _).1
       (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv)).1
   · rw [e.hom_inv_id]
@@ -248,8 +242,7 @@ theorem isNConnective_top_of_isIso {C : SSet.{u}} [C.Quasicategory] {x y : C _�
   rw [HomotopyCategory.homMk_id]
   rfl
 
-/-- An `∞`-connective morphism is an equivalence if its image under an isomorphism to the
-∞-category of presheaves of spaces on a small ∞-category is one. -/
+/-- A morphism is an equivalence if its image under an isomorphism of ∞-categories is one. -/
 private theorem isIso_of_isIso_map {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
     (i : X ≅ Y) {x y : Y _⦋0⦌} {f : Edge x y} (hf : IsIso (homMk (f.map i.inv))) :
     IsIso (homMk f) := by
@@ -268,7 +261,7 @@ theorem IsNConnective.isIso_homMk_spaces {x y : spaces.{u} _⦋0⦌} {f : Edge x
   exact isIso_of_isIso_map presheaves.pointIso.{u} ((isLocallyOfHomotopyDimensionLE_zero_presheaves
     (Δ[0] : SSet.{u})).isIso_homMk_of_isNConnective_top hP (isNConnective_top_map
       isInfinityTopos_spaces.connectivityAmbient hP.connectivityAmbient
-        (adjunction_of_iso presheaves.pointIso.{u}.symm) (leftExact_of_iso _) hf))
+        (adjunction_of_iso presheaves.pointIso.{u}.symm) (isLeftExact_of_isIso _) hf))
 
 /-- **HTT Remark 6.5.4.7.** The stalks of an `∞`-connective morphism are `∞`-connective, hence
 equivalences by Whitehead's theorem. -/

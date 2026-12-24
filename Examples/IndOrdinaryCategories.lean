@@ -9,7 +9,7 @@ import HigherToposTheory.Chapter5.PrintedYonedaMapping
 The increasing union of the representable presheaves on `ℕ` is the constant presheaf with one
 value. It is an object of `Ind(N(ℕ))` which is not equivalent to a representable presheaf, so
 `Ind(N(ℕ))` is larger than `N(ℕ)`. Also `Ind(N(ℕ))` is the nerve of an ordinary category, which
-contains `ℕ` as a full subcategory of compact generators.
+contains `ℕ` as a full subcategory of compact objects.
 -/
 
 open CategoryTheory Limits Opposite SSet

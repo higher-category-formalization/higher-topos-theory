@@ -116,7 +116,7 @@ private theorem constPointSheaf_isHeytingKanSheaf (X : Type) [TopologicalSpace X
         by apply Limits.pullback.hom_ext <;> exact stdSimplex.isTerminalObj₀.hom_ext _ _⟩⟩
     exact hasSimplicialHomotopyInverse_of_isIso (R.gap hComm)
 
-private theorem constPointSheaf_isLocallyConnective (X : Type) [TopologicalSpace X] (k : ℤ) :
+private theorem constPointSheaf_isLocallyKanConnective (X : Type) [TopologicalSpace X] (k : ℤ) :
     IsLocallyKanConnective (constPointSheaf X) k := by
   intro U _ m _ ζ
   refine ⟨PUnit.{1}, fun _ ↦ U, fun _ ↦ le_rfl, Set.iUnion_const _, fun _ ↦ ?_⟩
@@ -196,7 +196,7 @@ example (U : Opens SierpinskiTwo.{0}) (hUc : IsCompact (U : Set SierpinskiTwo.{0
       ((constPointSheaf SierpinskiTwo.{0}).map (homOfLE le_top : U ⟶ ⊤).op)) ∧
       Nonempty ((constPointSheaf SierpinskiTwo.{0}).obj (op ⊤) _⦋0⦌) := by
   have : IsHeytingSpace SierpinskiTwo.{0} := sierpinskiTwo_isHeyting
-  have hConn := constPointSheaf_isLocallyConnective SierpinskiTwo.{0} 1
+  have hConn := constPointSheaf_isLocallyKanConnective SierpinskiTwo.{0} 1
   exact ⟨mapπ₀_globalSections_surjective_of_locallyConnective sierpinskiTwo_dimLE_one
       (constPointSheaf_isHeytingKanSheaf SierpinskiTwo.{0}) hConn U hUc,
     nonempty_globalSections_of_locallyConnective sierpinskiTwo_dimLE_one

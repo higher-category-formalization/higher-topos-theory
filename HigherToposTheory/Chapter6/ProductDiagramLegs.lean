@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter2.OvercategoryCoproducts
 import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import all HigherToposTheory.Chapter6.CechMonomorphism
-import all LeanFormalizations.Quasicategories.ArrowHomotopyComparison
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!

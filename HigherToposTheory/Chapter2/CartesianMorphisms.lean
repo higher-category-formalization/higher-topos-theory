@@ -11,7 +11,7 @@ import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 Let `p : X ⟶ S` be an inner fibration over an ∞-category. Whether an edge of `X` is `p`-Cartesian
 depends only on its class in the homotopy category of `X`. We record the resulting property of
 morphisms (`cartesianMorphisms p`) and translate
-[HTT Propositions 2.4.1.5 and 2.4.1.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=135)
+[HTT Propositions 2.4.1.5 and 2.4.1.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=134)
 into statements about composition in the homotopy category.
 -/
 

@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter1.ProjectiveDiagramFiberedRestriction
 public import HigherToposTheory.Chapter1.HomotopyColimitOpposite
 public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
-import all HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
+import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 import Mathlib.AlgebraicTopology.ModelCategory.Instances
 import Mathlib.CategoryTheory.Limits.Final
 

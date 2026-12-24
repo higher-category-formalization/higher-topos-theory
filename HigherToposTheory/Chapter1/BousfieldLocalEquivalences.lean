@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter3.MarkedAnodyne
 import all HigherToposTheory.Chapter1.BousfieldLocalizationGenerators
 import all HigherToposTheory.Chapter1.LocalEquivalenceMappingFibrations
 public import HigherToposTheory.Chapter1.CofibrantBousfieldGenerators
+import HigherToposTheory.Chapter1.EnrichedDiagramLimits
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 import HigherToposTheory.Chapter1.SimplicialQuillenAdjunctionCriterion
@@ -52,16 +53,6 @@ private theorem mono_whiskerLeft (K : SSet.{s}) {U V : SSet.{s}} (k : U ⟶ V) [
     · apply (cancel_mono k).1
       simpa using congrArg (· ≫ CartesianMonoidalCategory.snd _ _) h
 
-/-- Enriched composition is balanced: a map `f` between the middle objects may be moved
-from the first factor to the second. -/
-@[reassoc]
-theorem eHomWhiskerLeft_whiskerRight_eComp {X Y Y' Z : C} (f : Y ⟶ Y') :
-    eHomWhiskerLeft SSet.{s} X f ▷ _ ≫ eComp SSet.{s} X Y' Z =
-      _ ◁ eHomWhiskerRight SSet.{s} f Z ≫ eComp SSet.{s} X Y Z := by
-  dsimp only [eHomWhiskerLeft, eHomWhiskerRight]
-  simp only [MonoidalCategory.whiskerLeft_comp_assoc, comp_whiskerRight_assoc, whisker_assoc_symm,
-    triangle_assoc_comp_left_inv_assoc, e_assoc', Category.assoc]
-
 private theorem uncurried_naturality {A B P Q : C} {K : SSet.{s}} (i : A ⟶ B) (f : P ⟶ Q) (X : C)
     (a : K ⟶ (A ⟶[SSet.{s}] P)) (b : K ⟶ (B ⟶[SSet.{s}] Q))
     (h : a ≫ eHomWhiskerLeft SSet.{s} A f = b ≫ eHomWhiskerRight SSet.{s} i Q) :
@@ -69,7 +60,7 @@ private theorem uncurried_naturality {A B P Q : C} {K : SSet.{s}} (i : A ⟶ B) 
       ((b ⊗ₘ 𝟙 (Q ⟶[SSet.{s}] X)) ≫ eComp SSet.{s} B Q X) ≫ eHomWhiskerRight SSet.{s} i X := by
   rw [tensorHom_id, tensorHom_id, Category.assoc, eComp_eHomWhiskerRight,
     ← comp_whiskerRight_assoc, ← h, comp_whiskerRight_assoc,
-    eHomWhiskerLeft_whiskerRight_eComp, whisker_exchange_assoc]
+    EnrichedFunctorCategory.eComp_middle, whisker_exchange_assoc]
 
 namespace SimplicialTensorCotensor
 
@@ -304,9 +295,7 @@ theorem isFibrantMappingLocal_of_hasLiftingProperty (X : C) [IsFibrant X]
   intro A B f hf
   let r := CofibrantGeneratorReplacement.ofHom f
   apply (r.isIso_map_op_iff (derivedMappingInto T hT X)).2
-  apply (isIso_derivedMappingInto_map_iff T hT X r.hom).2
-  let : ModelCategory SSet.{s} := kanQuillenModelCategory
-  refine (weakEquivalence_iff (eHomWhiskerRight SSet.{s} r.hom X)).1 (weakOfRlp ?_)
+  apply (isIso_derivedMappingInto_map_iff_rlp T hT X r.hom).2
   rw [SSet.rlp_monomorphisms]
   rintro _ _ _ ⟨n⟩
   exact (hasLiftingProperty_pushoutProduct_terminal_iff T r.hom _).1 (h f hf n)

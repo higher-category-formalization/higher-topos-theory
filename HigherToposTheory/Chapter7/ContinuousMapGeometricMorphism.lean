@@ -20,7 +20,7 @@ import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 import all HigherToposTheory.Chapter7.EvaluationAtTop
 import all HigherToposTheory.Chapter7.FrameSheafTopos
-import all HigherToposTheory.Chapter7.FunctorFilteredColimits
+import HigherToposTheory.Chapter7.FunctorFilteredColimits
 import all HigherToposTheory.Chapter7.InfinityToposPoints
 
 /-!
@@ -61,7 +61,6 @@ noncomputable section
 
 /-! ### Direct images of hypercomplete objects -/
 
-set_option backward.isDefEq.respectTransparency false in
 open LocalEquivalences in
 private theorem isEquivalenceEdge_representedEdge_iff {C : SSet.{u}} [C.Quasicategory]
     {a b : C _⦋0⦌} (e : Edge a b) (z : C _⦋0⦌) :

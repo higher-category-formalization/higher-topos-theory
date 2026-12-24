@@ -1,5 +1,8 @@
+module
+
 import HigherToposTheory.Chapter6.CompactSubobjectStability
 import HigherToposTheory.Chapter6.MonomorphismCriteria
+import HigherToposTheory.Chapter6.SquareShapeComparison
 import HigherToposTheory.Chapter6.UniversalColimits
 import HigherToposTheory.Chapter6.ZeroTopoiLocales
 import HigherToposTheory.Chapter6.ZeroToposClassification
@@ -11,8 +14,9 @@ We instantiate `exists_regularCardinal_accessible_stable_subobjects_finiteLimits
 on the nerve `X = nerve (ULift.{1, 0} (Set (Fin 2)))` of the four-element Boolean locale
 `{∅, {0}, {1}, {0, 1}}`.
 
-1. `X` is a presentable quasicategory (`IsPresentableQuasicategoryAtSuccessor.{0} X`) with universal small
-   colimits (`HasSmallUniversalColimits.{1, 0} X`).
+1. `X` is a presentable quasicategory (`IsPresentableQuasicategoryAtSuccessor.{0} X`) with
+   universal small colimits (`HasSmallUniversalColimits.{1, 0} X`). This holds for the nerve of
+   every frame (`isPresentable_nerve`, `hasSmallUniversalColimits_nerve`).
 2. HTT Lemma 6.4.3.5 yields a regular cardinal `τ` such that `X` is `τ`-accessible and `X^τ` is
    stable under subobjects and finite limits.
 3. Using the empty finite limit (the terminal object `{0, 1}`), the non-constant proper subobjects
@@ -44,29 +48,36 @@ private abbrev vZero : X _⦋0⦌ := ComposableArrows.mk₀ (ULift.up ({0} : Set
 private abbrev vOne : X _⦋0⦌ := ComposableArrows.mk₀ (ULift.up ({1} : Set (Fin 2)))
 private abbrev vUniv : X _⦋0⦌ := ComposableArrows.mk₀ (ULift.up (Set.univ : Set (Fin 2)))
 
-/-- `X` admits all `u`-small colimits (in fact all `Type 1`-indexed colimits). -/
-private theorem admitsSmallColimits_X : PresheafUniversalProperty.AdmitsSmallColimits.{0} X := by
-  have hCol : HasSmallColimits X :=
+/-- The nerve of a complete lattice admits all `u`-small colimits (in fact all `Type 1`-indexed
+colimits). -/
+private theorem admitsSmallColimits_nerve (U : Type 1) [CompleteLattice U] :
+    PresheafUniversalProperty.AdmitsSmallColimits.{0} (nerve U) := by
+  have hCol : HasSmallColimits (nerve U) :=
     hasSmallColimits_nerve_iff.2 fun s ↦ ⟨sSup s, isLUB_sSup s⟩
   intro K _ d
   exact hCol K d
 
-/-- `X` is a presentable quasicategory (`ℵ₀`-accessible with all small colimits). -/
-theorem isPresentable_X : IsPresentableQuasicategoryAtSuccessor.{0} X := by
-  refine ⟨admitsSmallColimits_X, Cardinal.aleph0, ?_⟩
-  have hFin : HasCardinalLT (Set (Fin 2)) Cardinal.aleph0.{0} := by
-    rw [HasCardinalLT]
-    exact Cardinal.lift_lt.2 (Cardinal.lt_aleph0_of_finite (Set (Fin 2)))
-  exact isKappaAccessibleQuasicategory_of_smallPoset
-    Cardinal.isRegular_aleph0 hFin (categoricalEquivalences.of_isIso (𝟙 X))
+/-- The lifted nerve of a complete lattice in `Type` is a presentable quasicategory. It is
+accessible at every regular cardinal above the size of the lattice. -/
+theorem isPresentable_nerve (P : Type) [CompleteLattice P] :
+    IsPresentableQuasicategoryAtSuccessor.{0} (nerve (ULift.{1} P)) := by
+  let κ : Cardinal.{0} := Order.succ (max ℵ₀ #P)
+  have hP : HasCardinalLT P κ :=
+    (hasCardinalLT_iff_cardinal_mk_lt _ _).2 ((le_max_right _ _).trans_lt (Order.lt_succ _))
+  exact ⟨admitsSmallColimits_nerve _, κ, isKappaAccessibleQuasicategory_of_smallPoset
+    (Cardinal.isRegular_succ (le_max_left _ _)) hP (categoricalEquivalences.of_isIso (𝟙 _))⟩
 
-/-- `X` admits all pullbacks (`IsCartesianFibration (arrowEndpoint X 1)`). -/
-private theorem isCartesianFibration_arrowEndpoint_X :
-    IsCartesianFibration (arrowEndpoint X 1) := by
+/-- `X` is a presentable quasicategory. -/
+theorem isPresentable_X : IsPresentableQuasicategoryAtSuccessor.{0} X :=
+  isPresentable_nerve (Set (Fin 2))
+
+/-- The nerve of a complete lattice admits all pullbacks. -/
+theorem isCartesianFibration_arrowEndpoint_nerve {U : Type 1} [CompleteLattice U] :
+    IsCartesianFibration (arrowEndpoint (nerve U) 1) := by
   refine isCartesianFibration_arrowTarget_iff_cospanLimits.2 fun p ↦ ?_
-  let u : BoolLocale := sInf (Set.range (posetNerveEval p))
-  let q : (Δ[0] : SSet.{1}) ⟶ X := SSet.const (ComposableArrows.mk₀ u)
-  let c := (nervePosetJoinHomEquiv Δ[0] _ BoolLocale).symm
+  let u : U := sInf (Set.range (posetNerveEval p))
+  let q : (Δ[0] : SSet.{1}) ⟶ nerve U := SSet.const (ComposableArrows.mk₀ u)
+  let c := (nervePosetJoinHomEquiv Δ[0] _ U).symm
     ⟨(q, p), fun _ k ↦ sInf_le ⟨k, rfl⟩⟩
   have hcR : simplicialJoinInr (Δ[0] : SSet.{1}) _ ≫ c = p :=
     nervePosetJoinHomEquiv_symm_inr _
@@ -84,18 +95,20 @@ private theorem isCartesianFibration_arrowEndpoint_X :
   exact ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨c, hcR⟩,
     by rwa [isInfinityLimit_iff_isLimitDiagram, Equiv.apply_symm_apply]⟩
 
-/-- Small colimits in `X` are universal (`HasSmallUniversalColimits.{1, 0} X`). -/
-theorem hasSmallUniversalColimits_X : HasSmallUniversalColimits.{1, 0} X := by
+/-- Small colimits in the nerve of a frame `U` are universal. -/
+theorem hasSmallUniversalColimits_nerve (U : Type 1) [Order.Frame U] :
+    HasSmallUniversalColimits.{1, 0} (nerve U) := by
+  let X : SSet.{1} := nerve U
   intro K _
   have hColimK : ∀ d : K ⟶ X, ∃ c, IsInfinityColimit d c := fun d ↦ by
-    obtain ⟨q, hqbase, hqcol⟩ := admitsSmallColimits_X d
+    obtain ⟨q, hqbase, hqcol⟩ := admitsSmallColimits_nerve U d
     exact ⟨(simplicialUndercategoryVertexEquiv d).symm ⟨q, hqbase⟩,
       by rwa [isInfinityColimit_iff_isColimitDiagram, Equiv.apply_symm_apply]⟩
   refine (hasUniversalColimitsOfShape_iff_cartesianTransformation
-    isCartesianFibration_arrowEndpoint_X hColimK).2 fun α hα hCol1 ↦ ?_
+    isCartesianFibration_arrowEndpoint_nerve hColimK).2 fun α hα hCol1 ↦ ?_
   let α' : simplicialJoin K (Δ[0] : SSet.{1}) ⟶ (ihom (Δ[1] : SSet.{1})).obj X := α
   rw [isColimitDiagram_nerve_iff] at hCol1 ⊢
-  let u : BoolLocale := rightConeApex (α' ≫ arrowEndpoint X 0)
+  let u : U := rightConeApex (α' ≫ arrowEndpoint X 0)
   -- For each vertex `k : K _⦋0⦌`, the cone leg square is a pullback square, hence a binary meet!
   have hMeet (k : K _⦋0⦌) :
       posetNerveEval (simplicialJoinInl K (Δ[0] : SSet.{1}) ≫ α' ≫ arrowEndpoint X 0) k =
@@ -173,8 +186,8 @@ theorem hasSmallUniversalColimits_X : HasSmallUniversalColimits.{1, 0} X := by
       congrArg nerveEquiv eApex.tgt_eq
     rw [← hSrc, ← hTgt]
     exact leOfHom (eApex.edge.map (homOfLE (by decide : (0 : Fin 2) ≤ 1)))
-  -- Distribute `⊓ u` over the supremum in the complete distributive lattice `BoolLocale`!
-  let S : Set BoolLocale :=
+  -- Distribute `⊓ u` over the supremum in the frame `U`!
+  let S : Set U :=
     Set.range (posetNerveEval (simplicialJoinInl K (Δ[0] : SSet.{1}) ≫ α' ≫ arrowEndpoint X 1))
   have hCol1' : IsLUB S (rightConeApex (α' ≫ arrowEndpoint X 1)) := hCol1
   have hRng : Set.range (posetNerveEval (simplicialJoinInl K (Δ[0] : SSet.{1}) ≫ α' ≫ arrowEndpoint X 0)) =
@@ -192,20 +205,18 @@ theorem hasSmallUniversalColimits_X : HasSmallUniversalColimits.{1, 0} X := by
   refine ⟨?_, ?_⟩
   · rintro _ ⟨a, _, rfl⟩
     exact inf_le_right
-  · intro b hb i hi
-    have hi1 : i ∈ (rightConeApex (α' ≫ arrowEndpoint X 1)).down := huLe hi
-    by_contra hNotB
-    have hSubCompl : ∀ a ∈ S, a ≤ ULift.up ({i}ᶜ : Set (Fin 2)) := fun a ha j hj ↦ by
-      intro hEq
-      subst hEq
-      have hMem : j ∈ (a ⊓ u).down := ⟨hj, hi⟩
-      exact hNotB (hb ⟨a, ha, rfl⟩ hMem)
-    have hLeCompl : rightConeApex (α' ≫ arrowEndpoint X 1) ≤ ULift.up ({i}ᶜ : Set (Fin 2)) :=
-      hCol1'.2 hSubCompl
-    exact hLeCompl hi1 rfl
+  · intro b hb
+    have hS : rightConeApex (α' ≫ arrowEndpoint X 1) ≤ u ⇨ b :=
+      hCol1'.2 fun a ha ↦ le_himp_iff.2 (hb ⟨a, ha, rfl⟩)
+    exact (le_inf huLe le_rfl).trans (le_himp_iff.1 hS)
 
-/-- Every edge in `X = nerve BoolLocale` is a monomorphism. -/
-private theorem isMonomorphism_of_edge {a b : X _⦋0⦌} (e : SSet.Edge a b) :
+/-- Small colimits in `X` are universal (`HasSmallUniversalColimits.{1, 0} X`). -/
+theorem hasSmallUniversalColimits_X : HasSmallUniversalColimits.{1, 0} X :=
+  hasSmallUniversalColimits_nerve BoolLocale
+
+/-- Every edge in the nerve of a partial order is a monomorphism. -/
+theorem isMonomorphism_of_edge {U : Type 1} [PartialOrder U] {a b : (nerve U) _⦋0⦌}
+    (e : SSet.Edge a b) :
     IsMonomorphism e := by
   apply isMonomorphism_of_isCartesianEdge_minSquare
   rw [isCartesianEdge_arrowTarget_iff_isPullbackSquare, isPullbackSquare_nerve_iff]
@@ -228,7 +239,7 @@ private theorem isMonomorphism_of_edge {a b : X _⦋0⦌} (e : SSet.Edge a b) :
     · exact h0
     · exact h1
   rw [hCorner 1 0, hCorner 0 1, hCorner 0 0]
-  change IsGLB ({nerveEquiv a, nerveEquiv a} : Set BoolLocale) (nerveEquiv a)
+  change IsGLB ({nerveEquiv a, nerveEquiv a} : Set U) (nerveEquiv a)
   rw [Set.pair_eq_singleton]
   exact isGLB_singleton
 

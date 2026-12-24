@@ -341,8 +341,8 @@ Suppose that the image of `i` is locally closed. Then the square of direct image
   Shv(Z; C) --i_*-->  Shv(Y; C)
 ```
 is left adjointable: the canonical map `i^* p_* ⟶ p'_* i'^*`, the mate of `p_* i'_* = i_* p'_*`, is
-an equivalence. The assumptions of the source on `Z`, `W` and `p'` follow from the others: `Z` and
-`W` are locally compact Hausdorff spaces, and `p'` is proper. -/
+an equivalence. The usual conditions on `Z`, `W` and `p'` follow from the others:
+`Z` and `W` are locally compact Hausdorff spaces, and `p'` is proper. -/
 theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed {i : C(Z, Y)} {p' : C(W, Z)}
     {i' : C(W, X)} {C : SSet.{u}} [C.Quasicategory] (hC : HasLeftExactFilteredColimits.{u, v} C)
     (hLim : AdmitsSmallLimits.{u, v} C) (hp : IsProperMap p) (hi : IsEmbedding i)

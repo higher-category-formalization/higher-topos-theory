@@ -5,7 +5,7 @@ import HigherToposTheory.Chapter1.SimplicialGeometricEnrichment
 import all HigherToposTheory.Chapter5.ProductPreservingDiagramModel
 import all HigherToposTheory.Chapter5.ProductExtensionAlpha
 import all HigherToposTheory.Chapter5.EnrichedProductExtensionCofibrancy
-import all HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
+import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 import all HigherToposTheory.Chapter1.ProjectiveDiagramModel
 
 /-!

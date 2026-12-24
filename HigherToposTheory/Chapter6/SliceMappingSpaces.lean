@@ -2,18 +2,12 @@ module
 
 public import HigherToposTheory.Chapter6.EtaleComposites
 
-import HigherToposTheory.Chapter1.EquivalenceCore
 import HigherToposTheory.Chapter1.LocalizedKanMaps
-import HigherToposTheory.Chapter2.LeftFibrationEquivalences
-import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
-import HigherToposTheory.Chapter2.PathSpaceTruncation
-import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
-import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
-import HigherToposTheory.Chapter6.SliceInverseImages
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 import Mathlib.CategoryTheory.LiftingProperties.Limits
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
+import LeanFormalizations.Quasicategories.EquivalenceCoreKanFibration
 import LeanFormalizations.Quasicategories.HomotopyPullbackConservativity
 import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 
@@ -139,13 +133,12 @@ theorem IsLeftFibration.isPullback_equivalenceCoreMap (hq : IsLeftFibration q) :
     exact s.condition
   · rw [← cancel_mono (equivalenceCore E).ι, h₁, Subcomplex.lift_ι]
 
+omit [E.Quasicategory] in
 /-- The core of a left fibration is a Kan fibration. -/
 theorem IsLeftFibration.fibration_equivalenceCoreMap (hq : IsLeftFibration q) :
-    Fibration (equivalenceCoreMap q) := by
-  have := equivalenceCore_kanComplex B
-  refine fibration_of_isLeftFibration_of_kanComplex _ fun n i hi ↦ ?_
-  have := hq n i hi
-  exact hq.isPullback_equivalenceCoreMap.hasLiftingProperty (horn (n + 1) i).ι
+    Fibration (equivalenceCoreMap q) :=
+  LeanFormalizations.Quasicategories.fibration_equivalenceCoreMap_of_quasicategoryIsofibrations q
+    (quasicategoryIsofibrations_of_isLeftFibration hq)
 
 end Core
 
@@ -293,10 +286,9 @@ theorem exists_inverseImageFunctor_slice_slice_iff {U V : X _⦋0⦌}
   have := ρ.targetTopos.quasicategory_ambient
   have := ρ.sourceTopos.quasicategory_ambient
   have := π.sourceTopos.quasicategory_ambient
-  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
   obtain ⟨θ, hθ⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hρ
-  rw [exists_inverseImageFunctor_slice_iff ρ.targetTopos π η hη _ rfl
-    (isFinal_overcategoryVertex_id U) ρ.sourceTopos (.of_geometricMorphism ρ)]
+  rw [exists_inverseImageFunctor_slice_iff ρ.targetTopos π hπ ρ.sourceTopos
+    (.of_geometricMorphism ρ)]
   constructor
   · rintro ⟨t, ht, ⟨s⟩⟩
     obtain ⟨ε, -⟩ := exists_counit θ hθ
