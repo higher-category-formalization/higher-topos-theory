@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter5.UndercategoryHomFibers
+import all HigherToposTheory.Chapter3.PointedSpacesClassifier
 import all HigherToposTheory.Chapter4.RelativeColimitBaseChange
 import all HigherToposTheory.Chapter5.CoherentNerveTriangles
 import all HigherToposTheory.Chapter5.UndercategoryHomFibers
@@ -79,6 +80,25 @@ private theorem joinStd_ext {p q r : ℕ} {f g : simplicialJoin (Δ[p] : SSet.{u
     (hr : simplicialJoinInr _ _ ≫ f = simplicialJoinInr _ _ ≫ g) : f = g :=
   simplicialJoinStd_hom_ext hl hr
 
+private theorem join_points_hom_ext' {r : ℕ} {f g : ArrowShape.{u} ⟶ Δ[r]}
+    (hl : simplicialJoinInl _ _ ≫ f = simplicialJoinInl _ _ ≫ g)
+    (hr : simplicialJoinInr _ _ ≫ f = simplicialJoinInr _ _ ≫ g) : f = g :=
+  joinStd_ext hl hr
+
+private theorem arrowPoint_ext {f g : simplicialJoin ArrowShape.{u} Δ[0] ⟶ Δ[2]}
+    (hl : simplicialJoinInl _ _ ≫ f = simplicialJoinInl _ _ ≫ g)
+    (hr : simplicialJoinInr _ _ ≫ f = simplicialJoinInr _ _ ≫ g) : f = g := by
+  have h : simplicialJoinBifunctor.map (arrowShapeIso.{u}.inv ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ f =
+      simplicialJoinBifunctor.map (arrowShapeIso.{u}.inv ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ g := by
+    apply joinStd_ext
+    · rw [reassoc_of% simplicialJoinInl_naturality arrowShapeIso.{u}.inv (𝟙 (Δ[0] : SSet.{u})),
+        reassoc_of% simplicialJoinInl_naturality arrowShapeIso.{u}.inv (𝟙 (Δ[0] : SSet.{u})), hl]
+    · rw [reassoc_of% simplicialJoinInr_naturality arrowShapeIso.{u}.inv (𝟙 (Δ[0] : SSet.{u})),
+        reassoc_of% simplicialJoinInr_naturality arrowShapeIso.{u}.inv (𝟙 (Δ[0] : SSet.{u})), hr]
+  have h' := congrArg (simplicialJoinBifunctor.map (arrowShapeIso.{u}.hom ×ₘ 𝟙 Δ[0]) ≫ ·) h
+  simpa only [← Functor.map_comp_assoc, prod_comp, Iso.hom_inv_id, Category.comp_id, joinMap_id,
+    Category.id_comp] using h'
+
 private theorem inl_arrowPointMap : simplicialJoinInl ArrowShape.{u} Δ[0] ≫ arrowPointMap =
     arrowShapeIso.hom ≫ stdSimplex.map (AugmentedSimplexCategory.inl' ⦋1⦌ ⦋0⦌) := by
   rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc,
@@ -155,6 +175,107 @@ private def compositionTriangle {f : ArrowShape.{u} ⟶ C} {p : (Δ[0] : SSet.{u
     (t : (Δ[0] : SSet.{u}) ⟶ CompositionSpace f p) : (Δ[2] : SSet.{u}) ⟶ C :=
   arrowPointInv ≫ (simplicialUndercategoryHomEquiv f Δ[0] (t ≫ pullback.fst _ _)).val
 
+private theorem coneVertexIso_homEquiv {K U : SSet.{u}}
+    (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) (s : U ⟶ simplicialUndercategory f) :
+    (simplicialUndercategoryHomEquiv (simplicialJoinInl K Δ[0] ≫ f) (simplicialJoin Δ[0] U)
+      (simplicialUndercategoryHomEquiv _ U
+        (s ≫ (simplicialUndercategoryConeVertexIso f).hom)).val).val =
+      (joinAssoc K Δ[0] U).inv ≫ (simplicialUndercategoryHomEquiv f U s).val := by
+  let V := simplicialUndercategory f
+  let P : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory (simplicialJoinInl K Δ[0] ≫ f) :=
+    SSet.const ((simplicialUndercategoryVertexEquiv _).symm ⟨f, rfl⟩)
+  have h₁ : (simplicialUndercategoryHomEquiv (simplicialJoinInl K Δ[0] ≫ f) (simplicialJoin Δ[0] V)
+      (simplicialUndercategoryHomEquiv P V (simplicialUndercategoryConeVertexIso f).hom).val).val =
+      (joinAssoc K Δ[0] V).inv ≫ (simplicialUndercategoryHomEquiv f V (𝟙 V)).val := by
+    simp only [simplicialUndercategoryConeVertexIso]
+    exact (congrArg (fun k : { k : simplicialJoin Δ[0] V ⟶ _ // simplicialJoinInl Δ[0] V ≫ k = P } ↦
+      (simplicialUndercategoryHomEquiv _ (simplicialJoin Δ[0] V) k.val).val)
+      ((simplicialUndercategoryHomEquiv P V).apply_symm_apply _)).trans (congrArg Subtype.val
+        ((simplicialUndercategoryHomEquiv _ (simplicialJoin Δ[0] V)).apply_symm_apply _))
+  have h₂ : (simplicialUndercategoryHomEquiv f U s).val =
+      simplicialJoinBifunctor.map (𝟙 _ ×ₘ s) ≫ (simplicialUndercategoryHomEquiv f V (𝟙 V)).val := by
+    rw [← simplicialUndercategoryHomEquiv_naturality, Category.comp_id]
+  have h₃ : simplicialJoinBifunctor.map
+      (𝟙 K ×ₘ simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ s)) ≫ (joinAssoc K Δ[0] V).inv =
+      (joinAssoc K Δ[0] U).inv ≫
+        simplicialJoinBifunctor.map (𝟙 (simplicialJoin K Δ[0]) ×ₘ s) := by
+    rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
+    have h := joinAssoc_naturality (𝟙 K) (𝟙 (Δ[0] : SSet.{u})) s
+    rw [joinMap_id] at h
+    exact h.symm
+  refine (congrArg (fun k ↦ (simplicialUndercategoryHomEquiv _ (simplicialJoin Δ[0] U) k).val)
+    (simplicialUndercategoryHomEquiv_naturality P s _)).trans ?_
+  rw [simplicialUndercategoryHomEquiv_naturality, h₁, h₂, reassoc_of% h₃]
+
+private theorem pointArrowInv_assoc :
+    pointArrowInv.{u} ≫ (joinAssoc Δ[0] Δ[0] Δ[0]).inv = arrowPointInv := by
+  have a₁ : SimplexCategory.δ (1 : Fin 2) ≫ AugmentedSimplexCategory.inl' ⦋1⦌ ⦋0⦌ =
+      AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌ := by
+    ext i : 3
+    fin_cases i
+    rfl
+  have a₂ : SimplexCategory.δ (0 : Fin 2) ≫ AugmentedSimplexCategory.inl' ⦋1⦌ ⦋0⦌ =
+      SimplexCategory.δ (1 : Fin 2) ≫ AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌ := by
+    ext i : 3
+    fin_cases i
+    rfl
+  have a₃ : AugmentedSimplexCategory.inr' ⦋1⦌ ⦋0⦌ =
+      SimplexCategory.δ (0 : Fin 2) ≫ AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌ := by
+    ext i : 3
+    fin_cases i
+    rfl
+  have key : (joinAssoc Δ[0] Δ[0] Δ[0]).hom ≫ pointArrowMap.{u} = arrowPointMap := by
+    have b₁ : simplicialJoinInl ArrowShape Δ[0] ≫ (joinAssoc Δ[0] Δ[0] Δ[0]).hom ≫
+        pointArrowMap.{u} = simplicialJoinBifunctor.map (𝟙 _ ×ₘ stdSimplex.δ (1 : Fin 2)) ≫
+          (simplicialJoinStdIso 0 1).hom := by
+      rw [reassoc_of% inl_joinAssoc.{u} Δ[0] Δ[0] Δ[0], ← Functor.map_comp_assoc, prod_comp,
+        Category.comp_id, ← sourcePoint_arrowShapeIso]
+    have b₂ : simplicialJoinInr ArrowShape Δ[0] ≫ (joinAssoc Δ[0] Δ[0] Δ[0]).hom ≫
+        pointArrowMap.{u} = stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.map
+          (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌) := by
+      have h : simplicialJoinInr ArrowShape Δ[0] ≫ (joinAssoc.{u} Δ[0] Δ[0] Δ[0]).hom =
+          simplicialJoinInr Δ[0] Δ[0] ≫ simplicialJoinInr Δ[0] (simplicialJoin Δ[0] Δ[0]) := by
+        rw [← mapInr_joinAssoc, ← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
+      rw [reassoc_of% h, reassoc_of% simplicialJoinInr_naturality (𝟙 (Δ[0] : SSet.{u}))
+        arrowShapeIso.{u}.hom, HigherToposTheory.simplicialJoinStdIso_inr,
+        ← targetPoint_arrowShapeIso, Category.assoc]
+    refine arrowPoint_ext (join_points_hom_ext' ?_ ?_) ?_
+    · rw [b₁, inl_arrowPointMap, ← Category.assoc, simplicialJoinInl_naturality, Category.id_comp,
+        HigherToposTheory.simplicialJoinStdIso_inl, ← Category.assoc, sourcePoint_arrowShapeIso,
+        ← a₁, Functor.map_comp]
+      rfl
+    · rw [b₁, inl_arrowPointMap, ← Category.assoc, simplicialJoinInr_naturality, Category.assoc,
+        HigherToposTheory.simplicialJoinStdIso_inr, ← Category.assoc, targetPoint_arrowShapeIso]
+      exact ((stdSimplex.map_comp _ _).symm.trans ((congrArg stdSimplex.map a₂).trans
+        (stdSimplex.map_comp _ _))).symm
+    · rw [b₂, inr_arrowPointMap, a₃, Functor.map_comp]
+      rfl
+  have key' : (joinAssoc Δ[0] Δ[0] Δ[0]).inv ≫ arrowPointMap.{u} = pointArrowMap := by
+    rw [Iso.inv_comp_eq, key]
+  have h : (pointArrowInv.{u} ≫ (joinAssoc Δ[0] Δ[0] Δ[0]).inv) ≫ arrowPointMap = 𝟙 _ :=
+    (Category.assoc _ _ _).trans ((congrArg (pointArrowInv ≫ ·) key').trans pointArrowInv_map)
+  exact (Category.comp_id _).symm.trans ((congrArg (_ ≫ ·) arrowPointMap_inv.symm).trans
+    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ arrowPointInv) h).trans (Category.id_comp _))))
+
+private theorem leftMappingSpaceTriangle_eq {f g : ArrowShape.{u} ⟶ C}
+    (h : sourcePoint ≫ g = sourcePoint ≫ f)
+    (t : (Δ[0] : SSet.{u}) ⟶ leftMappingSpace (sliceArrow f f rfl) (sliceArrow f g h)) :
+    leftMappingSpaceTriangle t =
+      compositionTriangle (t ≫ (precompositionFiberIso f g h).inv ≫ pullback.fst _ _) := by
+  have h₂ := congrArg (fun k ↦ t ≫ (precompositionFiberIso f g h).inv ≫ k)
+    (precompositionFiberIso_hom_fst f g h)
+  simp only [Iso.inv_hom_id_assoc] at h₂
+  have h₃ := leftMappingSpaceEdge_eq t
+  rw [h₂, arrowCone, ← Iso.eq_inv_comp] at h₃
+  have h₄ := coneVertexIso_homEquiv f (t ≫ (precompositionFiberIso f g h).inv ≫
+    pullback.fst _ _ ≫ pullback.fst _ _)
+  simp only [Category.assoc] at h₄
+  rw [leftMappingSpaceTriangle, compositionTriangle, h₃,
+    simplicialUndercategoryHomEquiv_naturality, ← pointArrowInv_assoc]
+  simp only [Category.assoc]
+  exact congrArg (fun k ↦ (simplicialJoinStdIso 0 1).inv ≫
+    simplicialJoinBifunctor.map (𝟙 _ ×ₘ arrowShapeIso.inv) ≫ k) h₄
+
 variable {A : SmallSimplicialCategory.{u}} (e : C.op ≅ simplicialNerveFunctor.obj A)
   {a b c : A} {u : 𝟙_ SSet.{u} ⟶ (b ⟶[SSet.{u}] c)} {f g : (Δ[1] : SSet.{u}) ⟶ C}
   (hf : opEdgeMap f ≫ e.hom = (coherentNerveEdgeOfPoint u).val)
@@ -188,6 +309,57 @@ private theorem postcompositionTriangle_compositionSpaceOpIso
   refine Eq.trans ?_ ((congrArg (· ≫ opFunctor.map (compositionTriangle t) ≫ e.hom)
     join_opIso_triangle.{u}).trans (Category.assoc _ _ _))
   simp only [Category.assoc]
+
+/-! ### Triangles of a coherent nerve and of its opposite -/
+
+variable {B : SmallSimplicialCategory.{u}}
+
+private theorem yonedaEquiv_opFunctor_map {X : SSet.{u}} (x : X _⦋2⦌) :
+    SSet.yonedaEquiv ((stdSimplex.opIso ⦋2⦌).inv ≫ opFunctor.map (SSet.yonedaEquiv.symm x)) =
+      SSet.opObjEquiv.symm x := by
+  rw [SSet.yonedaEquiv_comp, SSet.opFunctor_map, SSet.yonedaEquiv_symm_app]
+  have h : SSet.opObjEquiv.{u} (SSet.yonedaEquiv (stdSimplex.opIso ⦋2⦌).inv) =
+      stdSimplex.objEquiv.symm (𝟙 ⦋2⦌) := by
+    apply stdSimplex.ext
+    intro i
+    fin_cases i <;> rfl
+  rw [h, Equiv.apply_symm_apply, op_id]
+  simp
+
+private theorem yonedaEquiv_opposite (G : (T).obj ⦋2⦌ ⟶ B) :
+    SSet.yonedaEquiv (((stdSimplex.opIso ⦋2⦌).inv ≫ opFunctor.map (simplexOf G)) ≫
+      (coherentNerveOpIso B).hom) =
+      (NativeCoherentOpposite.revForward ⦋2⦌).comp SSet.{u} (enrichedOppositeFunctor G) := by
+  rw [SSet.yonedaEquiv_comp]
+  refine (congrArg _ (yonedaEquiv_opFunctor_map (X := simplicialNerveFunctor.obj B) G)).trans ?_
+  rfl
+
+private theorem triangleHomotopy_reverse (G : (T).obj ⦋2⦌ ⟶ B) {x z : B}
+    (hx : G.obj ⟨⟨0⟩⟩ = x) (hz : G.obj ⟨⟨2⟩⟩ = z) :
+    triangleHomotopy (A := NativeCoherentOpposite.O B) (a := .op z) (c := .op x)
+      ((NativeCoherentOpposite.revForward ⦋2⦌).comp SSet.{u} (enrichedOppositeFunctor G))
+      (congrArg Opposite.op hz) (congrArg Opposite.op hx) = triangleHomotopy G hx hz := by
+  subst hx hz
+  have h : middleEdge.{u} ≫ (NativeCoherentOpposite.revForward ⦋2⦌).map ⟨⟨0⟩⟩ ⟨⟨2⟩⟩ =
+      middleEdge := by
+    apply SSet.hom_ext
+    rintro ⟨⟨k⟩⟩
+    apply ConcreteCategory.hom_ext
+    intro y
+    refine pathSet_ext fun l ↦ ?_
+    ext ⟨t⟩
+    fin_cases t
+    · exact iff_of_true (left_mem_pathSet _ l) (left_mem_pathSet _ l)
+    · constructor
+      · rintro ⟨⟨s⟩, hs, h⟩
+        have e : ∀ s : Fin 3, s.rev = 1 → s = 1 := by decide
+        obtain rfl := e s (congrArg ULift.down h)
+        exact hs
+      · exact fun h ↦ ⟨⟨1⟩, h, rfl⟩
+    · exact iff_of_true (right_mem_pathSet _ l) (right_mem_pathSet _ l)
+  refine (congrArg (middleEdge ≫ ·) (Category.comp_id _)).trans (Eq.trans ?_
+    (congrArg (middleEdge ≫ ·) (Category.comp_id _)).symm)
+  exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ G.map ⟨⟨0⟩⟩ ⟨⟨2⟩⟩) h)
 
 end
 
