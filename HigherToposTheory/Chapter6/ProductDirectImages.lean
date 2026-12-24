@@ -2,8 +2,16 @@ module
 
 public import HigherToposTheory.Chapter5.ProductAdjunctions
 public import HigherToposTheory.Chapter6.ProductFunctor
+public import HigherToposTheory.Chapter6.ProductInfinityTopos
+public import HigherToposTheory.Chapter7.ClosedComplementSubtopos
 
 import HigherToposTheory.Chapter5.AdjunctionTriangleComponents
+import HigherToposTheory.Chapter6.FunctorFamilies
+import HigherToposTheory.Chapter6.ProductLimits
+import HigherToposTheory.Chapter7.ProperGeometricMorphisms
+import LeanFormalizations.Quasicategories.CategoricalInverses
+import HigherToposTheory.Chapter6.ToposFibrations
+import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
 
@@ -13,9 +21,11 @@ import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
 
 public section
 
-open CategoryTheory Limits MonoidalCategory Opposite SSet
+open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (fst snd lift)
 open LeanFormalizations.Quasicategories (IsFinal)
+open HigherToposTheory.ClosedComplementSubtopos (IsGeometricMorphism functorOfVertex
+  geometricMorphisms isGeometricMorphism_comp isLeftExact_comp)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
 
@@ -244,6 +254,157 @@ theorem areHomotopic_factorInclusion_productFunctor {t : ∀ j, X j _⦋0⦌} {m
     simp
 
 end Product
+
+/-! ### Direct image functors on a product of ∞-topoi -/
+
+section DirectImages
+
+variable {A K Y : SSet.{u}}
+
+/-- The functor at a vertex `k` of a family of functors. -/
+private theorem functorOfVertex_app (c : K ⟶ (ihom A).obj Y) (k : K _⦋0⦌) :
+    functorOfVertex (c.app (op ⦋0⦌) k) = parameterFunctor (uncurry c) k := by
+  have h : SSet.yonedaEquiv.symm (c.app (op ⦋0⦌) k) = SSet.yonedaEquiv.symm k ≫ c :=
+    (SSet.yonedaEquiv_symm_comp k c).symm
+  change lift (𝟙 A) (stdSimplex.isTerminalObj₀.from A) ≫ uncurry _ = _
+  rw [h, uncurry_natural_left, ← Category.assoc]
+  refine congrArg (· ≫ uncurry c) (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_)
+  · simp
+  · simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd,
+      CartesianMonoidalCategory.lift_snd, CartesianMonoidalCategory.lift_snd_assoc]
+    ext n x
+    simp
+
+private theorem whiskerRight_parameterFunctor {X A : SSet.{u}} (j : X ⟶ A) (e : A ⊗ K ⟶ Y)
+    (k : K _⦋0⦌) : parameterFunctor ((j ▷ K) ≫ e) k = j ≫ parameterFunctor e k := by
+  change lift (𝟙 X) (SSet.const k) ≫ (j ▷ K) ≫ e = j ≫ lift (𝟙 A) (SSet.const k) ≫ e
+  rw [← Category.assoc, ← Category.assoc]
+  refine congrArg (· ≫ e) (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_)
+  · simp
+  · simp [SSet.comp_const]
+
+/-- Composition with a direct image functor `j : X ⟶ A`, as a functor `Fun_*(A, Y) ⟶ Fun_*(X, Y)`. -/
+@[expose] def directImageRestriction {X A : SSet.{u}} {j : X ⟶ A} (hj : IsGeometricMorphism j)
+    (Y : SSet.{u}) : (geometricMorphisms A Y : SSet.{u}) ⟶ (geometricMorphisms X Y : SSet.{u}) :=
+  Subcomplex.lift ((geometricMorphisms A Y).ι ≫ (pre j).app Y)
+    (range_le_fullSubcategory_of_vertices _ _ fun g ↦ by
+      change IsGeometricMorphism (functorOfVertex
+        (((geometricMorphisms A Y).ι ≫ (pre j).app Y).app (op ⦋0⦌) g))
+      have h : functorOfVertex (((geometricMorphisms A Y).ι ≫ (pre j).app Y).app (op ⦋0⦌) g) =
+          j ≫ functorOfVertex g.1 := by
+        rw [functorOfVertex_app, uncurry_pre_app, whiskerRight_parameterFunctor]
+        exact congrArg (j ≫ ·) (functorOfVertex_app (geometricMorphisms A Y).ι g).symm
+      rw [h]
+      exact isGeometricMorphism_comp hj ((mem_fullSubcategory_obj_zero _ _).1 g.2))
+
+theorem directImageRestriction_ι {X A : SSet.{u}} {j : X ⟶ A} (hj : IsGeometricMorphism j)
+    (Y : SSet.{u}) : directImageRestriction hj Y ≫ (geometricMorphisms X Y).ι =
+      (geometricMorphisms A Y).ι ≫ (pre j).app Y :=
+  Subcomplex.lift_ι _ _
+
+private theorem areHomotopic_geometricMorphisms [Y.Quasicategory]
+    {f g : K ⟶ (geometricMorphisms A Y : SSet.{u})}
+    (h : AreHomotopic (uncurry (f ≫ (geometricMorphisms A Y).ι))
+      (uncurry (g ≫ (geometricMorphisms A Y).ι))) : AreHomotopic f g := by
+  have : ((ihom A).obj Y).Quasicategory := functorSimplicialSet_quasicategory A Y
+  refine areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩ ?_
+  rw [areHomotopic_iff_areLeftHomotopic] at h ⊢
+  have h' := (areLeftHomotopic_curry_iff _ _).2 h
+  rwa [curry_uncurry, curry_uncurry] at h'
+
+/-- Functors with parameters to a product, composed with a functor out of the product. -/
+private theorem parameterFunctor_lift {ι : Type u} {D : ι → SSet.{u}} {Z : SSet.{u}}
+    (e : ∀ i, A ⊗ K ⟶ D i) (m : ∏ᶜ D ⟶ Z) (k : K _⦋0⦌) :
+    parameterFunctor (Pi.lift e ≫ m) k = Pi.lift (fun i ↦ parameterFunctor (e i) k) ≫ m := by
+  refine (Category.assoc _ _ _).symm.trans (congrArg (· ≫ m) (Pi.hom_ext _ _ fun i ↦ ?_))
+  rw [Category.assoc, Pi.lift_comp_π, Pi.lift_comp_π]
+
+end DirectImages
+
+section Topoi
+
+variable {ι : Type (u + 1)} [Small.{u} ι] {X : ι → SSet.{u + 1}} {Y : SSet.{u + 1}}
+
+/-- **Direct images out of a product of ∞-topoi.** A direct image functor `∏ X i ⟶ Y` is the same as
+a family of direct image functors `X i ⟶ Y`: restriction along the right adjoints
+`X i ⟶ ∏ X i` of the projections is an equivalence `Fun_*(∏ X i, Y) ⟶ ∏ Fun_*(X i, Y)`. -/
+theorem categoricalEquivalences_directImageRestriction_pi
+    (hX : ∀ i, IsInfinityTopos.{u, u + 1} (X i)) (hY : IsInfinityTopos.{u, u + 1} Y)
+    {t : ∀ j, X j _⦋0⦌} (ht : ∀ j, IsFinal (X j) (t j))
+    (hj : ∀ i, IsGeometricMorphism (factorInclusion t i)) :
+    categoricalEquivalences (Pi.lift fun i ↦ directImageRestriction (hj i) Y) := by
+  have hXq (i : ι) := (hX i).quasicategory_carrier
+  have := hY.quasicategory_carrier
+  have hq (Z : SSet.{u + 1}) : (geometricMorphisms Z Y : SSet.{u + 1}).Quasicategory := by
+    have : ((ihom Z).obj Y).Quasicategory := functorSimplicialSet_quasicategory Z Y
+    exact inferInstanceAs (fullSubcategory _ _ : SSet.{u + 1}).Quasicategory
+  have := hq (∏ᶜ X)
+  have := quasicategory_pi_of_factors fun i ↦ hq (X i)
+  -- the right adjoint of the diagonal
+  obtain ⟨m, hm⟩ : ∃ m, IsQuasicategoryLeftAdjoint (Pi.lift fun _ : ι ↦ 𝟙 Y) m := by
+    obtain ⟨ψ, hψ⟩ := exists_geometricMorphism_pi (fun _ : ι ↦ hY) hY fun _ ↦
+      ProperGeometricMorphisms.identityGeometricMorphism hY
+    refine ⟨ψ.pushforward, ?_⟩
+    have h : ψ.inverseImage = Pi.lift fun _ : ι ↦ 𝟙 Y :=
+      Pi.hom_ext _ _ fun i ↦ (hψ i).trans (Pi.lift_comp_π (fun _ : ι ↦ 𝟙 Y) i).symm
+    exact h ▸ ψ.adjunction
+  let P : SSet.{u + 1} := (geometricMorphisms (∏ᶜ X) Y : SSet.{u + 1})
+  let Q (i : ι) : SSet.{u + 1} := (geometricMorphisms (X i) Y : SSet.{u + 1})
+  let T : P ⟶ ∏ᶜ Q := Pi.lift fun i ↦ directImageRestriction (hj i) Y
+  have hT (i : ι) : T ≫ Pi.π Q i = directImageRestriction (hj i) Y := Pi.lift_comp_π _ _
+  -- evaluation of a family of functors, and the resulting functor on the product
+  let e (i : ι) : X i ⊗ ∏ᶜ Q ⟶ Y := uncurry (Pi.π Q i ≫ (geometricMorphisms (X i) Y).ι)
+  have he (i : ι) (k : (∏ᶜ Q) _⦋0⦌) : IsGeometricMorphism (parameterFunctor (e i) k) := by
+    rw [← functorOfVertex_app]
+    exact (mem_fullSubcategory_obj_zero _ _).1 ((Pi.π Q i).app (op ⦋0⦌) k).2
+  let r : (∏ᶜ X) ⊗ ∏ᶜ Q ⟶ Y := (Pi.lift fun i ↦ (Pi.π X i ▷ ∏ᶜ Q) ≫ e i) ≫ m
+  have hr (k : (∏ᶜ Q) _⦋0⦌) : IsGeometricMorphism (parameterFunctor r k) := by
+    rw [parameterFunctor_lift]
+    choose l hl hl' using fun i ↦ he i k
+    have h : (Pi.lift fun i ↦ parameterFunctor ((Pi.π X i ▷ ∏ᶜ Q) ≫ e i) k) =
+        Limits.Pi.map fun i ↦ parameterFunctor (e i) k := Pi.hom_ext _ _ fun i ↦ by
+      rw [Pi.lift_comp_π, Pi.map_π, whiskerRight_parameterFunctor]
+    rw [h]
+    refine ⟨(Pi.lift fun _ : ι ↦ 𝟙 Y) ≫ Limits.Pi.map l,
+      isQuasicategoryLeftAdjoint_comp _ _ _ _ hm (isQuasicategoryLeftAdjoint_piMap hl), ?_⟩
+    refine (isLeftExact_pi_iff hXq (IsInfinityTopos.admitsFiniteColimits_op hY) _).2 fun i ↦ ?_
+    rw [Category.assoc, Pi.map_π, ← Category.assoc, Pi.lift_comp_π, Category.id_comp]
+    exact hl' i
+  let R : ∏ᶜ Q ⟶ P := Subcomplex.lift (curry r)
+    (range_le_fullSubcategory_of_vertices _ _ fun k ↦ by
+      change IsGeometricMorphism (functorOfVertex ((curry r).app (op ⦋0⦌) k))
+      rw [functorOfVertex_app, uncurry_curry]
+      exact hr k)
+  have hR : R ≫ (geometricMorphisms (∏ᶜ X) Y).ι = curry r := Subcomplex.lift_ι _ _
+  refine (categoricalEquivalences_iff_exists_inverse T).2
+    ⟨R, ?_, ?_⟩
+  · rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
+    refine AreHomotopic.symm (areHomotopic_geometricMorphisms ?_)
+    have h := areHomotopic_productFunctor hXq ht hm (uncurry (geometricMorphisms (∏ᶜ X) Y).ι)
+      fun k ↦ by
+        rw [← functorOfVertex_app]
+        obtain ⟨l, hl, -⟩ := (mem_fullSubcategory_obj_zero _ _).1 k.2
+        exact ⟨l, hl⟩
+    rw [Category.id_comp, Category.assoc, hR, uncurry_natural_left, uncurry_curry]
+    refine Eq.mpr (congrArg (AreHomotopic _) ?_) h
+    refine (Category.assoc _ _ _).symm.trans (congrArg (· ≫ m) (Pi.hom_ext _ _ fun i ↦ ?_))
+    rw [Category.assoc, Pi.lift_comp_π, Pi.lift_comp_π, whisker_exchange_assoc,
+      ← uncurry_natural_left, ← Category.assoc T, hT, directImageRestriction_ι, uncurry_pre_app,
+      comp_whiskerRight, Category.assoc]
+  · rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
+    refine (areHomotopic_pi_iff fun i ↦ hq (X i)).2 fun i ↦ areHomotopic_geometricMorphisms ?_
+    have h := areHomotopic_factorInclusion_productFunctor (t := t) hm e (fun i k ↦ by
+      obtain ⟨l, hl, -⟩ := he i k
+      exact hl.isFinal_map (ht i)) i
+    have h₁ : ((R ≫ T) ≫ Pi.π Q i) ≫ (geometricMorphisms (X i) Y).ι =
+        curry r ≫ (pre (factorInclusion t i)).app Y := by
+      rw [Category.assoc R, hT, Category.assoc, directImageRestriction_ι, ← Category.assoc, hR]
+    refine Eq.mpr (congrArg₂ AreHomotopic ((congrArg uncurry h₁).trans ?_)
+      (congrArg (fun f ↦ uncurry (f ≫ (geometricMorphisms (X i) Y).ι))
+        (Category.id_comp (Pi.π Q i)))) h
+    rw [uncurry_pre_app, uncurry_curry]
+
+end Topoi
 
 end
 
