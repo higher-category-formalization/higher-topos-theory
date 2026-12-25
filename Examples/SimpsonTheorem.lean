@@ -3,7 +3,7 @@ module
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FilteredPosetConeChart
 import HigherToposTheory.Chapter5.PresentablePosets
 import HigherToposTheory.Chapter5.PresheafPresentability
-import HigherToposTheory.Chapter5.SimpsonPresentability
+import HigherToposTheory.Chapter5.SimpsonTheorem
 
 /-!
 # Witnesses and non-examples for Simpson's characterizations of presentability
@@ -24,13 +24,13 @@ Concrete positive and negative witnesses for
   because there is no largest finite subset.
 -/
 
-open CategoryTheory Opposite SSet HigherToposTheory
+open CategoryTheory Opposite SSet HigherToposTheory HigherToposTheory.SimpsonTheorem
 open HigherToposTheory.PresheafAmbient (AdmitsSmallColimits)
 open scoped Simplicial
 
 universe u
 
-namespace HigherToposTheory.Examples.SimpsonPresentability
+namespace HigherToposTheory.Examples.SimpsonTheorem
 
 /-- The ∞-category of spaces satisfies all six Simpson characterizations of presentability. -/
 theorem spaces_satisfies_all_simpson_clauses :
@@ -119,4 +119,4 @@ theorem nerve_finset_nat_accessible_fails_all_simpson_clauses :
     fun h5 ↦ hNotPres ((h.out 1 5).2 h5),
     fun h6 ↦ hNotPres ((h.out 1 6).2 h6)⟩
 
-end HigherToposTheory.Examples.SimpsonPresentability
+end HigherToposTheory.Examples.SimpsonTheorem

@@ -74,7 +74,7 @@ open scoped Cardinal Simplicial
 
 universe u
 
-namespace HigherToposTheory
+namespace HigherToposTheory.SimpsonTheorem
 
 noncomputable section
 
@@ -785,4 +785,4 @@ theorem isPresentableQuasicategory_tfae (C : SSet.{u + 1}) [C.Quasicategory] :
 
 end
 
-end HigherToposTheory
+end HigherToposTheory.SimpsonTheorem
