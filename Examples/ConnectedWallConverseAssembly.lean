@@ -8,6 +8,8 @@ import HigherToposTheory.Chapter5.ConnectedWallConverseAssembly
 import HigherToposTheory.Chapter5.FiniteKanComplexLoops
 import HigherToposTheory.Chapter5.FundamentalGroupHomotopy
 import HigherToposTheory.Chapter5.RealizedMappingCylinder
+import HigherToposTheory.Chapter5.WallCoverHomotopyEquivalence
+import HigherToposTheory.Chapter5.WallTerminalActualClosure
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 import Mathlib.Topology.Category.TopCat.EpiMono
 import Mathlib.Topology.Covering.FundamentalGroupCircle
@@ -15,7 +17,7 @@ import Mathlib.Topology.Covering.FundamentalGroupCircle
 /-!
 # Moving witnesses for `ConnectedWallConverseAssembly`
 
-Both witnesses use `circleKan.{0}`, the infinite compact Kan replacement of the circle
+These witnesses use `circleKan.{0}`, the infinite compact Kan replacement of the circle
 (`¬ circleKan.{0}.obj.Finite`, `π₁ ≅ ℤ`):
 
 1. `circleKan_initialStages_witness`: exercises `exists_initialConnectedWallStage_classifyingMap`,
@@ -515,6 +517,56 @@ theorem circleKan_kanPiOne_and_pathConnected_witness :
   · exact connectedWallConverse_of_kanPathConnected circleKan.{0}
       isCompactObject_circleKan x₀ 1 Nat.zero_lt_one
       fun β hβ ↦ ⟨fun _ hm hlt ↦ (Nat.not_lt_of_ge hm hlt).elim, @mkFinal _ _ β hβ⟩
+
+/-- The infinite compact Kan circle admits the bounded terminal basis construction
+from finite free and finite projective cover models of the actual circle map. -/
+theorem circleKan_terminalBasis_witness :
+    let : circleKan.{0}.obj.KanComplex := circleKan.{0}.property
+    let : circleKan.{0}.obj.IsConnected := circleKan_isConnected
+    let α := pulledBackSingularClassifier circleKan.{0}.obj circleKanVertex
+    ∃ n, 2 ≤ n ∧ ∃ S' : DominatedConnectedWallStage α circleKanVertex n,
+      ∃ J : Type, Finite J ∧ Nonempty (Module.Basis J
+        (MonoidAlgebra ℤ (singularClassifierGroup circleKan.{0}.obj circleKanVertex))
+        ((liftedCylinderRelativeChains S'.map α).homology (n + 1))) := by
+  let : circleKan.{0}.obj.KanComplex := circleKan.{0}.property
+  let : circleKan.{0}.obj.IsConnected := circleKan_isConnected
+  let x₀ := circleKanVertex
+  let α := pulledBackSingularClassifier circleKan.{0}.obj x₀
+  let S₀ := circleKanExactDominatedStage
+  have hg : simplicialGeometricWeakEquivalences S₀.map :=
+    (exists_geometricWeakEquivalence_circleKan.{0}).choose_spec
+  have hα := bijective_mapHomotopyCategory_pulledBackSingularClassifier circleKan.{0}.obj x₀
+  let : S₀.source.Finite := S₀.finite
+  have hWall := normalizedCoverWallObstruction_eq_zero_of_finite_weakEquivalence circleKan.{0}
+    isCompactObject_circleKan α S₀.map hg
+  obtain ⟨N, hN⟩ := SSet.hasDimensionLT_of_finite (X := S₀.source)
+  let : S₀.source.HasDimensionLT N := hN
+  let n := max N 2
+  have hn : 2 ≤ n := le_max_right _ _
+  let S : DominatedConnectedWallStage α x₀ n :=
+    { source := S₀.source
+      finite := S₀.finite
+      model := S₀.model
+      pathConnected := S₀.pathConnected
+      map := S₀.map
+      simplyConnectedCover := S₀.simplyConnectedCover
+      relCoverHomologyZero := fun k _ ↦ (isZero_homotopyCofiber_iff_mappingCylinderPair S₀.map α k).1
+        (isZero_homotopyCofiber_of_geometric hg α k)
+      basepoint := S₀.basepoint
+      basePath := S₀.basePath
+      bijectivePiOne := S₀.bijectivePiOne
+      homotopySection := S₀.homotopySection
+      homotopySection_spec := S₀.homotopySection_spec }
+  obtain ⟨e, _⟩ := exists_coverNormalizedChainComplexMap_homotopyEquiv_of_geometric hg α
+  have hBound k (hk : N ≤ k) : Subsingleton ((coverNormalizedChainComplex (S₀.map ≫ α)).X k) :=
+    coverNormalizedChainComplex_subsingleton_of_hasDimensionLT (S₀.map ≫ α) N k hk
+  let _ := coverNormalizedChainComplex_moduleFinite (S₀.map ≫ α)
+  let _ := coverNormalizedChainComplex_moduleFree (S₀.map ≫ α)
+  obtain ⟨S', J, hJ, b, _, _, _⟩ := exists_terminalBasisLifts_of_boundedModels circleKan.{0}
+    isCompactObject_circleKan α x₀ hα hn S (𝟙 (coverNormalizedChainComplex (S₀.map ≫ α))) e.symm
+    (fun i hi ↦ hBound i ((le_max_left N 2).trans (by omega)))
+    (fun i hi ↦ hBound i ((le_max_left N 2).trans (by omega))) hWall
+  exact ⟨n, hn, S', J, hJ, ⟨b⟩⟩
 
 end
 
