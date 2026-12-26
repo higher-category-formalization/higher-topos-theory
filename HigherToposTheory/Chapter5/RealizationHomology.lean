@@ -107,26 +107,38 @@ noncomputable def realizationSingularPairUnit :
   naturality _ _ φ := MorphismProperty.Arrow.Hom.ext
     (sSetTopAdj.unit.naturality φ.left) (sSetTopAdj.unit.naturality φ.right)
 
+private noncomputable def pairChainComplexShortComplexMap {P Q : SSetPair.{u}} (φ : P ⟶ Q)
+    (R : AddCommGrpCat.{u}) : P.chainComplexShortComplex R ⟶ Q.chainComplexShortComplex R where
+  τ₁ := SSet.chainComplexMap φ.left R
+  τ₂ := SSet.chainComplexMap φ.right R
+  τ₃ := SSetPair.chainComplexMap φ R
+  comm₁₂ := by
+    change ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map φ.left ≫
+        ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map Q.hom =
+      ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map P.hom ≫
+        ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map φ.right
+    rw [← Functor.map_comp, ← Functor.map_comp]
+    exact ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).congr_map
+      (MorphismProperty.Arrow.w φ)
+  comm₂₃ := ((SSetPair.chainComplexFunctorπ AddCommGrpCat.{u}).app R).naturality φ
+
+/-- The connecting map in relative simplicial homology commutes with the maps of a pair. -/
+@[reassoc]
+theorem relativeSimplicialHomology_boundary_naturality {P Q : SSetPair.{u}} (φ : P ⟶ Q)
+    (R : AddCommGrpCat.{u}) (n m : ℕ) (h : m + 1 = n) :
+    P.homologyδ R n m h ≫ SSet.homologyMap φ.left R m =
+      SSetPair.homologyMap φ R n ≫ Q.homologyδ R n m h :=
+  HomologicalComplex.HomologySequence.δ_naturality (pairChainComplexShortComplexMap φ R)
+    (P.shortExact_chainComplexShortComplex R) (Q.shortExact_chainComplexShortComplex R)
+    n m (by simpa using h)
+
 private theorem quasiIso_chainComplexMap_realizationSingularPairUnit
     (R : AddCommGrpCat.{u}) (P : SSetPair.{u}) :
-    QuasiIso (SSetPair.chainComplexMap (realizationSingularPairUnit.app P) R) := by
-  let Q := realizationSingularPair.obj P
-  let η : P ⟶ Q := realizationSingularPairUnit.app P
-  let φ : P.chainComplexShortComplex R ⟶ Q.chainComplexShortComplex R :=
-    { τ₁ := SSet.chainComplexMap η.left R
-      τ₂ := SSet.chainComplexMap η.right R
-      τ₃ := SSetPair.chainComplexMap η R
-      comm₁₂ := by
-        change ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map η.left ≫
-            ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map Q.hom =
-          ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map P.hom ≫
-            ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map η.right
-        rw [← Functor.map_comp, ← Functor.map_comp]
-        exact ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).congr_map
-          (MorphismProperty.Arrow.w η)
-      comm₂₃ := (((SSetPair.chainComplexFunctorπ AddCommGrpCat.{u}).app R).naturality η) }
-  exact HomologicalComplex.HomologySequence.quasiIso_τ₃ φ
-    (P.shortExact_chainComplexShortComplex R) (Q.shortExact_chainComplexShortComplex R)
+    QuasiIso (SSetPair.chainComplexMap (realizationSingularPairUnit.app P) R) :=
+  HomologicalComplex.HomologySequence.quasiIso_τ₃
+    (pairChainComplexShortComplexMap (realizationSingularPairUnit.app P) R)
+    (P.shortExact_chainComplexShortComplex R)
+    ((realizationSingularPair.obj P).shortExact_chainComplexShortComplex R)
     (quasiIso_chainComplexMap_realizationUnit R P.left)
     (quasiIso_chainComplexMap_realizationUnit R P.right)
 
