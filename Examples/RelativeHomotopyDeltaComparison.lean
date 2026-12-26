@@ -1,7 +1,7 @@
 module
 
 import HigherToposTheory.Chapter1.SpacesComponents
-import HigherToposTheory.Chapter6.RelativeHomotopyDeltaComparison
+import HigherToposTheory.Chapter6.RelativeHomotopyBoundaryIncidence
 import HigherToposTheory.Chapter6.SpacesSubobjectClassifier
 import HigherToposTheory.Chapter6.SpacesVsSetSheaves
 import HigherToposTheory.Chapter7.InfinityToposPoints
@@ -27,6 +27,9 @@ are non-equivalences. For every degree `i : ℕ` (and concretely at `i = 0`, whe
 3. commuting comparison isomorphisms in both `ho(spaces_{/Bool})` (with target basepoint
    compatibility) and `Disc(spaces_{/Bool})` identifying `B.boundary` / `B.discEdge` with
    `L.δMap i`.
+
+The degree-zero example also compares both neighboring arrows using the same endpoint
+isomorphisms for all three maps.
 -/
 
 open CategoryTheory Limits Opposite SSet
@@ -226,6 +229,53 @@ example :
   obtain ⟨_, _, _, _, L, τ, P, υ, F, hF, B, _, _, _, sDisc, tDisc,
     _, _, _, _, hsD, htD, hDisc⟩ := exists_nontrivial_deltaBoundaryComparison_spaces.{u} 0
   exact ⟨L, τ, P, υ, F, hF, B, sDisc, tDisc, hsD, htD, hDisc⟩
+
+/-- The original boundary and its two reflected incident maps on
+`Bool ⟶ B(ℤ/2) ⟶ *`, using one pair of comparisons in the discrete slice at `Bool`. -/
+theorem moving_hemisphere_incidence_spaces :
+    let σ := spacesCompStruct boolToBZ2.{u} collapseBZ2.{u}
+    letI : (pointSlice spaces.{u} (spaces.ofKan boolSpace.{u})).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    letI : (truncatedObjects 0 (pointSlice spaces.{u} (spaces.ofKan boolSpace.{u})) :
+        SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+    ¬ IsTruncatedObject 0 (spaces.ofKan classifyingSpaceZMod2.{u}) ∧
+    ¬ IsIso (homMk (spacesEdgeOfHom boolToBZ2.{u})) ∧
+    ∃ (L : RelativeHomotopyTriangleSequence σ)
+      (τ : SphereTruncation (overcategoryVertex (spacesEdgeOfHom collapseBZ2.{u})) 1)
+      (P : BoundarySourceProduct (triangleEdgeInSlice σ) τ)
+      (υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) 0)
+      (F : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm
+          (spacesEdgeOfHom boolToBZ2.{u}).edge) 1) ⟶
+        simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm
+          (spacesEdgeOfHom boolToBZ2.{u}).edge) 0))
+      (_ : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm
+          (spacesEdgeOfHom boolToBZ2.{u}).edge)).IsAssociatedRight F)
+      (B : OriginalTriangleBoundary σ τ P υ (typedSlicePullback (spacesEdgeOfHom boolToBZ2.{u}) F))
+      (sD : Edge (discreteVertex B.sourceTruncated) (discreteVertex (L.isTruncatedObject_pull 1)))
+      (tD : Edge (discreteVertex (OriginalTriangleBoundary.targetTruncated σ υ))
+        (discreteVertex (L.isTruncatedObject_rel 0)))
+      (outgoing : Edge (discreteVertex (OriginalTriangleBoundary.targetTruncated σ υ))
+        (discreteVertex (L.isTruncatedObject_comp 0)))
+      (incoming : Edge (discreteVertex (L.isTruncatedObject_comp 1)) (discreteVertex B.sourceTruncated)),
+      IsIso (homMk sD) ∧ IsIso (homMk tD) ∧
+      homMk incoming ≫ homMk sD = homMk (discreteEdge (L.jMap 1).edge
+        (L.isTruncatedObject_comp 1) (L.isTruncatedObject_pull 1)) ∧
+      homMk B.discEdge ≫ homMk tD = homMk sD ≫ homMk (discreteEdge (L.δMap 0).edge
+        (L.isTruncatedObject_pull 1) (L.isTruncatedObject_rel 0)) ∧
+      homMk outgoing = homMk tD ≫ homMk (discreteEdge (L.iMap 0).edge
+        (L.isTruncatedObject_rel 0) (L.isTruncatedObject_comp 0)) := by
+  let : (pointSlice spaces.{u} (spaces.ofKan boolSpace.{u})).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  let : (truncatedObjects 0 (pointSlice spaces.{u} (spaces.ofKan boolSpace.{u})) :
+      SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  obtain ⟨hn, hf, _, _, L, τ, P, υ, F, hF, B, _, _, _, _, _, _, _, _, _, _, _, _⟩ :=
+    exists_nontrivial_deltaBoundaryComparison_spaces.{u} 0
+  obtain ⟨s', t', _, _, outgoing, incoming, hs, ht, hδ, hI, hJ, _, _, _⟩ :=
+    B.exists_compare_δMap_and_incidentMaps_disc L
+  let hS := B.sourceTruncated
+  let hT := OriginalTriangleBoundary.targetTruncated _ υ
+  exact ⟨hn, hf, L, τ, P, υ, F, hF, B, discreteEdge s' hS _, discreteEdge t' hT _,
+    discreteEdge outgoing hT _, discreteEdge incoming _ hS, hs, ht, hJ, hδ, hI⟩
 
 end
 

@@ -724,6 +724,19 @@ private theorem targetPoint_compare_hemi (e : Edge a b) (B : ArrowConeBundle e) 
     simpa only [eqToHom_refl, Category.id_comp, Category.assoc] using hM3
   rw [hPtEq, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id, Iso.hom_inv_id_assoc]
 
+/-- Restriction of the upper-hemisphere cone to the source sphere cone. -/
+private noncomputable abbrev hemiToDomI (e : Edge a b) (B : ArrowConeBundle e) (i : ℕ) :=
+  (B.hemiTgt i).res (B.dom i) (domToHemiTgt i)
+    (by unfold domToHemiTgt; exact arrowShapeMap_proj _ _ _)
+    (hemiTgtBase i) (hemiTgtBase_proj i) (domBase i) (domBase_proj i) (domToHemiTgt_base i)
+
+/-- Restriction of the source sphere cone along the finite hemisphere diagram. -/
+private noncomputable abbrev domToHemiJ (e : Edge a b) (B : ArrowConeBundle e) (i : ℕ) :=
+  (B.dom (i + 1)).res (B.hemiSrc i) (hemiSrcToDom i)
+    (by unfold hemiSrcToDom; exact arrowShapeMap_proj _ _ _)
+    (domBase (i + 1)) (domBase_proj (i + 1)) (hemiSrcBase i) (hemiSrcBase_proj i)
+    (hemiSrcToDom_base i)
+
 set_option maxHeartbeats 600000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Pre-truncation geometric comparison in `pointSlice D a`:**
@@ -732,7 +745,7 @@ and any `τ`, `P`, `υ`, projecting `nativeBoundaryEdge e i τ P υ` along `boun
 agrees in `ho(pointSlice D a)` with `B.rawδ i` via explicit comparison isomorphisms `sIso` and
 `tIso`, where `tIso` also intertwines the constant upper-hemisphere point
 `nativeBoundaryTargetPoint` with `(B.fibJoin i).basePointHom`. -/
-theorem nativeBoundaryEdge_compare_rawδ (e : Edge a b) (B : ArrowConeBundle e) (i : ℕ)
+private theorem nativeBoundaryEdge_compare_rawδ_with_incident (e : Edge a b) (B : ArrowConeBundle e) (i : ℕ)
     (τ : SphereTruncation b (i + 1)) (P : BoundarySourceProduct e τ)
     (υ : SphereTruncation (overcategoryVertex e) i) :
     let proj := boundarySliceToSource e
@@ -742,10 +755,16 @@ theorem nativeBoundaryEdge_compare_rawδ (e : Edge a b) (B : ArrowConeBundle e) 
       (sIso : HomotopyCategory.mk (proj.app (op ⦋0⦌) (overcategoryVertex P.evaluation)) ≅
         HomotopyCategory.mk (B.pullVertex (i + 1)))
       (tIso : HomotopyCategory.mk (proj.app (op ⦋0⦌) (overcategoryVertex υ.evaluation)) ≅
-        HomotopyCategory.mk (B.fibJoinVertex i)),
+        HomotopyCategory.mk (B.fibJoinVertex i))
+      (sHemi : HomotopyCategory.mk (proj.app (op ⦋0⦌) (overcategoryVertex P.evaluation)) ≅
+        HomotopyCategory.mk (B.hemiSrcVertex i))
+      (tHemi : HomotopyCategory.mk (B.hemiTgtVertex i) ≅
+        HomotopyCategory.mk (proj.app (op ⦋0⦌) (overcategoryVertex υ.evaluation))),
       homMk ((nativeBoundaryEdge e i τ P υ).map proj) ≫ tIso.hom = sIso.hom ≫ B.rawδ i ∧
       eId.hom ≫ homMk ((nativeBoundaryTargetPoint e i υ a₀).map proj) ≫ tIso.hom =
-        (B.fibJoin i).basePointHom (fibJoinBase i) (fibJoinBase_proj i) := by
+        (B.fibJoin i).basePointHom (fibJoinBase i) (fibJoinBase_proj i) ∧
+      tHemi.inv ≫ hemiToDomI e B i = tIso.hom ≫ B.rawI i ∧
+      domToHemiJ e B i ≫ sHemi.inv ≫ sIso.hom = B.rawJ (i + 1) := by
   intro proj a₀
   -- Step 1: Identify `sourceOver e i` and `targetOver e i` as quasicategories with final vertices
   -- transported from `(B.hemiSrc i).cone` and `(B.hemiTgt i).cone`.
@@ -958,7 +977,38 @@ theorem nativeBoundaryEdge_compare_rawδ (e : Edge a b) (B : ArrowConeBundle e) 
         EdgeLimitCone.basePointHom]
       exact (edgeConeBasePoint_comp_resMap e _ _ _ _ _ _ _ _ _ _ _ _ _).symm
     rw [← Category.assoc, h1, h2]
-  exact ⟨eId, sIso, tIso, hMain, hPt⟩
+  refine ⟨eId, sIso, tIso, sHemi, tHemi, hMain, hPt, ?_, ?_⟩
+  · dsimp only [tIso, ArrowConeBundle.rawI, Iso.trans_hom, Iso.symm_hom, hemiToDomI]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  · have hJ : B.rawJ (i + 1) ≫ (B.hemiSrcToPullIso i).inv = domToHemiJ e B i := by
+      rw [Iso.comp_inv_eq]
+      dsimp only [ArrowConeBundle.rawJ, ArrowConeBundle.hemiSrcToPullIso, asIso_hom,
+        EdgeLimitCone.res, domToHemiJ]
+      rw [edgeConeResMap_comp]
+      exact (edgeConeResMap_congr e _ _ _ _ _ (pullToHemiSrc_comp_hemiSrcToDom i)
+        _ _ _ _ _ _ _ _).symm
+    dsimp only [sIso, Iso.trans_hom]
+    rw [Iso.inv_hom_id_assoc, ← hJ, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Comparison with the original restriction and its target point. -/
+theorem nativeBoundaryEdge_compare_rawδ (e : Edge a b) (B : ArrowConeBundle e) (i : ℕ)
+    (τ : SphereTruncation b (i + 1)) (P : BoundarySourceProduct e τ)
+    (υ : SphereTruncation (overcategoryVertex e) i) :
+    let proj := boundarySliceToSource e
+    let a₀ : (boundarySlice e) _⦋0⦌ := overcategoryVertex (Edge.id (overcategoryVertex e))
+    ∃ (eId : HomotopyCategory.mk (overcategoryVertex (Edge.id a)) ≅
+        HomotopyCategory.mk (proj.app (op ⦋0⦌) a₀))
+      (sIso : HomotopyCategory.mk (proj.app (op ⦋0⦌) (overcategoryVertex P.evaluation)) ≅
+        HomotopyCategory.mk (B.pullVertex (i + 1)))
+      (tIso : HomotopyCategory.mk (proj.app (op ⦋0⦌) (overcategoryVertex υ.evaluation)) ≅
+        HomotopyCategory.mk (B.fibJoinVertex i)),
+      homMk ((nativeBoundaryEdge e i τ P υ).map proj) ≫ tIso.hom = sIso.hom ≫ B.rawδ i ∧
+      eId.hom ≫ homMk ((nativeBoundaryTargetPoint e i υ a₀).map proj) ≫ tIso.hom =
+        (B.fibJoin i).basePointHom (fibJoinBase i) (fibJoinBase_proj i) := by
+  obtain ⟨eId, sIso, tIso, _, _, hδ, hPt, _, _⟩ :=
+    nativeBoundaryEdge_compare_rawδ_with_incident e B i τ P υ
+  exact ⟨eId, sIso, tIso, hδ, hPt⟩
 
 /-- The original projection `triangleBoundaryProjection σ` equals `boundarySliceToSource` followed
 by `triangleSliceEquiv h`. -/
@@ -975,12 +1025,57 @@ theorem triangleBoundaryProjection_eq_comp_triangleSliceEquiv {X : SSet.{u}}
       (pointProjection_vertex h)
   rw [triangleBoundaryProjection, boundarySliceToSource, Category.assoc, hMap]
 
+/-- Comparisons of the original evaluations with the finite source and target hemisphere limits
+in the triangle's source slice. -/
+structure TriangleHemisphereCharts {X : SSet.{u}} [X.Quasicategory]
+    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
+    (σ : Edge.CompStruct f g h) (seq : RelativeHomotopySeq (triangleEdgeInSlice σ)) (i : ℕ)
+    {τ : SphereTruncation (overcategoryVertex g) (i + 1)}
+    (P : BoundarySourceProduct (triangleEdgeInSlice σ) τ)
+    (υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) i) where
+  source : HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌)
+      (overcategoryVertex P.evaluation)) ≅
+    (mapHomotopyCategory (triangleSliceEquiv h)).obj (HomotopyCategory.mk (seq.cones.hemiSrcVertex i))
+  target : HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌)
+      (overcategoryVertex υ.evaluation)) ≅
+    (mapHomotopyCategory (triangleSliceEquiv h)).obj (HomotopyCategory.mk (seq.cones.hemiTgtVertex i))
+
+namespace TriangleHemisphereCharts
+
+variable {X : SSet.{u}} [X.Quasicategory] {x y z : X _⦋0⦌}
+  {f : Edge x y} {g : Edge y z} {h : Edge x z} {σ : Edge.CompStruct f g h}
+  {seq : RelativeHomotopySeq (triangleEdgeInSlice σ)} {i : ℕ}
+  {τ : SphereTruncation (overcategoryVertex g) (i + 1)}
+  {P : BoundarySourceProduct (triangleEdgeInSlice σ) τ}
+  {υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) i}
+
+/-- The outgoing map of the original target model, given by restricting the target hemisphere
+to the composite sphere. -/
+noncomputable def outgoing (C : TriangleHemisphereCharts σ seq i P υ) :
+    HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌)
+      (overcategoryVertex υ.evaluation)) ⟶
+    HomotopyCategory.mk (triangleRawCompVertex σ seq i) :=
+  C.target.hom ≫ (mapHomotopyCategory (triangleSliceEquiv h)).map
+    (hemiToDomI (triangleEdgeInSlice σ) seq.cones i)
+
+/-- The incoming map into the original source model, given by restricting the composite sphere
+to the source hemisphere. -/
+noncomputable def incoming (C : TriangleHemisphereCharts σ seq i P υ) :
+    HomotopyCategory.mk (triangleRawCompVertex σ seq (i + 1)) ⟶
+    HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌)
+      (overcategoryVertex P.evaluation)) :=
+  (mapHomotopyCategory (triangleSliceEquiv h)).map
+    (domToHemiJ (triangleEdgeInSlice σ) seq.cones i) ≫ C.source.inv
+
+end TriangleHemisphereCharts
+
 set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 1000000 in
 /-- **Pre-truncation comparison in `pointSlice X x` for a composable triangle `σ`:**
 `triangleBoundaryEdge σ i τ P υ` agrees with `triangleRawδ σ seq i` via explicit comparison
 isomorphisms `sIso`, `tIso` in `ho(pointSlice X x)`, with `tIso` sending the constant upper
 hemisphere point `triangleBoundaryTargetPoint` to the transported basepoint of `seq.cones.fibJoin i`. -/
-theorem triangleBoundaryEdge_compare_triangleRawδ {X : SSet.{u}} [X.Quasicategory]
+private theorem triangleBoundaryEdge_compare_triangleRawδ_with_incident {X : SSet.{u}} [X.Quasicategory]
     {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
     (σ : Edge.CompStruct f g h)
     (seq : RelativeHomotopySeq (triangleEdgeInSlice σ)) (i : ℕ)
@@ -996,15 +1091,18 @@ theorem triangleBoundaryEdge_compare_triangleRawδ {X : SSet.{u}} [X.Quasicatego
         HomotopyCategory.mk (triangleRawPullVertex σ seq (i + 1)))
       (tIso : HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌)
           (overcategoryVertex υ.evaluation)) ≅
-        HomotopyCategory.mk (triangleRawRelVertex σ seq i)),
+        HomotopyCategory.mk (triangleRawRelVertex σ seq i))
+      (C : TriangleHemisphereCharts σ seq i P υ),
       homMk (triangleBoundaryEdge σ i τ P υ) ≫ tIso.hom = sIso.hom ≫ triangleRawδ σ seq i ∧
       eId.hom ≫ homMk (triangleBoundaryTargetPoint (σ := σ) (υ := υ) a₀) ≫ tIso.hom =
         eqToHom (congrArg HomotopyCategory.mk (triangleSliceEquiv_id h).symm) ≫
           (mapHomotopyCategory (triangleSliceEquiv h)).map
-            ((seq.cones.fibJoin i).basePointHom (fibJoinBase i) (fibJoinBase_proj i)) := by
+            ((seq.cones.fibJoin i).basePointHom (fibJoinBase i) (fibJoinBase_proj i)) ∧
+      C.outgoing = tIso.hom ≫ triangleRawI σ seq i ∧
+      C.incoming ≫ sIso.hom = triangleRawJ σ seq (i + 1) := by
   intro a₀
-  obtain ⟨eIdZ, sIsoZ, tIsoZ, hMainZ, hPtZ⟩ :=
-    nativeBoundaryEdge_compare_rawδ (triangleEdgeInSlice σ) seq.cones i τ P υ
+  obtain ⟨eIdZ, sIsoZ, tIsoZ, sHemi, tHemi, hMainZ, hPtZ, hIZ, hJZ⟩ :=
+    nativeBoundaryEdge_compare_rawδ_with_incident (triangleEdgeInSlice σ) seq.cones i τ P υ
   let MΦ := mapHomotopyCategory (triangleSliceEquiv h)
   have hProj := triangleBoundaryProjection_eq_comp_triangleSliceEquiv σ
   have hObjP : (triangleBoundaryProjection σ).app (op ⦋0⦌) (overcategoryVertex P.evaluation) =
@@ -1055,7 +1153,10 @@ theorem triangleBoundaryEdge_compare_triangleRawδ {X : SSet.{u}} [X.Quasicatego
     change (triangleBoundaryProjection σ).app (op ⦋1⦌) _ =
       (boundarySliceToSource (triangleEdgeInSlice σ) ≫ triangleSliceEquiv h).app (op ⦋1⦌) _
     rw [hProj]
-  refine ⟨eId, sIso, tIso, ?_, ?_⟩
+  let C : TriangleHemisphereCharts σ seq i P υ :=
+    ⟨eqToIso (congrArg HomotopyCategory.mk hObjP) ≪≫ MΦ.mapIso sHemi,
+      eqToIso (congrArg HomotopyCategory.mk hObjυ) ≪≫ MΦ.mapIso tHemi.symm⟩
+  refine ⟨eId, sIso, tIso, C, ?_, ?_, ?_, ?_⟩
   · have hM := congrArg MΦ.map hMainZ
     rw [MΦ.map_comp, MΦ.map_comp] at hM
     rw [hEdgeB]
@@ -1068,6 +1169,42 @@ theorem triangleBoundaryEdge_compare_triangleRawδ {X : SSet.{u}} [X.Quasicatego
     dsimp only [eId, tIso, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom]
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
     exact congrArg (eqToHom _ ≫ ·) hM
+  · dsimp only [C, TriangleHemisphereCharts.outgoing, tIso, triangleRawI, Iso.trans_hom,
+      Functor.mapIso_hom, Iso.symm_hom, eqToIso.hom]
+    simpa only [MΦ.map_comp, Category.assoc] using
+      congrArg (fun q ↦ eqToHom (congrArg HomotopyCategory.mk hObjυ) ≫ MΦ.map q) hIZ
+  · dsimp only [C, TriangleHemisphereCharts.incoming, sIso, triangleRawJ, Iso.trans_hom,
+      Iso.trans_inv, Functor.mapIso_hom, Functor.mapIso_inv, eqToIso.hom, eqToIso.inv]
+    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+    simpa only [MΦ.map_comp, Category.assoc] using congrArg MΦ.map hJZ
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The original boundary agrees with the sequence boundary and preserves the target point. -/
+theorem triangleBoundaryEdge_compare_triangleRawδ {X : SSet.{u}} [X.Quasicategory]
+    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
+    (σ : Edge.CompStruct f g h)
+    (seq : RelativeHomotopySeq (triangleEdgeInSlice σ)) (i : ℕ)
+    (τ : SphereTruncation (overcategoryVertex g) (i + 1))
+    (P : BoundarySourceProduct (triangleEdgeInSlice σ) τ)
+    (υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) i) :
+    let a₀ : (boundarySlice (triangleEdgeInSlice σ)) _⦋0⦌ :=
+      overcategoryVertex (Edge.id (overcategoryVertex (triangleEdgeInSlice σ)))
+    ∃ (eId : HomotopyCategory.mk (overcategoryVertex (Edge.id x)) ≅
+        HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌) a₀))
+      (sIso : HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌)
+          (overcategoryVertex P.evaluation)) ≅
+        HomotopyCategory.mk (triangleRawPullVertex σ seq (i + 1)))
+      (tIso : HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌)
+          (overcategoryVertex υ.evaluation)) ≅
+        HomotopyCategory.mk (triangleRawRelVertex σ seq i)),
+      homMk (triangleBoundaryEdge σ i τ P υ) ≫ tIso.hom = sIso.hom ≫ triangleRawδ σ seq i ∧
+      eId.hom ≫ homMk (triangleBoundaryTargetPoint (σ := σ) (υ := υ) a₀) ≫ tIso.hom =
+        eqToHom (congrArg HomotopyCategory.mk (triangleSliceEquiv_id h).symm) ≫
+          (mapHomotopyCategory (triangleSliceEquiv h)).map
+            ((seq.cones.fibJoin i).basePointHom (fibJoinBase i) (fibJoinBase_proj i)) := by
+  obtain ⟨eId, sIso, tIso, _, hδ, hPt, _, _⟩ :=
+    triangleBoundaryEdge_compare_triangleRawδ_with_incident σ seq i τ P υ
+  exact ⟨eId, sIso, tIso, hδ, hPt⟩
 
 end PreTruncationComparison
 
@@ -1100,7 +1237,7 @@ for every `B : OriginalTriangleBoundary σ τ P υ F` and every
 the transported hemisphere boundary `L.δMap i` via explicit comparison isomorphisms `s'` and `t'`
 commuting with both supplied `0`-truncation units and sending the reflected constant upper
 hemisphere point `triangleBoundaryTargetPoint` to `(L.relObj i).point`. -/
-theorem OriginalTriangleBoundary.exists_compare_δMap
+theorem OriginalTriangleBoundary.exists_compare_δMap_with_incident
     (B : OriginalTriangleBoundary σ τ P υ F)
     (L : RelativeHomotopyTriangleSequence σ) :
     let a₀ : (boundarySlice (triangleEdgeInSlice σ)) _⦋0⦌ :=
@@ -1113,7 +1250,8 @@ theorem OriginalTriangleBoundary.exists_compare_δMap
           (L.pullObj (i + 1)).obj)
       (t' : Edge ((triangleBoundaryProjection σ).app (op ⦋0⦌) υ.object) (L.relObj i).obj)
       (eId : HomotopyCategory.mk (overcategoryVertex (Edge.id x)) ≅
-          HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌) a₀)),
+          HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌) a₀))
+      (C : RelativeHomotopyDeltaComparison.TriangleHemisphereCharts σ L.seq i P υ),
       IsIso (homMk s) ∧ IsIso (homMk t) ∧
       IsIso (homMk s') ∧ IsIso (homMk t') ∧
       homMk B.sourceUnit ≫ homMk s' =
@@ -1125,10 +1263,12 @@ theorem OriginalTriangleBoundary.exists_compare_δMap
       homMk B.boundary ≫ homMk t' = homMk s' ≫ homMk (L.δMap i).edge ∧
       eId.hom ≫ homMk (triangleBoundaryTargetPoint (σ := σ) (υ := υ) a₀) ≫
           homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk t' =
-        homMk (L.relObj i).point := by
+        homMk (L.relObj i).point ∧
+      C.outgoing = homMk t ≫ triangleRawI σ L.seq i ∧
+      C.incoming ≫ homMk s = triangleRawJ σ L.seq (i + 1) := by
   intro a₀
-  obtain ⟨eId, sIso, tIso, hRaw, hPtRaw⟩ :=
-    RelativeHomotopyDeltaComparison.triangleBoundaryEdge_compare_triangleRawδ σ L.seq i τ P υ
+  obtain ⟨eId, sIso, tIso, C, hRaw, hPtRaw, hI, hJ⟩ :=
+    RelativeHomotopyDeltaComparison.triangleBoundaryEdge_compare_triangleRawδ_with_incident σ L.seq i τ P υ
   obtain ⟨s, hs⟩ := exists_edge_of_homotopyCategory_hom sIso.hom
   obtain ⟨t, ht⟩ := exists_edge_of_homotopyCategory_hom tIso.hom
   obtain ⟨r, hr⟩ := exists_edge_of_homotopyCategory_hom (triangleRawδ σ L.seq i)
@@ -1162,7 +1302,8 @@ theorem OriginalTriangleBoundary.exists_compare_δMap
     rw [hs, ht, hr]; exact hRaw
   obtain ⟨s', t', hs'Iso, ht'Iso, hs'Sq, ht'Sq, hBdry⟩ :=
     B.exists_reflectedComparison η θ r (L.δMap i).edge hη hθ hδSq s t hsIso htIso hrSq
-  refine ⟨s, t, s', t', eId, hsIso, htIso, hs'Iso, ht'Iso, ?_, ?_, hBdry, ?_⟩
+  refine ⟨s, t, s', t', eId, C, hsIso, htIso, hs'Iso, ht'Iso, ?_, ?_, hBdry, ?_,
+    hI.trans (congrArg (· ≫ triangleRawI σ L.seq i) ht.symm), ?_⟩
   · simpa only [hηEq, Category.assoc] using hs'Sq
   · simpa only [hθEq, Category.assoc] using ht'Sq
   · rw [ht'Sq, ← Category.assoc (homMk (triangleBoundaryTargetPoint (σ := σ) (υ := υ) a₀)),
@@ -1199,6 +1340,41 @@ theorem OriginalTriangleBoundary.exists_compare_δMap
         (L.relObj_point_edge_eq i).symm
     rw [mapHomotopyCategory_map_homMk]
     simpa only [Category.assoc] using hPtEq
+  · rw [hs]
+    exact hJ
+
+set_option maxHeartbeats 900000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual boundary comparison through the original units. -/
+theorem OriginalTriangleBoundary.exists_compare_δMap
+    (B : OriginalTriangleBoundary σ τ P υ F)
+    (L : RelativeHomotopyTriangleSequence σ) :
+    let a₀ : (boundarySlice (triangleEdgeInSlice σ)) _⦋0⦌ :=
+      overcategoryVertex (Edge.id (overcategoryVertex (triangleEdgeInSlice σ)))
+    ∃ (s : Edge ((triangleBoundaryProjection σ).app (op ⦋0⦌) (overcategoryVertex P.evaluation))
+          (triangleRawPullVertex σ L.seq (i + 1)))
+      (t : Edge ((triangleBoundaryProjection σ).app (op ⦋0⦌) (overcategoryVertex υ.evaluation))
+          (triangleRawRelVertex σ L.seq i))
+      (s' : Edge (F.app (op ⦋0⦌) ((sphereSliceProjection g).app (op ⦋0⦌) τ.object))
+          (L.pullObj (i + 1)).obj)
+      (t' : Edge ((triangleBoundaryProjection σ).app (op ⦋0⦌) υ.object) (L.relObj i).obj)
+      (eId : HomotopyCategory.mk (overcategoryVertex (Edge.id x)) ≅
+          HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌) a₀)),
+      IsIso (homMk s) ∧ IsIso (homMk t) ∧
+      IsIso (homMk s') ∧ IsIso (homMk t') ∧
+      homMk B.sourceUnit ≫ homMk s' =
+        homMk s ≫ homMk (trianglePullTruncEdge σ L.seq (i + 1)) ≫
+          eqToHom (congrArg (fun V ↦ HomotopyCategory.mk V.obj) (L.pullObj_eq (i + 1)).symm) ∧
+      homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk t' =
+        homMk t ≫ homMk (triangleRelTruncEdge σ L.seq i) ≫
+          eqToHom (congrArg (fun V ↦ HomotopyCategory.mk V.obj) (L.relObj_eq i).symm) ∧
+      homMk B.boundary ≫ homMk t' = homMk s' ≫ homMk (L.δMap i).edge ∧
+      eId.hom ≫ homMk (triangleBoundaryTargetPoint (σ := σ) (υ := υ) a₀) ≫
+          homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk t' =
+        homMk (L.relObj i).point := by
+  obtain ⟨s, t, s', t', eId, _, hs, ht, hs', ht', hsu, htu, hd, hpt, _, _⟩ :=
+    B.exists_compare_δMap_with_incident L
+  exact ⟨s, t, s', t', eId, hs, ht, hs', ht', hsu, htu, hd, hpt⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Original-space geometric boundary comparison in `Disc(X_{/x})` (HTT Remark 6.5.1.5):**
