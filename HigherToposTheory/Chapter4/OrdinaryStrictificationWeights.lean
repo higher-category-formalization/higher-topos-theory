@@ -59,6 +59,9 @@ structure Resolution where
   strict : EnrichedFunctorCategory SSet.{u} Dst Psh
   toYoneda : coherent ⟶ EnrichedFunctorCategory.of (enrichedYonedaEmbedding Src)
   toStrict : coherent ⟶ (restriction Psh (coherentRealizationOrdinaryAugmentation I)).obj strict
+  strict_hasDesc : ∀ {Y : EnrichedFunctorCategory SSet.{u} Dst Psh}
+    (a : coherent ⟶ (restriction Psh (coherentRealizationOrdinaryAugmentation I)).obj Y),
+    ∃ b : strict ⟶ Y, toStrict ≫ (restriction Psh (coherentRealizationOrdinaryAugmentation I)).map b = a
   cofibrant_coherent : letI := model
     ∀ x, IsCofibrant (coherent.toEnrichedFunctor.obj x)
   cofibrant_strict : letI := model
@@ -132,7 +135,11 @@ private theorem exists_resolution : Nonempty (Resolution I) := by
     (cofibrations_eq_weakSaturation_iff_rlp c).1 hgen
   have hG : EnrichedFunctorCategory.projectiveCofibrations (initial.to G) :=
     hCD ▸ mem_cofibrations (initial.to G)
-  refine ⟨⟨M, hc, hf, hw, H, G, p, η, ?_, ?_, ⟨_, initialIsInitial, hG⟩, hp, ?_⟩⟩
+  refine ⟨⟨M, hc, hf, hw, H, G, p, η, ?_, ?_, ?_, ⟨_, initialIsInitial, hG⟩, hp, ?_⟩⟩
+  · intro Y a
+    let b := (adj.homEquiv H Y).symm a
+    refine ⟨b, (adj.homEquiv_unit H Y b).symm.trans ?_⟩
+    exact (adj.homEquiv H Y).apply_symm_apply a
   · apply RestrictionEquivalence.isCofibrant_obj_of_projectiveCofibrations T R hV hT c hCofI
     exact hCC ▸ mem_cofibrations (initial.to H)
   · apply RestrictionEquivalence.isCofibrant_obj_of_projectiveCofibrations T R hV hT c hCofI

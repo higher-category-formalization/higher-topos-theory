@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter4.WeightedStrictificationLifting
+import HigherToposTheory.Chapter4.OrdinaryWeakFibrantReplacement
 import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
@@ -157,6 +158,21 @@ theorem weakLift_has_moving_bifibrant_cover (b : Bool) :
     d.i (fun j ↦ (weakEquivalence_iff _).2 (hw j))
   exact ⟨Q, l, fun j ↦ ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance,
     hQ j, hl j⟩, moving_of_weak b l hl⟩
+
+/-- The chosen weak fibrant replacement of the weighted output still has two
+components on the left and one at the apex of the walking span. -/
+theorem weakFibrantReplacement_moves (b : Bool) :
+    ∃ (Y : WalkingSpan ⥤ SSet.{0}) (η : (result b).strict ⟶ Y),
+      (∀ j, IsFibrant (Y.obj j) ∧ WeakEquivalence (η.app j)) ∧
+      IsEmpty (Y.obj WalkingSpan.left ≅ Y.obj WalkingSpan.zero) := by
+  let := kanQuillen_isMonoidalModelCategory.{0}
+  have hA : IsSimplicialModelCategory.{0} SSet.{0} :=
+    isEnrichedModelCategory_iff_isSimplicialModelCategory.1
+      (isEnrichedModelCategory_iff_exists.2
+        ⟨⟨kanEnrichedCotensors⟩, kanEnrichedTensors, kanEnrichedTensors_isModelCompatible⟩)
+  let r := weakFibrantDiagramReplacement hA (result b).strict
+  exact ⟨r.target, r.η, fun j ↦ ⟨r.fibrant j, r.weakEquivalence j⟩,
+    moving_of_weak b r.η r.weakEquivalence⟩
 
 end
 

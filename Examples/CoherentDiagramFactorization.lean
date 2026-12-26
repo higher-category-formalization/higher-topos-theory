@@ -66,6 +66,21 @@ theorem selectedPoint_survives_factorization (b : Bool) :
     rfl
   exact atLeft _ (coherentRealizationOrdinaryAugmentation_vertex WalkingSpan.left)
 
+/-- Factoring the same varying selection in the other order recovers its
+actual endpoint, with a trivial fibration as the right factor. -/
+theorem selectedPoint_survives_cofibration_factorization (b : Bool) :
+    ∃ (M : EnrichedFunctorCategory SSet.{0} (coherentRealization.obj (nerve WalkingSpan)) SSet.{0})
+      (i : _ ⟶ M) (p : M ⟶ _),
+      (∀ x, Cofibration (component i x)) ∧
+      (∀ x, trivialFibrations SSet.{0} (component p x)) ∧
+      i ≫ p = selectedDiagramMap b ∧
+      HEq (component (i ≫ p) (realizedVertex .left)) (leg b) := by
+  obtain ⟨M, i, p, h, hi, hp⟩ :=
+    HigherToposTheory.CoherentDiagramFactorization.exists_cofibration_trivialFibration
+      (selectedDiagramMap b) sm7
+  refine ⟨M, i, p, hi, hp, h, ?_⟩
+  simpa only [h, (replacement b).fac] using selectedPoint_survives_factorization b
+
 
 private def flipPoints : Two ≅ Two :=
   NatIso.ofComponents (fun _ ↦ (Equiv.mk Bool.not Bool.not Bool.not_not Bool.not_not).toIso)

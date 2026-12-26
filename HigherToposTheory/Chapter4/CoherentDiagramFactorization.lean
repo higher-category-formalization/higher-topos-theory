@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenRestriction
 public import HigherToposTheory.Chapter2.JoyalBergnerComparison
 public import HigherToposTheory.Chapter1.EnrichedModelCategories
 import HigherToposTheory.Chapter4.EnrichedChunkPathObject
+import HigherToposTheory.Chapter1.EnrichedTensorConicalLimits
 
 /-!
 # Factoring natural transformations on a coherent realization
@@ -29,8 +30,9 @@ attribute [local instance] kanQuillenModelCategory
 set_option backward.isDefEq.respectTransparency false
 
 variable {A : Type a} [Category.{h} A] [EnrichedOrdinaryCategory SSet.{s} A]
-  [ModelCategory A] {D : SmallSimplicialCategory.{s}}
+  {D : SmallSimplicialCategory.{s}}
 
+variable [ModelCategory A] in
 /-- An enriched factorization whose two classes are tested in the original
 target at each object of the index. -/
 structure Factorization {F G : EnrichedFunctorCategory SSet.{s} D A} (f : F ⟶ G) where
@@ -41,68 +43,79 @@ structure Factorization {F G : EnrichedFunctorCategory SSet.{s} D A} (f : F ⟶ 
   trivial_i : ∀ x, trivialCofibrations A (component i x)
   fibration_p : ∀ x, Fibration (component p x)
 
+private structure FactorizationBy (L R : MorphismProperty A)
+    {F G : EnrichedFunctorCategory SSet.{s} D A} (f : F ⟶ G) where
+  middle : EnrichedFunctorCategory SSet.{s} D A
+  i : F ⟶ middle
+  p : middle ⟶ G
+  fac : i ≫ p = f
+  i_mem : ∀ x, L (component i x)
+  p_mem : ∀ x, R (component p x)
+
 section Pointwise
+
+variable (L R : MorphismProperty A) [HasFactorization L R]
 
 variable {F G : EnrichedFunctorCategory SSet.{s} D A} (f : F ⟶ G)
 
 private abbrev pointFactor (x : D) :=
-  factorizationData (trivialCofibrations A) (fibrations A) (component f x)
+  factorizationData L R (component f x)
 
 private abbrev comparison (x y : D) :=
   Functor.PullbackObjObj.ofHasPullback (eHomFunctor SSet.{s} A)
-    (pointFactor f x).i (pointFactor f y).p
+    (pointFactor L R f x).i (pointFactor L R f y).p
 
-private def endpoints (x y : D) : (x ⟶[SSet.{s}] y) ⟶ (comparison f x y).pt :=
-  (comparison f x y).isPullback.lift
-    (F.toEnrichedFunctor.map x y ≫ eHomWhiskerLeft SSet.{s} _ (pointFactor f y).i)
-    (G.toEnrichedFunctor.map x y ≫ eHomWhiskerRight SSet.{s} (pointFactor f x).p _) (by
-      change (_ ≫ eHomWhiskerLeft SSet.{s} _ (pointFactor f y).i) ≫
-          eHomWhiskerLeft SSet.{s} _ (pointFactor f y).p =
-        (_ ≫ eHomWhiskerRight SSet.{s} (pointFactor f x).p _) ≫
-          eHomWhiskerRight SSet.{s} (pointFactor f x).i _
-      rw [assoc, ← eHomWhiskerLeft_comp, (pointFactor f y).fac,
-        assoc, ← eHomWhiskerRight_comp, (pointFactor f x).fac]
+private def endpoints (x y : D) : (x ⟶[SSet.{s}] y) ⟶ (comparison L R f x y).pt :=
+  (comparison L R f x y).isPullback.lift
+    (F.toEnrichedFunctor.map x y ≫ eHomWhiskerLeft SSet.{s} _ (pointFactor L R f y).i)
+    (G.toEnrichedFunctor.map x y ≫ eHomWhiskerRight SSet.{s} (pointFactor L R f x).p _) (by
+      change (_ ≫ eHomWhiskerLeft SSet.{s} _ (pointFactor L R f y).i) ≫
+          eHomWhiskerLeft SSet.{s} _ (pointFactor L R f y).p =
+        (_ ≫ eHomWhiskerRight SSet.{s} (pointFactor L R f x).p _) ≫
+          eHomWhiskerRight SSet.{s} (pointFactor L R f x).i _
+      rw [assoc, ← eHomWhiskerLeft_comp, (pointFactor L R f y).fac,
+        assoc, ← eHomWhiskerRight_comp, (pointFactor L R f x).fac]
       exact component_naturality f x y)
 
 private abbrev Hom (x y : D) :=
-  pullback (endpoints f x y) (comparison f x y).π
+  pullback (endpoints L R f x y) (comparison L R f x y).π
 
-private abbrev baseMap (x y : D) : Hom f x y ⟶ (x ⟶[SSet.{s}] y) :=
+private abbrev baseMap (x y : D) : Hom L R f x y ⟶ (x ⟶[SSet.{s}] y) :=
   pullback.fst _ _
 
 private abbrev middleMap (x y : D) :
-    Hom f x y ⟶ ((pointFactor f x).Z ⟶[SSet.{s}] (pointFactor f y).Z) :=
+    Hom L R f x y ⟶ ((pointFactor L R f x).Z ⟶[SSet.{s}] (pointFactor L R f y).Z) :=
   pullback.snd _ _
 
 @[reassoc]
 private theorem left_naturality (x y : D) :
-    baseMap f x y ≫ F.toEnrichedFunctor.map x y ≫
-        eHomWhiskerLeft SSet.{s} _ (pointFactor f y).i =
-      middleMap f x y ≫ eHomWhiskerRight SSet.{s} (pointFactor f x).i _ := by
-  have e := pullback.condition_assoc (f := endpoints f x y) (g := (comparison f x y).π)
-    (comparison f x y).fst
+    baseMap L R f x y ≫ F.toEnrichedFunctor.map x y ≫
+        eHomWhiskerLeft SSet.{s} _ (pointFactor L R f y).i =
+      middleMap L R f x y ≫ eHomWhiskerRight SSet.{s} (pointFactor L R f x).i _ := by
+  have e := pullback.condition_assoc (f := endpoints L R f x y) (g := (comparison L R f x y).π)
+    (comparison L R f x y).fst
   rw [endpoints, IsPullback.lift_fst, Functor.PullbackObjObj.π_fst] at e
   exact e
 
 @[reassoc]
 private theorem right_naturality (x y : D) :
-    middleMap f x y ≫ eHomWhiskerLeft SSet.{s} _ (pointFactor f y).p =
-      baseMap f x y ≫ G.toEnrichedFunctor.map x y ≫
-        eHomWhiskerRight SSet.{s} (pointFactor f x).p _ := by
-  have e := pullback.condition_assoc (f := endpoints f x y) (g := (comparison f x y).π)
-    (comparison f x y).snd
+    middleMap L R f x y ≫ eHomWhiskerLeft SSet.{s} _ (pointFactor L R f y).p =
+      baseMap L R f x y ≫ G.toEnrichedFunctor.map x y ≫
+        eHomWhiskerRight SSet.{s} (pointFactor L R f x).p _ := by
+  have e := pullback.condition_assoc (f := endpoints L R f x y) (g := (comparison L R f x y).π)
+    (comparison L R f x y).snd
   rw [endpoints, IsPullback.lift_snd, Functor.PullbackObjObj.π_snd] at e
   exact e.symm
 
 private def homLift {K : SSet.{s}} {x y : D} (b : K ⟶ (x ⟶[SSet.{s}] y))
-    (m : K ⟶ ((pointFactor f x).Z ⟶[SSet.{s}] (pointFactor f y).Z))
-    (hi : (b ≫ F.toEnrichedFunctor.map x y) ≫ eHomWhiskerLeft SSet.{s} _ (pointFactor f y).i =
-      m ≫ eHomWhiskerRight SSet.{s} (pointFactor f x).i _)
-    (hp : m ≫ eHomWhiskerLeft SSet.{s} _ (pointFactor f y).p =
-      (b ≫ G.toEnrichedFunctor.map x y) ≫ eHomWhiskerRight SSet.{s} (pointFactor f x).p _) :
-    K ⟶ Hom f x y :=
+    (m : K ⟶ ((pointFactor L R f x).Z ⟶[SSet.{s}] (pointFactor L R f y).Z))
+    (hi : (b ≫ F.toEnrichedFunctor.map x y) ≫ eHomWhiskerLeft SSet.{s} _ (pointFactor L R f y).i =
+      m ≫ eHomWhiskerRight SSet.{s} (pointFactor L R f x).i _)
+    (hp : m ≫ eHomWhiskerLeft SSet.{s} _ (pointFactor L R f y).p =
+      (b ≫ G.toEnrichedFunctor.map x y) ≫ eHomWhiskerRight SSet.{s} (pointFactor L R f x).p _) :
+    K ⟶ Hom L R f x y :=
   pullback.lift b m (by
-    apply (comparison f x y).hom_ext
+    apply (comparison L R f x y).hom_ext
     · rw [assoc, assoc, endpoints, IsPullback.lift_fst, Functor.PullbackObjObj.π_fst]
       exact (assoc _ _ _).symm.trans hi
     · rw [assoc, assoc, endpoints, IsPullback.lift_snd, Functor.PullbackObjObj.π_snd]
@@ -110,31 +123,31 @@ private def homLift {K : SSet.{s}} {x y : D} (b : K ⟶ (x ⟶[SSet.{s}] y))
 
 @[reassoc (attr := simp)]
 private theorem homLift_base {K : SSet.{s}} {x y : D} (b m hi hp) :
-    homLift f (K := K) (x := x) (y := y) b m hi hp ≫ baseMap f x y = b :=
+    homLift L R f (K := K) (x := x) (y := y) b m hi hp ≫ baseMap L R f x y = b :=
   pullback.lift_fst _ _ _
 
 @[reassoc (attr := simp)]
 private theorem homLift_middle {K : SSet.{s}} {x y : D} (b m hi hp) :
-    homLift f (K := K) (x := x) (y := y) b m hi hp ≫ middleMap f x y = m :=
+    homLift L R f (K := K) (x := x) (y := y) b m hi hp ≫ middleMap L R f x y = m :=
   pullback.lift_snd _ _ _
 
-private def homId (x : D) : 𝟙_ SSet.{s} ⟶ Hom f x x :=
-  homLift f (eId SSet.{s} x) (eId SSet.{s} (pointFactor f x).Z)
+private def homId (x : D) : 𝟙_ SSet.{s} ⟶ Hom L R f x x :=
+  homLift L R f (eId SSet.{s} x) (eId SSet.{s} (pointFactor L R f x).Z)
     (by rw [F.toEnrichedFunctor.map_id]; simp)
     (by rw [G.toEnrichedFunctor.map_id]; simp)
 
-private def homComp (x y z : D) : Hom f x y ⊗ Hom f y z ⟶ Hom f x z := by
-  refine homLift f
-    ((baseMap f x y ⊗ₘ baseMap f y z) ≫ eComp SSet.{s} x y z)
-    ((middleMap f x y ⊗ₘ middleMap f y z) ≫ eComp SSet.{s} _ _ _) ?_ ?_
+private def homComp (x y z : D) : Hom L R f x y ⊗ Hom L R f y z ⟶ Hom L R f x z := by
+  refine homLift L R f
+    ((baseMap L R f x y ⊗ₘ baseMap L R f y z) ≫ eComp SSet.{s} x y z)
+    ((middleMap L R f x y ⊗ₘ middleMap L R f y z) ≫ eComp SSet.{s} _ _ _) ?_ ?_
   · simp only [assoc, F.toEnrichedFunctor.map_comp_assoc, tensorHom_comp_tensorHom_assoc]
     exact EnrichedChunkPathObject.Span.compose_naturality _ _ _ _ _ _ _
-      (by rw [assoc]; exact left_naturality f x y)
-      (by rw [assoc]; exact left_naturality f y z)
+      (by rw [assoc]; exact left_naturality L R f x y)
+      (by rw [assoc]; exact left_naturality L R f y z)
   · simp only [assoc, G.toEnrichedFunctor.map_comp_assoc, tensorHom_comp_tensorHom_assoc]
     exact EnrichedChunkPathObject.Span.compose_naturality _ _ _ _ _ _ _
-      (by rw [assoc]; exact right_naturality f x y)
-      (by rw [assoc]; exact right_naturality f y z)
+      (by rw [assoc]; exact right_naturality L R f x y)
+      (by rw [assoc]; exact right_naturality L R f y z)
 
 private theorem homAssoc {B : Type*} [EnrichedCategory SSet.{s} B] {w x y z : B}
     {U V W : SSet.{s}} (a : U ⟶ (w ⟶[SSet.{s}] x)) (b : V ⟶ (x ⟶[SSet.{s}] y))
@@ -148,9 +161,9 @@ private theorem homAssoc {B : Type*} [EnrichedCategory SSet.{s} B] {w x y z : B}
 
 @[instance_reducible]
 private def enrichment : EnrichedCategory SSet.{s} D where
-  Hom := Hom f
-  id := homId f
-  comp := homComp f
+  Hom := Hom L R f
+  id := homId L R f
+  comp := homComp L R f
   id_comp x y := by
     apply pullback.hom_ext <;>
       simp only [assoc, homComp, homLift_base, homLift_middle] <;>
@@ -171,28 +184,28 @@ private def enrichment : EnrichedCategory SSet.{s} D where
       exact homAssoc _ _ _
 
 private def factoredIndex : SmallSimplicialCategory.{s} :=
-  @EnrichedCat.of _ _ _ D (enrichment f)
+  @EnrichedCat.of _ _ _ D (enrichment L R f)
 
-private def forgetFactors : factoredIndex f ⟶ D where
+private def forgetFactors : factoredIndex L R f ⟶ D where
   obj x := x
-  map := baseMap f
-  map_id x := by change homId f x ≫ baseMap f x x = _; simp [homId]
-  map_comp x y z := by change homComp f x y z ≫ baseMap f x z = _; simp [homComp]
+  map := baseMap L R f
+  map_id x := by change homId L R f x ≫ baseMap L R f x x = _; simp [homId]
+  map_comp x y z := by change homComp L R f x y z ≫ baseMap L R f x z = _; simp [homComp]
 
-private def middle : EnrichedFunctor SSet.{s} (factoredIndex f) A where
-  obj x := (pointFactor f x).Z
-  map := middleMap f
-  map_id x := by change homId f x ≫ middleMap f x x = _; simp [homId]
-  map_comp x y z := by change homComp f x y z ≫ middleMap f x z = _; simp [homComp]
+private def middle : EnrichedFunctor SSet.{s} (factoredIndex L R f) A where
+  obj x := (pointFactor L R f x).Z
+  map := middleMap L R f
+  map_id x := by change homId L R f x ≫ middleMap L R f x x = _; simp [homId]
+  map_comp x y z := by change homComp L R f x y z ≫ middleMap L R f x z = _; simp [homComp]
 
-private theorem forget_rlp (hA : PullbackComparisonModelAxiom (eHomFunctor SSet.{s} A)) :
-    JoyalBergner.bergnerGenerators.rlp (forgetFactors f) := by
+private theorem forget_rlp (hLift : ∀ ⦃X Y U V : A⦄ (i : X ⟶ Y) (p : U ⟶ V)
+    (P : (eHomFunctor SSet.{s} A).PullbackObjObj i p), L i → R p →
+      trivialFibrations SSet.{s} P.π) :
+    JoyalBergner.bergnerGenerators.rlp (forgetFactors L R f) := by
   apply (JoyalBergner.bergnerGenerators_rlp_iff _).2
   refine ⟨fun x ↦ ⟨x, rfl⟩, fun x y ↦ ?_⟩
-  have hi := (mem_trivialCofibrations_iff _).1 (pointFactor f x).hi
-  have hp := (fibration_iff _).2 (pointFactor f y).hp
-  have ht := (hA _ _ (comparison f x y) hi.1 hp).2 (Or.inl hi.2)
-  have hf : trivialFibrations SSet.{s} (baseMap f x y) :=
+  have ht := hLift _ _ (comparison L R f x y) (pointFactor L R f x).hi (pointFactor L R f y).hp
+  have hf : trivialFibrations SSet.{s} (baseMap L R f x y) :=
     (trivialFibrations SSet.{s}).of_isPullback (IsPullback.of_hasPullback _ _).flip ht
   have he : cofibrations SSet.{s} = monomorphisms SSet.{s} := by
     ext X Y g
@@ -200,37 +213,36 @@ private theorem forget_rlp (hA : PullbackComparisonModelAxiom (eHomFunctor SSet.
   rw [← he, cofibrations_rlp]
   exact hf
 
-end Pointwise
-
 private def factorAlong
     {F G : EnrichedFunctorCategory SSet.{s} D A} (f : F ⟶ G)
-    {C : SmallSimplicialCategory.{s}} (s : C ⟶ factoredIndex f) :
-    Factorization ((restriction A (s ≫ forgetFactors f)).map f) := by
-  let M := EnrichedFunctorCategory.of (s.comp SSet.{s} (middle f))
-  let i : (restriction A (s ≫ forgetFactors f)).obj F ⟶ M :=
-    homOfOrdinaryComponents (fun x ↦ (pointFactor f (s.obj x)).i) (by
+    {C : SmallSimplicialCategory.{s}} (s : C ⟶ factoredIndex L R f) :
+    FactorizationBy L R ((restriction A (s ≫ forgetFactors L R f)).map f) := by
+  let M := EnrichedFunctorCategory.of (s.comp SSet.{s} (middle L R f))
+  let i : (restriction A (s ≫ forgetFactors L R f)).obj F ⟶ M :=
+    homOfOrdinaryComponents (fun x ↦ (pointFactor L R f (s.obj x)).i) (by
       intro x y
       exact (assoc _ _ _).trans
-        ((assoc _ _ _).trans ((s.map x y ≫= left_naturality f (s.obj x) (s.obj y)).trans
+        ((assoc _ _ _).trans ((s.map x y ≫= left_naturality L R f (s.obj x) (s.obj y)).trans
           (assoc _ _ _).symm)))
-  let p : M ⟶ (restriction A (s ≫ forgetFactors f)).obj G :=
-    homOfOrdinaryComponents (fun x ↦ (pointFactor f (s.obj x)).p) (by
+  let p : M ⟶ (restriction A (s ≫ forgetFactors L R f)).obj G :=
+    homOfOrdinaryComponents (fun x ↦ (pointFactor L R f (s.obj x)).p) (by
       intro x y
       exact (assoc _ _ _).trans
-        ((s.map x y ≫= right_naturality f (s.obj x) (s.obj y)).trans
+        ((s.map x y ≫= right_naturality L R f (s.obj x) (s.obj y)).trans
           ((assoc _ _ _).symm.trans (assoc _ _ _).symm)))
   refine ⟨M, i, p, ordinaryComponent_ext (fun x ↦ ?_), ?_, ?_⟩
   · dsimp only [i, p]
     simp only [component_comp, component_homOfOrdinaryComponents, restriction_map_component]
-    exact (pointFactor f (s.obj x)).fac
+    exact (pointFactor L R f (s.obj x)).fac
   · intro x
     rw [component_homOfOrdinaryComponents]
-    exact (pointFactor f (s.obj x)).hi
+    exact (pointFactor L R f (s.obj x)).hi
   · intro x
     rw [component_homOfOrdinaryComponents]
-    exact (fibration_iff _).2 (pointFactor f (s.obj x)).hp
+    exact (pointFactor L R f (s.obj x)).hp
 
-omit [ModelCategory A] in
+end Pointwise
+
 private theorem restriction_identity (D : SmallSimplicialCategory.{s}) :
     restriction A (𝟙 D) = 𝟭 (EnrichedFunctorCategory SSet.{s} D A) := by
   have ho (F : EnrichedFunctorCategory SSet.{s} D A) :
@@ -258,24 +270,67 @@ private theorem restriction_identity (D : SmallSimplicialCategory.{s}) :
   exact (eqToHom_comp_heq (g ≫ eqToHom (ho G).symm) (ho F)).trans
     (comp_eqToHom_heq g (ho G).symm)
 
+private def factorBy {K : SSet.{s}} (L R : MorphismProperty A) [HasFactorization L R]
+    {F G : EnrichedFunctorCategory SSet.{s} (coherentRealization.obj K) A} (f : F ⟶ G)
+    (hLift : ∀ ⦃X Y U V : A⦄ (i : X ⟶ Y) (p : U ⟶ V)
+      (P : (eHomFunctor SSet.{s} A).PullbackObjObj i p), L i → R p →
+        trivialFibrations SSet.{s} P.π) : FactorizationBy L R f := by
+  let q := forgetFactors L R f
+  let b := coherentRealization.map (initial.to K)
+  have hb : HasLiftingProperty b q :=
+    JoyalBergner.realization_llp_of_mono _ _ (forget_rlp L R f hLift)
+  have hI : IsInitial (coherentRealization.obj (⊥_ SSet.{s})) :=
+    IsInitial.isInitialObj _ _ initialIsInitial
+  let square : CommSq (hI.to (factoredIndex L R f)) b q (𝟙 _) :=
+    ⟨hI.hom_ext _ _⟩
+  let s := square.lift
+  have hs : s ≫ q = 𝟙 _ := square.fac_right
+  have result := factorAlong L R f s
+  rwa [show s ≫ forgetFactors L R f = 𝟙 _ from hs, restriction_identity] at result
+
+variable [ModelCategory A]
+
 /-- An enriched transformation on a coherent realization factors by a
 pointwise trivial cofibration followed by a pointwise fibration. The middle
 diagram uses the same coherent index and the same target as the input. -/
 def factor {K : SSet.{s}}
     {F G : EnrichedFunctorCategory SSet.{s} (coherentRealization.obj K) A} (f : F ⟶ G)
-    (hA : PullbackComparisonModelAxiom (eHomFunctor SSet.{s} A)) : Factorization f := by
-  let q := forgetFactors f
-  let b := coherentRealization.map (initial.to K)
-  have hb : HasLiftingProperty b q :=
-    JoyalBergner.realization_llp_of_mono _ _ (forget_rlp f hA)
-  have hI : IsInitial (coherentRealization.obj (⊥_ SSet.{s})) :=
-    IsInitial.isInitialObj _ _ initialIsInitial
-  let square : CommSq (hI.to (factoredIndex f)) b q (𝟙 _) :=
-    ⟨hI.hom_ext _ _⟩
-  let s := square.lift
-  have hs : s ≫ q = 𝟙 _ := square.fac_right
-  have result := factorAlong f s
-  rwa [show s ≫ forgetFactors f = 𝟙 _ from hs, restriction_identity] at result
+    (hA : PullbackComparisonModelAxiom (eHomFunctor SSet.{s} A)) : Factorization f :=
+  let d := factorBy (trivialCofibrations A) (fibrations A) f fun {_ _ _ _} i p P hi hp ↦
+    let hi' := (mem_trivialCofibrations_iff i).1 hi
+    (hA i p P hi'.1 ((fibration_iff p).2 hp)).2 (Or.inl hi'.2)
+  ⟨d.middle, d.i, d.p, d.fac, d.i_mem, fun x ↦ (fibration_iff _).2 (d.p_mem x)⟩
+
+/-- The other factorization on a coherent realization uses a pointwise
+cofibration followed by a pointwise trivial fibration. -/
+theorem exists_cofibration_trivialFibration {K : SSet.{s}}
+    {F G : EnrichedFunctorCategory SSet.{s} (coherentRealization.obj K) A} (f : F ⟶ G)
+    (hA : PullbackComparisonModelAxiom (eHomFunctor SSet.{s} A)) :
+    ∃ (H : EnrichedFunctorCategory SSet.{s} (coherentRealization.obj K) A)
+      (i : F ⟶ H) (p : H ⟶ G), i ≫ p = f ∧
+        (∀ x, Cofibration (component i x)) ∧ (∀ x, trivialFibrations A (component p x)) := by
+  let d := factorBy (cofibrations A) (trivialFibrations A) f fun {_ _ _ _} i p P hi hp ↦
+    let hp' := (mem_trivialFibrations_iff p).1 hp
+    (hA i p P ((cofibration_iff i).2 hi) hp'.1).2 (Or.inr hp'.2)
+  exact ⟨d.middle, d.i, d.p, d.fac, fun x ↦ (cofibration_iff _).2 (d.i_mem x), d.p_mem⟩
+
+/-- A coherent diagram has a pointwise cofibrant cover by a natural
+transformation with trivial-fibration components. -/
+theorem exists_pointwiseCofibrantCover {K : SSet.{s}}
+    (G : EnrichedFunctorCategory SSet.{s} (coherentRealization.obj K) A)
+    (R : EnrichedCotensors SSet.{s} A)
+    (hA : PullbackComparisonModelAxiom (eHomFunctor SSet.{s} A)) :
+    ∃ (F : EnrichedFunctorCategory SSet.{s} (coherentRealization.obj K) A)
+      (p : F ⟶ G), (∀ x, IsCofibrant (F.toEnrichedFunctor.obj x)) ∧
+        (∀ x, trivialFibrations A (component p x)) := by
+  let C := coherentRealization.obj K
+  let E := EnrichedFunctorCategory SSet.{s} C A
+  let : HasInitial E := R.enrichedFunctor_hasColimitsOfShape
+  obtain ⟨F, i, p, _, hi, hp⟩ := exists_cofibration_trivialFibration (initial.to G) hA
+  refine ⟨F, p, fun x ↦ ?_, hp⟩
+  let ev := evaluation (V := SSet.{s}) (C := C) (A := A) x
+  let := R.evaluation_preservesColimitsOfShape (J := Discrete PEmpty.{1}) x
+  exact (isCofibrant_iff_of_isInitial (ev.map i) (initialIsInitial.isInitialObj ev _)).2 (hi x)
 
 /-- A span of pointwise weak equivalences whose apex has pointwise
 cofibrant values. All three diagrams take values in the original target. -/
