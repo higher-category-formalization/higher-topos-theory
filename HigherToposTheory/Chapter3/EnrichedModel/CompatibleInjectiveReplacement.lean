@@ -2,9 +2,11 @@ module
 
 public import HigherToposTheory.Chapter1.HomotopyLimitRestriction
 public import HigherToposTheory.Chapter3.EnrichedModel.ChangeBaseLift
+public import Mathlib.CategoryTheory.EssentialImage
 public import Mathlib.CategoryTheory.Whiskering
 
 import HigherToposTheory.Appendix.TerminalExtension
+import Mathlib.CategoryTheory.Products.Basic
 
 /-!
 # Shared lifting tests for injective replacement after enlargement
@@ -52,6 +54,46 @@ theorem isInjectivelyFibrant_whiskerRight_of_sharedGenerators
   change W.map i₀ ≫ W.map b = a
   rw [← W.map_comp, hb, ff.map_preimage]
 
+/-- Enlarged lifting tests descend along a fully faithful functor reflecting
+trivial cofibrations as soon as the two endpoint diagrams take values in its
+essential image. The descended arrow is a single natural transformation. -/
+theorem diagramGenerators_le_map_of_pointwise_essImage
+    (L : M ⥤ N) (hL : L.FullyFaithful) (G : MorphismProperty (K ⥤ N))
+    (hReflect : (trivialCofibrations N).inverseImage L ≤ trivialCofibrations M)
+    (hTriv : G ≤ (trivialCofibrations N).functorCategory K)
+    (hImage : ∀ a : G.toSet, ∀ k : K,
+      L.essImage (a.val.left.obj k) ∧ L.essImage (a.val.right.obj k)) :
+    G ≤ (injectiveCofibrations K M ⊓ diagramWeakEquivalences K M).map
+      ((Functor.whiskeringRight K M N).obj L) := by
+  let := hL.full
+  let := hL.faithful
+  let W := (Functor.whiskeringRight K M N).obj L
+  let ff : W.FullyFaithful := hL.whiskeringRight K
+  intro X Y i hi
+  let eX := Functor.essImage.liftFunctorCompIso X L (fun k ↦ (hImage ⟨Arrow.mk i, hi⟩ k).1)
+  let eY := Functor.essImage.liftFunctorCompIso Y L (fun k ↦ (hImage ⟨Arrow.mk i, hi⟩ k).2)
+  let i₀ := ff.preimage (eX.hom ≫ i ≫ eY.inv)
+  have hmap : W.map i₀ = eX.hom ≫ i ≫ eY.inv := ff.map_preimage _
+  have e : Arrow.mk (W.map i₀) ≅ Arrow.mk i :=
+    Arrow.isoMk' _ _ eX eY (by rw [hmap]; simp)
+  have hi₀ : (trivialCofibrations M).functorCategory K i₀ := fun k ↦ by
+    have ek : Arrow.mk (L.map (i₀.app k)) ≅ Arrow.mk (i.app k) :=
+      ((evaluation K N).obj k).mapArrow.mapIso e
+    exact hReflect _ (((trivialCofibrations N).arrow_mk_iso_iff ek).2 (hTriv i hi k))
+  exact ⟨_, _, i₀, ⟨fun k ↦ (hi₀ k).1, fun k ↦ (hi₀ k).2⟩, ⟨e⟩⟩
+
+/-- The strict limit cone is already a homotopy limit precisely when the map
+from a diagram to an injectively fibrant replacement is weak on strict limits. -/
+theorem isHomotopyLimit_limitCone_iff_exists_replacement [HasLimitsOfShape K N]
+    (P : K ⥤ N) : IsHomotopyLimit (limit.cone P) ↔
+      ∃ T : InjectiveFibrantReplacement P, WeakEquivalence (limMap T.hom) := by
+  have hcomp (T : InjectiveFibrantReplacement P) :
+      T.comparison (limit.cone P) = limMap T.hom := by
+    apply limit.hom_ext
+    intro j
+    simp [InjectiveFibrantReplacement.comparison]
+  exact exists_congr (fun T ↦ by rw [hcomp T])
+
 namespace EnrichedModel
 
 universe w v u u'
@@ -59,8 +101,46 @@ universe w v u u'
 attribute [local instance] enrichedCategory
 
 variable {S : Type u} {S' : Type u'} [Category.{w} S] [Category.{max w v} S']
-  [MonoidalCategory S] [MonoidalCategory S'] (F : S ⥤ S') [F.LaxMonoidal]
-  [ModelCategory (EnrichedCat.{w, u, w} S)]
+  [MonoidalCategory S] [MonoidalCategory S'] (F : S ⥤ S')
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A fully faithful strong monoidal functor induces fully faithful universe
+change on small enriched categories. -/
+noncomputable def fullyFaithful_changeBaseLift [F.Monoidal] (hF : F.FullyFaithful) :
+    (changeBaseLift.{w, v} F).FullyFaithful where
+  preimage {C D} g :=
+    let hom (x y : C) : F.obj (x ⟶[S] y) ⟶
+        F.obj ((g.obj (ULift.up x)).down ⟶[S] (g.obj (ULift.up y)).down) :=
+      g.map (ULift.up x) (ULift.up y)
+    { obj := fun x ↦ (g.obj (ULift.up x)).down
+      map := fun x y ↦ hF.preimage (hom x y)
+      map_id := fun x ↦ by
+        apply hF.map_injective
+        rw [F.map_comp, hF.map_preimage]
+        have h := g.map_id (ULift.up x)
+        change (Functor.LaxMonoidal.ε F ≫ F.map (eId S x)) ≫ hom x x =
+          Functor.LaxMonoidal.ε F ≫ F.map (eId S (g.obj (ULift.up x)).down) at h
+        rw [Category.assoc] at h
+        exact (cancel_epi (Functor.LaxMonoidal.ε F)).1 h
+      map_comp := fun x y z ↦ by
+        apply hF.map_injective
+        rw [F.map_comp, hF.map_preimage, F.map_comp]
+        have h := g.map_comp (ULift.up x) (ULift.up y) (ULift.up z)
+        change (Functor.LaxMonoidal.μ F _ _ ≫ F.map (eComp S x y z)) ≫ hom x z =
+          (hom x y ⊗ₘ hom y z) ≫ Functor.LaxMonoidal.μ F _ _ ≫
+            F.map (eComp S (g.obj (ULift.up x)).down (g.obj (ULift.up y)).down
+              (g.obj (ULift.up z)).down) at h
+        rw [Category.assoc, ← hF.map_preimage (hom x y), ← hF.map_preimage (hom y z),
+          Functor.LaxMonoidal.μ_natural_assoc] at h
+        exact (cancel_epi (Functor.LaxMonoidal.μ F _ _)).1 h }
+  map_preimage {C D} g := by
+    refine EnrichedFunctor.ext S' (fun ⟨_⟩ ↦ rfl) fun ⟨x⟩ ⟨y⟩ ↦ ?_
+    exact (Category.comp_id _).trans (hF.map_preimage (g.map (ULift.up x) (ULift.up y)))
+  preimage_map {C D} g := by
+    refine EnrichedFunctor.ext S (fun _ ↦ rfl) fun x y ↦ ?_
+    exact (Category.comp_id _).trans (hF.preimage_map (g.map x y))
+
+variable [F.LaxMonoidal] [ModelCategory (EnrichedCat.{w, u, w} S)]
   [ModelCategory (EnrichedCat.{max w v, u', max w v} S')]
   {J : Type w} [SmallCategory J]
   [HasLimitsOfShape J (EnrichedCat.{max w v, u', max w v} S')]
