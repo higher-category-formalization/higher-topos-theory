@@ -1,5 +1,7 @@
 module
 
+import HigherToposTheory.Chapter1.SingularCoveringLifts
+import HigherToposTheory.Chapter5.WallFiniteProjectedDisks
 import all HigherToposTheory.Chapter5.WallProjectedDisks
 import all HigherToposTheory.Chapter5.SimplicialCoverMappingCylinder
 import all HigherToposTheory.Chapter5.SimplicialCoveringHomology
@@ -24,11 +26,13 @@ private abbrev interval : SSet.{0} := Δ[1]
 private def classifier : interval ⟶ BG PUnit :=
   SSet.const (nerveEquiv.symm (SingleObj.star PUnit))
 
-private def edge : interval ⟶ simplicialCover (𝟙 interval ≫ classifier) where
+private def intervalLift (β : interval ⟶ BG PUnit) : interval ⟶ simplicialCover β where
   app _ := TypeCat.ofHom fun s ↦ (s, 1)
   naturality _ _ _ := by
     ext s
     exact Prod.ext rfl (Subsingleton.elim _ _)
+
+private abbrev edge := intervalLift (𝟙 interval ≫ classifier)
 
 private def disk :
     RealizedRelativeDisk (realizedPairArrow (liftedMappingCylinderPair (𝟙 interval) classifier)) 1 :=
@@ -72,6 +76,41 @@ theorem projected_disk_moves :
     simpa only [TopCat.I.homeomorph_zero, TopCat.I.homeomorph_one] using
       congrArg TopCat.I.homeomorph hEnds
   exact zero_ne_one hInterval
+
+private def intervalCoverIso (β : interval ⟶ BG PUnit) : simplicialCover β ≅ interval where
+  hom := projection β
+  inv := intervalLift β
+  hom_inv_id := by
+    ext n ⟨s, x⟩
+    exact Prod.ext rfl (Subsingleton.elim _ _)
+  inv_hom_id := rfl
+
+private theorem simplyConnected_intervalCover (β : interval ⟶ BG PUnit) :
+    SimplyConnectedSpace (toTop.obj (simplicialCover β)) := by
+  let := standardSimplex_simplyConnected 1
+  let : SimplyConnectedSpace (toTop.obj interval) :=
+    (SimplexCategory.toTopHomeo ⦋1⦌).toHomotopyEquiv.simplyConnectedSpace
+  exact (TopCat.homeoOfIso (toTop.mapIso (intervalCoverIso β))).toHomotopyEquiv.simplyConnectedSpace
+
+/-- The degree-two receiver applies to two prescribed classes over the interval identity. -/
+example :
+    ∃ lift : Fin 2 → RealizedRelativeDisk
+        (realizedPairArrow (liftedMappingCylinderPair (𝟙 interval) classifier)) 2,
+      ∃ disks : Fin 2 → RealizedRelativeDisk (Arrow.mk (toTop.map (𝟙 interval))) 2,
+        ∀ j, (liftedCylinderRelativeHomologyIso (𝟙 interval) classifier 2).inv
+            (liftedDiskClass (𝟙 interval) classifier (lift j)) = 0 ∧
+          disks j = projectLiftedDisk (𝟙 interval) classifier (lift j) := by
+  let g := map (𝟙 interval) classifier
+  let := simplyConnected_intervalCover (𝟙 interval ≫ classifier)
+  let := simplyConnected_intervalCover classifier
+  let := RealizedMappingCylinder.simplyConnectedSpace_sourceSubspace g
+  let := RealizedMappingCylinder.simplyConnectedSpace_cylinder g
+  refine exists_projectedWallDisks (𝟙 interval) classifier 1 (by decide)
+    inferInstance inferInstance ?_ (fun _ : Fin 2 ↦ 0)
+  intro k hk a
+  have h : k = 0 := by omega
+  subst k
+  exact cylinderRange_relativeDegreeOne g a
 
 end
 
