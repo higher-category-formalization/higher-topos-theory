@@ -1,9 +1,10 @@
 module
 
 public import HigherToposTheory.Chapter5.HomologicalWhitehead
-public import HigherToposTheory.Chapter5.WallCoverCellBasis
+public import HigherToposTheory.Chapter5.WallCoverRelativeHomology
 
 import all HigherToposTheory.Chapter5.SimplicialCoverMappingCylinder
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero
 
 /-!
 # Homological Whitehead for actual simplicial covers
@@ -75,5 +76,20 @@ theorem coveredMap_geometricWeakEquivalence_of_isZero_cylinderHomology
   intro n
   exact ((SSetPair.homologyFunctor R n).mapIso (coveredMappingCylinderPairIso f α)).isZero_iff.mp
     (hZero n)
+
+/-- Vanishing normalized relative group-ring homology of the covered mapping
+cylinder implies a geometric weak equivalence of the actual lifted map. -/
+theorem coveredMap_geometricWeakEquivalence_of_isZero_groupRingHomology
+    {A B : SSet.{u}} (f : A ⟶ B) (α : B ⟶ BG G)
+    (hA : SimplyConnectedSpace (toTop.obj (simplicialCover (f ≫ α))))
+    (hB : SimplyConnectedSpace (toTop.obj (simplicialCover α)))
+    (hZero : ∀ n, IsZero ((coverNormalizedRelative (mappingCylinderPair f)
+      (cylProj f ≫ α)).homology n)) :
+    simplicialGeometricWeakEquivalences (simplicialCover.map f α) := by
+  apply coveredMap_geometricWeakEquivalence_of_isZero_cylinderHomology f α hA hB
+  intro n
+  let F := forget₂ (ModuleCat.{u} (MonoidAlgebra ℤ G)) AddCommGrpCat.{u}
+  exact (coverNormalizedRelativeIntegralHomologyIso (mappingCylinderPair f)
+    (cylProj f ≫ α) n).isZero_iff.mp (F.map_isZero (hZero n))
 
 end HigherToposTheory.WallBoundary

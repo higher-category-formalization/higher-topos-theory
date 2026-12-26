@@ -88,5 +88,21 @@ theorem liftedEndpoint_fromCylinder :
   obtain ⟨x, hx⟩ := hs v
   exact hv x hx
 
+/-- Relative group-ring homology detects the same weak equivalence of the
+initial vertex inclusion with its actual covered cylinder. -/
+theorem liftedEndpoint_fromGroupRingHomology :
+    simplicialGeometricWeakEquivalences (simplicialCover.map endpoint α) ∧
+      ¬ Function.Surjective ((simplicialCover.map endpoint α).app (op ⦋0⦌)) := by
+  refine ⟨coveredMap_geometricWeakEquivalence_of_isZero_groupRingHomology endpoint α
+    (simplyConnectedCover 0 _) (simplyConnectedCover 1 _) ?_, liftedEndpoint_fromCylinder.2⟩
+  intro n
+  let F := forget₂ (ModuleCat.{0} (MonoidAlgebra ℤ PUnit)) AddCommGrpCat.{0}
+  have h := (coverNormalizedRelativeIntegralHomologyIso (mappingCylinderPair endpoint)
+    (cylProj endpoint ≫ α) n).isZero_iff.mpr (liftedEndpoint_cylinder_zero n)
+  rw [IsZero.iff_id_eq_zero]
+  apply F.map_injective
+  rw [F.map_id, F.map_zero]
+  exact (IsZero.iff_id_eq_zero _).1 h
+
 end
 end HigherToposTheory.Examples.CoveredHomologicalWhitehead
