@@ -47,9 +47,20 @@ lemma mulLeft_mapOver {A B : SSet.{u}} (f : A ⟶ B)
   rfl
 
 /-- The projection of the explicit cover to the original simplicial set. -/
-def projection {A : SSet.{u}} (α : A ⟶ BG G) : simplicialCover α ⟶ A where
+@[expose] def projection {A : SSet.{u}} (α : A ⟶ BG G) : simplicialCover α ⟶ A where
   app _ := TypeCat.ofHom Prod.fst
   naturality _ _ _ := rfl
+
+@[simp]
+theorem projection_app {A : SSet.{u}} (α : A ⟶ BG G) (n : SimplexCategoryᵒᵖ)
+    (p : (simplicialCover α).obj n) : (projection α).app n p = p.1 := rfl
+
+@[simp]
+theorem mapOver_app {A B : SSet.{u}} (f : A ⟶ B)
+    {α : A ⟶ BG G} {β : B ⟶ BG G} (h : f ≫ β = α) (n : SimplexCategoryᵒᵖ)
+    (p : (simplicialCover α).obj n) : (mapOver f h).app n p = (f.app n p.1, p.2) := by
+  cases p
+  rfl
 
 @[reassoc]
 theorem mapOver_projection {A B : SSet.{u}} (f : A ⟶ B)
