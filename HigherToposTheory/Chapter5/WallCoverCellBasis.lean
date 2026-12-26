@@ -4,6 +4,8 @@ public import HigherToposTheory.Chapter5.DiskAttachmentHomology
 public import HigherToposTheory.Chapter5.SimplicialCoveringHomology
 
 import all HigherToposTheory.Chapter5.SimplicialDiskGenerators
+import all HigherToposTheory.Chapter5.SingularDiskAttachment
+import Mathlib.CategoryTheory.Limits.Over
 
 /-!
 # The lifted cells of a Wall attachment
@@ -63,6 +65,50 @@ private def coveredNewSimplexEquiv (P : SSetPair.{u}) (α : P.right ⟶ BG G) (k
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} {J : Type u} {n : ℕ}
   (disks : J → RealizedRelativeDisk (Arrow.mk f) n)
   (α : simplicialAttachment disks ⟶ BG G)
+
+/-- Pulling back the actual simplicial disk pushout in the slice over the
+classifying space yields the pushout of its lifted attaching maps. -/
+theorem liftedSimplicialAttachment_isPushout :
+    let a := attachingMaps disks
+    let b := boundariesIn J n
+    let l := simplicialOldIn disks
+    let r := simplicialSheetsIn disks
+    let A := Over.mk ((a ≫ l) ≫ α)
+    let B := Over.mk (l ≫ α)
+    let C := Over.mk (r ≫ α)
+    let D := Over.mk α
+    let aOver : A ⟶ B := Over.homMk a (Category.assoc _ _ _).symm
+    let bOver : A ⟶ C := Over.homMk b (by
+      change b ≫ r ≫ α = (a ≫ l) ≫ α
+      rw [← Category.assoc, pushout.condition])
+    let lOver : B ⟶ D := Over.homMk l rfl
+    let rOver : C ⟶ D := Over.homMk r rfl
+    IsPushout ((simplicialCover.overFunctor G).map aOver)
+      ((simplicialCover.overFunctor G).map bOver) ((simplicialCover.overFunctor G).map lOver)
+      ((simplicialCover.overFunctor G).map rOver) := by
+  dsimp only
+  apply IsPushout.map
+  exact IsPushout.of_map_of_faithful (Over.forget (BG G)) (IsPushout.of_hasPushout _ _)
+
+/-- The classifying map induced on the simplicial attachment by the given map
+of the actual topological pushout into the original target. -/
+def classifyingMapOfTarget (β : TopCat.toSSet.obj Y ⟶ BG G) :
+    (simplicialAttachmentPair disks).right ⟶ BG G :=
+  (singularComparison disks).right ≫ TopCat.toSSet.map (extend disks) ≫ β
+
+@[reassoc]
+theorem simplicialOldIn_classifyingMapOfTarget (β : TopCat.toSSet.obj Y ⟶ BG G) :
+    (simplicialAttachmentPair disks).hom ≫ classifyingMapOfTarget disks β =
+      TopCat.toSSet.map f ≫ β := by
+  have h : (simplicialAttachmentPair disks).hom ≫ (singularComparison disks).right =
+      TopCat.toSSet.map (oldIn disks) := by
+    rw [← MorphismProperty.Arrow.w (singularComparison disks)]
+    change TopCat.toSSet.map (oldInRangeIso disks).hom ≫ TopCat.toSSet.map (rangeIn disks) = _
+    rw [← Functor.map_comp, oldInRangeIso_hom_rangeIn]
+  rw [classifyingMapOfTarget, reassoc_of% h]
+  change TopCat.toSSet.map (oldIn disks) ≫ TopCat.toSSet.map (extend disks) ≫ β =
+    TopCat.toSSet.map f ≫ β
+  rw [← TopCat.toSSet.map_comp_assoc, oldIn_comp_extend]
 
 /-- The lifts of the actual new top simplices, indexed by the disk and its deck label. -/
 def liftedCellNewSimplexEquiv :
