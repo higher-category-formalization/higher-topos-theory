@@ -3,7 +3,9 @@ module
 public import HigherToposTheory.Chapter5.WallCoverCellBasis
 public import Mathlib.Algebra.Category.ModuleCat.Adjunctions
 
+import all HigherToposTheory.Chapter5.DiskAttachmentHomology
 import all HigherToposTheory.Chapter5.SimplicialCoveringHomology
+import all HigherToposTheory.Chapter5.SimplicialDiskGenerators
 import all HigherToposTheory.Chapter5.NormalizedSimplicialPairs
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 
@@ -79,6 +81,99 @@ def coverNormalizedRelativeIntegralHomologyIso (P : SSetPair.{u}) (α : P.right 
   (((coverNormalizedRelative P α).sc n).mapHomologyIso (forgetCoverModule G)).symm ≪≫
     (homologyFunctor _ _ n).mapIso (coverNormalizedRelativeUnderlyingIso P α) ≪≫
     (asIso (homologyMap ((coveredAttachmentPair P α).toNormalizedRelative coeffInt.{u}) n)).symm
+
+@[reassoc]
+private theorem coverNormalizedRelativeUnderlyingIso_π
+    (P : SSetPair.{u}) (α : P.right ⟶ BG G) :
+    (forgetCoverComplex G).map (coverNormalizedRelativeπ P α) ≫
+        (coverNormalizedRelativeUnderlyingIso P α).hom =
+      (coverNormalizedUnderlyingIso α).hom ≫
+        (coveredAttachmentPair P α).normalizedRelativeπ coeffInt.{u} := by
+  simp only [coverNormalizedRelativeUnderlyingIso, Iso.trans_hom, ← Category.assoc,
+    PreservesCokernel.π_iso_hom]
+  exact cokernel.π_desc _ _ _
+
+private theorem coverNormalizedRelativeUnderlyingIso_naturality {P Q : SSetPair.{u}}
+    (g : P ⟶ Q) (β : Q.right ⟶ BG G)
+    (gCover : coveredAttachmentPair P (g.right ≫ β) ⟶ coveredAttachmentPair Q β)
+    (hg : gCover.right = simplicialCover.map g.right β)
+    (f : coverNormalizedRelative P (g.right ≫ β) ⟶ coverNormalizedRelative Q β)
+    (hf : coverNormalizedRelativeπ P (g.right ≫ β) ≫ f =
+      coverNormalizedChainComplexMap g.right β ≫ coverNormalizedRelativeπ Q β) :
+    (forgetCoverComplex G).map f ≫ (coverNormalizedRelativeUnderlyingIso Q β).hom =
+      (coverNormalizedRelativeUnderlyingIso P (g.right ≫ β)).hom ≫
+        SSetPair.normalizedRelativeMap coeffInt.{u} gCover := by
+  let F := forgetCoverComplex G
+  let i := coverNormalizedChainComplexMap P.hom (g.right ≫ β)
+  have hi : F.map (cokernel.π i) = cokernel.π (F.map i) ≫ (PreservesCokernel.iso F i).inv :=
+    (Iso.eq_comp_inv (PreservesCokernel.iso F i)).2 (PreservesCokernel.π_iso_hom F i)
+  have : Epi (F.map (coverNormalizedRelativeπ P (g.right ≫ β))) := by
+    change Epi (F.map (cokernel.π i))
+    rw [hi]
+    infer_instance
+  apply (cancel_epi (F.map (coverNormalizedRelativeπ P (g.right ≫ β)))).1
+  have hf' := F.congr_map hf
+  rw [F.map_comp, F.map_comp] at hf'
+  calc
+    F.map (coverNormalizedRelativeπ P (g.right ≫ β)) ≫ F.map f ≫
+        (coverNormalizedRelativeUnderlyingIso Q β).hom =
+      F.map (coverNormalizedChainComplexMap g.right β) ≫
+        (coverNormalizedUnderlyingIso β).hom ≫
+        (coveredAttachmentPair Q β).normalizedRelativeπ coeffInt.{u} := by
+      rw [← Category.assoc, hf', Category.assoc, coverNormalizedRelativeUnderlyingIso_π]
+    _ = (coverNormalizedUnderlyingIso (g.right ≫ β)).hom ≫
+        SSet.normalizedChainComplexMap (simplicialCover.map g.right β) coeffInt.{u} ≫
+        (coveredAttachmentPair Q β).normalizedRelativeπ coeffInt.{u} :=
+      (reassoc_of% (coverNormalizedUnderlyingIso_naturality g.right β)) _
+    _ = (coverNormalizedUnderlyingIso (g.right ≫ β)).hom ≫
+        ((coveredAttachmentPair P (g.right ≫ β)).normalizedRelativeπ coeffInt.{u} ≫
+          SSetPair.normalizedRelativeMap coeffInt.{u} gCover) := by
+      have h := SSetPair.normalizedRelativeπ_map coeffInt.{u} gCover
+      rw [hg] at h
+      exact congrArg ((coverNormalizedUnderlyingIso (g.right ≫ β)).hom ≫ ·) h.symm
+    _ = _ := ((reassoc_of% (coverNormalizedRelativeUnderlyingIso_π P (g.right ≫ β)))
+      (SSetPair.normalizedRelativeMap coeffInt.{u} gCover)).symm
+
+/-- The integral comparison commutes with maps of covered pairs and their induced
+maps of relative group-ring chains. The quotient square specifies the induced map. -/
+@[reassoc]
+theorem coverNormalizedRelativeIntegralHomologyIso_naturality {P Q : SSetPair.{u}}
+    (g : P ⟶ Q) (β : Q.right ⟶ BG G)
+    (gCover : coveredAttachmentPair P (g.right ≫ β) ⟶ coveredAttachmentPair Q β)
+    (hg : gCover.right = simplicialCover.map g.right β)
+    (f : coverNormalizedRelative P (g.right ≫ β) ⟶ coverNormalizedRelative Q β)
+    (hf : cokernel.π (coverNormalizedChainComplexMap P.hom (g.right ≫ β)) ≫ f =
+      coverNormalizedChainComplexMap g.right β ≫ cokernel.π (coverNormalizedChainComplexMap Q.hom β))
+    (n : ℕ) :
+    (forget₂ (ModuleCat.{u} (MonoidAlgebra ℤ G)) AddCommGrpCat.{u}).map (homologyMap f n) ≫
+        (coverNormalizedRelativeIntegralHomologyIso Q β n).hom =
+      (coverNormalizedRelativeIntegralHomologyIso P (g.right ≫ β) n).hom ≫
+        SSetPair.homologyMap gCover (AddCommGrpCat.of (ULift.{u} ℤ)) n := by
+  let A := coveredAttachmentPair P (g.right ≫ β)
+  let B := coveredAttachmentPair Q β
+  have hforget := ShortComplex.mapHomologyIso_inv_naturality
+    ((shortComplexFunctor _ _ n).map f) (forgetCoverModule G)
+  change (forgetCoverModule G).map (homologyMap f n) ≫
+      (((coverNormalizedRelative Q β).sc n).mapHomologyIso (forgetCoverModule G)).inv =
+    (((coverNormalizedRelative P (g.right ≫ β)).sc n).mapHomologyIso (forgetCoverModule G)).inv ≫
+      homologyMap ((forgetCoverComplex G).map f) n at hforget
+  have hquot := congrArg (fun k ↦ homologyMap k n)
+    (coverNormalizedRelativeUnderlyingIso_naturality g β gCover hg f hf)
+  simp only [HomologicalComplex.homologyMap_comp] at hquot
+  have hnorm := congrArg (fun k ↦ homologyMap k n)
+    (SSetPair.toNormalizedRelative_naturality coeffInt.{u} gCover)
+  simp only [HomologicalComplex.homologyMap_comp] at hnorm
+  apply (cancel_mono (homologyMap (B.toNormalizedRelative coeffInt.{u}) n)).1
+  simp only [coverNormalizedRelativeIntegralHomologyIso, Iso.trans_hom, Iso.symm_hom,
+    Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map, asIso_inv, Category.assoc]
+  change _ ≫ _ ≫ _ ≫ inv (homologyMap (B.toNormalizedRelative coeffInt.{u}) n) ≫
+      homologyMap (B.toNormalizedRelative coeffInt.{u}) n =
+    _ ≫ _ ≫ inv (homologyMap (A.toNormalizedRelative coeffInt.{u}) n) ≫
+      homologyMap (SSetPair.chainComplexMap gCover coeffInt.{u}) n ≫
+      homologyMap (B.toNormalizedRelative coeffInt.{u}) n
+  rw [IsIso.inv_hom_id, Category.comp_id, reassoc_of% hforget, hquot,
+    ← hnorm, IsIso.inv_hom_id_assoc]
+
 
 private theorem degreeEquiv_symm_single_one {S : SSet.{u}} (α : S ⟶ BG G)
     (k : ℕ) (x : S.nonDegenerate k) :
@@ -278,6 +373,113 @@ theorem exists_basis_liftedAttachmentHomology :
   rw [hs]
   rw [← coverNormalizedRelativeGenerator_XIso P α (cellNewSimplex disks j)]
   exact congrArg h.hom (e.toLinearEquiv.symm_apply_apply _)
+
+private abbrev liftedAttachmentRelativeComplex :=
+  coverNormalizedRelative (simplicialAttachmentPair disks) α
+
+private theorem forget_liftedAttachmentDegreeHomologyIso :
+    (forgetCoverModule G).map (liftedAttachmentDegreeHomologyIso disks α).hom ≫
+        (((liftedAttachmentRelativeComplex disks α).sc n).mapHomologyIso (forgetCoverModule G)).inv =
+      (degreeHomologyIso (K := (forgetCoverComplex G).obj (liftedAttachmentRelativeComplex disks α)) (fun i j ↦ by
+        change (forgetCoverModule G).map ((liftedAttachmentRelativeComplex disks α).d i j) = 0
+        rw [liftedAttachment_d, Functor.map_zero])).hom := by
+  let K := liftedAttachmentRelativeComplex disks α
+  let U := forgetCoverModule G
+  let E := (forgetCoverComplex G).obj K
+  let hE : ∀ i j, E.d i j = 0 := fun i j ↦ by
+    change U.map (K.d i j) = 0
+    rw [liftedAttachment_d, Functor.map_zero]
+  have : IsIso (E.iCycles n) := E.isIso_iCycles n _ rfl (hE _ _)
+  apply (cancel_epi (E.iCycles n)).1
+  have hπ : K.iCycles n ≫ (liftedAttachmentDegreeHomologyIso disks α).hom =
+      K.homologyπ n := by simp [liftedAttachmentDegreeHomologyIso, K]
+  have hmap := U.congr_map hπ
+  rw [U.map_comp] at hmap
+  let S := K.sc n
+  have hcycle : (S.mapCyclesIso U).hom ≫ U.map (K.iCycles n) = E.iCycles n :=
+    ShortComplex.mapCyclesIso_hom_iCycles S U
+  have hhom : U.map (K.homologyπ n) ≫ (S.mapHomologyIso U).inv =
+      (S.mapCyclesIso U).inv ≫ E.homologyπ n := by
+    let H := S.homologyData.left
+    have hπ := U.congr_map (H.homologyπ_comp_homologyIso_hom)
+    simp only [U.map_comp] at hπ
+    change U.map S.homologyπ ≫ (S.mapHomologyIso U).inv =
+      (S.mapCyclesIso U).inv ≫ (S.map U).homologyπ
+    simp only [H.mapHomologyIso_eq, H.mapCyclesIso_eq, Iso.trans_inv, Functor.mapIso_inv,
+      Iso.symm_inv, Category.assoc]
+    rw [← Category.assoc (U.map S.homologyπ), hπ, Category.assoc]
+    exact congrArg (U.map H.cyclesIso.hom ≫ ·) (H.map U).π_comp_homologyIso_inv
+  change E.iCycles n ≫ U.map (liftedAttachmentDegreeHomologyIso disks α).hom ≫
+      (S.mapHomologyIso U).inv = E.iCycles n ≫ (degreeHomologyIso hE).hom
+  rw [← hcycle, Category.assoc, reassoc_of% hmap, hhom, Iso.hom_inv_id_assoc,
+    hcycle, iCycles_degreeHomologyIso]
+
+private theorem liftedAttachmentCellClass_integral (j : J) :
+    let e := coverNormalizedRelativeIntegralHomologyIso (simplicialAttachmentPair disks) α n
+    e.hom (liftedAttachmentCellClass disks α j) =
+      relativeClass coeffInt.{u} (isEmpty_liftedCellNewSimplex disks α)
+        (liftedCellNewSimplexEquiv disks α (j, 1)) (ULift.up 1) := by
+  let U := forgetCoverModule G
+  let E := (forgetCoverComplex G).obj (liftedAttachmentRelativeComplex disks α)
+  let e := coverNormalizedRelativeUnderlyingIso (simplicialAttachmentPair disks) α
+  let q := coveredAttachmentPair (simplicialAttachmentPair disks) α
+  let x := liftedCellNewSimplexEquiv disks α (j, 1)
+  let hE : ∀ i j, E.d i j = 0 := fun i j ↦ by
+    change U.map ((liftedAttachmentRelativeComplex disks α).d i j) = 0
+    rw [liftedAttachment_d, Functor.map_zero]
+  let hq := zeroDifferential (R := coeffInt.{u}) (isEmpty_liftedCellNewSimplex disks α)
+  have hchain := congrArg (fun h ↦ h.f n) (coverNormalizedRelativeUnderlyingIso_π (simplicialAttachmentPair disks) α)
+  simp only [HomologicalComplex.comp_f] at hchain
+  have hgen : e.hom.f n (coverNormalizedRelativeGenerator (simplicialAttachmentPair disks) α (cellNewSimplex disks j)) =
+      q.normalizedRelativeGenerator coeffInt.{u} x (ULift.up 1) := by
+    let y := coverNormalizedSimplex α ((cellNewSimplex disks j).val.val, 1) 1
+    have he := ConcreteCategory.congr_hom hchain y
+    have hx : x.val.val = ((cellNewSimplex disks j).val.val, 1) := by
+      change (liftedCellNewSimplexEquiv disks α (j, 1)).val.val = _
+      rw [liftedCellNewSimplexEquiv_val]
+      rfl
+    change e.hom.f n ((coverNormalizedRelativeπ (simplicialAttachmentPair disks) α).f n y) =
+      (q.normalizedRelativeπ coeffInt.{u}).f n
+        (q.right.ιNormalizedChainComplex (R := coeffInt.{u}) x.val.val (ULift.up 1))
+    rw [hx]
+    exact he
+  have hnat := degreeHomologyIso_naturality (n := n) hE hq e.hom
+  have hcomp :
+      U.map (liftedAttachmentDegreeHomologyIso disks α).hom ≫
+          (coverNormalizedRelativeIntegralHomologyIso (simplicialAttachmentPair disks) α n).hom =
+        e.hom.f n ≫ (relativeDegreeHomologyIso coeffInt.{u}
+          (isEmpty_liftedCellNewSimplex disks α)).hom := by
+    simp only [coverNormalizedRelativeIntegralHomologyIso, Iso.trans_hom, Iso.symm_hom,
+      Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map]
+    rw [reassoc_of% forget_liftedAttachmentDegreeHomologyIso, ← reassoc_of% hnat]
+    rfl
+  exact (ConcreteCategory.congr_hom hcomp _).trans (by
+    let k := relativeDegreeHomologyIso coeffInt.{u} (isEmpty_liftedCellNewSimplex disks α)
+    change k.hom (e.hom.f n (coverNormalizedRelativeGenerator (simplicialAttachmentPair disks) α
+      (cellNewSimplex disks j))) = k.hom (q.normalizedRelativeGenerator coeffInt.{u} x (ULift.up 1))
+    exact congrArg k.hom hgen)
+
+/-- The comparison carries each chosen lifted cell class to the integral
+characteristic class of that lift, oriented by the top simplex. -/
+theorem coverNormalizedRelativeIntegralHomologyIso_liftedAttachmentCellClass
+    (j : J) (g : simplexDiskPair.{u} n ⟶ coveredAttachmentPair (simplicialAttachmentPair disks) α)
+    (hg : g.right.app (op ⦋n⦌) (topSimplex n) =
+      ((simplicialCell disks j).app (op ⦋n⦌) (topSimplex n), 1)) :
+    (coverNormalizedRelativeIntegralHomologyIso (simplicialAttachmentPair disks) α n).hom
+        (liftedAttachmentCellClass disks α j) =
+      SSetPair.homologyMap g (AddCommGrpCat.of (ULift.{u} ℤ)) n
+        ((diskTopHomologyIso n (AddCommGrpCat.of (ULift.{u} ℤ))).hom (ULift.up 1)) := by
+  rw [liftedAttachmentCellClass_integral]
+  have hx : g.right.app (op ⦋n⦌) (diskNewSimplex n).val.val =
+      (liftedCellNewSimplexEquiv disks α (j, 1)).val.val := by
+    rw [liftedCellNewSimplexEquiv_val]
+    exact hg
+  have h := relativeClass_naturality coeffInt.{u} (isEmpty_diskNewSimplex (n := n))
+    (isEmpty_liftedCellNewSimplex disks α) g (diskNewSimplex n)
+    (liftedCellNewSimplexEquiv disks α (j, 1)) hx
+  rw [← diskTopHomologyIso_hom] at h
+  exact (ConcreteCategory.congr_hom h (ULift.up 1)).symm
+
 
 end
 
