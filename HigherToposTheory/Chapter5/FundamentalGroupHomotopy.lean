@@ -18,6 +18,25 @@ namespace HigherToposTheory
 
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
+/-- Moving the source basepoint along a path and the target basepoint along its image
+preserves bijectivity of the induced fundamental group map. -/
+theorem fundamentalGroup_map_bijective_iff_of_path (f : C(X, Y)) {x x' : X} (p : Path x x') :
+    Function.Bijective (FundamentalGroup.map f x) ↔
+      Function.Bijective (FundamentalGroup.map f x') := by
+  let e := FundamentalGroup.fundamentalGroupMulEquivOfPath p
+  let e' := FundamentalGroup.fundamentalGroupMulEquivOfPath (p.map f.continuous)
+  have h : FundamentalGroup.map f x' ∘ e = e' ∘ FundamentalGroup.map f x := by
+    funext a
+    apply End.ext
+    exact (FundamentalGroupoid.map f).map_conj
+      ((Groupoid.isoEquivHom (FundamentalGroupoid.mk x) (FundamentalGroupoid.mk x')).symm
+        (Path.Homotopic.Quotient.mk p)) a
+  calc
+    _ ↔ Function.Bijective (e' ∘ FundamentalGroup.map f x) :=
+      (e'.bijective.of_comp_iff' _).symm
+    _ ↔ Function.Bijective (FundamentalGroup.map f x' ∘ e) := by rw [h]
+    _ ↔ _ := Function.Bijective.of_comp_iff _ e.bijective
+
 /-- Homotopic maps induce simultaneously bijective fundamental group maps at the same
 source basepoint, using each map's own image basepoint in the target. -/
 theorem fundamentalGroup_map_bijective_iff_of_homotopic {f g : C(X, Y)}
