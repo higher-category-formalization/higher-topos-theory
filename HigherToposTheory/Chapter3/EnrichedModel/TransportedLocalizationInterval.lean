@@ -1,6 +1,7 @@
 module
 
-public import HigherToposTheory.Chapter3.EnrichedModel.ChangeBaseLift
+public import HigherToposTheory.Chapter3.EnrichedModel.ChangeBaseLiftCofibrations
+public import HigherToposTheory.Chapter3.EnrichedModel.ChangeBaseLiftWeakEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.LargeLocalizedDiagram
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedLocalizationUniversal
 import HigherToposTheory.Chapter3.EnrichedModel.LocalizedEnrichedEquivalence
@@ -250,6 +251,38 @@ def transportLocalizationInterval [ModelCategory (EnrichedCat.{w, u, w} S)]
   we := weakEquivalence_liftLocalizationEquivalence J I.e hwe
 
 end EnlargedInterval
+
+section CompatibleEnlargedInterval
+
+variable {S : Type u} {S' : Type u'} [Category.{w} S] [Category.{max w v} S']
+  [MonoidalCategory S] [MonoidalCategory S'] [SymmetricCategory S] [SymmetricCategory S']
+  [ModelCategory S] [ModelCategory S'] [(weakEquivalences S).IsMonoidal] [(weakEquivalences S').IsMonoidal]
+  [HasInitial S] [HasInitial S']
+  [∀ X : S, PreservesColimit (Functor.empty.{0} S) (tensorLeft X)]
+  [∀ X : S, PreservesColimit (Functor.empty.{0} S) (tensorRight X)]
+  [∀ X : S', PreservesColimit (Functor.empty.{0} S') (tensorLeft X)]
+  [∀ X : S', PreservesColimit (Functor.empty.{0} S') (tensorRight X)]
+  (J : S ⥤ S') [J.Monoidal] [PreservesColimitsOfSize.{w, w} J]
+
+/-- An original localization interval remains a localization interval under
+a strong monoidal enlargement preserving original-small colimits and the
+two indicated classes of maps in the base models. -/
+def IsExcellentModelCategory.transportLocalizationInterval_of_base
+    (hS : IsExcellentModelCategory S) (hS' : IsExcellentModelCategory S')
+    (hCof : ∀ {X Y : S} (f : X ⟶ Y), Cofibration f → Cofibration (J.map f))
+    (hWeak : ∀ {X Y : S} (f : X ⟶ Y), WeakEquivalence f → WeakEquivalence (J.map f)) :
+    letI := hS.enrichedModel
+    letI := hS'.enrichedModel
+    EnrichedLocalizationInterval S → EnrichedLocalizationInterval S' := by
+  let := hS.enrichedModel
+  let := hS'.enrichedModel
+  let : PreservesColimitsOfSize.{0, 0} J := preservesSmallestColimits_of_preservesColimits J
+  intro I
+  exact transportLocalizationInterval J I
+    (IsExcellentModelCategory.cofibration_changeBaseLift J hS hS' hCof I.i I.cof)
+    (IsExcellentModelCategory.weakEquivalence_changeBaseLift J hWeak hS hS' I.e I.we)
+
+end CompatibleEnlargedInterval
 
 /-! ### Generic interval comparison for HTT Notation A.3.5.1 localizations -/
 

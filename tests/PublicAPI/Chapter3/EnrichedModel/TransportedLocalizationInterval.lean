@@ -16,6 +16,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.EnrichedModel.cofibration_liftLocalizationInterval
   , ``HigherToposTheory.EnrichedModel.weakEquivalence_liftLocalizationEquivalence
   , ``HigherToposTheory.EnrichedModel.transportLocalizationInterval
+  , ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.transportLocalizationInterval_of_base
   , ``HigherToposTheory.EnrichedModel.enrichedLocalizationIntervalMap
   , ``HigherToposTheory.EnrichedModel.toEnrichedLocalization_intervalMap
   , ``HigherToposTheory.EnrichedModel.enrichedLocalizationCell_intervalMap
