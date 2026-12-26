@@ -875,10 +875,17 @@ theorem isFiltered_liftedIndex_op (P : CofilteredSpaceDiagram.{u}) :
 
 /-- The induced cofiltered diagram `P.liftedIndex ⟶ RTop` obtained by lifting `P.diagram` and
 composing with a supplied coherent representable-slice functor `S`. -/
-def inducedRTopDiagram (P : CofilteredSpaceDiagram.{u})
+@[expose] def inducedRTopDiagram (P : CofilteredSpaceDiagram.{u})
     (S : SuppliedRepresentableSliceFunctor.{u}) :
     P.liftedIndex ⟶ (rTop.{u} : SSet.{u + 2}) :=
   (SSet.uliftFunctor.{u + 2, u + 1}).map P.diagram ≫ S.toRTop
+
+/-- Unfolding and factorization equality for `CofilteredSpaceDiagram.inducedRTopDiagram`. -/
+@[simp] theorem inducedRTopDiagram_eq (P : CofilteredSpaceDiagram.{u})
+    (S : SuppliedRepresentableSliceFunctor.{u}) :
+    P.inducedRTopDiagram S =
+      (SSet.uliftFunctor.{u + 2, u + 1}).map P.diagram ≫ S.toRTop :=
+  rfl
 
 end CofilteredSpaceDiagram
 

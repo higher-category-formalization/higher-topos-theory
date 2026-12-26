@@ -67,9 +67,26 @@ example : List Lean.Name :=
   , ``HigherToposTheory.ToposShape.CofilteredSpaceDiagram.small_liftedIndex
   , ``HigherToposTheory.ToposShape.CofilteredSpaceDiagram.isFiltered_liftedIndex_op
   , ``HigherToposTheory.ToposShape.CofilteredSpaceDiagram.inducedRTopDiagram
+  , ``HigherToposTheory.ToposShape.CofilteredSpaceDiagram.inducedRTopDiagram_eq
   , ``HigherToposTheory.ToposShape.receiveCofilteredSliceLimit
   , ``HigherToposTheory.ToposShape.receiveCofilteredSliceLimit_iso_of_areHomotopic_sliceFunctor
   , ``HigherToposTheory.ToposShape.receiveCofilteredSliceLimit_iso_of_areHomotopic_diagram
   , ``HigherToposTheory.ToposShape.isCofinal_op_uliftTwoStep
   , ``HigherToposTheory.ToposShape.receiveCofilteredSliceLimit_iso_of_op_cofinal
   ]
+
+open CategoryTheory in
+example (P : HigherToposTheory.ToposShape.CofilteredSpaceDiagram.{u})
+    (S : HigherToposTheory.ToposShape.SuppliedRepresentableSliceFunctor.{u}) :
+    P.inducedRTopDiagram S =
+      (SSet.uliftFunctor.{u + 2, u + 1}).map P.diagram ≫ S.toRTop :=
+  rfl
+
+open CategoryTheory in
+example (P : HigherToposTheory.ToposShape.CofilteredSpaceDiagram.{u})
+    (S : HigherToposTheory.ToposShape.SuppliedRepresentableSliceFunctor.{u}) :
+    HigherToposTheory.simplicialLeftConeDiagram.app P.liftedIndex ≫
+        (HigherToposTheory.ToposShape.receiveCofilteredSliceLimit P S).cone =
+      (SSet.uliftFunctor.{u + 2, u + 1}).map P.diagram ≫ S.toRTop := by
+  rw [(HigherToposTheory.ToposShape.receiveCofilteredSliceLimit P S).cone_base,
+    HigherToposTheory.ToposShape.CofilteredSpaceDiagram.inducedRTopDiagram_eq]
