@@ -8,6 +8,8 @@ import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
 import all HigherToposTheory.Chapter4.DiscreteIndexEnrichedDiagrams
 import HigherToposTheory.Chapter5.SimplicialModelUniverseTransport
 import HigherToposTheory.Chapter1.DiagramModelStructures
+import HigherToposTheory.Chapter2.HomotopicMorphisms
+import HigherToposTheory.Chapter4.KanQuillenConeMappingTests
 
 /-!
 The span has a singleton at its apex and two points at the left endpoint.
@@ -185,6 +187,25 @@ theorem movingLabelsGiveDistinctOriginalEdges :
     eHomEquiv SSet.{0} ((pointwiseSpan true).map WalkingSpan.Hom.fst) at hh
   have h₃ : leg false = leg true := congrArg (fun f ↦ f.hom) ((eHomEquiv SSet.{0}).injective hh)
   exact Bool.noConfusion (congr($(h₃).app (op ⦋0⦌) (PUnit.unit : Point _⦋0⦌)))
+
+/-- The fixed-target clause of HTT Remark 1.2.6.2 on the two distinct
+coherent walking spans. The comparison vertex gives the nerve of the
+actual strict span, equivalent to the supplied span in the same functor
+quasicategory. -/
+theorem movingSpanHasFixedTargetRepresentative (b : Bool) :
+    ∃ x : cmp.source _⦋0⦌,
+      let F := (cmp.representative x).obj
+      letI : IsCofibrant F := (cmp.representative x).property.1
+      letI : IsFibrant F := (cmp.representative x).property.2
+      let G := pointwiseBifibrantDiagram F (diagram_pointwise_bifibrant hC
+        (projectiveKanQuillenModelCategory_fibrations WalkingSpan).le F)
+      (functionSpaceVertexEquiv _ _).symm (cmp.comparison.app (op ⦋0⦌) x) =
+        bifibrantDiagramNerve G ∧ AreHomotopic (bifibrantDiagramNerve G) (label b) := by
+  let : (modelBifibrantNerve.{0,1,0} (SSet.{0})).Quasicategory :=
+    bifibrantNerve_quasicategory.{0,1,0,0} _ isSimplicialModelCategory_kanQuillen
+  obtain ⟨x, hx⟩ := exists_diagram_representative cmp.isCategoricalEquivalence (label b)
+  rw [cmp.comparison_vertex x] at hx
+  exact ⟨x, cmp.comparison_vertex x, (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hx⟩
 
 set_option maxHeartbeats 900000 in
 theorem movingSpanHasInjectiveRepresentative (b : Bool) :

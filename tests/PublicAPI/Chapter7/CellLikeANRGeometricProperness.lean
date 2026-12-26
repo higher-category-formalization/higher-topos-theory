@@ -1,0 +1,26 @@
+module
+
+import HigherToposTheory
+
+/-!
+# Public API checks for `HigherToposTheory.Chapter7.CellLikeANRGeometricProperness`
+-/
+
+example : List Lean.Name :=
+  [ ``HigherToposTheory.CellLikeANRGeometricProperness.t35Space_of_metrizableSpace
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.t35Space_of_isAbsoluteNeighborhoodRetract
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isCompletelyRegular_of_isAbsoluteNeighborhoodRetract
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isProperGeometricMorphism_of_isProperMap_of_metrizableSpace
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isProperGeometricMorphism_of_isProperMap_of_isAbsoluteNeighborhoodRetract
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_sheafGeometricMorphism_iff_isFullyFaithful_of_t35Space
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_sheafGeometricMorphism_iff_isToposCellLikeMap_of_t35Space
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_sheafGeometricMorphism_iff_isFullyFaithful_of_isAbsoluteNeighborhoodRetract
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_sheafGeometricMorphism_iff_isToposCellLikeMap_of_isAbsoluteNeighborhoodRetract
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_of_restrictsToHomotopyEquivalences
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_of_hasTrivialSheafShape_fibre
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.hasTrivialSheafShape_fibre_of_isToposCellLike
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_iff_hasTrivialSheafShape_fibre
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.cellLike_tfae_of_openSubsetsHaveCWHomotopyType_unconditional_bc
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_tfae_of_shapeEquivalenceHomotopyEquivalence
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_tfae_of_openSubsetsHaveCWHomotopyType
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_tfae_locallyCompact_anr ]

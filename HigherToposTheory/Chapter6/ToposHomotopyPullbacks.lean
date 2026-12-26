@@ -65,9 +65,9 @@ the first clause, following the prerequisite-reuse specification contributed by 
      `hasSmallUniversalColimits_pullback_topos`, `hasCartesianArrowPushouts_pullback_topos`, and
      `hasDisjointCoproducts_pullback_topos`.
 
-The remaining clause `IsInfinityTopos (pullback p q)` of HTT Proposition 6.3.2.2 (and therefore
-`PullbackToposHypothesis` in `LTopLimits`) awaits accessibility of homotopy pullbacks
-(HTT 5.4.6.6 / 5.5.3.12) and Lurie's Giraud characterization (HTT 6.1.0.6).
+The remaining clause `IsInfinityTopos (pullback p q)` of HTT Proposition 6.3.2.2, and with it
+`PullbackToposHypothesis` in `LTopLimits`, is proved in `Chapter6/LTopPullbackTopoi` from these
+results, HTT Proposition 5.5.3.12 and HTT Theorem 6.1.0.6.
 
 ## Attribution
 

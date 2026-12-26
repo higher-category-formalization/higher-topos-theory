@@ -9,13 +9,12 @@ import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
 import HigherToposTheory.Chapter6.LocalizedOuterCones
 import HigherToposTheory.Chapter6.PresheafConnectivity
+import HigherToposTheory.Chapter6.RightFibrationLocalizations
 import HigherToposTheory.Chapter6.TopologicalLocalizations.SheafCorrespondence
 import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
-import all HigherToposTheory.Chapter6.CechMonomorphism
-import all HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
-import all HigherToposTheory.Chapter6.InfinitySubobjects
+import HigherToposTheory.Chapter6.CechMonomorphism
+import HigherToposTheory.Chapter6.InfinitySubobjects
 import all HigherToposTheory.Chapter6.LocallySurjectiveSheafMaps
-import all HigherToposTheory.Chapter6.LocalizedOuterCones
 import all HigherToposTheory.Chapter6.PresheafConnectivity
 import all HigherToposTheory.Chapter6.LocalModelStructure.SieveComparison
 
