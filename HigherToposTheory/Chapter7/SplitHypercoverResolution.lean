@@ -41,8 +41,6 @@ The enriched cofilteredness of the category of hypercovers, the Verdier comparis
 identification with the shape of the hypercompletion are not proved here.
 -/
 
-@[expose] public section
-
 open CategoryTheory Limits Opposite SSet
 open scoped Simplicial
 
@@ -50,9 +48,9 @@ universe u
 
 namespace HigherToposTheory.SplitHypercoverResolution
 
-noncomputable section
-
 variable {C : Type u} [SmallCategory C]
+
+@[expose] public noncomputable section
 
 /-- A nonsurjective `A : [m] ⟶ [n]` as a simplex of `∂Δ[n]`. -/
 def boundarySimplex {n : ℕ} {m : SimplexCategoryᵒᵖ} (A : m.unop ⟶ ⦋n⦌)
@@ -454,12 +452,6 @@ def Cell (S : Stage B) (n : ℕ) : Type u :=
     {b : Δ[n] ⟶ B.obj (op T) //
       β ≫ S.r.app (op T) = (∂Δ[n] : (Δ[n] : SSet.{u}).Subcomplex).ι ≫ b}
 
-/-- Attach all `n`-cells to a stage. -/
-def Stage.next (S : Stage B) (n : ℕ) : Stage B where
-  X := attach S.X (fun c : Cell S n => c.1) n (fun c => c.2.1)
-  r := attachDesc S.X (fun c : Cell S n => c.1) n (fun c => c.2.1) S.r (fun c => c.2.2.1)
-    (fun c => c.2.2.2)
-
 /-- The empty simplicial presheaf. -/
 def emptyX : Cᵒᵖ ⥤ SSet.{u} := (Functor.const _).obj ((Functor.const _).obj PEmpty)
 
@@ -472,71 +464,9 @@ def emptyStage : Stage B where
           naturality m m' θ := by ext x; exact (show PEmpty from x).elim }
       naturality V V' φ := by ext m x; exact (show PEmpty from x).elim }
 
-/-- The stages: `stage B k` has the cells of dimension `< k`. -/
-def stage (B : Cᵒᵖ ⥤ SSet.{u}) (k : ℕ) : Stage B :=
-  Nat.rec emptyStage (fun k S => S.next k) k
-
-variable (B) in
-/-- The transition maps. -/
-def transition (k : ℕ) : (stage B k).X ⟶ (stage B (k + 1)).X :=
-  attachInl (stage B k).X (fun c : Cell (stage B k) k => c.1) k (fun c => c.2.1)
-
-variable (B) in
-/-- The sequential diagram of stages. -/
-def diagram : ℕ ⥤ (Cᵒᵖ ⥤ SSet.{u}) := Functor.ofSequence (transition B)
-
-variable (B) in
-/-- **The resolution** `W`: the union of the stages. -/
-def resolution : Cᵒᵖ ⥤ SSet.{u} := colimit (diagram B)
-
-variable (B) in
-/-- The stage inclusions. -/
-def stageι (k : ℕ) : (stage B k).X ⟶ resolution B := colimit.ι (diagram B) k
-
-theorem transition_r (k : ℕ) : transition B k ≫ (stage B (k + 1)).r = (stage B k).r :=
-  attachInl_desc (stage B k).X (fun c : Cell (stage B k) k => c.1) k (fun c => c.2.1)
-    (stage B k).r (fun c => c.2.2.1) (fun c => c.2.2.2)
-
-theorem diagram_map_succ' (k : ℕ) :
-    (diagram B).map (homOfLE (Nat.le_succ k)) = transition B k :=
-  Functor.ofSequence_map_homOfLE_succ (transition B) k
-
-variable (B) in
-/-- The map `W ⟶ B`. -/
-def toBase : resolution B ⟶ B :=
-  colimit.desc (diagram B)
-    ⟨B, NatTrans.ofSequence (fun k => (stage B k).r) (fun k => by
-      rw [diagram_map_succ']
-      exact (transition_r k).trans (Category.comp_id _).symm)⟩
-
-theorem stageι_toBase (k : ℕ) : stageι B k ≫ toBase B = (stage B k).r :=
-  colimit.ι_desc _ _
-
-theorem transition_stageι (k : ℕ) : transition B k ≫ stageι B (k + 1) = stageι B k := by
-  have := colimit.w (diagram B) (homOfLE (Nat.le_succ k))
-  rw [diagram_map_succ'] at this
-  exact this
-
 /-- Evaluation at `V` and `m`. -/
 abbrev evalAt (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) : (Cᵒᵖ ⥤ SSet.{u}) ⥤ Type u :=
   (evaluation Cᵒᵖ SSet.{u}).obj V ⋙ (evaluation SimplexCategoryᵒᵖ (Type u)).obj m
-
-theorem diagram_evalAt_map_succ (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) (k : ℕ) :
-    (diagram B ⋙ evalAt V m).map (homOfLE (Nat.le_succ k)) =
-      (TypeCat.ofHom Sum.inl : (diagram B ⋙ evalAt V m).obj k ⟶ (diagram B ⋙ evalAt V m).obj (k + 1)) := by
-  rw [Functor.comp_map, diagram_map_succ']
-  rfl
-
-/-- Evaluation of the colimit cocone is a colimit. -/
-def isColimit_evalAt (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) :
-    IsColimit ((evalAt V m).mapCocone (colimit.cocone (diagram B))) :=
-  isColimitOfPreserves _ (colimit.isColimit _)
-
-theorem stageι_injective (k : ℕ) (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) :
-    Function.Injective (((stageι B k).app V).app m) :=
-  cocone_injective (isColimit_evalAt V m) (fun k x y h => by
-    rw [diagram_evalAt_map_succ] at h
-    exact Sum.inl_injective h) k
 
 theorem not_surj_of_lt {m k : ℕ} (h : m < k) (A : ⦋m⦌ ⟶ ⦋k⦌) :
     ¬ Function.Surjective A.toOrderHom := by
@@ -545,41 +475,405 @@ theorem not_surj_of_lt {m k : ℕ} (h : m < k) (A : ⦋m⦌ ⟶ ⦋k⦌) :
   simp at this
   omega
 
+theorem epi_surj {m k : SimplexCategory} (A : m ⟶ k) [Epi A] :
+    Function.Surjective A.toOrderHom :=
+  SimplexCategory.epi_iff_surjective.1 inferInstance
+
+end Resolution
+
+end
+
+noncomputable section
+
+-- The exposed compatibility definitions reduce through this internal assembly.
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+namespace Assembly
+
+open HypercoverFiniteRefinement
+
+variable {B : Cᵒᵖ ⥤ SSet.{u}}
+
+/-- A family of actual cells with an index independent of its map into the cell type. -/
+structure CellFamily (S : Stage B) (n : ℕ) where
+  indices : Type u
+  cell : indices → Cell S n
+
+/-- A choice of a cell family for each stage and degree. -/
+abbrev Selection (B : Cᵒᵖ ⥤ SSet.{u}) := ∀ (S : Stage B) (n : ℕ), CellFamily S n
+
+variable {sel : Selection B}
+
+abbrev picked (sel : Selection B) {S : Stage B} {n : ℕ} (c : (sel S n).indices) :
+    Cell S n := (sel S n).cell c
+
+/-- Attach the prescribed `n`-cells to a stage. -/
+def next (S : Stage B) (n : ℕ) (family : CellFamily S n) : Stage B where
+  X := attach S.X (fun c => (family.cell c).1) n (fun c => (family.cell c).2.1)
+  r := attachDesc S.X (fun c => (family.cell c).1) n (fun c => (family.cell c).2.1) S.r
+    (fun c => (family.cell c).2.2.1) (fun c => (family.cell c).2.2.2)
+
+/-- The stages: `stage B sel k` has the cells of dimension `< k`. -/
+def stage (B : Cᵒᵖ ⥤ SSet.{u}) (sel : Selection B) (k : ℕ) : Stage B :=
+  Nat.rec emptyStage (fun k S => next S k (sel S k)) k
+
+variable (B sel) in
+/-- The transition maps. -/
+def transition (k : ℕ) : (stage B sel k).X ⟶ (stage B sel (k + 1)).X :=
+  attachInl (stage B sel k).X (fun c : (sel (stage B sel k) k).indices => (picked sel c).1) k
+    (fun c => (picked sel c).2.1)
+
+variable (B sel) in
+/-- The sequential diagram of stages. -/
+def diagram : ℕ ⥤ (Cᵒᵖ ⥤ SSet.{u}) := Functor.ofSequence (transition B sel)
+
+variable (B sel) in
+/-- **The resolution** `W`: the union of the stages. -/
+def resolution : Cᵒᵖ ⥤ SSet.{u} := colimit (diagram B sel)
+
+variable (B sel) in
+/-- The stage inclusions. -/
+def stageι (k : ℕ) : (stage B sel k).X ⟶ resolution B sel := colimit.ι (diagram B sel) k
+
+theorem transition_r (k : ℕ) : transition B sel k ≫ (stage B sel (k + 1)).r = (stage B sel k).r :=
+  attachInl_desc (stage B sel k).X (fun c : (sel (stage B sel k) k).indices => (picked sel c).1) k
+    (fun c => (picked sel c).2.1)
+    (stage B sel k).r (fun c => (picked sel c).2.2.1) (fun c => (picked sel c).2.2.2)
+
+theorem diagram_map_succ' (k : ℕ) :
+    (diagram B sel).map (homOfLE (Nat.le_succ k)) = transition B sel k :=
+  Functor.ofSequence_map_homOfLE_succ (transition B sel) k
+
+variable (B sel) in
+/-- The map `W ⟶ B`. -/
+def toBase : resolution B sel ⟶ B :=
+  colimit.desc (diagram B sel)
+    ⟨B, NatTrans.ofSequence (fun k => (stage B sel k).r) (fun k => by
+      rw [diagram_map_succ']
+      exact (transition_r k).trans (Category.comp_id _).symm)⟩
+
+theorem stageι_toBase (k : ℕ) : stageι B sel k ≫ toBase B sel = (stage B sel k).r :=
+  colimit.ι_desc _ _
+
+theorem transition_stageι (k : ℕ) : transition B sel k ≫ stageι B sel (k + 1) = stageι B sel k := by
+  have := colimit.w (diagram B sel) (homOfLE (Nat.le_succ k))
+  rw [diagram_map_succ'] at this
+  exact this
+
+theorem diagram_evalAt_map_succ (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) (k : ℕ) :
+    (diagram B sel ⋙ evalAt V m).map (homOfLE (Nat.le_succ k)) =
+      (TypeCat.ofHom Sum.inl : (diagram B sel ⋙ evalAt V m).obj k ⟶ (diagram B sel ⋙ evalAt V m).obj (k + 1)) := by
+  rw [Functor.comp_map, diagram_map_succ']
+  rfl
+
+/-- Evaluation of the colimit cocone is a colimit. -/
+def isColimit_evalAt (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) :
+    IsColimit ((evalAt V m).mapCocone (colimit.cocone (diagram B sel))) :=
+  isColimitOfPreserves _ (colimit.isColimit _)
+
+theorem stageι_injective (k : ℕ) (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) :
+    Function.Injective (((stageι B sel k).app V).app m) :=
+  cocone_injective (isColimit_evalAt V m) (fun k x y h => by
+    rw [diagram_evalAt_map_succ] at h
+    exact Sum.inl_injective h) k
+
 theorem stageι_surjective (k : ℕ) (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) (h : m.unop.len < k) :
-    Function.Surjective (((stageι B k).app V).app m) :=
+    Function.Surjective (((stageι B sel k).app V).app m) :=
   cocone_surjective (isColimit_evalAt V m) (fun j hj x => by
     rcases x with y | ⟨c, g, A, hA⟩
     · exact ⟨y, by rw [diagram_evalAt_map_succ]; rfl⟩
     · exact absurd hA (not_surj_of_lt (lt_of_lt_of_le h hj) A))
 
 theorem stageι_map (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) {i j : ℕ} (h : i ≤ j)
+    (y : ((stage B sel i).X.obj V).obj m) :
+    ((stageι B sel j).app V).app m ((diagram B sel ⋙ evalAt V m).map (homOfLE h) y) =
+      ((stageι B sel i).app V).app m y :=
+  ConcreteCategory.congr_hom
+    (NatTrans.congr_app (NatTrans.congr_app (colimit.w (diagram B sel) (homOfLE h)) V) m) y
+
+/-- The characteristic simplex of a cell, in the next stage. -/
+def cellChi {n : ℕ} (c : (sel (stage B sel n) n).indices) :
+    Δ[n] ⟶ (stage B sel (n + 1)).X.obj (op (picked sel c).1) :=
+  cellChar (stage B sel n).X (fun c : (sel (stage B sel n) n).indices => (picked sel c).1) n
+    (fun c => (picked sel c).2.1) c
+
+theorem cellChi_boundary {n : ℕ} (c : (sel (stage B sel n) n).indices) :
+    (∂Δ[n] : (Δ[n] : SSet.{u}).Subcomplex).ι ≫ cellChi c =
+      (picked sel c).2.1 ≫ (transition B sel n).app (op (picked sel c).1) :=
+  boundary_cellChar (stage B sel n).X (fun c : (sel (stage B sel n) n).indices => (picked sel c).1) n
+    (fun c => (picked sel c).2.1) c
+
+theorem cellChi_r {n : ℕ} (c : (sel (stage B sel n) n).indices) :
+    cellChi c ≫ (stage B sel (n + 1)).r.app (op (picked sel c).1) = (picked sel c).2.2.1 :=
+  cellChar_attachDesc (stage B sel n).X (fun c : (sel (stage B sel n) n).indices => (picked sel c).1) n
+    (fun c => (picked sel c).2.1) (stage B sel n).r
+    (fun c => (picked sel c).2.2.1) (fun c => (picked sel c).2.2.2) c
+
+/-- Each cell gives an actual filler in `W`. -/
+theorem cell_lift {n : ℕ} (c : (sel (stage B sel n) n).indices) :
+    (∂Δ[n] : (Δ[n] : SSet.{u}).Subcomplex).ι ≫
+      (cellChi c ≫ (stageι B sel (n + 1)).app (op (picked sel c).1)) =
+        (picked sel c).2.1 ≫ (stageι B sel n).app (op (picked sel c).1) ∧
+      (cellChi c ≫ (stageι B sel (n + 1)).app (op (picked sel c).1)) ≫
+        (toBase B sel).app (op (picked sel c).1) = (picked sel c).2.2.1 := by
+  constructor
+  · rw [← Category.assoc, cellChi_boundary, Category.assoc, ← NatTrans.comp_app, transition_stageι]
+  · rw [Category.assoc, ← NatTrans.comp_app, stageι_toBase, cellChi_r]
+
+/-! #### The levels of the assembled resolution -/
+
+variable (B sel) in
+/-- Nondegenerate simplices of `W` of dimension `k` over `V`, as a family over levels `m`. -/
+abbrev CellSimplices (k : ℕ) (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) : Type u :=
+  CellSimplex (fun c : (sel (stage B sel k) k).indices => (picked sel c).1) k V m
+
+/-- Read off the cell of a simplex of a stage. -/
+def decode (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) :
+    ∀ N : ℕ, ((stage B sel N).X.obj V).obj m → (Σ k, CellSimplices B sel k V m) := fun N =>
+  Nat.rec (motive := fun N => ((stage B sel N).X.obj V).obj m → (Σ k, CellSimplices B sel k V m))
+    (fun y => (show PEmpty from y).elim)
+    (fun N ih y => Sum.elim ih (fun s => ⟨N, s⟩) y) N
+
+theorem decode_map (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) (k : ℕ) (s : CellSimplices B sel k V m) {N : ℕ}
+    (h : k + 1 ≤ N) :
+    decode V m N ((diagram B sel ⋙ evalAt V m).map (homOfLE h) (Sum.inr s : _ ⊕ _)) = ⟨k, s⟩ := by
+  induction N, h using Nat.le_induction with
+  | base =>
+    rw [show homOfLE (le_refl (k + 1)) = 𝟙 (k + 1) from Subsingleton.elim _ _,
+      (diagram B sel ⋙ evalAt V m).map_id]
+    rfl
+  | succ N hN ih =>
+    rw [show homOfLE (hN.trans (Nat.le_succ N)) = homOfLE hN ≫ homOfLE (Nat.le_succ N) from
+      Subsingleton.elim _ _, Functor.map_comp, diagram_evalAt_map_succ]
+    exact ih
+
+theorem exists_map (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) :
+    ∀ (N : ℕ) (y : ((stage B sel N).X.obj V).obj m), ∃ (k : ℕ) (h : k + 1 ≤ N) (s : CellSimplices B sel k V m),
+      ((diagram B sel ⋙ evalAt V m).map (homOfLE h) (Sum.inr s : _ ⊕ _) = y) := by
+  intro N
+  induction N with
+  | zero => intro y; exact (show PEmpty from y).elim
+  | succ N ih =>
+    intro y
+    rcases y with y | s
+    · obtain ⟨k, h, s, hs⟩ := ih y
+      refine ⟨k, h.trans (Nat.le_succ N), s, ?_⟩
+      rw [show homOfLE (h.trans (Nat.le_succ N)) = homOfLE h ≫ homOfLE (Nat.le_succ N) from
+        Subsingleton.elim _ _, Functor.map_comp, diagram_evalAt_map_succ]
+      exact congrArg Sum.inl hs
+    · refine ⟨N, le_refl _, s, ?_⟩
+      rw [show homOfLE (le_refl (N + 1)) = 𝟙 (N + 1) from Subsingleton.elim _ _,
+        (diagram B sel ⋙ evalAt V m).map_id]
+      rfl
+
+variable (B sel) in
+/-- The cell decomposition of the simplices of `W`. -/
+def cellDecomp (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) (s : Σ k, CellSimplices B sel k V m) : ((resolution B sel).obj V).obj m :=
+  ((stageι B sel (s.1 + 1)).app V).app m (Sum.inr s.2 : _ ⊕ _)
+
+/-- **Every simplex of `W` is uniquely a restricted degeneracy of a cell.** -/
+theorem cellDecomp_bijective (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) : Function.Bijective (cellDecomp B sel V m) := by
+  constructor
+  · rintro ⟨k, s⟩ ⟨k', s'⟩ h
+    let N := max (k + 1) (k' + 1)
+    have h1 := stageι_map V m (le_max_left (k + 1) (k' + 1)) (Sum.inr s : _ ⊕ _)
+    have h2 := stageι_map V m (le_max_right (k + 1) (k' + 1)) (Sum.inr s' : _ ⊕ _)
+    have := stageι_injective N V m (h1.trans (h.trans h2.symm))
+    have e := congrArg (decode V m N) this
+    rw [decode_map, decode_map] at e
+    exact e
+  · intro x
+    obtain ⟨y, rfl⟩ := stageι_surjective (m.unop.len + 1) V m (Nat.lt_succ_self _) x
+    obtain ⟨k, h, s, rfl⟩ := exists_map V m _ y
+    exact ⟨⟨k, s⟩, (stageι_map V m h _).symm⟩
+
+theorem stageι_naturality_apply (k : ℕ) {V V' : Cᵒᵖ} (φ : V ⟶ V') (m : SimplexCategoryᵒᵖ)
+    (z : ((stage B sel k).X.obj V).obj m) :
+    ((resolution B sel).map φ).app m (((stageι B sel k).app V).app m z) =
+      ((stageι B sel k).app V').app m (((stage B sel k).X.map φ).app m z) :=
+  (ConcreteCategory.congr_hom (NatTrans.congr_app ((stageι B sel k).naturality φ) m) z).symm
+
+theorem levels_isCoproduct (m : ℕ) :
+    IsCoproductOfRepresentables ((levels (resolution B sel)).obj (op ⦋m⦌)) := by
+  refine isCoproductOfRepresentables_of_bijective _
+    (I := Σ k, Σ _ : (sel (stage B sel k) k).indices,
+      {A : ⦋m⦌ ⟶ ⦋k⦌ // Function.Surjective A.toOrderHom})
+    (fun i => (picked sel i.2.1).1)
+    (fun i => ((stageι B sel (i.1 + 1)).app _).app _ (Sum.inr ⟨i.2.1, 𝟙 _, i.2.2⟩ : _ ⊕ _)) (fun V => ?_)
+  let e : (Σ i : (Σ k, Σ c : (sel (stage B sel k) k).indices,
+      {A : ⦋m⦌ ⟶ ⦋k⦌ // Function.Surjective A.toOrderHom}), V.unop ⟶ (picked sel i.2.1).1) ≃
+      Σ k, CellSimplices B sel k V (op ⦋m⦌) :=
+    { toFun y := ⟨y.1.1, y.1.2.1, y.2, y.1.2.2⟩
+      invFun s := ⟨⟨s.1, s.2.1, s.2.2.2⟩, s.2.2.1⟩
+      left_inv _ := rfl
+      right_inv _ := rfl }
+  refine bijective_of_eq_comp (cellDecomp B sel V (op ⦋m⦌)) e
+    (cellDecomp_bijective (B := B) (sel := sel) V _) ?_
+  rintro ⟨⟨k, c, A, hA⟩, g⟩
+  refine (stageι_naturality_apply (k + 1) g.op _ _).trans ?_
+  change ((stageι B sel (k + 1)).app V).app _ (Sum.inr ⟨c, g ≫ 𝟙 _, A, hA⟩ : _ ⊕ _) =
+    ((stageι B sel (k + 1)).app V).app _ (Sum.inr ⟨c, g, A, hA⟩ : _ ⊕ _)
+  exact congrArg (fun h => ((stageι B sel (k + 1)).app V).app _ (Sum.inr ⟨c, h, A, hA⟩ : _ ⊕ _)) (Category.comp_id g)
+
+variable (B sel) in
+/-- The nondegenerate part of `W` in dimension `k`. -/
+def nondegenerate (k : ℕ) : Cᵒᵖ ⥤ Type u where
+  obj V := Σ c : (sel (stage B sel k) k).indices, V.unop ⟶ (picked sel c).1
+  map {V V'} φ := TypeCat.ofHom fun (y : Σ c : (sel (stage B sel k) k).indices, V.unop ⟶ (picked sel c).1) =>
+    (⟨y.1, φ.unop ≫ y.2⟩ : Σ c : (sel (stage B sel k) k).indices, V'.unop ⟶ (picked sel c).1)
+  map_id V := types_hom_ext fun y => by
+    refine Sigma.ext rfl (heq_of_eq ?_)
+    simp
+  map_comp φ ψ := types_hom_ext fun y => by
+    refine Sigma.ext rfl (heq_of_eq ?_)
+    simp
+
+variable (B sel) in
+/-- The inclusion of the nondegenerate part. -/
+def nondegenerateι (k : ℕ) : nondegenerate B sel k ⟶ (levels (resolution B sel)).obj (op ⦋k⦌) where
+  app V := TypeCat.ofHom fun y =>
+    ((stageι B sel (k + 1)).app V).app _ (Sum.inr ⟨y.1, y.2, 𝟙 _, surj_id k⟩ : _ ⊕ _)
+  naturality V V' φ := types_hom_ext fun y => by
+    exact (stageι_naturality_apply (k + 1) φ (op ⦋k⦌)
+      (Sum.inr ⟨y.1, y.2, 𝟙 _, surj_id k⟩ : _ ⊕ _)).symm
+
+variable (B sel) in
+/-- **The splitting of `W`.** -/
+def splitting : (levels (resolution B sel)).Splitting where
+  N := nondegenerate B sel
+  ι := nondegenerateι B sel
+  isColimit' Δ := isColimitOfBijective _ (fun V => by
+    let e : (Σ A : SimplicialObject.Splitting.IndexSet Δ, (nondegenerate B sel A.1.unop.len).obj V) ≃
+        Σ k, CellSimplices B sel k V Δ :=
+      { toFun x := ⟨x.1.1.unop.len, x.2.1, x.2.2, x.1.e, epi_surj _⟩
+        invFun s := ⟨⟨op ⦋s.1⦌, s.2.2.2.1,
+          SimplexCategory.epi_iff_surjective.2 s.2.2.2.2⟩, s.2.1, s.2.2.1⟩
+        left_inv _ := rfl
+        right_inv _ := rfl }
+    refine bijective_of_eq_comp (cellDecomp B sel V Δ) e (cellDecomp_bijective (B := B) (sel := sel) V Δ) ?_
+    rintro ⟨A, c, g⟩
+    change ((resolution B sel).obj V).map A.e.op (((stageι B sel (A.1.unop.len + 1)).app V).app _
+        (Sum.inr ⟨c, g, 𝟙 _, surj_id _⟩ : _ ⊕ _)) =
+      ((stageι B sel (A.1.unop.len + 1)).app V).app Δ (Sum.inr ⟨c, g, A.e, epi_surj _⟩ : _ ⊕ _)
+    refine (NatTrans.naturality_apply _ A.e.op _).symm.trans ?_
+    change ((stageι B sel (A.1.unop.len + 1)).app V).app Δ
+      (attachMap (stage B sel A.1.unop.len).X
+        (fun c : (sel (stage B sel A.1.unop.len) A.1.unop.len).indices => (picked sel c).1)
+        A.1.unop.len (fun c => (picked sel c).2.1) V A.e.op (Sum.inr ⟨c, g, 𝟙 _, surj_id _⟩)) = _
+    rw [attachMap_inr_pos (stage B sel A.1.unop.len).X
+      (fun c : (sel (stage B sel A.1.unop.len) A.1.unop.len).indices => (picked sel c).1) A.1.unop.len (fun c => (picked sel c).2.1)
+      V A.e.op c g _ _ (by simpa using epi_surj A.e)]
+    simp only [Quiver.Hom.unop_op, Category.comp_id]
+    rfl)
+
+theorem nondegenerate_isCoproduct (k : ℕ) : IsCoproductOfRepresentables (nondegenerate B sel k) := by
+  refine isCoproductOfRepresentables_of_bijective _ (fun c : (sel (stage B sel k) k).indices => (picked sel c).1)
+    (fun c => ⟨c, 𝟙 _⟩) (fun V => ?_)
+  refine bijective_of_eq_comp id (Equiv.refl _) Function.bijective_id ?_
+  rintro ⟨c, g⟩
+  exact Sigma.ext rfl (heq_of_eq (Category.comp_id g))
+
+end Assembly
+
+/-- The original resolution attaches every actual filler. -/
+def allCells (B : Cᵒᵖ ⥤ SSet.{u}) : Assembly.Selection B :=
+  fun S n => ⟨Cell S n, id⟩
+
+@[expose] public section
+
+open HypercoverFiniteRefinement StrictLocalLifting
+
+variable {B : Cᵒᵖ ⥤ SSet.{u}}
+
+/-- Attach all `n`-cells to a stage. -/
+def Stage.next (S : Stage B) (n : ℕ) : Stage B :=
+  Assembly.next S n (allCells B S n)
+
+/-- The stages: `stage B k` has the cells of dimension `< k`. -/
+def stage (B : Cᵒᵖ ⥤ SSet.{u}) (k : ℕ) : Stage B :=
+  Assembly.stage B (allCells B) k
+
+variable (B) in
+/-- The transition maps. -/
+def transition (k : ℕ) : (stage B k).X ⟶ (stage B (k + 1)).X :=
+  Assembly.transition B (allCells B) k
+
+variable (B) in
+/-- The sequential diagram of stages. -/
+def diagram : ℕ ⥤ (Cᵒᵖ ⥤ SSet.{u}) :=
+  Assembly.diagram B (allCells B)
+
+variable (B) in
+/-- **The resolution** `W`: the union of the stages. -/
+def resolution : Cᵒᵖ ⥤ SSet.{u} :=
+  Assembly.resolution B (allCells B)
+
+variable (B) in
+/-- The stage inclusions. -/
+def stageι (k : ℕ) : (stage B k).X ⟶ resolution B :=
+  Assembly.stageι B (allCells B) k
+
+theorem transition_r (k : ℕ) : transition B k ≫ (stage B (k + 1)).r = (stage B k).r :=
+  Assembly.transition_r (sel := allCells B) k
+
+theorem diagram_map_succ' (k : ℕ) :
+    (diagram B).map (homOfLE (Nat.le_succ k)) = transition B k :=
+  Assembly.diagram_map_succ' (sel := allCells B) k
+
+variable (B) in
+/-- The map `W ⟶ B`. -/
+def toBase : resolution B ⟶ B :=
+  Assembly.toBase B (allCells B)
+
+theorem stageι_toBase (k : ℕ) : stageι B k ≫ toBase B = (stage B k).r :=
+  Assembly.stageι_toBase (sel := allCells B) k
+
+theorem transition_stageι (k : ℕ) : transition B k ≫ stageι B (k + 1) = stageι B k :=
+  Assembly.transition_stageι (sel := allCells B) k
+
+theorem diagram_evalAt_map_succ (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) (k : ℕ) :
+    (diagram B ⋙ evalAt V m).map (homOfLE (Nat.le_succ k)) =
+      (TypeCat.ofHom Sum.inl : (diagram B ⋙ evalAt V m).obj k ⟶ (diagram B ⋙ evalAt V m).obj (k + 1)) :=
+  Assembly.diagram_evalAt_map_succ (sel := allCells B) V m k
+
+/-- Evaluation of the colimit cocone is a colimit. -/
+def isColimit_evalAt (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) :
+    IsColimit ((evalAt V m).mapCocone (colimit.cocone (diagram B))) :=
+  Assembly.isColimit_evalAt (sel := allCells B) V m
+
+theorem stageι_injective (k : ℕ) (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) :
+    Function.Injective (((stageι B k).app V).app m) :=
+  Assembly.stageι_injective (sel := allCells B) k V m
+
+theorem stageι_surjective (k : ℕ) (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) (h : m.unop.len < k) :
+    Function.Surjective (((stageι B k).app V).app m) :=
+  Assembly.stageι_surjective (sel := allCells B) k V m h
+
+theorem stageι_map (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) {i j : ℕ} (h : i ≤ j)
     (y : ((stage B i).X.obj V).obj m) :
     ((stageι B j).app V).app m ((diagram B ⋙ evalAt V m).map (homOfLE h) y) =
       ((stageι B i).app V).app m y :=
-  ConcreteCategory.congr_hom
-    (NatTrans.congr_app (NatTrans.congr_app (colimit.w (diagram B) (homOfLE h)) V) m) y
+  Assembly.stageι_map (sel := allCells B) V m h y
 
 /-- The characteristic simplex of a cell, in the next stage. -/
 def cellChi {n : ℕ} (c : Cell (stage B n) n) : Δ[n] ⟶ (stage B (n + 1)).X.obj (op c.1) :=
-  cellChar (stage B n).X (fun c : Cell (stage B n) n => c.1) n (fun c => c.2.1) c
+  Assembly.cellChi (sel := allCells B) c
 
 theorem cellChi_boundary {n : ℕ} (c : Cell (stage B n) n) :
     (∂Δ[n] : (Δ[n] : SSet.{u}).Subcomplex).ι ≫ cellChi c = c.2.1 ≫ (transition B n).app (op c.1) :=
-  boundary_cellChar (stage B n).X (fun c : Cell (stage B n) n => c.1) n (fun c => c.2.1) c
+  Assembly.cellChi_boundary (sel := allCells B) c
 
 theorem cellChi_r {n : ℕ} (c : Cell (stage B n) n) :
     cellChi c ≫ (stage B (n + 1)).r.app (op c.1) = c.2.2.1 :=
-  cellChar_attachDesc (stage B n).X (fun c : Cell (stage B n) n => c.1) n (fun c => c.2.1) (stage B n).r
-    (fun c => c.2.2.1) (fun c => c.2.2.2) c
+  Assembly.cellChi_r (sel := allCells B) c
 
 /-- Each cell gives an actual filler in `W`. -/
 theorem cell_lift {n : ℕ} (c : Cell (stage B n) n) :
     (∂Δ[n] : (Δ[n] : SSet.{u}).Subcomplex).ι ≫ (cellChi c ≫ (stageι B (n + 1)).app (op c.1)) =
         c.2.1 ≫ (stageι B n).app (op c.1) ∧
-      (cellChi c ≫ (stageι B (n + 1)).app (op c.1)) ≫ (toBase B).app (op c.1) = c.2.2.1 := by
-  constructor
-  · rw [← Category.assoc, cellChi_boundary, Category.assoc, ← NatTrans.comp_app, transition_stageι]
-  · rw [Category.assoc, ← NatTrans.comp_app, stageι_toBase, cellChi_r]
+      (cellChi c ≫ (stageι B (n + 1)).app (op c.1)) ≫ (toBase B).app (op c.1) = c.2.2.1 :=
+  Assembly.cell_lift (sel := allCells B) c
 
 /-- **`W ⟶ B` is an objectwise trivial fibration.** -/
 theorem exists_toBase_lift {T : C} {n : ℕ} (β : (∂Δ[n] : SSet.{u}) ⟶ (resolution B).obj (op T))
@@ -610,154 +904,59 @@ theorem strictLocalAcyclic_toBase (J : GrothendieckTopology C) : StrictLocalAcyc
 variable (B) in
 /-- Nondegenerate simplices of `W` of dimension `k` over `V`, as a family over levels `m`. -/
 abbrev CellSimplices (k : ℕ) (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) : Type u :=
-  CellSimplex (fun c : Cell (stage B k) k => c.1) k V m
+  Assembly.CellSimplices B (allCells B) k V m
 
 /-- Read off the cell of a simplex of a stage. -/
 def decode (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) :
-    ∀ N : ℕ, ((stage B N).X.obj V).obj m → (Σ k, CellSimplices B k V m) := fun N =>
-  Nat.rec (motive := fun N => ((stage B N).X.obj V).obj m → (Σ k, CellSimplices B k V m))
-    (fun y => (show PEmpty from y).elim)
-    (fun N ih y => Sum.elim ih (fun s => ⟨N, s⟩) y) N
+    ∀ N : ℕ, ((stage B N).X.obj V).obj m → (Σ k, CellSimplices B k V m) :=
+  Assembly.decode (sel := allCells B) V m
 
 theorem decode_map (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) (k : ℕ) (s : CellSimplices B k V m) {N : ℕ}
     (h : k + 1 ≤ N) :
-    decode V m N ((diagram B ⋙ evalAt V m).map (homOfLE h) (Sum.inr s : _ ⊕ _)) = ⟨k, s⟩ := by
-  induction N, h using Nat.le_induction with
-  | base =>
-    rw [show homOfLE (le_refl (k + 1)) = 𝟙 (k + 1) from Subsingleton.elim _ _,
-      (diagram B ⋙ evalAt V m).map_id]
-    rfl
-  | succ N hN ih =>
-    rw [show homOfLE (hN.trans (Nat.le_succ N)) = homOfLE hN ≫ homOfLE (Nat.le_succ N) from
-      Subsingleton.elim _ _, Functor.map_comp, diagram_evalAt_map_succ]
-    exact ih
+    decode V m N ((diagram B ⋙ evalAt V m).map (homOfLE h) (Sum.inr s : _ ⊕ _)) = ⟨k, s⟩ :=
+  Assembly.decode_map (sel := allCells B) V m k s h
 
 theorem exists_map (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) :
     ∀ (N : ℕ) (y : ((stage B N).X.obj V).obj m), ∃ (k : ℕ) (h : k + 1 ≤ N) (s : CellSimplices B k V m),
-      ((diagram B ⋙ evalAt V m).map (homOfLE h) (Sum.inr s : _ ⊕ _) = y) := by
-  intro N
-  induction N with
-  | zero => intro y; exact (show PEmpty from y).elim
-  | succ N ih =>
-    intro y
-    rcases y with y | s
-    · obtain ⟨k, h, s, hs⟩ := ih y
-      refine ⟨k, h.trans (Nat.le_succ N), s, ?_⟩
-      rw [show homOfLE (h.trans (Nat.le_succ N)) = homOfLE h ≫ homOfLE (Nat.le_succ N) from
-        Subsingleton.elim _ _, Functor.map_comp, diagram_evalAt_map_succ]
-      exact congrArg Sum.inl hs
-    · refine ⟨N, le_refl _, s, ?_⟩
-      rw [show homOfLE (le_refl (N + 1)) = 𝟙 (N + 1) from Subsingleton.elim _ _,
-        (diagram B ⋙ evalAt V m).map_id]
-      rfl
+      ((diagram B ⋙ evalAt V m).map (homOfLE h) (Sum.inr s : _ ⊕ _) = y) :=
+  Assembly.exists_map (sel := allCells B) V m
 
 variable (B) in
 /-- The cell decomposition of the simplices of `W`. -/
 def cellDecomp (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) (s : Σ k, CellSimplices B k V m) : ((resolution B).obj V).obj m :=
-  ((stageι B (s.1 + 1)).app V).app m (Sum.inr s.2 : _ ⊕ _)
+  Assembly.cellDecomp B (allCells B) V m s
 
 /-- **Every simplex of `W` is uniquely a restricted degeneracy of a cell.** -/
-theorem cellDecomp_bijective (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) : Function.Bijective (cellDecomp B V m) := by
-  constructor
-  · rintro ⟨k, s⟩ ⟨k', s'⟩ h
-    let N := max (k + 1) (k' + 1)
-    have h1 := stageι_map V m (le_max_left (k + 1) (k' + 1)) (Sum.inr s : _ ⊕ _)
-    have h2 := stageι_map V m (le_max_right (k + 1) (k' + 1)) (Sum.inr s' : _ ⊕ _)
-    have := stageι_injective N V m (h1.trans (h.trans h2.symm))
-    have e := congrArg (decode V m N) this
-    rw [decode_map, decode_map] at e
-    exact e
-  · intro x
-    obtain ⟨y, rfl⟩ := stageι_surjective (m.unop.len + 1) V m (Nat.lt_succ_self _) x
-    obtain ⟨k, h, s, rfl⟩ := exists_map V m _ y
-    exact ⟨⟨k, s⟩, (stageι_map V m h _).symm⟩
+theorem cellDecomp_bijective (V : Cᵒᵖ) (m : SimplexCategoryᵒᵖ) : Function.Bijective (cellDecomp B V m) :=
+  Assembly.cellDecomp_bijective (sel := allCells B) V m
 
 theorem stageι_naturality_apply (k : ℕ) {V V' : Cᵒᵖ} (φ : V ⟶ V') (m : SimplexCategoryᵒᵖ)
     (z : ((stage B k).X.obj V).obj m) :
     ((resolution B).map φ).app m (((stageι B k).app V).app m z) =
       ((stageι B k).app V').app m (((stage B k).X.map φ).app m z) :=
-  (ConcreteCategory.congr_hom (NatTrans.congr_app ((stageι B k).naturality φ) m) z).symm
+  Assembly.stageι_naturality_apply (sel := allCells B) k φ m z
 
 theorem levels_isCoproduct (m : ℕ) :
-    IsCoproductOfRepresentables ((levels (resolution B)).obj (op ⦋m⦌)) := by
-  refine isCoproductOfRepresentables_of_bijective _
-    (I := Σ k, Σ c : Cell (stage B k) k, {A : ⦋m⦌ ⟶ ⦋k⦌ // Function.Surjective A.toOrderHom})
-    (fun i => i.2.1.1)
-    (fun i => ((stageι B (i.1 + 1)).app _).app _ (Sum.inr ⟨i.2.1, 𝟙 _, i.2.2⟩ : _ ⊕ _)) (fun V => ?_)
-  let e : (Σ i : (Σ k, Σ c : Cell (stage B k) k,
-      {A : ⦋m⦌ ⟶ ⦋k⦌ // Function.Surjective A.toOrderHom}), V.unop ⟶ i.2.1.1) ≃
-      Σ k, CellSimplices B k V (op ⦋m⦌) :=
-    { toFun y := ⟨y.1.1, y.1.2.1, y.2, y.1.2.2⟩
-      invFun s := ⟨⟨s.1, s.2.1, s.2.2.2⟩, s.2.2.1⟩
-      left_inv _ := rfl
-      right_inv _ := rfl }
-  refine bijective_of_eq_comp (cellDecomp B V (op ⦋m⦌)) e (cellDecomp_bijective (B := B) V _) ?_
-  rintro ⟨⟨k, c, A, hA⟩, g⟩
-  refine (stageι_naturality_apply (k + 1) g.op _ _).trans ?_
-  change ((stageι B (k + 1)).app V).app _ (Sum.inr ⟨c, g ≫ 𝟙 _, A, hA⟩ : _ ⊕ _) =
-    ((stageι B (k + 1)).app V).app _ (Sum.inr ⟨c, g, A, hA⟩ : _ ⊕ _)
-  rw [Category.comp_id]
+    IsCoproductOfRepresentables ((levels (resolution B)).obj (op ⦋m⦌)) :=
+  Assembly.levels_isCoproduct (sel := allCells B) m
 
 variable (B) in
 /-- The nondegenerate part of `W` in dimension `k`. -/
-def nondegenerate (k : ℕ) : Cᵒᵖ ⥤ Type u where
-  obj V := Σ c : Cell (stage B k) k, V.unop ⟶ c.1
-  map {V V'} φ := TypeCat.ofHom fun (y : Σ c : Cell (stage B k) k, V.unop ⟶ c.1) =>
-    (⟨y.1, φ.unop ≫ y.2⟩ : Σ c : Cell (stage B k) k, V'.unop ⟶ c.1)
-  map_id V := types_hom_ext fun y => by
-    refine Sigma.ext rfl (heq_of_eq ?_)
-    simp
-  map_comp φ ψ := types_hom_ext fun y => by
-    refine Sigma.ext rfl (heq_of_eq ?_)
-    simp
+def nondegenerate (k : ℕ) : Cᵒᵖ ⥤ Type u :=
+  Assembly.nondegenerate B (allCells B) k
 
 variable (B) in
 /-- The inclusion of the nondegenerate part. -/
-def nondegenerateι (k : ℕ) : nondegenerate B k ⟶ (levels (resolution B)).obj (op ⦋k⦌) where
-  app V := TypeCat.ofHom fun y =>
-    ((stageι B (k + 1)).app V).app _ (Sum.inr ⟨y.1, y.2, 𝟙 _, surj_id k⟩ : _ ⊕ _)
-  naturality V V' φ := types_hom_ext fun y => by
-    exact (stageι_naturality_apply (k + 1) φ (op ⦋k⦌)
-      (Sum.inr ⟨y.1, y.2, 𝟙 _, surj_id k⟩ : _ ⊕ _)).symm
-
-theorem epi_surj {m k : SimplexCategory} (A : m ⟶ k) [Epi A] :
-    Function.Surjective A.toOrderHom :=
-  SimplexCategory.epi_iff_surjective.1 inferInstance
+def nondegenerateι (k : ℕ) : nondegenerate B k ⟶ (levels (resolution B)).obj (op ⦋k⦌) :=
+  Assembly.nondegenerateι B (allCells B) k
 
 variable (B) in
 /-- **The splitting of `W`.** -/
-def splitting : (levels (resolution B)).Splitting where
-  N := nondegenerate B
-  ι := nondegenerateι B
-  isColimit' Δ := isColimitOfBijective _ (fun V => by
-    let e : (Σ A : SimplicialObject.Splitting.IndexSet Δ, (nondegenerate B A.1.unop.len).obj V) ≃
-        Σ k, CellSimplices B k V Δ :=
-      { toFun x := ⟨x.1.1.unop.len, x.2.1, x.2.2, x.1.e, epi_surj _⟩
-        invFun s := ⟨⟨op ⦋s.1⦌, s.2.2.2.1,
-          SimplexCategory.epi_iff_surjective.2 s.2.2.2.2⟩, s.2.1, s.2.2.1⟩
-        left_inv _ := rfl
-        right_inv _ := rfl }
-    refine bijective_of_eq_comp (cellDecomp B V Δ) e (cellDecomp_bijective (B := B) V Δ) ?_
-    rintro ⟨A, c, g⟩
-    change ((resolution B).obj V).map A.e.op (((stageι B (A.1.unop.len + 1)).app V).app _
-        (Sum.inr ⟨c, g, 𝟙 _, surj_id _⟩ : _ ⊕ _)) =
-      ((stageι B (A.1.unop.len + 1)).app V).app Δ (Sum.inr ⟨c, g, A.e, epi_surj _⟩ : _ ⊕ _)
-    refine (NatTrans.naturality_apply _ A.e.op _).symm.trans ?_
-    change ((stageι B (A.1.unop.len + 1)).app V).app Δ
-      (attachMap (stage B A.1.unop.len).X (fun c : Cell (stage B A.1.unop.len) A.1.unop.len => c.1)
-        A.1.unop.len (fun c => c.2.1) V A.e.op (Sum.inr ⟨c, g, 𝟙 _, surj_id _⟩)) = _
-    rw [attachMap_inr_pos (stage B A.1.unop.len).X
-      (fun c : Cell (stage B A.1.unop.len) A.1.unop.len => c.1) A.1.unop.len (fun c => c.2.1)
-      V A.e.op c g _ _ (by simpa using epi_surj A.e)]
-    simp only [Quiver.Hom.unop_op, Category.comp_id]
-    rfl)
+def splitting : (levels (resolution B)).Splitting :=
+  Assembly.splitting B (allCells B)
 
-theorem nondegenerate_isCoproduct (k : ℕ) : IsCoproductOfRepresentables (nondegenerate B k) := by
-  refine isCoproductOfRepresentables_of_bijective _ (fun c : Cell (stage B k) k => c.1)
-    (fun c => ⟨c, 𝟙 _⟩) (fun V => ?_)
-  refine bijective_of_eq_comp id (Equiv.refl _) Function.bijective_id ?_
-  rintro ⟨c, g⟩
-  exact Sigma.ext rfl (heq_of_eq (Category.comp_id g))
+theorem nondegenerate_isCoproduct (k : ℕ) : IsCoproductOfRepresentables (nondegenerate B k) :=
+  Assembly.nondegenerate_isCoproduct (sel := allCells B) k
 
 /-- **Split resolution.** Every simplicial presheaf receives an objectwise trivial fibration
 from a split simplicial presheaf whose levels and nondegenerate parts are coproducts of
@@ -766,8 +965,6 @@ theorem isSplitHypercover_toBase_comp (J : GrothendieckTopology C) {X : C}
     (q : B ⟶ representableSSet X) (hq : StrictLocalAcyclic J q) :
     IsSplitHypercover J (toBase B ≫ q) :=
   ⟨⟨(strictLocalAcyclic_toBase J).comp hq, levels_isCoproduct⟩, splitting B, fun k => nondegenerate_isCoproduct (B := B) k⟩
-
-end Resolution
 
 /-- **Split resolutions exist** over every object of every small site. -/
 theorem hasSplitResolutions (J : GrothendieckTopology C) (X : C) :
@@ -810,6 +1007,8 @@ theorem exists_common_split_refinement {U₁ U₂ : Cᵒᵖ ⥤ SSet.{u}}
   · rw [Category.assoc, ← pullback.condition, hr]
 
 end Refinement
+
+end
 
 end
 
