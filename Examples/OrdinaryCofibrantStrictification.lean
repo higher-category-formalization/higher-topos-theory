@@ -155,8 +155,20 @@ theorem weakLift_has_moving_bifibrant_cover (b : Bool) :
     q hQ hY (fun j ↦ ((mem_trivialFibrations_iff _).1 (hq j)).2)
     (fun j x ↦ (fibration_iff _).2 (productCover_mappingTest b q hq j x).1)
     d.i (fun j ↦ (weakEquivalence_iff _).2 (hw j))
-  exact ⟨Q, l, fun j ↦ ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance,
-    hQ j, hl j⟩, moving_of_weak b l hl⟩
+  let graph := MorphismProperty.factorizationData (trivialCofibrations (WalkingSpan ⥤ SSet.{0}))
+    (fibrations (WalkingSpan ⥤ SSet.{0})) (prod.lift (𝟙 Q) q)
+  have hgf : projectiveFibrations WalkingSpan SSet.{0} graph.p :=
+    projectiveKanQuillenModelCategory_fibrations WalkingSpan ▸ graph.hp
+  have hgw : diagramWeakEquivalences WalkingSpan SSet.{0} graph.i :=
+    projectiveKanQuillenModelCategory_weakEquivalences WalkingSpan ▸ graph.hi.2
+  obtain ⟨l', hl'⟩ := strictification_exists_weak_lift_of_graphFactorization
+    kanEnrichedTensors kanEnrichedCotensors kanEnrichedTensors_isModelCompatible (coherent b)
+    (fun _ ↦ (SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance)
+    q hQ (fun j ↦ ((mem_trivialFibrations_iff _).1 (hq j)).2)
+    graph.i graph.p graph.fac (fun j ↦ (weakEquivalence_iff _).2 (hgw j))
+    (fun j ↦ (fibration_iff _).2 (hgf j)) d.i (fun j ↦ (weakEquivalence_iff _).2 (hw j))
+  exact ⟨Q, l', fun j ↦ ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance,
+    hQ j, hl' j⟩, moving_of_weak b l hl⟩
 
 end
 
