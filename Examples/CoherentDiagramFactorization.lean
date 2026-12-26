@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter4.CoherentDiagramFactorization
+import HigherToposTheory.Chapter4.CoherentDiagramWeakEquivalence
 import HigherToposTheory.Chapter4.DiscreteIndexEnrichedDiagrams
 import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import Mathlib.AlgebraicTopology.ModelCategory.Instances
@@ -125,6 +126,33 @@ theorem switch_has_bifibrant_span (b : Bool) :
     (NatTrans.congr_app h (Opposite.op (SimplexCategory.mk 0))) PUnit.unit
   change b = !b at he
   cases b <;> contradiction
+
+
+open HigherToposTheory.CoherentDiagramWeakEquivalence
+open HigherToposTheory.SplitUniverseQuillen
+open HigherToposTheory.SplitUniverseQuillen.ObjectPresentation
+
+private theorem diagram_selected (b : Bool) : Selected (movingDiagram b) :=
+  fun x ↦ ⟨(underlyingModel_isCofibrant_iff SSet.{0} _).2 ((movingSpan b).cofibrant_apex x),
+    (underlyingModel_isFibrant_iff SSet.{0} _).2 (diagram_isFibrant b x)⟩
+
+private abbrev coherentSpanNerve := ObjectPresentation.nerve (coherentRealization.obj (nerve WalkingSpan))
+
+/-- The two walking spans with opposite selections give homotopic diagrams
+in the bifibrant nerve. Their point selections on the original left leg
+are distinct. -/
+theorem switch_is_homotopic (b : Bool) :
+    AreHomotopic
+      (diagram (𝟙 coherentSpanNerve) (movingDiagram b) (diagram_selected b))
+      (diagram (𝟙 coherentSpanNerve) (movingDiagram (!b)) (diagram_selected (!b))) ∧
+      leg b ≠ leg (!b) := by
+  have hM : IsSimplicialModelCategory.{0} SSet.{0} := by
+    apply (isEnrichedModelCategory_iff_isSimplicialModelCategory).1
+    let := kanQuillen_isMonoidalModelCategory.{0}
+    exact (isEnrichedModelCategory_iff_exists).2
+      ⟨⟨kanEnrichedCotensors⟩, kanEnrichedTensors, kanEnrichedTensors_isModelCompatible⟩
+  refine ⟨CoherentDiagramWeakEquivalence.areHomotopic _ hM (diagram_selected b) (diagram_selected (!b))
+    (movingSpan b).right (movingSpan b).weak_right, (switch_has_bifibrant_span b).2⟩
 
 end
 
