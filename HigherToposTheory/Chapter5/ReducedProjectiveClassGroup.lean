@@ -916,6 +916,16 @@ noncomputable def wallEulerChar (C : ChainComplex (ModuleCat.{u} R) ℕ) (N : �
     [∀ n, Module.Finite R (C.X n)] [∀ n, Module.Projective R (C.X n)] : ReducedK0 R :=
   ∑ i : Fin N, (-1 : ℤ) ^ (i : ℕ) • ReducedK0.ofModule R (C.X i)
 
+/-- Extending the sum by one degree adds that term's signed projective class. -/
+theorem wallEulerChar_succ (C : ChainComplex (ModuleCat.{u} R) ℕ) (n : ℕ)
+    [∀ i, Module.Finite R (C.X i)] [∀ i, Module.Projective R (C.X i)] :
+    wallEulerChar C (n + 1) =
+      wallEulerChar C n + (-1 : ℤ) ^ n • ReducedK0.ofModule R (C.X n) := by
+  unfold wallEulerChar
+  rw [Fin.sum_univ_eq_sum_range (fun i ↦ (-1 : ℤ) ^ i • ReducedK0.ofModule R (C.X i)),
+    Fin.sum_univ_eq_sum_range (fun i ↦ (-1 : ℤ) ^ i • ReducedK0.ofModule R (C.X i)),
+    Finset.sum_range_succ]
+
 /-- `wallEulerChar` is independent of the bound `N` once `C.X n` is trivial for all `n ≥ N`. -/
 theorem wallEulerChar_eq_of_ge (C : ChainComplex (ModuleCat.{u} R) ℕ) {N M : ℕ}
     [∀ n, Module.Finite R (C.X n)] [∀ n, Module.Projective R (C.X n)]
@@ -929,14 +939,21 @@ theorem wallEulerChar_eq_of_ge (C : ChainComplex (ModuleCat.{u} R) ℕ) {N M : �
   have : Subsingleton (C.X k) := hN k hge
   rw [ReducedK0.ofModule_eq_zero_of_subsingleton, smul_zero]
 
+/-- The Wall Euler characteristic vanishes when the terms below the summation bound are free. -/
+theorem wallEulerChar_eq_zero_of_free_below (C : ChainComplex (ModuleCat.{u} R) ℕ) (N : ℕ)
+    [∀ n, Module.Finite R (C.X n)] [∀ n, Module.Projective R (C.X n)]
+    (hfree : ∀ n < N, Module.Free R (C.X n)) : wallEulerChar C N = 0 := by
+  unfold wallEulerChar
+  exact Finset.sum_eq_zero fun i _ => by
+    let := hfree i i.isLt
+    rw [ReducedK0.ofModule_eq_zero_of_free, smul_zero]
+
 /-- The Wall Euler characteristic of a bounded chain complex of finitely generated free
 `R`-modules vanishes. -/
 theorem wallEulerChar_eq_zero_of_free (C : ChainComplex (ModuleCat.{u} R) ℕ) (N : ℕ)
     [∀ n, Module.Finite R (C.X n)] [∀ n, Module.Free R (C.X n)] :
-    wallEulerChar C N = 0 := by
-  unfold wallEulerChar
-  exact Finset.sum_eq_zero fun i _ ↦ by
-    rw [ReducedK0.ofModule_eq_zero_of_free, smul_zero]
+    wallEulerChar C N = 0 :=
+  wallEulerChar_eq_zero_of_free_below C N fun _ _ => inferInstance
 
 /-- Elementary exactness of a sequence of `R`-modules: a bounded exact sequence of finitely
 generated projective `R`-modules has vanishing alternating sum in `K̃₀(R)`. -/
