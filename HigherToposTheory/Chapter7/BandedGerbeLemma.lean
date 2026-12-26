@@ -1412,7 +1412,7 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
     ψ_m.symm ≪≫
       (θ_s.app (HomotopyCategory.mk (Pm.functor.app (op ⦋0⦌) piK'.t))).symm ≪≫
       (slicePullbackFibreFunctor Pu').mapIso e_m
-  -- Check `IsMonHom` for `δ₁, δ₂, δ₃` via `isMonHom_of_natIso_cartesian θ_s` and `he₁_mon, he₂_mon, hem_mon`.
+  -- The monoidal lift of `θ_s` and the three comparison maps supply `IsMonHom` for `δ₁, δ₂, δ₃`.
   have hθs_mon : ∀ {e_i : Edge K₂ K0}
       (P_i : SlicePullback (SSet.const K₂) (SSet.const K0) (SSet.yonedaEquiv.symm e_i.edge))
       [PreservesFiniteProducts (SSet.mapHomotopyCategory P_i.functor)],
