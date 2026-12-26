@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter1.FiniteCWSimplicialModels
+public import HigherToposTheory.Chapter1.RealizedSimplexBoundary
 public import HigherToposTheory.Chapter5.RealizedRelativeDisk
 
 /-!
@@ -130,6 +131,27 @@ def stage [Finite J] : Stage X (attachment disks) where
   oldIn := oldIn disks
   sheetsIn := pushout.inr _ _
   square := (IsPushout.of_hasPushout _ _).flip
+
+open HomotopicalAlgebra in
+open scoped TopCat in
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual Book pushout, reindexed along its realized simplex boundary arrow. -/
+def actualDiskAttachment [Finite J] :
+    AttachCells.{u} (TopCat.RelativeCWComplex.basicCell n) (oldIn disks) := by
+  let c : AttachCells.{u} (fun _ : Unit => toTop.map (simplexDiskPair.{u} n).hom) (oldIn disks) :=
+    { ι := J
+      π := fun _ => ()
+      cofan₁ := TopCat.sigmaCofan _
+      cofan₂ := TopCat.sigmaCofan _
+      isColimit₁ := TopCat.sigmaCofanIsColimit _
+      isColimit₂ := TopCat.sigmaCofanIsColimit _
+      m := TopCat.ofHom (FiniteFamily.sigInc (J := J) (inclusion n))
+      hm := fun _ => by apply ConcreteCategory.hom_ext; intro x; rfl
+      g₁ := TopCat.ofHom (FiniteFamily.sigMap (fun j => (disks j).left.hom))
+      g₂ := pushout.inr _ _
+      isPushout := (stage disks).square.flip }
+  exact c.reindexCellTypes (TopCat.RelativeCWComplex.basicCell n) id
+    (fun _ => RealizedSimplex.boundaryArrowIso n)
 
 /-- The simplex charts carry the boundary and interior of each disk to the marking pair. -/
 def mark [Finite J] : Mark (stage disks) where
