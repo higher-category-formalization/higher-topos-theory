@@ -30,7 +30,7 @@ connecting homomorphism `δ_{i+1} : f^* π_{i+1}(g) ⟶ π_i(f)` of
    `nativeBoundaryRepresentableMap`, `triangleBoundaryEdge`, and reflection through the supplied
    `0`-truncation units in `pointSlice X x`).
 
-We prove that these two constructions agree canonically:
+The comparison identifies the two boundary arrows.
 
 1. **Strict isomorphism of overcategories (`hemiSrcOverIso`, `hemiTgtOverIso`):**
    for any edge `e : Edge a b` in any quasicategory `D`, the arrow-shape overcategories of
@@ -48,16 +48,21 @@ We prove that these two constructions agree canonically:
 3. **Reflected and discrete-topos comparisons (`OriginalTriangleBoundary.exists_compare_δMap`,
    `OriginalTriangleBoundary.exists_compare_δMap_disc`):**
    for every `B : OriginalTriangleBoundary σ τ P υ F` and every
-   `L : RelativeHomotopyTriangleSequence σ`, there exist comparison isomorphisms in
-   `ho(pointSlice X x)` and in `Disc(X_{/x}) = discreteObjectsCategory (pointSlice X x)` commuting
-   with both supplied `0`-truncation units, preserving the target basepoint, and identifying
-   `B.boundary` / `B.discEdge` with `L.δMap i`.
+   `L : RelativeHomotopyTriangleSequence σ`, the comparison in `ho(pointSlice X x)` commutes
+   with both supplied `0`-truncation units and preserves the target basepoint. The reflected
+   boundary square also holds in `Disc(X_{/x}) = discreteObjectsCategory (pointSlice X x)`.
 4. **Unconditional ∞-topos existence and comparison
    (`IsInfinityTopos.exists_originalTriangleBoundary_of_isAssociatedRight`,
    `IsInfinityTopos.exists_originalTriangleBoundary_compare_δMap`):**
    in every ∞-topos `X`, the original-space boundary `OriginalTriangleBoundary` exists for every
    composable triangle `σ`, degree `i`, and associated slice pullback `F` along `f`, and agrees
    with `L.δMap i` in both `ho(pointSlice X x)` and `Disc(X_{/x})`.
+
+For the printed pointed sequence, the source isomorphism must also identify the pullback of the
+constant-sphere point with the point used by `L`. This requires identifying the reflected constant
+lower family of `triangleBoundary_point_triangle` with that pulled-back point through the supplied
+source unit. The same term identifications must commute with the adjacent triangle maps and carry
+the degree-one multiplication of the acting group.
 
 Note: `import all HigherToposTheory.Chapter6.RelativeHomotopyBoundaryComparison
 import all HigherToposTheory.Chapter6.RelativeHomotopyMappingSpaces
