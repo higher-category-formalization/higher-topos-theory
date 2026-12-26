@@ -28,4 +28,11 @@ example (x : SSet.toTop.obj (Δ[1] : SSet.{u})) :
   ⟨RelativeDiskAttachment.extend_cell intervalDisks (ULift.up true) x,
    RelativeDiskAttachment.extend_cell intervalDisks (ULift.up false) x⟩
 
+example :
+    (RelativeDiskAttachment.characteristicSingularPairMap
+      intervalDisks (ULift.up true)).right =
+      sSetTopAdj.homEquiv _ _ (TopCat.ofHom
+        (RelativeDiskAttachment.cell intervalDisks (ULift.up true))) :=
+  RelativeDiskAttachment.characteristicSingularPairMap_right intervalDisks (ULift.up true)
+
 end HigherToposTheory

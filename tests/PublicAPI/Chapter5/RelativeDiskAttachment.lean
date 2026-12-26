@@ -7,6 +7,8 @@ example : List Lean.Name :=
    ``HigherToposTheory.RelativeDiskAttachment.extend,
    ``HigherToposTheory.RelativeDiskAttachment.oldIn_comp_extend,
    ``HigherToposTheory.RelativeDiskAttachment.extend_cell,
+   ``HigherToposTheory.RelativeDiskAttachment.characteristicDisk,
+   ``HigherToposTheory.RelativeDiskAttachment.characteristicSingularPairMap,
    ``HigherToposTheory.RelativeDiskAttachment.stage,
    ``HigherToposTheory.RelativeDiskAttachment.mark,
    ``HigherToposTheory.RelativeDiskAttachment.model,

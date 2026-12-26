@@ -67,6 +67,58 @@ theorem extend_cell (j : J) (x : SSet.toTop.obj (Δ[n] : SSet.{u})) :
   FiniteFamily.desc_cell (inclusion n) (fun j ↦ (disks j).left.hom)
     f.hom (fun j ↦ (disks j).right.hom) (boundary_agrees disks) j x
 
+/-- The characteristic disk of one new cell, with its given attaching map into the old stage. -/
+def characteristicDisk (j : J) : RealizedRelativeDisk (Arrow.mk (oldIn disks)) n :=
+  Arrow.homMk (disks j).left (TopCat.ofHom (cell disks j)) (by
+    apply ConcreteCategory.hom_ext
+    intro x
+    exact FiniteCellAssembly.FiniteFamily.rel (inclusion n) (fun j ↦ (disks j).left.hom) j x)
+
+@[simp]
+theorem characteristicDisk_left (j : J) : (characteristicDisk disks j).left = (disks j).left := by
+  unfold characteristicDisk
+  rfl
+
+@[simp]
+theorem characteristicDisk_right (j : J) : (characteristicDisk disks j).right = TopCat.ofHom
+    (cell disks j) := by
+  unfold characteristicDisk
+  rfl
+
+/-- The characteristic disk gives a morphism from the simplicial disk pair to the
+singular pair of the attachment and its old-stage image. -/
+def characteristicSingularPairMap (j : J) :
+    simplexDiskPair n ⟶ singularSubsetPair (Set.range (oldIn disks)) := by
+  let q := characteristicDisk disks j
+  let T := TopCat.of (Set.range (oldIn disks))
+  let i : T ⟶ attachment disks := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let b : X ⟶ T := TopCat.ofHom ⟨fun x ↦ ⟨oldIn disks x, ⟨x, rfl⟩⟩,
+    (oldIn disks).hom.continuous.subtype_mk _⟩
+  have hbi : b ≫ i = oldIn disks := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    rfl
+  let l : SSet.toTop.obj (simplexDiskPair.{u} n).left ⟶ X := q.left
+  let r : SSet.toTop.obj (simplexDiskPair.{u} n).right ⟶ attachment disks := q.right
+  have h : (l ≫ b) ≫ i = SSet.toTop.map (simplexDiskPair n).hom ≫ r := by
+    rw [Category.assoc, hbi]
+    exact Arrow.w q
+  refine SSetPair.homMk (sSetTopAdj.homEquiv _ _ (l ≫ b)) (sSetTopAdj.homEquiv _ _ r) ?_
+  change sSetTopAdj.homEquiv _ _ (l ≫ b) ≫ TopCat.toSSet.map i =
+    (simplexDiskPair n).hom ≫ sSetTopAdj.homEquiv _ _ r
+  exact (sSetTopAdj.homEquiv_naturality_left_square (simplexDiskPair n).hom r (l ≫ b) i
+    h.symm).symm
+
+@[simp]
+theorem characteristicSingularPairMap_right (j : J) :
+    (characteristicSingularPairMap disks j).right =
+      sSetTopAdj.homEquiv _ _ (TopCat.ofHom (cell disks j)) := by
+  unfold characteristicSingularPairMap
+  change sSetTopAdj.homEquiv (simplexDiskPair n).right (attachment disks)
+    (characteristicDisk disks j).right = _
+  exact congrArg (sSetTopAdj.homEquiv (simplexDiskPair n).right (attachment disks))
+    (characteristicDisk_right disks j)
+
 /-- The pushout of a finite family of disks is a finite attachment stage. -/
 def stage [Finite J] : Stage X (attachment disks) where
   I := J
