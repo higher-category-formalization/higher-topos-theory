@@ -157,14 +157,29 @@ def singularPairIsoSubspace {A B : SSet.{u}} (f : A ⟶ B) :
     realizationSingularPair.obj (mappingCylinderPair f) ≅ singularSubsetPair (sourceSubspace f) :=
   realizationSingularPairIsoRange (mappingCylinderPair f)
 
+private theorem isZero_singularSubsetPair_homology_iff_mappingCylinderPair
+    {A B : SSet.{u}} (f : A ⟶ B) (R : AddCommGrpCat.{u}) (n : ℕ) :
+    IsZero ((singularSubsetPair (sourceSubspace f)).homology R n) ↔
+      IsZero ((mappingCylinderPair f).homology R n) := by
+  let e₁ := (relativeSimplicialHomologyIsoSingularHomology R n).app (mappingCylinderPair f)
+  let e₂ := (SSetPair.homologyFunctor R n).mapIso (singularPairIsoSubspace f)
+  exact (e₁ ≪≫ e₂).symm.isZero_iff
+
 /-- If the original map induces homology isomorphisms, the realization of its mapping cylinder
 relative to its actual source subspace has zero singular homology with the same coefficients. -/
 theorem isZero_singularSubsetPair_homology {A B : SSet.{u}} (f : A ⟶ B) (R : AddCommGrpCat.{u})
     (hf : ∀ n, IsIso (SSet.homologyMap f R n)) (n : ℕ) :
-    IsZero ((singularSubsetPair (sourceSubspace f)).homology R n) := by
-  let e₁ := (relativeSimplicialHomologyIsoSingularHomology R n).app (mappingCylinderPair f)
-  let e₂ := (SSetPair.homologyFunctor R n).mapIso (singularPairIsoSubspace f)
-  exact (isZero_mappingCylinderPair_homology f R hf n).of_iso (e₁ ≪≫ e₂).symm
+    IsZero ((singularSubsetPair (sourceSubspace f)).homology R n) :=
+  (isZero_singularSubsetPair_homology_iff_mappingCylinderPair f R n).2
+    (isZero_mappingCylinderPair_homology f R hf n)
+
+/-- The relative singular homology of the realized mapping cylinder and its actual source
+subspace vanishes exactly when the original map induces simplicial homology isomorphisms. -/
+theorem isZero_singularSubsetPair_homology_iff {A B : SSet.{u}} (f : A ⟶ B) (R : AddCommGrpCat.{u}) :
+    (∀ n, IsZero ((singularSubsetPair (sourceSubspace f)).homology R n)) ↔
+      ∀ n, IsIso (SSet.homologyMap f R n) :=
+  (forall_congr' (isZero_singularSubsetPair_homology_iff_mappingCylinderPair f R)).trans
+    (isZero_mappingCylinderPair_homology_iff f R)
 
 end RealizedMappingCylinder
 

@@ -11,5 +11,6 @@ example : List Lean.Name :=
    ``HigherToposTheory.RealizedMappingCylinder.singularPairIsoSubspace,
    ``HigherToposTheory.RealizedMappingCylinder.simplyConnectedSpace_sourceSubspace,
    ``HigherToposTheory.RealizedMappingCylinder.isZero_singularSubsetPair_homology,
+   ``HigherToposTheory.RealizedMappingCylinder.isZero_singularSubsetPair_homology_iff,
    ``HigherToposTheory.realizationSourceIsoRange,
    ``HigherToposTheory.realizationSingularPairIsoRange]

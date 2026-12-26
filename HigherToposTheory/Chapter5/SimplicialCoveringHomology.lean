@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter5.ReducedProjectiveClassGroup
 public import HigherToposTheory.Chapter1.GeometricKanComparison
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Nondegenerate
+public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import Mathlib.AlgebraicTopology.SimplicialSet.Finite
 public import Mathlib.CategoryTheory.SingleObj
 
@@ -20,7 +21,6 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomotopyInvariance
-import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HomologyFunctorAccessible
 import Mathlib.CategoryTheory.Limits.Over
@@ -751,6 +751,19 @@ private instance preservesColimitsOfShape_homologyFunctor
       simp [SSet.homologyFunctor, SSet.homologyMap, HomologicalComplex.homologyMap])
   exact preservesColimitsOfShape_of_natIso iso.symm
 
+/-- Vanishing relative homology in degrees `d` and `d + 1` makes the inclusion of a simplicial
+pair an isomorphism on absolute homology in degree `d`. -/
+theorem isIso_homologyMap_of_isZero_pairHomology
+    {C : Type*} [Category* C] [Abelian C] [HasCoproducts.{u} C]
+    (P : SSetPair.{u}) (R : C) (d : ℕ)
+    (h : IsZero (P.homology R d)) (hNext : IsZero (P.homology R (d + 1))) :
+    IsIso (SSet.homologyMap P.hom R d) := by
+  have : Mono (SSet.homologyMap P.hom R d) :=
+    (P.homology_exact₁ R (d + 1) d rfl).mono_g (hNext.eq_of_src _ _)
+  have : Epi (SSet.homologyMap P.hom R d) :=
+    (P.homology_exact₂ R d).epi_f (h.eq_of_tgt _ _)
+  exact isIso_of_mono_of_epi _
+
 /-- A pushout of a monomorphism inducing a quasi-isomorphism on `SSet.chainComplex` also induces a
 quasi-isomorphism. -/
 private theorem quasiIso_chainComplexMap_of_isPushout
@@ -819,13 +832,7 @@ private theorem quasiIso_chainComplexMap_of_isPushout
   rw [quasiIso_iff]
   intro d
   rw [quasiIsoAt_iff_isIso_homologyMap]
-  have hmono : Mono (SSet.homologyMap f' R d) := by
-    have h1 := P'.homology_exact₁ R (d + 1) d rfl
-    exact h1.mono_g ((hP'zero (d + 1)).eq_of_src _ _)
-  have hepi : Epi (SSet.homologyMap f' R d) := by
-    have h2 := P'.homology_exact₂ R d
-    exact h2.epi_f ((hP'zero d).eq_of_tgt _ _)
-  exact isIso_of_mono_of_epi _
+  exact isIso_homologyMap_of_isZero_pairHomology P' R d (hP'zero d) (hP'zero (d + 1))
 
 /-- Every anodyne extension `f : X ⟶ Y` induces a quasi-isomorphism on simplicial chain complexes
 with coefficients in any abelian group `R : AddCommGrpCat.{u}`. -/
