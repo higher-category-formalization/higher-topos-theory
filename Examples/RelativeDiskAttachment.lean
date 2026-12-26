@@ -1,0 +1,31 @@
+module
+
+import HigherToposTheory.Chapter5.RelativeDiskAttachment
+
+/-!
+# Two realized intervals attached along their endpoints
+
+Two copies of the identity disk have the same attaching map. The extension on
+each new interval is the original disk map.
+-/
+
+open CategoryTheory SSet
+open scoped Simplicial
+
+universe u
+
+namespace HigherToposTheory
+
+private noncomputable def intervalDisks :
+    ULift.{u} Bool → RealizedRelativeDisk (realizedPairArrow (simplexDiskPair.{u} 1)) 1 :=
+  fun _ ↦ 𝟙 _
+
+example (x : SSet.toTop.obj (Δ[1] : SSet.{u})) :
+    RelativeDiskAttachment.extend intervalDisks
+        (RelativeDiskAttachment.cell intervalDisks (ULift.up true) x) = x ∧
+    RelativeDiskAttachment.extend intervalDisks
+        (RelativeDiskAttachment.cell intervalDisks (ULift.up false) x) = x :=
+  ⟨RelativeDiskAttachment.extend_cell intervalDisks (ULift.up true) x,
+   RelativeDiskAttachment.extend_cell intervalDisks (ULift.up false) x⟩
+
+end HigherToposTheory
