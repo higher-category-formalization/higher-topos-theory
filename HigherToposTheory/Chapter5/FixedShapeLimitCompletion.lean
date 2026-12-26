@@ -61,14 +61,26 @@ def limitConeObjects (K C : SSet.{u}) : ObjectProperty ((ihom (simplicialJoin (�
   fun x ↦ IsLimitDiagram
     ((functionSpaceVertexEquiv (simplicialJoin (Δ[0] : SSet.{u}) K) C).symm (HomotopyCategory.objEquiv x))
 
-private def colimitConeObjects (K C : SSet.{u}) : ObjectProperty (diagrams (rightCone K) C).HomotopyCategory :=
-  fun x ↦ IsColimitDiagram ((functionSpaceVertexEquiv (rightCone K) C).symm (HomotopyCategory.objEquiv x))
+/-- The object property of literal right-cone diagrams whose apex is a colimit. -/
+@[expose]
+def colimitConeObjects (K C : SSet.{u}) :
+    ObjectProperty ((ihom (simplicialJoin K (Δ[0] : SSet.{u}))).obj C).HomotopyCategory :=
+  fun x ↦ IsColimitDiagram
+    ((functionSpaceVertexEquiv (simplicialJoin K (Δ[0] : SSet.{u})) C).symm
+      (HomotopyCategory.objEquiv x))
+
+/-- The actual restriction of a colimit cone to its original base diagram. -/
+@[expose]
+def colimitConeRestriction (K C : SSet.{u}) :
+    (fullSubcategory _ (colimitConeObjects K C) : SSet.{u}) ⟶ (ihom K).obj C :=
+  (fullSubcategory _ (colimitConeObjects K C)).ι ≫
+    (pre (simplicialJoinInl K (Δ[0] : SSet.{u}))).app C
 
 private abbrev colimitCones (K C : SSet.{u}) := fullSubcategory _ (colimitConeObjects K C)
 
 private def completeColimitRestriction (K C : SSet.{u}) :
     (colimitCones K C : SSet.{u}) ⟶ diagrams K C :=
-  (colimitCones K C).ι ≫ restrictAlong (simplicialJoinInl K Δ[0]) C
+  colimitConeRestriction K C
 
 private def restrictFullSubcategory {A B : SSet.{u}} (f : A ⟶ B)
     {P : ObjectProperty A.HomotopyCategory} {Q : ObjectProperty B.HomotopyCategory}
@@ -217,7 +229,7 @@ private theorem exists_colimitCompletion_quasicategory {K C : SSet.{u}} [K.Quasi
 
 private theorem trivial_colimitRestriction_quasicategory {K C : SSet.{u}} [K.Quasicategory] [C.Quasicategory]
     (hC : ∀ f : K ⟶ C, ∃ c : rightCone K ⟶ C, simplicialJoinInl K Δ[0] ≫ c = f ∧ IsColimitDiagram c) :
-    trivialKanFibrations (completeColimitRestriction K C) := by
+    trivialKanFibrations (colimitConeRestriction K C) := by
   let E := ⊤_ SSet.{u}
   let : IsIso (terminal.from E) := isIso_of_isTerminal terminalIsTerminal terminalIsTerminal _
   let : E.Quasicategory := (quasicategory_iff_categoricalFibrations_terminal_from _).2
@@ -238,9 +250,9 @@ private theorem trivial_colimitRestriction_quasicategory {K C : SSet.{u}} [K.Qua
     restrictionIso (rightConeBaseIso K) C
   let B := absoluteSectionIso (C := C) G
   let e := restrictFullSubcategoryIso B (pointwiseExtensionObjects_iff_colimit (K := K) (C := C))
-  have hComm : e.hom ≫ completeColimitRestriction K C = m ≫ A.hom := by
+  have hComm : e.hom ≫ colimitConeRestriction K C = m ≫ A.hom := by
     have he : e.hom = restrictFullSubcategory B.hom (fun x ↦ (pointwiseExtensionObjects_iff_colimit x).1) := rfl
-    rw [he, completeColimitRestriction, restrictFullSubcategory_ι_assoc]
+    rw [he, colimitConeRestriction, restrictFullSubcategory_ι_assoc]
     symm
     dsimp only [A, Iso.trans_hom, asIso_hom, restrictionIso]
     change pointwiseRestriction P p G ≫ (commaColimitDiagrams P p G).ι ≫ _ = _
@@ -304,8 +316,8 @@ private theorem trivial_colimitRestriction_of_replacement {K J C : SSet.{u}} [C.
     (i : K ⟶ J) (hi : IsCofinal i)
     (h₀ : trivialKanFibrations (restrictAlong i C))
     (h₁ : trivialKanFibrations (restrictAlong (rightConeMap i) C))
-    (hJ : trivialKanFibrations (completeColimitRestriction J C)) :
-    trivialKanFibrations (completeColimitRestriction K C) := by
+    (hJ : trivialKanFibrations (colimitConeRestriction J C)) :
+    trivialKanFibrations (colimitConeRestriction K C) := by
   let a := restrictAlong i C
   let b := restrictAlong (rightConeMap i) C
   have hb : trivialKanFibrations b := h₁
@@ -323,19 +335,19 @@ private theorem trivial_colimitRestriction_of_replacement {K J C : SSet.{u}} [C.
     apply (cancel_mono (colimitCones K C).ι).1
     simp only [Category.assoc, down, up, restrictFullSubcategory_ι, restrictFullSubcategory_ι_assoc,
       hv, Category.comp_id, Category.id_comp]
-  have hNatural : down ≫ completeColimitRestriction K C = completeColimitRestriction J C ≫ a := by
-    simp only [down, completeColimitRestriction, restrictFullSubcategory_ι_assoc, Category.assoc,
+  have hNatural : down ≫ colimitConeRestriction K C = colimitConeRestriction J C ≫ a := by
+    simp only [down, colimitConeRestriction, restrictFullSubcategory_ι_assoc, Category.assoc,
       b, a, baseRestriction_naturality]
   rw [trivialKanFibrations_eq_rlp_monomorphisms] at h₀ hJ ⊢
   intro A B j hj
   refine ⟨fun {f g} sq ↦ ?_⟩
-  let liftBase : CommSq (f ≫ up ≫ completeColimitRestriction J C) j a g := ⟨by
+  let liftBase : CommSq (f ≫ up ≫ colimitConeRestriction J C) j a g := ⟨by
     rw [Category.assoc, Category.assoc, ← hNatural, ← Category.assoc up, hSection,
       Category.id_comp, sq.w]⟩
   let : HasLiftingProperty j a := h₀ _ hj
-  let lifted : CommSq (f ≫ up) j (completeColimitRestriction J C) liftBase.lift :=
+  let lifted : CommSq (f ≫ up) j (colimitConeRestriction J C) liftBase.lift :=
     ⟨(Category.assoc _ _ _).trans liftBase.fac_left.symm⟩
-  let : HasLiftingProperty j (completeColimitRestriction J C) := hJ _ hj
+  let : HasLiftingProperty j (colimitConeRestriction J C) := hJ _ hj
   refine ⟨⟨lifted.lift ≫ down, ?_, ?_⟩⟩
   · rw [← Category.assoc, lifted.fac_left, Category.assoc, hSection, Category.comp_id]
   · rw [Category.assoc, hNatural, ← Category.assoc, lifted.fac_right, liftBase.fac_right]
@@ -346,7 +358,7 @@ private theorem exists_colimitCompletion {K C : SSet.{u}} [C.Quasicategory]
       s ≫ restrictAlong (simplicialJoinInl K Δ[0]) C = 𝟙 _ ∧
       IsQuasicategoryLeftAdjoint s (restrictAlong (simplicialJoinInl K Δ[0]) C) ∧
       (∀ x : (diagrams K C) _⦋0⦌, colimitConeObjects K C (HomotopyCategory.mk (s.app (op ⦋0⦌) x))) ∧
-      trivialKanFibrations (completeColimitRestriction K C) := by
+      trivialKanFibrations (colimitConeRestriction K C) := by
   let J := smallQuasicategoryReplacement K
   let i : K ⟶ J := smallQuasicategoryReplacementUnit K
   have hi : innerAnodyneExtensions i := innerAnodyneExtensions_smallQuasicategoryReplacementUnit K
@@ -522,12 +534,12 @@ private theorem exists_opposite_colimits {K C : SSet.{u}}
   rw [← opFunctor.map_comp, hc, opFunctor.map_preimage]
 
 private theorem trivial_limitConeRestriction {K C : SSet.{u}}
-    (h : trivialKanFibrations (completeColimitRestriction K.op C.op)) :
+    (h : trivialKanFibrations (colimitConeRestriction K.op C.op)) :
     trivialKanFibrations (limitConeRestriction K C) := by
   have eqn : opFunctor.map (limitConeRestriction K C) ≫ (oppositeDiagramsIso K C).hom =
-      (oppositeLimitConesIso K C).hom ≫ completeColimitRestriction K.op C.op := by
+      (oppositeLimitConesIso K C).hom ≫ colimitConeRestriction K.op C.op := by
     rw [limitConeRestriction, opFunctor.map_comp, Category.assoc, ← oppositeConeDiagramsIso_restriction,
-      ← Category.assoc, ← oppositeLimitConesIso_ι, completeColimitRestriction, Category.assoc]
+      ← Category.assoc, ← oppositeLimitConesIso_ι, colimitConeRestriction, Category.assoc]
   rw [trivialKanFibrations_eq_rlp_monomorphisms, ← rlp_monomorphisms_op_iff]
   apply ((monomorphisms SSet.{u}).rlp.cancel_right_of_respectsIso _ (oppositeDiagramsIso K C).hom).1
   rw [eqn, (monomorphisms SSet.{u}).rlp.cancel_left_of_respectsIso]
@@ -825,6 +837,157 @@ private theorem fullyFaithful_op_of_fullyFaithful {A B : SSet.{u}} {f : A ⟶ B}
     exact he.symm ▸ (inferInstance : IsIso
       ((geometricHomOppositeIso b a).hom ≫ homotopyHomMap f rfl rfl))
   exact IsIso.of_isIso_comp_right m j
+
+private theorem isomorphic_of_opVertices {X : SSet.{u}} [X.Quasicategory] {x y : X _⦋0⦌}
+    (e : HomotopyCategory.mk (opObjEquiv.symm x) ≅ HomotopyCategory.mk (opObjEquiv.symm y)) :
+    Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk y) := by
+  let : X.op.Quasicategory := quasicategory_op
+  obtain ⟨e'⟩ := isomorphic_opVertices e
+  let f := (opFunctorCompOpFunctorIso.app X).hom
+  have hx : (mapHomotopyCategory f).obj
+      (HomotopyCategory.mk (opObjEquiv.symm (opObjEquiv.symm x))) =
+      HomotopyCategory.mk x := rfl
+  have hy : (mapHomotopyCategory f).obj
+      (HomotopyCategory.mk (opObjEquiv.symm (opObjEquiv.symm y))) =
+      HomotopyCategory.mk y := rfl
+  exact ⟨eqToIso hx.symm ≪≫ (mapHomotopyCategory f).mapIso e' ≪≫ eqToIso hy⟩
+
+private theorem essentialImageProperty_op {X : SSet.{u}} [X.Quasicategory]
+    (f : X ⟶ X) (P : ObjectProperty X.HomotopyCategory) (hP : essentialImageProperty f = P) :
+    essentialImageProperty (opFunctor.map f) = oppositeObjectProperty P := by
+  let : X.op.Quasicategory := quasicategory_op
+  funext y
+  apply propext
+  induction y using HomotopyCategory.rec with
+  | mk y =>
+    obtain ⟨y₀, rfl⟩ := opObjEquiv.symm.surjective y
+    rw [oppositeObjectProperty_mk, ← hP]
+    constructor
+    · rintro ⟨z, ⟨e⟩⟩
+      induction z using HomotopyCategory.rec with
+      | mk z =>
+        obtain ⟨z₀, rfl⟩ := opObjEquiv.symm.surjective z
+        have hsrc : (mapHomotopyCategory (opFunctor.map f)).obj
+            (HomotopyCategory.mk (opObjEquiv.symm z₀)) =
+            HomotopyCategory.mk (opObjEquiv.symm (f.app (op ⦋0⦌) z₀)) := rfl
+        obtain ⟨e'⟩ := isomorphic_of_opVertices (eqToIso hsrc.symm ≪≫ e)
+        exact ⟨HomotopyCategory.mk z₀, ⟨e'⟩⟩
+    · rintro ⟨z, ⟨e⟩⟩
+      induction z using HomotopyCategory.rec with
+      | mk z =>
+        have hsrc : (mapHomotopyCategory f).obj (HomotopyCategory.mk z) =
+            HomotopyCategory.mk (f.app (op ⦋0⦌) z) := rfl
+        obtain ⟨e'⟩ := isomorphic_opVertices (eqToIso hsrc.symm ≪≫ e)
+        exact ⟨HomotopyCategory.mk (opObjEquiv.symm z), ⟨e'⟩⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The completion of actual right cones of shape `K`. Literal restriction has a fully faithful
+left adjoint whose composite with restriction is strictly the identity. Its corestriction to the
+full subcategory of colimit cones is a categorical equivalence, and the inclusion of colimit cones
+is left adjoint to restriction followed by that corestriction. -/
+theorem exists_fixedShapeColimitCompletion {K C : SSet.{u}} [C.Quasicategory]
+    (hC : ∀ f : K ⟶ C, ∃ c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C,
+      simplicialJoinInl K Δ[0] ≫ c = f ∧ IsColimitDiagram c) :
+    let X := (ihom (simplicialJoin K (Δ[0] : SSet.{u}))).obj C
+    let P := colimitConeObjects K C
+    let r := (pre (simplicialJoinInl K (Δ[0] : SSet.{u}))).app C
+    ∃ (s : (ihom K).obj C ⟶ X) (q : (ihom K).obj C ⟶ (fullSubcategory X P : SSet.{u})),
+      q ≫ (fullSubcategory X P).ι = s ∧
+      s ≫ r = 𝟙 _ ∧
+      IsQuasicategoryLeftAdjoint s r ∧
+      SimplicialMap.IsFullyFaithful s ∧
+      SimplicialMap.IsCategoricalEquivalence q ∧
+      trivialKanFibrations (colimitConeRestriction K C) ∧
+      essentialImageProperty s = P ∧
+      IsQuasicategoryLeftAdjoint (fullSubcategory X P).ι (r ≫ q) := by
+  dsimp
+  let X := diagrams (rightCone K) C
+  let P := colimitConeObjects K C
+  let r := restrictAlong (simplicialJoinInl K Δ[0]) C
+  let i := (fullSubcategory X P).ι
+  let : X.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let : (diagrams K C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  obtain ⟨s, hs, hAdj, hVert, hTF⟩ := exists_colimitCompletion hC
+  let q : diagrams K C ⟶ (fullSubcategory X P : SSet.{u}) :=
+    Subcomplex.lift s (range_le_fullSubcategory_of_vertices P s hVert)
+  have hq : q ≫ i = s := Subcomplex.lift_ι _ _
+  have hqR : q ≫ colimitConeRestriction K C = 𝟙 _ := by
+    change q ≫ i ≫ r = 𝟙 _
+    rwa [← Category.assoc, hq]
+  let : (fullSubcategory X P : SSet.{u}).Quasicategory := fullSubcategory_quasicategory P
+  have hRLP : (monomorphisms SSet.{u}).rlp (colimitConeRestriction K C) := by
+    rwa [← trivialKanFibrations_eq_rlp_monomorphisms]
+  have eqv : SimplicialMap.IsCategoricalEquivalence q :=
+    (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
+      (categoricalEquivalences.of_postcomp q (colimitConeRestriction K C)
+        (categoricalEquivalence_of_rlp_monomorphisms hRLP)
+        (hqR.symm ▸ categoricalEquivalences.id_mem _))
+  obtain ⟨hqFF, hqES⟩ := (SimplicialMap.isGeometricEquivalence_iff q).1 eqv
+  have hsFF : SimplicialMap.IsFullyFaithful s := hq ▸
+    fullyFaithful_comp_limitCompletion q i hqFF (isFullyFaithful_fullSubcategory_ι P)
+  have hClosed : P.IsClosedUnderIsomorphisms := colimitConeObjects_isClosed
+  have hHo : mapHomotopyCategory q ⋙ mapHomotopyCategory i = mapHomotopyCategory s :=
+    (congrArg Cat.Hom.toFunctor ((hoFunctor.map_comp q i).symm)).trans (congrArg mapHomotopyCategory hq)
+  have hImage : essentialImageProperty s = P := by
+    funext y
+    apply propext
+    constructor
+    · rintro ⟨z, ⟨e⟩⟩
+      induction z using HomotopyCategory.rec with
+      | mk z => exact hClosed.of_iso e (hVert z)
+    · intro hy
+      induction y using HomotopyCategory.rec with
+      | mk y =>
+        let y' : (fullSubcategory X P : SSet.{u}) _⦋0⦌ :=
+          ⟨y, (mem_fullSubcategory_obj_zero P y).2 hy⟩
+        change (mapHomotopyCategory q).EssSurj at hqES
+        obtain ⟨z, ⟨e⟩⟩ := hqES.mem_essImage (HomotopyCategory.mk y')
+        exact ⟨z, ⟨eqToIso (Functor.congr_obj hHo z).symm ≪≫ (mapHomotopyCategory i).mapIso e⟩⟩
+  have hLImage : essentialImageProperty (r ≫ s) = P := by
+    rw [← hImage]
+    funext y
+    apply propext
+    have hComp := congrArg Cat.Hom.toFunctor (hoFunctor.map_comp r s)
+    constructor
+    · rintro ⟨z, ⟨e⟩⟩
+      exact ⟨(mapHomotopyCategory r).obj z, ⟨eqToIso (Functor.congr_obj hComp z).symm ≪≫ e⟩⟩
+    · rintro ⟨z, ⟨e⟩⟩
+      have hSR : mapHomotopyCategory s ⋙ mapHomotopyCategory r = 𝟭 _ := by
+        exact (congrArg Cat.Hom.toFunctor ((hoFunctor.map_comp s r).symm)).trans
+          ((congrArg mapHomotopyCategory hs).trans (congrArg Cat.Hom.toFunctor (hoFunctor.map_id _)))
+      refine ⟨(mapHomotopyCategory s).obj z, ⟨eqToIso (Functor.congr_obj hComp _) ≪≫ ?_⟩⟩
+      exact (mapHomotopyCategory s).mapIso (eqToIso (Functor.congr_obj hSR z)) ≪≫ e
+  let : X.op.Quasicategory := quasicategory_op
+  let : (diagrams K C).op.Quasicategory := quasicategory_op
+  let : (fullSubcategory X P : SSet.{u}).op.Quasicategory := quasicategory_op
+  let Lop : X.op ⟶ X.op := opFunctor.map (r ≫ s)
+  have hLopEq : opFunctor.map r ≫ opFunctor.map s = Lop := (opFunctor.map_comp r s).symm
+  have hLoc : IsLocalizationEndofunctor Lop :=
+    ⟨(diagrams K C).op, inferInstance, opFunctor.map r, opFunctor.map s,
+      hAdj.op, fullyFaithful_op_of_fullyFaithful hsFF, hLopEq ▸ NaturallyEquivalent.refl _⟩
+  have hReflect := ((localizationUnitCriterion Lop).out 1 2).1 hLoc
+  have hLopImage : essentialImageProperty Lop = oppositeObjectProperty P :=
+    essentialImageProperty_op (r ≫ s) P hLImage
+  have hTransfer (P' : ObjectProperty X.op.HomotopyCategory)
+      (h : essentialImageProperty Lop = P')
+      (f : X.op ⟶ (fullSubcategory X.op P' : SSet.{u}))
+      (hf : f ≫ (fullSubcategory X.op P').ι = Lop) :
+      IsQuasicategoryLeftAdjoint f (fullSubcategory X.op P').ι := by
+    subst P'
+    have hEq : f = toEssentialImage Lop :=
+      (cancel_mono (essentialImageSubcategory Lop).ι).1 (hf.trans (toEssentialImage_ι _).symm)
+    exact hEq.symm ▸ hReflect
+  have hAdjOpSub : IsQuasicategoryLeftAdjoint
+      (opFunctor.map (r ≫ q) ≫ (fullSubcategoryOppositeIso P).hom)
+      (fullSubcategory X.op (oppositeObjectProperty P)).ι :=
+    hTransfer (oppositeObjectProperty P) hLopImage _ (by
+      rw [Category.assoc, fullSubcategoryOppositeIso_hom_ι, ← opFunctor.map_comp,
+        Category.assoc, hq])
+  have hAdjOp : IsQuasicategoryLeftAdjoint (opFunctor.map (r ≫ q)) (opFunctor.map i) :=
+    hAdjOpSub.of_endpointIso (Iso.refl X.op) (fullSubcategoryOppositeIso P)
+      (by rw [Iso.refl_hom]; exact Category.id_comp _)
+      (by rw [fullSubcategoryOppositeIso_hom_ι, Iso.refl_hom]; exact (Category.comp_id _).symm)
+  exact ⟨s, q, hq, hs, hAdj, hsFF, eqv, hTF, hImage, isQuasicategoryLeftAdjoint_of_op hAdjOp⟩
 
 private theorem isIso_rightMappingSpaceMap_in_homotopyCategory {A B : SSet.{u}}
     [A.Quasicategory] [B.Quasicategory] {f : A ⟶ B} (hf : SimplicialMap.IsFullyFaithful f)
