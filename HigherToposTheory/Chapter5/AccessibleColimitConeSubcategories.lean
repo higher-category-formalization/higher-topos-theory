@@ -6,7 +6,7 @@ public import HigherToposTheory.Chapter5.PresentableFunctorQuasicategories
 import HigherToposTheory.Chapter5.AccessibilityOfAdjoints
 import HigherToposTheory.Chapter5.KappaAccessibleQuasicategories
 import HigherToposTheory.Chapter5.LiteralAccessibilityRankChange
-import LeanFormalizations.Quasicategories.SimplicialJoinDegreewise
+import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 
 /-!
 # Accessibility of colimiting cocones (HTT Example 5.4.7.9, colimit clause)
@@ -64,31 +64,10 @@ namespace HigherToposTheory
 
 noncomputable section
 
-private theorem small_terminalAugmentation {A : SSet.{u + 1}} (hA : FunctorToTypes.Small.{u} A)
-    (d : AugmentedSimplexCategoryᵒᵖ) :
-    Small.{u} ((terminalAugmentation.obj A).obj d) := by
-  rcases d with ⟨d⟩
-  induction d using WithInitial.rec with
-  | star =>
-    rw [terminalAugmentation_empty]
-    infer_instance
-  | of s =>
-    rw [terminalAugmentation_obj_of]
-    exact hA (op s)
-
 /-- The right cone `K▹` of a `u`-small simplicial set `K` is `u`-small. -/
 theorem small_simplicialRightCone {K : SSet.{u + 1}} [hK : FunctorToTypes.Small.{u} K] :
-    FunctorToTypes.Small.{u} (simplicialRightCone K) := by
-  have hPt : FunctorToTypes.Small.{u} (Δ[0] : SSet.{u + 1}) := fun d ↦
-    @Countable.toSmall _ (inferInstance : Finite ((Δ[0] : SSet.{u + 1}).obj d)).to_countable
-  intro d
-  let (j : Fin (augmentedOrdinalSize (WithInitial.of d.unop) + 1)) :
-      Small.{u} (simplicialJoinCutTerms K (Δ[0] : SSet.{u + 1}) d j) := by
-    change Small.{u}
-      ((terminalAugmentation.obj K).obj _ × (terminalAugmentation.obj (Δ[0] : SSet.{u + 1})).obj _)
-    exact @small_prod.{u, u + 1, u + 1} _ _
-      (small_terminalAugmentation hK _) (small_terminalAugmentation hPt _)
-  exact small_of_surjective (simplicialJoinDegreeEquiv K (Δ[0] : SSet.{u + 1}) d).surjective
+    FunctorToTypes.Small.{u} (simplicialRightCone K) :=
+  smallJoin hK (smallStdSimplex 0)
 
 /-- If `C` is accessible and `K` is small, then `Fun(K▹, C)` is accessible
 (HTT Proposition 5.4.4.3 applied to the small right cone `K▹`). -/

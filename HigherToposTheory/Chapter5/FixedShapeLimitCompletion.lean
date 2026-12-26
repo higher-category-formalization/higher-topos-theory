@@ -78,6 +78,10 @@ def colimitConeRestriction (K C : SSet.{u}) :
 
 private abbrev colimitCones (K C : SSet.{u}) := fullSubcategory _ (colimitConeObjects K C)
 
+private def completeColimitRestriction (K C : SSet.{u}) :
+    (colimitCones K C : SSet.{u}) ⟶ diagrams K C :=
+  colimitConeRestriction K C
+
 private def restrictFullSubcategory {A B : SSet.{u}} (f : A ⟶ B)
     {P : ObjectProperty A.HomotopyCategory} {Q : ObjectProperty B.HomotopyCategory}
     (h : ∀ x : A _⦋0⦌, P (HomotopyCategory.mk x) → Q (HomotopyCategory.mk (f.app (op ⦋0⦌) x))) :
