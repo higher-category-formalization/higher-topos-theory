@@ -139,6 +139,30 @@ theorem isZero_outerHomology_of_epi_tripleIn (m : ℕ)
       HomologicalComplex.homologyMap_zero]
   exact hn.isZero_of_both_zeros hzero (hInner.eq_of_tgt _ _)
 
+/-- If the full pair has zero homology in degree `k` and the inner pair has
+zero homology in the preceding degree, then the outer pair has zero homology
+in degree `k`. In degree zero only the full-pair hypothesis is required. -/
+theorem isZero_outerHomology_of_isZero (k : ℕ)
+    (hFull : IsZero ((SSetPair.of (i ≫ j)).homology R k))
+    (hInner : ∀ l, l + 1 = k → IsZero ((SSetPair.of i).homology R l)) :
+    IsZero ((SSetPair.of j).homology R k) := by
+  let S := tripleChainSequence i j R
+  have hS : S.ShortExact := tripleChainSequence_shortExact i j R
+  cases k with
+  | zero =>
+    let g := S.g
+    have : Epi g := hS.epi_g
+    have h : Epi (HomologicalComplex.homologyMap g 0 ≫ S.X₃.homologyι 0) := by
+      rw [HomologicalComplex.homologyι_naturality]
+      infer_instance
+    have h' : Epi ((HomologicalComplex.homologyMap g 0 ≫ S.X₃.homologyι 0) ≫
+        inv (S.X₃.homologyι 0)) := inferInstance
+    have : Epi (HomologicalComplex.homologyMap g 0) := by
+      simpa only [Category.assoc, IsIso.hom_inv_id, Category.comp_id] using h'
+    exact hFull.of_epi (HomologicalComplex.homologyMap g 0)
+  | succ k =>
+    exact (hS.homology_exact₃ (k + 1) k rfl).isZero_of_both_isZero hFull (hInner k rfl)
+
 end
 
 end SSetPair

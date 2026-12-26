@@ -79,14 +79,20 @@ example (R : AddCommGrpCat.{u}) :
 group of the old endpoint stage in the new cylinder pair. -/
 example :
     let disks := fun j ↦ RelativeDiskAttachment.characteristicDisk intervalDisks.{u} j
-    IsZero ((mappingCylinderPair (TopCat.toSSet.map (RelativeDiskAttachment.extend disks))).homology
-      (AddCommGrpCat.of (ULift.{u} ℤ)) 1) := by
+    let P := mappingCylinderPair (TopCat.toSSet.map (RelativeDiskAttachment.extend disks))
+    let R := AddCommGrpCat.of (ULift.{u} ℤ)
+    IsZero (P.homology R 0) ∧ IsZero (P.homology R 1) := by
   let R : AddCommGrpCat.{u} := AddCommGrpCat.of (ULift.{u} ℤ)
   let disks := fun j ↦ characteristicDisk intervalDisks.{u} j
   have hX : FiniteCellAssembly.Model (toTop.obj (simplexDiskPair.{u} 1).left) := by
     let A := (SSet.boundary.{u} 1).toSSet
     exact @FiniteCWSimplicialModels.exists_finite_poset_model_of_cwComplex
       (toTop.obj A) (realizationCW A) (finite_realizationCWCells A)
+  have h0 := isIso_homologyMap_oldImagePairComparison intervalDisks R 0
+  have hz : IsZero ((singularPairOfMono (oldIn intervalDisks)).homology R 0) :=
+    (isZero_singularAttachmentHomology intervalDisks hX R 0 (by decide)).of_iso
+      (asIso (SSetPair.homologyMap (oldImagePairComparison intervalDisks) R 0))
+  refine ⟨isZero_mappingCylinderHomology_of_attachment_of_lt disks hX R 0 (by decide) hz, ?_⟩
   let orientation := (diskTopHomologyIso 1 R).addCommGroupIsoToAddEquiv
   obtain ⟨b, hb⟩ := exists_basis_integralSingularAttachmentHomology intervalDisks hX orientation
   let q := SSetPair.homologyMap (oldImagePairComparison intervalDisks.{u}) R 1

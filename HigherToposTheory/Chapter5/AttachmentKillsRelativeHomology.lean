@@ -177,6 +177,20 @@ theorem isZero_integralMappingCylinderHomology_of_attachment
       (asIso (SSetPair.homologyMap (oldImagePairComparison disks) R m))
   exact SSetPair.isZero_outerHomology_of_epi_tripleIn (oldLeg disks) (newLeg disks) R m hi hz
 
+/-- Attaching disks preserves vanishing of the old relative homology
+in all degrees below the attachment degree, including degree zero. -/
+theorem isZero_mappingCylinderHomology_of_attachment_of_lt [Mono f]
+    (hX : FiniteCellAssembly.Model X) (R : AddCommGrpCat.{u}) (k : ℕ) (hk : k < n)
+    (hOld : IsZero ((singularPairOfMono f).homology R k)) :
+    IsZero ((mappingCylinderPair (TopCat.toSSet.map (extend disks))).homology R k) := by
+  have := isIso_homologyMap_fullToOld disks R k
+  refine SSetPair.isZero_outerHomology_of_isZero (oldLeg disks) (newLeg disks) R k
+    (hOld.of_iso (asIso (SSetPair.homologyMap (fullToOld disks) R k))) ?_
+  intro l hl
+  have := isIso_homologyMap_oldImagePairComparison disks R l
+  exact (isZero_singularAttachmentHomology disks hX R l (by omega)).of_iso
+    (asIso (SSetPair.homologyMap (oldImagePairComparison disks) R l))
+
 end
 
 end HigherToposTheory.RelativeDiskAttachment
