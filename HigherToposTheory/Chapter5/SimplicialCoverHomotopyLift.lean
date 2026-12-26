@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter5.SimplicialCoveringHomology
-public import Mathlib.AlgebraicTopology.SimplicialSet.Homotopy
+public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomotopyInvariance
 
 import all HigherToposTheory.Chapter5.SimplicialCoveringHomology
 
@@ -55,6 +55,48 @@ lemma mulLeft_liftHomotopy {A B : SSet.{u}} {f₀ f₁ : A ⟶ B}
       g * (if stdSimplex.asOrderHom τ 0 = 0 then x
         else x * (homotopyVertexLabel (homotopyPostcomp H α) (simplexVertex σ 0))⁻¹)
   split_ifs <;> simp only [mul_assoc]
+
+/-- Each combinatorial component of the lifted prism commutes with the deck action,
+even though it raises simplicial degree. -/
+lemma mulLeft_liftHomotopy_component {A B : SSet.{u}} {f₀ f₁ : A ⟶ B}
+    (α : B ⟶ BG G) (H : SSet.Homotopy f₀ f₁) (g : G) {n : ℕ} (i : Fin (n + 1)) :
+    (mulLeft (f₀ ≫ α) g).app (op ⦋n⦌) ≫
+        (liftHomotopy α H).toSimplicialObjectHomotopy.h i =
+      (liftHomotopy α H).toSimplicialObjectHomotopy.h i ≫
+        (mulLeft α g).app (op ⦋n + 1⦌) := by
+  ext x
+  let K := liftHomotopy α H
+  let p := (SSet.prodStdSimplex₁.nonDegenerateEquiv i).1
+  change ((yonedaEquiv.symm ((mulLeft (f₀ ≫ α) g).app _ x) ▷ Δ[1] ≫ K.h).app _ p) =
+    (((yonedaEquiv.symm x ▷ Δ[1] ≫ K.h) ≫ mulLeft α g).app _ p)
+  rw [← SSet.yonedaEquiv_symm_comp, MonoidalCategory.comp_whiskerRight, Category.assoc,
+    mulLeft_liftHomotopy α H g, ← Category.assoc]
+
+/-- The alternating-face chain homotopy of the lifted prism commutes with the
+integral chain action of each deck transformation. -/
+lemma mulLeft_liftHomotopy_chainComponent {A B : SSet.{u}} {f₀ f₁ : A ⟶ B}
+    (α : B ⟶ BG G) (H : SSet.Homotopy f₀ f₁) (g : G) (i j : ℕ) :
+    let R := AddCommGrpCat.of (ULift.{u} ℤ)
+    let K := SSet.Homotopy.chainComplexMap (liftHomotopy α H) R
+    (SSet.chainComplexMap (mulLeft (f₀ ≫ α) g) R).f i ≫ K.hom i j =
+      K.hom i j ≫ (SSet.chainComplexMap (mulLeft α g) R).f j := by
+  let F := Limits.sigmaConst.obj coeffInt.{u}
+  let K := (liftHomotopy α H).toSimplicialObjectHomotopy.whiskerRight F
+  change F.map ((mulLeft (f₀ ≫ α) g).app (op ⦋i⦌)) ≫
+      SimplicialObject.Homotopy.ToChainHomotopy.hom K i j =
+    SimplicialObject.Homotopy.ToChainHomotopy.hom K i j ≫
+      F.map ((mulLeft α g).app (op ⦋j⦌))
+  by_cases hij : i + 1 = j
+  · subst j
+    simp only [SimplicialObject.Homotopy.ToChainHomotopy.hom_eq, Preadditive.comp_neg,
+      Preadditive.neg_comp, Preadditive.comp_sum, Preadditive.sum_comp]
+    congr 1
+    refine Finset.sum_congr rfl (fun k _ ↦ ?_)
+    simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp]
+    congr 1
+    change F.map _ ≫ F.map _ = F.map _ ≫ F.map _
+    rw [← F.map_comp, ← F.map_comp, mulLeft_liftHomotopy_component]
+  · simp [SimplicialObject.Homotopy.ToChainHomotopy.hom_eq_zero K i j hij]
 
 end simplicialCover
 
