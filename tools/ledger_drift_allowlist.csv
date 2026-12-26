@@ -11,7 +11,6 @@ ref,reason
 5.4.7.10,"ledger status is refuted: the printed non-replete statement is refuted in Lean (Hub #3700), while the corrected replete form is proved unconditionally"
 5.4.7.11,"ledger status is refuted: the printed non-replete statement is refuted in Lean (Hub #3700), while the corrected replete form is proved"
 5.4.7.12,"partial: the functor S -> C classifying p is replaced by a necessary classification condition, and C is assumed replete"
-5.5.7.7,"defines the notation, but the restricted equivalence between Pr^L_kappa and (Pr^R_kappa)^op that it asserts is not formalized"
 6.3.5.2,the statement about the subcategory of etale morphisms of RTop is missing
 6.3.5.3,"the equivalence is proved on homotopy categories only, not for the infinity-categories of etale morphisms"
 6.3.5.6,ledger status is refuted: only a corrected statement up to equivalence is proved
