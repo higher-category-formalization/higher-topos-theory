@@ -277,6 +277,74 @@ def factor {K : SSet.{s}}
   have result := factorAlong f s
   rwa [show s ≫ forgetFactors f = 𝟙 _ from hs, restriction_identity] at result
 
+/-- A span of pointwise weak equivalences whose apex has pointwise
+cofibrant values. All three diagrams take values in the original target. -/
+structure CofibrantSpan {K : SSet.{s}}
+    (F G : EnrichedFunctorCategory SSet.{s} (coherentRealization.obj K) A) where
+  apex : EnrichedFunctorCategory SSet.{s} (coherentRealization.obj K) A
+  left : apex ⟶ F
+  right : apex ⟶ G
+  cofibrant_apex : ∀ x, IsCofibrant (apex.toEnrichedFunctor.obj x)
+  weak_left : ∀ x, WeakEquivalence (component left x)
+  weak_right : ∀ x, WeakEquivalence (component right x)
+
+/-- Factoring the joint map of a cofibrant span into the product makes its
+apex pointwise bifibrant when the two endpoints are pointwise fibrant. -/
+theorem CofibrantSpan.exists_pointwiseBifibrant {K : SSet.{s}}
+    {F G : EnrichedFunctorCategory SSet.{s} (coherentRealization.obj K) A}
+    (span : CofibrantSpan F G) (T : EnrichedTensors SSet.{s} A)
+    (hA : PullbackComparisonModelAxiom (eHomFunctor SSet.{s} A))
+    (hF : ∀ x, IsFibrant (F.toEnrichedFunctor.obj x))
+    (hG : ∀ x, IsFibrant (G.toEnrichedFunctor.obj x)) :
+    ∃ S : CofibrantSpan F G, ∀ x, IsFibrant (S.apex.toEnrichedFunctor.obj x) := by
+  let C := coherentRealization.obj K
+  let D := pair F G
+  let atProduct (x : C) : Cone (D ⋙ evaluation x) :=
+    (Cone.postcompose (pairComp F G (evaluation x)).inv).obj
+      (BinaryFan.mk (prod.fst : F.toEnrichedFunctor.obj x ⨯ G.toEnrichedFunctor.obj x ⟶ _)
+        prod.snd)
+  let atLimit (x : C) : IsLimit (atProduct x) :=
+    (IsLimit.postcomposeInvEquiv (pairComp F G (evaluation x)) _).symm (prodIsProd _ _)
+  let (Y : A) : (eCoyoneda SSet.{s} Y).IsRightAdjoint :=
+    (T.tensorParameterAdjunction Y).isRightAdjoint
+  let P := pointwiseLimitCone D atProduct atLimit
+  let hP := pointwiseLimitIsLimit D atProduct atLimit
+  let c := BinaryFan.mk span.left span.right
+  let m := hP.lift c
+  let d := factor m hA
+  let π₀ : P.pt ⟶ F := P.π.app ⟨WalkingPair.left⟩
+  let π₁ : P.pt ⟶ G := P.π.app ⟨WalkingPair.right⟩
+  have e₀ : m ≫ π₀ = span.left := hP.fac c ⟨WalkingPair.left⟩
+  have e₁ : m ≫ π₁ = span.right := hP.fac c ⟨WalkingPair.right⟩
+  have hleft : d.i ≫ (d.p ≫ π₀) = span.left := by rw [← assoc, d.fac, e₀]
+  have hright : d.i ≫ (d.p ≫ π₁) = span.right := by rw [← assoc, d.fac, e₁]
+  refine ⟨⟨d.middle, d.p ≫ π₀, d.p ≫ π₁, ?_, ?_, ?_⟩, ?_⟩
+  · intro x
+    let : IsCofibrant (c.pt.toEnrichedFunctor.obj x) := span.cofibrant_apex x
+    let := ((mem_trivialCofibrations_iff _).1 (d.trivial_i x)).1
+    exact isCofibrant_of_cofibration (component d.i x)
+  · intro x
+    have h := congrArg (fun g ↦ component g x) hleft
+    rw [component_comp] at h
+    let := ((mem_trivialCofibrations_iff _).1 (d.trivial_i x)).2
+    let := span.weak_left x
+    exact weakEquivalence_of_precomp_of_fac h
+  · intro x
+    have h := congrArg (fun g ↦ component g x) hright
+    rw [component_comp] at h
+    let := ((mem_trivialCofibrations_iff _).1 (d.trivial_i x)).2
+    let := span.weak_right x
+    exact weakEquivalence_of_precomp_of_fac h
+  · intro x
+    let := hF x
+    let := hG x
+    have hProd : IsFibrant (P.pt.toEnrichedFunctor.obj x) := by
+      change IsFibrant (F.toEnrichedFunctor.obj x ⨯ G.toEnrichedFunctor.obj x)
+      exact isFibrant_of_fibration (prod.fst : _ ⟶ F.toEnrichedFunctor.obj x)
+    let := hProd
+    let := d.fibration_p x
+    exact isFibrant_of_fibration (component d.p x)
+
 end
 
 end HigherToposTheory.CoherentDiagramFactorization

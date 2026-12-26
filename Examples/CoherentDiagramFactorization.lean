@@ -3,6 +3,7 @@ module
 import HigherToposTheory.Chapter4.CoherentDiagramFactorization
 import HigherToposTheory.Chapter4.DiscreteIndexEnrichedDiagrams
 import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
+import Mathlib.AlgebraicTopology.ModelCategory.Instances
 
 /-!
 The transformation below selects a point of a two-point endpoint in an
@@ -63,6 +64,67 @@ theorem selectedPoint_survives_factorization (b : Bool) :
     subst j
     rfl
   exact atLeft _ (coherentRealizationOrdinaryAugmentation_vertex WalkingSpan.left)
+
+
+private def flipPoints : Two ≅ Two :=
+  NatIso.ofComponents (fun _ ↦ (Equiv.mk Bool.not Bool.not Bool.not_not Bool.not_not).toIso)
+    (fun _ ↦ rfl)
+
+private def switch (b : Bool) : target b ≅ target (!b) :=
+  spanIsoMk (Iso.refl Point) flipPoints (Iso.refl Point)
+    (by
+      apply SSet.hom_ext
+      intro n
+      apply ConcreteCategory.hom_ext
+      intro t
+      rfl)
+    (by simp)
+
+private def movingDiagram (b : Bool) :=
+  (restriction SSet.{0} augmentation).obj
+    (EnrichedFunctorCategory.of (DiscreteIndex.enrich (target b)))
+
+private theorem diagram_isFibrant (b : Bool) (x : coherentRealization.obj (nerve WalkingSpan)) :
+    IsFibrant ((movingDiagram b).toEnrichedFunctor.obj x) := by
+  change IsFibrant ((target b).obj (augmentation.obj x))
+  cases augmentation.obj x with
+  | none => exact (inferInstance : IsFibrant Point)
+  | some j =>
+    cases j
+    · exact (inferInstance : IsFibrant Two)
+    · exact (inferInstance : IsFibrant Point)
+
+private def movingSpan (b : Bool) :
+    HigherToposTheory.CoherentDiagramFactorization.CofibrantSpan
+      (movingDiagram b) (movingDiagram (!b)) := by
+  let g := (restriction SSet.{0} augmentation).map (DiscreteIndex.enrichTransformation (switch b).hom)
+  refine ⟨movingDiagram b, 𝟙 _, g, ?_, ?_, ?_⟩
+  · intro x
+    exact (SSet.modelCategoryQuillen.cofibration_iff _).2 (by infer_instance)
+  · intro x
+    rw [component_id]
+    infer_instance
+  · intro x
+    dsimp only [g]
+    erw [restriction_map_component, DiscreteIndex.enrichTransformation_component]
+    let ev := (CategoryTheory.evaluation WalkingSpan SSet.{0}).obj (augmentation.obj x)
+    have := Functor.map_isIso ev (switch b).hom
+    change WeakEquivalence (ev.map (switch b).hom)
+    exact (weakEquivalence_iff _).2 ((weakEquivalences SSet.{0}).of_isIso _)
+
+/-- The walking spans with opposite point selections admit a span with a
+bifibrant apex, and the two original selections differ on the left leg. -/
+theorem switch_has_bifibrant_span (b : Bool) :
+    (∃ S : HigherToposTheory.CoherentDiagramFactorization.CofibrantSpan
+      (movingDiagram b) (movingDiagram (!b)),
+      ∀ x, IsFibrant (S.apex.toEnrichedFunctor.obj x)) ∧ leg b ≠ leg (!b) := by
+  refine ⟨(movingSpan b).exists_pointwiseBifibrant kanEnrichedTensors sm7
+    (diagram_isFibrant b) (diagram_isFibrant (!b)), ?_⟩
+  intro h
+  have he := ConcreteCategory.congr_hom
+    (NatTrans.congr_app h (Opposite.op (SimplexCategory.mk 0))) PUnit.unit
+  change b = !b at he
+  cases b <;> contradiction
 
 end
 
