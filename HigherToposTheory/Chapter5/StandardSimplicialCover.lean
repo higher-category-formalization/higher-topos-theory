@@ -4,18 +4,24 @@ public import HigherToposTheory.Chapter1.HomogeneousBarCover
 public import HigherToposTheory.Chapter5.SimplicialCoveringHomology
 public import Mathlib.AlgebraicTopology.SimplicialSet.NerveCodiscrete
 
+import LeanFormalizations.Quasicategories.CodiscreteNerveProjection
+
 /-!
 # The standard simplicial cover of a group nerve
 
 The Book's cover classified by the identity of `BG G` is the nerve of the
 indiscrete groupoid on `G`. The comparison uses the label of the initial
-vertex and the transport already built into `simplicialCover`.
+vertex and the transport already built into `simplicialCover`. This gives the
+standard-cover input to the Wall converse in
+[HTT Remark 5.4.1.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=440).
 -/
 
 public section
 
-open CategoryTheory Opposite
-open scoped Simplicial
+open CategoryTheory HomotopicalAlgebra Limits Opposite
+open LeanFormalizations.Quasicategories
+  (HasSimplicialHomotopyInverse hasSimplicialHomotopyInverse_of_rlp_monomorphisms)
+open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
@@ -102,5 +108,27 @@ theorem mulLeft_comp_standardIsoNerveCodiscrete (g : G) :
   ext d ⟨σ, x⟩ i
   change HomogeneousBar.liftAt σ 0 (g * x) i = g * HomogeneousBar.liftAt σ 0 x i
   rw [liftAt_zero_apply, liftAt_zero_apply, mul_assoc]
+
+/-- The terminal map of the standard cover lifts against all monomorphisms. -/
+theorem standardTerminal_rlp (G : Type u) [Group G] :
+    (MorphismProperty.monomorphisms SSet.{u}).rlp
+      (terminal.from (simplicialCover (𝟙 (BG G)))) := by
+  let : Nonempty G := ⟨1⟩
+  let e := standardIsoNerveCodiscrete G
+  rw [show terminal.from (simplicialCover (𝟙 (BG G))) =
+    e.hom ≫ terminal.from (nerve (Codiscrete G)) from terminal.hom_ext _ _]
+  exact (MorphismProperty.monomorphisms SSet.{u}).rlp.comp_mem _ _
+    (MorphismProperty.rlp_of_isIso _ _) (SSet.rlp_terminal_from_nerveCodiscrete G)
+
+/-- The standard cover is a Kan complex. -/
+instance standardKanComplex (G : Type u) [Group G] : (simplicialCover (𝟙 (BG G))).KanComplex :=
+  (isFibrant_iff _).2 ((SSet.modelCategoryQuillen.fibration_iff _).2
+    (MorphismProperty.antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _
+      (standardTerminal_rlp G)))
+
+/-- The standard cover of the original group nerve is simplicially contractible. -/
+theorem standardContractible (G : Type u) [Group G] :
+    HasSimplicialHomotopyInverse (terminal.from (simplicialCover (𝟙 (BG G)))) :=
+  hasSimplicialHomotopyInverse_of_rlp_monomorphisms _ (standardTerminal_rlp G)
 
 end HigherToposTheory.simplicialCover

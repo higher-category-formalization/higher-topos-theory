@@ -13,4 +13,7 @@ example : List Lean.Name :=
   , ``standardProjection
   , ``standardIsoNerveCodiscrete_comp_standardNerveProjection
   , ``mulLeft_comp_standardIsoNerveCodiscrete
+  , ``standardTerminal_rlp
+  , ``standardKanComplex
+  , ``standardContractible
   ]
