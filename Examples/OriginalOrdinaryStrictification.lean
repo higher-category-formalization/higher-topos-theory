@@ -1,9 +1,11 @@
 module
 
-import HigherToposTheory.Chapter4.OriginalOrdinaryStrictification
+import HigherToposTheory.Chapter4.OriginalOrdinaryStrictificationCases
 import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
+import HigherToposTheory.Chapter1.ReedyStructureData
 import HigherToposTheory.Chapter1.SpacesComponents
+import Mathlib.CategoryTheory.ComposableArrows.Basic
 
 /-!
 A nonconstant walking span can be strictified from its original simplicial
@@ -52,6 +54,32 @@ private theorem modelCompatible : IsSimplicialModelCategory.{0} SSet.{0} := by
   exact isEnrichedModelCategory_iff_exists.2
     ⟨⟨kanEnrichedCotensors⟩, kanEnrichedTensors, kanEnrichedTensors_isModelCompatible⟩
 
+private theorem two_not_iso_point : IsEmpty (Two ≅ Point) := by
+  refine ⟨fun e ↦ ?_⟩
+  let h : Bool ≃ PUnit := (π₀DiscreteKanEquiv Bool).symm.trans
+    ((π₀Functor.mapIso e).toEquiv.trans (π₀DiscreteKanEquiv PUnit))
+  exact Bool.false_ne_true (h.injective (Subsingleton.elim (h false) (h true)))
+
+private abbrev arrowDiagram := ComposableArrows.mk₁ (leg false)
+
+private theorem arrowBifibrantValues (j : Fin 2) :
+    IsCofibrant (arrowDiagram.obj j) ∧ IsFibrant (arrowDiagram.obj j) := by
+  refine ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance, ?_⟩
+  fin_cases j
+  · exact (inferInstance : IsFibrant Point)
+  · exact (inferInstance : IsFibrant Two)
+
+/-- The inverse Reedy walking arrow from one point to two points has a strict
+representative in the original bifibrant nerve. Its two values are nonisomorphic. -/
+theorem walkingArrow_has_strictRepresentative :
+    (∃ (G : Fin 2 ⥤ SSet.{0}) (hG : ∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j)),
+      AreHomotopic (bifibrantDiagramNerve (pointwiseBifibrantDiagram arrowDiagram arrowBifibrantValues))
+        (bifibrantDiagramNerve (pointwiseBifibrantDiagram G hG))) ∧
+      IsEmpty (arrowDiagram.obj 1 ≅ arrowDiagram.obj 0) := by
+  have hR : (ReedyCategory.ofWellFoundedGT (Fin 2)).HasTrivialEndomorphisms :=
+    ⟨fun _ _ ↦ Subsingleton.elim _ _, fun _ _ ↦ Subsingleton.elim _ _⟩
+  exact ⟨exists_strict_of_reedy hR modelCompatible _, two_not_iso_point⟩
+
 private theorem compatibleReplacement (b : Bool) :
     HasCompatibleReplacement (cofibrantStrictification modelCompatible (original b)) := by
   let G₀ := (cofibrantStrictification modelCompatible (original b)).strict
@@ -81,11 +109,8 @@ theorem walkingSpan_has_strictRepresentative (b : Bool) :
     (∃ (G : WalkingSpan ⥤ SSet.{0}) (hG : ∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j)),
       AreHomotopic (original b) (bifibrantDiagramNerve (pointwiseBifibrantDiagram G hG))) ∧
       IsEmpty ((spanDiagram b).obj WalkingSpan.left ≅ (spanDiagram b).obj WalkingSpan.zero) := by
-  refine ⟨exists_strict_of_compatibleReplacement modelCompatible (original b) (compatibleReplacement b),
-    ⟨fun e ↦ ?_⟩⟩
-  let h : Bool ≃ PUnit := (π₀DiscreteKanEquiv Bool).symm.trans
-    ((π₀Functor.mapIso e).toEquiv.trans (π₀DiscreteKanEquiv PUnit))
-  exact Bool.false_ne_true (h.injective (Subsingleton.elim (h false) (h true)))
+  exact ⟨exists_strict_of_compatibleReplacement modelCompatible (original b) (compatibleReplacement b),
+    two_not_iso_point⟩
 
 end
 
