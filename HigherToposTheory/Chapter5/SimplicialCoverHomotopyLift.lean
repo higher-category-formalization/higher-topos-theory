@@ -9,7 +9,7 @@ import all HigherToposTheory.Chapter5.SimplicialCoveringHomology
 # Deck equivariance of the lifted simplicial prism
 
 These constructions supply equivariant homotopy data for the Wall finiteness
-obstruction in HTT Remark 5.4.1.6.
+obstruction in [HTT Remark 5.4.1.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=440).
 -/
 
 public section
@@ -173,6 +173,82 @@ private lemma coverChainComplexMap_liftHomotopy_hom_apply {A B : SSet.{u}} {f₀
     (coverChainComplexMap_liftHomotopy α H).hom i j x =
       (SSet.Homotopy.chainComplexMap (simplicialCover.liftHomotopy α H)
         (AddCommGrpCat.of (ULift.{u} ℤ))).hom i j x := rfl
+
+/-- The normalized chain map of a deck-equivariant morphism of simplicial covers. -/
+private def coverNormalizedChainMapOfDeckMap {A B : SSet.{u}} {α : A ⟶ BG G} {β : B ⟶ BG G}
+    (f : simplicialCover α ⟶ simplicialCover β)
+    (hf : ∀ g, simplicialCover.mulLeft α g ≫ f = f ≫ simplicialCover.mulLeft β g) :
+    coverNormalizedChainComplex α ⟶ coverNormalizedChainComplex β :=
+  liftChainMap (SSet.normalizedChainComplexMap f coeffInt.{u}) (fun g ↦ by
+    change (SSet.normalizedChainComplexFunctorObj coeffInt.{u}).map _ ≫
+      (SSet.normalizedChainComplexFunctorObj coeffInt.{u}).map _ =
+      (SSet.normalizedChainComplexFunctorObj coeffInt.{u}).map _ ≫
+        (SSet.normalizedChainComplexFunctorObj coeffInt.{u}).map _
+    rw [← Functor.map_comp, ← Functor.map_comp, hf g])
+
+private lemma coverChainMapOfDeckMap_toNormalized {A B : SSet.{u}}
+    {α : A ⟶ BG G} {β : B ⟶ BG G}
+    (f : simplicialCover α ⟶ simplicialCover β)
+    (hf : ∀ g, simplicialCover.mulLeft α g ≫ f = f ≫ simplicialCover.mulLeft β g) :
+    coverChainMapOfDeckMap f hf ≫ coverToNormalized β =
+      coverToNormalized α ≫ coverNormalizedChainMapOfDeckMap f hf := by
+  ext n x
+  exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
+    ((SSet.toNormalizedChainComplexNatTrans coeffInt.{u}).naturality f) n) x
+
+/-- Change of endpoint along a homotopy in `BG G`, on normalized covering chains. -/
+def coverNormalizedChainComplexHomotopyIso {A : SSet.{u}} {α₀ α₁ : A ⟶ BG G}
+    (H : SSet.Homotopy α₀ α₁) : coverNormalizedChainComplex α₀ ≅ coverNormalizedChainComplex α₁ where
+  hom := coverNormalizedChainMapOfDeckMap (simplicialCover.homotopyIso H).hom
+    (simplicialCover.mulLeft_homotopyIso_hom H)
+  inv := coverNormalizedChainMapOfDeckMap (simplicialCover.homotopyIso H).inv
+    (simplicialCover.mulLeft_homotopyIso_inv H)
+  hom_inv_id := by
+    ext n x
+    let he := (SSet.normalizedChainComplexFunctorObj coeffInt.{u}).mapIso
+      (simplicialCover.homotopyIso H)
+    exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom he.hom_inv_id n) x
+  inv_hom_id := by
+    ext n x
+    let he := (SSet.normalizedChainComplexFunctorObj coeffInt.{u}).mapIso
+      (simplicialCover.homotopyIso H)
+    exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom he.inv_hom_id n) x
+
+/-- The lifted prism induces a homotopy on normalized covering chains by composing
+with the source section and target projection. -/
+def coverNormalizedChainComplexMap_liftHomotopy {A B : SSet.{u}} {f₀ f₁ : A ⟶ B}
+    (α : B ⟶ BG G) (H : SSet.Homotopy f₀ f₁) :
+    _root_.Homotopy (coverNormalizedChainComplexMap f₀ α)
+      ((coverNormalizedChainComplexHomotopyIso (simplicialCover.homotopyPostcomp H α)).hom ≫
+        coverNormalizedChainComplexMap f₁ α) := by
+  let e := simplicialCover.homotopyIso (simplicialCover.homotopyPostcomp H α)
+  let E := coverChainComplexHomotopyIso (simplicialCover.homotopyPostcomp H α)
+  let N := coverNormalizedChainComplexHomotopyIso (simplicialCover.homotopyPostcomp H α)
+  let K := ((coverChainComplexMap_liftHomotopy α H).compRight
+    (coverToNormalized α)).compLeft (coverFromNormalized (f₀ ≫ α))
+  have hsplit : coverFromNormalized (f₀ ≫ α) ≫ coverToNormalized (f₀ ≫ α) = 𝟙 _ := by
+    ext n x
+    exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
+      ((simplicialCover (f₀ ≫ α)).fromNormalizedChainComplex_toNormalizedChainComplex coeffInt.{u}) n) x
+  have hnat (f : A ⟶ B) :
+      coverChainComplexMap f α ≫ coverToNormalized α =
+        coverToNormalized (f ≫ α) ≫ coverNormalizedChainComplexMap f α :=
+    coverChainMapOfDeckMap_toNormalized (simplicialCover.map f α) (simplicialCover.mulLeft_map f α)
+  have he : E.hom ≫ coverToNormalized (f₁ ≫ α) = coverToNormalized (f₀ ≫ α) ≫ N.hom :=
+    coverChainMapOfDeckMap_toNormalized e.hom
+      (simplicialCover.mulLeft_homotopyIso_hom (simplicialCover.homotopyPostcomp H α))
+  have h₀ : coverFromNormalized (f₀ ≫ α) ≫ (coverChainComplexMap f₀ α ≫ coverToNormalized α) =
+      coverNormalizedChainComplexMap f₀ α := by
+    rw [hnat, ← Category.assoc, hsplit, Category.id_comp]
+  have h₁ : coverFromNormalized (f₀ ≫ α) ≫
+      ((E.hom ≫ coverChainComplexMap f₁ α) ≫ coverToNormalized α) =
+        N.hom ≫ coverNormalizedChainComplexMap f₁ α := by
+    rw [Category.assoc E.hom, hnat, ← Category.assoc E.hom, he,
+      Category.assoc, ← Category.assoc (coverFromNormalized (f₀ ≫ α)), hsplit, Category.id_comp]
+  refine { hom := K.hom, zero := K.zero, comm := fun i ↦ ?_ }
+  have hi := K.comm i
+  rw [HomologicalComplex.congr_hom h₀ i, HomologicalComplex.congr_hom h₁ i] at hi
+  exact hi
 
 end
 
