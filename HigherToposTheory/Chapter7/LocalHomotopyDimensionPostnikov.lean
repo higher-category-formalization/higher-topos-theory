@@ -2,8 +2,6 @@ module
 
 public import HigherToposTheory.Chapter7.PostnikovDiagonalSteps
 public import HigherToposTheory.Chapter6.CoproductDiagramLegs
-import HigherToposTheory.Chapter1.SimplicialGeometricComponents
-import HigherToposTheory.Chapter2.RightMappingComparison
 import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter6.CanonicalTopologies
 import HigherToposTheory.Chapter6.CanonicalTopologyEffectiveEpimorphisms
@@ -14,7 +12,7 @@ import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
 import HigherToposTheory.Chapter6.PresentableFullSubcategories
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter6.SliceTopoi
-import LeanFormalizations.Quasicategories.CylinderMappingComponents
+import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
@@ -63,14 +61,12 @@ The case `n = -1` (`⊥ : WithBot ℕ`) is included via monotonicity of homotopy
 public section
 
 open CategoryTheory Limits Opposite SSet
-open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom
-  cylinderMappingFiber cylinderMappingFiber_kanComplex cylinderMappingFiberComponentsEquiv
-  rightMappingSpaceToCylinderFiber hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber)
+open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open SSet.HomotopyCategory (homMk)
 open HigherToposTheory.PostnikovTowers (HasConvergentPostnikovTowers)
 open scoped Simplicial
 
-universe u v w
+universe u v
 
 namespace HigherToposTheory
 
@@ -123,32 +119,6 @@ theorem HasNConnectiveLifts.of_isCoproductDiagram {A : Type u} {C : SSet.{u}} [C
   refine ⟨χ, hq.hom_ext fun a ↦ ?_⟩
   rw [← Category.assoc, hχ a, hl a]
 
-/-- Local `w`-smallness of a quasicategory implies `w`-smallness of hom-sets in its homotopy
-category. -/
-private theorem small_homotopyCategory_hom {C : SSet.{u}} [C.Quasicategory] {x y : C _⦋0⦌}
-    (h : IsEssentiallySmallSpace.{w} (HigherToposTheory.rightMappingSpace x y)) :
-    Small.{w} (HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) := by
-  obtain ⟨K, hK, _, f, hf⟩ := h
-  let : Small.{w} (K _⦋0⦌) := hK (op ⦋0⦌)
-  let e := HigherToposTheory.rightMappingSpaceIso x y
-  let p := rightMappingSpaceToCylinderFiber x y
-  let : (LeanFormalizations.Quasicategories.rightMappingSpace x y).KanComplex :=
-    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex x y
-  let : (cylinderMappingFiber x y).KanComplex := cylinderMappingFiber_kanComplex x y
-  have hp : simplicialGeometricWeakEquivalences p :=
-    simplicialGeometricWeakEquivalences_of_homotopyInverse
-      (hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber x y)
-  have hπf : Function.Surjective (SSet.mapπ₀ f) :=
-    ((CategoryTheory.isIso_iff_bijective (SSet.π₀Functor.map f)).1
-      (simplicialGeometricWeakEquivalences_invertedBy_components f hf)).2
-  have hπp : Function.Surjective (SSet.mapπ₀ p) :=
-    ((CategoryTheory.isIso_iff_bijective (SSet.π₀Functor.map p)).1
-      (simplicialGeometricWeakEquivalences_invertedBy_components p hp)).2
-  have hπe : Function.Surjective (SSet.mapπ₀ e.hom) := fun c ↦
-    ⟨SSet.mapπ₀ e.inv c, by rw [← SSet.mapπ₀_comp_apply, Iso.inv_hom_id, SSet.mapπ₀_id_apply]⟩
-  exact small_of_surjective ((cylinderMappingFiberComponentsEquiv x y).surjective.comp
-    (hπp.comp (hπe.comp (hπf.comp SSet.π₀.mk_surjective))))
-
 /-- **Covers by coproducts of generators with lifts.** Let `X` be an ∞-topos generated under small
 colimits by a small family `U : ι → X _⦋0⦌` of objects having lifts along `m`-connective morphisms.
 Then every object `y` of `X` admits an effective epimorphism `W ⟶ y` from a small coproduct `W` of
@@ -162,7 +132,7 @@ theorem GeneratesUnderSmallColimits.exists_effectiveEpimorphism_hasNConnectiveLi
   have hloc : IsLocallySmallQuasicategory.{u, u + 1} X := hX.isPresentableQuasicategory.1.1
   let A : Type (u + 1) := Σ i : ι, (HomotopyCategory.mk (U i) ⟶ HomotopyCategory.mk y)
   have (i : ι) : Small.{u} (HomotopyCategory.mk (U i) ⟶ HomotopyCategory.mk y) :=
-    small_homotopyCategory_hom (hloc (U i) y)
+    small_hom_of_isEssentiallySmallSpace (hloc (U i) y)
   have : Small.{u} A := inferInstance
   have : FunctorToTypes.Small.{u} (nerve (Discrete A)) :=
     LocalMorphismClasses.small_nerve_discrete A

@@ -332,6 +332,21 @@ theorem tensorUnit_eq_unit :
     letI := monoidal (C := C)
     𝟙_ (Graded.{w} C) = unit := by exact Eq.refl unit
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The first projection is strong monoidal. In degree zero the tensor product is Cartesian,
+and the unit, associator and both unitors have their usual Cartesian components. -/
+@[instance_reducible] def fstMonoidal :
+    letI := monoidal (C := C); (CategoryTheory.Prod.fst (Type w) C).Monoidal :=
+  letI := monoidal (C := C)
+  Functor.CoreMonoidal.toMonoidal
+    { εIso := Iso.refl _
+      μIso := fun _ _ ↦ Iso.refl _
+      μIso_hom_natural_left := fun _ _ ↦ rfl
+      μIso_hom_natural_right := fun _ _ ↦ rfl
+      associativity := fun _ _ _ ↦ rfl
+      left_unitality := fun _ ↦ rfl
+      right_unitality := fun _ ↦ rfl }
+
 /-- The functor placing a set in degree zero. It is the copower of the unit. -/
 abbrev degreeZero : Type w ⥤ Graded.{w} C := CategoryTheory.Prod.sectL (Type w) (⊥_ C)
 

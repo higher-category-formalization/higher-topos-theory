@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter7.ContinuousMapGeometricMorphism
+public import HigherToposTheory.Chapter7.ParacompactOpenBasis
 public import HigherToposTheory.Chapter7.ProperDirectImage
 public import HigherToposTheory.Chapter7.ShapeMappingTests
 public import HigherToposTheory.Chapter7.ToposShape.SheafShape
@@ -75,6 +76,9 @@ PR #1603 (`ShapeMappingTests`):
   paracompact Hausdorff spaces induce shape equivalences.
 - `bijective_mapπ₀_pre_of_isShapeEquivalence`: a shape equivalence induces a bijection on
   `π₀ (Map_Top(Y, |K|)) → π₀ (Map_Top(X, |K|))` for every Kan complex `K`.
+- `isIso_unit_sheafEvaluation_iff`: the pointwise criterion over an open `Fσ` subset `V ⊆ Y`:
+  the unit at the constant sheaf on `K` is an equivalence on sections over `V` if and only if
+  `Map_Top(V, |K|) → Map_Top(p⁻¹ V, |K|)` admits a simplicial homotopy inverse.
 -/
 
 public section
@@ -315,7 +319,18 @@ private theorem exists_sheafPrecompEdge (p : C(X, Y)) (K : KanCat.{u}) :
             relativeSingularSet_kanComplex _ ⊤⟩)
           (Y := ⟨relativeSingularSet (productOver |K.obj| X) ⊤,
             relativeSingularSet_kanComplex _ ⊤⟩)
-          (ObjectProperty.homMk (singularPrecomp (T := |K.obj|) (topPreimageMap p)))).edge := by
+          (ObjectProperty.homMk (singularPrecomp (T := |K.obj|) (topPreimageMap p)))).edge ∧
+      ∀ (W : Opens (ULift.{u + 1} Y)) (hW : W ∈ liftedParacompactOpens (TopCat.of Y)),
+        (b.map (sheafEvaluation spaces.{u} W)).edge =
+          (spacesEdgeOfHom
+            (X := ⟨relativeSingularSet (productOver |K.obj| Y)
+                (liftedParacompactOpensIso (TopCat.of Y) ⟨W, hW⟩).1,
+              relativeSingularSet_kanComplex _ _⟩)
+            (Y := ⟨relativeSingularSet (productOver |K.obj| X)
+                (preimageOpens p (liftedParacompactOpensIso (TopCat.of Y) ⟨W, hW⟩).1),
+              relativeSingularSet_kanComplex _ _⟩)
+            (ObjectProperty.homMk (singularPrecomp (T := |K.obj|)
+              (openPreimageMap p (liftedParacompactOpensIso (TopCat.of Y) ⟨W, hW⟩).1)))).edge := by
   intro p' RY RX pStarRX
   let BY := paracompactOpens (TopCat.of Y)
   let BY' := liftedParacompactOpens (TopCat.of Y)
@@ -408,7 +423,21 @@ private theorem exists_sheafPrecompEdge (p : C(X, Y)) (K : KanCat.{u}) :
   -- endpoints `RY` and `pStarRX`.
   obtain ⟨b, hb⟩ := exists_edge_lift_of_trivialKanFibrations
     (trivialKanFibrations_paracompactSheafBasisRestriction (TopCat.of Y)) RY pStarRX eBasis
-  refine ⟨b, ?_⟩
+  refine ⟨b, ?_, fun W hW ↦ ?_⟩
+  rotate_left
+  · let WB : BY' := ⟨W, hW⟩
+    have hIncl : (basisInclusion BY').app (op ⦋0⦌) (posetOpVertex WB) = posetOpVertex W :=
+      ComposableArrows.ext₀ rfl
+    have hFac : sheafEvaluation spaces.{u} W =
+        resY ≫ (paracompactBasisSheaves (TopCat.of Y)).ι ≫
+          evalAtVertex (posetOpVertex WB) spaces.{u} := by
+      rw [sheafEvaluation, sheafBasisRestriction_ι_assoc, evalAtVertex_pre_local, hIncl]
+    change (sheafEvaluation spaces.{u} W).app (op ⦋1⦌) b.edge = _
+    rw [hFac]
+    change (evalAtVertex (posetOpVertex WB) spaces.{u}).app (op ⦋1⦌)
+      ((resY.app (op ⦋1⦌) b.edge).val) = _
+    rw [hb]
+    exact heFun WB
   let topBY' : BY' := ⟨⊤, top_mem_liftedParacompactOpens Y⟩
   have hTopIncl : (basisInclusion BY').app (op ⦋0⦌) (posetOpVertex topBY') =
       posetOpVertex (⊤ : Opens (ULift.{u + 1} Y)) :=
@@ -490,7 +519,8 @@ private theorem isIso_iff_of_commSq_isIso {C : Type*} [Category C]
 /-- Abstract unit-square criterion for a composite adjunction: given adjunctions `adjY : LY ⊣ ΓY`,
 `adjP : pL ⊣ pR`, and `adjX : LX ⊣ ΓX` compatible via `eL : LX ≅ LY ⋙ pL` and
 `eR : pR ⋙ ΓY ≅ ΓX`, if `b : RY ⟶ pR(RX)` intertwines the mates of isomorphisms `aY : LY(K) ≅ RY`
-and `aX : LX(K) ≅ RX`, then `ΓY(η^p_{LY K})` is an isomorphism iff `ΓY(b)` is an isomorphism. -/
+and `aX : LX(K) ≅ RX`, then for every functor `G` out of `M`, `G(η^p_{LY K})` is an isomorphism
+if and only if `G(b)` is an isomorphism. -/
 private theorem unit_square_isIso_iff
     {S M N : Type*} [Category S] [Category M] [Category N]
     {LY : S ⥤ M} {ΓY : M ⥤ S} {pL : M ⥤ N} {pR : N ⥤ M} {LX : S ⥤ N} {ΓX : N ⥤ S}
@@ -501,19 +531,18 @@ private theorem unit_square_isIso_iff
         adjY.homEquiv A (pR.obj B) (adjP.homEquiv (LY.obj A) B (eL.inv.app A ≫ f)) ≫ eR.hom.app B)
     {K : S} {RY : M} {RX : N}
     (aY : LY.obj K ≅ RY) (aX : LX.obj K ≅ RX) (b : RY ⟶ pR.obj RX)
-    (hComp : adjY.homEquiv K RY aY.hom ≫ ΓY.map b ≫ eR.hom.app RX = adjX.homEquiv K RX aX.hom) :
-    IsIso (ΓY.map (adjP.unit.app (LY.obj K))) ↔ IsIso (ΓY.map b) := by
+    (hComp : adjY.homEquiv K RY aY.hom ≫ ΓY.map b ≫ eR.hom.app RX = adjX.homEquiv K RX aX.hom)
+    {S' : Type*} [Category S'] (G : M ⥤ S') :
+    IsIso (G.map (adjP.unit.app (LY.obj K))) ↔ IsIso (G.map b) := by
   have hUnitSq : aY.hom ≫ b = adjP.unit.app (LY.obj K) ≫ pR.map (eL.inv.app K ≫ aX.hom) := by
     apply (adjY.homEquiv K (pR.obj RX)).injective
     apply (cancel_mono (eR.hom.app RX)).1
     rw [Adjunction.homEquiv_naturality_right, Category.assoc, hComp, hadjX aX.hom,
       adjP.homEquiv_unit]
-  have hΓSq : ΓY.map aY.hom ≫ ΓY.map b =
-      ΓY.map (adjP.unit.app (LY.obj K)) ≫ ΓY.map (pR.map (eL.inv.app K ≫ aX.hom)) := by
-    rw [← ΓY.map_comp, ← ΓY.map_comp, hUnitSq]
-  have hIsoA : IsIso (ΓY.map aY.hom) := inferInstance
-  have hIsoC : IsIso (ΓY.map (pR.map (eL.inv.app K ≫ aX.hom))) := inferInstance
-  exact isIso_iff_of_commSq_isIso hIsoA hIsoC hΓSq
+  have hGSq : G.map aY.hom ≫ G.map b =
+      G.map (adjP.unit.app (LY.obj K)) ≫ G.map (pR.map (eL.inv.app K ≫ aX.hom)) := by
+    rw [← G.map_comp, ← G.map_comp, hUnitSq]
+  exact isIso_iff_of_commSq_isIso inferInstance inferInstance hGSq
 
 /-- Transport of `HasSimplicialHomotopyInverse` across strict simplicial isomorphisms. -/
 private theorem hasSimplicialHomotopyInverse_iff_of_commSq_iso
@@ -539,22 +568,45 @@ private theorem hasSimplicialHomotopyInverse_iff_of_commSq_iso
       hm.symm ▸ inferInstance
     exact IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map eB.hom)
 
-/-- **Pointwise shape-map criterion.** For any geometric morphism `gp : Shv(ULift X) ⟶ Shv(ULift Y)`
-whose pushforward is `sheafDirectImage (uliftContinuousMap p) spaces`, any unit transformation `η`
-of `gp.inverseImage ⊣ gp.pushforward`, and any Kan complex `K`, the global-sections image
-`Γ_Y(η_{L_Y K})` is an equivalence in `𝒮` if and only if `ShapeMappingTests.pre p` has a
-simplicial homotopy inverse at target `|K|`. -/
-private theorem isIso_unit_globalSections_iff (p : C(X, Y))
+/-- **Unit edge.** For any geometric morphism `gp : Shv(ULift X) ⟶ Shv(ULift Y)` whose pushforward
+is `sheafDirectImage (uliftContinuousMap p) spaces`, any unit transformation `η` of
+`gp.inverseImage ⊣ gp.pushforward`, and any Kan complex `K`, there is an edge
+`b : R_Y(K) ⟶ p_* R_X(K)` whose sections over every open `Fσ` subset `V ⊆ Y` are the precomposition
+`Map_Top(V, |K|) ⟶ Map_Top(p⁻¹ V, |K|)`, and such that for every functor `F : Shv(ULift Y) ⟶ 𝒮` the
+image `F(η_{L_Y K})` is an equivalence if and only if `F(b)` is an equivalence. -/
+private theorem exists_unitEdge (p : C(X, Y))
     (gp : GeometricMorphism.{u, u + 1}
       (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})
       (sheavesOfSpace (ULift.{u + 1} Y) spaces.{u} : SSet.{u + 1}))
     (hp : gp.pushforward = sheafDirectImage (uliftContinuousMap.{u, u + 1} p) spaces.{u})
     (η : AdjunctionUnitTransformation gp.inverseImage gp.pushforward) (hη : η.IsUnit)
     (K : KanCat.{u}) :
-    IsIso (homMk ((η.component
-      ((constantSheafFunctor (ULift.{u + 1} Y)).app (op ⦋0⦌) (spaces.ofKan K))).map
-        (sheafGlobalSections (ULift.{u + 1} Y) spaces.{u}))) ↔
-      HasSimplicialHomotopyInverse (ShapeMappingTests.pre (T := |K.obj|) p) := by
+    ∃ b : Edge
+        (relativeSingularSheaf (X := TopCat.of Y) (trivialRealizationOver (TopCat.of Y) K.obj))
+        (gp.pushforward.app (op ⦋0⦌)
+          (relativeSingularSheaf (X := TopCat.of X) (trivialRealizationOver (TopCat.of X) K.obj))),
+      (b.map (sheafGlobalSections (ULift.{u + 1} Y) spaces.{u})).edge =
+        (spacesEdgeOfHom
+          (X := ⟨relativeSingularSet (productOver |K.obj| Y) ⊤,
+            relativeSingularSet_kanComplex _ ⊤⟩)
+          (Y := ⟨relativeSingularSet (productOver |K.obj| X) ⊤,
+            relativeSingularSet_kanComplex _ ⊤⟩)
+          (ObjectProperty.homMk (singularPrecomp (T := |K.obj|) (topPreimageMap p)))).edge ∧
+      (∀ (W : Opens (ULift.{u + 1} Y)) (hW : W ∈ liftedParacompactOpens (TopCat.of Y)),
+        (b.map (sheafEvaluation spaces.{u} W)).edge =
+          (spacesEdgeOfHom
+            (X := ⟨relativeSingularSet (productOver |K.obj| Y)
+                (liftedParacompactOpensIso (TopCat.of Y) ⟨W, hW⟩).1,
+              relativeSingularSet_kanComplex _ _⟩)
+            (Y := ⟨relativeSingularSet (productOver |K.obj| X)
+                (preimageOpens p (liftedParacompactOpensIso (TopCat.of Y) ⟨W, hW⟩).1),
+              relativeSingularSet_kanComplex _ _⟩)
+            (ObjectProperty.homMk (singularPrecomp (T := |K.obj|)
+              (openPreimageMap p (liftedParacompactOpensIso (TopCat.of Y) ⟨W, hW⟩).1)))).edge) ∧
+      ∀ F : (sheavesOfSpace (ULift.{u + 1} Y) spaces.{u} : SSet.{u + 1}) ⟶ spaces.{u},
+        IsIso (homMk ((η.component
+          ((constantSheafFunctor (ULift.{u + 1} Y)).app (op ⦋0⦌) (spaces.ofKan K))).map F)) ↔
+          IsIso (homMk (b.map F)) := by
   let p' := uliftContinuousMap.{u, u + 1} p
   let ShvX : SSet.{u + 1} := sheavesOfSpace (ULift.{u + 1} X) spaces.{u}
   let ShvY : SSet.{u + 1} := sheavesOfSpace (ULift.{u + 1} Y) spaces.{u}
@@ -586,7 +638,7 @@ private theorem isIso_unit_globalSections_iff (p : C(X, Y))
   let sX : KanCat.{u} := ⟨relativeSingularSet (productOver |K.obj| X) ⊤,
     relativeSingularSet_kanComplex _ ⊤⟩
   let fTop : sY ⟶ sX := ObjectProperty.homMk (singularPrecomp (T := |K.obj|) (topPreimageMap p))
-  obtain ⟨b0, hb0⟩ := exists_sheafPrecompEdge p K
+  obtain ⟨b0, hb0, hgen0⟩ := exists_sheafPrecompEdge p K
   let b : Edge RY (gp.pushforward.app (op ⦋0⦌) RX) :=
     Edge.mk b0.edge b0.src_eq (b0.tgt_eq.trans (by rw [hp]))
   have hb : (b.map ΓY).edge = (spacesEdgeOfHom fTop).edge := hb0
@@ -674,27 +726,49 @@ private theorem isIso_unit_globalSections_iff (p : C(X, Y))
     dsimp only [eR', Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app]
     have heR : eR.inv.app (HomotopyCategory.mk RX) = 𝟙 _ := rfl
     rw [heR, Category.id_comp, hEqToIso_app]
-  have hIsoEquiv :
-      IsIso (homMk ((η.component (LY.app (op ⦋0⦌) (spaces.ofKan K))).map ΓY)) ↔
-        IsIso (homMk (b.map ΓY)) := by
-    have hComp' :
-        adjY.homEquiv (HomotopyCategory.mk (spaces.ofKan K)) (HomotopyCategory.mk RY) aY.hom ≫
-            (mapHomotopyCategory ΓY).map (homMk b) ≫ eR'.hom.app (HomotopyCategory.mk RX) =
-          adjX.homEquiv (HomotopyCategory.mk (spaces.ofKan K)) (HomotopyCategory.mk RX) aX.hom := by
-      rw [leftAdjointConstantSectionsIso_spec Y adjY K,
-        leftAdjointConstantSectionsIso_spec X adjX K, heR'_app]
-      exact hCompose
-    have hAbs := unit_square_isIso_iff adjY adjP adjX eL eR' hAdjX_homEquiv
-      (K := HomotopyCategory.mk (spaces.ofKan K))
-      (RY := HomotopyCategory.mk RY)
-      (RX := HomotopyCategory.mk RX)
-      aY aX (homMk b) hComp'
-    have hUnitEq : adjP.unit.app ((mapHomotopyCategory LY).obj
-        (HomotopyCategory.mk (spaces.ofKan K))) =
-        homMk (η.component (LY.app (op ⦋0⦌) (spaces.ofKan K))) :=
-      hadjP (LY.app (op ⦋0⦌) (spaces.ofKan K))
-    rw [hUnitEq] at hAbs
-    exact hAbs
+  have hComp' :
+      adjY.homEquiv (HomotopyCategory.mk (spaces.ofKan K)) (HomotopyCategory.mk RY) aY.hom ≫
+          (mapHomotopyCategory ΓY).map (homMk b) ≫ eR'.hom.app (HomotopyCategory.mk RX) =
+        adjX.homEquiv (HomotopyCategory.mk (spaces.ofKan K)) (HomotopyCategory.mk RX) aX.hom := by
+    rw [leftAdjointConstantSectionsIso_spec Y adjY K,
+      leftAdjointConstantSectionsIso_spec X adjX K, heR'_app]
+    exact hCompose
+  have hUnitEq : adjP.unit.app ((mapHomotopyCategory LY).obj
+      (HomotopyCategory.mk (spaces.ofKan K))) =
+      homMk (η.component (LY.app (op ⦋0⦌) (spaces.ofKan K))) :=
+    hadjP (LY.app (op ⦋0⦌) (spaces.ofKan K))
+  refine ⟨b, hb, fun W hW ↦ hgen0 W hW, fun F ↦ ?_⟩
+  have hAbs := unit_square_isIso_iff adjY adjP adjX eL eR' hAdjX_homEquiv
+    (K := HomotopyCategory.mk (spaces.ofKan K))
+    (RY := HomotopyCategory.mk RY)
+    (RX := HomotopyCategory.mk RX)
+    aY aX (homMk b) hComp' (mapHomotopyCategory F)
+  rw [hUnitEq] at hAbs
+  exact hAbs
+
+/-- **Pointwise shape-map criterion.** For any geometric morphism `gp : Shv(ULift X) ⟶ Shv(ULift Y)`
+whose pushforward is `sheafDirectImage (uliftContinuousMap p) spaces`, any unit transformation `η`
+of `gp.inverseImage ⊣ gp.pushforward`, and any Kan complex `K`, the global-sections image
+`Γ_Y(η_{L_Y K})` is an equivalence in `𝒮` if and only if `ShapeMappingTests.pre p` has a
+simplicial homotopy inverse at target `|K|`. -/
+private theorem isIso_unit_globalSections_iff (p : C(X, Y))
+    (gp : GeometricMorphism.{u, u + 1}
+      (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})
+      (sheavesOfSpace (ULift.{u + 1} Y) spaces.{u} : SSet.{u + 1}))
+    (hp : gp.pushforward = sheafDirectImage (uliftContinuousMap.{u, u + 1} p) spaces.{u})
+    (η : AdjunctionUnitTransformation gp.inverseImage gp.pushforward) (hη : η.IsUnit)
+    (K : KanCat.{u}) :
+    IsIso (homMk ((η.component
+      ((constantSheafFunctor (ULift.{u + 1} Y)).app (op ⦋0⦌) (spaces.ofKan K))).map
+        (sheafGlobalSections (ULift.{u + 1} Y) spaces.{u}))) ↔
+      HasSimplicialHomotopyInverse (ShapeMappingTests.pre (T := |K.obj|) p) := by
+  let ΓY := sheafGlobalSections (ULift.{u + 1} Y) spaces.{u}
+  let sY : KanCat.{u} := ⟨relativeSingularSet (productOver |K.obj| Y) ⊤,
+    relativeSingularSet_kanComplex _ ⊤⟩
+  let sX : KanCat.{u} := ⟨relativeSingularSet (productOver |K.obj| X) ⊤,
+    relativeSingularSet_kanComplex _ ⊤⟩
+  let fTop : sY ⟶ sX := ObjectProperty.homMk (singularPrecomp (T := |K.obj|) (topPreimageMap p))
+  obtain ⟨b, hb, -, hF⟩ := exists_unitEdge p gp hp η hη K
   -- Identify `IsIso (homMk (b.map ΓY))` with `HasSimplicialHomotopyInverse (pre p)`.
   have hTopIso : IsIso (homMk (b.map ΓY)) ↔ HasSimplicialHomotopyInverse fTop.hom := by
     constructor
@@ -710,9 +784,64 @@ private theorem isIso_unit_globalSections_iff (p : C(X, Y))
     relativeSingularSet_kanComplex _ ⊤
   have : (ShapeMappingTests.family Y |K.obj|).KanComplex := family_kanComplex Y |K.obj|
   have : (ShapeMappingTests.family X |K.obj|).KanComplex := family_kanComplex X |K.obj|
-  exact hIsoEquiv.trans (hTopIso.trans
+  exact (hF ΓY).trans (hTopIso.trans
     (hasSimplicialHomotopyInverse_iff_of_commSq_iso
       (topSectionIso Y |K.obj|) (topSectionIso X |K.obj|) (topSectionIso_pre p)))
+
+/-- **Sections of the unit over an open subset.** Let `p : X → Y` be a continuous map of
+paracompact Hausdorff spaces, let `gp` be a geometric morphism with pushforward
+`sheafDirectImage (uliftContinuousMap p) spaces`, let `η` be a unit transformation of
+`gp.inverseImage ⊣ gp.pushforward`, and let `K` be a Kan complex. For every open `Fσ` subset
+`V ⊆ Y`, the unit `η_{L_Y K}` is an equivalence on sections over `V` if and only if the
+precomposition `Map_Top(V, |K|) ⟶ Map_Top(p⁻¹ V, |K|)` along `p⁻¹ V ⟶ V` admits a simplicial
+homotopy inverse. For `V = Y` this is the pointwise criterion behind HTT Proposition 7.1.6.8; the
+general case applies it to the restriction of `p` over `V`. -/
+theorem isIso_unit_sheafEvaluation_iff (p : C(X, Y))
+    (gp : GeometricMorphism.{u, u + 1}
+      (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})
+      (sheavesOfSpace (ULift.{u + 1} Y) spaces.{u} : SSet.{u + 1}))
+    (hp : gp.pushforward = sheafDirectImage (uliftContinuousMap.{u, u + 1} p) spaces.{u})
+    (η : AdjunctionUnitTransformation gp.inverseImage gp.pushforward) (hη : η.IsUnit)
+    (K : KanCat.{u}) (V : Opens Y) (hV : (V : Set Y) ∈ paracompactOpenBasis Y) :
+    IsIso (homMk ((η.component
+      ((constantSheafFunctor (ULift.{u + 1} Y)).app (op ⦋0⦌) (spaces.ofKan K))).map
+        (sheafEvaluation spaces.{u}
+          (⟨ULift.down ⁻¹' V, V.isOpen.preimage continuous_uliftDown⟩ :
+            Opens (ULift.{u + 1} Y))))) ↔
+      HasSimplicialHomotopyInverse (ShapeMappingTests.pre (T := |K.obj|) (p.restrictPreimage V)) := by
+  let W : Opens (ULift.{u + 1} Y) := ⟨ULift.down ⁻¹' V, V.isOpen.preimage continuous_uliftDown⟩
+  have hW : W ∈ liftedParacompactOpens (TopCat.of Y) := hV
+  let V' : Opens (TopCat.of Y) := (liftedParacompactOpensIso (TopCat.of Y) ⟨W, hW⟩).1
+  let sY : KanCat.{u} := ⟨relativeSingularSet (productOver |K.obj| Y) V',
+    relativeSingularSet_kanComplex _ _⟩
+  let sX : KanCat.{u} := ⟨relativeSingularSet (productOver |K.obj| X) (preimageOpens p V'),
+    relativeSingularSet_kanComplex _ _⟩
+  let fV : sY ⟶ sX :=
+    ObjectProperty.homMk (singularPrecomp (T := |K.obj|) (openPreimageMap p V'))
+  obtain ⟨b, -, hgen, hF⟩ := exists_unitEdge p gp hp η hη K
+  have hb := hgen W hW
+  have hVIso : IsIso (homMk (b.map (sheafEvaluation spaces.{u} W))) ↔
+      HasSimplicialHomotopyInverse fV.hom := by
+    constructor
+    · intro hIso
+      exact hasSimplicialHomotopyInverse_of_isIso_homMk fV
+        (isIso_homMk_of_edge_eq _ (spacesEdgeOfHom fV) hb hIso)
+    · intro hInv
+      exact isIso_homMk_of_edge_eq (spacesEdgeOfHom fV) _ hb.symm
+        (isIso_homMk_spacesEdgeOfHom fV hInv)
+  have : (relativeSingularSet (productOver |K.obj| Y) V').KanComplex :=
+    relativeSingularSet_kanComplex _ _
+  have : (relativeSingularSet (productOver |K.obj| X) (preimageOpens p V')).KanComplex :=
+    relativeSingularSet_kanComplex _ _
+  have : (ShapeMappingTests.family V' |K.obj|).KanComplex := family_kanComplex _ _
+  have : (ShapeMappingTests.family (preimageOpens p V') |K.obj|).KanComplex :=
+    family_kanComplex _ _
+  have : (ShapeMappingTests.family V |K.obj|).KanComplex := family_kanComplex _ _
+  have : (ShapeMappingTests.family (p ⁻¹' V) |K.obj|).KanComplex := family_kanComplex _ _
+  exact (hF _).trans (hVIso.trans
+    (hasSimplicialHomotopyInverse_iff_of_commSq_iso
+      (ShapeMappingTests.sectionIso V') (ShapeMappingTests.sectionIso (preimageOpens p V'))
+      (ShapeMappingTests.sectionIso_pre (openPreimageMap p V'))))
 
 end UnitSquare
 
