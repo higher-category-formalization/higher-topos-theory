@@ -152,7 +152,11 @@ theorem loopGroupObject_forget (C : SSet.{u}) [C.Quasicategory]
     (pointedObjects C : SSet.{u}) ⟶ (pointedObjects C : SSet.{u}) :=
   loopGroupObject C hLimits ≫ (groupObjects _).ι ≫ simplicialObjectEvaluation _ 1
 
-/-- `Ωⁿ : C_* ⟶ C_*`. On `EM_n(C)` this is `π_n`: the value is an object of `EM_0(C)`. -/
+/-- The iterated loop functor `Ωⁿ : C_* ⟶ C_*`. It takes `EM_n(C)` to `EM_0(C)`. For an ∞-topos its
+restriction to `EM_n(C)` is the homotopy group functor `πₙ` of Definition 6.5.1.1 with its base
+point, see
+`IsInfinityTopos.isPointedHomotopyGroupFunctor_eilenbergMacLaneIteratedLoop` in
+`HigherToposTheory.Chapter7.HomotopyGroupBasePoint`. -/
 @[expose] def iteratedLoopObject (C : SSet.{u}) [C.Quasicategory]
     (hL : GroupoidResolution.HasZeroTruncationLimits C) (n : ℕ) :
     (pointedObjects C : SSet.{u}) ⟶ (pointedObjects C : SSet.{u}) :=

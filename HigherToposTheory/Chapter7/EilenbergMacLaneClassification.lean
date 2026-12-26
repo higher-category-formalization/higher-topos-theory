@@ -43,7 +43,8 @@ Lemma 7.2.2.10 gives `Grp(EM_0(C)) ≃ Grp(τ≤0 C) ≃ Grp(N(Disc C)) ≃ N(Gr
 Eckmann–Hilton argument gives `Grp(N(Grp D)) ≃ N(CommGrp D)` and `Grp(N(CommGrp D)) ≃ N(CommGrp D)`.
 
 HTT describes the equivalences by the homotopy groups `πₙ` of Definition 6.5.1.1. Here they are
-described by `Ωⁿ`; the comparison of the two is not part of this file.
+described by `Ωⁿ`. The two are compared, with their base points, in
+`HigherToposTheory.Chapter7.HomotopyGroupBasePoint`.
 
 The category `Disc C` has finite products
 (`ConnectivityAmbient.hasFiniteProducts_discreteObjectsCategory`). They are a parameter
