@@ -1,0 +1,41 @@
+module
+
+import HigherToposTheory
+
+-- RelativeHomotopyTriangleMaps (HTT Remark 6.5.1.5 direct identifications of i, j, δ)
+example : List Lean.Name := [
+  ``HigherToposTheory.triangleSliceEquiv,
+  ``HigherToposTheory.categoricalEquivalences_triangleSliceEquiv,
+  ``HigherToposTheory.triangleSliceEquiv_id,
+  ``HigherToposTheory.triangleRelObj,
+  ``HigherToposTheory.triangleCompObj,
+  ``HigherToposTheory.trianglePullObj,
+  ``HigherToposTheory.triangleIMap,
+  ``HigherToposTheory.triangleJMap,
+  ``HigherToposTheory.triangleδMap,
+  ``HigherToposTheory.triangleRawI,
+  ``HigherToposTheory.triangleRawJ,
+  ``HigherToposTheory.triangleRawδ,
+  ``HigherToposTheory.triangleRawδ_eq_hemisphere_restriction,
+  ``HigherToposTheory.triangleRelTruncEdge,
+  ``HigherToposTheory.triangleCompTruncEdge,
+  ``HigherToposTheory.trianglePullTruncEdge,
+  ``HigherToposTheory.triangleIMap_truncation_square,
+  ``HigherToposTheory.triangleJMap_truncation_square,
+  ``HigherToposTheory.triangleδMap_truncation_square,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.ofSeq,
+  ``HigherToposTheory.IsInfinityTopos.exists_relativeHomotopyTriangleSequence,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.iMap_truncation_square,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.eq_iMap_of_truncation_square,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.jMap_truncation_square,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.eq_jMap_of_truncation_square,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.δMap_truncation_square,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.eq_δMap_of_truncation_square,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.exists_iso,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.exists_iso_disc,
+  ``HigherToposTheory.forgetfulConeMap,
+  ``HigherToposTheory.RelativeHomotopySequence.ArrowConeBundle.rawI_eq_forgetfulConeMap,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.exists_iMap_eq_forgetfulProjection,
+  ``HigherToposTheory.RelativeHomotopySequence.RelativeHomotopySeq.exists_jMap_eq_cotensorComponentsMap,
+  ``HigherToposTheory.RelativeHomotopyTriangleSequence.exists_jMap_eq_cotensorComponentsMap]
