@@ -100,4 +100,80 @@ lemma mulLeft_liftHomotopy_chainComponent {A B : SSet.{u}} {f₀ f₁ : A ⟶ B}
 
 end simplicialCover
 
+noncomputable section
+
+/-- The chain map of a deck-equivariant morphism of simplicial covers. -/
+private def coverChainMapOfDeckMap {A B : SSet.{u}} {α : A ⟶ BG G} {β : B ⟶ BG G}
+    (f : simplicialCover α ⟶ simplicialCover β)
+    (hf : ∀ g, simplicialCover.mulLeft α g ≫ f = f ≫ simplicialCover.mulLeft β g) :
+    coverChainComplex α ⟶ coverChainComplex β :=
+  liftChainMap (SSet.chainComplexMap f coeffInt.{u}) (fun g ↦ by
+    rw [← Functor.map_comp, ← Functor.map_comp, hf g])
+
+/-- Change of endpoint along a homotopy in `BG G`, on the actual covering chains. -/
+def coverChainComplexHomotopyIso {A : SSet.{u}} {α₀ α₁ : A ⟶ BG G}
+    (H : SSet.Homotopy α₀ α₁) : coverChainComplex α₀ ≅ coverChainComplex α₁ where
+  hom := coverChainMapOfDeckMap (simplicialCover.homotopyIso H).hom
+    (simplicialCover.mulLeft_homotopyIso_hom H)
+  inv := coverChainMapOfDeckMap (simplicialCover.homotopyIso H).inv
+    (simplicialCover.mulLeft_homotopyIso_inv H)
+  hom_inv_id := by
+    ext n x
+    let F := (SSet.chainComplexFunctor AddCommGrpCat.{u}).obj coeffInt.{u}
+    let he := F.mapIso (simplicialCover.homotopyIso H)
+    exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom he.hom_inv_id n) x
+  inv_hom_id := by
+    ext n x
+    let F := (SSet.chainComplexFunctor AddCommGrpCat.{u}).obj coeffInt.{u}
+    let he := F.mapIso (simplicialCover.homotopyIso H)
+    exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom he.inv_hom_id n) x
+
+/-- The actual lifted prism induces a `ℤ[G]`-linear chain homotopy to the
+second endpoint composed with the change of cover. -/
+def coverChainComplexMap_liftHomotopy {A B : SSet.{u}} {f₀ f₁ : A ⟶ B}
+    (α : B ⟶ BG G) (H : SSet.Homotopy f₀ f₁) :
+    _root_.Homotopy (coverChainComplexMap f₀ α)
+      ((coverChainComplexHomotopyIso (simplicialCover.homotopyPostcomp H α)).hom ≫
+        coverChainComplexMap f₁ α) := by
+  let K := SSet.Homotopy.chainComplexMap (simplicialCover.liftHomotopy α H) coeffInt.{u}
+  let component (i j : ℕ) : (coverChainComplex (f₀ ≫ α)).X i ⟶
+      (coverChainComplex α).X j :=
+    liftChainHomotopyComponent
+      (actC := fun g ↦ SSet.chainComplexMap (simplicialCover.mulLeft (f₀ ≫ α) g) coeffInt.{u})
+      (actD := fun g ↦ SSet.chainComplexMap (simplicialCover.mulLeft α g) coeffInt.{u})
+      (hC1 := by simp [simplicialCover.mulLeft_one])
+      (hCmul := fun g h ↦ by simp [simplicialCover.mulLeft_mul])
+      (hD1 := by simp [simplicialCover.mulLeft_one])
+      (hDmul := fun g h ↦ by simp [simplicialCover.mulLeft_mul])
+      (K.hom i j) (fun g ↦ simplicialCover.mulLeft_liftHomotopy_chainComponent α H g i j)
+  refine { hom := component, zero := ?_, comm := ?_ }
+  · intro i j hij
+    apply ConcreteCategory.hom_ext
+    intro x
+    exact ConcreteCategory.congr_hom (K.zero i j hij) x
+  · intro i
+    apply ConcreteCategory.hom_ext
+    intro x
+    have hi := K.comm i
+    have hcomp :
+        SSet.chainComplexMap ((simplicialCover.homotopyIso
+        (simplicialCover.homotopyPostcomp H α)).hom ≫ simplicialCover.map f₁ α) coeffInt.{u} =
+        SSet.chainComplexMap (simplicialCover.homotopyIso
+          (simplicialCover.homotopyPostcomp H α)).hom coeffInt.{u} ≫
+        SSet.chainComplexMap (simplicialCover.map f₁ α) coeffInt.{u} :=
+      Functor.map_comp _ _ _
+    rw [HomologicalComplex.congr_hom hcomp i] at hi
+    exact ConcreteCategory.congr_hom hi x
+
+/-- Forgetting the group-ring structure recovers Mathlib's alternating-face
+component of the actual lifted prism. -/
+private lemma coverChainComplexMap_liftHomotopy_hom_apply {A B : SSet.{u}} {f₀ f₁ : A ⟶ B}
+    (α : B ⟶ BG G) (H : SSet.Homotopy f₀ f₁) (i j : ℕ)
+    (x : (coverChainComplex (f₀ ≫ α)).X i) :
+    (coverChainComplexMap_liftHomotopy α H).hom i j x =
+      (SSet.Homotopy.chainComplexMap (simplicialCover.liftHomotopy α H)
+        (AddCommGrpCat.of (ULift.{u} ℤ))).hom i j x := rfl
+
+end
+
 end HigherToposTheory
