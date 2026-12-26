@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.RealizedBooleanCube
 public import HigherToposTheory.Chapter1.SingularWeakEquivalences
 public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import Mathlib.AlgebraicTopology.SingularHomology.Basic
 
@@ -28,8 +29,10 @@ universe u
 
 namespace HigherToposTheory
 
-private theorem quasiIso_chainComplexMap_realizationUnit (R : AddCommGrpCat.{u}) (K : SSet.{u}) :
-    QuasiIso (SSet.chainComplexMap (sSetTopAdj.unit.app K) R) := by
+/-- A geometric weak equivalence induces a quasi-isomorphism of simplicial chains. -/
+theorem quasiIso_chainComplexMap_of_geometricWeakEquivalence (R : AddCommGrpCat.{u})
+    {K L : SSet.{u}} {f : K ⟶ L} (hf : simplicialGeometricWeakEquivalences f) :
+    QuasiIso (SSet.chainComplexMap f R) := by
   rw [quasiIso_iff]
   intro n
   rw [quasiIsoAt_iff_isIso_homologyMap]
@@ -38,15 +41,12 @@ private theorem quasiIso_chainComplexMap_realizationUnit (R : AddCommGrpCat.{u})
   have hH : anodyneExtensions.IsInvertedBy H := fun _ _ f hf ↦ by
     have := quasiIso_chainComplexMap_of_anodyneExtensions R hf
     exact (quasiIsoAt_iff_isIso_homologyMap (SSet.chainComplexMap f R) n).1 inferInstance
-  let L := Localization.lift H hH toKanHomotopyCategory
-  let e : toKanHomotopyCategory ⋙ L ≅ H := Localization.fac _ hH _
-  have := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences
-    (sSetTopAdj.unit.app K)
-    (simplicialGeometricWeakEquivalences_unit K)
-  change IsIso (H.map (sSetTopAdj.unit.app K))
-  rw [← NatIso.naturality_1 e (sSetTopAdj.unit.app K)]
-  change IsIso (e.inv.app _ ≫ L.map (toKanHomotopyCategory.map (sSetTopAdj.unit.app K)) ≫
-    e.hom.app _)
+  let F := Localization.lift H hH toKanHomotopyCategory
+  let e : toKanHomotopyCategory ⋙ F ≅ H := Localization.fac _ hH _
+  have := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences f hf
+  change IsIso (H.map f)
+  rw [← NatIso.naturality_1 e f]
+  change IsIso (e.inv.app _ ≫ F.map (toKanHomotopyCategory.map f) ≫ e.hom.app _)
   infer_instance
 
 /-- The realization–singular adjunction unit induces the natural comparison of absolute
@@ -55,7 +55,8 @@ noncomputable def simplicialHomologyIsoSingularHomology (R : AddCommGrpCat.{u}) 
     SSet.homologyFunctor R n ≅ SSet.toTop ⋙
       (AlgebraicTopology.singularHomologyFunctor AddCommGrpCat.{u} n).obj R := by
   refine NatIso.ofComponents (fun K ↦ ?_) (fun {K L} f ↦ ?_)
-  · have := quasiIso_chainComplexMap_realizationUnit R K
+  · have := quasiIso_chainComplexMap_of_geometricWeakEquivalence R
+      (simplicialGeometricWeakEquivalences_unit K)
     let f := SSet.homologyMap (sSetTopAdj.unit.app K) R n
     have hf : IsIso f :=
       (quasiIsoAt_iff_isIso_homologyMap (SSet.chainComplexMap (sSetTopAdj.unit.app K) R) n).1
@@ -132,15 +133,19 @@ theorem relativeSimplicialHomology_boundary_naturality {P Q : SSetPair.{u}} (φ 
     (P.shortExact_chainComplexShortComplex R) (Q.shortExact_chainComplexShortComplex R)
     n m (by simpa using h)
 
-private theorem quasiIso_chainComplexMap_realizationSingularPairUnit
-    (R : AddCommGrpCat.{u}) (P : SSetPair.{u}) :
-    QuasiIso (SSetPair.chainComplexMap (realizationSingularPairUnit.app P) R) :=
+/-- A map of pairs inducing geometric weak equivalences on both simplicial sets
+induces a quasi-isomorphism on relative chains. -/
+theorem quasiIso_pairChainComplexMap_of_geometricWeakEquivalences
+    (R : AddCommGrpCat.{u}) {P Q : SSetPair.{u}} (φ : P ⟶ Q)
+    (hl : simplicialGeometricWeakEquivalences φ.left)
+    (hr : simplicialGeometricWeakEquivalences φ.right) :
+    QuasiIso (SSetPair.chainComplexMap φ R) :=
   HomologicalComplex.HomologySequence.quasiIso_τ₃
-    (pairChainComplexShortComplexMap (realizationSingularPairUnit.app P) R)
+    (pairChainComplexShortComplexMap φ R)
     (P.shortExact_chainComplexShortComplex R)
-    ((realizationSingularPair.obj P).shortExact_chainComplexShortComplex R)
-    (quasiIso_chainComplexMap_realizationUnit R P.left)
-    (quasiIso_chainComplexMap_realizationUnit R P.right)
+    (Q.shortExact_chainComplexShortComplex R)
+    (quasiIso_chainComplexMap_of_geometricWeakEquivalence R hl)
+    (quasiIso_chainComplexMap_of_geometricWeakEquivalence R hr)
 
 /-- The comparison of relative simplicial homology with singular homology of the realized
 pair, induced by the realization–singular unit. -/
@@ -148,7 +153,10 @@ noncomputable def relativeSimplicialHomologyIsoSingularHomology (R : AddCommGrpC
     SSetPair.homologyFunctor R n ≅ realizationSingularPair ⋙ SSetPair.homologyFunctor R n := by
   let α := Functor.whiskerRight realizationSingularPairUnit (SSetPair.homologyFunctor R n)
   have h (P : SSetPair.{u}) : IsIso (α.app P) := by
-    have := quasiIso_chainComplexMap_realizationSingularPairUnit R P
+    have := quasiIso_pairChainComplexMap_of_geometricWeakEquivalences R
+      (realizationSingularPairUnit.app P)
+      (simplicialGeometricWeakEquivalences_unit P.left)
+      (simplicialGeometricWeakEquivalences_unit P.right)
     exact (quasiIsoAt_iff_isIso_homologyMap _ n).1 inferInstance
   haveI : IsIso α := (NatTrans.isIso_iff_isIso_app α).2 h
   exact asIso α

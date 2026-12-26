@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter5.RealizedDiskAttachment
+import HigherToposTheory.Chapter5.SingularDiskAttachment
 
 /-!
 # Two realized intervals attached along their endpoints
@@ -47,5 +47,11 @@ example (x : toTop.obj (Δ[1] : SSet.{u})) :
       RelativeDiskAttachment.cell intervalDisks (ULift.up false) x :=
   ConcreteCategory.congr_hom
     (RelativeDiskAttachment.realizeComparison_cell intervalDisks (ULift.up false)) x
+
+example :
+    RelativeDiskAttachment.simplicialCellPair intervalDisks (ULift.up false) ≫
+        RelativeDiskAttachment.singularComparison intervalDisks =
+      RelativeDiskAttachment.characteristicSingularPairMap intervalDisks (ULift.up false) :=
+  RelativeDiskAttachment.simplicialCellPair_singularComparison intervalDisks (ULift.up false)
 
 end HigherToposTheory
