@@ -1,3 +1,5 @@
+module
+
 import HigherToposTheory.Chapter5.WallCoverRelativeHomology
 
 open CategoryTheory SSet
@@ -18,5 +20,16 @@ example : liftedAttachmentCellClass disks α false ≠ liftedAttachmentCellClass
   obtain ⟨basis, hb⟩ := exists_basis_liftedAttachmentHomology disks α
   rw [← hb false, ← hb true]
   exact fun h ↦ Bool.false_ne_true (basis.injective h)
+
+example :
+    let e := coverNormalizedRelativeIntegralHomologyIso (simplicialAttachmentPair disks) α 2
+    e.hom (liftedAttachmentCellClass disks α false) ≠
+      e.hom (liftedAttachmentCellClass disks α true) := by
+  dsimp only
+  intro h
+  have h' := (coverNormalizedRelativeIntegralHomologyIso
+    (simplicialAttachmentPair disks) α 2).addCommGroupIsoToAddEquiv.injective h
+  obtain ⟨basis, hb⟩ := exists_basis_liftedAttachmentHomology disks α
+  exact Bool.false_ne_true (basis.injective ((hb false).trans (h'.trans (hb true).symm)))
 
 end HigherToposTheory.RelativeDiskAttachment

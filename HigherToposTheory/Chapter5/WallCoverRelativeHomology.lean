@@ -13,6 +13,8 @@ import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 The normalized cover inclusion sends each old generator to the same
 generator in the attachment. Its cokernel is free on the actual new top
 simplices, with one chosen lift of every disk as a group-ring generator.
+The underlying integral homology is the relative homology of the covered
+simplicial pair.
 -/
 
 public section
@@ -37,6 +39,46 @@ abbrev coverNormalizedRelative (P : SSetPair.{u}) (α : P.right ⟶ BG G) :
 
 private abbrev coverNormalizedRelativeπ (P : SSetPair.{u}) (α : P.right ⟶ BG G) :=
   cokernel.π (coverNormalizedChainComplexMap P.hom α)
+
+private abbrev forgetCoverModule (G : Type u) [Group G] :=
+  forget₂ (ModuleCat.{u} (MonoidAlgebra ℤ G)) AddCommGrpCat.{u}
+
+private abbrev forgetCoverComplex (G : Type u) [Group G] :=
+  (forgetCoverModule G).mapHomologicalComplex (ComplexShape.down ℕ)
+
+private def coverNormalizedUnderlyingIso {S : SSet.{u}} (α : S ⟶ BG G) :
+    (forgetCoverComplex G).obj (coverNormalizedChainComplex α) ≅
+      (simplicialCover α).normalizedChainComplex coeffInt.{u} :=
+  HomologicalComplex.Hom.isoOfComponents (fun _ ↦ Iso.refl _) (fun i j _ ↦ by
+    ext x
+    rfl)
+
+private theorem coverNormalizedUnderlyingIso_naturality {S T : SSet.{u}}
+    (f : S ⟶ T) (α : T ⟶ BG G) :
+    (forgetCoverComplex G).map (coverNormalizedChainComplexMap f α) ≫
+        (coverNormalizedUnderlyingIso α).hom =
+      (coverNormalizedUnderlyingIso (f ≫ α)).hom ≫
+        SSet.normalizedChainComplexMap (simplicialCover.map f α) coeffInt.{u} := by
+  ext n x
+  rfl
+
+private def coverNormalizedRelativeUnderlyingIso (P : SSetPair.{u}) (α : P.right ⟶ BG G) :
+    (forgetCoverComplex G).obj (coverNormalizedRelative P α) ≅
+      (coveredAttachmentPair P α).normalizedRelative coeffInt.{u} :=
+  PreservesCokernel.iso (forgetCoverComplex G) (coverNormalizedChainComplexMap P.hom α) ≪≫
+    cokernel.mapIso _ _ (coverNormalizedUnderlyingIso (P.hom ≫ α))
+      (coverNormalizedUnderlyingIso α) (coverNormalizedUnderlyingIso_naturality P.hom α)
+
+/-- Forgetting the group-ring action on relative cover homology yields the
+integral relative simplicial homology of the actual covered pair. -/
+def coverNormalizedRelativeIntegralHomologyIso (P : SSetPair.{u}) (α : P.right ⟶ BG G)
+    (n : ℕ) :
+    (forget₂ (ModuleCat.{u} (MonoidAlgebra ℤ G)) AddCommGrpCat.{u}).obj
+        ((coverNormalizedRelative P α).homology n) ≅
+      (coveredAttachmentPair P α).homology (AddCommGrpCat.of (ULift.{u} ℤ)) n :=
+  (((coverNormalizedRelative P α).sc n).mapHomologyIso (forgetCoverModule G)).symm ≪≫
+    (homologyFunctor _ _ n).mapIso (coverNormalizedRelativeUnderlyingIso P α) ≪≫
+    (asIso (homologyMap ((coveredAttachmentPair P α).toNormalizedRelative coeffInt.{u}) n)).symm
 
 private theorem degreeEquiv_symm_single_one {S : SSet.{u}} (α : S ⟶ BG G)
     (k : ℕ) (x : S.nonDegenerate k) :
