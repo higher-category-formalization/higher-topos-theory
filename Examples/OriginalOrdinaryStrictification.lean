@@ -1,0 +1,92 @@
+module
+
+import HigherToposTheory.Chapter4.OriginalOrdinaryStrictification
+import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
+import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
+import HigherToposTheory.Chapter1.SpacesComponents
+
+/-!
+A nonconstant walking span can be strictified from its original simplicial
+diagram. The ordinary projective Kan model supplies exactly the required
+terminal replacement on the constructed strict output.
+-/
+
+open CategoryTheory Limits HomotopicalAlgebra MonoidalClosed MorphismProperty SSet
+open HigherToposTheory HigherToposTheory.OrdinaryCofibrantStrictification
+open HigherToposTheory.OriginalOrdinaryStrictification
+
+namespace HigherToposTheory.Examples.OriginalOrdinaryStrictification
+
+noncomputable section
+
+local instance : ModelCategory SSet.{0} := kanQuillenModelCategory
+local instance (priority := 2000) : EnrichedCategory SSet.{0} SSet.{0} := enrichedCategorySelf _
+local instance (priority := 2000) : EnrichedOrdinaryCategory SSet.{0} SSet.{0} :=
+  enrichedOrdinaryCategorySelf _
+
+private abbrev Point : SSet.{0} := (SimplicialObject.const (Type 0)).obj PUnit
+private abbrev Two : SSet.{0} := (SimplicialObject.const (Type 0)).obj Bool
+
+private def leg (b : Bool) : Point ⟶ Two where
+  app _ := ↾fun _ ↦ b
+  naturality _ _ _ := rfl
+
+private abbrev spanDiagram (b : Bool) := span (leg b) (𝟙 Point)
+
+private theorem bifibrantValues (b : Bool) (x : WalkingSpan) :
+    IsCofibrant ((spanDiagram b).obj x) ∧ IsFibrant ((spanDiagram b).obj x) := by
+  refine ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance, ?_⟩
+  cases x with
+  | none => exact (inferInstance : IsFibrant Point)
+  | some j =>
+    cases j
+    · exact (inferInstance : IsFibrant Two)
+    · exact (inferInstance : IsFibrant Point)
+
+private abbrev original (b : Bool) :=
+  bifibrantDiagramNerve (pointwiseBifibrantDiagram (spanDiagram b) (bifibrantValues b))
+
+private theorem modelCompatible : IsSimplicialModelCategory.{0} SSet.{0} := by
+  apply isEnrichedModelCategory_iff_isSimplicialModelCategory.1
+  let := kanQuillen_isMonoidalModelCategory.{0}
+  exact isEnrichedModelCategory_iff_exists.2
+    ⟨⟨kanEnrichedCotensors⟩, kanEnrichedTensors, kanEnrichedTensors_isModelCompatible⟩
+
+private theorem compatibleReplacement (b : Bool) :
+    HasCompatibleReplacement (cofibrantStrictification modelCompatible (original b)) := by
+  let G₀ := (cofibrantStrictification modelCompatible (original b)).strict
+  let : ModelCategory (WalkingSpan ⥤ SSet.{0}) := projectiveKanQuillenModelCategory WalkingSpan
+  let d := factorizationData (trivialCofibrations (WalkingSpan ⥤ SSet.{0}))
+    (fibrations (WalkingSpan ⥤ SSet.{0})) (terminal.from G₀)
+  have hf : projectiveFibrations WalkingSpan SSet.{0} d.p := by
+    rw [← projectiveKanQuillenModelCategory_fibrations]
+    exact d.hp
+  have hc : projectiveCofibrations WalkingSpan SSet.{0} d.i := by
+    rw [← projectiveKanQuillenModelCategory_cofibrations]
+    exact d.hi.1
+  have hw : diagramWeakEquivalences WalkingSpan SSet.{0} d.i := by
+    rw [← projectiveKanQuillenModelCategory_weakEquivalences]
+    exact d.hi.2
+  have hi : injectiveCofibrations WalkingSpan SSet.{0} d.i :=
+    projectiveCofibrations_le_injectiveCofibrations _ hc
+  refine ⟨d.Z, d.i, fun j ↦ ?_, fun j ↦ ⟨hi j, hw j⟩⟩
+  exact (isFibrant_iff_of_isTerminal (d.p.app j)
+    (terminalIsTerminal.isTerminalObj ((evaluation WalkingSpan SSet.{0}).obj j) _)).2
+    ((fibration_iff _).2 (hf j))
+
+/-- The original diagram of the walking span has a strict representative
+in the same bifibrant nerve. The two original values have distinct
+component sets. -/
+theorem walkingSpan_has_strictRepresentative (b : Bool) :
+    (∃ (G : WalkingSpan ⥤ SSet.{0}) (hG : ∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j)),
+      AreHomotopic (original b) (bifibrantDiagramNerve (pointwiseBifibrantDiagram G hG))) ∧
+      IsEmpty ((spanDiagram b).obj WalkingSpan.left ≅ (spanDiagram b).obj WalkingSpan.zero) := by
+  refine ⟨exists_strict_of_compatibleReplacement modelCompatible (original b) (compatibleReplacement b),
+    ⟨fun e ↦ ?_⟩⟩
+  let h : Bool ≃ PUnit := (π₀DiscreteKanEquiv Bool).symm.trans
+    ((π₀Functor.mapIso e).toEquiv.trans (π₀DiscreteKanEquiv PUnit))
+  exact Bool.false_ne_true (h.injective (Subsingleton.elim (h false) (h true)))
+
+end
+
+end HigherToposTheory.Examples.OriginalOrdinaryStrictification
