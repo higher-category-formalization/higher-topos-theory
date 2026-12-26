@@ -2,15 +2,13 @@ module
 
 public import HigherToposTheory.Chapter5.WallDiskClasses
 public import HigherToposTheory.Chapter5.WallProjectedDisks
+public import HigherToposTheory.Chapter5.WallCoverRelativeHomology
 
 import all HigherToposTheory.Chapter5.RealizationHomology
 import all HigherToposTheory.Chapter5.RealizedRelativeDisk
 import all HigherToposTheory.Chapter5.SimplicialCoveringHomology
 import all HigherToposTheory.Chapter5.SimplicialCoverMappingCylinder
 import all HigherToposTheory.Chapter5.WallProjectedDisks
-import HigherToposTheory.Chapter5.NormalizedSimplicialPairs
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Finite oriented disk choices in a covered mapping cylinder
@@ -74,45 +72,24 @@ theorem liftedDiskClass_surjective (m : ℕ) (hm : 0 < m)
     q.adjoint integralCoefficients.{u} (m + 1) _) = y
   exact (congrArg (fun x ↦ E.inv x) hq).trans (ConcreteCategory.congr_hom E.hom_inv_id y)
 
-private abbrev forgetGroupRing (G : Type u) [Group G] :=
-  forget₂ (ModuleCat.{u} (MonoidAlgebra ℤ G)) AddCommGrpCat.{u}
-
 /-- The normalized group-ring relative chains of the actual covered cylinder pair. -/
 abbrev liftedCylinderRelativeChains :=
-  cokernel (coverNormalizedChainComplexMap (cylLeft f) (cylProj f ≫ α))
+  RelativeDiskAttachment.coverNormalizedRelative (mappingCylinderPair f) (cylProj f ≫ α)
 
-private def forgetNormalizedCover {S : SSet.{u}} (β : S ⟶ BG G) :
-    ((forgetGroupRing G).mapHomologicalComplex (ComplexShape.down ℕ)).obj
-        (coverNormalizedChainComplex β) ≅
-      (simplicialCover β).normalizedChainComplex integralCoefficients.{u} :=
-  HomologicalComplex.Hom.isoOfComponents (fun _ ↦ Iso.refl _) (fun _ _ _ ↦ by
-    ext x
-    rfl)
-
-private theorem forgetNormalizedCover_naturality {S T : SSet.{u}} (g : S ⟶ T) (β : T ⟶ BG G) :
-    ((forgetGroupRing G).mapHomologicalComplex (ComplexShape.down ℕ)).map
-          (coverNormalizedChainComplexMap g β) ≫ (forgetNormalizedCover β).hom =
-      (forgetNormalizedCover (g ≫ β)).hom ≫
-        SSet.normalizedChainComplexMap (map g β) integralCoefficients.{u} := by
-  ext i x
-  rfl
-
-private def forgetRelativeCover {S T : SSet.{u}} (g : S ⟶ T) [Mono g]
-    (β : T ⟶ BG G) {γ : S ⟶ BG G} (h : g ≫ β = γ) :
-    ((forgetGroupRing G).mapHomologicalComplex (ComplexShape.down ℕ)).obj
-        (cokernel (coverNormalizedChainComplexMap g β)) ≅
-      (SSetPair.of (mapOver g h)).normalizedRelative integralCoefficients.{u} := by
-  subst γ
-  let R := integralCoefficients.{u}
-  let F := (forgetGroupRing G).mapHomologicalComplex (ComplexShape.down ℕ)
-  let i := coverNormalizedChainComplexMap g β
-  have hi : map g β = mapOver g (rfl : g ≫ β = g ≫ β) := by
-    ext n x
-    rfl
-  exact PreservesCokernel.iso F i ≪≫
-    cokernel.mapIso _ _ (forgetNormalizedCover (g ≫ β)) (forgetNormalizedCover β)
-      (forgetNormalizedCover_naturality g β) ≪≫
-    eqToIso (congrArg (fun k ↦ cokernel (SSet.normalizedChainComplexMap k R)) hi)
+private theorem coveredCylinderPair_eq_liftedMappingCylinderPair :
+    RelativeDiskAttachment.coveredAttachmentPair (mappingCylinderPair f) (cylProj f ≫ α) =
+      liftedMappingCylinderPair f α := by
+  have pairOf_mapOver {S T : SSet.{u}} (i : S ⟶ T) [Mono i]
+      {β : S ⟶ BG G} {γ : T ⟶ BG G} (h : i ≫ γ = β) :
+      RelativeDiskAttachment.coveredAttachmentPair (SSetPair.of i) γ =
+        SSetPair.of (mapOver i h) := by
+    subst β
+    have hi : map i γ = mapOver i rfl := by
+      ext k x
+      exact (mapOver_app i rfl k x).symm
+    unfold RelativeDiskAttachment.coveredAttachmentPair
+    congr
+  exact pairOf_mapOver (cylLeft f) (cylinderLeft_over f α)
 
 /-- The underlying integral relative homology of the actual normalized group-ring
 quotient is the integral homology of the realized singular pair of the lift.
@@ -121,19 +98,13 @@ def liftedCylinderRelativeHomologyIso (d : ℕ) :
     (forget₂ (ModuleCat.{u} (MonoidAlgebra ℤ G)) AddCommGrpCat.{u}).obj
         ((liftedCylinderRelativeChains f α).homology d) ≅
       (realizationSingularPair.obj (liftedMappingCylinderPair f α)).homology
-        (AddCommGrpCat.of (ULift.{u} ℤ)) d := by
-  let U := forgetGroupRing G
-  let F := U.mapHomologicalComplex (ComplexShape.down ℕ)
-  let C := liftedCylinderRelativeChains f α
-  let P := liftedMappingCylinderPair f α
-  let R := integralCoefficients.{u}
-  let e : F.obj C ≅ P.normalizedRelative R :=
-    forgetRelativeCover (cylLeft f) (cylProj f ≫ α) (cylinderLeft_over f α)
-  let h : U.obj (C.homology d) ≅ (F.obj C).homology d :=
-    ((C.sc d).mapHomologyIso U).symm
-  let hn := asIso (HomologicalComplex.homologyMap (P.toNormalizedRelative R) d)
-  exact h ≪≫ (HomologicalComplex.homologyFunctor _ _ d).mapIso e ≪≫ hn.symm ≪≫
-    (relativeSimplicialHomologyIsoSingularHomology R d).app P
+        (AddCommGrpCat.of (ULift.{u} ℤ)) d :=
+  RelativeDiskAttachment.coverNormalizedRelativeIntegralHomologyIso (mappingCylinderPair f)
+      (cylProj f ≫ α) d ≪≫
+    (SSetPair.homologyFunctor integralCoefficients.{u} d).mapIso
+      (eqToIso (coveredCylinderPair_eq_liftedMappingCylinderPair f α)) ≪≫
+    (relativeSimplicialHomologyIsoSingularHomology integralCoefficients.{u} d).app
+      (liftedMappingCylinderPair f α)
 
 /-- Choose actual lifted disks for a finite list of group-ring relative classes
 and project them to the original map. In particular, if the list generates,
