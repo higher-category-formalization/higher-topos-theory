@@ -1,6 +1,7 @@
 module
 
-import HigherToposTheory.Chapter4.OrdinaryCofibrantStrictification
+import HigherToposTheory.Chapter4.WeightedStrictificationLifting
+import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter1.SimplicialGeometricComponents
@@ -64,6 +65,48 @@ theorem strictValues_differ (b : Bool) :
     (π₀DiscreteKanEquiv Bool).symm.trans ((compareComponents b WalkingSpan.left).trans
       ((π₀Functor.mapIso e).toEquiv.trans ((compareComponents b WalkingSpan.zero).symm.trans
         (π₀DiscreteKanEquiv PUnit))))
+  exact Bool.false_ne_true (h.injective (Subsingleton.elim (h false) (h true)))
+
+/-- The natural lifting test applies to a product cover of the strict walking
+span. Its covering diagram still has different component sets at the left
+endpoint and the apex. -/
+theorem strictLift_has_moving_cover (b : Bool) :
+    ∃ (Q : WalkingSpan ⥤ SSet.{0}) (q : Q ⟶ (result b).strict)
+      (l : (result b).strict ⟶ Q),
+      l ≫ q = 𝟙 _ ∧ IsEmpty (Q.obj WalkingSpan.left ≅ Q.obj WalkingSpan.zero) := by
+  let d := MorphismProperty.factorizationData (cofibrations SSet.{0})
+    (trivialFibrations SSet.{0}) (terminal.from Two)
+  let Y := (result b).strict
+  let Q : WalkingSpan ⥤ SSet.{0} :=
+    { obj := fun j ↦ Y.obj j ⨯ d.Z
+      map := fun f ↦ prod.map (Y.map f) (𝟙 d.Z)
+      map_id := fun j ↦ by rw [Y.map_id, prod.map_id_id]
+      map_comp := fun f g ↦ by
+        apply prod.hom_ext <;> simp [Y.map_comp] }
+  let q : Q ⟶ Y :=
+    { app := fun _ ↦ prod.fst
+      naturality := fun _ _ _ ↦ prod.map_fst _ _ }
+  have hq (j : WalkingSpan) : trivialFibrations SSet.{0} (q.app j) := by
+    have hd : d.p = terminal.from d.Z := terminal.hom_ext _ _
+    exact (trivialFibrations SSet.{0}).of_isPullback
+      (IsPullback.of_hasBinaryProduct' (Y.obj j) d.Z).flip (hd ▸ d.hp)
+  obtain ⟨l, hl⟩ := strictification_exists_lift kanEnrichedTensors kanEnrichedCotensors
+    kanEnrichedTensors_isModelCompatible (coherent b)
+    (fun _ ↦ (SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance) q
+    (fun j x ↦ by
+      let := (SSet.modelCategoryQuillen.cofibration_iff _).2
+        (inferInstance : Mono (initial.to ((coherent b).toEnrichedFunctor.obj x)))
+      let := ((mem_trivialFibrations_iff _).1 (hq j)).1
+      let := ((mem_trivialFibrations_iff _).1 (hq j)).2
+      exact EnrichedChunkPathObject.post_trivialFibration kanEnrichedTensors kanEnrichedCotensors
+        kanEnrichedTensors_isModelCompatible _ (q.app j)) (𝟙 Y)
+  refine ⟨Q, q, l, hl, ⟨fun e ↦ ?_⟩⟩
+  let components (j : WalkingSpan) :=
+    (componentsEquiv (q.app j) ((mem_trivialFibrations_iff _).1 (hq j)).2).trans
+      (compareComponents b j).symm
+  let h : Bool ≃ PUnit := (π₀DiscreteKanEquiv Bool).symm.trans
+    ((components WalkingSpan.left).symm.trans ((π₀Functor.mapIso e).toEquiv.trans
+      ((components WalkingSpan.zero).trans (π₀DiscreteKanEquiv PUnit))))
   exact Bool.false_ne_true (h.injective (Subsingleton.elim (h false) (h true)))
 
 end
