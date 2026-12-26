@@ -3,6 +3,8 @@ module
 public import HigherToposTheory.Chapter4.OrdinaryCofibrantStrictification
 import all HigherToposTheory.Chapter4.SimplicialWeightedDiagramColimit
 import all HigherToposTheory.Chapter4.DiscreteIndexEnrichedDiagrams
+import HigherToposTheory.Chapter4.EnrichedChunkPathObject
+import Mathlib.AlgebraicTopology.ModelCategory.Instances
 import Mathlib.CategoryTheory.Adjunction.Whiskering
 
 /-!
@@ -34,7 +36,6 @@ variable {I : Type u} [SmallCategory I] {A : Type a} [Category.{h} A] [ModelCate
   [EnrichedOrdinaryCategory SSet.{u} A]
 
 local notation "Src" => coherentRealization.obj (nerve I)
-local notation "Dst" => discreteSimplicialCategory (Cat.of I)
 local notation "Psh" => SimplicialPresheafCategory Src
 
 local instance (priority := 2000) : EnrichedOrdinaryCategory SSet.{u} SSet.{u} :=
@@ -95,6 +96,95 @@ theorem strictification_exists_lift [HasColimitsOfSize.{u, u} A]
   refine ⟨eqToHom e ≫ l, ?_⟩
   rw [Category.assoc, hl]
   simp [θ]
+
+/-- Over a pointwise weak fibrant replacement, a pointwise weak cover with
+fibrant values needs only the fibration test on the original mapping spaces.
+The lift to the cover is pointwise a weak equivalence. -/
+theorem strictification_exists_weak_lift [HasColimitsOfSize.{u, u} A]
+    (T : EnrichedTensors SSet.{u} A) (R : EnrichedCotensors SSet.{u} A) (hT : T.IsModelCompatible)
+    (F : EnrichedFunctorCategory SSet.{u} Src A)
+    (hF : ∀ x, IsCofibrant (F.toEnrichedFunctor.obj x))
+    {Q Y : I ⥤ A} (q : Q ⟶ Y)
+    (hQ : ∀ j, IsFibrant (Q.obj j)) (hY : ∀ j, IsFibrant (Y.obj j))
+    (hq : ∀ j, WeakEquivalence (q.app j))
+    (hmap : ∀ j x, Fibration
+      (eHomWhiskerLeft SSet.{u} (F.toEnrichedFunctor.obj x) (q.app j)))
+    (η : (strictification T R hT F hF).strict ⟶ Y)
+    (hη : ∀ j, WeakEquivalence (η.app j)) :
+    ∃ l : (strictification T R hT F hF).strict ⟶ Q,
+      l ≫ q = η ∧ ∀ j, WeakEquivalence (l.app j) := by
+  let weights := resolution I
+  let := weights.model
+  let adj := isQuillenAdjunction T F.toEnrichedFunctor R hT hF
+    weights.model weights.fibrations_eq weights.weakEquivalences_eq
+  have htriv (j : I) (x : Src) : trivialFibrations SSet.{u}
+      (eHomWhiskerLeft SSet.{u} (F.toEnrichedFunctor.obj x) (q.app j)) := by
+    refine ⟨(fibration_iff _).1 (hmap j x), ?_⟩
+    let := hQ j
+    let := hY j
+    let := hq j
+    let := adj.map_fibrant_weakEquivalence (q.app j)
+    have hx := (weights.weakEquivalences_eq ▸
+      mem_weakEquivalences ((right F.toEnrichedFunctor).map (q.app j))) (Opposite.op x)
+    simpa only [right_map_component F.toEnrichedFunctor, Opposite.unop_op] using hx
+  obtain ⟨l, hl⟩ := strictification_exists_lift T R hT F hF q htriv η
+  refine ⟨l, hl, fun j ↦ ?_⟩
+  let := hq j
+  let := hη j
+  exact weakEquivalence_of_postcomp_of_fac (congrArg (fun s ↦ s.app j) hl)
+
+/-- A pointwise weak map from a fibrant diagram gives a weak lift after
+factoring its graph as a pointwise weak equivalence and fibration. This
+uses only one instance of fibration-category factorization on strict diagrams. -/
+theorem strictification_exists_weak_lift_of_graphFactorization [HasColimitsOfSize.{u, u} A]
+    (T : EnrichedTensors SSet.{u} A) (R : EnrichedCotensors SSet.{u} A) (hT : T.IsModelCompatible)
+    (F : EnrichedFunctorCategory SSet.{u} Src A)
+    (hF : ∀ x, IsCofibrant (F.toEnrichedFunctor.obj x))
+    {Q Y P : I ⥤ A} (q : Q ⟶ Y)
+    (hQ : ∀ j, IsFibrant (Q.obj j))
+    (hq : ∀ j, WeakEquivalence (q.app j))
+    (i : Q ⟶ P) (p : P ⟶ Q ⨯ Y) (hfac : i ≫ p = prod.lift (𝟙 Q) q)
+    (hi : ∀ j, WeakEquivalence (i.app j)) (hp : ∀ j, Fibration (p.app j))
+    (η : (strictification T R hT F hF).strict ⟶ Y)
+    (hη : ∀ j, WeakEquivalence (η.app j)) :
+    ∃ l : (strictification T R hT F hF).strict ⟶ Q, ∀ j, WeakEquivalence (l.app j) := by
+  let p₁ := p ≫ prod.fst
+  let p₂ := p ≫ prod.snd
+  have h₁ : i ≫ p₁ = 𝟙 Q := by simp [p₁, ← Category.assoc, hfac]
+  have h₂ : i ≫ p₂ = q := by simp [p₂, ← Category.assoc, hfac]
+  have h₁w (j : I) : WeakEquivalence (p₁.app j) := by
+    let := hi j
+    exact weakEquivalence_of_precomp_of_fac (congrArg (fun α ↦ α.app j) h₁)
+  have h₂w (j : I) : WeakEquivalence (p₂.app j) := by
+    let := hi j
+    let := hq j
+    exact weakEquivalence_of_precomp_of_fac (congrArg (fun α ↦ α.app j) h₂)
+  have h₂f (j : I) : Fibration (p₂.app j) := by
+    let E := (CategoryTheory.evaluation I A).obj j
+    have hterm := terminalIsTerminal.isTerminalObj E (⊤_ (I ⥤ A))
+    let square := (IsPullback.of_hasBinaryProduct' Q Y).map E
+    have htermFib : Fibration ((terminal.from Q).app j) :=
+      (isFibrant_iff_of_isTerminal _ hterm).1 (hQ j)
+    let : Fibration ((prod.snd : Q ⨯ Y ⟶ Y).app j) :=
+      (fibration_iff _).2 ((fibrations A).of_isPullback square ((fibration_iff _).1 htermFib))
+    let := hp j
+    change Fibration (p.app j ≫ (prod.snd : Q ⨯ Y ⟶ Y).app j)
+    infer_instance
+  have htest (j : I) (x : Src) : trivialFibrations SSet.{u}
+      (eHomWhiskerLeft SSet.{u} (F.toEnrichedFunctor.obj x) (p₂.app j)) := by
+    let := hF x
+    let := h₂w j
+    let := h₂f j
+    exact EnrichedChunkPathObject.post_trivialFibration T R hT _ (p₂.app j)
+  obtain ⟨l, hl⟩ := strictification_exists_lift T R hT F hF p₂ htest η
+  refine ⟨l ≫ p₁, fun j ↦ ?_⟩
+  let := h₂w j
+  let := hη j
+  let : WeakEquivalence (l.app j) :=
+    weakEquivalence_of_postcomp_of_fac (congrArg (fun α ↦ α.app j) hl)
+  let := h₁w j
+  change WeakEquivalence (l.app j ≫ p₁.app j)
+  infer_instance
 
 end
 

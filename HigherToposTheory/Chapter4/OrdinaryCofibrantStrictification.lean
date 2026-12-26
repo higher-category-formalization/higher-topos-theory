@@ -150,6 +150,35 @@ the source weight construction. -/
   ∃ (G : I ⥤ A) (i : r.strict ⟶ G),
     (∀ j, IsFibrant (G.obj j)) ∧ (∀ j, trivialCofibrations A (i.app j))
 
+/-- A pointwise weak equivalence into a strict fibrant diagram extends the
+span and allows its apex to be made pointwise bifibrant. -/
+theorem Result.exists_bifibrantSpan_of_weakReplacement
+    {F : EnrichedFunctorCategory SSet.{u} Src A} (r : Result F)
+    (T : EnrichedTensors SSet.{u} A)
+    (hA : PullbackComparisonModelAxiom (eHomFunctor SSet.{u} A))
+    (hF : ∀ x, IsFibrant (F.toEnrichedFunctor.obj x))
+    {G : I ⥤ A} (i : r.strict ⟶ G)
+    (hG : ∀ j, IsFibrant (G.obj j)) (hi : ∀ j, WeakEquivalence (i.app j)) :
+    ∃ (s : CofibrantSpan F ((restriction A (coherentRealizationOrdinaryAugmentation I)).obj
+        (EnrichedFunctorCategory.of (DiscreteIndex.enrich G)))),
+      ∀ x, IsFibrant (s.apex.toEnrichedFunctor.obj x) := by
+  let q := coherentRealizationOrdinaryAugmentation I
+  let i' := (restriction A q).map (DiscreteIndex.enrichTransformation i)
+  let s : CofibrantSpan F ((restriction A q).obj
+      (EnrichedFunctorCategory.of (DiscreteIndex.enrich G))) :=
+    { apex := r.span.apex
+      left := r.span.left
+      right := r.span.right ≫ i'
+      cofibrant_apex := r.span.cofibrant_apex
+      weak_left := r.span.weak_left
+      weak_right := fun x ↦ by
+        have := r.span.weak_right x
+        dsimp only [i']
+        rw [component_comp, restriction_map_component, DiscreteIndex.enrichTransformation_component]
+        let := hi (q.obj x)
+        infer_instance }
+  exact s.exists_pointwiseBifibrant T hA hF (fun x ↦ hG (q.obj x))
+
 /-- Compatible replacement gives a pointwise bifibrant strict diagram, with
 a span whose two legs are enriched natural and pointwise weak equivalences. -/
 theorem Result.exists_bifibrantSpan
@@ -164,23 +193,9 @@ theorem Result.exists_bifibrantSpan
         (EnrichedFunctorCategory.of (DiscreteIndex.enrich G)))),
       ∀ x, IsFibrant (s.apex.toEnrichedFunctor.obj x) := by
   obtain ⟨G, i, hfib, hi⟩ := hr
-  let q := coherentRealizationOrdinaryAugmentation I
-  let i' := (restriction A q).map (DiscreteIndex.enrichTransformation i)
-  let s : CofibrantSpan F ((restriction A q).obj
-      (EnrichedFunctorCategory.of (DiscreteIndex.enrich G))) :=
-    { apex := r.span.apex
-      left := r.span.left
-      right := r.span.right ≫ i'
-      cofibrant_apex := r.span.cofibrant_apex
-      weak_left := r.span.weak_left
-      weak_right := fun x ↦ by
-        have := r.span.weak_right x
-        dsimp only [i']
-        rw [component_comp, restriction_map_component, DiscreteIndex.enrichTransformation_component]
-        let := ((mem_trivialCofibrations_iff _).1 (hi (q.obj x))).2
-        infer_instance }
-  refine ⟨G, fun j ↦ ⟨?_, hfib j⟩, s.exists_pointwiseBifibrant T hA hF
-    (fun x ↦ hfib (q.obj x))⟩
+  refine ⟨G, fun j ↦ ⟨?_, hfib j⟩,
+    r.exists_bifibrantSpan_of_weakReplacement T hA hF i hfib
+      (fun j ↦ ((mem_trivialCofibrations_iff _).1 (hi j)).2)⟩
   let := r.cofibrant j
   let := ((mem_trivialCofibrations_iff _).1 (hi j)).1
   exact isCofibrant_of_cofibration (i.app j)

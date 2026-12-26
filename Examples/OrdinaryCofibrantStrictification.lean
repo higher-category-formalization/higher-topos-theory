@@ -3,6 +3,7 @@ module
 import HigherToposTheory.Chapter4.WeightedStrictificationLifting
 import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
+import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
 import HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 
@@ -67,16 +68,11 @@ theorem strictValues_differ (b : Bool) :
         (π₀DiscreteKanEquiv PUnit))))
   exact Bool.false_ne_true (h.injective (Subsingleton.elim (h false) (h true)))
 
-/-- The natural lifting test applies to a product cover of the strict walking
-span. Its covering diagram still has different component sets at the left
-endpoint and the apex. -/
-theorem strictLift_has_moving_cover (b : Bool) :
-    ∃ (Q : WalkingSpan ⥤ SSet.{0}) (q : Q ⟶ (result b).strict)
-      (l : (result b).strict ⟶ Q),
-      l ≫ q = 𝟙 _ ∧ IsEmpty (Q.obj WalkingSpan.left ≅ Q.obj WalkingSpan.zero) := by
+private theorem exists_productCover (Y : WalkingSpan ⥤ SSet.{0}) :
+    ∃ (Q : WalkingSpan ⥤ SSet.{0}) (q : Q ⟶ Y),
+      ∀ j, trivialFibrations SSet.{0} (q.app j) := by
   let d := MorphismProperty.factorizationData (cofibrations SSet.{0})
     (trivialFibrations SSet.{0}) (terminal.from Two)
-  let Y := (result b).strict
   let Q : WalkingSpan ⥤ SSet.{0} :=
     { obj := fun j ↦ Y.obj j ⨯ d.Z
       map := fun f ↦ prod.map (Y.map f) (𝟙 d.Z)
@@ -86,28 +82,93 @@ theorem strictLift_has_moving_cover (b : Bool) :
   let q : Q ⟶ Y :=
     { app := fun _ ↦ prod.fst
       naturality := fun _ _ _ ↦ prod.map_fst _ _ }
-  have hq (j : WalkingSpan) : trivialFibrations SSet.{0} (q.app j) := by
-    have hd : d.p = terminal.from d.Z := terminal.hom_ext _ _
-    exact (trivialFibrations SSet.{0}).of_isPullback
-      (IsPullback.of_hasBinaryProduct' (Y.obj j) d.Z).flip (hd ▸ d.hp)
+  refine ⟨Q, q, fun j ↦ ?_⟩
+  have hd : d.p = terminal.from d.Z := terminal.hom_ext _ _
+  exact (trivialFibrations SSet.{0}).of_isPullback
+    (IsPullback.of_hasBinaryProduct' (Y.obj j) d.Z).flip (hd ▸ d.hp)
+
+private theorem productCover_mappingTest (b : Bool) {Y Q : WalkingSpan ⥤ SSet.{0}}
+    (q : Q ⟶ Y) (hq : ∀ j, trivialFibrations SSet.{0} (q.app j)) (j : WalkingSpan)
+    (x : coherentRealization.obj (nerve WalkingSpan)) :
+    trivialFibrations SSet.{0}
+      (eHomWhiskerLeft SSet.{0} ((coherent b).toEnrichedFunctor.obj x) (q.app j)) := by
+  let := (SSet.modelCategoryQuillen.cofibration_iff _).2
+    (inferInstance : Mono (initial.to ((coherent b).toEnrichedFunctor.obj x)))
+  let := ((mem_trivialFibrations_iff _).1 (hq j)).1
+  let := ((mem_trivialFibrations_iff _).1 (hq j)).2
+  exact EnrichedChunkPathObject.post_trivialFibration kanEnrichedTensors kanEnrichedCotensors
+    kanEnrichedTensors_isModelCompatible _ (q.app j)
+
+private theorem moving_of_weak (b : Bool) {Q : WalkingSpan ⥤ SSet.{0}}
+    (l : (result b).strict ⟶ Q) (h : ∀ j, WeakEquivalence (l.app j)) :
+    IsEmpty (Q.obj WalkingSpan.left ≅ Q.obj WalkingSpan.zero) := by
+  refine ⟨fun e ↦ ?_⟩
+  let components (j : WalkingSpan) :=
+    (compareComponents b j).trans (componentsEquiv (l.app j) (h j))
+  let he : Bool ≃ PUnit := (π₀DiscreteKanEquiv Bool).symm.trans
+    ((components WalkingSpan.left).trans ((π₀Functor.mapIso e).toEquiv.trans
+      ((components WalkingSpan.zero).symm.trans (π₀DiscreteKanEquiv PUnit))))
+  exact Bool.false_ne_true (he.injective (Subsingleton.elim (he false) (he true)))
+
+/-- The natural lifting test applies to a product cover of the strict walking
+span. The cover has different component sets at its left endpoint and apex. -/
+theorem strictLift_has_moving_cover (b : Bool) :
+    ∃ (Q : WalkingSpan ⥤ SSet.{0}) (q : Q ⟶ (result b).strict)
+      (l : (result b).strict ⟶ Q),
+      l ≫ q = 𝟙 _ ∧ IsEmpty (Q.obj WalkingSpan.left ≅ Q.obj WalkingSpan.zero) := by
+  let Y := (result b).strict
+  obtain ⟨Q, q, hq⟩ := exists_productCover Y
   obtain ⟨l, hl⟩ := strictification_exists_lift kanEnrichedTensors kanEnrichedCotensors
     kanEnrichedTensors_isModelCompatible (coherent b)
     (fun _ ↦ (SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance) q
-    (fun j x ↦ by
-      let := (SSet.modelCategoryQuillen.cofibration_iff _).2
-        (inferInstance : Mono (initial.to ((coherent b).toEnrichedFunctor.obj x)))
-      let := ((mem_trivialFibrations_iff _).1 (hq j)).1
-      let := ((mem_trivialFibrations_iff _).1 (hq j)).2
-      exact EnrichedChunkPathObject.post_trivialFibration kanEnrichedTensors kanEnrichedCotensors
-        kanEnrichedTensors_isModelCompatible _ (q.app j)) (𝟙 Y)
-  refine ⟨Q, q, l, hl, ⟨fun e ↦ ?_⟩⟩
-  let components (j : WalkingSpan) :=
-    (componentsEquiv (q.app j) ((mem_trivialFibrations_iff _).1 (hq j)).2).trans
-      (compareComponents b j).symm
-  let h : Bool ≃ PUnit := (π₀DiscreteKanEquiv Bool).symm.trans
-    ((components WalkingSpan.left).symm.trans ((π₀Functor.mapIso e).toEquiv.trans
-      ((components WalkingSpan.zero).trans (π₀DiscreteKanEquiv PUnit))))
-  exact Bool.false_ne_true (h.injective (Subsingleton.elim (h false) (h true)))
+    (productCover_mappingTest b q hq) (𝟙 Y)
+  refine ⟨Q, q, l, hl, moving_of_weak b l (fun j ↦ ?_)⟩
+  let := ((mem_trivialFibrations_iff _).1 (hq j)).2
+  exact weakEquivalence_of_postcomp_of_fac (congrArg (fun α ↦ α.app j) hl)
+
+/-- The lift across a bifibrant cover of a weak fibrant replacement is a
+pointwise weak equivalence and retains the two different component counts. -/
+theorem weakLift_has_moving_bifibrant_cover (b : Bool) :
+    ∃ (Q : WalkingSpan ⥤ SSet.{0}) (l : (result b).strict ⟶ Q),
+      (∀ j, IsCofibrant (Q.obj j) ∧ IsFibrant (Q.obj j) ∧ WeakEquivalence (l.app j)) ∧
+      IsEmpty (Q.obj WalkingSpan.left ≅ Q.obj WalkingSpan.zero) := by
+  let M : ModelCategory (WalkingSpan ⥤ SSet.{0}) := projectiveKanQuillenModelCategory WalkingSpan
+  let := M
+  let d := MorphismProperty.factorizationData (trivialCofibrations (WalkingSpan ⥤ SSet.{0}))
+    (fibrations (WalkingSpan ⥤ SSet.{0})) (terminal.from (result b).strict)
+  have hf : projectiveFibrations WalkingSpan SSet.{0} d.p :=
+    projectiveKanQuillenModelCategory_fibrations WalkingSpan ▸ d.hp
+  have hw : diagramWeakEquivalences WalkingSpan SSet.{0} d.i :=
+    projectiveKanQuillenModelCategory_weakEquivalences WalkingSpan ▸ d.hi.2
+  have hY (j : WalkingSpan) : IsFibrant (d.Z.obj j) :=
+    (isFibrant_iff_of_isTerminal (d.p.app j)
+      (terminalIsTerminal.isTerminalObj ((evaluation WalkingSpan SSet.{0}).obj j) _)).2
+      ((fibration_iff _).2 (hf j))
+  obtain ⟨Q, q, hq⟩ := exists_productCover d.Z
+  have hQ (j : WalkingSpan) : IsFibrant (Q.obj j) := by
+    let := hY j
+    let := ((mem_trivialFibrations_iff _).1 (hq j)).1
+    exact isFibrant_of_fibration (q.app j)
+  obtain ⟨l, _, hl⟩ := strictification_exists_weak_lift kanEnrichedTensors kanEnrichedCotensors
+    kanEnrichedTensors_isModelCompatible (coherent b)
+    (fun _ ↦ (SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance)
+    q hQ hY (fun j ↦ ((mem_trivialFibrations_iff _).1 (hq j)).2)
+    (fun j x ↦ (fibration_iff _).2 (productCover_mappingTest b q hq j x).1)
+    d.i (fun j ↦ (weakEquivalence_iff _).2 (hw j))
+  let graph := MorphismProperty.factorizationData (trivialCofibrations (WalkingSpan ⥤ SSet.{0}))
+    (fibrations (WalkingSpan ⥤ SSet.{0})) (prod.lift (𝟙 Q) q)
+  have hgf : projectiveFibrations WalkingSpan SSet.{0} graph.p :=
+    projectiveKanQuillenModelCategory_fibrations WalkingSpan ▸ graph.hp
+  have hgw : diagramWeakEquivalences WalkingSpan SSet.{0} graph.i :=
+    projectiveKanQuillenModelCategory_weakEquivalences WalkingSpan ▸ graph.hi.2
+  obtain ⟨l', hl'⟩ := strictification_exists_weak_lift_of_graphFactorization
+    kanEnrichedTensors kanEnrichedCotensors kanEnrichedTensors_isModelCompatible (coherent b)
+    (fun _ ↦ (SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance)
+    q hQ (fun j ↦ ((mem_trivialFibrations_iff _).1 (hq j)).2)
+    graph.i graph.p graph.fac (fun j ↦ (weakEquivalence_iff _).2 (hgw j))
+    (fun j ↦ (fibration_iff _).2 (hgf j)) d.i (fun j ↦ (weakEquivalence_iff _).2 (hw j))
+  exact ⟨Q, l', fun j ↦ ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance,
+    hQ j, hl' j⟩, moving_of_weak b l hl⟩
 
 end
 
