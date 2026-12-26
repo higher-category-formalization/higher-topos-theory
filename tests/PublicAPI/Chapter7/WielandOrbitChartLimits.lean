@@ -1,0 +1,35 @@
+import HigherToposTheory
+
+open HigherToposTheory.WielandProfiniteSite
+
+example : List Lean.Name := [
+  ``nerveSigmaHom,
+  ``nerveSigmaIso,
+  ``nerveSigmaIso_ι_hom,
+  ``uliftCoproductHom,
+  ``uliftCoproductIso,
+  ``uliftCoproductIso_ι_hom,
+  ``liftedNerveSigmaIso,
+  ``liftedNerveSigmaIso_ι_hom,
+  ``uliftDiscreteNerveIso,
+  ``discreteNerveVertex_comp_uliftDiscreteNerveIso,
+  ``uliftLeftConeIso,
+  ``uliftLeftConeIso_inr,
+  ``uliftLeftConeIso_inl,
+  ``isLimitDiagram_coproductLimitSpan_iff,
+  ``restrictedOverOpNerveIso,
+  ``orbitBranchSliceCocone,
+  ``orbitBranchLeftConeMap,
+  ``orbitBranchesConeToTop,
+  ``orbitBranchCone,
+  ``orbitChartProductCone,
+  ``orbitChartProductCone_point,
+  ``restrictedSieveSubcone,
+  ``restrictedSieveSubcone_point,
+  ``isLimitDiagram_topProbeCone_iff_product,
+  ``isLimitDiagram_restrictedSieveSubcone_iff_product,
+  ``isLimitDiagram_restrictedSieveSubcone_iff_top,
+  ``circleLoopOpNerveDiagram,
+  ``orbitBranchCone_circleLoop_eq,
+  ``isLimitDiagram_restrictedSieveSubcone_circleLoop_iff_top,
+  ``isLimitDiagram_restrictedSieveSubcone_circleLoop_iff_product]
