@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter1.WalkingArrowProductNoncofibrancy
 import HigherToposTheory.Chapter1.ProjectiveDiagramModel
+import all HigherToposTheory.Chapter1.SimplicialHomotopyColimitRealization
 import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
 import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerProjectiveSimplicial
 import Mathlib.CategoryTheory.Limits.Constructions.BinaryProducts
@@ -382,6 +383,73 @@ theorem inverseSpan_limit_loses_cofibrancy :
   intro h
   let _ := h
   exact hprod (isCofibrant_of_cofibration (prod.lift ι ι))
+
+open HigherToposTheory.SimplicialHomotopyColimitRealization
+
+attribute [local instance] kanQuillen_isMonoidalModelCategory
+
+private theorem modelCompatible_op (hD : IsSimplicialModelCategory.{0} D) :
+    IsSimplicialModelCategory.{0} Dᵒᵖ := by
+  obtain ⟨⟨T⟩, ⟨R⟩, h⟩ := isEnrichedModelCategory_iff_pullbackComparison.1
+    (isEnrichedModelCategory_iff_isSimplicialModelCategory.2 hD)
+  apply isEnrichedModelCategory_iff_isSimplicialModelCategory.1
+  apply isEnrichedModelCategory_iff_pullbackComparison.2
+  refine ⟨⟨oppositeEnrichedTensors R⟩, ⟨oppositeEnrichedCotensors T⟩, ?_⟩
+  intro X Y U V i p P hi hp
+  let Q := Functor.PullbackObjObj.ofHasPullback (eHomFunctor SSet.{0} Dᵒᵖ) i p
+  let Q' := Functor.PullbackObjObj.ofHasPullback (eHomFunctor SSet.{0} D) p.unop i.unop
+  let e₀ := P.isPullback.isoPullback
+  have he₀ : P.π ≫ e₀.hom = Q.π := by
+    apply pullback.hom_ext
+    · simp [e₀, Q]
+    · simp [e₀, Q]
+  let e₁ : Arrow.mk P.π ≅ Arrow.mk Q.π :=
+    Arrow.isoMk (Iso.refl _) e₀ (by simpa using he₀.symm)
+  let e := e₁ ≪≫ mappingComparison_op_arrowIso i p
+  obtain ⟨hf, hw⟩ := h p.unop i.unop Q' ((cofibration_unop_iff _).2 hp) ((fibration_unop_iff _).2 hi)
+  exact ⟨(fibration_iff _).2 (((fibrations _).arrow_mk_iso_iff e).2 ((fibration_iff _).1 hf)),
+    fun ht ↦ ((trivialFibrations _).arrow_mk_iso_iff e).2 (hw
+      (ht.symm.imp (weakEquivalences_unop_iff _).2 (weakEquivalences_unop_iff _).2))⟩
+
+private theorem cofibrant_op {X : D} (hX : IsFibrant X) : IsCofibrant (op X) := by
+  let := hX
+  exact (isCofibrant_iff_of_isInitial (terminal.from X).op terminalIsTerminal.op).2
+    ((cofibration_op_iff (terminal.from X)).2 inferInstance)
+
+private theorem fibrant_op_iff {X : D} : IsFibrant (op X) ↔ IsCofibrant X :=
+  (isFibrant_iff_of_isTerminal (initial.to X).op initialIsInitial.op).trans
+    (fibration_op_iff _)
+
+/-- The dual direct span has bifibrant values and trivial cofibration legs.
+Its induced weak equivalence to the initial value has a cofibrant, nonfibrant
+source, even though the individual comparison maps are trivial fibrations. -/
+theorem directSpan_colimit_loses_fibrancy :
+    IsSimplicialModelCategory.{0} Dᵒᵖ ∧
+    ∃ (B : D) (ι : ⊤_ D ⟶ B),
+      (IsCofibrant (op (⊤_ D)) ∧ IsFibrant (op (⊤_ D))) ∧
+      (IsCofibrant (op B) ∧ IsFibrant (op B)) ∧
+      trivialCofibrations Dᵒᵖ (terminal.from B).op ∧ trivialFibrations Dᵒᵖ ι.op ∧
+      (∃ v : Vertices B, action B v ≠ v) ∧
+      IsPushout (terminal.from B).op (terminal.from B).op
+        (prod.fst : B ⨯ B ⟶ B).op (prod.snd : B ⨯ B ⟶ B).op ∧
+      ((prod.fst : B ⨯ B ⟶ B).op ≫ (prod.lift ι ι).op = ι.op) ∧
+      ((prod.snd : B ⨯ B ⟶ B).op ≫ (prod.lift ι ι).op = ι.op) ∧
+      IsCofibrant (op (B ⨯ B)) ∧ WeakEquivalence (prod.lift ι ι).op ∧
+      ¬ IsFibrant (op (B ⨯ B)) ∧ ¬ Fibration (prod.lift ι ι).op := by
+  obtain ⟨hD, B, ι, ht, hB, htf, htc, hm, hp, hw, hc, hi⟩ := inverseSpan_limit_loses_cofibrancy
+  obtain ⟨htf, htfw⟩ := (mem_trivialFibrations_iff _).1 htf
+  obtain ⟨htc, htcw⟩ := (mem_trivialCofibrations_iff _).1 htc
+  have ht' : IsFibrant (⊤_ D) :=
+    (isFibrant_iff_of_isTerminal (𝟙 (⊤_ D)) terminalIsTerminal).2 inferInstance
+  refine ⟨modelCompatible_op hD, B, ι, ⟨cofibrant_op ht', fibrant_op_iff.2 ht⟩,
+    ⟨cofibrant_op htf, fibrant_op_iff.2 hB⟩,
+    (mem_trivialCofibrations_iff _).2 ⟨(cofibration_op_iff _).2 htf, (weakEquivalences_op_iff _).2 htfw⟩,
+    (mem_trivialFibrations_iff _).2 ⟨(fibration_op_iff _).2 htc, (weakEquivalences_op_iff _).2 htcw⟩,
+    hm, (IsPullback.of_hasBinaryProduct' B B).flip.op, ?_, ?_, cofibrant_op hp,
+    (weakEquivalences_op_iff _).2 hw,
+    mt fibrant_op_iff.1 hc, mt (fibration_op_iff _).1 hi⟩
+  · simpa only [op_comp] using congrArg Quiver.Hom.op (prod.lift_fst ι ι)
+  · simpa only [op_comp] using congrArg Quiver.Hom.op (prod.lift_snd ι ι)
 
 end
 
