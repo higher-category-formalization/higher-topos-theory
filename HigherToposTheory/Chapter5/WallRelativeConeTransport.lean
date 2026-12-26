@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomotopyCofiber
 public import Mathlib.Algebra.Homology.QuasiIso
 
+import Mathlib.Algebra.Homology.DerivedCategory.Basic
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
@@ -17,6 +18,8 @@ replacing the target chains by a chain homotopy equivalent model preserves the
 chain homotopy type of the actual relative cone.
 When the cone map's input is the first map of a short exact sequence,
 the canonical map from the cone to the quotient is a quasi-isomorphism.
+A homotopy-commutative square induces a map of the actual cones, and this map
+is a quasi-isomorphism when both vertical maps are.
 -/
 
 public section
@@ -42,6 +45,52 @@ noncomputable def wallRelativeConeMap (f : C ⟶ D) (g : D ⟶ P) :
     homotopyCofiber f ⟶ homotopyCofiber (f ≫ g) :=
   homotopyCofiber.mapArrowHom f (f ≫ g) down_has_prev
     (Arrow.homMk (𝟙 C) g (by simp))
+
+section
+
+open homotopyCofiber
+
+variable {C' D' : ChainComplex A ℕ} {f : C ⟶ D} {f' : C' ⟶ D'}
+  {a : C ⟶ C'} {b : D ⟶ D'}
+
+omit [HasZeroObject A] in
+/-- The map of the actual cones of a square that commutes up to the given homotopy. -/
+noncomputable def wallRelativeConeMapOfHomotopy (H : Homotopy (f ≫ b) (a ≫ f')) :
+    homotopyCofiber f ⟶ homotopyCofiber f' :=
+  desc f (b ≫ inr f')
+    ((Homotopy.ofEq (Category.assoc f b (inr f')).symm).trans
+      ((H.compRight (inr f')).trans
+        ((Homotopy.ofEq (Category.assoc a f' (inr f'))).trans
+          (((inrCompHomotopy f' down_has_prev).compLeft a).trans
+            (Homotopy.ofEq Limits.comp_zero)))))
+
+omit [HasZeroObject A] in
+@[reassoc]
+theorem inr_wallRelativeConeMapOfHomotopy (H : Homotopy (f ≫ b) (a ≫ f')) :
+    inr f ≫ wallRelativeConeMapOfHomotopy H = b ≫ inr f' := by
+  rw [wallRelativeConeMapOfHomotopy, inr_desc]
+
+omit [HasZeroObject A] in
+@[reassoc]
+theorem inlX_wallRelativeConeMapOfHomotopy (H : Homotopy (f ≫ b) (a ≫ f'))
+    (i j : ℕ) (h : (ComplexShape.down ℕ).Rel j i) :
+    inlX f i j h ≫ (wallRelativeConeMapOfHomotopy H).f j =
+      a.f i ≫ inlX f' i j h + H.hom i j ≫ inrX f' j := by
+  rw [wallRelativeConeMapOfHomotopy, inlX_desc_f]
+  simp only [Homotopy.trans_hom, Homotopy.ofEq_hom, Pi.zero_apply, zero_add,
+    Homotopy.compRight_hom, Homotopy.compLeft_hom, inr_f, inrCompHomotopy_hom _ _ _ _ h,
+    add_comm]
+
+omit [HasZeroObject A] in
+theorem wallRelativeConeMapOfHomotopy_ofEq (h : f ≫ b = a ≫ f') :
+    wallRelativeConeMapOfHomotopy (Homotopy.ofEq h) =
+      mapArrowHom f f' (fun n => ⟨n + 1, rfl⟩) (Arrow.homMk a b h.symm) := by
+  unfold wallRelativeConeMapOfHomotopy mapArrowHom
+  congr 1
+  ext i j
+  simp [Homotopy.trans_hom, Homotopy.compRight_hom, Homotopy.compLeft_hom]
+
+end
 
 open homotopyCofiber in
 private noncomputable def coneExtensionComparison (f : C ⟶ D) :
@@ -278,6 +327,124 @@ noncomputable def wallRelativeConeHomotopyEquiv (f : C ⟶ D) (e : HomotopyEquiv
 theorem wallRelativeConeHomotopyEquiv_hom (f : C ⟶ D) (e : HomotopyEquiv D P) :
     (wallRelativeConeHomotopyEquiv f e).hom = wallRelativeConeMap f e.hom :=
   (wallRelativeConeMap_homotopyEquivalences f e).choose_spec
+
+end
+
+section
+
+open homotopyCofiber CochainComplex
+
+variable {A : Type u} [Category.{v} A] [Preadditive A] [HasZeroObject A] [HasBinaryBiproducts A]
+  {C D C' D' : ChainComplex A ℕ} {f : C ⟶ D} {f' : C' ⟶ D'}
+  {a : C ⟶ C'} {b : D ⟶ D'}
+
+private noncomputable def extendSquareHomotopy (H : Homotopy (f ≫ b) (a ≫ f')) :
+    Homotopy (extendMap f embeddingDownNat ≫ extendMap b embeddingDownNat)
+      (extendMap a embeddingDownNat ≫ extendMap f' embeddingDownNat) :=
+  (Homotopy.ofEq (extendMap_comp _ _ _).symm).trans
+    ((H.extend embeddingDownNat).trans (Homotopy.ofEq (extendMap_comp _ _ _)))
+
+@[reassoc]
+private lemma inr_coneExtensionComparison (f : C ⟶ D) :
+    mappingCone.inr (extendMap f embeddingDownNat) ≫ coneExtensionComparison f =
+      extendMap (inr f) embeddingDownNat := by
+  change inr (extendMap f embeddingDownNat) ≫ _ = _
+  rw [coneExtensionComparison, inr_desc]
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma coneExtensionComparison_natural_ofHomotopy (H : Homotopy (f ≫ b) (a ≫ f')) :
+    coneExtensionComparison f ≫ extendMap (wallRelativeConeMapOfHomotopy H) embeddingDownNat =
+      mappingCone.mapOfHomotopy (extendSquareHomotopy H) ≫ coneExtensionComparison f' := by
+  have hInr : mappingCone.inr (extendMap f embeddingDownNat) ≫
+      (coneExtensionComparison f ≫ extendMap (wallRelativeConeMapOfHomotopy H) embeddingDownNat) =
+      mappingCone.inr (extendMap f embeddingDownNat) ≫
+        (mappingCone.mapOfHomotopy (extendSquareHomotopy H) ≫ coneExtensionComparison f') := by
+    rw [inr_coneExtensionComparison_assoc, ← extendMap_comp,
+      inr_wallRelativeConeMapOfHomotopy, extendMap_comp]
+    rw [← Category.assoc, mappingCone.triangleMapOfHomotopy_comm₂]
+    rw [Category.assoc, inr_coneExtensionComparison]
+  ext n
+  simp only [comp_f]
+  refine (fun (k : ℤ) (hk : (ComplexShape.up ℤ).Rel n k) =>
+    ext_from_X (extendMap f embeddingDownNat) k n hk ?_ ?_) (n + 1) rfl
+  · by_cases hk' : ∃ i, embeddingDownNat.f i = k
+    · obtain ⟨i, rfl⟩ := hk'
+      have hn : embeddingDownNat.f (i + 1) = n := by
+        change n + 1 = embeddingDownNat.f i at hk
+        rw [ComplexShape.embeddingDownNat_f] at hk ⊢
+        omega
+      subst n
+      have hi : (ComplexShape.down ℕ).Rel (i + 1) i := rfl
+      have hi' : embeddingDownNat.f i + (-1) = embeddingDownNat.f (i + 1) := by
+        simp only [ComplexShape.embeddingDownNat_f, Nat.cast_add, Nat.cast_one]
+        omega
+      have hmap :
+          inlX (extendMap f embeddingDownNat) (embeddingDownNat.f i) (embeddingDownNat.f (i + 1))
+              (embeddingDownNat.rel hi) ≫
+            (mappingCone.mapOfHomotopy (extendSquareHomotopy H)).f (embeddingDownNat.f (i + 1)) =
+          (extendMap a embeddingDownNat).f (embeddingDownNat.f i) ≫
+              inlX (extendMap f' embeddingDownNat) (embeddingDownNat.f i)
+                (embeddingDownNat.f (i + 1)) (embeddingDownNat.rel hi) +
+            (extendSquareHomotopy H).hom (embeddingDownNat.f i) (embeddingDownNat.f (i + 1)) ≫
+              inrX (extendMap f' embeddingDownNat) (embeddingDownNat.f (i + 1)) := by
+        rw [mappingCone.mapOfHomotopy]
+        change (mappingCone.inl (extendMap f embeddingDownNat)).v _ _ hi' ≫ _ =
+          _ ≫ (mappingCone.inl (extendMap f' embeddingDownNat)).v _ _ hi' +
+          _ ≫ (mappingCone.inr (extendMap f' embeddingDownNat)).f _
+        rw [mappingCone.inl_v_desc_f]
+        simp only [HomComplex.Cochain.add_v, HomComplex.Cochain.zero_cochain_comp_v,
+          HomComplex.Cochain.comp_zero_cochain_v, HomComplex.Cochain.ofHom_v]
+        rfl
+      have hleft := congrArg (· ≫
+        (extendMap (wallRelativeConeMapOfHomotopy H) embeddingDownNat).f (embeddingDownNat.f (i + 1)))
+        (inlX_coneExtensionComparison f i (i + 1) hi)
+      simp only [Category.assoc] at hleft
+      rw [hleft, reassoc_of% hmap, Preadditive.add_comp]
+      simp only [Category.assoc, inrX_coneExtensionComparison, extendMap_f _ _ rfl,
+        Iso.inv_hom_id_assoc, inlX_wallRelativeConeMapOfHomotopy_assoc,
+        extendSquareHomotopy, Homotopy.trans_hom, Homotopy.ofEq_hom, Pi.zero_apply,
+        zero_add, add_zero, Homotopy.extend_hom_eq _ embeddingDownNat rfl rfl]
+      rw [inlX_coneExtensionComparison f' i (i + 1) hi]
+      simp only [Category.assoc, Iso.inv_hom_id_assoc, Preadditive.add_comp, Preadditive.comp_add]
+    · exact (C.isZero_extend_X _ _ (fun i hi => hk' ⟨i, hi⟩)).eq_of_src _ _
+  · simpa only [comp_f, mappingCone.inr, inr_f] using congrArg (fun m => m.f n) hInr
+
+end
+
+section
+
+open CochainComplex CategoryTheory.Pretriangulated
+
+variable {A : Type u} [Category.{v} A] [Abelian A]
+  {C D C' D' : ChainComplex A ℕ} {f : C ⟶ D} {f' : C' ⟶ D'}
+  {a : C ⟶ C'} {b : D ⟶ D'}
+
+/-- The map of actual cones induced by a homotopy-commutative square is a
+quasi-isomorphism when the source and target maps are quasi-isomorphisms. -/
+theorem quasiIso_wallRelativeConeMapOfHomotopy (H : Homotopy (f ≫ b) (a ≫ f'))
+    [QuasiIso a] [QuasiIso b] : QuasiIso (wallRelativeConeMapOfHomotopy H) := by
+  let _ := HasDerivedCategory.standard A
+  let Qh : HomotopyCategory A (ComplexShape.up ℤ) ⥤ DerivedCategory A := DerivedCategory.Qh
+  let Q := HomotopyCategory.quotient A (ComplexShape.up ℤ)
+  have hQ (K L : CochainComplex A ℤ) (g : K ⟶ L) :
+      IsIso (Qh.map (Q.map g)) ↔ QuasiIso g :=
+    (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso A) g).trans
+      (DerivedCategory.isIso_Q_map_iff_quasiIso A g)
+  let T := Qh.mapTriangle.map (mappingCone.trianglehMapOfHomotopy (extendSquareHomotopy H))
+  have h₁ : IsIso T.hom₁ := (hQ _ _ _).2 inferInstance
+  have h₂ : IsIso T.hom₂ := (hQ _ _ _).2 inferInstance
+  have h₃ : IsIso T.hom₃ := isIso₃_of_isIso₁₂ T
+    (Qh.map_distinguished _ (HomotopyCategory.mappingCone_triangleh_distinguished _))
+    (Qh.map_distinguished _ (HomotopyCategory.mappingCone_triangleh_distinguished _)) h₁ h₂
+  have : QuasiIso (mappingCone.mapOfHomotopy (extendSquareHomotopy H)) := (hQ _ _ _).1 h₃
+  have := isIso_coneExtensionComparison f
+  have := isIso_coneExtensionComparison f'
+  apply (quasiIso_extendMap_iff _ embeddingDownNat).1
+  have : QuasiIso (coneExtensionComparison f ≫
+      extendMap (wallRelativeConeMapOfHomotopy H) embeddingDownNat) := by
+    rw [coneExtensionComparison_natural_ofHomotopy]
+    infer_instance
+  exact quasiIso_of_comp_left (coneExtensionComparison f) _
 
 end
 
