@@ -5,13 +5,19 @@ import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
 import HigherToposTheory.Chapter1.ReedyStructureData
 import HigherToposTheory.Chapter1.SpacesComponents
+import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
 import Mathlib.CategoryTheory.ComposableArrows.Basic
+import Mathlib.CategoryTheory.SingleObj
 import Mathlib.CategoryTheory.Yoneda
+import Mathlib.Data.ZMod.Basic
 
 /-!
 A nonconstant walking span can be strictified from its original simplicial
 diagram. The ordinary projective Kan model supplies exactly the required
 terminal replacement on the constructed strict output.
+
+The Kan horn factorization also gives a strict representative of the regular
+action of the cyclic group of order two.
 -/
 
 open CategoryTheory Limits HomotopicalAlgebra MonoidalClosed MorphismProperty SSet
@@ -107,6 +113,44 @@ theorem walkingIdem_has_strictRepresentative :
     (fun f : idemDiagram.obj idemObject ⟶ idemDiagram.obj idemObject ↦
       f.app (Opposite.op (SimplexCategory.mk 0)) (𝟙 idemObject)) h
   exact (by decide : WalkingIdempotentEnd.idempotent ≠ .identity) (congrArg ULift.down hEdge)
+
+private abbrev WalkingInvolution := SingleObj (Multiplicative (ZMod 2))
+
+private abbrev groupObject : WalkingInvolution := SingleObj.star _
+
+private abbrev groupEdge : groupObject ⟶ groupObject := Multiplicative.ofAdd 1
+
+private abbrev groupDiagram : WalkingInvolution ⥤ SSet.{0} :=
+  coyoneda.obj (Opposite.op groupObject) ⋙ SimplicialObject.const (Type 0)
+
+private theorem groupBifibrantValues (j : WalkingInvolution) :
+    IsCofibrant (groupDiagram.obj j) ∧ IsFibrant (groupDiagram.obj j) :=
+  ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance,
+    (inferInstance : IsFibrant ((SimplicialObject.const (Type 0)).obj (groupObject ⟶ j)))⟩
+
+/-- The regular two-element group action has a strict representative via
+functorial terminal factorization. Its nonidentity element moves the identity
+vertex in the input diagram. -/
+theorem regularAction_has_strictRepresentative :
+    (∃ (G : WalkingInvolution ⥤ SSet.{0})
+      (hG : ∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j)),
+      AreHomotopic
+        (bifibrantDiagramNerve (pointwiseBifibrantDiagram groupDiagram groupBifibrantValues))
+        (bifibrantDiagramNerve (pointwiseBifibrantDiagram G hG))) ∧
+      groupDiagram.map groupEdge ≠ 𝟙 (groupDiagram.obj groupObject) := by
+  constructor
+  · apply exists_strict_of_functorialFactorization modelCompatible
+    rw [← llp_eq_of_wfs (trivialCofibrations SSet.{0}) (fibrations SSet.{0}),
+      SSet.modelCategoryQuillen.fibrations_eq]
+    exact functorialFactorizationData _ _
+  · intro h
+    have hEdge := congrArg
+      (fun f : groupDiagram.obj groupObject ⟶ groupDiagram.obj groupObject ↦
+        f.app (Opposite.op (SimplexCategory.mk 0)) (𝟙 groupObject)) h
+    change (𝟙 groupObject) ≫ groupEdge = 𝟙 groupObject at hEdge
+    rw [Category.id_comp] at hEdge
+    change (1 : ZMod 2) = 0 at hEdge
+    exact one_ne_zero hEdge
 
 private theorem compatibleReplacement (b : Bool) :
     HasCompatibleReplacement (cofibrantStrictification modelCompatible (original b)) := by

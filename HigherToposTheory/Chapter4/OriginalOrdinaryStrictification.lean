@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter4.BifibrantDiagramNerves
 import all HigherToposTheory.Chapter4.CoherentNerveAdjunctLift
 import all HigherToposTheory.Chapter4.OriginalOrdinaryStrictModelComparison
 import HigherToposTheory.Chapter1.EnrichedPrecompositionEquivalence
+import HigherToposTheory.Chapter3.EnrichedModel.BaseWeakTests
 import HigherToposTheory.Chapter4.WeightedStrictificationLifting
 
 /-!
@@ -223,6 +224,33 @@ theorem exists_strict_of_compatibleReplacement [HasColimitsOfSize.{u,u} A]
     exact ⟨isCofibrant_of_cofibration (i.app j), hG j⟩
   exact ⟨G, hbf, homotopic_of_bifibrantReplacement hA p hbf i
     (fun j ↦ ((mem_trivialCofibrations_iff _).1 (hi j)).2)⟩
+
+/-- A functorial terminal replacement on the full subcategory of cofibrant
+objects suffices for same-target strictification on any small ordinary index.
+Its unit is a trivial cofibration and its values are fibrant. -/
+theorem exists_strict_of_functorialFibrantReplacement [HasColimitsOfSize.{u,u} A]
+    (hA : IsSimplicialModelCategory.{u} A) (p : Base ⟶ modelBifibrantNerve.{u,v,w} A)
+    (R : CofibrantObject A ⥤ A) (η : CofibrantObject.ι ⟶ R)
+    (hR : ∀ X, IsFibrant (R.obj X)) (hη : ∀ X, trivialCofibrations A (η.app X)) :
+    ∃ (G : I ⥤ A) (hG : ∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j)),
+      AreHomotopic p (bifibrantDiagramNerve (pointwiseBifibrantDiagram G hG)) := by
+  let r := cofibrantStrictification hA p
+  let K := (cofibrantObjects A).lift r.strict r.cofibrant
+  exact exists_strict_of_compatibleReplacement hA p
+    ⟨K ⋙ R, Functor.whiskerLeft K η, fun j ↦ hR (K.obj j), fun j ↦ hη (K.obj j)⟩
+
+/-- Functorial trivial-cofibration/fibration factorization supplies the
+compatible replacement by factoring the maps to the terminal object. -/
+theorem exists_strict_of_functorialFactorization [HasColimitsOfSize.{u,u} A]
+    (hA : IsSimplicialModelCategory.{u} A) (p : Base ⟶ modelBifibrantNerve.{u,v,w} A)
+    (d : MorphismProperty.FunctorialFactorizationData (trivialCofibrations A) (fibrations A)) :
+    ∃ (G : I ⥤ A) (hG : ∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j)),
+      AreHomotopic p (bifibrantDiagramNerve (pointwiseBifibrantDiagram G hG)) :=
+  exists_strict_of_functorialFibrantReplacement hA p
+    (CofibrantObject.ι ⋙ EnrichedModel.replacement d)
+    (Functor.whiskerLeft CofibrantObject.ι (EnrichedModel.toReplacement d))
+    (fun X ↦ EnrichedModel.replacement_fibrant d X.obj)
+    (fun X ↦ d.hi (EnrichedModel.arrowToTerminal.obj X.obj))
 
 /-- A pointwise weak fibrant replacement of the actual strict output and a
 pointwise weak cover by a strict bifibrant diagram identify the cover with
