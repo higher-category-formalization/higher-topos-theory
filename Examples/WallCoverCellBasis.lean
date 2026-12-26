@@ -1,12 +1,13 @@
 module
 
-import HigherToposTheory.Chapter5.WallCoverCellBasis
+import HigherToposTheory.Chapter5.WallCoverAttachmentComparison
 
 /-!
-# A moving sheet over an attached triangle
+# Two attached triangles in the cover
 
-A nontrivial integral deck translation moves the lifted top simplex of an
-actual two-dimensional disk attachment to a different lift of the same disk.
+A nontrivial integral deck translation changes the sheet of one triangle.
+The two characteristic disks also give distinct classes in the cover of the
+realized attachment.
 -/
 
 open CategoryTheory Opposite SSet
@@ -36,5 +37,23 @@ example :
     Multiplicative.toAdd x.2) h
   simp only [liftedCellNewSimplexEquiv_val] at h'
   exact Int.one_ne_zero h'
+
+private noncomputable def triangleTargetClassifyingMap :
+    TopCat.toSSet.obj (toTop.obj (simplexDiskPair.{0} 2).right) ⟶ BG Deck :=
+  SSet.const (ComposableArrows.mk₀ (SingleObj.star Deck))
+
+example :
+    let C := realizedCoverRelative triangleDisks triangleTargetClassifyingMap
+    C.homologyπ 2 (realizedCoverCellCycle triangleDisks triangleTargetClassifyingMap false) ≠
+      C.homologyπ 2 (realizedCoverCellCycle triangleDisks triangleTargetClassifyingMap true) := by
+  have hX : FiniteCellAssembly.Model (toTop.obj (simplexDiskPair.{0} 2).left) := by
+    let A := (SSet.boundary.{0} 2).toSSet
+    exact @FiniteCWSimplicialModels.exists_finite_poset_model_of_cwComplex
+      (toTop.obj A) (realizationCW A) (finite_realizationCWCells A)
+  obtain ⟨basis, hb⟩ := exists_basis_realizedCoverRelativeHomology
+    triangleDisks triangleTargetClassifyingMap hX
+  dsimp only
+  rw [← hb false, ← hb true]
+  exact fun h ↦ Bool.false_ne_true (basis.injective h)
 
 end HigherToposTheory.RelativeDiskAttachment
