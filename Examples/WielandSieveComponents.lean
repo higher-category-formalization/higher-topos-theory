@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.WielandRestrictedSieveIndices
+import HigherToposTheory.Chapter7.WielandSieveRightKanIndex
 
 /-! # Restricted sieve witnesses on the finite Wieland site
 
@@ -58,6 +58,15 @@ example : IsEmpty (Branch p (site p Empty)) ∧ (⊥ : Sieve (site p Empty)) ∈
   rw [covering_iff_probe_on_each_branch]
   exact fun c ↦ (label p c.out).elim
 
+/-- On the empty action the bottom sieve covers, and even the top sieve has no
+probe factorizations. -/
+example : (⊥ : Sieve (site p Empty)) ∈ finiteTopology p _ ∧
+    IsEmpty (sieveFactorizations (⊤ : Sieve (site p Empty))) := by
+  let : IsEmpty ((finitePoints p).obj (site p Empty)) := ⟨fun x ↦ (label p x).elim⟩
+  refine ⟨?_, (isEmpty_sieveFactorizations_iff _).2 (isEmpty_restrictedOver_of_isEmpty_points _)⟩
+  rw [covering_iff_probe_on_each_branch]
+  exact fun c ↦ (label p c.out).elim
+
 private theorem member_factors {Y : FiniteSite p} {f : Y ⟶ site p Bool} :
     falseSieve p f ↔ ∃ g : Y ⟶ site p Unit, f = g ≫ tag p false := by
   rw [Sieve.mem_ofArrows_iff]
@@ -79,7 +88,8 @@ example : Nonempty ((restrictedSieve p (falseSieve p)).obj (op ⟨0⟩)) ∧
   exact Bool.noConfusion hh
 
 /-- A literal empty-source arrow belongs to the pullback along the true tag. -/
-example : ((falseSieve p).pullback (tag p true)) (constTo p (site p Empty) ()) := by
+private theorem emptySource_mem_truePullback :
+    ((falseSieve p).pullback (tag p true)) (constTo p (site p Empty) ()) := by
   apply (member_factors p).2
   refine ⟨constTo p _ (), ?_⟩
   apply (finitePoints p).map_injective
@@ -87,13 +97,25 @@ example : ((falseSieve p).pullback (tag p true)) (constTo p (site p Empty) ()) :
   exact fun x ↦ (label p x).elim
 
 /-- Every standard probe has a point, so none gives a section of that same pullback. -/
-example (U : WielandObj p) :
+private theorem isEmpty_truePullback_probe (U : WielandObj p) :
     IsEmpty ((restrictedSieve p ((falseSieve p).pullback (tag p true))).obj (op U)) := by
   refine ⟨fun f ↦ ?_⟩
   let z := (orbitComparison p U).inv.hom.hom (0 : ZMod (p ^ U.level))
   have h := false_of_member p (f := f.val ≫ tag p true) f.property z
   rw [Functor.map_comp, types_comp_apply, const_apply, label_pt] at h
   exact Bool.noConfusion h
+
+/-- A sieve with an empty source arrow can have no iterated probe objects,
+even though the outer sieve index is inhabited. -/
+example :
+    let R := (falseSieve p).pullback (tag p true)
+    Nonempty R.functor.Elements ∧ IsEmpty (sieveFactorizations R) := by
+  dsimp only
+  constructor
+  · exact ⟨((falseSieve p).pullback (tag p true)).functor.elementsMk (op (site p Empty))
+      ⟨constTo p (site p Empty) (), emptySource_mem_truePullback p⟩⟩
+  · refine (isEmpty_sieveFactorizations_iff _).2 ⟨fun a ↦ ?_⟩
+    exact (isEmpty_truePullback_probe p a.obj.left).false ⟨a.obj.hom, a.property⟩
 
 private abbrev cls (b : Bool) := pointBranch p (pt p b)
 
@@ -152,6 +174,55 @@ private abbrev translatedSection := (restrictedSieve 2 topAtOne).elementsMk (op 
   ⟨I.map τ, trivial⟩
 private def restriction : sourceSection ⟶ translatedSection :=
   Functor.Elements.homMk τ.op (Subtype.ext (Category.comp_id _))
+
+private abbrev orbitTag (b : Bool) := constTo 2 (I.obj U₁) b
+
+private abbrev tagCover := Sieve.ofArrows (fun _ : Bool ↦ I.obj U₁) orbitTag
+
+private theorem tagCover_mem : tagCover ∈ finiteTopology 2 _ := by
+  apply (mem_finiteTopology_iff 2 _).2
+  intro x
+  let z := (orbitComparison 2 U₁).inv.hom.hom (0 : ZMod (2 ^ 1))
+  refine ⟨_, orbitTag (label 2 x), Sieve.ofArrows_mk _ _ _, z, ?_⟩
+  rw [const_apply]
+  change (coords 2 Bool).inv.hom.hom ((coords 2 Bool).hom.hom.hom x) = x
+  change ((coords 2 Bool).hom ≫ (coords 2 Bool).inv).hom.hom x = x
+  rw [Iso.hom_inv_id]
+  rfl
+
+private theorem tagCover_ne_top : tagCover ≠ ⊤ := by
+  intro h
+  have hm : tagCover (𝟙 (site 2 Bool)) := h.symm ▸ trivial
+  obtain ⟨b, f, hf⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hm
+  have he := ConcreteCategory.congr_hom (congrArg (finitePoints 2).map hf) (pt 2 (!b))
+  change (finitePoints 2).map (𝟙 (site 2 Bool)) (pt 2 (!b)) =
+    (finitePoints 2).map (f ≫ orbitTag b) (pt 2 (!b)) at he
+  rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_comp, types_comp_apply, const_apply] at he
+  change pt 2 (!b) = pt 2 b at he
+  have hb : (!b) = b := by simpa only [label_pt] using congrArg (label 2) he
+  cases b <;> contradiction
+
+private def movingFactorization : sieveFactorizations tagCover :=
+  ⟨U₁, op (tagCover.functor.elementsMk (op (I.obj U₁))
+    ⟨orbitTag false, Sieve.ofArrows_mk _ _ false⟩), I.map τ⟩
+
+/-- The two tags generate a proper covering sieve. Lifting the identity of the
+composite to a map of factorizations forces the middle map to be a nonidentity translation. -/
+example : tagCover ∈ finiteTopology 2 _ ∧ tagCover ≠ ⊤ ∧
+    let a := (composeFactorization tagCover).obj movingFactorization
+    let f := (identityFactorizationHomEquiv tagCover a movingFactorization).symm (𝟙 a)
+    f.right.unop.hom.unop = I.map τ ∧ I.map τ ≠ 𝟙 (I.obj U₁) := by
+  refine ⟨tagCover_mem, tagCover_ne_top, ?_⟩
+  dsimp only
+  constructor
+  · change I.map (𝟙 U₁) ≫ I.map τ = I.map τ
+    rw [CategoryTheory.Functor.map_id, Category.id_comp]
+  · intro h
+    have he : τ = 𝟙 U₁ := I.map_injective (h.trans (I.map_id _).symm)
+    have hz := congrArg (fun f : U₁ ⟶ U₁ ↦ f.toFun 0) he
+    change τ.toFun 0 = (0 : ZMod (2 ^ 1)) at hz
+    rw [translate_zero_apply] at hz
+    exact (by decide : (1 : ZMod (2 ^ 1)) ≠ 0) hz
 
 /-- The restriction gives the triangle with base arrow the translation, in the
 opposite restricted comma category. It genuinely changes the section. -/
