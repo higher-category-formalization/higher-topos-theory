@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter3.EnrichedModel.ChangeBaseLift
+public import HigherToposTheory.Chapter3.EnrichedModel.ChangeBaseLiftLimits
 public import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomHomotopyLimitRecognition
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalizedChunkLimits
@@ -544,55 +544,8 @@ def ssetChangeBaseLift_limitEnrichedIso {K : Type u} [SmallCategory K]
     (D : K ⥤ EnrichedCat.{u, u + 1, u} SSet.{u}) :
     (ssetChangeBaseLift.{u, v}).obj (limitEnriched D) ≅
       limitEnriched (AsSmall.down.{u, u, v} (C := K) ⋙ D ⋙ ssetChangeBaseLift.{u, v}) := by
-  have : PreservesLimitsOfSize.{u, u} SSet.uliftFunctor.{v, u} := preservesLimits_ssetULift
-  let eK : AsSmall.{v} K ≌ K := AsSmall.equiv.{u, u, v}.symm
-  let D' := AsSmall.down.{u, u, v} (C := K) ⋙ D ⋙ ssetChangeBaseLift.{u, v}
-  let liftCone : Cone D' :=
-    ((ssetChangeBaseLift.{u, v}).mapCone (limitEnrichedCone D)).whisker (AsSmall.down.{u, u, v} (C := K))
-  let φ : (ssetChangeBaseLift.{u, v}).obj (limitEnriched D) ⟶ limitEnriched D' :=
-    limitEnrichedLift D' liftCone
-  have hbij : Function.Bijective φ.obj := by
-    refine ⟨fun ⟨x⟩ ⟨y⟩ h ↦ ?_, fun z ↦ ?_⟩
-    · apply congrArg ULift.up
-      apply LimitObjects.ext
-      funext k
-      exact congrArg ULift.down
-        (congrArg (fun w : LimitObjects D' ↦ w.val ((AsSmall.up.{u, u, v} (C := K)).obj k)) h)
-    · refine ⟨ULift.up ⟨fun k ↦ (z.val ((AsSmall.up.{u, u, v} (C := K)).obj k)).down,
-        fun {j k} f ↦ congrArg ULift.down (z.property ((AsSmall.up.{u, u, v} (C := K)).map f))⟩, ?_⟩
-      apply LimitObjects.ext
-      funext ⟨k⟩
-      rfl
-  have hmap : ∀ (x y : (ssetChangeBaseLift.{u, v}).obj (limitEnriched D)), IsIso (φ.map x y) := by
-    intro ⟨x⟩ ⟨y⟩
-    let isoDiag : AsSmall.down.{u, u, v} (C := K) ⋙ limitHomDiagram D x y ⋙ SSet.uliftFunctor.{v, u} ≅
-        limitHomDiagram D' (φ.obj ⟨x⟩) (φ.obj ⟨y⟩) :=
-      NatIso.ofComponents (fun _ ↦ Iso.refl _) fun {j k} f ↦ by
-        rcases j with ⟨j⟩; rcases k with ⟨k⟩; rcases f with ⟨f⟩
-        simp only [Functor.comp_map, Iso.refl_hom, Category.comp_id, Category.id_comp]
-        change (SSet.uliftFunctor.{v, u}).map (mapHom (D.map f) (x.property f) (y.property f)) =
-          mapHom ((ssetChangeBaseLift.{u, v}).map (D.map f))
-            ((φ.obj ⟨x⟩).property (ULift.up f)) ((φ.obj ⟨y⟩).property (ULift.up f))
-        rw [mapHom, mapHom, Functor.map_comp, uliftFunctor_map_castHom]
-        rfl
-    have hlim : IsLimit (originalHomCone liftCone ⟨x⟩ ⟨y⟩) := by
-      have h1 : IsLimit ((SSet.uliftFunctor.{v, u}).mapCone (limit.cone (limitHomDiagram D x y))) :=
-        isLimitOfPreserves SSet.uliftFunctor.{v, u} (limit.isLimit _)
-      have h1' : IsLimit (((Cone.postcompose isoDiag.hom).obj
-          (((SSet.uliftFunctor.{v, u}).mapCone (limit.cone (limitHomDiagram D x y))).whisker
-            (AsSmall.down.{u, u, v} (C := K))))) :=
-        (IsLimit.postcomposeHomEquiv isoDiag _).symm (IsLimit.whiskerEquivalence h1 eK)
-      refine h1'.ofIsoLimit (Cone.ext (Iso.refl _) fun ⟨k⟩ ↦ ?_)
-      simp [liftCone, originalHomCone, limitEnrichedCone, limitEnrichedProjection, isoDiag]
-      rfl
-    have heq : φ.map ⟨x⟩ ⟨y⟩ = (hlim.conePointUniqueUpToIso (limit.isLimit _)).hom := by
-      apply (limit.isLimit _).hom_ext
-      intro k
-      erw [IsLimit.conePointUniqueUpToIso_hom_comp]
-    rw [heq]
-    infer_instance
-  have : IsIso φ := isIso_of_bijective_of_hom_isIso φ hbij hmap
-  exact asIso φ
+  let : PreservesLimitsOfSize.{u, u} SSet.uliftFunctor.{v, u} := preservesLimits_ssetULift
+  exact changeBaseLift_limitEnrichedIso SSet.uliftFunctor.{v, u} D
 
 @[reassoc]
 theorem ssetChangeBaseLift_limitEnrichedIso_hom_proj {K : Type u} [SmallCategory K]
@@ -602,11 +555,8 @@ theorem ssetChangeBaseLift_limitEnrichedIso_hom_proj {K : Type u} [SmallCategory
           (AsSmall.down.{u, u, v} (C := K) ⋙ D ⋙ ssetChangeBaseLift.{u, v})
           ((AsSmall.up.{u, u, v} (C := K)).obj k) =
       (ssetChangeBaseLift.{u, v}).map (limitEnrichedProjection D k) := by
-  dsimp only [ssetChangeBaseLift_limitEnrichedIso, asIso_hom]
-  exact (limitEnrichedIsLimit _).fac
-    (((ssetChangeBaseLift.{u, v}).mapCone (limitEnrichedCone D)).whisker
-      (AsSmall.down.{u, u, v} (C := K)))
-    ((AsSmall.up.{u, u, v} (C := K)).obj k)
+  let : PreservesLimitsOfSize.{u, u} SSet.uliftFunctor.{v, u} := preservesLimits_ssetULift
+  exact changeBaseLift_limitEnrichedIso_hom_proj SSet.uliftFunctor.{v, u} D k
 
 end BasicProperties
 
@@ -1090,61 +1040,51 @@ theorem changeBaseLift_ssetULift_preservesHomotopyLimit
                naturality := fun j k g ↦ m.l.naturality (upK.map g) }
         fac_left := by ext k; exact NatTrans.congr_app m.fac_left (upK.obj k)
         fac_right := (Functor.isTerminalConst K terminalIsTerminal).hom_ext _ _ }
-  -- Package `D ⋙ L ⟶ Tdiag` as an `InjectiveFibrantReplacement (D ⋙ L)`.
-  let repDL : InjectiveFibrantReplacement (D ⋙ L) :=
-    { diagram := Tdiag
-      hom := Functor.whiskerRight R.hom L ≫ Thom
-      weakEquivalence := fun k ↦ by
-        have h1 : weakEquivalences _ (L.map (R.hom.app k)) := by
-          rw [hMu1_we, enrichedWeakEquivalences_ssetChangeBaseLift_iff, ← hMu_we]
-          exact R.weakEquivalence k
-        exact (weakEquivalences _).comp_mem _ _ h1 (hThom_we k)
-      fibrant := hTfib }
-  -- Step 3: Reduce `IsHomotopyLimit (L.mapCone c)` to showing the limit comparison
-  -- `α : limitEnriched R' ⟶ limitEnriched T'` is a DK-equivalence.
+  let T : InjectiveFibrantReplacement (R.diagram ⋙ L) :=
+    ⟨Tdiag, Thom, hThom_we, hTfib⟩
+  -- The strict comparison with the enlarged replacement is the only
+  -- additional weak equivalence needed to transfer the original cone.
   let α : limitEnriched R' ⟶ limitEnriched T' :=
     limitEnrichedLift T' ((Cone.postcompose Thom').obj (limitEnrichedCone R'))
   suffices hα : enrichedWeakEquivalences SSet.{u + 1} α by
-    refine ⟨repDL, ?_⟩
-    let iR := (limit.isLimit R.diagram).conePointUniqueUpToIso (limitEnrichedIsLimit R.diagram)
+    let : PreservesLimitsOfSize.{u, u} SSet.uliftFunctor.{u + 1, u} := preservesLimits_ssetULift
+    let : PreservesLimitsOfSize.{u, u} L :=
+      preservesLimitsOfSize_changeBaseLift SSet.uliftFunctor.{u + 1, u}
+    let isLimRdiag : IsLimit ((limitEnrichedCone R').whisker upK) :=
+      IsLimit.whiskerEquivalence (limitEnrichedIsLimit R') eK.symm
     let isLimTdiag : IsLimit ((limitEnrichedCone T').whisker upK) :=
       IsLimit.whiskerEquivalence (limitEnrichedIsLimit T') eK.symm
+    let iR := (limit.isLimit (R.diagram ⋙ L)).conePointUniqueUpToIso isLimRdiag
     let iT := (limit.isLimit Tdiag).conePointUniqueUpToIso isLimTdiag
-    let eLim := ssetChangeBaseLift_limitEnrichedIso.{u, u + 1} R.diagram
-    have hcomp : repDL.comparison (L.mapCone c) ≫ iT.hom =
-        L.map (R.comparison c ≫ iR.hom) ≫ eLim.hom ≫ α := by
+    have hcomp : limMap T.hom ≫ iT.hom = iR.hom ≫ α := by
       apply isLimTdiag.hom_ext
       intro k
-      rw [Category.assoc, IsLimit.conePointUniqueUpToIso_hom_comp]
-      change (limit.lift Tdiag ((Cone.postcompose repDL.hom).obj (L.mapCone c)) ≫ limit.π Tdiag k) = _
-      rw [limit.lift_π]
-      change L.map (c.π.app k) ≫ L.map (R.hom.app k) ≫ Thom.app k = _
+      have hTπ : iT.hom ≫ limitEnrichedProjection T' (upK.obj k) = limit.π Tdiag k :=
+        IsLimit.conePointUniqueUpToIso_hom_comp (limit.isLimit _) isLimTdiag k
+      have hRπ : iR.hom ≫ limitEnrichedProjection R' (upK.obj k) =
+          limit.π (R.diagram ⋙ L) k :=
+        IsLimit.conePointUniqueUpToIso_hom_comp (limit.isLimit _) isLimRdiag k
       have hfac : α ≫ limitEnrichedProjection T' (upK.obj k) =
           limitEnrichedProjection R' (upK.obj k) ≫ Thom'.app (upK.obj k) :=
         (limitEnrichedIsLimit T').fac _ (upK.obj k)
-      change _ = (L.map (R.comparison c ≫ iR.hom) ≫ eLim.hom ≫ α) ≫
-        limitEnrichedProjection T' (upK.obj k)
-      rw [Category.assoc, Category.assoc, hfac, ← Category.assoc eLim.hom,
-        ssetChangeBaseLift_limitEnrichedIso_hom_proj]
-      change L.map (c.π.app k) ≫ L.map (R.hom.app k) ≫ Thom.app k =
-        L.map (R.comparison c ≫ iR.hom) ≫ L.map (limitEnrichedProjection R.diagram k) ≫ Thom.app k
-      rw [← L.map_comp_assoc, ← L.map_comp_assoc]
-      congr 1
-      apply congrArg L.map
-      rw [Category.assoc]
-      erw [IsLimit.conePointUniqueUpToIso_hom_comp]
-      change c.π.app k ≫ R.hom.app k =
-        limit.lift R.diagram ((Cone.postcompose R.hom).obj c) ≫ limit.π R.diagram k
-      rw [limit.lift_π]
-      rfl
-    have hLcomp : WeakEquivalence (L.map (R.comparison c ≫ iR.hom)) := by
-      rw [weakEquivalence_iff, hMu1_we, enrichedWeakEquivalences_ssetChangeBaseLift_iff, ← hMu_we]
-      let : WeakEquivalence (R.comparison c) := hR
-      exact mem_weakEquivalences _
+      change (limMap T.hom ≫ iT.hom) ≫ limitEnrichedProjection T' (upK.obj k) =
+        (iR.hom ≫ α) ≫ limitEnrichedProjection T' (upK.obj k)
+      rw [Category.assoc, hTπ, limMap_π, Category.assoc, hfac, ← Category.assoc iR.hom]
+      exact congrArg (· ≫ Thom.app k) hRπ.symm
     have hα' : WeakEquivalence α := (weakEquivalence_iff _).2 (hMu1_we.symm ▸ hα)
-    have htot : WeakEquivalence (repDL.comparison (L.mapCone c) ≫ iT.hom) := by
-      rw [hcomp]; infer_instance
-    exact weakEquivalence_of_postcomp _ iT.hom
+    have hTlim : WeakEquivalence (limMap T.hom) := by
+      have : WeakEquivalence (limMap T.hom ≫ iT.hom) := by
+        rw [hcomp]
+        infer_instance
+      exact weakEquivalence_of_postcomp _ iT.hom
+    have hWeak : ∀ {X Y : EnrichedCat.{u, u + 1, u} SSet.{u}} (f : X ⟶ Y),
+        WeakEquivalence f → WeakEquivalence (L.map f) := by
+      intro X Y f hf
+      rw [weakEquivalence_iff, hMu1_we, enrichedWeakEquivalences_ssetChangeBaseLift_iff, ← hMu_we]
+      exact (weakEquivalence_iff f).1 hf
+    exact isHomotopyLimit_mapCone_of_replacementComparison
+      (M := EnrichedCat.{u, u + 1, u} SSet.{u})
+      (N := EnrichedCat.{u + 1, u + 2, u + 1} SSet.{u + 1}) L hWeak R hR T hTlim
   -- Step 4: Prove `α` is a DK-equivalence (`enrichedWeakEquivalences SSet.{u+1} α`).
   rw [enrichedWeakEquivalences_kan]
   constructor
