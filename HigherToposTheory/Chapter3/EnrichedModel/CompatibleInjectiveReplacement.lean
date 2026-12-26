@@ -3,9 +3,11 @@ module
 public import HigherToposTheory.Chapter1.HomotopyLimitRestriction
 public import HigherToposTheory.Chapter3.EnrichedModel.ChangeBaseLift
 public import Mathlib.CategoryTheory.EssentialImage
+public import Mathlib.CategoryTheory.Presentable.StrongGenerator
 public import Mathlib.CategoryTheory.Whiskering
 
 import HigherToposTheory.Appendix.TerminalExtension
+import Mathlib.CategoryTheory.Limits.FullSubcategory
 import Mathlib.CategoryTheory.Products.Basic
 
 /-!
@@ -93,6 +95,30 @@ theorem isHomotopyLimit_limitCone_iff_exists_replacement [HasLimitsOfShape K N]
     intro j
     simp [InjectiveFibrantReplacement.comparison]
   exact exists_congr (fun T ↦ by rw [hcomp T])
+
+universe r s
+
+/-- If the enlarged category has a strong generator of presentable objects
+in the old image, every object presentable at the same original rank is
+in the image. The enlargement has to preserve only original-small colimits. -/
+theorem isCardinalPresentable_le_essImage_of_strongGenerator
+    {C D : Type*} [Category* C] [Category* D] (L : C ⥤ D) (hL : L.FullyFaithful)
+    (κ : Cardinal.{r}) [Fact (Cardinal.lift.{s} κ).IsRegular]
+    [HasColimitsOfSize.{r, r} C] [PreservesColimitsOfSize.{r, r} L]
+    [HasColimitsOfSize.{max r s, max r s} D] [LocallySmall.{max r s} D]
+    (P : ObjectProperty D) [ObjectProperty.Small.{max r s} P]
+    (hStrong : P.IsStrongGenerator)
+    (hPresentable : P ≤ isCardinalPresentable D (Cardinal.lift.{s} κ))
+    (hImage : P ≤ L.essImage) :
+    isCardinalPresentable D (Cardinal.lift.{s} κ) ≤ L.essImage := by
+  let := hL.full
+  let := hL.faithful
+  rw [IsStrongGenerator.colimitsCardinalClosure_eq_isCardinalPresentable hStrong hPresentable]
+  refine P.colimitsCardinalClosure_le _ (fun J _ hJ ↦ ?_) hImage
+  obtain ⟨S, ⟨e⟩⟩ := SmallCategoryCardinalLT.exists_equivalence κ J
+    ((hasCardinalLT_lift_iff _ _).1 hJ)
+  rw [ObjectProperty.isClosedUnderColimitsOfShape_iff_of_equivalence _ e.symm]
+  infer_instance
 
 namespace EnrichedModel
 

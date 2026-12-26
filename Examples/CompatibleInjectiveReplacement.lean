@@ -4,7 +4,8 @@ import HigherToposTheory.Chapter1.TrivialModelStructure
 import HigherToposTheory.Chapter3.EnrichedModel.CompatibleInjectiveReplacement
 import LeanFormalizations.Quasicategories.FilteredUniverse
 import Mathlib.CategoryTheory.ComposableArrows.Basic
-import Mathlib.CategoryTheory.Limits.Types.Limits
+import Mathlib.CategoryTheory.Limits.Preserves.Ulift
+import Mathlib.CategoryTheory.Presentable.Type
 
 open CategoryTheory Limits MonoidalCategory MorphismProperty HomotopicalAlgebra
 open HigherToposTheory
@@ -76,6 +77,28 @@ example :
   refine ⟨⟨_, 𝟙 _, (diagramWeakEquivalences_iff _).2 (fun _ ↦ inferInstance), h⟩, ?_⟩
   change WeakEquivalence (limMap (𝟙 (moving ⋙ liftTypes)))
   infer_instance
+
+/-- The singleton generator descends across the universe lift, so a finite
+option type in the enlarged universe has an original-universe representative. -/
+example : liftTypes.essImage (Option (ULift.{1} Bool)) := by
+  let κ := Cardinal.lift.{1} Cardinal.aleph0.{0}
+  have : Fact κ.IsRegular := ⟨Cardinal.isRegular_lift_iff.mpr
+    Cardinal.fact_isRegular_aleph0.out⟩
+  have hκ : Cardinal.aleph0.{1} ≤ κ := Cardinal.IsRegular.aleph0_le (Fact.out : κ.IsRegular)
+  let P := ObjectProperty.singleton (PUnit.{2} : Type 1)
+  have hPoint : IsCardinalPresentable (PUnit.{2} : Type 1) κ :=
+    (hasCardinalLT_of_finite PUnit.{2} κ hκ).isCardinalPresentable
+  have hPresentable : P ≤ isCardinalPresentable (Type 1) κ :=
+    ObjectProperty.singleton_le_iff.2 hPoint
+  have hLiftPoint : liftTypes.essImage (PUnit.{2} : Type 1) := by
+    refine ⟨PUnit.{1}, ⟨Equiv.toIso ?_⟩⟩
+    change ULift.{1} PUnit.{1} ≃ PUnit.{2}
+    exact ⟨fun _ ↦ PUnit.unit, fun _ ↦ ULift.up PUnit.unit,
+      fun _ ↦ Subsingleton.elim _ _, fun _ ↦ Subsingleton.elim _ _⟩
+  have hImage : P ≤ liftTypes.essImage := ObjectProperty.singleton_le_iff.2 hLiftPoint
+  have hCore := isCardinalPresentable_le_essImage_of_strongGenerator liftTypes
+    fullyFaithfulULiftFunctor Cardinal.aleph0.{0} P Types.isStrongGenerator_punit hPresentable hImage
+  exact hCore _ (hasCardinalLT_of_finite (Option (ULift.{1} Bool)) κ hκ).isCardinalPresentable
 
 attribute [local instance] enrichedCategory
 
