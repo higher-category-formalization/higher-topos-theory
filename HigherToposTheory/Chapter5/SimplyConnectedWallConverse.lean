@@ -144,22 +144,8 @@ private theorem simplyConnected_nextWallSource {P : SSetPair.{u}} {J : Type u} [
     (hX : FiniteCellAssembly.Model (toTop.obj P.left))
     [hSource : SimplyConnectedSpace (toTop.obj P.left)] (hn : 2 ≤ n) :
     SimplyConnectedSpace (toTop.obj (mappingCylinderPair (TopCat.toSSet.map (extend disks))).left) := by
-  let c : AttachCells.{u} (fun _ : Unit => toTop.map (simplexDiskPair.{u} n).hom) (oldIn disks) :=
-    { ι := J
-      π := fun _ => ()
-      cofan₁ := TopCat.sigmaCofan _
-      cofan₂ := TopCat.sigmaCofan _
-      isColimit₁ := TopCat.sigmaCofanIsColimit _
-      isColimit₂ := TopCat.sigmaCofanIsColimit _
-      m := TopCat.ofHom (FiniteCellAssembly.FiniteFamily.sigInc (J := J) (inclusion n))
-      hm := fun _ ↦ ConcreteCategory.hom_ext _ _ fun _ ↦ rfl
-      g₁ := TopCat.ofHom (FiniteCellAssembly.FiniteFamily.sigMap (fun j => (disks j).left.hom))
-      g₂ := pushout.inr _ _
-      isPushout := (stage disks).square.flip }
-  let actual := c.reindexCellTypes (TopCat.RelativeCWComplex.basicCell n) id
-    (fun _ => RealizedSimplex.boundaryArrowIso n)
   have hAttachment : SimplyConnectedSpace (attachment disks) :=
-    @DiskAttachment.simplyConnectedSpace _ _ _ _ actual hn hSource
+    @DiskAttachment.simplyConnectedSpace _ _ _ _ (actualDiskAttachment disks) hn hSource
   obtain ⟨e, _⟩ := (AttachmentHomotopy.he_iff_nonempty_homotopyEquiv _).1
     (counit_he_of_model (model disks hX))
   exact e.simplyConnectedSpace (hY := hAttachment)
