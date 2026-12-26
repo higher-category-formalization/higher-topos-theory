@@ -568,6 +568,26 @@ theorem circleKan_terminalBasis_witness :
     (fun i hi ↦ hBound i ((le_max_left N 2).trans (by omega))) hWall
   exact ⟨n, hn, S', J, hJ, ⟨b⟩⟩
 
+/-- The moving circle stage has a finite free normalized cover model. Its
+cutoff can be enlarged independently of the stage's lower vanishing degree. -/
+theorem circleKan_boundedFreeCoverModel_witness :
+    let : circleKan.{0}.obj.IsConnected := circleKan_isConnected
+    let x₀ := circleKanVertex
+    let α := pulledBackSingularClassifier circleKan.{0}.obj x₀
+    ¬ circleKan.{0}.obj.Finite ∧
+      Nontrivial (FundamentalGroup (toTop.obj circleKan.{0}.obj) (realizedVertex x₀)) ∧
+      ∃ S : DominatedConnectedWallStage α x₀ 1,
+        ∃ N, 1 < N ∧ HasBoundedFreeCoverModel (S.map ≫ α) N := by
+  dsimp only
+  let : circleKan.{0}.obj.IsConnected := circleKan_isConnected
+  let x₀ := circleKanVertex
+  let α := pulledBackSingularClassifier circleKan.{0}.obj x₀
+  let S : DominatedConnectedWallStage α x₀ 1 := circleKanExactDominatedStage
+  let : S.source.Finite := S.finite
+  obtain ⟨N, hN⟩ := exists_boundedFreeCoverModel_of_finite (S.map ≫ α)
+  exact ⟨circleKan_not_finite, circleKan_piOne_nontrivial (realizedVertex x₀), S,
+    N + 2, by omega, hN.of_le (by omega)⟩
+
 end
 
 end HigherToposTheory.Examples.ConnectedWallConverseAssembly

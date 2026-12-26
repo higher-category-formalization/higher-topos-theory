@@ -9,6 +9,7 @@ public import HigherToposTheory.Chapter5.OriginalTargetClassifyingMap
 public import HigherToposTheory.Chapter5.SimplicialCoverWeakEquivalenceDescent
 public import HigherToposTheory.Chapter5.WallCoverRelativeTriple
 public import HigherToposTheory.Chapter5.WallFiniteProjectedDisks
+public import HigherToposTheory.Chapter5.WallNormalizedObstruction
 public import HigherToposTheory.Chapter5.WallRetargetedStageTransition
 
 import HigherToposTheory.Chapter5.FiniteFundamentalGroup
@@ -299,6 +300,36 @@ structure DominatedConnectedWallStage {G : Type u} [Group G] {X : SSet.{u}}
     (α : X ⟶ BG G) (x₀ : X _⦋0⦌) (d : ℕ) : Prop :=
   Nonempty (DominatedConnectedWallStage α x₀ d)
 
+/-- The actual normalized cover chains admit a finite free chain homotopy model
+with zero terms in every degree at or above `N`. -/
+@[expose] def HasBoundedFreeCoverModel {G : Type u} [Group G] {K : SSet.{u}}
+    (γ : K ⟶ BG G) (N : ℕ) : Prop :=
+  ∃ C : ChainComplex (ModuleCat.{u} (MonoidAlgebra ℤ G)) ℕ,
+    Nonempty (HomotopyEquiv (coverNormalizedChainComplex γ) C) ∧
+    (∀ k, Module.Finite (MonoidAlgebra ℤ G) (C.X k)) ∧
+    (∀ k, Module.Free (MonoidAlgebra ℤ G) (C.X k)) ∧
+    ∀ k ≥ N, Subsingleton (C.X k)
+
+/-- Increasing the cutoff preserves the given finite free model. -/
+theorem HasBoundedFreeCoverModel.of_le {G : Type u} [Group G] {K : SSet.{u}}
+    {γ : K ⟶ BG G} {N M : ℕ}
+    (h : HasBoundedFreeCoverModel γ N) (hNM : N ≤ M) : HasBoundedFreeCoverModel γ M := by
+  obtain ⟨C, e, hFinite, hFree, hBound⟩ := h
+  exact ⟨C, e, hFinite, hFree, fun k hk ↦ hBound k (hNM.trans hk)⟩
+
+/-- For the initial finite source, its actual normalized cover chains are
+already a finite free model with a finite cutoff. -/
+theorem exists_boundedFreeCoverModel_of_finite {G : Type u} [Group G] {K : SSet.{u}}
+    [K.Finite] (γ : K ⟶ BG G) : ∃ N, HasBoundedFreeCoverModel γ N := by
+  obtain ⟨N, hN⟩ := SSet.hasDimensionLT_of_finite (X := K)
+  let := hN
+  refine ⟨N, coverNormalizedChainComplex γ, ⟨HomotopyEquiv.refl _⟩, ?_, ?_, ?_⟩
+  · intro k
+    infer_instance
+  · intro k
+    infer_instance
+  · exact coverNormalizedChainComplex_subsingleton_of_hasDimensionLT γ N
+
 private theorem pathConnectedSpace_toTop_of_isConnected (X : SSet.{u}) [X.IsConnected] :
     PathConnectedSpace (toTop.obj X) := by
   let e := realizationComponentEquiv X
@@ -358,11 +389,7 @@ theorem projectedDiskClasses_of_dominatedStage
   exact exists_projectedWallDisks S.map α m hm hSource inferInstance
     (S.lowerRelativeHomotopy_cover hCoverX) classes
 
-/-- **Retargeted dominated stage step**: given a dominated stage `S` at degree `m ≥ 1` and a
-finite family of `(m + 1)`-disks whose realized attachment cone vanishes through degree `m + 1`,
-`WallRetargetedStageTransition.exists_retargetedDiskAttachment_stage` produces a dominated
-connected Wall stage at degree `m + 1`. -/
-theorem advanceDominatedStage_of_coneAcyclicThrough
+private theorem advanceDominatedStage_of_coneAcyclicThrough_with
     {G : Type u} [Group G] {X : SSet.{u}} [X.KanComplex] [X.IsConnected]
     (β : TopCat.toSSet.obj (toTop.obj X) ⟶ BG G) (x₀ : X _⦋0⦌)
     (hα : Function.Bijective ((mapHomotopyCategory (sSetTopAdj.unit.app X ≫ β)).map
@@ -374,13 +401,18 @@ theorem advanceDominatedStage_of_coneAcyclicThrough
     (hConeZero : ∀ k ≤ m + 1,
       IsZero ((homotopyCofiber (coverNormalizedChainComplexMap
         (TopCat.toSSet.map (extend disks))
-        (TopCat.toSSet.map (RealizedMappingCylinder.projection S.map) ≫ β))).homology k)) :
-    HasDominatedConnectedWallStage (sSetTopAdj.unit.app X ≫ β) x₀ (m + 1) := by
+        (TopCat.toSSet.map (RealizedMappingCylinder.projection S.map) ≫ β))).homology k))
+    (P : ∀ {K : SSet.{u}}, (K ⟶ X) → Prop)
+    (hP : ∀ {K : SSet.{u}}, K.Finite →
+      ∀ (e : ContinuousMap.HomotopyEquiv (toTop.obj K) (attachment disks)) (g : K ⟶ X),
+        (toTop.map g).hom.Homotopic
+          ((extend disks ≫ RealizedMappingCylinder.projection S.map).hom.comp e.toFun) → P g) :
+    ∃ T : DominatedConnectedWallStage (sSetTopAdj.unit.app X ≫ β) x₀ (m + 1), P T.map := by
   let : PathConnectedSpace (toTop.obj S.source) := S.pathConnected
   let : ((𝟭 SSet).obj X).KanComplex := inferInstanceAs X.KanComplex
   have : ((𝟭 SSet).obj X).IsConnected := inferInstanceAs X.IsConnected
   obtain ⟨p⟩ := S.basePath
-  obtain ⟨K, hK, hKConn, e, g, _, hPath', hPiOne', hSec', q, hq⟩ :=
+  obtain ⟨K, hK, hKConn, e, g, hg, hPath', hPiOne', hSec', q, hq⟩ :=
     exists_retargetedDiskAttachment_stage (X := X) (by omega : 2 ≤ m + 1) disks S.model β
       S.basepoint p S.bijectivePiOne S.homotopySection S.homotopySection_spec
   let := hK
@@ -411,7 +443,29 @@ theorem advanceDominatedStage_of_coneAcyclicThrough
     basePath := hPath'
     bijectivePiOne := hPiOne'
     homotopySection := (e.invFun.comp (oldIn disks).hom).comp S.homotopySection
-    homotopySection_spec := hSec' }⟩
+    homotopySection_spec := hSec' }, hP hK e g hg⟩
+
+/-- **Retargeted dominated stage step**: given a dominated stage `S` at degree `m ≥ 1` and a
+finite family of `(m + 1)`-disks whose realized attachment cone vanishes through degree `m + 1`,
+`WallRetargetedStageTransition.exists_retargetedDiskAttachment_stage` produces a dominated
+connected Wall stage at degree `m + 1`. -/
+theorem advanceDominatedStage_of_coneAcyclicThrough
+    {G : Type u} [Group G] {X : SSet.{u}} [X.KanComplex] [X.IsConnected]
+    (β : TopCat.toSSet.obj (toTop.obj X) ⟶ BG G) (x₀ : X _⦋0⦌)
+    (hα : Function.Bijective ((mapHomotopyCategory (sSetTopAdj.unit.app X ≫ β)).map
+      (X := HomotopyCategory.mk x₀) (Y := HomotopyCategory.mk x₀)))
+    {m : ℕ} (hm : 1 ≤ m)
+    (S : DominatedConnectedWallStage (sSetTopAdj.unit.app X ≫ β) x₀ m)
+    {J : Type u} [Finite J]
+    (disks : J → RealizedRelativeDisk (realizedPairArrow (mappingCylinderPair S.map)) (m + 1))
+    (hConeZero : ∀ k ≤ m + 1,
+      IsZero ((homotopyCofiber (coverNormalizedChainComplexMap
+        (TopCat.toSSet.map (extend disks))
+        (TopCat.toSSet.map (RealizedMappingCylinder.projection S.map) ≫ β))).homology k)) :
+    HasDominatedConnectedWallStage (sSetTopAdj.unit.app X ≫ β) x₀ (m + 1) := by
+  obtain ⟨T, _⟩ := advanceDominatedStage_of_coneAcyclicThrough_with β x₀ hα hm S
+    disks hConeZero (fun _ ↦ True) (fun _ _ _ _ ↦ trivial)
+  exact ⟨T⟩
 
 /-- **Triple-propagated dominated stage step**: combines `WallCoverRelativeTriple`
 (`isZero_coverNormalizedTriple_homology_of_span`) with `advanceDominatedStage_of_coneAcyclicThrough`
@@ -538,6 +592,20 @@ theorem stabilizeDominatedStage_nullCells
 
 /-! ### Part 4: Master connected and component-wise Wall converse assembly -/
 
+private theorem dominatedConnectedWallStage_induction_with
+    {G : Type u} [Group G] {X : SSet.{u}} (α : X ⟶ BG G) (x₀ : X _⦋0⦌)
+    (P : ∀ {m}, DominatedConnectedWallStage α x₀ m → Prop)
+    {d₀ d : ℕ} (hBase : ∃ S : DominatedConnectedWallStage α x₀ d₀, P S) (hd : d₀ ≤ d)
+    (hStep : ∀ m, d₀ ≤ m → m < d →
+      ∀ S : DominatedConnectedWallStage α x₀ m, P S →
+        ∃ T : DominatedConnectedWallStage α x₀ (m + 1), P T) :
+    ∃ S : DominatedConnectedWallStage α x₀ d, P S := by
+  induction d, hd using Nat.le_induction with
+  | base => exact hBase
+  | succ m hm ih =>
+    obtain ⟨S, hS⟩ := ih (fun k hkd hkm ↦ hStep k hkd (Nat.lt_succ_of_lt hkm))
+    exact hStep m hm (Nat.lt_succ_self m) S hS
+
 /-- Induction driver on `DominatedConnectedWallStage` from `d₀` to any `d ≥ d₀`. -/
 theorem dominatedConnectedWallStage_induction
     {G : Type u} [Group G] {X : SSet.{u}} (α : X ⟶ BG G) (x₀ : X _⦋0⦌)
@@ -545,11 +613,12 @@ theorem dominatedConnectedWallStage_induction
     (hStep : ∀ m, d₀ ≤ m → m < d →
       DominatedConnectedWallStage α x₀ m → HasDominatedConnectedWallStage α x₀ (m + 1)) :
     HasDominatedConnectedWallStage α x₀ d := by
-  induction d, hd using Nat.le_induction with
-  | base => exact hBase
-  | succ m hm ih =>
-    obtain ⟨S⟩ := ih (fun k hkd hkm ↦ hStep k hkd (Nat.lt_succ_of_lt hkm))
-    exact hStep m hm (Nat.lt_succ_self m) S
+  obtain ⟨B⟩ := hBase
+  obtain ⟨S, _⟩ := dominatedConnectedWallStage_induction_with α x₀ (fun _ ↦ True)
+    ⟨B, trivial⟩ hd fun m hm hmd T _ ↦ by
+      obtain ⟨T'⟩ := hStep m hm hmd T
+      exact ⟨T', trivial⟩
+  exact ⟨S⟩
 
 /-- **Master connected Wall converse driver (provider-instantiated)**: plugs `KanClassifyingMap`
 (`pulledBackSingularClassifier`), `realizedToSimplicialPiOneBridge`, and
@@ -584,14 +653,11 @@ cone homology through degree `m + 1`. -/
           (TopCat.toSSet.map (extend disks))
           (TopCat.toSSet.map (RealizedMappingCylinder.projection S.map) ≫ β))).homology k)
 
-/-- Named top-degree basis-attachment closure provider interface for the terminal assembly:
-at top degree `n`, after optional null-cell stabilization when the Wall obstruction vanishes,
-supplies a finite batch of `(n + 1)`-disks making the realized relative cover cone acyclic
-in every degree. -/
-@[expose] def DominatedWallTerminalClosureProvider
+/-- A finite terminal disk attachment over the original target whose relative
+cover cone is acyclic. The stage may already include the null-cell stabilization. -/
+@[expose] def AcyclicDominatedWallAttachment
     {G : Type u} [Group G] {X : SSet.{u}}
     (β : TopCat.toSSet.obj (toTop.obj X) ⟶ BG G) (x₀ : X _⦋0⦌) (n : ℕ) : Prop :=
-  DominatedConnectedWallStage (sSetTopAdj.unit.app X ≫ β) x₀ n →
     ∃ (S' : DominatedConnectedWallStage (sSetTopAdj.unit.app X ≫ β) x₀ n)
       (J : Type u) (_ : Finite J)
       (disks : J → RealizedRelativeDisk (realizedPairArrow (mappingCylinderPair S'.map)) (n + 1)),
@@ -599,6 +665,81 @@ in every degree. -/
         IsZero ((homotopyCofiber (coverNormalizedChainComplexMap
           (TopCat.toSSet.map (extend disks))
           (TopCat.toSSet.map (RealizedMappingCylinder.projection S'.map) ≫ β))).homology k)
+
+/-- A terminal closure supplied for every dominated stage of a given degree. -/
+@[expose] def DominatedWallTerminalClosureProvider
+    {G : Type u} [Group G] {X : SSet.{u}}
+    (β : TopCat.toSSet.obj (toTop.obj X) ⟶ BG G) (x₀ : X _⦋0⦌) (n : ℕ) : Prop :=
+  DominatedConnectedWallStage (sSetTopAdj.unit.app X ≫ β) x₀ n →
+    AcyclicDominatedWallAttachment β x₀ n
+
+/-- A disk step preserves the cutoff on the actual retargeted source. This
+form refers to the same finite source, map, and homotopy as the geometric
+stage comparison. -/
+@[expose] def DominatedWallStepSupportProvider
+    {G : Type u} [Group G] {X : SSet.{u}}
+    (β : TopCat.toSSet.obj (toTop.obj X) ⟶ BG G) (x₀ : X _⦋0⦌) (m N : ℕ) : Prop :=
+  ∀ (S : DominatedConnectedWallStage (sSetTopAdj.unit.app X ≫ β) x₀ m),
+    HasBoundedFreeCoverModel (S.map ≫ sSetTopAdj.unit.app X ≫ β) N →
+    ∀ {J : Type u} [Finite J]
+      (disks : J → RealizedRelativeDisk (realizedPairArrow (mappingCylinderPair S.map)) (m + 1))
+      {K : SSet.{u}}, K.Finite →
+      ∀ (e : ContinuousMap.HomotopyEquiv (toTop.obj K) (attachment disks)) (g : K ⟶ X),
+        (toTop.map g).hom.Homotopic
+          ((extend disks ≫ RealizedMappingCylinder.projection S.map).hom.comp e.toFun) →
+        HasBoundedFreeCoverModel (g ≫ sSetTopAdj.unit.app X ≫ β) N
+
+/-- The connected Wall converse with the upper support carried by the
+constructed stages. Choose the terminal degree after choosing the initial
+finite source and the compact target's bounded projective model. The same
+cutoff works throughout the finite induction, and the closing provider is
+applied only to a stage with its finite free model. -/
+theorem connectedWallConverse_of_boundedStages_of_fixedClassifier
+    {G : Type u} [Group G] (X : KanCat.{u}) [X.obj.IsConnected]
+    (hCompact : IsCompactObject.{u + 1, u} (spaces.ofKan X))
+    (x₀ : X.obj _⦋0⦌) (β : TopCat.toSSet.obj (toTop.obj X.obj) ⟶ BG G)
+    [(SSet.mapFundamentalGroupoid β).IsEquivalence]
+    (hWall : normalizedCoverWallObstruction X hCompact (sSetTopAdj.unit.app X.obj ≫ β) = 0)
+    (hStep : ∀ m, 1 ≤ m → DominatedWallStepAttachmentProvider β x₀ m)
+    (hSupport : ∀ m n, 1 ≤ m → m < n → DominatedWallStepSupportProvider β x₀ m (n + 1))
+    (hFinal : ∀ n, 2 ≤ n →
+      ∀ (P : ChainComplex (ModuleCat.{u} (MonoidAlgebra ℤ G)) ℕ),
+        HomotopyEquiv (coverNormalizedChainComplex (sSetTopAdj.unit.app X.obj ≫ β)) P →
+        (∀ k, Module.Finite (MonoidAlgebra ℤ G) (P.X k)) →
+        (∀ k, Module.Projective (MonoidAlgebra ℤ G) (P.X k)) →
+        (∀ k ≥ n + 2, Subsingleton (P.X k)) →
+        normalizedCoverWallObstruction X hCompact (sSetTopAdj.unit.app X.obj ≫ β) = 0 →
+        ∀ (S : DominatedConnectedWallStage (sSetTopAdj.unit.app X.obj ≫ β) x₀ n),
+          HasBoundedFreeCoverModel (S.map ≫ sSetTopAdj.unit.app X.obj ≫ β) (n + 1) →
+          AcyclicDominatedWallAttachment β x₀ n) :
+    ∃ K : SSet.{u}, K.Finite ∧ ∃ g : K ⟶ X.obj, simplicialGeometricWeakEquivalences g := by
+  let : X.obj.KanComplex := X.property
+  let α := sSetTopAdj.unit.app X.obj ≫ β
+  have hα := bijective_mapHomotopyCategory_pullbackSingularClassifier β x₀
+  obtain ⟨S₁⟩ := exists_initialDominatedConnectedWallStage_of_isCompactObject
+    X hCompact α x₀ hα
+  let : S₁.source.Finite := S₁.finite
+  obtain ⟨N, h₁⟩ := exists_boundedFreeCoverModel_of_finite (S₁.map ≫ α)
+  obtain ⟨P, M, ⟨eP⟩, hFin, hProj, hBound⟩ :=
+    exists_projective_normalizedCover_model_of_isCompactObject X hCompact α
+  let n := max N (max M 2)
+  have hn : 2 ≤ n := (le_max_right M 2).trans (le_max_right N (max M 2))
+  have hn₁ : 1 ≤ n := (by decide : 1 ≤ 2).trans hn
+  have hN : N ≤ n + 1 := (le_max_left N (max M 2)).trans (Nat.le_succ n)
+  have hM : M ≤ n + 2 :=
+    (le_max_left M 2).trans ((le_max_right N (max M 2)).trans (by omega))
+  obtain ⟨Sn, hSn⟩ := dominatedConnectedWallStage_induction_with α x₀
+    (fun S ↦ HasBoundedFreeCoverModel (S.map ≫ α) (n + 1)) ⟨S₁, h₁.of_le hN⟩ hn₁
+    fun m hm hmn S hS ↦ by
+      obtain ⟨J, hJ, disks, hZero⟩ := hStep m hm S
+      let := hJ
+      exact advanceDominatedStage_of_coneAcyclicThrough_with β x₀ hα hm S disks hZero
+        (fun g ↦ HasBoundedFreeCoverModel (g ≫ α) (n + 1))
+        (hSupport m n hm hmn S hS disks)
+  obtain ⟨S', J, hJ, disks, hAcyclic⟩ := hFinal n hn P eP.symm hFin hProj
+    (fun k hk ↦ hBound k (hM.trans hk)) hWall Sn hSn
+  let := hJ
+  exact finiteOriginalKanModel_of_retargetedAcyclicAttachment β x₀ hα hn₁ S' disks hAcyclic
 
 /-- **Master connected Wall converse from dominated disk attachments for an arbitrary fixed
 singular classifier**: works uniformly for any fixed singular classifying map
