@@ -6,13 +6,16 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import Mathlib.LinearAlgebra.Basis.Defs
 
 import HigherToposTheory.Chapter5.SimplicialCoveringHomology
+import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.Algebra.Homology.ShortComplex.Ab
 import Mathlib.RingTheory.Finiteness.Finsupp
 import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
-# Relative integral homology of finite-source mapping cylinders
+# Relative homology of mapping cylinders
 
+The pair of a mapping cylinder and its source has zero relative homology if the
+original map induces isomorphisms on homology with the given coefficients.
 The mapping cylinder of a map from a finite simplicial set to a compact Kan complex has
 degreewise finitely generated relative homology and a uniform upper vanishing bound.
 This is the relative homological input for the finite-cell argument in
@@ -31,6 +34,28 @@ namespace HigherToposTheory
 /-- The mapping cylinder of a simplicial map, paired with its source at time zero. -/
 noncomputable abbrev mappingCylinderPair {A B : SSet.{u}} (f : A ⟶ B) : SSetPair.{u} :=
   SSetPair.of (cylLeft f)
+
+/-- A simplicial map inducing homology isomorphisms has an acyclic mapping-cylinder pair
+with the same coefficients, including in degree zero. -/
+theorem isZero_mappingCylinderPair_homology {A B : SSet.{u}} (f : A ⟶ B) (R : AddCommGrpCat.{u})
+    (hf : ∀ n, IsIso (SSet.homologyMap f R n)) (n : ℕ) :
+    IsZero ((mappingCylinderPair f).homology R n) := by
+  have hi := quasiIso_chainComplexMap_of_anodyneExtensions R (anodyneExtensions_cylInr f)
+  have hleft : QuasiIso (SSet.chainComplexMap (cylLeft f) R) := by
+    rw [quasiIso_iff]
+    intro d
+    rw [quasiIsoAt_iff_isIso_homologyMap]
+    have : IsIso (SSet.homologyMap (cylInr f) R d) :=
+      (quasiIsoAt_iff_isIso_homologyMap _ d).1 inferInstance
+    have : IsIso (SSet.homologyMap (cylProj f) R d) :=
+      isIso_of_hom_comp_eq_id (SSet.homologyMap (cylInr f) R d) (by
+        rw [← SSet.homologyMap_comp, cylInr_comp_proj, SSet.homologyMap_id])
+    have : IsIso (SSet.homologyMap (cylLeft f) R d ≫ SSet.homologyMap (cylProj f) R d) := by
+      rw [← SSet.homologyMap_comp, cylLeft_comp_proj]
+      exact hf d
+    exact IsIso.of_isIso_comp_right _ (SSet.homologyMap (cylProj f) R d)
+  exact (exactAt_iff_isZero_homology _ n).1
+    (((mappingCylinderPair f).shortExact_chainComplexShortComplex R).acyclic_X₃ hleft n)
 
 private theorem finite_middle_of_exact (S : ShortComplex AddCommGrpCat.{u}) (h : S.Exact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₃] : Module.Finite ℤ S.X₂ := by

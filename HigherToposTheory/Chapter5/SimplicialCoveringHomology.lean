@@ -15,6 +15,7 @@ import Mathlib.Algebra.Category.Grp.AB
 import Mathlib.Algebra.Category.ModuleCat.AB
 import Mathlib.Algebra.Homology.ConcreteCategory
 import Mathlib.Algebra.Homology.GrothendieckAbelian
+import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
@@ -810,23 +811,9 @@ private theorem quasiIso_chainComplexMap_of_isPushout
           exact hnat
     exact ⟨⟨desc, h1, h2⟩⟩
   have hPzero (d : ℕ) : IsZero (P.homology R d) := by
-    have : IsIso (SSet.homologyMap P.hom R d) :=
-      (quasiIsoAt_iff_isIso_homologyMap (SSet.chainComplexMap f R) d).1 inferInstance
-    have hπ_zero : P.homologyπ R d = 0 := by
-      rw [← cancel_epi (SSet.homologyMap P.hom R d), comp_zero]
-      exact P.homologyMap_hom_homologyπ R d
-    cases d with
-    | zero =>
-      have : Epi (P.homologyπ R 0) := inferInstance
-      rw [IsZero.iff_id_eq_zero, ← cancel_epi (P.homologyπ R 0), hπ_zero, zero_comp, comp_zero]
-    | succ m =>
-      have h3 := P.homology_exact₃ R (m + 1) m rfl
-      have : IsIso (SSet.homologyMap P.hom R m) :=
-        (quasiIsoAt_iff_isIso_homologyMap (SSet.chainComplexMap f R) m).1 inferInstance
-      have hδ_zero : P.homologyδ R (m + 1) m rfl = 0 := by
-        rw [← cancel_mono (SSet.homologyMap P.hom R m), zero_comp]
-        exact P.homologyδ_comp R (m + 1) m rfl
-      exact h3.isZero_X₂ hπ_zero hδ_zero
+    exact (HomologicalComplex.exactAt_iff_isZero_homology _ d).1
+      ((P.shortExact_chainComplexShortComplex R).acyclic_X₃
+        (show QuasiIso (SSet.chainComplexMap f R) from inferInstance) d)
   have hP'zero (d : ℕ) : IsZero (P'.homology R d) :=
     (hPzero d).of_iso (asIso (SSetPair.homologyMap φP R d)).symm
   rw [quasiIso_iff]

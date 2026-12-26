@@ -124,6 +124,15 @@ def singularPairIsoSubspace {A B : SSet.{u}} (f : A ⟶ B) :
     realizationSingularPair.obj (mappingCylinderPair f) ≅ singularSubsetPair (sourceSubspace f) :=
   realizationSingularPairIsoRange (mappingCylinderPair f)
 
+/-- If the original map induces homology isomorphisms, the realization of its mapping cylinder
+relative to its actual source subspace has zero singular homology with the same coefficients. -/
+theorem isZero_singularSubsetPair_homology {A B : SSet.{u}} (f : A ⟶ B) (R : AddCommGrpCat.{u})
+    (hf : ∀ n, IsIso (SSet.homologyMap f R n)) (n : ℕ) :
+    IsZero ((singularSubsetPair (sourceSubspace f)).homology R n) := by
+  let e₁ := (relativeSimplicialHomologyIsoSingularHomology R n).app (mappingCylinderPair f)
+  let e₂ := (SSetPair.homologyFunctor R n).mapIso (singularPairIsoSubspace f)
+  exact (isZero_mappingCylinderPair_homology f R hf n).of_iso (e₁ ≪≫ e₂).symm
+
 end RealizedMappingCylinder
 
 end
