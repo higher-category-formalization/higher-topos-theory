@@ -3,10 +3,12 @@ module
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomotopyCofiber
 public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.Algebra.Homology.SingleHomology
 
 import Mathlib.Algebra.Homology.DerivedCategory.Basic
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
+import Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
 import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 
@@ -20,6 +22,8 @@ When the cone map's input is the first map of a short exact sequence,
 the canonical map from the cone to the quotient is a quasi-isomorphism.
 A homotopy-commutative square induces a map of the actual cones, and this map
 is a quasi-isomorphism when both vertical maps are.
+The cone of a stalk map that induces an isomorphism in the stalk degree
+kills that homology group and preserves the others via the canonical inclusion.
 -/
 
 public section
@@ -445,6 +449,128 @@ theorem quasiIso_wallRelativeConeMapOfHomotopy (H : Homotopy (f ≫ b) (a ≫ f'
     rw [coneExtensionComparison_natural_ofHomotopy]
     infer_instance
   exact quasiIso_of_comp_left (coneExtensionComparison f) _
+
+end
+
+/-
+The cohomological degree corresponding to chain degree `j` is `-j`.
+The connecting map therefore goes from cone homology in chain degree `j`
+to source homology in chain degree `j - 1`, with zero target for `j = 0`.
+-/
+section
+
+open CochainComplex CategoryTheory.Pretriangulated
+
+variable {A : Type u} [Category.{v} A] [Abelian A] {C D : ChainComplex A ℕ}
+
+local notation "Q" => HomotopyCategory.quotient A (ComplexShape.up ℤ)
+local notation "H" => HomotopyCategory.homologyFunctor A (ComplexShape.up ℤ) 0
+
+private noncomputable def extendedHomologyIso (K : ChainComplex A ℕ) (j : ℕ) :
+    ((H).shift (-(j : ℤ))).obj ((Q).obj (K.extend embeddingDownNat)) ≅ K.homology j :=
+  (HomotopyCategory.homologyFunctorFactors A (ComplexShape.up ℤ) (-(j : ℤ))).app _ ≪≫
+    K.extendHomologyIso embeddingDownNat rfl
+
+private lemma extendedHomologyIso_naturality (f : C ⟶ D) (j : ℕ) :
+    ((H).shift (-(j : ℤ))).map ((Q).map (extendMap f embeddingDownNat)) ≫
+        (extendedHomologyIso D j).hom =
+      (extendedHomologyIso C j).hom ≫ homologyMap f j := by
+  let P := HomotopyCategory.homologyFunctorFactors A (ComplexShape.up ℤ) (-(j : ℤ))
+  let g := extendMap f embeddingDownNat
+  have hj : embeddingDownNat.f j = -(j : ℤ) := rfl
+  change ((Q) ⋙ HomotopyCategory.homologyFunctor A (ComplexShape.up ℤ) (-(j : ℤ))).map g ≫
+      (P.hom.app _ ≫ (D.extendHomologyIso embeddingDownNat hj).hom) =
+    (P.hom.app _ ≫ (C.extendHomologyIso embeddingDownNat hj).hom) ≫ homologyMap f j
+  rw [Category.assoc, P.hom.naturality_assoc]
+  exact congrArg (P.hom.app _ ≫ ·) (extendHomologyIso_hom_naturality f embeddingDownNat hj)
+
+private theorem wallConeHomologyOfPrecedingMono (f : C ⟶ D) (j : ℕ)
+    (hPrev : ∀ k, k + 1 = j → Mono (homologyMap f k)) :
+    (Epi (homologyMap f j) → IsZero ((homotopyCofiber f).homology j)) ∧
+      (IsZero (C.homology j) → IsIso (homologyMap (homotopyCofiber.inr f) j)) := by
+  let f' := extendMap f embeddingDownNat
+  let T := (Q).mapTriangle.obj (mappingCone.triangle f')
+  have hT : T ∈ distTriang _ := HomotopyCategory.mappingCone_triangleh_distinguished f'
+  let n : ℤ := -(j : ℤ)
+  let δ := (H).homologySequenceδ T n (n + 1) rfl
+  have hδ : δ = 0 := by
+    by_cases hj : j = 0
+    · subst j
+      have hz := C.extend_exactAt embeddingDownNat 1 (not_mem_embeddingDownNat 1 (by decide))
+      have hz' : IsZero (((H).shift (1 : ℤ)).obj T.obj₁) :=
+        ((exactAt_iff_isZero_homology _ _).1 hz).of_iso
+          ((HomotopyCategory.homologyFunctorFactors A (ComplexShape.up ℤ) 1).app _)
+      exact hz'.eq_of_tgt _ _
+    · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
+      have hn : n + 1 = -(k : ℤ) := by dsimp [n]; omega
+      have hMono : Mono (((H).shift (n + 1)).map T.mor₁) := by
+        rw [hn]
+        let := hPrev k rfl
+        have h := extendedHomologyIso_naturality f k
+        change ((H).shift (-(k : ℤ))).map T.mor₁ ≫ _ = _ at h
+        exact mono_of_mono_fac h
+      exact ((H).homologySequence_mono_shift_map_mor₁_iff T hT n (n + 1) rfl).1 hMono
+  let := isIso_coneExtensionComparison f
+  let e := ((H).shift n).mapIso ((Q).mapIso (asIso (coneExtensionComparison f))) ≪≫
+    extendedHomologyIso (homotopyCofiber f) j
+  have hInr : ((H).shift n).map T.mor₂ ≫ e.hom =
+      (extendedHomologyIso D j).hom ≫ homologyMap (homotopyCofiber.inr f) j := by
+    change ((H).shift n).map ((Q).map (mappingCone.inr f')) ≫
+      (((H).shift n).map ((Q).map (coneExtensionComparison f)) ≫ _) = _
+    rw [← Functor.map_comp_assoc, ← Functor.map_comp, inr_coneExtensionComparison]
+    exact extendedHomologyIso_naturality _ j
+  constructor
+  · intro hf
+    have hEpi : Epi (((H).shift n).map T.mor₁) := by
+      have h := extendedHomologyIso_naturality f j
+      change ((H).shift n).map T.mor₁ ≫ _ = _ at h
+      rw [(extendedHomologyIso D j).eq_comp_inv.2 h]
+      infer_instance
+    have hZero := ((H).homologySequence_epi_shift_map_mor₁_iff T hT n).1 hEpi
+    exact (((H).homologySequence_exact₃ T hT n (n + 1) rfl).isZero_of_both_zeros
+      hZero hδ).of_iso e.symm
+  · intro hC
+    have hZero : ((H).shift n).map T.mor₁ = 0 :=
+      (hC.of_iso (extendedHomologyIso C j)).eq_of_src _ _
+    let := ((H).homologySequence_mono_shift_map_mor₂_iff T hT n).2 hZero
+    let := ((H).homologySequence_epi_shift_map_mor₂_iff T hT n (n + 1) rfl).2 hδ
+    let := isIso_of_mono_of_epi (((H).shift n).map T.mor₂)
+    exact IsIso.of_isIso_fac_left hInr.symm
+
+variable {F : A} {m : ℕ}
+
+variable (f : (single A (ComplexShape.down ℕ) m).obj F ⟶ D)
+
+private lemma stalkHomologyMap_mono (hf : IsIso (homologyMap f m)) (k : ℕ) :
+    Mono (homologyMap f k) := by
+  by_cases hk : k = m
+  · subst k
+    infer_instance
+  · exact (isZero_single_obj_homology (ComplexShape.down ℕ) m F k hk).mono _
+
+/-- A basis attachment kills homology in the degree of the source stalk. -/
+theorem isZero_homology_wallStalkCone (hf : IsIso (homologyMap f m)) :
+    IsZero ((homotopyCofiber f).homology m) :=
+  (wallConeHomologyOfPrecedingMono f m (fun k _ ↦ stalkHomologyMap_mono f hf k)).1
+    (by let := hf; infer_instance)
+
+/-- The canonical inclusion induces an isomorphism in every other degree,
+including the degree immediately above the attached stalk. -/
+theorem isIso_homologyMap_inr_wallStalkCone (hf : IsIso (homologyMap f m))
+    (j : ℕ) (hj : j ≠ m) : IsIso (homologyMap (homotopyCofiber.inr f) j) :=
+  (wallConeHomologyOfPrecedingMono f j (fun k _ ↦ stalkHomologyMap_mono f hf k)).2
+    (isZero_single_obj_homology (ComplexShape.down ℕ) m F j hj)
+
+/-- Attaching a basis in the only degree with homology makes the cone acyclic. -/
+theorem acyclic_wallStalkCone (hf : IsIso (homologyMap f m))
+    (hD : ∀ j, j ≠ m → IsZero (D.homology j)) : (homotopyCofiber f).Acyclic := by
+  intro j
+  rw [exactAt_iff_isZero_homology]
+  by_cases hj : j = m
+  · subst j
+    exact isZero_homology_wallStalkCone f hf
+  · let := isIso_homologyMap_inr_wallStalkCone f hf j hj
+    exact (hD j hj).of_iso (asIso (homologyMap (homotopyCofiber.inr f) j)).symm
 
 end
 
