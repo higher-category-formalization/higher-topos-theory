@@ -430,6 +430,16 @@ def cylInr : Y ⟶ mappingCylinder g :=
 def cylLeft : Z ⟶ mappingCylinder g :=
   SSet.ι₀ ≫ cylInl g
 
+/-- The time-one pushout square defining the simplicial mapping cylinder. -/
+theorem mappingCylinder_isPushout :
+    IsPushout (SSet.ι₁ (X := Z)) g (cylInl g) (cylInr g) := by
+  exact IsPushout.of_hasPushout (SSet.ι₁ (X := Z)) g
+
+@[reassoc]
+theorem ι₀_comp_cylInl : SSet.ι₀ ≫ cylInl g = cylLeft g := by
+  unfold cylLeft
+  rfl
+
 /-- Canonical projection `mappingCylinder g ⟶ Y`. -/
 def cylProj : mappingCylinder g ⟶ Y :=
   pushout.desc (fst Z Δ[1] ≫ g) (𝟙 Y) (by rw [SSet.ι₁_fst_assoc, Category.comp_id])

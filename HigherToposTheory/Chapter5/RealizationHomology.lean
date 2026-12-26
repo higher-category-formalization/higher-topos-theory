@@ -1,11 +1,11 @@
 module
 
+public import HigherToposTheory.Chapter1.RealizedBooleanCube
 public import HigherToposTheory.Chapter1.SingularWeakEquivalences
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import Mathlib.AlgebraicTopology.SingularHomology.Basic
 
-import HigherToposTheory.Chapter1.RealizedBooleanCube
 import HigherToposTheory.Chapter5.SimplicialCoveringHomology
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
@@ -78,7 +78,7 @@ theorem simplicialHomologyIsoSingularHomology_hom_app (R : AddCommGrpCat.{u}) (n
 
 /-- Realize the two simplicial sets in a pair and take the singular complexes of both
 realizations and of the realized inclusion. -/
-noncomputable def realizationSingularPair : SSetPair.{u} ⥤ SSetPair.{u} where
+@[expose] noncomputable def realizationSingularPair : SSetPair.{u} ⥤ SSetPair.{u} where
   obj P := by
     haveI : Mono (SSet.toTop.map P.hom) :=
       (TopCat.mono_iff_injective _).2 (RealizedBooleanCube.injective_realization P.hom)
