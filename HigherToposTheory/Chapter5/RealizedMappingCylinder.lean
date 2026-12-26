@@ -3,6 +3,9 @@ module
 public import HigherToposTheory.Chapter1.RealizedSimplicialCylinder
 public import HigherToposTheory.Chapter5.CompactSpacesRelativeIntegralHomology
 public import HigherToposTheory.Chapter5.RealizationHomology
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+
+import HigherToposTheory.Chapter1.RealizedWhitehead
 
 /-!
 # Realized mapping cylinders and their source subspaces
@@ -12,6 +15,8 @@ time-one inclusion along the realized map. The other endpoint realizes to the
 source inclusion. Its image, with the subspace topology, supplies the source of
 the topological pair used for relative disks in the finite-cell argument for
 [HTT Remark 5.4.1.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=440).
+The realized cylinder inherits simple connectivity from the target, and the
+source subspace inherits it from the source realization.
 -/
 
 public section
@@ -81,6 +86,26 @@ abbrev projection {A B : SSet.{u}} (f : A ⟶ B) :
     SSet.toTop.obj (mappingCylinder f) ⟶ SSet.toTop.obj B :=
   SSet.toTop.map (cylProj f)
 
+/-- The realized cylinder projection is a weak homotopy equivalence, since its section
+is the realization of an anodyne extension. -/
+theorem projection_isWeakHomotopyEquivalence {A B : SSet.{u}} (f : A ⟶ B) :
+    IsWeakHomotopyEquivalence (projection f).hom := by
+  change simplicialGeometricWeakEquivalences (cylProj f)
+  have : simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
+    rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
+    infer_instance
+  apply simplicialGeometricWeakEquivalences.of_precomp
+    (W' := simplicialGeometricWeakEquivalences) (cylInr f)
+  · exact simplicialGeometricWeakEquivalences_of_anodyneExtensions (anodyneExtensions_cylInr f)
+  · rw [cylInr_comp_proj]
+    exact simplicialGeometricWeakEquivalences.of_isIso _
+
+/-- The cylinder realization is simply connected when the target realization is. -/
+theorem simplyConnectedSpace_cylinder {A B : SSet.{u}} (f : A ⟶ B)
+    [SimplyConnectedSpace (SSet.toTop.obj B)] :
+    SimplyConnectedSpace (SSet.toTop.obj (mappingCylinder f)) :=
+  (realizedWhitehead (projection f) (projection_isWeakHomotopyEquivalence f)).simplyConnectedSpace
+
 /-- The topological pushout square glues the time-one face along the original realized map. -/
 theorem isPushout {A B : SSet.{u}} (f : A ⟶ B) :
     IsPushout (timeFace A 1) (SSet.toTop.map f) (prism f) (SSet.toTop.map (cylInr f)) := by
@@ -118,6 +143,14 @@ theorem source_comp_projection {A B : SSet.{u}} (f : A ⟶ B) :
 abbrev sourceSubspace {A B : SSet.{u}} (f : A ⟶ B) :
     Set (SSet.toTop.obj (mappingCylinder f)) :=
   Set.range (source f)
+
+/-- The actual source subspace is simply connected when the source realization is. -/
+theorem simplyConnectedSpace_sourceSubspace {A B : SSet.{u}} (f : A ⟶ B)
+    [SimplyConnectedSpace (SSet.toTop.obj A)] :
+    SimplyConnectedSpace (sourceSubspace f) := by
+  let e : SSet.toTop.obj A ≃ₜ sourceSubspace f :=
+    TopCat.homeoOfIso (realizationSourceIsoRange (mappingCylinderPair f))
+  exact e.symm.toHomotopyEquiv.simplyConnectedSpace
 
 /-- The realized mapping-cylinder pair in the singular model with an actual subspace. -/
 def singularPairIsoSubspace {A B : SSet.{u}} (f : A ⟶ B) :

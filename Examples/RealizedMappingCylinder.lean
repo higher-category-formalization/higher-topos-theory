@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter1.SingularCoveringLifts
 import HigherToposTheory.Chapter5.RealizedMappingCylinder
 import HigherToposTheory.Chapter5.SimplicialCoveringHomology
 
@@ -8,7 +9,8 @@ import HigherToposTheory.Chapter5.SimplicialCoveringHomology
 
 The time-zero point lies in the source subspace and projects to the chosen vertex
 of the realized interval. The cylinder of either horn inclusion into the interval
-has vanishing relative simplicial and singular homology.
+has vanishing relative simplicial and singular homology. Its realization and its
+source subspace are simply connected for either vertex inclusion.
 -/
 
 open CategoryTheory Limits HomologicalComplex SSet
@@ -40,5 +42,18 @@ example (i : Fin 2) (n : ℕ) :
   have hf (d : ℕ) : IsIso (SSet.homologyMap f R d) :=
     (quasiIsoAt_iff_isIso_homologyMap _ d).1 inferInstance
   exact ⟨isZero_mappingCylinderPair_homology f R hf n, isZero_singularSubsetPair_homology f R hf n⟩
+
+example (i : Fin 2) :
+    let f : (Δ[0] : SSet.{u}) ⟶ Δ[1] := stdSimplex.δ i
+    SimplyConnectedSpace (SSet.toTop.obj (mappingCylinder f)) ∧
+      SimplyConnectedSpace (sourceSubspace f) := by
+  let f : (Δ[0] : SSet.{u}) ⟶ Δ[1] := stdSimplex.δ i
+  let := standardSimplex_simplyConnected 0
+  let := standardSimplex_simplyConnected 1
+  let : SimplyConnectedSpace (SSet.toTop.obj (Δ[0] : SSet.{u})) :=
+    (SimplexCategory.toTopHomeo ⦋0⦌).toHomotopyEquiv.simplyConnectedSpace
+  let : SimplyConnectedSpace (SSet.toTop.obj (Δ[1] : SSet.{u})) :=
+    (SimplexCategory.toTopHomeo ⦋1⦌).toHomotopyEquiv.simplyConnectedSpace
+  exact ⟨simplyConnectedSpace_cylinder f, simplyConnectedSpace_sourceSubspace f⟩
 
 end HigherToposTheory

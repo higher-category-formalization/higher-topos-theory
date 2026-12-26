@@ -105,14 +105,7 @@ theorem isIso_homologyMap_fullToOld [Mono f] (R : AddCommGrpCat.{u}) (k : ℕ) :
     exact simplicialGeometricWeakEquivalences.of_isIso _
   have hr : simplicialGeometricWeakEquivalences (fullToOld disks).right := by
     change simplicialGeometricWeakEquivalences (cylProj (extendedMap disks))
-    have : simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
-      rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
-      infer_instance
-    apply simplicialGeometricWeakEquivalences.of_precomp
-      (W' := simplicialGeometricWeakEquivalences) (cylInr (extendedMap disks))
-    · exact simplicialGeometricWeakEquivalences_of_anodyneExtensions (anodyneExtensions_cylInr _)
-    · rw [cylInr_comp_proj]
-      exact simplicialGeometricWeakEquivalences.of_isIso _
+    exact RealizedMappingCylinder.projection_isWeakHomotopyEquivalence (extendedMap disks)
   have := quasiIso_pairChainComplexMap_of_geometricWeakEquivalences R _ hl hr
   exact (quasiIsoAt_iff_isIso_homologyMap _ k).1 inferInstance
 
