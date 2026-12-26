@@ -1,0 +1,39 @@
+module
+
+import HigherToposTheory
+
+-- CartesianSectionsPrintedCounterexample (counterexample to printed HTT Proposition 6.3.3.8)
+example : List Lean.Name := [
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.IndexPoset,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.idx0,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.idx1,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.isFiltered_nerve_indexPoset,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.edge01,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.edge01_obj,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.inhabitedBridgeTotalSubcomplex,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.inhabitedBridgeTotal,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.inhabitedBridgeProj,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.mem_inhabitedBridgeTotalSubcomplex_iff,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.inhabitedBridgeProj_app_eq,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.innerFibration_inhabitedBridgeTotalSubcomplex_ι,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.innerFibration_inhabitedBridgeProj,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.inhabitedBridgeFiberIso,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.isInfinityTopos_inhabitedBridgeFiber,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.constBridgeMap,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.constBridgeMap_comp_proj,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.isCartesianEdge_constBridge,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.mem_cartesianSections_constBridge,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.constBridgeCartesianVertex,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.pointBridgeVertex,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.boolBridgeVertex,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.pointBridgeFunctor,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.constBridgeCartesianVertex_evaluation_comp_fiberIso,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.pointBridgeFunctor_evaluation_comp_fiberIso,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.exists_geometricMorphism_pointBridgeFunctor_evaluation,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.hasPoint_eval_idx1,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.not_exists_isInitial_cartesianSections_inhabitedBridgeProj,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.exists_isInitial_of_isInfinityTopos,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.not_isInfinityTopos_cartesianSections_inhabitedBridgeProj,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.not_exists_geometricMorphism_pointBridgeFunctor,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.exists_counterexample_printed_proposition_6_3_3_8,
+  ``HigherToposTheory.CartesianSectionsPrintedCounterexample.not_printed_proposition_6_3_3_8]

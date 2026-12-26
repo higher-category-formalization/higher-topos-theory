@@ -4,9 +4,9 @@ public import HigherToposTheory.Chapter5.ConvergentPostnikovTowerLimits
 public import HigherToposTheory.Chapter5.PresentableSmallLimits
 public import HigherToposTheory.Chapter5.TruncationReflection
 public import HigherToposTheory.Chapter7.InfinityToposLimits
-import all HigherToposTheory.Chapter5.PostnikovTowers
+import HigherToposTheory.Chapter5.PostnikovTowers
 import all HigherToposTheory.Chapter7.PostnikovTowerConvergence
-import all HigherToposTheory.Chapter7.PostnikovTowerExtension
+import HigherToposTheory.Chapter7.PostnikovTowerExtension
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter5.FixedShapeLimitCompletion
 
@@ -65,7 +65,7 @@ public section
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
-open HigherToposTheory.PostnikovTowers (pretowerNerve pretowerIndex pretowerIndexIncl
+open HigherToposTheory.PostnikovTowers (pretowerIndex pretowerIndexIncl
   towerRestriction pretowerVertexDiagram IsPostnikovPretower postnikovPretowers
   postnikovTowerForget postnikovTowerForget_ι HasConvergentPostnikovTowers)
 
@@ -119,23 +119,7 @@ theorem IsPresentableQuasicategory.isLimitTower_of_hasConvergentPostnikovTowers
   unfold IsLimitTower towerCone
   exact hC.isLimitDiagram_of_hasConvergentPostnikovTowers hConv hF
 
-/-! ### Smallness of the pretower index and pretower limits in presentable ∞-categories -/
-
-/-- The pretower shape `N(ℤ_{≥ 0})^op` in any universe `v` is degreewise `u`-small. -/
-theorem PostnikovTowers.small_pretowerIndex : FunctorToTypes.Small.{u} pretowerIndex.{v} := by
-  have hN : FunctorToTypes.Small.{u} pretowerNerve.{v} := by
-    rintro ⟨d⟩
-    induction d using SimplexCategory.rec with
-    | _ n =>
-      change Small.{u} (ComposableArrows (ULift.{v} ℕ) n)
-      have : Small.{0} (ComposableArrows (ULift.{v} ℕ) n) :=
-        small_of_injective (f := fun (x : ComposableArrows (ULift.{v} ℕ) n)
-          (i : Fin (n + 1)) ↦ (x.obj i).down) fun x y h ↦
-            ComposableArrows.ext (fun i ↦ ULift.ext (congrFun h i)) (by subsingleton)
-      exact small_lift.{v, u, 0} (ComposableArrows (ULift.{v} ℕ) n)
-  intro d
-  let : Small.{u} (pretowerNerve.{v}.obj d) := hN d
-  exact small_of_injective (SSet.opObjEquiv (X := pretowerNerve.{v}) (n := d)).injective
+/-! ### Pretower limits in presentable ∞-categories -/
 
 /-- Every pretower in a presentable ∞-category has a limit (from HTT Corollary 5.5.2.4). -/
 theorem IsPresentableQuasicategory.exists_isLimitDiagram_pretower

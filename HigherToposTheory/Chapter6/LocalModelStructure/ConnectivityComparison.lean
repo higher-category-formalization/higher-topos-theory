@@ -17,15 +17,14 @@ import HigherToposTheory.Chapter6.LimitsInSlices
 import HigherToposTheory.Chapter6.OriginalHemispherePresheafExactness
 import HigherToposTheory.Chapter6.HypercompletionLocalization
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
-import all HigherToposTheory.Chapter2.NCategories
-import all HigherToposTheory.Chapter4.PushoutPasting
+import HigherToposTheory.Chapter2.NCategories
+import HigherToposTheory.Chapter4.PushoutPasting
 import all HigherToposTheory.Chapter4.StrictKanPullbacks
 import all HigherToposTheory.Chapter6.ConnectivityInvariance
 import all HigherToposTheory.Chapter6.LimitsInSlices
 import all HigherToposTheory.Chapter6.ToposFibrations
 import all HigherToposTheory.Chapter6.LocalModelStructure.SieveComparison
-import all HigherToposTheory.Chapter6.LocalModelStructure.SheafRestriction
-import all HigherToposTheory.Chapter6.LocalModelStructure.SimplicialEnrichment
+import HigherToposTheory.Chapter6.LocalModelStructure.SimplicialEnrichment
 
 /-!
 # Local equivalences, `∞`-connective morphisms, and HTT Proposition 6.5.2.14

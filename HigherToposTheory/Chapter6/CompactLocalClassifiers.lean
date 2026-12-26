@@ -12,6 +12,7 @@ public import HigherToposTheory.Chapter6.SlicePullbackSquares
 
 import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter2.InitialFinalObjects
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter4.FixedTargetSliceComparison
@@ -27,6 +28,8 @@ import LeanFormalizations.Quasicategories.CartesianInverseEdges
 import all HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import all HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 import all HigherToposTheory.Chapter6.RelativelyCompactMonomorphisms
+import HigherToposTheory.Chapter6.FilteredCompactRetract
+import HigherToposTheory.Chapter6.RelativeCompactCartesianPushout.TestMapPullback
 
 /-!
 # Classifying objects for relatively compact local classes of morphisms
@@ -49,14 +52,18 @@ Formalization of [HTT Proposition 6.1.6.7](https://www.math.ias.edu/~lurie/paper
      uncountable regular cardinal `τ` sharply above `κ` (`HasSharpCardinalBound κ τ`) with
      `IsKappaSmall B τ`, the full subcategory `X^τ` of `τ`-compact objects is closed under
      pullbacks (`IsPullbackClosedCompactObjects X τ`) and `X` is `τ`-accessible.
-2. **Pullback stability and small coproduct stability of `S_τ` (unconditional)**:
+2. **Pullback stability and small coproduct stability of `S_τ` (for every regular `τ ≥ κ`)**:
    - Pullback stability of `S_τ = S ∩ relativelyKappaCompactArrows X τ` follows from pullback
      stability of `S` and `isPullbackStableArrowClass_relativelyKappaCompactArrows`.
-   - Small coproduct stability (`IsStableUnderSmallCoproducts`) is proved unconditionally using
-     locality of `S`, target refinement by `τ`-compact colimits via HTT Proposition 4.4.1.1
-     (`CoproductColimits`), small-subcomplex filtered decomposition (`SmallSubcomplexColimitAssembly`),
-     HTT Lemma 6.1.6.5 (`isRelativelyKappaCompact_of_filteredConePullbacks`), and HTT Corollary
-     5.3.4.15 (`IsKappaCompactObject.of_isColimitDiagram_smallCardinal`).
+   - Small coproduct stability (`IsStableUnderSmallCoproducts`) holds for every regular `τ ≥ κ`
+     without pullback closure of `X^τ`. A test map from a `τ`-compact object into the coproduct
+     of the targets is pulled back to a Cartesian coproduct over that test object
+     (`isRelativelyKappaCompact_apex_of_testPullbacks`); its targets are refined by `τ`-compact
+     colimits via HTT Proposition 4.4.1.1 (`CoproductColimits`) and a small-subcomplex filtered
+     decomposition (`SmallSubcomplexColimitAssembly`); HTT Corollary 5.3.4.15
+     (`IsKappaCompactObject.of_isColimitDiagram_smallCardinal`) makes the stage sources
+     `τ`-compact, and the test source is a retract of a stage source
+     (`isKappaCompactObject_source_of_filteredConePullbacks`).
 3. **Essential smallness of restricted slices `arrowClassSlice S_τ x` (unconditional)**:
    - For every `x : X _⦋0⦌`, writing `x` as a `u`-small colimit `q : K▷ ⟶ X` of `τ`-compact
      objects and pulling back along `q` embeds the isomorphism classes of arrows over `x` in `S_τ`
@@ -64,7 +71,7 @@ Formalization of [HTT Proposition 6.1.6.7](https://www.math.ias.edu/~lurie/paper
 4. **Assembly of HTT Proposition 6.1.6.7**:
    - Cartesian pushout stability of `S_τ` reduces directly to HTT Lemma 6.1.6.6
      (`RelativeCompactCartesianPushoutHypothesis`, matching the exact statement of PR #1827).
-   - Locality of `S_τ` then follows unconditionally from `isLocalMorphismClass_iff_coproductAndPushoutDescent`.
+   - Locality of `S_τ` then follows from `isLocalMorphismClass_iff_coproductAndPushoutDescent`.
    - Existence of a classifying object for `S_τ` then follows directly from HTT Proposition 6.1.6.3
      (`exists_classifyingObject_iff_local_and_essentiallySmall` in
      `ClassifyingObjectCharacterization`), leaving only its `ArrowClassLocalityPreservesLimits S_τ`
@@ -528,13 +535,6 @@ private theorem small_nerve_smallSubcomplex_local (L : SSet.{u + 1}) [FunctorToT
     intro x y h
     exact ComposableArrows.ext (fun i ↦ congrFun h i) (fun _ _ ↦ Subsingleton.elim _ _)
 
-private theorem trivialKanFibrations_surjective_zero_local {X Y : SSet.{u + 1}} {f : X ⟶ Y}
-    (hf : trivialKanFibrations f) (y : Y _⦋0⦌) :
-    ∃ x : X _⦋0⦌, f.app (op ⦋0⦌) x = y := by
-  have h : (MorphismProperty.monomorphisms SSet.{u + 1}).rlp f := by rwa [SSet.rlp_monomorphisms]
-  obtain ⟨s, _, hs, _⟩ := SSet.exists_coherentSection_of_rlp_monomorphisms h
-  exact ⟨s.app (op ⦋0⦌) y, congrArg (fun g : Y ⟶ Y ↦ g.app (op ⦋0⦌) y) hs⟩
-
 /-- Evaluating the source or target of `arrowVertexEquiv X v` agrees with `arrowEndpoint X i`. -/
 private theorem arrowVertexEquiv_app_zero {X : SSet.{u + 1}}
     (v : ((ihom (Δ[1] : SSet.{u + 1})).obj X) _⦋0⦌) (i : Fin 2) :
@@ -802,7 +802,7 @@ private theorem exists_smallSubcomplexCone_of_colimit
   have hcPInit : SimplicialMap.IsHInitial cP :=
     (isInfinityColimit_iff_isHInitial p cP).1
       ((isInfinityColimit_iff_isColimitDiagram p cP).2 (by simpa only [cP, Equiv.apply_symm_apply]))
-  obtain ⟨cR, hcR⟩ := trivialKanFibrations_surjective_zero_local hPrefTriv cP
+  obtain ⟨cR, hcR⟩ := trivialKanFibrations_surjective_app hPrefTriv (op ⦋0⦌) cP
   have hCompIff := DiagramDecomposition.isHInitial_colimitComparison_iff
     F p r hrPrefix hStageColim hRightAnod cR
   have hcRInit : SimplicialMap.IsHInitial cR := hCompIff.1.2 (hcR.symm ▸ hcPInit)
@@ -1099,24 +1099,303 @@ theorem isRelativelyKappaCompact_of_cartesianColimit_compactTargets
     Γ hΓCart hΓTgt hΓApex0
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Compact-source variant of `isRelativelyKappaCompact_of_decompositionCone`: when the apex
+target is `τ`-compact, the apex source is `τ`-compact. No pullback stability of compact objects is
+used; the apex source is a retract of a stage source
+(`isKappaCompactObject_source_of_filteredConePullbacks`). -/
+private theorem isKappaCompactObject_apexSource_of_decompositionCone
+    {X L : SSet.{u + 1}} [X.Quasicategory] [FunctorToTypes.Small.{u} L]
+    (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    {τ : Cardinal.{u}} (hτ : τ.IsRegular)
+    (β : simplicialRightCone L ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+    (hβCart : IsCartesianTransformation β)
+    (hBaseRel : ∀ l : L _⦋0⦌, IsRelativelyKappaCompact.{u + 1, u, u} τ
+      (arrowVertexEquiv X ((simplicialRightConeDiagram.app L ≫ β).app (op ⦋0⦌) l)))
+    (hBaseTgt : ∀ l : L _⦋0⦌, IsKappaCompactObject.{u + 1, u, u} τ
+      ((simplicialRightConeDiagram.app L ≫ β ≫ arrowEndpoint X 1).app (op ⦋0⦌) l))
+    (r : DiagramDecomposition.decompositionSSet
+      (DiagramDecomposition.subcomplexDiagram (smallSubcomplexFamily L τ)) ⟶ X)
+    (qDecomp : simplicialRightCone (DiagramDecomposition.decompositionSSet
+      (DiagramDecomposition.subcomplexDiagram (smallSubcomplexFamily L τ))) ⟶ X)
+    (hqDecomp_base : simplicialRightConeDiagram.app _ ≫ qDecomp = r)
+    (hStageColim : ∀ A : SmallSubcomplex L τ,
+      IsColimitDiagram (DiagramDecomposition.coneMap
+        (DiagramDecomposition.subcomplexDiagram (smallSubcomplexFamily L τ)) A ≫ r))
+    (hqDecomp_prefix : simplicialRightConeFunctor.map
+      (DiagramDecomposition.prefixInclusion
+        (DiagramDecomposition.subcomplexDiagram (smallSubcomplexFamily L τ))) ≫ qDecomp =
+      β ≫ arrowEndpoint X 1)
+    (hcNColim : IsColimitDiagram (simplicialRightConeFunctor.map
+      (DiagramDecomposition.nerveInclusion
+        (DiagramDecomposition.subcomplexDiagram (smallSubcomplexFamily L τ))) ≫ qDecomp))
+    (Γ : simplicialRightCone (DiagramDecomposition.decompositionSSet
+      (DiagramDecomposition.subcomplexDiagram (smallSubcomplexFamily L τ))) ⟶
+      (ihom (Δ[1] : SSet.{u + 1})).obj X)
+    (hΓCart : IsCartesianTransformation Γ)
+    (hΓTgt : Γ ≫ arrowEndpoint X 1 = qDecomp)
+    (hΓApex : simplicialRightConePoint.app _ ≫ Γ = simplicialRightConePoint.app L ≫ β)
+    (hApexTgt : IsKappaCompactObject.{u + 1, u, u} τ
+      ((arrowEndpoint X 1).app (op ⦋0⦌) (β.app (op ⦋0⦌) (simplicialRightConeVertex L)))) :
+    IsKappaCompactObject.{u + 1, u, u} τ
+      ((arrowEndpoint X 0).app (op ⦋0⦌) (β.app (op ⦋0⦌) (simplicialRightConeVertex L))) := by
+  let P := SmallSubcomplex L τ
+  let F := DiagramDecomposition.subcomplexDiagram (smallSubcomplexFamily L τ)
+  let : FunctorToTypes.Small.{u} (nerve P) := small_nerve_smallSubcomplex_local L τ
+  have hFiltP : IsKappaFiltered (nerve P) τ := SmallSubcomplex.isKappaFiltered_nerve hτ
+  have hStageSmall (A : P) : FunctorToTypes.Small.{u} (F.obj A).left := fun d ↦
+    small_of_injective (β := L.obj d) (f := Subtype.val) Subtype.val_injective
+  let cN : simplicialRightCone (nerve P) ⟶ X :=
+    simplicialRightConeFunctor.map (DiagramDecomposition.nerveInclusion F) ≫ qDecomp
+  let fPt : (Δ[0] : SSet.{u + 1}) ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
+    simplicialRightConePoint.app L ≫ β
+  let f : (Δ[1] : SSet.{u + 1}) ⟶ X :=
+    arrowVertexEquiv X (β.app (op ⦋0⦌) (simplicialRightConeVertex L))
+  have hfEq : arrowVertexEquiv X (SSet.yonedaEquiv fPt) = f := by
+    dsimp only [fPt, f]; rw [SSet.yonedaEquiv_comp]; rfl
+  have hqDecomp_apex : simplicialRightConePoint.app (DiagramDecomposition.decompositionSSet F) ≫
+      qDecomp = simplicialRightConePoint.app L ≫ β ≫ arrowEndpoint X 1 := by
+    rw [← simplicialRightConePoint_naturality (DiagramDecomposition.prefixInclusion F),
+      Category.assoc, hqDecomp_prefix]
+  have hcN_apex : simplicialRightConePoint.app (nerve P) ≫ cN =
+      simplicialRightConePoint.app L ≫ β ≫ arrowEndpoint X 1 := by
+    dsimp only [cN]
+    rw [← Category.assoc, simplicialRightConePoint_naturality, hqDecomp_apex]
+  have hfTgt : stdSimplex.δ (0 : Fin 2) ≫ f = simplicialRightConePoint.app (nerve P) ≫ cN := by
+    rw [hcN_apex]
+    apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, ← arrowVertexEdge_edge_eq, (arrowVertexEdge _).tgt_eq,
+      SSet.yonedaEquiv_comp]
+    rfl
+  have hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv L).1
+  have : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
+  let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let γ : simplicialRightCone (nerve P) ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
+    simplicialRightConeFunctor.map (DiagramDecomposition.nerveInclusion F) ≫ Γ
+  have hγCart : IsCartesianTransformation γ :=
+    hΓCart.precomp (simplicialRightConeFunctor.map (DiagramDecomposition.nerveInclusion F))
+  have hγTgt : γ ≫ arrowEndpoint X 1 = cN := by dsimp only [γ, cN]; rw [Category.assoc, hΓTgt]
+  have hγApex : simplicialRightConePoint.app (nerve P) ≫ γ = fPt := by
+    dsimp only [γ]; rw [← Category.assoc, simplicialRightConePoint_naturality, hΓApex]
+  let ΓL : simplicialRightCone L ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
+    simplicialRightConeFunctor.map (DiagramDecomposition.prefixInclusion F) ≫ Γ
+  have hΓLCart : IsCartesianTransformation ΓL :=
+    hΓCart.precomp (simplicialRightConeFunctor.map (DiagramDecomposition.prefixInclusion F))
+  have hΓLTgt : ΓL ≫ arrowEndpoint X 1 = β ≫ arrowEndpoint X 1 := by
+    dsimp only [ΓL]; rw [Category.assoc, hΓTgt, hqDecomp_prefix]
+  have hΓLApex : simplicialRightConePoint.app L ≫ ΓL = fPt := by
+    dsimp only [ΓL]; rw [← Category.assoc, simplicialRightConePoint_naturality, hΓApex]
+  have hΓLSrcCompact (l : L _⦋0⦌) :
+      IsKappaCompactObject.{u + 1, u, u} τ
+        ((simplicialRightConeDiagram.app L ≫ ΓL ≫ arrowEndpoint X 0).app (op ⦋0⦌) l) := by
+    have h1 : IsCartesianEdge (arrowEndpoint X 1) (rightConeLeg l ≫ ΓL) :=
+      (isCartesianTransformation_iff_cartesianEdges ΓL).1 hΓLCart (rightConeLeg l)
+    have h2 : IsCartesianEdge (arrowEndpoint X 1) (rightConeLeg l ≫ β) :=
+      (isCartesianTransformation_iff_cartesianEdges β).1 hβCart (rightConeLeg l)
+    have hTgtEq : stdSimplex.δ (0 : Fin 2) ≫ rightConeLeg l ≫ ΓL =
+        stdSimplex.δ (0 : Fin 2) ≫ rightConeLeg l ≫ β := by
+      rw [← Category.assoc, rightConeLeg_δ_zero, hΓLApex, ← Category.assoc, rightConeLeg_δ_zero]
+    have hBaseEq : (rightConeLeg l ≫ ΓL) ≫ arrowEndpoint X 1 =
+        (rightConeLeg l ≫ β) ≫ arrowEndpoint X 1 := by
+      rw [Category.assoc, hΓLTgt, Category.assoc]
+    obtain ⟨eArrow⟩ := nonempty_iso_source_of_two_cartesianEdges h1 h2 hTgtEq hBaseEq
+    have hSrcIso := (mapHomotopyCategory (arrowEndpoint X 0)).mapIso eArrow
+    have hSrcBeta : IsKappaCompactObject.{u + 1, u, u} τ
+        ((arrowEndpoint X 0).app (op ⦋0⦌)
+          (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ rightConeLeg l ≫ β))) := by
+      have hv : SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ rightConeLeg l ≫ β) =
+          (simplicialRightConeDiagram.app L ≫ β).app (op ⦋0⦌) l := by
+        rw [← Category.assoc, rightConeLeg_δ_one, Category.assoc, SSet.const_comp,
+          SSet.yonedaEquiv_const]; rfl
+      rw [hv, ← arrowVertexEquiv_app_zero]
+      exact isKappaCompactObject_source_of_rel (hBaseRel l)
+        (by rw [arrowVertexEquiv_app_zero]; exact hBaseTgt l)
+    have hSrcGamma : (arrowEndpoint X 0).app (op ⦋0⦌)
+        (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ rightConeLeg l ≫ ΓL)) =
+        (simplicialRightConeDiagram.app L ≫ ΓL ≫ arrowEndpoint X 0).app (op ⦋0⦌) l := by
+      rw [← Category.assoc, rightConeLeg_δ_one, Category.assoc, SSet.const_comp,
+        SSet.yonedaEquiv_const]; rfl
+    exact hSrcGamma ▸ hSrcBeta.of_iso hSrcIso.symm
+  have hColτ : HasSmallKappaFilteredColimits.{u + 1, u, u} X τ :=
+    ⟨inferInstance, hτ, fun {_} _ _ d ↦ hColim d⟩
+  let R (k : (nerve P) _⦋0⦌) : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ X :=
+    cartesianEdgeSquare (rightConeLeg k ≫ γ)
+  have hR (k : (nerve P) _⦋0⦌) : IsPullbackSquare (R k) :=
+    cartesianEdgeSquare_isPullback
+      ((isCartesianTransformation_iff_cartesianEdges γ).1 hγCart (rightConeLeg k))
+  have hRight (k : (nerve P) _⦋0⦌) : leftCylinderEndpoint 1 (Δ[1] : SSet.{u + 1}) ≫ R k = f := by
+    dsimp only [R]
+    rw [cartesianEdgeSquare_right, ← Category.assoc, rightConeLeg_δ_zero, hγApex, hfEq]
+  have hBase (k : (nerve P) _⦋0⦌) :
+      SSet.ι₁ ≫ R k =
+        (simplicialJoinStdIso 0 0).inv ≫ simplicialRightConeFunctor.map (SSet.const k) ≫ cN := by
+    dsimp only [R]
+    rw [cartesianEdgeSquare_bottom, Category.assoc, hγTgt]
+    change ((simplicialJoinStdIso 0 0).inv ≫ simplicialRightConeFunctor.map (SSet.const k)) ≫ cN = _
+    exact Category.assoc _ _ _
+  have hStage (k : (nerve P) _⦋0⦌) :
+      IsKappaCompactObject.{u + 1, u, u} τ
+        ((SSet.ι₀ ≫ R k).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) := by
+    have hc : (SSet.ι₀ ≫ R k).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
+        (leftCylinderEndpoint 0 (Δ[1] : SSet.{u + 1}) ≫ R k).app (op ⦋0⦌)
+          (stdSimplex.obj₀Equiv.symm 0) := by
+      change (R k).app (op ⦋0⦌) ((SSet.ι₀ : (Δ[1] : SSet.{u + 1}) ⟶ Δ[1] ⊗ Δ[1]).app (op ⦋0⦌)
+          (stdSimplex.obj₀Equiv.symm 0)) =
+        (R k).app (op ⦋0⦌) ((leftCylinderEndpoint 0 (Δ[1] : SSet.{u + 1})).app (op ⦋0⦌)
+          (stdSimplex.obj₀Equiv.symm 0))
+      rw [ι₀_app_zero_coord, leftCylinderEndpoint_app_zero_coord]
+    rw [hc]
+    dsimp only [R]
+    rw [cartesianEdgeSquare_left]
+    let A : P := nerveEquiv k
+    let δA : simplicialRightCone (F.obj A).left ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
+      DiagramDecomposition.coneMap F A ≫
+        simplicialRightConeDiagram.app (DiagramDecomposition.decompositionSSet F) ≫ Γ
+    have hδACart : IsCartesianTransformation δA :=
+      hΓCart.precomp (DiagramDecomposition.coneMap F A ≫
+        simplicialRightConeDiagram.app (DiagramDecomposition.decompositionSSet F))
+    have hδATgt : δA ≫ arrowEndpoint X 1 = DiagramDecomposition.coneMap F A ≫ r := by
+      dsimp only [δA]
+      rw [Category.assoc, Category.assoc, hΓTgt, hqDecomp_base]
+    have hδATgtColim : IsColimitDiagram (δA ≫ arrowEndpoint X 1) := hδATgt.symm ▸ hStageColim A
+    have hδASrcColim : IsColimitDiagram (δA ≫ arrowEndpoint X 0) := by
+      let : FunctorToTypes.Small.{u} (F.obj A).left := hStageSmall A
+      have hColimA : ∀ d : (F.obj A).left ⟶ X, ∃ c, IsInfinityColimit d c := fun d ↦ by
+        obtain ⟨c, hcb, hcc⟩ := hColim d
+        exact ⟨(simplicialUndercategoryVertexEquiv d).symm ⟨c, hcb⟩,
+          by rwa [isInfinityColimit_iff_isColimitDiagram, Equiv.apply_symm_apply]⟩
+      exact (hasUniversalColimitsOfShape_iff_cartesianTransformation hp hColimA).1
+        (hUniv (F.obj A).left) δA hδACart hδATgtColim
+    have hδABase : simplicialRightConeDiagram.app (F.obj A).left ≫ δA =
+        (F.obj A).hom ≫ simplicialRightConeDiagram.app L ≫ ΓL := by
+      dsimp only [δA, ΓL]
+      rw [← Category.assoc, DiagramDecomposition.simplicialRightConeDiagram_coneMap F A,
+        Category.assoc, ← simplicialRightConeDiagram.naturality_assoc]
+      rfl
+    have hAProp : HasCardinalLT (F.obj A).left.N τ := A.property
+    have hδATgtApex : IsKappaCompactObject.{u + 1, u, u} τ
+        (colimitConeApex (δA ≫ arrowEndpoint X 1)) := by
+      refine IsKappaCompactObject.of_isColimitDiagram_smallCardinal hColτ hAProp
+        (δA ≫ arrowEndpoint X 1) hδATgtColim fun l ↦ ?_
+      have hVal : (simplicialRightConeDiagram.app (F.obj A).left ≫ δA ≫ arrowEndpoint X 1).app
+          (op ⦋0⦌) l =
+          (simplicialRightConeDiagram.app L ≫ β ≫ arrowEndpoint X 1).app (op ⦋0⦌) l.val := by
+        have hEq : simplicialRightConeDiagram.app (F.obj A).left ≫ δA ≫ arrowEndpoint X 1 =
+            (F.obj A).hom ≫ simplicialRightConeDiagram.app L ≫ β ≫ arrowEndpoint X 1 := by
+          rw [← Category.assoc, hδABase, Category.assoc, Category.assoc, hΓLTgt]
+        exact congrArg (fun m : (F.obj A).left ⟶ X ↦ m.app (op ⦋0⦌) l) hEq
+      rw [hVal]; exact hBaseTgt l.val
+    have hδASrcApex : IsKappaCompactObject.{u + 1, u, u} τ
+        (colimitConeApex (δA ≫ arrowEndpoint X 0)) := by
+      refine IsKappaCompactObject.of_isColimitDiagram_smallCardinal hColτ hAProp
+        (δA ≫ arrowEndpoint X 0) hδASrcColim fun l ↦ ?_
+      have hVal : (simplicialRightConeDiagram.app (F.obj A).left ≫ δA ≫ arrowEndpoint X 0).app
+          (op ⦋0⦌) l =
+          (simplicialRightConeDiagram.app L ≫ ΓL ≫ arrowEndpoint X 0).app (op ⦋0⦌) l.val := by
+        have hEq : simplicialRightConeDiagram.app (F.obj A).left ≫ δA ≫ arrowEndpoint X 0 =
+            (F.obj A).hom ≫ simplicialRightConeDiagram.app L ≫ ΓL ≫ arrowEndpoint X 0 := by
+          rw [← Category.assoc, hδABase, Category.assoc, Category.assoc]
+        exact congrArg (fun m : (F.obj A).left ⟶ X ↦ m.app (op ⦋0⦌) l) hEq
+      rw [hVal]; exact hΓLSrcCompact l.val
+    have hVertEq : SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ rightConeLeg k ≫ γ) =
+        colimitConeApex δA := by
+      rw [← Category.assoc, rightConeLeg_δ_one, Category.assoc, SSet.const_comp,
+        SSet.yonedaEquiv_const]
+      have hNerve : (DiagramDecomposition.nerveInclusion F).app (op ⦋0⦌) k =
+          (DiagramDecomposition.coneMap F A).app (op ⦋0⦌)
+            (simplicialRightConeVertex (F.obj A).left) := by
+        rw [DiagramDecomposition.coneMap_vertex F A]
+        exact congrArg ((DiagramDecomposition.nerveInclusion F).app (op ⦋0⦌))
+          (ComposableArrows.ext₀ rfl)
+      have hRHS : colimitConeApex δA =
+          Γ.app (op ⦋0⦌) ((simplicialRightConeDiagram.app _).app (op ⦋0⦌)
+            ((DiagramDecomposition.coneMap F A).app (op ⦋0⦌)
+              (simplicialRightConeVertex (F.obj A).left))) := by
+        dsimp only [δA, colimitConeApex]
+        rw [← Category.assoc, ← Category.assoc, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp,
+          SSet.yonedaEquiv_comp]
+        rfl
+      have hLHS : (simplicialRightConeDiagram.app (nerve P) ≫ γ).app (op ⦋0⦌) k =
+          Γ.app (op ⦋0⦌) ((simplicialRightConeDiagram.app _).app (op ⦋0⦌)
+            ((DiagramDecomposition.nerveInclusion F).app (op ⦋0⦌) k)) := by
+        dsimp only [γ]
+        rw [← Category.assoc, ← simplicialRightConeDiagram.naturality]
+        rfl
+      exact hLHS.trans ((congrArg (fun v ↦ Γ.app (op ⦋0⦌)
+        ((simplicialRightConeDiagram.app _).app (op ⦋0⦌) v)) hNerve).trans hRHS.symm)
+    rw [arrowVertexEquiv_app_zero, hVertEq, ← colimitConeApex_comp_local]; exact hδASrcApex
+  have hTarget : IsKappaCompactObject.{u + 1, u, u} τ
+      (SSet.yonedaEquiv (simplicialRightConePoint.app (nerve P) ≫ cN)) := by
+    rw [hcN_apex, SSet.yonedaEquiv_comp]
+    exact hApexTgt
+  have h := isKappaCompactObject_source_of_filteredConePullbacks hFiltP cN hcNColim f hfTgt
+    R hR hRight hBase hTarget hStage
+  rw [← hfEq, arrowVertexEquiv_app_zero] at h
+  dsimp only [fPt] at h
+  rw [SSet.yonedaEquiv_comp] at h
+  exact h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Compact apex source of a Cartesian small colimit with compact targets.**
+Suppose `X` admits small colimits, small colimits are universal, and `β : L▷ ⟶ Fun(Δ¹, X)` is a
+Cartesian transformation over a `u`-small colimit diagram whose base arrows are relatively
+`τ`-compact with `τ`-compact targets. If the apex target is `τ`-compact, so is the apex source.
+No pullback stability of `τ`-compact objects is assumed. -/
+theorem isKappaCompactObject_apexSource_of_cartesianColimit_compactTargets
+    {X L : SSet.{u + 1}} [X.Quasicategory] [FunctorToTypes.Small.{u} L]
+    (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    {τ : Cardinal.{u}} (hτ : τ.IsRegular)
+    (β : simplicialRightCone L ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+    (hβCart : IsCartesianTransformation β)
+    (hβTgt : IsColimitDiagram (β ≫ arrowEndpoint X 1))
+    (hBaseRel : ∀ l : L _⦋0⦌, IsRelativelyKappaCompact.{u + 1, u, u} τ
+      (arrowVertexEquiv X ((simplicialRightConeDiagram.app L ≫ β).app (op ⦋0⦌) l)))
+    (hBaseTgt : ∀ l : L _⦋0⦌, IsKappaCompactObject.{u + 1, u, u} τ
+      ((simplicialRightConeDiagram.app L ≫ β ≫ arrowEndpoint X 1).app (op ⦋0⦌) l))
+    (hApexTgt : IsKappaCompactObject.{u + 1, u, u} τ
+      ((arrowEndpoint X 1).app (op ⦋0⦌) (β.app (op ⦋0⦌) (simplicialRightConeVertex L)))) :
+    IsKappaCompactObject.{u + 1, u, u} τ
+      ((arrowEndpoint X 0).app (op ⦋0⦌) (β.app (op ⦋0⦌) (simplicialRightConeVertex L))) := by
+  obtain ⟨r, qDecomp, _, hqDecomp_base, hStageColim, hqDecomp_prefix, hcNColim⟩ :=
+    exists_smallSubcomplexCone_of_colimit hColim hτ (β ≫ arrowEndpoint X 1) hβTgt
+  have hqDecomp_apex : simplicialRightConePoint.app _ ≫ qDecomp =
+      simplicialRightConePoint.app L ≫ β ≫ arrowEndpoint X 1 := by
+    rw [← simplicialRightConePoint_naturality (DiagramDecomposition.prefixInclusion
+      (DiagramDecomposition.subcomplexDiagram (smallSubcomplexFamily L τ))),
+      Category.assoc, hqDecomp_prefix]
+  obtain ⟨Γ, hΓCart, hΓTgt, hΓApex0⟩ := exists_isCartesianTransformation_of_apex (hUniv L).1 qDecomp
+    (simplicialRightConePoint.app L ≫ β)
+    (by
+      change (simplicialRightConePoint.app L ≫ β) ≫ arrowEndpoint X 1 =
+        simplicialRightConePoint.app _ ≫ qDecomp
+      rw [hqDecomp_apex]; exact Category.assoc _ _ _)
+  exact isKappaCompactObject_apexSource_of_decompositionCone hColim hUniv hτ β hβCart
+    hBaseRel hBaseTgt r qDecomp hqDecomp_base hStageColim hqDecomp_prefix hcNColim
+    Γ hΓCart hΓTgt hΓApex0 hApexTgt
+
+set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
-/-- **Small coproduct stability of `S_τ` (first clause of HTT Lemma 6.1.3.7(3) in HTT 6.1.6.7).**
-In a presentable quasicategory `X` with universal small colimits that is `κ`-accessible, for every
-regular cardinal `τ ≥ κ` such that `X^τ` is closed under pullbacks and every local class `S`,
-the restricted class `S_τ = S ∩ relativelyKappaCompactArrows X τ` is stable under `u`-small
-coproducts. -/
-theorem isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass {X : SSet.{u + 1}}
+/-- **Compact apex source of a Cartesian small coproduct.** In a `κ`-accessible quasicategory
+`X` with small colimits and universal small colimits, let `τ ≥ κ` be regular and let `α` be a
+Cartesian transformation over a small coproduct diagram of targets whose components are
+relatively `τ`-compact. If the coproduct of the targets is `τ`-compact, then so is the coproduct
+of the sources. No pullback stability of `τ`-compact objects is assumed. -/
+private theorem isKappaCompactObject_apexSource_of_discreteCartesianCone {X : SSet.{u + 1}}
     [X.Quasicategory]
     (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
     {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
     (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
-    (hτ : τ.IsRegular) (hκτ : κ ≤ τ)
-    (hPull : IsPullbackClosedCompactObjects X τ)
-    {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
-    (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S) :
-    LocalMorphismClasses.IsStableUnderSmallCoproducts.{u + 1, u}
-      (relativelyKappaCompactLocalClass X S τ) := by
-  intro I _ α h₀ h₁ hMem
+    (hτ : τ.IsRegular) (hκτ : κ ≤ τ) (I : Type (u + 1)) [Small.{u} I]
+    (α : simplicialRightCone (nerve (Discrete I)) ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+    (hαCart : IsCartesianTransformation α) (h₁ : IsColimitDiagram (α ≫ arrowEndpoint X 1))
+    (hRel : ∀ i : I, IsRelativelyKappaCompact.{u + 1, u, u} τ (arrowVertexEquiv X
+      ((simplicialRightConeDiagram.app _ ≫ α).app (op ⦋0⦌) (nerveVertex (Discrete.mk i)))))
+    (hApexTgt : IsKappaCompactObject.{u + 1, u, u} τ
+      ((arrowEndpoint X 1).app (op ⦋0⦌) (α.app (op ⦋0⦌) (simplicialRightConeVertex _)))) :
+    IsKappaCompactObject.{u + 1, u, u} τ
+      ((arrowEndpoint X 0).app (op ⦋0⦌) (α.app (op ⦋0⦌) (simplicialRightConeVertex _))) := by
   let D := nerve (Discrete I)
   let : Small.{u} (Discrete I) := small_of_injective (f := Discrete.as) (fun _ _ h ↦ Discrete.ext h)
   let : FunctorToTypes.Small.{u} D := fun ⟨d⟩ ↦ by
@@ -1128,14 +1407,6 @@ theorem isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass {X : SSet.
       intro x y h
       exact ComposableArrows.ext (fun j ↦ Discrete.ext (congrFun h j))
         (fun _ _ ↦ Subsingleton.elim _ _)
-  -- Step 1: By locality of `S`, `α` is Cartesian and the apex arrow belongs to `S`.
-  have hBaseS (k : D _⦋0⦌) : arrowVertexEquiv X
-      ((simplicialRightConeDiagram.app D ≫ α).app (op ⦋0⦌) k) ∈ S := by
-    obtain ⟨⟨i⟩, rfl⟩ := nerveVertex_surjective k
-    exact (hMem i).1
-  obtain ⟨hαCart, hfS⟩ := hS.2 D α h₀ h₁
-    (LocalMorphismClasses.isCartesianTransformation_of_discreteNerve _) hBaseS
-  refine ⟨hfS, ?_⟩
   -- Step 2: Refine each target `Y_i` by a `u`-small colimit of `κ`-compact (hence `τ`-compact) objects.
   obtain ⟨_, B, _, _, gGen, _, hCompGen, hGen⟩ := hAcc
   let q : simplicialRightCone D ⟶ X := α ≫ arrowEndpoint X 1
@@ -1273,15 +1544,19 @@ theorem isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass {X : SSet.
     simpa only [SSet.const_comp, SSet.yonedaEquiv_const] using hpt
   -- Reduce relative `τ`-compactness of the apex of `α` to the apex of `α'`.
   obtain ⟨eApex⟩ := hα'VertIso (simplicialRightConeVertex D)
-  refine (LocalMorphismClasses.mem_iff_of_homotopyCategory_iso_of_pullbackStable
-    (isPullbackStableArrowClass_relativelyKappaCompactArrows τ) eApex).2 ?_
+  have hApexTgt' : IsKappaCompactObject.{u + 1, u, u} τ
+      ((arrowEndpoint X 1).app (op ⦋0⦌) (α'.app (op ⦋0⦌) (simplicialRightConeVertex D))) :=
+    hApexTgt.of_iso ((mapHomotopyCategory (arrowEndpoint X 1)).mapIso eApex)
+  suffices hSuff : IsKappaCompactObject.{u + 1, u, u} τ
+      ((arrowEndpoint X 0).app (op ⦋0⦌) (α'.app (op ⦋0⦌) (simplicialRightConeVertex D))) from
+    hSuff.of_iso ((mapHomotopyCategory (arrowEndpoint X 0)).mapIso eApex).symm
   -- Step 3: Lift `q'` through HTT Proposition 4.4.1.1 (`coproductColimitRightMap pBar`).
   let cQ' : (simplicialUndercategory (discreteDiagram (fun i ↦ rightConePoint (pBar i)))) _⦋0⦌ :=
     (simplicialUndercategoryVertexEquiv _).symm ⟨q', hq'Base⟩
   have hcQ'Coprod : IsCoproduct (fun i ↦ rightConePoint (pBar i)) cQ' :=
     (isInfinityColimit_iff_isColimitDiagram _ cQ').2 (by simpa only [cQ', Equiv.apply_symm_apply])
-  obtain ⟨cSpan, hcSpan⟩ := trivialKanFibrations_surjective_zero_local
-    (trivialKanFibrations_coproductColimitRightMap pBar) cQ'
+  obtain ⟨cSpan, hcSpan⟩ := trivialKanFibrations_surjective_app
+    (trivialKanFibrations_coproductColimitRightMap pBar) (op ⦋0⦌) cQ'
   have hcSpanL : IsInfinityColimit (Sigma.desc p)
       ((coproductColimitLeftMap p pBar hpBarBase).app (op ⦋0⦌) cSpan) :=
     (isInfinityColimit_coproductColimitSpan_iff p pBar hpBarBase hpBarColim cSpan).2
@@ -1378,11 +1653,11 @@ theorem isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass {X : SSet.
         SSet.yonedaEquiv_const]; rfl
     rw [hSrc1, hSrc2] at e1
     exact (LocalMorphismClasses.mem_iff_of_homotopyCategory_iso_of_pullbackStable
-      (isPullbackStableArrowClass_relativelyKappaCompactArrows τ) (e2 ≪≫ e1.symm)).1 (hMem i).2
+      (isPullbackStableArrowClass_relativelyKappaCompactArrows τ) (e2 ≪≫ e1.symm)).1 (hRel i)
   -- Apply Lemma 2a (`isRelativelyKappaCompact_of_cartesianColimit_compactTargets`) to `βL`!
   rw [← hβLApex]
-  refine isRelativelyKappaCompact_of_cartesianColimit_compactTargets hColim hUniv hτ hPull
-    βL hβLCart (hβLTgt.symm ▸ hcLColim) ?_ ?_
+  refine isKappaCompactObject_apexSource_of_cartesianColimit_compactTargets hColim hUniv hτ
+    βL hβLCart (hβLTgt.symm ▸ hcLColim) ?_ ?_ (by rw [hβLApex]; exact hApexTgt')
   · intro l
     obtain ⟨i, k, rfl⟩ := hVertexCases l
     let eLeg : (Δ[1] : SSet.{u + 1}) ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
@@ -1460,6 +1735,60 @@ theorem isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass {X : SSet.
       exact congrArg (fun m : K i ⟶ X ↦ m.app (op ⦋0⦌) k) h1
     rw [hVal]
     exact (hCompGen ((dK i).app (op ⦋0⦌) k)).of_le hτ hκτ
+
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Small coproduct stability of `S_τ` (first clause of HTT Lemma 6.1.3.7(3) in HTT 6.1.6.7).**
+In a presentable quasicategory `X` with universal small colimits that is `κ`-accessible, for every
+regular cardinal `τ ≥ κ` and every local class `S`, the restricted class
+`S_τ = S ∩ relativelyKappaCompactArrows X τ` is stable under `u`-small coproducts. No pullback
+stability of `τ`-compact objects is assumed: a test map from a `τ`-compact object into the
+coproduct of the targets is pulled back to a coproduct over that test object, whose source is
+then `τ`-compact. -/
+theorem isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass {X : SSet.{u + 1}}
+    [X.Quasicategory]
+    (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
+    {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    (hτ : τ.IsRegular) (hκτ : κ ≤ τ)
+    {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
+    (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S) :
+    LocalMorphismClasses.IsStableUnderSmallCoproducts.{u + 1, u}
+      (relativelyKappaCompactLocalClass X S τ) := by
+  intro I _ α h₀ h₁ hMem
+  let D := nerve (Discrete I)
+  let : Small.{u} (Discrete I) := small_of_injective (f := Discrete.as) (fun _ _ h ↦ Discrete.ext h)
+  let : FunctorToTypes.Small.{u} D := fun ⟨d⟩ ↦ by
+    induction d using SimplexCategory.rec with
+    | _ n =>
+      change Small.{u} (ComposableArrows (Discrete I) n)
+      refine small_of_injective (f := fun (x : ComposableArrows (Discrete I) n) (j : Fin (n + 1)) ↦
+        (x.obj j).as) ?_
+      intro x y h
+      exact ComposableArrows.ext (fun j ↦ Discrete.ext (congrFun h j))
+        (fun _ _ ↦ Subsingleton.elim _ _)
+  have hBaseS (k : D _⦋0⦌) : arrowVertexEquiv X
+      ((simplicialRightConeDiagram.app D ≫ α).app (op ⦋0⦌) k) ∈ S := by
+    obtain ⟨⟨i⟩, rfl⟩ := nerveVertex_surjective k
+    exact (hMem i).1
+  obtain ⟨hαCart, hfS⟩ := hS.2 D α h₀ h₁
+    (LocalMorphismClasses.isCartesianTransformation_of_discreteNerve _) hBaseS
+  refine ⟨hfS, ?_⟩
+  have hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv D).1
+  have hColimD : ∀ d : D ⟶ X, ∃ c, IsInfinityColimit d c := fun d ↦ by
+    obtain ⟨c, hcb, hcc⟩ := hColim d
+    exact ⟨(simplicialUndercategoryVertexEquiv d).symm ⟨c, hcb⟩,
+      by rwa [isInfinityColimit_iff_isColimitDiagram, Equiv.apply_symm_apply]⟩
+  refine RelativeCompactCartesianPushout.isRelativelyKappaCompact_apex_of_testPullbacks hp α
+    hαCart ?_
+  intro βZ γ hβZ hγ hγt hβZt hC hTgt
+  have hZColim : IsColimitDiagram (βZ ≫ arrowEndpoint X 1) := by
+    rw [hβZt]
+    exact (hasUniversalColimitsOfShape_iff_cartesianTransformation hp hColimD).1 (hUniv D) γ hγ
+      (hγt ▸ h₁)
+  exact isKappaCompactObject_apexSource_of_discreteCartesianCone hColim hAcc hUniv hτ hκτ I βZ hβZ
+    hZColim (fun i ↦ hC _ (isPullbackStableArrowClass_relativelyKappaCompactArrows τ) _ (hMem i).2)
+    hTgt
 
 /-! ### Section 3: Essential smallness of restricted slices -/
 
@@ -3021,15 +3350,14 @@ theorem isStableUnderCartesianArrowPushouts_relativelyKappaCompactLocalClass
 
 /-- **Locality of `S_τ`** (first half of HTT Proposition 6.1.6.7): in a presentable quasicategory
 `X` with universal small colimits and a local class `S`, for every regular cardinal `τ > κ` such
-that `X` is `κ`-accessible, `X^τ` is pullback-closed, and HTT Lemma 6.1.6.6 holds at rank `τ`,
-the class `S_τ = S ∩ relativelyKappaCompactArrows X τ` is local. -/
+that `X` is `κ`-accessible and HTT Lemma 6.1.6.6 holds at rank `τ`, the class
+`S_τ = S ∩ relativelyKappaCompactArrows X τ` is local. -/
 theorem isLocalMorphismClass_relativelyKappaCompactLocalClass
     {X : SSet.{u + 1}} [X.Quasicategory]
     (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
     (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
     {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
     (hτ : τ.IsRegular) (hκτ : κ < τ)
-    (hPull : IsPullbackClosedCompactObjects X τ)
     {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
     (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S)
     (h6166 : RelativeCompactCartesianPushoutHypothesis X τ) :
@@ -3040,13 +3368,14 @@ theorem isLocalMorphismClass_relativelyKappaCompactLocalClass
     hPb hColim hUniv (relativelyKappaCompactLocalClass X S τ)).2
     ⟨isPullbackStableArrowClass_relativelyKappaCompactLocalClass hS.1 τ,
       isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass
-        hColim hAcc hUniv hτ hκτ.le hPull hS,
+        hColim hAcc hUniv hτ hκτ.le hS,
       isStableUnderCartesianArrowPushouts_relativelyKappaCompactLocalClass hColim hS h6166⟩
 
-/-- **HTT Proposition 6.1.6.7 (fixed pullback-closed rank `τ`).**
+/-- **HTT Proposition 6.1.6.7 (fixed rank `τ`).**
 Let `X` be a locally small `κ`-accessible quasicategory admitting small universal colimits,
-`S` a local class of morphisms in `X`, and `τ > κ` a regular cardinal such that `X^τ` is closed
-under pullbacks. Given HTT Lemma 6.1.6.6 at rank `τ` (`RelativeCompactCartesianPushoutHypothesis`)
+`S` a local class of morphisms in `X`, and `τ > κ` a regular cardinal. (Despite the name, no
+pullback closure of `X^τ` is needed.) Given HTT Lemma 6.1.6.6 at rank `τ`
+(`RelativeCompactCartesianPushoutHypothesis`)
 and the limit-preservation clause of HTT Lemma 6.1.3.7 for `S_τ`
 (`ArrowClassLocalityPreservesLimits`), the class `S_τ` is local, every restricted slice
 `arrowClassSlice S_τ x` is essentially small, and `S_τ` admits a classifying object (via
@@ -3058,7 +3387,6 @@ theorem exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClo
     (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
     {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
     (hτ : τ.IsRegular) (hκτ : κ < τ)
-    (hPull : IsPullbackClosedCompactObjects X τ)
     {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
     (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S)
     (h6166 : RelativeCompactCartesianPushoutHypothesis X τ)
@@ -3071,7 +3399,7 @@ theorem exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClo
   have hLocSτ : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u}
       (relativelyKappaCompactLocalClass X S τ) :=
     isLocalMorphismClass_relativelyKappaCompactLocalClass
-      hColim hUniv hAcc hτ hκτ hPull hS h6166
+      hColim hUniv hAcc hτ hκτ hS h6166
   have hEss : ∀ x : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u}
       (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x : SSet.{u + 1}) := fun x ↦
     isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact
@@ -3086,7 +3414,8 @@ Let `X` be a presentable quasicategory in which small colimits are universal and
 local class of morphisms in `X`. Above every cardinal cutoff `κ₀`, there exist regular cardinals
 `κ < τ` with `κ₀ ≤ τ` and `ℵ₀ < τ` such that:
 1. `X` is `κ`-accessible and `τ`-accessible, and `X^τ` is closed under pullbacks (unconditional);
-2. `S_τ` is pullback-stable and stable under small coproducts (unconditional);
+2. `S_τ` is pullback-stable and stable under small coproducts (this needs only `κ ≤ τ`, not
+   pullback closure);
 3. every restricted slice `arrowClassSlice S_τ x` is essentially small (unconditional);
 4. under HTT Lemma 6.1.6.6 at rank `τ`, `S_τ` is local;
 5. under HTT Lemma 6.1.6.6 at rank `τ` and HTT Lemma 6.1.3.7 `(2) ↔ (3)` for `S_τ`
@@ -3121,14 +3450,14 @@ theorem exists_classifyingObject_relativelyKappaCompactLocalClass_above
   refine ⟨κ, τ, hκReg, hτReg, hκ₀τ, hκτ, hτ₀, hAcc, hAccτ, hPull,
     isPullbackStableArrowClass_relativelyKappaCompactLocalClass hS.1 τ,
     isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass
-      hColim hAcc hUniv hτReg hκτ.le hPull hS,
+      hColim hAcc hUniv hτReg hκτ.le hS,
     fun x ↦ isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact
       hLoc hAcc hColim hUniv hτReg hκτ.le (Set.inter_subset_right (s := S)) x,
     fun h6166 ↦ isLocalMorphismClass_relativelyKappaCompactLocalClass
-      hColim hUniv hAcc hτReg hκτ hPull hS h6166,
+      hColim hUniv hAcc hτReg hκτ hS h6166,
     fun h6166 h6137 ↦
       (exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClosed
-        hLoc hColim hUniv hAcc hτReg hκτ hPull hS h6166 h6137).2.2⟩
+        hLoc hColim hUniv hAcc hτReg hκτ hS h6166 h6137).2.2⟩
 
 /-- **HTT Proposition 6.1.6.7 (threshold form for all sufficiently large regular `τ ≫ κ`).**
 In any presentable quasicategory `X` with universal small colimits and any local class `S`, there
@@ -3176,14 +3505,14 @@ theorem exists_threshold_for_all_sharp_relativelyKappaCompactLocalClass
   refine ⟨hκτ, hAcc.of_hasSharpCardinalBound hτReg hSharp, hPull,
     isPullbackStableArrowClass_relativelyKappaCompactLocalClass hS.1 τ,
     isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass
-      hColim hAcc hUniv hτReg hκτ.le hPull hS,
+      hColim hAcc hUniv hτReg hκτ.le hS,
     fun x ↦ isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact
       hLoc hAcc hColim hUniv hτReg hκτ.le (Set.inter_subset_right (s := S)) x,
     fun h6166 ↦ isLocalMorphismClass_relativelyKappaCompactLocalClass
-      hColim hUniv hAcc hτReg hκτ hPull hS h6166,
+      hColim hUniv hAcc hτReg hκτ hS h6166,
     fun h6166 h6137 ↦
       (exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClosed
-        hLoc hColim hUniv hAcc hτReg hκτ hPull hS h6166 h6137).2.2⟩
+        hLoc hColim hUniv hAcc hτReg hκτ hS h6166 h6137).2.2⟩
 
 end
 

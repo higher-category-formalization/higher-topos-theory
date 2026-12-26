@@ -11,6 +11,8 @@ import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import HigherToposTheory.Chapter2.NCategories
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 
+import HigherToposTheory.Chapter7.InfinityToposConnectivityAmbient
+
 /-!
 # Constant hypercoverings
 
@@ -44,7 +46,7 @@ open CategoryTheory Limits MonoidalCategory Opposite SSet
 open LeanFormalizations.Quasicategories
 open scoped Simplicial CategoryTheory.Prod
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
@@ -275,19 +277,27 @@ open Hypercovering in
 the constant simplicial object at `U` is a hypercovering. In each degree `n` the target of the unit
 map `U ⟶ (coskₙ₋₁ U)ₙ` is a finite limit of copies of `U` (HTT Lemma 6.5.3.8), hence
 `∞`-connective, and every morphism between `∞`-connective objects is an effective epimorphism. -/
-theorem IsInfinityTopos.isHypercovering_const {X : SSet.{u + 1}} [X.Quasicategory]
-    (hX : IsInfinityTopos.{u, u + 1} X) {U : X _⦋0⦌} (hU : IsNConnectiveObject ⊤ U) :
+theorem IsInfinityTopos.isHypercovering_const_anyUniverse {X : SSet.{max (u + 1) v}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, v} X) {U : X _⦋0⦌} (hU : IsNConnectiveObject ⊤ U) :
     IsHypercovering (SSet.const U : SimplicialObjectIn X) := by
   rw [isHypercovering_iff_forall_rightExtension hX.admitsCountableLimits]
   intro n R η _
   obtain ⟨K, hK, q, hlim, hbase, happ⟩ := exists_isLimitDiagram_const n R U
-  refine hX.isEffectiveEpimorphism_of_isNConnectiveObject _ ?_ ?_
+  have hC := hX.connectivityAmbient_anyUniverse
+  refine (isNConnective_zero_iff _).1
+    ((hC.isNConnective_top_of_isNConnectiveObject _ ?_ ?_).mono le_top)
   · rw [evalAtDegree, evalAtVertex_functionSpaceVertexEquiv, const_app_zero]
     exact hU
   · rw [evalAtDegree_coskeleton, ← happ]
-    refine hX.isStableUnderFiniteLimits_infinityConnectiveObjects q hlim fun k ↦ ?_
+    refine hC.isStableUnderFiniteLimits_infinityConnectiveObjects q hlim fun k ↦ ?_
     rw [hbase, const_app_zero]
     exact hU
+
+/-- A constant ∞-connective object is a hypercovering in the minimal ambient universe. -/
+theorem IsInfinityTopos.isHypercovering_const {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) {U : X _⦋0⦌} (hU : IsNConnectiveObject ⊤ U) :
+    IsHypercovering (SSet.const U : SimplicialObjectIn X) :=
+  hX.isHypercovering_const_anyUniverse hU
 
 end
 

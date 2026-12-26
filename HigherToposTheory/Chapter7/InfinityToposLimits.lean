@@ -27,7 +27,8 @@ of HTT Proposition 7.2.1.10 begins.
 ## Main results
 
 * `IsInfinityTopos.admitsSmallLimits`: an ∞-topos admits small limits.
-* `small_pretowerIndex`: the pretower shape `N(ℤ_{≥ 0})^op` is small.
+* `PostnikovTowers.small_pretowerIndex` and `small_pretowerIndex`: degreewise smallness of the
+  pretower shape `N(ℤ_{≥ 0})^op` in arbitrary universes and in the ∞-topos universe.
 * `IsInfinityTopos.exists_isLimitDiagram_pretower`: every pretower in an ∞-topos has a limit.
 * `IsInfinityTopos.hasConvergentPostnikovTowers_of_postnikovCriterion`: in an ∞-topos the criterion of
   HTT Proposition 5.5.6.26 implies convergence of Postnikov towers.
@@ -39,7 +40,7 @@ open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open scoped Simplicial CategoryTheory.Prod
 open HigherToposTheory.PostnikovTowers (pretowerNerve pretowerIndex HasConvergentPostnikovTowers)
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
@@ -77,21 +78,25 @@ theorem IsInfinityTopos.admitsSmallLimits {X : SSet.{u + 1}}
     exact ⟨c, hc, hlim⟩
   exact ReflectiveTargetLimits.exists_target_limit hAdj' hR' hD d
 
-/-- The pretower shape `N(ℤ_{≥ 0})^op` is degreewise small. -/
-theorem small_pretowerIndex : FunctorToTypes.Small.{u} pretowerIndex.{u + 1} := by
-  have hN : FunctorToTypes.Small.{u} pretowerNerve.{u + 1} := by
+/-- The pretower shape `N(ℤ_{≥ 0})^op` in any universe `v` is degreewise `u`-small. -/
+theorem PostnikovTowers.small_pretowerIndex : FunctorToTypes.Small.{u} pretowerIndex.{v} := by
+  have hN : FunctorToTypes.Small.{u} pretowerNerve.{v} := by
     rintro ⟨d⟩
     induction d using SimplexCategory.rec with
     | _ n =>
-      change Small.{u} (ComposableArrows (ULift.{u + 1} ℕ) n)
-      have : Small.{0} (ComposableArrows (ULift.{u + 1} ℕ) n) :=
-        small_of_injective (f := fun (x : ComposableArrows (ULift.{u + 1} ℕ) n)
+      change Small.{u} (ComposableArrows (ULift.{v} ℕ) n)
+      have : Small.{0} (ComposableArrows (ULift.{v} ℕ) n) :=
+        small_of_injective (f := fun (x : ComposableArrows (ULift.{v} ℕ) n)
           (i : Fin (n + 1)) ↦ (x.obj i).down) fun x y h ↦
             ComposableArrows.ext (fun i ↦ ULift.ext (congrFun h i)) (by subsingleton)
-      exact small_lift.{u + 1, u, 0} (ComposableArrows (ULift.{u + 1} ℕ) n)
+      exact small_lift.{v, u, 0} (ComposableArrows (ULift.{v} ℕ) n)
   intro d
-  let : Small.{u} (pretowerNerve.{u + 1}.obj d) := hN d
-  exact small_of_injective (SSet.opObjEquiv (X := pretowerNerve.{u + 1}) (n := d)).injective
+  let : Small.{u} (pretowerNerve.{v}.obj d) := hN d
+  exact small_of_injective (SSet.opObjEquiv (X := pretowerNerve.{v}) (n := d)).injective
+
+/-- The pretower shape `N(ℤ_{≥ 0})^op` is degreewise small in the ∞-topos universe. -/
+theorem small_pretowerIndex : FunctorToTypes.Small.{u} pretowerIndex.{u + 1} :=
+  PostnikovTowers.small_pretowerIndex.{u, u + 1}
 
 /-- **Pretowers in an ∞-topos have limits.** -/
 theorem IsInfinityTopos.exists_isLimitDiagram_pretower {X : SSet.{u + 1}}

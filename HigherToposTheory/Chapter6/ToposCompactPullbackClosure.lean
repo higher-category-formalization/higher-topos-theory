@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter6.SmallUniversalColimits
 
 import all HigherToposTheory.Chapter1.SimplicialJoin
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 import HigherToposTheory.Chapter4.LeftFibrationColimitCones
 import HigherToposTheory.Chapter4.LimitConeMorphisms
@@ -540,13 +541,6 @@ private theorem isWeaklyContractible_horn₂₀ : IsWeaklyContractible (Λ[2, 0]
   rw [hEq, Functor.map_comp]
   infer_instance
 
-private theorem trivialKanFibrations_surjective_zero {X Y : SSet.{u + 1}} {f : X ⟶ Y}
-    (hf : trivialKanFibrations f) (y : Y _⦋0⦌) :
-    ∃ x : X _⦋0⦌, f.app (op ⦋0⦌) x = y := by
-  have h : (monomorphisms SSet.{u + 1}).rlp f := by rwa [SSet.rlp_monomorphisms]
-  obtain ⟨s, _, hs, _⟩ := SSet.exists_coherentSection_of_rlp_monomorphisms h
-  exact ⟨s.app (op ⦋0⦌) y, congrArg (fun g : Y ⟶ Y ↦ g.app (op ⦋0⦌) y) hs⟩
-
 /-- Given a binary coproduct cone `cCop : (Δ[0] ⨿ Δ[0])▷ ⟶ P` on `(F, a)`, extract the vertex
 `F ⟶ F ⊔ a` of `P_{F/}`. -/
 private def undercategoryCoprodVertex {P : SSet.{u + 1}} (F a : P _⦋0⦌)
@@ -818,7 +812,7 @@ private theorem exists_undercategory_coprod_desc {P : SSet.{u + 1}} [P.Quasicate
       rw [SSet.const_comp, SSet.const_comp, hgA_proj])
   let yBase : (simplicialUndercategory pBase) _⦋0⦌ :=
     SSet.yonedaEquiv (ptPb ≫ (undercategoryCoprodPullbackIso F a).inv)
-  obtain ⟨w, hw⟩ := trivialKanFibrations_surjective_zero hr₂ yBase
+  obtain ⟨w, hw⟩ := trivialKanFibrations_surjective_app hr₂ (op ⦋0⦌) yBase
   -- Map `w` through `r₁` and `eVa.inv` to get a vertex of `U_{v_a/}`, i.e., an edge `v_a ⟶ z` in `U`.
   let pVa : (Δ[0] : SSet.{u + 1}) ⟶ U := SSet.const v_a
   let eVaIt := simplicialUndercategoryIteratedIso pVa

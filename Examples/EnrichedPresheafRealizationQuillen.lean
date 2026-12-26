@@ -1,6 +1,8 @@
 module
 
-import HigherToposTheory.Chapter5.EnrichedPresheafRealizationQuillen
+import HigherToposTheory.Chapter5.RepresentableRealizationUnit
+import HigherToposTheory.Chapter1.SimplicialGeometricComponents
+import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 import HigherToposTheory.Chapter1.EnrichedModelCategories
 import HigherToposTheory.Chapter1.CartesianKanMonoidalModel
 import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
@@ -133,5 +135,46 @@ private theorem quillen :
   exact exists_projectiveModel_isQuillenAdjunction_realizationAdjunction
     (isEnrichedModelCategory_iff_isSimplicialModelCategory.1 isEnrichedModelCategory_self) T g
     (fun c ↦ isCofibrant_sSet (g.obj c))
+
+-- There is no morphism 1 → 0 in the index. The coefficient category has a
+-- map from g(1) = Δ[1] to g(0) = *, so g misses an entire component here.
+private theorem not_weakEquivalence_reverse :
+    letI := kanQuillenModelCategory.{0}
+    ¬ WeakEquivalence (g.map one zero) := by
+  let := kanQuillenModelCategory.{0}
+  intro h
+  have hw : simplicialGeometricWeakEquivalences (g.map one zero) := (weakEquivalence_iff _).1 h
+  have hs := ((isIso_iff_bijective _).1
+    (simplicialGeometricWeakEquivalences_invertedBy_components _ hw)).surjective
+  let f : g.obj one ⟶ g.obj zero := CartesianMonoidalCategory.toUnit _
+  let y := SSet.functionSpaceVertexEquiv _ _ f
+  obtain ⟨a, _⟩ := hs (SSet.π₀.mk y)
+  obtain ⟨x, _⟩ := SSet.π₀.mk_surjective a
+  exact PEmpty.elim x
+
+-- The obstruction survives in the derived adjunction of the actual projective model.
+example :
+    letI := kanQuillenModelCategory.{0}
+    ∃ (P : ModelCategory (EnrichedPresheaf SSet.{0} Obj)),
+      letI := P
+      cofibrations (EnrichedPresheaf SSet.{0} Obj) = EnrichedFunctorCategory.projectiveCofibrations ∧
+      weakEquivalences (EnrichedPresheaf SSet.{0} Obj) =
+        EnrichedFunctorCategory.diagramWeakEquivalences ∧
+      fibrations (EnrichedPresheaf SSet.{0} Obj) = EnrichedFunctorCategory.projectiveFibrations ∧
+      ∃ hQ : IsQuillenAdjunction (realizationAdjunction T g),
+        ¬ IsIso (hQ.derivedAdjunction.unit.app
+          ((weakEquivalences (EnrichedPresheaf SSet.{0} Obj)).Q.obj (representable (V := SSet.{0}) zero))) := by
+  let := kanQuillenModelCategory.{0}
+  obtain ⟨P, hC, hW, hF, hQ⟩ := quillen
+  let := P
+  refine ⟨P, hC, hW, hF, hQ, fun hi ↦ ?_⟩
+  have := isCofibrant_sSet (𝟙_ SSet.{0})
+  have : IsFibrant (g.obj zero) := by
+    change IsFibrant (𝟙_ SSet.{0})
+    rw [isFibrant_iff, fibration_iff]
+    have : IsIso (terminal.from (𝟙_ SSet.{0})) := isIso_of_isTerminal CartesianMonoidalCategory.isTerminalTensorUnit terminalIsTerminal _
+    exact (fibrations SSet.{0}).of_isIso _
+  exact not_weakEquivalence_reverse
+    ((isIso_derivedUnit_representable_iff T g hC hW hQ zero).1 hi one)
 
 end EnrichedPresheafRealizationQuillenExamples

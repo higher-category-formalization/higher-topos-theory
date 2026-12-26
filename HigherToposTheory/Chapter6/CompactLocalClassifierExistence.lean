@@ -25,6 +25,11 @@ Both are discharged here:
 
 ## Main results
 
+* `exists_classifyingObject_relativelyKappaCompactLocalClass_threshold`: **HTT Proposition
+  6.1.6.7 as printed**: for a presentable `X` with universal small colimits and a local class
+  `S`, there is `κ₀` such that for every regular `τ ≥ κ₀`, `S_τ` is local and has a classifying
+  object. This uses `relativeCompactCartesianPushoutHypothesis_of_le` (HTT Lemma 6.1.6.6 at every
+  regular rank above an accessibility rank, without pullback closure of compact objects).
 * `isLocalMorphismClass_relativelyKappaCompactLocalClass_of_pullbackClosed`: `S_τ` is local.
 * `exists_classifyingObject_relativelyKappaCompactLocalClass_of_presentable` (fixed rank),
   `exists_classifyingObject_relativelyKappaCompactLocalClass_above_of_presentable` (a rank above
@@ -77,6 +82,24 @@ theorem relativeCompactCartesianPushoutHypothesis_of_isKappaAccessible
   exact isRelativelyKappaCompact_fourth_of_cartesianPushoutSquares.{u, u, 0}
     hAcc.1.isRegular hτ hκτ hPres hAmb hUniv hPull α hα hσ h00 h10 h01
 
+/-- **HTT Lemma 6.1.6.6 at every regular rank `τ ≥ κ`**, for `X : SSet.{u + 1}` presentable with
+universal small colimits and `κ`-accessible. Unlike
+`relativeCompactCartesianPushoutHypothesis_of_isKappaAccessible`, the `τ`-compact objects need
+not be closed under pullbacks
+(`isRelativelyKappaCompact_fourth_of_cartesianPushoutSquares_of_le`). -/
+theorem relativeCompactCartesianPushoutHypothesis_of_le
+    {X : SSet.{u + 1}} [X.Quasicategory]
+    (hPres : IsPresentableQuasicategory.{u, u + 1} X)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
+    (hτ : τ.IsRegular) (hκτ : κ ≤ τ) :
+    RelativeCompactCartesianPushoutHypothesis X τ := by
+  have hAmb : IsKappaAccessibleQuasicategoryInAmbient.{u, u, 0} X κ :=
+    IsKappaAccessibleQuasicategory.isKappaAccessibleQuasicategoryInAmbient.{u, u, 0} hAcc
+  intro α hα hσ h00 h10 h01
+  exact isRelativelyKappaCompact_fourth_of_cartesianPushoutSquares_of_le.{u, u, 0}
+    hAcc.1.isRegular hτ hκτ hPres hAmb hUniv α hα hσ h00 h10 h01
+
 /-- The `(2) ⇔ (3)` clause of HTT Lemma 6.1.3.7 for `S_τ`, in a quasicategory with small colimits
 and universal small colimits and for a pullback-stable class `S`. -/
 theorem arrowClassLocalityPreservesLimits_relativelyKappaCompactLocalClass
@@ -104,7 +127,7 @@ theorem isLocalMorphismClass_relativelyKappaCompactLocalClass_of_pullbackClosed
     (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S) :
     LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u}
       (relativelyKappaCompactLocalClass X S τ) :=
-  isLocalMorphismClass_relativelyKappaCompactLocalClass hPres.2 hUniv hAcc hτ hκτ hPull hS
+  isLocalMorphismClass_relativelyKappaCompactLocalClass hPres.2 hUniv hAcc hτ hκτ hS
     (relativeCompactCartesianPushoutHypothesis_of_isKappaAccessible hPres hUniv hAcc hτ hκτ hPull)
 
 /-- **HTT Proposition 6.1.6.7 (fixed pullback-closed rank `τ`).** Let `X : SSet.{u + 1}` be a
@@ -125,8 +148,34 @@ theorem exists_classifyingObject_relativelyKappaCompactLocalClass_of_presentable
         (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x : SSet.{u + 1})) ∧
       ∃ y : X _⦋0⦌, IsClassifyingObject (relativelyKappaCompactLocalClass X S τ) y :=
   exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClosed hPres.1.1 hPres.2
-    hUniv hAcc hτ hκτ hPull hS
+    hUniv hAcc hτ hκτ hS
     (relativeCompactCartesianPushoutHypothesis_of_isKappaAccessible hPres hUniv hAcc hτ hκτ hPull)
+    (arrowClassLocalityPreservesLimits_relativelyKappaCompactLocalClass hPres.2 hUniv hS.1 τ)
+
+/-- **HTT Proposition 6.1.6.7 (as printed).** Let `X : SSet.{u + 1}` be a presentable
+quasicategory in which small colimits are universal and let `S` be a local class of morphisms in
+`X`. There is a cardinal `κ₀` such that for **every** regular cardinal `τ ≥ κ₀`, the class
+`S_τ = S ∩ relativelyKappaCompactArrows X τ` is local, has essentially small restricted slices,
+and admits a classifying object. Here `κ₀` is the successor of any accessibility rank of `X`; no
+pullback closure of the `τ`-compact objects and no sharpness of `τ` is assumed. -/
+theorem exists_classifyingObject_relativelyKappaCompactLocalClass_threshold
+    {X : SSet.{u + 1}} [X.Quasicategory]
+    (hPres : IsPresentableQuasicategory.{u, u + 1} X)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
+    (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S) :
+    ∃ κ₀ : Cardinal.{u}, ∀ {τ : Cardinal.{u}}, τ.IsRegular → κ₀ ≤ τ →
+      LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u}
+          (relativelyKappaCompactLocalClass X S τ) ∧
+        (∀ x : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u}
+          (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x : SSet.{u + 1})) ∧
+        ∃ y : X _⦋0⦌, IsClassifyingObject (relativelyKappaCompactLocalClass X S τ) y := by
+  obtain ⟨κ, hAcc⟩ := hPres.1.2
+  refine ⟨Order.succ κ, fun {τ} hτ hle ↦ ?_⟩
+  have hκτ : κ < τ := lt_of_lt_of_le (Order.lt_succ κ) hle
+  exact exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClosed hPres.1.1
+    hPres.2 hUniv hAcc hτ hκτ hS
+    (relativeCompactCartesianPushoutHypothesis_of_le hPres hUniv hAcc hτ hκτ.le)
     (arrowClassLocalityPreservesLimits_relativelyKappaCompactLocalClass hPres.2 hUniv hS.1 τ)
 
 /-- **HTT Proposition 6.1.6.7 (a rank above any cutoff `κ₀`).** Let `X` be a presentable

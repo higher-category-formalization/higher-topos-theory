@@ -7,6 +7,7 @@ import all HigherToposTheory.Chapter4.KappaSmallColimitStableSubcategory
 import all HigherToposTheory.Chapter2.RightFibrationEquivalences
 import all HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import HigherToposTheory.Chapter6.GrothendieckTopologies
+import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 import HigherToposTheory.Chapter6.SquareShapeCharts
 import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter6.UniversalColimits
@@ -402,6 +403,18 @@ theorem isNConnectiveObject_of_iso (hC : ConnectivityAmbient C) {x y : C _⦋0�
     (hx : IsNConnectiveObject n x) : IsNConnectiveObject n y :=
   hC.isNConnectiveObject_of_retract e.inv e.hom e.inv_hom_id hx
 
+/-- The ∞-connective objects in a connectivity ambient are closed under finite limits. -/
+theorem isStableUnderFiniteLimits_infinityConnectiveObjects (hC : ConnectivityAmbient C) :
+    IsStableUnderFiniteLimits
+      (fun a : C.HomotopyCategory ↦ IsNConnectiveObject ⊤ (HomotopyCategory.objEquiv a)) := by
+  let := hC.quasicategory
+  have hFinite := (LeftExactInfinityCategories.admitsFiniteLimits_iff_exists_isLimitDiagram C).2
+    hC.exists_isLimitDiagram
+  exact isStableUnderFiniteLimits_of_isPullbackSquare hFinite _
+    (fun e hx ↦ hC.isNConnectiveObject_of_iso e hx)
+    (fun x hx ↦ isNConnectiveObject_of_isFinal hx ⊤)
+    (fun _ hs h₁₀ h₀₁ h₁₁ ↦ hC.isNConnectiveObject_top_of_isPullbackSquare hs h₁₀ h₀₁ h₁₁)
+
 end ConnectivityAmbient
 
 end Connective
@@ -419,13 +432,8 @@ a finite diagram of `∞`-connective objects is `∞`-connective. The empty diag
 objects are `∞`-connective. -/
 theorem IsInfinityTopos.isStableUnderFiniteLimits_infinityConnectiveObjects
     (hX : IsInfinityTopos.{u, u + 1} X) :
-    IsStableUnderFiniteLimits (infinityConnectiveObjects X) := by
-  have hC := hX.connectivityAmbient
-  have := hC.quasicategory
-  exact isStableUnderFiniteLimits_of_isPullbackSquare (IsInfinityTopos.admitsFiniteColimits_op hX) _
-    (fun e hx ↦ hC.isNConnectiveObject_of_iso e hx)
-    (fun x hx ↦ isNConnectiveObject_of_isFinal hx ⊤)
-    (fun _ hs h₁₀ h₀₁ h₁₁ ↦ hC.isNConnectiveObject_top_of_isPullbackSquare hs h₁₀ h₀₁ h₁₁)
+    IsStableUnderFiniteLimits (infinityConnectiveObjects X) :=
+  hX.connectivityAmbient.isStableUnderFiniteLimits_infinityConnectiveObjects
 
 /-- **Morphisms between `∞`-connective objects of an ∞-topos** are effective epimorphisms. -/
 theorem IsInfinityTopos.isEffectiveEpimorphism_of_isNConnectiveObject

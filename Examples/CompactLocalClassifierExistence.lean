@@ -23,6 +23,10 @@ presentable with universal small colimits.
   `τ ≥ σ` sharply larger than an accessibility rank.
 * HTT Theorem 6.1.6.8: the classifiers of `spaces.{0}` at the sharp ranks exist, and they give back
   that `spaces.{0}` is an ∞-topos.
+* HTT Lemma 6.1.6.6 and HTT Proposition 6.1.6.7 at every regular rank above a threshold, derived
+  from presentability and universality of colimits only (no pullback closure of compact objects):
+  for `spaces.{0}` with all morphisms, at a concrete successor-cardinal rank, and for
+  `Fun(Δ[1], spaces.{0})` with the equivalences.
 * Printed regular-rank forms (no sharpness hypothesis): for both `spaces.{0}` and the arrow
   ∞-topos `Fun(Δ[1], spaces.{0})`, HTT Proposition 6.1.6.7 holds for all regular `τ ≥ κ₀` (in
   particular for `equivalenceArrows`), and HTT Theorem 6.1.6.8 holds in its exact printed form
@@ -149,6 +153,56 @@ theorem arrowSpaces_printed_relativelyCompactClassifiers :
     (isInfinityTopos_iff_universal_and_relativelyCompactClassifiers hPres).1 hTop
   exact ⟨hUniv, hCl,
     (isInfinityTopos_iff_universal_and_relativelyCompactClassifiers hPres).2 ⟨hUniv, hCl⟩⟩
+
+/-- HTT Lemma 6.1.6.6 for `spaces.{0}` at **every** regular rank above an accessibility rank,
+with no pullback closure of the compact objects. -/
+theorem spaces_relativeCompactCartesianPushout_at_all_regular_ranks :
+    ∃ κ : Cardinal.{0}, ∀ {τ : Cardinal.{0}}, τ.IsRegular → κ ≤ τ →
+      RelativeCompactCartesianPushoutHypothesis spaces.{0} τ := by
+  obtain ⟨κ, hAcc⟩ := presentable_spaces.1.2
+  exact ⟨κ, fun hτ hle ↦
+    relativeCompactCartesianPushoutHypothesis_of_le presentable_spaces universal_spaces hAcc hτ hle⟩
+
+/-- Printed HTT Proposition 6.1.6.7 for `spaces.{0}` and the class of all morphisms, obtained
+from presentability and universality of colimits alone (not from the ∞-topos structure): there is
+`κ₀` such that at every regular `τ ≥ κ₀`, and in particular at the successor cardinal
+`τ = Order.succ (max ℵ₀ κ₀)`, the relatively `τ`-compact morphisms form a local class with
+essentially small slices and a classifying object. -/
+theorem spaces_relativelyCompactArrows_classified_presentable :
+    ∃ κ₀ : Cardinal.{0}, (∀ {τ : Cardinal.{0}}, τ.IsRegular → κ₀ ≤ τ →
+      LocalMorphismClasses.IsLocalMorphismClass.{1, 0}
+          (relativelyKappaCompactLocalClass spaces.{0} Set.univ τ) ∧
+        ∃ y : spaces.{0} _⦋0⦌,
+          IsClassifyingObject (relativelyKappaCompactLocalClass spaces.{0} Set.univ τ) y) ∧
+      ∃ y : spaces.{0} _⦋0⦌, IsClassifyingObject
+        (relativelyKappaCompactLocalClass spaces.{0} Set.univ
+          (Order.succ (max Cardinal.aleph0 κ₀))) y := by
+  obtain ⟨κ₀, h⟩ := exists_classifyingObject_relativelyKappaCompactLocalClass_threshold
+    presentable_spaces universal_spaces isLocalMorphismClass_univ_spaces.{0}
+  have hReg : (Order.succ (max Cardinal.aleph0 κ₀)).IsRegular :=
+    Cardinal.isRegular_succ (le_max_left _ _)
+  have hle : κ₀ ≤ Order.succ (max Cardinal.aleph0 κ₀) :=
+    (le_max_right _ _).trans (Order.le_succ _)
+  exact ⟨κ₀, fun hτ hτle ↦ ⟨(h hτ hτle).1, (h hτ hτle).2.2⟩, (h hReg hle).2.2⟩
+
+/-- Printed HTT Proposition 6.1.6.7 for the arrow ∞-category `Fun(Δ[1], spaces.{0})` and the
+local class of equivalences, from presentability and universality of colimits alone: at every
+regular `τ ≥ κ₀` the relatively `τ`-compact equivalences form a local class with a classifying
+object. -/
+theorem arrowSpaces_equivalenceArrows_classified_presentable :
+    ∃ κ₀ : Cardinal.{0}, ∀ {τ : Cardinal.{0}}, τ.IsRegular → κ₀ ≤ τ →
+      LocalMorphismClasses.IsLocalMorphismClass.{1, 0}
+          (relativelyKappaCompactLocalClass ((ihom (Δ[1] : SSet.{1})).obj spaces.{0})
+            (equivalenceArrows ((ihom (Δ[1] : SSet.{1})).obj spaces.{0})) τ) ∧
+        ∃ y : ((ihom (Δ[1] : SSet.{1})).obj spaces.{0}) _⦋0⦌, IsClassifyingObject
+          (relativelyKappaCompactLocalClass ((ihom (Δ[1] : SSet.{1})).obj spaces.{0})
+            (equivalenceArrows ((ihom (Δ[1] : SSet.{1})).obj spaces.{0})) τ) y := by
+  have hTop : IsInfinityTopos.{0, 1} ((ihom (Δ[1] : SSet.{1})).obj spaces.{0}) :=
+    isInfinityTopos_functorSimplicialSet_of_small isInfinityTopos_spaces.{0}
+  obtain ⟨κ₀, h⟩ := exists_classifyingObject_relativelyKappaCompactLocalClass_threshold
+    hTop.isPresentableQuasicategory hTop.hasSmallUniversalColimits
+    (LocalMorphismClasses.isLocalMorphismClass_equivalenceArrows _)
+  exact ⟨κ₀, fun hτ hle ↦ ⟨(h hτ hle).1, (h hτ hle).2.2⟩⟩
 
 end
 
