@@ -452,190 +452,6 @@ theorem preservesFiniteProducts_slicePullbackFunctor (hX : IsInfinityTopos.{u, u
     exact preservesLimitsOfShape_of_equiv eJ (SSet.mapHomotopyCategory P.functor)
   exact ⟨hPres⟩
 
-/-- Any natural isomorphism between finite-product-preserving functors on Cartesian monoidal
-categories (equipped with `Functor.Monoidal.ofChosenFiniteProducts`) automatically induces
-monoid homomorphisms on every `MonObj`. -/
-theorem isMonHom_of_natIso_cartesian {C D : Type*} [Category C] [Category D]
-    [CartesianMonoidalCategory C] [CartesianMonoidalCategory D]
-    {F G : C ⥤ D} [PreservesFiniteProducts F] [PreservesFiniteProducts G]
-    (γ : F ≅ G) (x : C) [MonObj x] :
-    letI : F.Monoidal := Functor.Monoidal.ofChosenFiniteProducts F
-    letI : G.Monoidal := Functor.Monoidal.ofChosenFiniteProducts G
-    letI : MonObj (F.obj x) := F.monObjObj x
-    letI : MonObj (G.obj x) := G.monObjObj x
-    IsMonHom (γ.hom.app x) := by
-  let : F.Monoidal := Functor.Monoidal.ofChosenFiniteProducts F
-  let : G.Monoidal := Functor.Monoidal.ofChosenFiniteProducts G
-  let : MonObj (F.obj x) := F.monObjObj x
-  let : MonObj (G.obj x) := G.monObjObj x
-  have hε : Functor.LaxMonoidal.ε F ≫ γ.hom.app (𝟙_ C) = Functor.LaxMonoidal.ε G := by
-    have hLim := isLimitOfPreserves G (CartesianMonoidalCategory.isTerminalTensorUnit (C := C))
-    exact hLim.hom_ext fun j ↦ j.as.elim
-  have hμ : Functor.LaxMonoidal.μ F x x ≫ γ.hom.app (x ⊗ x) =
-      (γ.hom.app x ⊗ₘ γ.hom.app x) ≫ Functor.LaxMonoidal.μ G x x := by
-    have hLim := isLimitOfPreserves G (tensorProductIsBinaryProduct x x)
-    refine hLim.hom_ext fun j ↦ ?_
-    rcases j with ⟨_ | _⟩
-    · change (Functor.LaxMonoidal.μ F x x ≫ γ.hom.app (x ⊗ x)) ≫ G.map (fst x x) =
-        ((γ.hom.app x ⊗ₘ γ.hom.app x) ≫ Functor.LaxMonoidal.μ G x x) ≫ G.map (fst x x)
-      rw [Category.assoc, ← γ.hom.naturality (fst x x), ← Category.assoc,
-        Functor.Monoidal.μ_fst, Category.assoc, Functor.Monoidal.μ_fst, tensorHom_fst]
-    · change (Functor.LaxMonoidal.μ F x x ≫ γ.hom.app (x ⊗ x)) ≫ G.map (snd x x) =
-        ((γ.hom.app x ⊗ₘ γ.hom.app x) ≫ Functor.LaxMonoidal.μ G x x) ≫ G.map (snd x x)
-      rw [Category.assoc, ← γ.hom.naturality (snd x x), ← Category.assoc,
-        Functor.Monoidal.μ_snd, Category.assoc, Functor.Monoidal.μ_snd, tensorHom_snd]
-  exact
-    { one_hom := by
-        change (Functor.LaxMonoidal.ε F ≫ F.map η[x]) ≫ γ.hom.app x =
-          Functor.LaxMonoidal.ε G ≫ G.map η[x]
-        rw [Category.assoc, γ.hom.naturality η[x], ← Category.assoc, hε]
-      mul_hom := by
-        change (Functor.LaxMonoidal.μ F x x ≫ F.map μ[x]) ≫ γ.hom.app x =
-          (γ.hom.app x ⊗ₘ γ.hom.app x) ≫ Functor.LaxMonoidal.μ G x x ≫ G.map μ[x]
-        rw [Category.assoc, γ.hom.naturality μ[x], ← Category.assoc, hμ, Category.assoc] }
-
-/-- Composition of monoid homomorphisms (explicit, avoiding typeclass search). -/
-theorem isMonHom_comp_explicit {C : Type*} [Category C] [MonoidalCategory C]
-    {a b c : C} [MonObj a] [MonObj b] [MonObj c]
-    {f : a ⟶ b} {g : b ⟶ c} (hf : IsMonHom f) (hg : IsMonHom g) :
-    IsMonHom (f ≫ g) where
-  one_hom := by rw [← Category.assoc, hf.one_hom, hg.one_hom]
-  mul_hom := by
-    rw [← Category.assoc, hf.mul_hom, Category.assoc, hg.mul_hom, ← Category.assoc,
-      tensorHom_comp_tensorHom]
-
-/-- A monoidal functor sends monoid homomorphisms to monoid homomorphisms (explicit). -/
-theorem isMonHom_map_explicit {C D : Type*} [Category C] [Category D]
-    [MonoidalCategory C] [MonoidalCategory D]
-    (F : C ⥤ D) [F.LaxMonoidal]
-    {a b : C} [MonObj a] [MonObj b] {f : a ⟶ b} (hf : IsMonHom f) :
-    letI : MonObj (F.obj a) := F.monObjObj a
-    letI : MonObj (F.obj b) := F.monObjObj b
-    IsMonHom (F.map f) := by
-  let : MonObj (F.obj a) := F.monObjObj a
-  let : MonObj (F.obj b) := F.monObjObj b
-  exact
-    { one_hom := by
-        change (Functor.LaxMonoidal.ε F ≫ F.map η[a]) ≫ F.map f = Functor.LaxMonoidal.ε F ≫ F.map η[b]
-        rw [Category.assoc, ← Functor.map_comp, hf.one_hom]
-      mul_hom := by
-        change (Functor.LaxMonoidal.μ F a a ≫ F.map μ[a]) ≫ F.map f =
-          (F.map f ⊗ₘ F.map f) ≫ Functor.LaxMonoidal.μ F b b ≫ F.map μ[b]
-        rw [Category.assoc, ← Functor.map_comp, hf.mul_hom, Functor.map_comp,
-          ← Functor.LaxMonoidal.μ_natural_assoc] }
-
-/-- Inverse of a monoid isomorphism is a monoid homomorphism (explicit). -/
-theorem isMonHom_inv_explicit {C : Type*} [Category C] [MonoidalCategory C]
-    {a b : C} [MonObj a] [MonObj b] (e : a ≅ b) (he : IsMonHom e.hom) :
-    IsMonHom e.inv where
-  one_hom := by
-    rw [← cancel_mono e.hom, Category.assoc, Iso.inv_hom_id, Category.comp_id, he.one_hom]
-  mul_hom := by
-    rw [← cancel_mono e.hom, Category.assoc, Iso.inv_hom_id, Category.comp_id,
-      Category.assoc, he.mul_hom, ← Category.assoc, tensorHom_comp_tensorHom,
-      Iso.inv_hom_id, id_tensorHom_id, Category.id_comp]
-
-/-- Comparing `(𝟭 C).monObjObj x` (from `ofChosenFiniteProducts (𝟭 C)`) with the given `MonObj x`. -/
-theorem isMonHom_id_of_idFunctor_cartesian {C : Type*} [Category C] [CartesianMonoidalCategory C]
-    (x : C) [MonObj x] :
-    @IsMonHom _ _ _ ((𝟭 C).obj x) x
-      (@Functor.monObjObj _ _ _ _ _ _ (𝟭 C)
-        (Functor.Monoidal.ofChosenFiniteProducts (𝟭 C)).toLaxMonoidal x _)
-      inferInstance (𝟙 x) := by
-  let hIdM : (𝟭 C).Monoidal := Functor.Monoidal.ofChosenFiniteProducts (𝟭 C)
-  have hε : @Functor.LaxMonoidal.ε _ _ _ _ _ _ (𝟭 C) hIdM.toLaxMonoidal = 𝟙 (𝟙_ C) :=
-    CartesianMonoidalCategory.isTerminalTensorUnit.hom_ext _ _
-  have hμ : @Functor.LaxMonoidal.μ _ _ _ _ _ _ (𝟭 C) hIdM.toLaxMonoidal x x = 𝟙 (x ⊗ x) := by
-    apply CartesianMonoidalCategory.hom_ext
-    · change @Functor.LaxMonoidal.μ _ _ _ _ _ _ (𝟭 C) hIdM.toLaxMonoidal x x ≫ (𝟭 C).map (fst x x) =
-        𝟙 (x ⊗ x) ≫ fst x x
-      rw [@Functor.Monoidal.μ_fst _ _ _ _ _ _ (𝟭 C) hIdM x x, Category.id_comp]; rfl
-    · change @Functor.LaxMonoidal.μ _ _ _ _ _ _ (𝟭 C) hIdM.toLaxMonoidal x x ≫ (𝟭 C).map (snd x x) =
-        𝟙 (x ⊗ x) ≫ snd x x
-      rw [@Functor.Monoidal.μ_snd _ _ _ _ _ _ (𝟭 C) hIdM x x, Category.id_comp]; rfl
-  exact @IsMonHom.mk _ _ _ ((𝟭 C).obj x) x
-    (@Functor.monObjObj _ _ _ _ _ _ (𝟭 C) hIdM.toLaxMonoidal x _) inferInstance (𝟙 x)
-    (by
-      change (@Functor.LaxMonoidal.ε _ _ _ _ _ _ (𝟭 C) hIdM.toLaxMonoidal ≫ η[x]) ≫ 𝟙 x = η[x]
-      rw [hε, Category.id_comp, Category.comp_id])
-    (by
-      change (@Functor.LaxMonoidal.μ _ _ _ _ _ _ (𝟭 C) hIdM.toLaxMonoidal x x ≫ μ[x]) ≫ 𝟙 x =
-        (𝟙 x ⊗ₘ 𝟙 x) ≫ μ[x]
-      rw [hμ, Category.comp_id, id_tensorHom_id, Category.id_comp]
-      exact Category.id_comp μ[x])
-
-/-- Comparing the iterated `MonObj` structure `G.monObjObj (F.obj x)` with the composite
-`ofChosenFiniteProducts (F ⋙ G)` structure on `G.obj (F.obj x)`. -/
-theorem isMonHom_id_comp_ofChosenFiniteProducts {C D E : Type*} [Category C] [Category D] [Category E]
-    [CartesianMonoidalCategory C] [CartesianMonoidalCategory D] [CartesianMonoidalCategory E]
-    (F : C ⥤ D) (G : D ⥤ E) [PreservesFiniteProducts F] [PreservesFiniteProducts G]
-    (x : C) [MonObj x] :
-    letI : F.Monoidal := Functor.Monoidal.ofChosenFiniteProducts F
-    letI : G.Monoidal := Functor.Monoidal.ofChosenFiniteProducts G
-    letI : PreservesFiniteProducts (F ⋙ G) := inferInstance
-    letI : (F ⋙ G).Monoidal := Functor.Monoidal.ofChosenFiniteProducts (F ⋙ G)
-    letI m₁ : MonObj (G.obj (F.obj x)) :=
-      @Functor.monObjObj _ _ _ _ _ _ G (Functor.Monoidal.ofChosenFiniteProducts G).toLaxMonoidal
-        (F.obj x) (@Functor.monObjObj _ _ _ _ _ _ F
-          (Functor.Monoidal.ofChosenFiniteProducts F).toLaxMonoidal x _)
-    letI m₂ : MonObj ((F ⋙ G).obj x) :=
-      @Functor.monObjObj _ _ _ _ _ _ (F ⋙ G)
-        (Functor.Monoidal.ofChosenFiniteProducts (F ⋙ G)).toLaxMonoidal x _
-    @IsMonHom _ _ _ (G.obj (F.obj x)) ((F ⋙ G).obj x) m₁ m₂ (𝟙 (G.obj (F.obj x))) := by
-  let hFM : F.Monoidal := Functor.Monoidal.ofChosenFiniteProducts F
-  let hGM : G.Monoidal := Functor.Monoidal.ofChosenFiniteProducts G
-  let hFG : PreservesFiniteProducts (F ⋙ G) := inferInstance
-  let hFGM : (F ⋙ G).Monoidal := Functor.Monoidal.ofChosenFiniteProducts (F ⋙ G)
-  have hε : @Functor.LaxMonoidal.ε _ _ _ _ _ _ G hGM.toLaxMonoidal ≫
-      G.map (@Functor.LaxMonoidal.ε _ _ _ _ _ _ F hFM.toLaxMonoidal) =
-      @Functor.LaxMonoidal.ε _ _ _ _ _ _ (F ⋙ G) hFGM.toLaxMonoidal := by
-    have hLim := isLimitOfPreserves (F ⋙ G) (CartesianMonoidalCategory.isTerminalTensorUnit (C := C))
-    exact hLim.hom_ext fun j ↦ j.as.elim
-  have hμ : @Functor.LaxMonoidal.μ _ _ _ _ _ _ G hGM.toLaxMonoidal (F.obj x) (F.obj x) ≫
-      G.map (@Functor.LaxMonoidal.μ _ _ _ _ _ _ F hFM.toLaxMonoidal x x) =
-      @Functor.LaxMonoidal.μ _ _ _ _ _ _ (F ⋙ G) hFGM.toLaxMonoidal x x := by
-    have hLim := isLimitOfPreserves (F ⋙ G) (tensorProductIsBinaryProduct x x)
-    refine hLim.hom_ext fun j ↦ ?_
-    rcases j with ⟨_ | _⟩
-    · change (@Functor.LaxMonoidal.μ _ _ _ _ _ _ G hGM.toLaxMonoidal (F.obj x) (F.obj x) ≫
-          G.map (@Functor.LaxMonoidal.μ _ _ _ _ _ _ F hFM.toLaxMonoidal x x)) ≫
-        G.map (F.map (fst x x)) =
-        @Functor.LaxMonoidal.μ _ _ _ _ _ _ (F ⋙ G) hFGM.toLaxMonoidal x x ≫
-          (F ⋙ G).map (fst x x)
-      rw [Category.assoc, ← Functor.map_comp,
-        @Functor.Monoidal.μ_fst _ _ _ _ _ _ F hFM x x,
-        @Functor.Monoidal.μ_fst _ _ _ _ _ _ G hGM (F.obj x) (F.obj x),
-        @Functor.Monoidal.μ_fst _ _ _ _ _ _ (F ⋙ G) hFGM x x]
-      rfl
-    · change (@Functor.LaxMonoidal.μ _ _ _ _ _ _ G hGM.toLaxMonoidal (F.obj x) (F.obj x) ≫
-          G.map (@Functor.LaxMonoidal.μ _ _ _ _ _ _ F hFM.toLaxMonoidal x x)) ≫
-        G.map (F.map (snd x x)) =
-        @Functor.LaxMonoidal.μ _ _ _ _ _ _ (F ⋙ G) hFGM.toLaxMonoidal x x ≫
-          (F ⋙ G).map (snd x x)
-      rw [Category.assoc, ← Functor.map_comp,
-        @Functor.Monoidal.μ_snd _ _ _ _ _ _ F hFM x x,
-        @Functor.Monoidal.μ_snd _ _ _ _ _ _ G hGM (F.obj x) (F.obj x),
-        @Functor.Monoidal.μ_snd _ _ _ _ _ _ (F ⋙ G) hFGM x x]
-      rfl
-  let m₁ : MonObj (G.obj (F.obj x)) :=
-    @Functor.monObjObj _ _ _ _ _ _ G hGM.toLaxMonoidal
-      (F.obj x) (@Functor.monObjObj _ _ _ _ _ _ F hFM.toLaxMonoidal x _)
-  let m₂ : MonObj ((F ⋙ G).obj x) :=
-    @Functor.monObjObj _ _ _ _ _ _ (F ⋙ G) hFGM.toLaxMonoidal x _
-  exact @IsMonHom.mk _ _ _ (G.obj (F.obj x)) ((F ⋙ G).obj x) m₁ m₂ (𝟙 (G.obj (F.obj x)))
-    (by
-      change (@Functor.LaxMonoidal.ε _ _ _ _ _ _ G hGM.toLaxMonoidal ≫
-          G.map (@Functor.LaxMonoidal.ε _ _ _ _ _ _ F hFM.toLaxMonoidal ≫ F.map η[x])) ≫ 𝟙 _ =
-        @Functor.LaxMonoidal.ε _ _ _ _ _ _ (F ⋙ G) hFGM.toLaxMonoidal ≫ (F ⋙ G).map η[x]
-      rw [Category.comp_id, Functor.map_comp, ← Category.assoc, hε]; rfl)
-    (by
-      change (@Functor.LaxMonoidal.μ _ _ _ _ _ _ G hGM.toLaxMonoidal (F.obj x) (F.obj x) ≫
-          G.map (@Functor.LaxMonoidal.μ _ _ _ _ _ _ F hFM.toLaxMonoidal x x ≫ F.map μ[x])) ≫ 𝟙 _ =
-        (𝟙 _ ⊗ₘ 𝟙 _) ≫ @Functor.LaxMonoidal.μ _ _ _ _ _ _ (F ⋙ G) hFGM.toLaxMonoidal x x ≫
-          (F ⋙ G).map μ[x]
-      rw [Category.comp_id, id_tensorHom_id, Category.id_comp, Functor.map_comp,
-        ← Category.assoc, hμ]; rfl)
-
 /-- **Detection of `IsMonHom` along an effective epimorphism into a `0`-truncated target.**
 If `e : t ⟶ z` is an effective epimorphism from a final object `t`, `b` is `0`-truncated in
 `X_{/z}`, and `φ : a ⟶ b` pulls back under `slicePullbackFibreFunctor P` to a monoid homomorphism
@@ -1403,68 +1219,46 @@ theorem isMonHom_pullbackAlongTerminalToConstantSliceIso (hX : IsInfinityTopos.{
     rfl
   let F_pb := SSet.mapHomotopyCategory Pbang.functor
   let F_u := SSet.mapHomotopyCategory Pu.functor
-  let F_id := SSet.mapHomotopyCategory Pid.functor
   let π_t := SSet.mapHomotopyCategory (simplicialOvercategoryProjection (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶ X))
   let mFu : MonObj (F_u.obj (F_pb.obj (HomotopyCategory.mk v))) :=
     @Functor.monObjObj _ _ _ _ _ _ F_u _ (F_pb.obj (HomotopyCategory.mk v)) mPbang
-  let mComp : MonObj ((F_pb ⋙ F_u).obj (HomotopyCategory.mk v)) :=
-    @Functor.monObjObj _ _ _ _ _ _ (F_pb ⋙ F_u)
-      (Functor.Monoidal.ofChosenFiniteProducts (F_pb ⋙ F_u)).toLaxMonoidal (HomotopyCategory.mk v) _
-  let mFid : MonObj (F_id.obj (HomotopyCategory.mk v)) := F_id.monObjObj (HomotopyCategory.mk v)
-  let mId1 : MonObj ((𝟭 _).obj (HomotopyCategory.mk v)) :=
-    @Functor.monObjObj _ _ _ _ _ _ (𝟭 _) (Functor.Monoidal.ofChosenFiniteProducts (𝟭 _)).toLaxMonoidal
-      (HomotopyCategory.mk v) _
-  -- Step 1: `compIso ≫ idIso` is `IsMonHom` in `h(X_{/t})` from `mFu` to `HomotopyCategory.mk v`.
-  have h1 : @IsMonHom _ _ _ _ _ mComp mFid (SlicePullback.compIso α Pu Pbang Pid v).hom :=
-    isMonHom_of_natIso_cartesian (compNatIso α Pu Pbang Pid) (HomotopyCategory.mk v)
-  have h2a : @IsMonHom _ _ _ _ _ mFid mId1 (Pid.idIso v).hom :=
-    isMonHom_of_natIso_cartesian (idNatIso Pid) (HomotopyCategory.mk v)
-  have h2b : @IsMonHom _ _ _ ((𝟭 _).obj (HomotopyCategory.mk v)) (HomotopyCategory.mk v)
-      mId1 inferInstance (𝟙 (HomotopyCategory.mk v)) :=
-    isMonHom_id_of_idFunctor_cartesian (HomotopyCategory.mk v)
-  have h2 : @IsMonHom _ _ _ _ _ mFid inferInstance (Pid.idIso v).hom := by
-    have hcomp := @isMonHom_comp_explicit _ _ _ _ _ _ mFid mId1 inferInstance
-      (Pid.idIso v).hom (𝟙 (HomotopyCategory.mk v)) h2a h2b
-    exact (Category.comp_id (Pid.idIso v).hom) ▸ hcomp
-  have hId_slice : @IsMonHom _ _ _ _ _ mFu mComp (𝟙 _) :=
-    isMonHom_id_comp_ofChosenFiniteProducts F_pb F_u (HomotopyCategory.mk v)
+  -- Step 1: `compIso ≫ idIso` is `IsMonHom` in `h(X_{/t})` from `mFu` to `HomotopyCategory.mk v`,
+  -- via Mathlib's `mapMonCompIso`, `mapMonNatIso` (`IsMonoidal.of_cartesianMonoidalCategory`), and `mapMonIdIso`.
   have hSliceComp : @IsMonHom _ _ _ _ _ mFu inferInstance
       ((SlicePullback.compIso α Pu Pbang Pid v).hom ≫ (Pid.idIso v).hom) := by
-    have h01 := @isMonHom_comp_explicit _ _ _ _ _ _ mFu mComp mFid
-      (𝟙 _) (SlicePullback.compIso α Pu Pbang Pid v).hom hId_slice h1
-    have h01' : @IsMonHom _ _ _ _ _ mFu mFid (SlicePullback.compIso α Pu Pbang Pid v).hom :=
-      (Category.id_comp (SlicePullback.compIso α Pu Pbang Pid v).hom) ▸ h01
-    exact @isMonHom_comp_explicit _ _ _ _ _ _ mFu mFid inferInstance _ _ h01' h2
-  -- Step 2: Apply `π_t` and compare `π_t.monObjObj mFu` with `(slicePullbackFibreFunctor Pu).monObjObj mPbang`.
+    have h := ((Functor.mapMonCompIso (F := F_pb) (G := F_u)).inv.app (Mon.mk (HomotopyCategory.mk v)) ≫
+      ((F_pb ⋙ F_u).mapMonNatIso (compNatIso α Pu Pbang Pid ≪≫ idNatIso Pid)).hom.app
+        (Mon.mk (HomotopyCategory.mk v)) ≫
+      (Functor.mapMonIdIso (C := _)).hom.app (Mon.mk (HomotopyCategory.mk v))).isMonHom_hom
+    have hApp : 𝟙 _ ≫ ((compNatIso α Pu Pbang Pid ≪≫ idNatIso Pid).hom.app
+        (HomotopyCategory.mk v) ≫ 𝟙 (HomotopyCategory.mk v)) =
+        (SlicePullback.compIso α Pu Pbang Pid v).hom ≫ (Pid.idIso v).hom :=
+      (Category.id_comp _).trans (Category.comp_id _)
+    exact hApp ▸ h
+  -- Step 2: Apply `π_t` and compare `slicePullbackFibreFunctor Pu` (with `ofChosenFiniteProducts`)
+  -- against `F_u ⋙ π_t` (with `Functor.Monoidal.comp`) via `mapMonNatIso` and `mapMonCompIso`.
   let mπFu : MonObj (π_t.obj (F_u.obj (F_pb.obj (HomotopyCategory.mk v)))) :=
     @Functor.monObjObj _ _ _ _ _ _ π_t _ _ mFu
   let mFibreW : MonObj ((slicePullbackFibreFunctor Pu).obj (HomotopyCategory.mk w)) :=
     @Functor.monObjObj _ _ _ _ _ _ (slicePullbackFibreFunctor Pu) _ (HomotopyCategory.mk w) mPbang
   have hMapSlice : @IsMonHom _ _ _ _ _ mπFu (π_t.monObjObj (HomotopyCategory.mk v))
       (π_t.map ((SlicePullback.compIso α Pu Pbang Pid v).hom ≫ (Pid.idIso v).hom)) :=
-    @isMonHom_map_explicit _ _ _ _ _ _ π_t _ _ _ mFu inferInstance _ hSliceComp
+    @Functor.map.instIsMonHom _ _ _ _ _ _ π_t _ _ _ mFu inferInstance _ hSliceComp
   have hFibreId : @IsMonHom _ _ _ ((slicePullbackFibreFunctor Pu).obj (HomotopyCategory.mk w))
       (π_t.obj (F_u.obj (HomotopyCategory.mk w))) mFibreW mπFu (𝟙 _) := by
     let : MonObj (HomotopyCategory.mk w) := mPbang
     have h_eq : F_u ⋙ π_t = slicePullbackFibreFunctor Pu :=
       (congrArg Cat.Hom.toFunctor
         (hoFunctor.map_comp Pu.functor (simplicialOvercategoryProjection (SSet.const t)))).symm
-    let mFuπ : MonObj ((F_u ⋙ π_t).obj (HomotopyCategory.mk w)) :=
-      @Functor.monObjObj _ _ _ _ _ _ (F_u ⋙ π_t)
-        (Functor.Monoidal.ofChosenFiniteProducts (F_u ⋙ π_t)).toLaxMonoidal (HomotopyCategory.mk w) mPbang
-    have h_iso : @IsMonHom _ _ _ _ _ mFibreW mFuπ (𝟙 _) := by
-      have h' := @isMonHom_of_natIso_cartesian _ _ _ _ _ _ (slicePullbackFibreFunctor Pu) (F_u ⋙ π_t)
-        _ _ (eqToIso h_eq.symm) (HomotopyCategory.mk w) mPbang
-      have happ : (eqToIso h_eq.symm).hom.app (HomotopyCategory.mk w) =
-          𝟙 ((slicePullbackFibreFunctor Pu).obj (HomotopyCategory.mk w)) := by
-        simp only [eqToIso.hom, eqToHom_app]
-        exact eqToHom_refl _ rfl
-      exact happ ▸ h'
-    have h_inv : @IsMonHom _ _ _ _ _ mFuπ mπFu (𝟙 _) :=
-      @isMonHom_inv_explicit _ _ _ _ _ mπFu mFuπ (Iso.refl _)
-        (isMonHom_id_comp_ofChosenFiniteProducts F_u π_t (HomotopyCategory.mk w))
-    have h_all := @isMonHom_comp_explicit _ _ _ _ _ _ mFibreW mFuπ mπFu (𝟙 _) (𝟙 _) h_iso h_inv
-    exact (Category.id_comp (𝟙 ((slicePullbackFibreFunctor Pu).obj (HomotopyCategory.mk w)))) ▸ h_all
+    have h := (((slicePullbackFibreFunctor Pu).mapMonNatIso (eqToIso h_eq.symm)).hom.app
+        (Mon.mk (HomotopyCategory.mk w)) ≫
+      (Functor.mapMonCompIso (F := F_u) (G := π_t)).hom.app
+        (Mon.mk (HomotopyCategory.mk w))).isMonHom_hom
+    have hApp : (eqToIso h_eq.symm).hom.app (HomotopyCategory.mk w) ≫
+        𝟙 (π_t.obj (F_u.obj (HomotopyCategory.mk w))) =
+        𝟙 ((slicePullbackFibreFunctor Pu).obj (HomotopyCategory.mk w)) :=
+      (Category.comp_id _).trans ((eqToHom_app h_eq.symm _).trans (eqToHom_refl _ rfl))
+    exact hApp ▸ h
   let mFibreK : MonObj ((slicePullbackFibreFunctor Pu).obj (HomotopyCategory.mk (overcategoryVertex πK₁))) :=
     (slicePullbackFibreFunctor Pu).monObjObj (HomotopyCategory.mk (overcategoryVertex πK₁))
   have hθMon : @IsMonHom _ _ _ _ _ mFibreK inferInstance
@@ -1472,8 +1266,9 @@ theorem isMonHom_pullbackAlongTerminalToConstantSliceIso (hX : IsInfinityTopos.{
     isMonHom_pullbackConstantSliceAtFinalIso hX ht Pu hqK hlimK hK₁ hK₂
   have hθInvMon : @IsMonHom _ _ _ _ _ inferInstance mFibreK
       (pullbackConstantSliceAtFinalIso ht Pu hqK hlimK hK₁ hK₂).inv :=
-    @isMonHom_inv_explicit _ _ _ _ _ mFibreK inferInstance
-      (pullbackConstantSliceAtFinalIso ht Pu hqK hlimK hK₁ hK₂) hθMon
+    (@Mon.mkIso _ _ _ (Mon.mk (mon := mFibreK)) (Mon.mk (X := HomotopyCategory.mk A))
+      (pullbackConstantSliceAtFinalIso ht Pu hqK hlimK hK₁ hK₂)
+      hθMon.one_hom hθMon.mul_hom).inv.isMonHom_hom
   have hEqFwd : (slicePullbackFibreFunctor Pu).map fwd =
       ((𝟙 ((slicePullbackFibreFunctor Pu).obj (HomotopyCategory.mk w)) ≫
           π_t.map ((SlicePullback.compIso α Pu Pbang Pid v).hom ≫ (Pid.idIso v).hom)) ≫
@@ -1497,11 +1292,11 @@ theorem isMonHom_pullbackAlongTerminalToConstantSliceIso (hX : IsInfinityTopos.{
       congr 2
       exact (Category.id_comp _).symm
     exact hStep1.trans (hStep2.trans hStep3)
-  have hA1 := @isMonHom_comp_explicit _ _ _ _ _ _ mFibreW mπFu (π_t.monObjObj (HomotopyCategory.mk v))
+  have hA1 := @instIsMonHomComp _ _ _ _ _ _ mFibreW mπFu (π_t.monObjObj (HomotopyCategory.mk v))
     _ _ hFibreId hMapSlice
-  have hA2 := @isMonHom_comp_explicit _ _ _ _ _ _ mFibreW (π_t.monObjObj (HomotopyCategory.mk v))
+  have hA2 := @instIsMonHomComp _ _ _ _ _ _ mFibreW (π_t.monObjObj (HomotopyCategory.mk v))
     inferInstance _ _ hA1 heA
-  have hA3 := @isMonHom_comp_explicit _ _ _ _ _ _ mFibreW inferInstance mFibreK _ _ hA2 hθInvMon
+  have hA3 := @instIsMonHomComp _ _ _ _ _ _ mFibreW inferInstance mFibreK _ _ hA2 hθInvMon
   exact hEqFwd.symm ▸ hA3
 
 /-- Given a commuting square of edges `u₁ ≫ e = d = e_t ≫ u₂` witnessed by `α₁`, `α₂` with
@@ -3211,8 +3006,8 @@ private theorem evalFiberIso_isMonHom_of_parts
       (Pz.fibreFunctor.monObjObj (HomotopyCategory.mk (sliceValueAt z t)))
       (Pz.fibreFunctor.monObjObj (HomotopyCategory.mk v))
       (Pz.fibreFunctor.map φ.hom) :=
-    isMonHom_map_explicit Pz.fibreFunctor h2
-  have hMonComp := @isMonHom_comp_explicit _ _ _ _ _ _
+    @Functor.map.instIsMonHom _ _ _ _ _ _ Pz.fibreFunctor _ _ _ _ _ _ h2
+  have hMonComp := @instIsMonHomComp _ _ _ _ _ _
     ((discreteObjectsInclusion X).monObjObj (toGrp.obj (nerveEquiv (F.app (op ⦋0⦌) z))).X)
     (Pz.fibreFunctor.monObjObj (HomotopyCategory.mk (sliceValueAt z t)))
     (Pz.fibreFunctor.monObjObj (HomotopyCategory.mk v))
