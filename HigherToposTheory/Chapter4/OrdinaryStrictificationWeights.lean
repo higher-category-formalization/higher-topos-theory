@@ -63,6 +63,9 @@ structure Resolution where
     ∀ x, IsCofibrant (coherent.toEnrichedFunctor.obj x)
   cofibrant_strict : letI := model
     ∀ j, IsCofibrant (strict.toEnrichedFunctor.obj j)
+  projectiveCofibrations_initial_to_strict : letI := model
+    ∃ (Z : EnrichedFunctorCategory SSet.{u} Dst Psh) (hZ : IsInitial Z),
+      EnrichedFunctorCategory.projectiveCofibrations (hZ.to strict)
   toYoneda_trivialFibration : letI := model
     ∀ x, trivialFibrations Psh (component toYoneda x)
   toStrict_weakEquivalence : letI := model
@@ -127,11 +130,13 @@ private theorem exists_resolution : Nonempty (Resolution I) := by
     exact weakEquivalence_of_postcomp_of_fac hh
   have hCofI : c.rlp = trivialFibrations Psh :=
     (cofibrations_eq_weakSaturation_iff_rlp c).1 hgen
-  refine ⟨⟨M, hc, hf, hw, H, G, p, η, ?_, ?_, hp, ?_⟩⟩
+  have hG : EnrichedFunctorCategory.projectiveCofibrations (initial.to G) :=
+    hCD ▸ mem_cofibrations (initial.to G)
+  refine ⟨⟨M, hc, hf, hw, H, G, p, η, ?_, ?_, ⟨_, initialIsInitial, hG⟩, hp, ?_⟩⟩
   · apply RestrictionEquivalence.isCofibrant_obj_of_projectiveCofibrations T R hV hT c hCofI
     exact hCC ▸ mem_cofibrations (initial.to H)
   · apply RestrictionEquivalence.isCofibrant_obj_of_projectiveCofibrations T R hV hT c hCofI
-    exact hCD ▸ mem_cofibrations (initial.to G)
+    exact hG
   · intro x
     exact (weakEquivalence_iff _).2 ((hWC ▸ (weakEquivalence_iff _).1 hη) x)
 

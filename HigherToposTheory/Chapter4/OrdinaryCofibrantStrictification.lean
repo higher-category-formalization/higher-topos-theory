@@ -117,6 +117,33 @@ def strictification [HasColimitsOfSize.{u, u} A]
       (weakEquivalence_iff _).2 ((weakEquivalences A).of_isIso _)
     infer_instance
 
+omit [ModelCategory A] in
+private theorem forget_postcompose
+    {P : Type*} [Category* P] [EnrichedOrdinaryCategory SSet.{u} P]
+    (W : EnrichedFunctorCategory SSet.{u} Dst P) (L : EnrichedFunctor SSet.{u} P A) :
+    DiscreteIndex.forget ((postcompose L).obj W).toEnrichedFunctor =
+      DiscreteIndex.forget W.toEnrichedFunctor ⋙ enrichedUnderlying L := by
+  refine CategoryTheory.Functor.ext (fun _ ↦ rfl) fun j k f ↦ ?_
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+  apply (eHomEquiv SSet.{u}).injective
+  change eHomEquiv SSet.{u} ((eHomEquiv SSet.{u}).symm
+    (DiscreteIndex.point f ≫ (W.toEnrichedFunctor.comp _ L).map j k)) =
+      eHomEquiv SSet.{u} ((eHomEquiv SSet.{u}).symm
+        (eHomEquiv SSet.{u} ((eHomEquiv SSet.{u}).symm
+          (DiscreteIndex.point f ≫ W.toEnrichedFunctor.map j k)) ≫ L.map _ _))
+  simp only [Equiv.apply_symm_apply, EnrichedFunctor.comp, Category.assoc]
+
+/-- The strict endpoint is the weighted colimit of the strict diagram
+from the chosen resolution. -/
+theorem strictification_strict [HasColimitsOfSize.{u, u} A]
+    (T : EnrichedTensors SSet.{u} A) (R : EnrichedCotensors SSet.{u} A) (hT : T.IsModelCompatible)
+    (F : EnrichedFunctorCategory SSet.{u} Src A)
+    (hF : ∀ x, IsCofibrant (F.toEnrichedFunctor.obj x)) :
+    (strictification T R hT F hF).strict =
+      DiscreteIndex.forget (resolution I).strict.toEnrichedFunctor ⋙
+        SimplicialWeightedDiagramColimit.left T F.toEnrichedFunctor R :=
+  forget_postcompose (resolution I).strict _
+
 /-- The strict terminal replacement required for this particular output of
 the source weight construction. -/
 @[expose] def HasCompatibleReplacement {F : EnrichedFunctorCategory SSet.{u} Src A} (r : Result F) : Prop :=
