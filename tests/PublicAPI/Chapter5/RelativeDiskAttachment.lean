@@ -12,4 +12,5 @@ example : List Lean.Name :=
    ``HigherToposTheory.RelativeDiskAttachment.stage,
    ``HigherToposTheory.RelativeDiskAttachment.mark,
    ``HigherToposTheory.RelativeDiskAttachment.model,
-   ``HigherToposTheory.RelativeDiskAttachment.exists_generating_family]
+   ``HigherToposTheory.RelativeDiskAttachment.exists_generating_family,
+   ``HigherToposTheory.RelativeDiskAttachment.isZero_integralMappingCylinderHomology_of_basis_attachment]

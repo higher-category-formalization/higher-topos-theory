@@ -139,6 +139,19 @@ theorem isZero_outerHomology_of_epi_tripleIn (m : ℕ)
       HomologicalComplex.homologyMap_zero]
   exact hn.isZero_of_both_zeros hzero (hInner.eq_of_tgt _ _)
 
+/-- If the full pair has zero homology in degree `m + 1` and the inner pair injects into the
+full pair in degree `m`, then the outer pair has zero homology in degree `m + 1`. -/
+theorem isZero_outerHomology_succ_of_mono_tripleIn (m : ℕ)
+    (hMono : Mono (SSetPair.homologyMap (tripleIn i j) R m))
+    (hFull : IsZero ((SSetPair.of (i ≫ j)).homology R (m + 1))) :
+    IsZero ((SSetPair.of j).homology R (m + 1)) := by
+  let hS := tripleChainSequence_shortExact i j R
+  refine (hS.homology_exact₃ (m + 1) m rfl).isZero_of_both_zeros (hFull.eq_zero_of_src _) ?_
+  change hS.δ (m + 1) m rfl = 0
+  apply (cancel_mono (SSetPair.homologyMap (tripleIn i j) R m)).1
+  rw [zero_comp]
+  exact hS.δ_comp (m + 1) m rfl
+
 /-- If the full pair has zero homology in degree `k` and the inner pair has
 zero homology in the preceding degree, then the outer pair has zero homology
 in degree `k`. In degree zero only the full-pair hypothesis is required. -/

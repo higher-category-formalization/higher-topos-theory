@@ -184,6 +184,80 @@ theorem isZero_mappingCylinderHomology_of_attachment_of_lt [Mono f]
   exact (isZero_singularAttachmentHomology disks hX R l (by omega)).of_iso
     (asIso (SSetPair.homologyMap (oldImagePairComparison disks) R l))
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Attaching disks representing a basis of the last relative homology group makes the extended
+map acyclic. In the next degree, injectivity of the characteristic-class map prevents the
+attachment from creating new relative homology. -/
+theorem isZero_integralMappingCylinderHomology_of_basis_attachment
+    [Mono f] {m : ℕ} (disks : J → RealizedRelativeDisk (Arrow.mk f) (m + 1))
+    (hX : FiniteCellAssembly.Model X)
+    (orientation : ULift.{u} ℤ ≃+ (simplexDiskPair.{u} (m + 1)).homology
+      (C := AddCommGrpCat.{u}) (AddCommGrpCat.of (ULift.{u} ℤ)) (m + 1))
+    (basis : Module.Basis J ℤ ((singularPairOfMono f).homology
+      (C := AddCommGrpCat.{u}) (AddCommGrpCat.of (ULift.{u} ℤ)) (m + 1)))
+    (hBasis : ∀ j, basis j = SSetPair.homologyMap (singularDiskMap (disks j))
+      (AddCommGrpCat.of (ULift.{u} ℤ)) (m + 1) (orientation (ULift.up 1)))
+    (hOld : ∀ k, k ≠ m + 1 → IsZero ((singularPairOfMono f).homology
+      (AddCommGrpCat.of (ULift.{u} ℤ)) k)) (k : ℕ) :
+    IsZero ((mappingCylinderPair (TopCat.toSSet.map (extend disks))).homology
+      (AddCommGrpCat.of (ULift.{u} ℤ)) k) := by
+  let R := AddCommGrpCat.of (ULift.{u} ℤ)
+  let i := SSetPair.homologyMap (innerToFull disks) R (m + 1)
+  let p := SSetPair.homologyMap (fullToOld disks) R (m + 1)
+  let q := SSetPair.homologyMap (oldImagePairComparison disks) R (m + 1)
+  have : IsIso p := isIso_homologyMap_fullToOld disks R (m + 1)
+  have : IsIso q := isIso_homologyMap_oldImagePairComparison disks R (m + 1)
+  obtain ⟨b, hb⟩ := exists_basis_integralSingularAttachmentHomology disks hX orientation
+  let bInner := b.map (asIso q).addCommGroupIsoToAddEquiv.toIntLinearEquiv.symm
+  have hInner (j : J) : bInner j =
+      SSetPair.homologyMap (singularDiskMap (characteristicDisk disks j)) R (m + 1)
+        (orientation (ULift.up 1)) := by
+    apply (AddCommGrpCat.mono_iff_injective q).1 inferInstance
+    have h : SSetPair.homologyMap (singularDiskMap (characteristicDisk disks j)) R (m + 1) ≫ q =
+        SSetPair.homologyMap (characteristicSingularPairMap disks j) R (m + 1) := by
+      dsimp only [q]
+      rw [← SSetPair.homologyMap_comp, singularDiskMap_characteristic_oldImage]
+    calc
+      q (bInner j) = b j := by
+        change (asIso q).addCommGroupIsoToAddEquiv
+          ((asIso q).addCommGroupIsoToAddEquiv.symm (b j)) = b j
+        exact (asIso q).addCommGroupIsoToAddEquiv.apply_symm_apply _
+      _ = SSetPair.homologyMap (characteristicSingularPairMap disks j) R (m + 1)
+          (orientation (ULift.up 1)) := hb j
+      _ = _ := (ConcreteCategory.congr_hom h (orientation (ULift.up 1))).symm
+  have hLinear : (i ≫ p).hom.toIntLinearMap =
+      (bInner.equiv basis (Equiv.refl J)).toLinearMap := by
+    apply bInner.ext
+    intro j
+    rw [LinearEquiv.coe_coe, Module.Basis.equiv_apply, Equiv.refl_apply, hInner, hBasis]
+    have h : SSetPair.homologyMap (singularDiskMap (characteristicDisk disks j)) R (m + 1) ≫
+        i ≫ p = SSetPair.homologyMap (singularDiskMap (disks j)) R (m + 1) := by
+      dsimp only [i, p]
+      rw [← SSetPair.homologyMap_comp, ← SSetPair.homologyMap_comp, characteristic_to_old]
+    exact ConcreteCategory.congr_hom h (orientation (ULift.up 1))
+  have : IsIso (i ≫ p) := (ConcreteCategory.isIso_iff_bijective (i ≫ p)).2 (by
+    change Function.Bijective (i ≫ p).hom.toIntLinearMap
+    rw [hLinear]
+    exact (bInner.equiv basis (Equiv.refl J)).bijective)
+  have : IsIso i := IsIso.of_isIso_comp_right i p
+  have hInnerZero (l : ℕ) (hl : l ≠ m + 1) :
+      IsZero ((singularPairOfMono (oldIn disks)).homology R l) := by
+    have := isIso_homologyMap_oldImagePairComparison disks R l
+    exact (isZero_singularAttachmentHomology disks hX R l hl).of_iso
+      (asIso (SSetPair.homologyMap (oldImagePairComparison disks) R l))
+  by_cases hk : k = m + 1
+  · subst k
+    exact SSetPair.isZero_outerHomology_of_epi_tripleIn (oldLeg disks) (newLeg disks) R m
+      (show Epi i from inferInstance) (hInnerZero m (by omega))
+  have := isIso_homologyMap_fullToOld disks R k
+  have hFull := (hOld k hk).of_iso (asIso (SSetPair.homologyMap (fullToOld disks) R k))
+  by_cases hNext : k = m + 2
+  · subst k
+    exact SSetPair.isZero_outerHomology_succ_of_mono_tripleIn (oldLeg disks) (newLeg disks) R
+      (m + 1) (show Mono i from inferInstance) hFull
+  exact SSetPair.isZero_outerHomology_of_isZero (oldLeg disks) (newLeg disks) R k hFull
+    (fun l hl ↦ hInnerZero l (by omega))
+
 end
 
 end HigherToposTheory.RelativeDiskAttachment
