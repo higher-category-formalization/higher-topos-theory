@@ -96,8 +96,12 @@ For a functor `G : Z ⟶ C_*`, `G(z) = (1 ⟶ x(z))`, for example the identity o
 The statements concern the underlying objects of `C`. The base point, which Definition 6.5.1.1
 obtains from the constant map `x ⟶ x ^ Sⁿ`, is compared in
 `HigherToposTheory.Chapter7.HomotopyGroupBasePoint`.
-For `n ≥ 1` the group structures are not compared: HTT obtains one from the comultiplication of the
-sphere, and `loopGroupObject` comes from the Čech nerve.
+For `n ≥ 1` there are two group structures. HTT obtains one from the comultiplication of the sphere;
+by `HigherToposTheory.Chapter7.SphereComultiplication` it is the group structure of
+`HigherToposTheory.Chapter7.SphereHomotopyGroupObjects`, which comes from the simplicial homotopy
+groups of the spaces of morphisms. The other one, `loopGroupObject`, comes from the Čech nerve. For
+`n ≥ 2` the two are compared on Eilenberg-MacLane objects in
+`HigherToposTheory.Chapter7.HomotopyGroupCommGrp`. For `n = 1` they are not compared.
 
 The input on truncations is that a morphism from a final object to a `k`-truncated object is
 `(k - 1)`-truncated (`isTruncatedMorphism_sub_one_of_isFinal`), so loops lower the truncation degree

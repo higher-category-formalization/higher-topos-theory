@@ -44,7 +44,8 @@ Eckmann–Hilton argument gives `Grp(N(Grp D)) ≃ N(CommGrp D)` and `Grp(N(Comm
 
 HTT describes the equivalences by the homotopy groups `πₙ` of Definition 6.5.1.1. Here they are
 described by `Ωⁿ`. The two are compared, with their base points, in
-`HigherToposTheory.Chapter7.HomotopyGroupBasePoint`.
+`HigherToposTheory.Chapter7.HomotopyGroupBasePoint`, and their group structures for `n ≥ 2` in
+`HigherToposTheory.Chapter7.HomotopyGroupCommGrp`.
 
 The category `Disc C` has finite products
 (`ConnectivityAmbient.hasFiniteProducts_discreteObjectsCategory`). They are a parameter
