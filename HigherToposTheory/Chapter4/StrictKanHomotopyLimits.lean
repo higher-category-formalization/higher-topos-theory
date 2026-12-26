@@ -165,6 +165,13 @@ def strictKanConeNerve (c : Cone F) (hF : ∀ a, (F.obj a).KanComplex) (hc : c.p
   strictKanCone (nerveLeftCone (OrdinaryLeftCone.cone C)) (coneExtendToLeftCone c)
     (coneExtendToLeftCone_kanComplex c hF hc)
 
+/-- Definitional unfolding of `strictKanConeNerve` as a `strictKanCone` over `coneExtendToLeftCone`. -/
+theorem strictKanConeNerve_eq (c : Cone F) (hF : ∀ a, (F.obj a).KanComplex) (hc : c.pt.KanComplex) :
+    strictKanConeNerve c hF hc =
+      strictKanCone (nerveLeftCone (OrdinaryLeftCone.cone C)) (coneExtendToLeftCone c)
+        (coneExtendToLeftCone_kanComplex c hF hc) := by
+  rfl
+
 /-- The diagram of the cone is the nerve of the strict diagram. -/
 theorem strictKanConeNerve_base (c : Cone F) (hF : ∀ a, (F.obj a).KanComplex)
     (hc : c.pt.KanComplex) :
