@@ -17,4 +17,6 @@ example : List Lean.Name :=
     ``IsInfinityTopos.exists_isPullbackClosedCompactObjects_threshold,
     ``IsInfinityTopos.exists_classifyingObject_relativelyKappaCompactLocalClass_threshold,
     ``IsInfinityTopos.exists_relativelyCompactClassifiers,
-    ``isInfinityTopos_iff_universal_and_relativelyCompactClassifiers]
+    ``isInfinityTopos_iff_universal_and_relativelyCompactClassifiers,
+    ``relativeCompactCartesianPushoutHypothesis_of_le,
+    ``exists_classifyingObject_relativelyKappaCompactLocalClass_threshold]

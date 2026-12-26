@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter4.LeftFibrationRelativeColimits
 
 import HigherToposTheory.Chapter2.CartesianFiberSequences
+import HigherToposTheory.Chapter2.UndercategoryPostcompLifting
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import HigherToposTheory.Chapter4.WeaklyContractibleRightAnodyneJoins
 import LeanFormalizations.Quasicategories.RightFibrationTrivialLiftingCancellation
@@ -70,42 +71,9 @@ private theorem trivialKanFibrations_undercategoryPostcomp_of_leftFibrations
   rw [trivialKanFibrations_eq_rlp_monomorphisms]
   intro A B j hj
   let : Mono j := hj
-  refine ⟨fun {a b} sq ↦ ?_⟩
-  let Aext := simplicialUndercategoryHomEquiv p A
-  let Bext := simplicialUndercategoryHomEquiv (p ≫ f) B
-  let i := simplicialJoinBifunctor.map (𝟙 K ×ₘ j)
-  have w : (Aext a).val ≫ f = i ≫ (Bext b).val := by
-    have hw := congrArg (fun g ↦ (simplicialUndercategoryHomEquiv (p ≫ f) A g).val) sq.w
-    rw [simplicialUndercategoryHomEquiv_postcomp, simplicialUndercategoryHomEquiv_naturality] at hw
-    exact hw
-  let joined : CommSq (Aext a).val i f (Bext b).val := ⟨w⟩
-  have lift := isLeftAnodyne_join_map_of_isWeaklyContractible j hK f
+  apply hasLiftingProperty_simplicialUndercategoryPostcomp j p f
+  exact isLeftAnodyne_join_map_of_isWeaklyContractible j hK f
     ((isLeftFibration_iff_leftFibrations f).2 hf)
-  obtain ⟨l⟩ := (lift.sq_hasLift joined).exists_lift
-  have hp : simplicialJoinInl K B ≫ l.l = p := by
-    have h := simplicialJoinInl_naturality (𝟙 K) j
-    rw [Category.id_comp] at h
-    calc
-      simplicialJoinInl K B ≫ l.l = (simplicialJoinInl K A ≫ i) ≫ l.l :=
-        congrArg (· ≫ l.l) h.symm
-      _ = p := by
-        rw [Category.assoc, l.fac_left]
-        exact (Aext a).property
-  let m := (simplicialUndercategoryHomEquiv p B).symm ⟨l.l, hp⟩
-  have hm : (simplicialUndercategoryHomEquiv p B m).val = l.l := by
-    simp only [m, Equiv.apply_symm_apply]
-  refine CommSq.HasLift.mk' ⟨m, ?_, ?_⟩
-  · apply Aext.injective
-    apply Subtype.ext
-    change (simplicialUndercategoryHomEquiv p A (j ≫ m)).val = _
-    rw [simplicialUndercategoryHomEquiv_naturality, hm]
-    exact l.fac_left
-  · apply Bext.injective
-    apply Subtype.ext
-    change (simplicialUndercategoryHomEquiv (p ≫ f) B
-      (m ≫ simplicialUndercategoryPostcomp p f)).val = _
-    rw [simplicialUndercategoryHomEquiv_postcomp, hm]
-    exact l.fac_right
 
 private theorem trivialKanFibrations_of_pullback_of_section {X Y Z : SSet.{u}}
     {f : X ⟶ Z} {g : Y ⟶ Z} (s : Z ⟶ X) (hs : s ≫ f = 𝟙 Z)

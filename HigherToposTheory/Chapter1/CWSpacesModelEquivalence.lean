@@ -809,6 +809,30 @@ theorem cwSingularCounitHomotopyEquiv_toFun (X : cwTopologicalCategory.{u}) :
       cgContinuousMap (cgGeometricRealizationAdjunction.counit.app X.obj) := by
   rfl
 
+/-- The ordinary singular evaluation map is a homotopy equivalence whenever its target is
+homotopy dominated by a categorical CW complex. This is the singular-counit case of
+Palais, [*Homotopy theory of infinite dimensional manifolds*](https://doi.org/10.1016/0040-9383(66)90002-4),
+Lemma 6.6. -/
+theorem exists_singularCounitHomotopyEquiv_of_cwDomination {K X : TopCat.{u}}
+    (cK : TopCat.CWComplex K) (i : C(X, K)) (r : C(K, X))
+    (h : (r.comp i).Homotopic (ContinuousMap.id X)) :
+    ∃ e : ContinuousMap.HomotopyEquiv |TopCat.toSSet.obj X| X,
+      e.toFun = (sSetTopAdj.counit.app X).hom := by
+  let ε := sSetTopAdj.counit.app X
+  have hε := singularEvaluationCounit_isWeakHomotopyEquivalence X
+  obtain ⟨lift, hlift⟩ := cwHomotopic_postcomp_surjective cK ε hε (TopCat.ofHom r)
+  let g := lift.hom.comp i
+  have hright : (ε.hom.comp g).Homotopic (ContinuousMap.id X) := by
+    rw [show ε.hom.comp g = (ε.hom.comp lift.hom).comp i from
+      (ContinuousMap.comp_assoc _ _ _).symm]
+    exact (hlift.comp (ContinuousMap.Homotopic.refl i)).trans h
+  refine ⟨⟨ε.hom, g, ?_, hright⟩, rfl⟩
+  apply realizedHomotopic_postcomp_injective (TopCat.toSSet.obj X) ε hε
+    (ε ≫ TopCat.ofHom g) (𝟙 _)
+  simpa only [TopCat.hom_comp, TopCat.hom_id, TopCat.hom_ofHom, ContinuousMap.comp_assoc,
+    ContinuousMap.id_comp, ContinuousMap.comp_id] using
+    hright.comp (ContinuousMap.Homotopic.refl ε.hom)
+
 end CWWhitehead
 
 /-! ### Section 3: Every simplicial realization is a classical CW complex -/
@@ -836,7 +860,8 @@ private theorem maxBallToEuclideanDisk_mem_sphere (n : ℕ) (x : closedBall (0 :
       rw [← hyx, (classicalCWDiskChart n).symm_apply_apply]
     rwa [this]
 
-private def maxClosedBallToStdSimplex (n : ℕ) :
+/-- The closed unit ball for the maximum norm is homeomorphic to the standard simplex. -/
+def maxClosedBallToStdSimplex (n : ℕ) :
     closedBall (0 : Fin n → ℝ) 1 ≃ₜ StdSimplex ℝ (Fin (n + 1)) :=
   (maxBallToEuclideanDisk.{u} n).trans
     ((RealizedSimplex.diskHomeo.{u} n).symm.trans ⦋n⦌.toTopHomeo.{u})
@@ -873,7 +898,8 @@ private theorem maxClosedBallToStdSimplex_mem_boundary (n : ℕ) (x : closedBall
     rw [(RealizedSimplex.diskHomeo.{u} n).apply_symm_apply]
     rfl
 
-private theorem maxClosedBallToStdSimplex_positive_iff (n : ℕ) (x : closedBall (0 : Fin n → ℝ) 1) :
+/-- The chart sends the open ball to the points with strictly positive barycentric weights. -/
+theorem maxClosedBallToStdSimplex_positive_iff (n : ℕ) (x : closedBall (0 : Fin n → ℝ) 1) :
     (∀ j, 0 < (maxClosedBallToStdSimplex.{u} n x).weights j) ↔
       x.val ∈ Metric.ball (0 : Fin n → ℝ) 1 := by
   have hneg : (∃ j, (maxClosedBallToStdSimplex.{u} n x).weights j = 0) ↔

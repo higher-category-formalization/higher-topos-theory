@@ -124,7 +124,7 @@ theorem exists_augmentedRealizationArrows_eq
 /-! ### Colimits and final objects in slices -/
 
 /-- A morphism `e : a ⟶ x` is an equivalence if and only if it is a final object of `X_{/x}`. -/
-private theorem isFinal_overcategoryVertex_iff [X.Quasicategory] {a x : X _⦋0⦌} (e : Edge a x) :
+theorem isFinal_overcategoryVertex_iff [X.Quasicategory] {a x : X _⦋0⦌} (e : Edge a x) :
     IsFinal (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X))
       (overcategoryVertex e) ↔ IsIso (homMk e) := by
   let := quasicategory_simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)
@@ -142,7 +142,7 @@ private theorem isWeaklyContractible_simplicialObjectIndex :
     (isWeaklyContractible_nerve_of_isInitial h)
 
 /-- An object is the colimit of the constant simplicial object that it defines. -/
-private theorem isGeometricRealization_const [X.Quasicategory] (x : X _⦋0⦌) :
+theorem isGeometricRealization_const [X.Quasicategory] (x : X _⦋0⦌) :
     IsGeometricRealization (SSet.const x : SimplicialObjectIn X)
       (SSet.const x : AugmentedSimplicialObjectIn X) := by
   refine ⟨by rw [AugmentedSimplicialObjectIn.forget_eq, SSet.comp_const], ?_⟩

@@ -7,9 +7,9 @@ import HigherToposTheory.Chapter6.PresentableFullSubcategories
 import HigherToposTheory.Chapter6.SpacesVsSetSheaves
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
-import all HigherToposTheory.Chapter5.PostnikovTowers
+import HigherToposTheory.Chapter5.PostnikovTowers
 import all HigherToposTheory.Chapter7.PostnikovTowerConvergence
-import all HigherToposTheory.Chapter7.PostnikovTowerExtension
+import HigherToposTheory.Chapter7.PostnikovTowerExtension
 
 /-!
 # Examples for HTT Remark 5.5.6.25 and Proposition 5.5.6.26

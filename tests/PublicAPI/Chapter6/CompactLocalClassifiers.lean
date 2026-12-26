@@ -21,4 +21,5 @@ example : List Lean.Name :=
     ``isLocalMorphismClass_relativelyKappaCompactLocalClass,
     ``exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClosed,
     ``exists_classifyingObject_relativelyKappaCompactLocalClass_above,
-    ``exists_threshold_for_all_sharp_relativelyKappaCompactLocalClass]
+    ``exists_threshold_for_all_sharp_relativelyKappaCompactLocalClass,
+    ``isKappaCompactObject_apexSource_of_cartesianColimit_compactTargets]

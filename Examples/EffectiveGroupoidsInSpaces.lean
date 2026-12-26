@@ -1,6 +1,8 @@
 module
 
 import HigherToposTheory.Chapter6.EffectiveGroupoidsInSpaces
+import HigherToposTheory.Chapter6.SiteSheafUniversalProperty
+import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter4.SpacesLimitExistence
 import all HigherToposTheory.Chapter6.GroupoidResolutionAugmentation
 import all HigherToposTheory.Chapter6.EffectiveEpimorphisms
@@ -101,14 +103,15 @@ private theorem collapseCech_nonconstant {V : AugmentedSimplicialObjectIn spaces
     (CechShiftedSquares.isCartesianEdge_shiftedSquare_zero hV.1) ht htgt hsrc
   exact TruncatedMorphismsExamples.not_isTruncatedMorphism_neg_one_bool_to_point.2 hm
 
-/-- The original two-point collapse gives a nonconstant groupoid object
-with effective realization. -/
+/-- HTT Remark 6.4.3.8 in spaces. The Čech nerve of the two-point collapse gives a nonconstant
+groupoid object, which is effective by the fourth Giraud axiom. -/
 example : ∃ U : SimplicialObjectIn spaces.{0},
     IsGroupoidObject U ∧ (∀ x : spaces.{0} _⦋0⦌, U ≠ SSet.const x) ∧
       IsEffectiveGroupoid U := by
   obtain ⟨V, hV⟩ := exists_collapseCech
   have hg := ((isCechNerve_iff V).1 hV.1).1
-  exact ⟨V.forget, hg, collapseCech_nonconstant hV, htt61320 V.forget hg⟩
+  exact ⟨V.forget, hg, collapseCech_nonconstant hV,
+    (SiteSheafUniversalProperty.giraud isInfinityTopos_spaces).2.2.2 V.forget hg⟩
 
 end
 end EffectiveGroupoidsInSpacesExamples

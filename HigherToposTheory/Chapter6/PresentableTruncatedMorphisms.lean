@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.LiteralPresentableSections
 public import HigherToposTheory.Chapter5.PresentableSmallLimits
 public import HigherToposTheory.Chapter5.TruncationReflection
 public import HigherToposTheory.Chapter6.ConnectiveTruncatedFactorizationSystem
+public import HigherToposTheory.Chapter6.PresentableArrowPullbacks
 public import HigherToposTheory.Chapter6.TruncatedMorphismReflection
 public import HigherToposTheory.Chapter6.TruncatedTransformationAccessibility
 
@@ -87,24 +88,6 @@ namespace HigherToposTheory
 noncomputable section
 
 /-! ### Section 1: Discharging the reflectivity inputs of `TruncatedMorphismReflection` -/
-
-/-- The cospan horn `Λ[2, 2]` is `u`-small in every higher universe `max (u + 1) w`. -/
-private instance small_horn22 :
-    FunctorToTypes.Small.{u} (Λ[2, 2] : SSet.{max (u + 1) w}) := by
-  intro d
-  change Small.{u} {x : (Δ[2] : SSet.{max (u + 1) w}).obj d // x ∈ (Λ[2, 2]).obj d}
-  infer_instance
-
-/-- **HTT Corollary 5.5.2.4, pullback specialization.** Every presentable ∞-category has
-pullbacks, so target evaluation `Fun(Δ¹, X) ⟶ X` is a Cartesian fibration. -/
-theorem IsPresentableQuasicategory.isCartesianFibration_arrowTarget
-    {X : SSet.{max (u + 1) w}} [X.Quasicategory]
-    (hX : IsPresentableQuasicategory.{u, max (u + 1) w} X) :
-    IsCartesianFibration (arrowEndpoint X 1) := by
-  refine isCartesianFibration_arrowTarget_iff_cospanLimits.2 fun p ↦ ?_
-  obtain ⟨q, hq, hlim⟩ := hX.exists_limitDiagram p
-  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩, ?_⟩
-  exact (isInfinityLimit_iff_isLimitDiagram p _).2 (by simpa [Equiv.apply_symm_apply] using hlim)
 
 /-- Discharges `PresentableHasPullbacks` from HTT Corollary 5.5.2.4. -/
 theorem PresentableTruncatedMorphisms.presentableHasPullbacks :
