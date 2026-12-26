@@ -10,15 +10,21 @@ public import HigherToposTheory.Chapter3.EnrichedModel.UnconditionalChunkLimits
 printed p. 905; Hub `#3707`.
 
 Building on PR `#2161` (`LocalizedChunkLimits`) and `UnconditionalChunkLimits` (which removes
-the cofibrancy assumption on `C_a`), this module constructs the actual large localized diagram
+the cofibrancy assumption on `C_a`), this module constructs the large pushout diagram
 `a ↦ (J_!(𝒜_f^{C_a}))[W_a⁻¹]` in `Aᵒᵖ ⥤ Cat_{S'}` for a universe-enlarging strong monoidal
-functor `J : S ⥤ S'` (`Small.{max w v} 𝒜`), proves that it is the exact
-`Cardinal.lift.{v, w} κ`-filtered colimit of the lifted chunk localizations over any cofinal
-subposet `𝒦` of simultaneous chunks (`isColimit_largeLocalizedDiagram`), and derives the
-universe-enlarged printed form of HTT Corollary A.3.6.18
+functor `J : S ⥤ S'` (`Small.{max w v} 𝒜`), proves that for the transported attachment
+`liftLocalizationInterval J i` it is the exact `Cardinal.lift.{v, w} κ`-filtered colimit of the
+lifted chunk localizations over any cofinal subposet `𝒦` of simultaneous chunks
+(`isColimit_largeLocalizedDiagram_pointwise`), and proves that this transported pushout diagram
+exhibits a homotopy limit at `⊤`
 (`IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit`) for any enlargement `(S', J)`
 that preserves `w`-small homotopy limit cones at `⊤` and admits a `w`-small stability cardinal
 in `Aᵒᵖ ⥤ Cat_{S'}`.
+
+Recognizing the transported attachment `liftLocalizationInterval J i` as an actual HTT Notation
+A.3.5.1 localization interval in `Cat_{S'}` (and comparing to an arbitrary A.3.5.1 localization
+interval in `Cat_{S'}`) requires separate cofibration and weak-equivalence preservation
+comparisons; see `TransportedLocalizationInterval.lean`.
 -/
 
 @[expose] public section
@@ -1765,8 +1771,15 @@ in universe `max w v` with `Small.{max w v} 𝒜` such that:
    cones at `⊤` in `Aᵒᵖ ⥤ Cat_{S'}` are stable under `(max w v)`-small
    `Cardinal.lift.{v, w} κ_stab`-filtered colimits.
 
-Then the large localized diagram `a ↦ (J_!(𝒜_f^{C_a}))[W_a⁻¹]` in `Aᵒᵖ ⥤ Cat_{S'}` exhibits
-`(J_!(𝒜_f^{C_⊤}))[W_⊤⁻¹]` as a homotopy limit of its restriction to `A₀ = A \ {⊤}`. -/
+Then the large diagram `a ↦ (J_!(𝒜_f^{C_a}))[W_a⁻¹]` formed with the transported pushout
+attachment `liftLocalizationInterval J i` in `Aᵒᵖ ⥤ Cat_{S'}` exhibits its value at `⊤` as a
+homotopy limit of its restriction to `A₀ = A \ {⊤}`.
+
+Neither `hlift` nor `hstab` supplies A.3.5.1 interval recognition in `Cat_{S'}`; under the
+additional explicit cofibration and weak-equivalence preservation comparisons on `(i, e)`,
+`TransportedLocalizationInterval.lean` identifies `liftLocalizationInterval J i` as an A.3.5.1
+localization interval in `Cat_{S'}` and transfers the homotopy-limit conclusion to any A.3.5.1
+localization interval in `Cat_{S'}`. -/
 theorem IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit
     (hS : IsExcellentModelCategory S) (hS' : IsExcellentModelCategory S')
     (J : S ⥤ S') [J.Monoidal] [PreservesColimitsOfSize.{w, w} J]

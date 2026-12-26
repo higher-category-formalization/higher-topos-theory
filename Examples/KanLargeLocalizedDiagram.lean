@@ -272,12 +272,72 @@ def concreteIntervalFac :
   letI := isExcellentModelCategory_kan.{0}.enrichedModel
   MorphismProperty.factorizationData _ _ (walkingArrowToIsomorphism SSet.{0})
 
-/-- **Unconditional concrete moving witness for universe-enlarged HTT Corollary A.3.6.18**:
-for `𝒜 = SSet.{0}` (a genuinely large `Type 1` simplicial model category, `Small.{1} SSet.{0}`)
-and the strictly non-constant homotopy colimit diagram `[0] ⟶ [1]~` in `Cat_{SSet.{0}}`, the
-large localized diagram
-`b ↦ (J_!(SSet.{0}_f^{pointToWalkingIso b}))[(W_b)⁻¹]` in `Boolᵒᵖ ⥤ Cat_{SSet.{1}}`
-is unconditionally a homotopy limit diagram at `⊤ = true`. -/
+/-- Bundled A.3.5.1 localization interval in `Cat_{SSet.{0}}` from `concreteIntervalFac`. -/
+def concreteSourceInterval :
+    letI := isExcellentModelCategory_kan.{0}.enrichedModel
+    EnrichedLocalizationInterval SSet.{0} :=
+  letI := isExcellentModelCategory_kan.{0}.enrichedModel
+  { obj := concreteIntervalFac.Z
+    i := concreteIntervalFac.i
+    e := concreteIntervalFac.p
+    fac := concreteIntervalFac.fac
+    cof := (cofibration_iff _).2 concreteIntervalFac.hi
+    we := (weakEquivalence_iff _).2 concreteIntervalFac.hp.2 }
+
+/-- Independent concrete localization interval `walkingArrow (𝟙_ SSet.{1}) ⟶ E' ⟶ [1]~_{SSet.{1}}`
+obtained by factoring `walkingArrowToIsomorphism SSet.{1}` directly in `Cat_{SSet.{1}}`. -/
+def concreteTargetIntervalFac :
+    letI := isExcellentModelCategory_kan.{1}.enrichedModel
+    (cofibrations (EnrichedCat.{1, 2, 1} SSet.{1})).MapFactorizationData
+      (trivialFibrations (EnrichedCat.{1, 2, 1} SSet.{1}))
+      (walkingArrowToIsomorphism.{1} SSet.{1}) :=
+  letI := isExcellentModelCategory_kan.{1}.enrichedModel
+  MorphismProperty.factorizationData _ _ (walkingArrowToIsomorphism.{1} SSet.{1})
+
+/-- **Check 1 (Transported A.3.5.1 interval and A.3.5.4 recognition)**:
+transporting `concreteSourceInterval` along `SSet.uliftFunctor.{1, 0}` yields an actual A.3.5.1
+localization interval in `Cat_{SSet.{1}}`, and `kanLargeLocalizedDiagram_exists_extension_iff`
+recognizes `(largeLocalizedDiagram ... (liftLocalizationInterval ...)).obj (Opposite.op true)`
+as the intended localization against any fibrant target `D : Cat_{SSet.{1}}`. -/
+example {D : EnrichedCat.{1, 2, 1} SSet.{1}}
+    (hD : letI := isExcellentModelCategory_kan.{1}.enrichedModel; IsFibrant D)
+    (f₀ : largeFibrantDiagram.{0, 1} (𝒜 := SSet.{0}) SSet.uliftFunctor.{1, 0}
+      (pointToWalkingIso.obj true) ⟶ D) :
+    letI := isExcellentModelCategory_kan.{1}.enrichedModel
+    letI := isExcellentModelCategory_kan.{1}.hasColimitsOfSize_enrichedCat
+    letI : PreservesColimit (Functor.empty.{0} SSet.{0}) SSet.uliftFunctor.{1, 0} :=
+      preservesColimit_empty_ssetULift.{0, 1}
+    (kanTransportLocalizationInterval.{0, 1} concreteSourceInterval).i ≫
+        (kanTransportLocalizationInterval.{0, 1} concreteSourceInterval).e =
+      walkingArrowToIsomorphism.{1} SSet.{1} ∧
+    ((∃ f : (largeLocalizedDiagram.{0, 1} SSet.uliftFunctor.{1, 0}
+        isEnrichedModelCategory_self pointToWalkingIso
+        (fun _ ↦ sSetProjective_isProjective _)
+        (liftLocalizationInterval.{0, 1} SSet.uliftFunctor.{1, 0}
+          concreteIntervalFac.i)).obj (Opposite.op true) ⟶ D,
+        toEnrichedLocalization
+          (liftLocalizationInterval.{0, 1} SSet.uliftFunctor.{1, 0} concreteIntervalFac.i)
+          (largeFamily (𝒜 := SSet.{0}) SSet.uliftFunctor.{1, 0}
+            (pointToWalkingIso.obj true)) ≫ f = f₀) ↔
+      ∀ w, IsIso (localizedClassifiedEdge
+        (largeFamily (𝒜 := SSet.{0}) SSet.uliftFunctor.{1, 0}
+          (pointToWalkingIso.obj true) w ≫ f₀))) := by
+  let := isExcellentModelCategory_kan.{0}.enrichedModel
+  have hi : Cofibration concreteIntervalFac.i := (cofibration_iff _).2 concreteIntervalFac.hi
+  have hwe : WeakEquivalence concreteIntervalFac.p :=
+    (weakEquivalence_iff _).2 concreteIntervalFac.hp.2
+  refine ⟨?_, kanLargeLocalizedDiagram_exists_extension_iff.{0, 1} SSet.{0}
+    isEnrichedModelCategory_self pointToWalkingIso (fun _ ↦ sSetProjective_isProjective _)
+    concreteIntervalFac.i concreteIntervalFac.p concreteIntervalFac.fac hi hwe
+    (Opposite.op true) hD f₀⟩
+  exact @EnrichedLocalizationInterval.fac SSet.{1} _ _ _ _ _
+    isExcellentModelCategory_kan.{1}.enrichedModel
+    (kanTransportLocalizationInterval.{0, 1} concreteSourceInterval)
+
+/-- **Check 2 (Concrete moving witness for the transported interval)**:
+for `𝒜 = SSet.{0}` (`Small.{1} SSet.{0}`) and the strictly non-constant homotopy colimit diagram
+`[0] ⟶ [1]~` in `Cat_{SSet.{0}}`, the large localized diagram formed with the transported
+interval in `Boolᵒᵖ ⥤ Cat_{SSet.{1}}` is a homotopy limit diagram at `⊤ = true`. -/
 example :
     letI := isExcellentModelCategory_kan.{1}.enrichedModel
     letI := isExcellentModelCategory_kan.{1}.isLocallyPresentable_enrichedCat
@@ -299,6 +359,32 @@ example :
     (fun _ ↦ sSetProjective_isProjective _)
     concreteIntervalFac.i concreteIntervalFac.p concreteIntervalFac.fac hi hwe
     pointToWalkingIso_isHomotopyColimit
+
+/-- **Check 3 (Concrete moving witness for an independently factored target interval in
+`Cat_{SSet.{1}}`)**: instantiating `kanLargeLocalizedDiagram_isHomotopyLimit_of_interval` on
+`concreteTargetIntervalFac` (factored directly in `Cat_{SSet.{1}}`, not transported from
+`Cat_{SSet.{0}}`). -/
+example :
+    letI := isExcellentModelCategory_kan.{1}.enrichedModel
+    letI := isExcellentModelCategory_kan.{1}.isLocallyPresentable_enrichedCat
+    letI := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{1, 2, 1} SSet.{1})
+    letI : HasLimitsOfSize.{0, 0} (EnrichedCat.{1, 2, 1} SSet.{1}) :=
+      hasLimitsOfSizeShrink.{0, 0, 1, 1} _
+    letI := isExcellentModelCategory_kan.{1}.hasColimitsOfSize_enrichedCat
+    IsHomotopyLimit (topCone (largeLocalizedDiagram.{0, 1}
+      SSet.uliftFunctor.{1, 0} isEnrichedModelCategory_self pointToWalkingIso
+      (fun _ ↦ sSetProjective_isProjective _)
+      concreteTargetIntervalFac.i)) := by
+  let := isExcellentModelCategory_kan.{1}.enrichedModel
+  have hi' : Cofibration concreteTargetIntervalFac.i :=
+    (cofibration_iff _).2 concreteTargetIntervalFac.hi
+  have hwe' : WeakEquivalence concreteTargetIntervalFac.p :=
+    (weakEquivalence_iff _).2 concreteTargetIntervalFac.hp.2
+  exact kanLargeLocalizedDiagram_isHomotopyLimit_of_interval.{0, 1} SSet.{0}
+    sSet_isCombinatorial isEnrichedModelCategory_self pointToWalkingIso
+    (fun _ ↦ sSetProjective_isProjective _)
+    concreteTargetIntervalFac.i concreteTargetIntervalFac.p concreteTargetIntervalFac.fac
+    hi' hwe' pointToWalkingIso_isHomotopyColimit
 
 end
 
