@@ -395,27 +395,53 @@ theorem wielandSieveSiteCocone_apex :
   apply (ConcreteCategory.bijective_of_isIso ((liftedOpposite A).inv.app (op ⦋0⦌))).1
   exact h'.symm
 
-theorem wielandSieveSiteCocone_values (K : CompactlyGeneratedWeakHausdorff.{0}) :
-    sitePresheafCone (circleLoopSpacePresheaf p (cgForgetToTop.obj K)) (wielandSieveSiteCocone S) =
-      simplicialLeftConeFunctor.map (wielandSieveOppositeIndexIso S).hom ≫ wielandLoopSieveCone S K := by
-  rw [sitePresheafCone, wielandSieveSiteCocone, siteOppositeCocone_siteCoconeOfOpposite,
-    circleLoopSpacePresheaf, Equiv.symm_apply_apply]
-  unfold wielandSieveOppositeSiteCone circleLoopSpaceDiagram wielandLoopSieveCone strictKanCone
+/-- A strict diagram on the original site evaluates on its actual sieve cone,
+up to the canonical change of opposite index. -/
+theorem wielandSieveSiteCocone_strictValues
+    (F : (WielandObj p)ᵒᵖ ⥤ SSet.{0}) (hF : ∀ x, (F.obj x).KanComplex)
+    (z : (printedPresheaves (nerve (WielandObj p))) _⦋0⦌)
+    (hz : printedPresheafMap _ z =
+      (SSet.uliftFunctor.{1,0}.mapIso (nerveOpIso (WielandObj p)).symm).hom ≫
+        strictKanDiagramNerve F hF) :
+    sitePresheafCone z (wielandSieveSiteCocone S) =
+      simplicialLeftConeFunctor.map (wielandSieveOppositeIndexIso S).hom ≫
+        strictKanCone (nerveLeftCone (wielandSieveSliceCocone S).op) F hF := by
+  rw [sitePresheafCone, wielandSieveSiteCocone, siteOppositeCocone_siteCoconeOfOpposite]
+  change _ ≫ printedPresheafMap _ z = _
+  rw [hz]
+  unfold wielandSieveOppositeSiteCone strictKanCone
   simp only [Category.assoc, Functor.mapIso_hom, Iso.symm_hom, ← Functor.map_comp_assoc,
     Iso.hom_inv_id]
   rfl
+
+theorem wielandSieveSiteCocone_values (K : CompactlyGeneratedWeakHausdorff.{0}) :
+    sitePresheafCone (circleLoopSpacePresheaf p (cgForgetToTop.obj K)) (wielandSieveSiteCocone S) =
+      simplicialLeftConeFunctor.map (wielandSieveOppositeIndexIso S).hom ≫ wielandLoopSieveCone S K :=
+  wielandSieveSiteCocone_strictValues S _ _ _ (printedPresheafMap_circleLoopSpacePresheaf p _)
+
+/-- For a strict presheaf the original represented sieve test is equivalent
+to the limit test on its ordinary category of covering arrows. -/
+theorem wielandSieveSiteCocone_represented_iff
+    (F : (WielandObj p)ᵒᵖ ⥤ SSet.{0}) (hF : ∀ x, (F.obj x).KanComplex)
+    (z : (printedPresheaves (nerve (WielandObj p))) _⦋0⦌)
+    (hz : printedPresheafMap _ z =
+      (SSet.uliftFunctor.{1,0}.mapIso (nerveOpIso (WielandObj p)).symm).hom ≫
+        strictKanDiagramNerve F hF) :
+    IsLimitDiagram (representedCocone z
+      (wielandSieveSiteCocone S ≫ printedYonedaEmbedding (nerve (WielandObj p)))) ↔
+    IsLimitDiagram (strictKanCone (nerveLeftCone (wielandSieveSliceCocone S).op) F hF) := by
+  rw [isLimitDiagram_representedYonedaSiteCone_iff, wielandSieveSiteCocone_strictValues S F hF z hz]
+  exact (isLimitDiagram_restrict_iff_of_op_cofinal
+    (isCofinal_of_isIso (SSet.opFunctor.map (wielandSieveOppositeIndexIso S).hom)) _).symm
 
 /-- For the actual F′ loop presheaf, the represented printed Yoneda cone of
 every original Wieland covering sieve is a limit. -/
 theorem wielandSieveSiteCocone_represented_isLimit (K : CompactlyGeneratedWeakHausdorff.{0})
     (hS : S ∈ wielandTopology p ⟨n⟩) :
     IsLimitDiagram (representedCocone (circleLoopSpacePresheaf p (cgForgetToTop.obj K))
-      (wielandSieveSiteCocone S ≫ printedYonedaEmbedding (nerve (WielandObj p)))) := by
-  apply (isLimitDiagram_representedYonedaSiteCone_iff _ _).2
-  rw [wielandSieveSiteCocone_values]
-  exact (isLimitDiagram_restrict_iff_of_op_cofinal
-    (isCofinal_of_isIso (SSet.opFunctor.map (wielandSieveOppositeIndexIso S).hom)) _).1
-      (wielandLoopSieveCone_isLimit S hS K)
+      (wielandSieveSiteCocone S ≫ printedYonedaEmbedding (nerve (WielandObj p)))) :=
+  (wielandSieveSiteCocone_represented_iff S _ _ _ (printedPresheafMap_circleLoopSpacePresheaf p _)).2
+    (wielandLoopSieveCone_isLimit S hS K)
 
 end Wieland
 

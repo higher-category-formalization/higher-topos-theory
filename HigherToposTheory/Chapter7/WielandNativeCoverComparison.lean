@@ -240,14 +240,14 @@ private theorem sitePresheafCone_reindex {A : SSet.{u}} {J K : SSet.{u+1}}
   simp only [Category.assoc]
   rw [← Category.assoc (oppositeUnderJoinSimplexIso J ⦋0⦌).inv, ← h, Category.assoc]
 
-/-- The represented cone on the actual native homotopy-sieve index is
-limiting for the original F′ whenever the sieve genuinely covers. -/
-theorem nativeCoverSiteCocone_represented_isLimit
-    (hS : sieveEquivObjectSieve c S ∈ (wielandInfinityTopology p).sieves c)
-    (K : CompactlyGeneratedWeakHausdorff.{0}) :
-    IsLimitDiagram (representedCocone (circleLoopSpacePresheaf p (cgForgetToTop.obj K))
+/-- Transport the represented limit of the original sieve to the actual
+native index along the equivalence of covering categories. -/
+theorem nativeCoverSiteCocone_represented_isLimit_of_original
+    (F : (printedPresheaves (nerve (WielandObj p))) _⦋0⦌)
+    (hLimit : IsLimitDiagram (representedCocone F
+      (wielandSieveSiteCocone (transportedCoverSieve S) ≫ printedYonedaEmbedding _))) :
+    IsLimitDiagram (representedCocone F
       (nativeCoverSiteCocone S ≫ printedYonedaEmbedding (nerve (WielandObj p)))) := by
-  let F := circleLoopSpacePresheaf p (cgForgetToTop.obj K)
   let b := (SSet.uliftFunctor.{1,0}).map (nerveMap (coverTransportFunctor S))
   have hb : categoricalEquivalences b :=
     categoricalEquivalences_uliftFunctor_map
@@ -260,6 +260,16 @@ theorem nativeCoverSiteCocone_represented_isLimit
   rw [sitePresheafCone_reindex]
   apply (isLimitDiagram_restrict_iff_of_op_cofinal hc _).1
   exact (isLimitDiagram_representedYonedaSiteCone_iff F _).1
+    hLimit
+
+/-- The represented cone on the actual native homotopy-sieve index is
+limiting for the original F′ whenever the sieve genuinely covers. -/
+theorem nativeCoverSiteCocone_represented_isLimit
+    (hS : sieveEquivObjectSieve c S ∈ (wielandInfinityTopology p).sieves c)
+    (K : CompactlyGeneratedWeakHausdorff.{0}) :
+    IsLimitDiagram (representedCocone (circleLoopSpacePresheaf p (cgForgetToTop.obj K))
+      (nativeCoverSiteCocone S ≫ printedYonedaEmbedding (nerve (WielandObj p)))) :=
+  nativeCoverSiteCocone_represented_isLimit_of_original S _
     (wielandSieveSiteCocone_represented_isLimit (transportedCoverSieve S) K (transportedCoverSieve_mem S hS))
 
 section MixedEdges

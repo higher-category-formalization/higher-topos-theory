@@ -153,24 +153,24 @@ local instance : simplicialGeometricWeakEquivalences.{0}.HasTwoOutOfThreePropert
   rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
   infer_instance
 
-/-- The original continuous-loop presheaf yields a limit cone indexed by the
-actual full opposite covering slice of a canonical period projection. -/
-theorem wielandCoverSliceCone_isLimit (K : CompactlyGeneratedWeakHausdorff.{0}) :
-    IsLimitDiagram (strictKanCone (nerveLeftCone ((wielandCoverSliceCocone p h).op))
-      (circleLoopSingularPresheaf p (cgForgetToTop.obj K)) (circleLoopSingularPresheaf_kan p _)) := by
+/-- Descent on the full opposite covering slice follows from descent on its
+cofinal deck groupoid, for any strict diagram of Kan complexes. -/
+theorem wielandCoverSliceCone_isLimit_of_deck
+    (F : (WielandObj p)ᵒᵖ ⥤ SSet.{0}) (hF : ∀ x, (F.obj x).KanComplex)
+    (hDeck : IsLimitDiagram (strictKanCone (nerveLeftCone (wielandDeckSiteCone p h)) F hF)) :
+    IsLimitDiagram (strictKanCone (nerveLeftCone ((wielandCoverSliceCocone p h).op)) F hF) := by
   let A := (WielandCoverSlice p h)ᵒᵖ
   let D := SingleObj (singularCoverGroup p h)
-  let F := circleLoopSingularPresheaf p (cgForgetToTop.obj K)
   let Q := wielandDeckToCoverSliceOp p h
   let H := (wielandCoverSliceSource p h).op ⋙ F
   let t := ordinaryConeFamily ((wielandCoverSliceCocone p h).op) F
   let u := ordinaryConeFamily (wielandDeckSiteCone p h) F
   have ht : Functor.whiskerLeft Q t = u := rfl
-  have hH (x : A) : (H.obj x).KanComplex := circleLoopSingularPresheaf_kan p _ _
+  have hH (x : A) : (H.obj x).KanComplex := hF _
   have hu : simplicialGeometricWeakEquivalences
       (constFamilySection (Over.mk (𝟙 (nerve D))) u) :=
     (isLimitDiagram_ordinaryCone_iff_constFamily (wielandDeckSiteCone p h) F
-      (circleLoopSingularPresheaf_kan p _)).1 (wielandDeckSiteCone_isLimit p h K)
+      hF).1 hDeck
   let b := nerveMap Q
   let X := Over.mk (𝟙 (nerve A))
   let Y := Over.mk b
@@ -203,9 +203,16 @@ theorem wielandCoverSliceCone_isLimit (K : CompactlyGeneratedWeakHausdorff.{0}) 
     (congrArg (fun f => simplicialGeometricWeakEquivalences f) he).mp
       (simplicialGeometricWeakEquivalences.comp_mem _ _ hu (simplicialGeometricWeakEquivalences.of_isIso e.hom))
   apply (isLimitDiagram_ordinaryCone_iff_constFamily ((wielandCoverSliceCocone p h).op) F
-    (circleLoopSingularPresheaf_kan p _)).2
+    hF).2
   exact simplicialGeometricWeakEquivalences.of_postcomp (constFamilySection X t) _ hr
     ((congrArg (fun f => simplicialGeometricWeakEquivalences f) (constFamilySection_restrict f t)).mpr hY)
+
+/-- The original continuous-loop presheaf yields a limit cone indexed by the
+actual full opposite covering slice of a canonical period projection. -/
+theorem wielandCoverSliceCone_isLimit (K : CompactlyGeneratedWeakHausdorff.{0}) :
+    IsLimitDiagram (strictKanCone (nerveLeftCone ((wielandCoverSliceCocone p h).op))
+      (circleLoopSingularPresheaf p (cgForgetToTop.obj K)) (circleLoopSingularPresheaf_kan p _)) :=
+  wielandCoverSliceCone_isLimit_of_deck p h _ _ (wielandDeckSiteCone_isLimit p h K)
 
 section ArbitrarySieve
 
@@ -236,14 +243,24 @@ def wielandLoopSieveCone (S : Sieve (⟨n⟩ : WielandObj p)) (K : CompactlyGene
   strictKanCone (nerveLeftCone (wielandSieveSliceCocone S).op)
     (circleLoopSingularPresheaf p (cgForgetToTop.obj K)) (circleLoopSingularPresheaf_kan p _)
 
+/-- Every covering sieve is principal. It therefore suffices to test the
+canonical deck cones for all period projections onto its covered object. -/
+theorem wielandSieveCone_isLimit_of_deck (S : Sieve (⟨n⟩ : WielandObj p))
+    (hS : S ∈ wielandTopology p ⟨n⟩)
+    (F : (WielandObj p)ᵒᵖ ⥤ SSet.{0}) (hF : ∀ x, (F.obj x).KanComplex)
+    (hDeck : ∀ {m : ℕ} (h : n ≤ m),
+      IsLimitDiagram (strictKanCone (nerveLeftCone (wielandDeckSiteCone p h)) F hF)) :
+    IsLimitDiagram (strictKanCone (nerveLeftCone (wielandSieveSliceCocone S).op) F hF) := by
+  obtain ⟨m, h, he⟩ := coverSieve_principal S hS
+  subst S
+  exact wielandCoverSliceCone_isLimit_of_deck p h F hF (hDeck h)
+
 /-- The original loop-space diagram satisfies the genuine limit-cone descent
 condition for every covering sieve of its actual finite quotient site. -/
 theorem wielandLoopSieveCone_isLimit (S : Sieve (⟨n⟩ : WielandObj p))
     (hS : S ∈ wielandTopology p ⟨n⟩) (K : CompactlyGeneratedWeakHausdorff.{0}) :
-    IsLimitDiagram (wielandLoopSieveCone S K) := by
-  obtain ⟨m, h, he⟩ := coverSieve_principal S hS
-  subst S
-  exact wielandCoverSliceCone_isLimit p h K
+    IsLimitDiagram (wielandLoopSieveCone S K) :=
+  wielandSieveCone_isLimit_of_deck S hS _ _ (fun h => wielandDeckSiteCone_isLimit p h K)
 
 /-- The base of the covering-sieve cone is precisely the original F′ diagram
 restricted to the actual opposite sieve category and lifted in universe. -/

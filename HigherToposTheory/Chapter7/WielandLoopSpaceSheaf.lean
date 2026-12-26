@@ -227,13 +227,12 @@ theorem canonicalDensityCone_leg_comp
   exact (Category.assoc _ _ _).symm.trans (h'.trans (Category.assoc _ _ _).symm)
 
 include hm hS in
-/-- The actual precomposition map of a covering sieve monomorphism is
-invertible into the original loop-space presheaf. -/
-theorem isIso_circleLoopSpacePresheaf_coveringMono
-    (hCover : sieveEquivObjectSieve c S ∈ (wielandInfinityTopology p).sieves c)
-    (K : CompactlyGeneratedWeakHausdorff.{0}) :
-    IsIso (nativePrecomposition (circleLoopSpacePresheaf p (cgForgetToTop.obj K))
-      (SSet.yonedaEquiv.symm m.edge)) := by
+/-- The ordinary site limit gives locality for the actual covering mono.
+The density comparison is independent of the presheaf being tested. -/
+theorem isIso_nativePrecomposition_of_wielandSiteLimit
+    (z : (printedPresheaves (nerve (WielandObj p))) _⦋0⦌)
+    (hr : IsLimitDiagram (representedCocone z (nativeCoverPrintedCone S))) :
+    IsIso (nativePrecomposition z (SSet.yonedaEquiv.symm m.edge)) := by
   obtain ⟨q, hb, hq, χ, hχIso, hχ⟩ := exists_sieveDensityCone_canonical m S hm hS
   let : IsIso χ := hχIso
   let r := nativeCoverPrintedCone S
@@ -281,8 +280,6 @@ theorem isIso_circleLoopSpacePresheaf_coveringMono
     change IsIso ((nativeConeComparison q r β φ hlegs).app _)
     rw [nativeConeComparison_base]
     exact ((βq ≪≫ βr.symm).app e).isIso_hom
-  have hr : IsLimitDiagram (representedCocone (circleLoopSpacePresheaf p (cgForgetToTop.obj K)) r) :=
-    nativeCoverSiteCocone_represented_isLimit S hCover K
   have hcomp : t.app (HomotopyCategory.mk (simplicialRightConeVertex (ElementsIndex S.functor))) ≫ j.hom =
       χ ≫ homMk m := by
     change (nativeConeComparison q r β φ hlegs).app
@@ -292,11 +289,24 @@ theorem isIso_circleLoopSpacePresheaf_coveringMono
     simp
   exact isIso_nativePrecomposition_of_coneComparison _ q r hq hr htr t ht m (asIso χ) j hcomp
 
-/-- The actual loop-space presheaf F′ of HTT Warning 7.2.2.31 is a sheaf
-in the original infinity-category of sheaves on the Wieland site. -/
-theorem circleLoopSpacePresheaf_mem_wielandInfinitySheaves (K : CompactlyGeneratedWeakHausdorff.{0}) :
-    circleLoopSpacePresheaf p (cgForgetToTop.obj K) ∈
-      (wielandInfinitySheaves p).obj (op ⦋0⦌) := by
+include hm hS in
+/-- The actual precomposition map of a covering sieve monomorphism is
+invertible into the original loop-space presheaf. -/
+theorem isIso_circleLoopSpacePresheaf_coveringMono
+    (hCover : sieveEquivObjectSieve c S ∈ (wielandInfinityTopology p).sieves c)
+    (K : CompactlyGeneratedWeakHausdorff.{0}) :
+    IsIso (nativePrecomposition (circleLoopSpacePresheaf p (cgForgetToTop.obj K))
+      (SSet.yonedaEquiv.symm m.edge)) :=
+  isIso_nativePrecomposition_of_wielandSiteLimit S m hm hS _
+    (nativeCoverSiteCocone_represented_isLimit S hCover K)
+
+/-- It suffices to test the represented limits on the original covering
+sieves, with their actual arrows into each covered object. -/
+theorem mem_wielandInfinitySheaves_of_siteLimits
+    (z : (printedPresheaves (nerve (WielandObj p))) _⦋0⦌)
+    (hLimit : ∀ {n : ℕ} (T : Sieve (⟨n⟩ : WielandObj p)), T ∈ wielandTopology p ⟨n⟩ →
+      IsLimitDiagram (representedCocone z (wielandSieveSiteCocone T ≫ printedYonedaEmbedding _))) :
+    z ∈ (wielandInfinitySheaves p).obj (op ⦋0⦌) := by
   rw [SiteSheaves.mem_sheavesOnSite_iff, isLocal_iff_nativePrecomposition]
   intro w hw
   rcases hw with ⟨hm, c₀, R, hR, hc⟩
@@ -316,7 +326,33 @@ theorem circleLoopSpacePresheaf_mem_wielandInfinitySheaves (K : CompactlyGenerat
     rw [OrderIso.apply_symm_apply]
     exact hR
   rw [← he]
-  exact isIso_circleLoopSpacePresheaf_coveringMono S₀ m₀ hm₀ hS₀ hCover K
+  exact isIso_nativePrecomposition_of_wielandSiteLimit S₀ m₀ hm₀ hS₀ z
+    (nativeCoverSiteCocone_represented_isLimit_of_original S₀ z
+      (hLimit _ (transportedCoverSieve_mem S₀ hCover)))
+
+/-- A strict presheaf of Kan complexes satisfies native descent if its
+canonical cone is limiting on every finite deck groupoid. -/
+theorem mem_wielandInfinitySheaves_of_deckLimits
+    (F : (WielandObj p)ᵒᵖ ⥤ SSet.{0}) (hF : ∀ x, (F.obj x).KanComplex)
+    (z : (printedPresheaves (nerve (WielandObj p))) _⦋0⦌)
+    (hz : printedPresheafMap _ z =
+      (SSet.uliftFunctor.{1,0}.mapIso (nerveOpIso (WielandObj p)).symm).hom ≫
+        strictKanDiagramNerve F hF)
+    (hDeck : ∀ {m n : ℕ} (h : n ≤ m),
+      IsLimitDiagram (strictKanCone (nerveLeftCone (wielandDeckSiteCone p h)) F hF)) :
+    z ∈ (wielandInfinitySheaves p).obj (op ⦋0⦌) := by
+  apply mem_wielandInfinitySheaves_of_siteLimits
+  intro n T hT
+  exact (wielandSieveSiteCocone_represented_iff T F hF z hz).2
+    (wielandSieveCone_isLimit_of_deck T hT F hF hDeck)
+
+/-- The actual loop-space presheaf F′ of HTT Warning 7.2.2.31 is a sheaf
+in the original infinity-category of sheaves on the Wieland site. -/
+theorem circleLoopSpacePresheaf_mem_wielandInfinitySheaves (K : CompactlyGeneratedWeakHausdorff.{0}) :
+    circleLoopSpacePresheaf p (cgForgetToTop.obj K) ∈
+      (wielandInfinitySheaves p).obj (op ⦋0⦌) :=
+  mem_wielandInfinitySheaves_of_deckLimits _ _ _ (printedPresheafMap_circleLoopSpacePresheaf p _)
+    (fun h => wielandDeckSiteCone_isLimit p h K)
 
 /-- The original loop-space presheaf as an actual vertex of the native
 infinity-category of sheaves. -/
