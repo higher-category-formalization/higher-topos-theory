@@ -2291,11 +2291,14 @@ theorem quasiIso_coverChainComplexMap_of_geometric {K X : SSet.{u}} [X.KanComple
   (quasiIso_liftChainMap_iff _ _ _ _ _ _ _ _).2
     (simplicialCover.quasiIso_chainComplexMap_of_geometric coeffInt.{u} hf α)
 
-/-- In each degree `n`, `(coverNormalizedChainComplex α).X n` is `ℤ[G]`-linearly isomorphic to
-the free `ℤ[G]`-module on `S.nonDegenerate n`. -/
-def coverNormalizedChainComplex_degreeEquiv {S : SSet.{u}} (α : S ⟶ BG G) (n : ℕ) :
-    (coverNormalizedChainComplex α).X n ≃ₗ[MonoidAlgebra ℤ G]
-      (S.nonDegenerate n →₀ MonoidAlgebra ℤ G) := by
+private def coverNormalizedChainComplex_degreeEquivData {S : SSet.{u}}
+    (α : S ⟶ BG G) (n : ℕ) :
+    { e : (coverNormalizedChainComplex α).X n ≃ₗ[MonoidAlgebra ℤ G]
+        (S.nonDegenerate n →₀ MonoidAlgebra ℤ G) //
+      ∀ (p : (simplicialCover α).nonDegenerate n) (z : coeffInt.{u}),
+        e ((simplicialCover α).ιNormalizedChainComplex (R := coeffInt.{u}) p.val z) =
+          Finsupp.single ⟨p.1.1, (simplicialCover.mem_nonDegenerate_iff α p.1).1 p.2⟩
+            (MonoidAlgebra.single p.1.2 z.down) } := by
   classical
   let E := simplicialCover α
   let M : AddCommGrpCat.{u} := (E.normalizedChainComplex coeffInt.{u}).X n
@@ -2439,13 +2442,45 @@ def coverNormalizedChainComplex_degreeEquiv {S : SSet.{u}} (α : S ⟶ BG G) (n 
               ((SSet.normalizedChainComplexFunctorObj coeffInt.{u}).map_comp _ _))
           a r x
       rw [hsm, map_zsmul toF', ih, smul_assoc]
-  exact
+  exact ⟨
     { toFun := toF'
       invFun := fromF
       left_inv := hleft
       right_inv := hright
       map_add' := map_add toF'
-      map_smul' := hsmul }
+      map_smul' := hsmul },
+    htoF_ι⟩
+
+/-- In each degree the normalized cover is free over the group ring on the
+nondegenerate simplices of the base. -/
+def coverNormalizedChainComplex_degreeEquiv {S : SSet.{u}} (α : S ⟶ BG G) (n : ℕ) :
+    (coverNormalizedChainComplex α).X n ≃ₗ[MonoidAlgebra ℤ G]
+      (S.nonDegenerate n →₀ MonoidAlgebra ℤ G) :=
+  (coverNormalizedChainComplex_degreeEquivData α n).val
+
+/-- The normalized chain of an actual cover simplex with the given integer coefficient. -/
+def coverNormalizedSimplex {S : SSet.{u}} (α : S ⟶ BG G) {n : ℕ}
+    (x : (simplicialCover α) _⦋n⦌) (a : ℤ) : (coverNormalizedChainComplex α).X n :=
+  (simplicialCover α).ιNormalizedChainComplex (R := coeffInt.{u}) x (ULift.up a)
+
+/-- A lifted normalized simplex contributes its value at the original base
+simplex with its deck label as the group-ring coefficient. -/
+theorem coverNormalizedChainComplex_degreeEquiv_ι {S : SSet.{u}} (α : S ⟶ BG G) (n : ℕ)
+    (x : S.nonDegenerate n) (g : G) (a : ℤ) :
+    coverNormalizedChainComplex_degreeEquiv α n (coverNormalizedSimplex α (x.val, g) a) =
+      Finsupp.single x (MonoidAlgebra.single g a) :=
+  (coverNormalizedChainComplex_degreeEquivData α n).property
+    ⟨(x.val, g), (simplicialCover.mem_nonDegenerate_iff α _).2 x.property⟩ (ULift.up a)
+
+@[simp]
+theorem coverNormalizedChainComplexMap_simplex {S T : SSet.{u}} (f : S ⟶ T) (α : T ⟶ BG G)
+    {n : ℕ} (x : S _⦋n⦌) (g : G) (a : ℤ) :
+    (coverNormalizedChainComplexMap f α).f n (coverNormalizedSimplex (f ≫ α) (x, g) a) =
+      coverNormalizedSimplex α (f.app _ x, g) a := by
+  have h := SSet.ι_normalizedChainComplexMap_f (simplicialCover.map f α) coeffInt.{u} (x, g)
+  exact congrArg
+    (fun φ : coeffInt.{u} ⟶ ((simplicialCover α).normalizedChainComplex coeffInt.{u}).X n ↦
+      φ (ULift.up a)) h
 
 instance coverNormalizedChainComplex_moduleFinite {S : SSet.{u}} [S.Finite]
     (α : S ⟶ BG G) (n : ℕ) :
