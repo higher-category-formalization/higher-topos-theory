@@ -18,18 +18,14 @@ ref,reason
 6.3.5.10,the classifying functor into the coslice of LTop is missing
 6.3.5.19,"defines sheaves for an abstract ambient quasicategory, not instantiated at LTop"
 6.3.5.22,defines universal morphisms for an abstract system of functors; LTop is not instantiated and Remark 6.3.5.18 is only partial
-6.4.4.7,locality is proved as criterion (3) of Lemma 6.1.3.7; its equivalence with Definition 6.1.3.8 is not formalized
 6.5.1.15,ledger status is refuted: only the finite-degree correction is proved
 6.5.4.7,proves only the definitions and some consequences of the remark
 7.1.4.1,ledger status is refuted: only a corrected statement is proved
-7.1.6.5,the functor on the homotopy category of all infinity-topoi is missing; Proposition 6.3.4.1 is not proved
 7.2.1.4,(1) => (3) is open for n != 2
 7.2.1.16,ledger status is refuted: only corrected statements are proved
 7.2.2.10,ledger status is refuted: only a corrected statement with an added hypothesis is proved
-7.3.4.6,assumes finite limits and filtered colimit functors in place of presentability
-7.3.4.7,partial: proved for infinity-topoi only; n-topoi with finite n are not formalized
 A.2.9.19,ledger status is refuted: only a corrected statement is proved
 A.3.1.9,proves the reversed comparison map only; the printed direction is under erratum review
 A.3.1.10,proves the reversed comparison map (erratum under review) and assumes a localization or monoidal weak equivalences
 A.3.2.20,"ledger status is refuted: the corrected lemma assumes in addition that every object of the target is cofibrant, which (A1)-(A4) do not give"
-A.3.2.21,proves one consequence of the remark; the row has not yet been audited against the full remark
+A.3.2.21,the headline proves reflection of (*) with source cofibrancy; the ledger records a counterexample to reflection of the domain of (A5)

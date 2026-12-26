@@ -11,6 +11,7 @@ import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter2.MinimalInnerFibrations
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter4.CofinalUndercategories
 import HigherToposTheory.Chapter4.ConcreteJoin
@@ -327,23 +328,6 @@ private theorem isLeftCofinal_coherentEndpoint (K : SSet.{u}) (x : SSet.coherent
     IsLeftCofinal (coherentEndpoint K x) :=
   LeanFormalizations.Quasicategories.isLeftCofinal_of_leftAnodyne
     (leftAnodyneExtensions_coherentEndpoint K x)
-
-/-- Surjectivity on vertices of any map with the right lifting property against monomorphisms. -/
-private theorem surjective_app_zero_of_rlp_monomorphisms {X Y : SSet.{u}} {g : X ⟶ Y}
-    (hg : (monomorphisms SSet.{u}).rlp g) :
-    Function.Surjective (g.app (op ⦋0⦌)) := by
-  intro y
-  have hlift : HasLiftingProperty (⊥ : SSet.Subcomplex (Δ[0] : SSet.{u})).ι g :=
-    hg _ (monomorphisms.infer_property _)
-  let botHom : ((⊥ : SSet.Subcomplex (Δ[0] : SSet.{u})) : SSet.{u}) ⟶ X :=
-    { app := fun _ ↦ TypeCat.ofHom fun x ↦ False.elim x.2
-      naturality := fun _ _ _ ↦ by ext x; exact False.elim x.2 }
-  have hsq : CommSq botHom (⊥ : SSet.Subcomplex (Δ[0] : SSet.{u})).ι g (SSet.const y) :=
-    ⟨by ext n x; exact False.elim x.2⟩
-  refine ⟨SSet.yonedaEquiv hsq.lift, ?_⟩
-  have hcomp : hsq.lift ≫ g = SSet.const y := hsq.fac_right
-  have hy := congrArg SSet.yonedaEquiv hcomp
-  rwa [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at hy
 
 /-- Helper: constant right cone over a weakly contractible shape is a colimit diagram. -/
 private theorem isColimitDiagram_const_of_isWeaklyContractible' {K C : SSet.{u}} [C.Quasicategory]
@@ -853,7 +837,8 @@ theorem exists_coherentIsoHomotopy_const_of_isWeaklyContractible {K Z : SSet.{u}
   let pW : F.Z ⟶ Z := hsq_p.lift
   have hpW : F.i ≫ pW = p := hsq_p.fac_left
   -- Choose a section `s : Δ[0] ⟶ F.Z` of the trivial Kan fibration `F.p : F.Z ⟶ Δ[0]`.
-  obtain ⟨w₀, _⟩ := surjective_app_zero_of_rlp_monomorphisms hq_rlp (SSet.stdSimplex.obj₀Equiv.symm 0)
+  obtain ⟨w₀, _⟩ := surjective_app_of_rlp_monomorphisms hq_rlp (op ⦋0⦌)
+    (SSet.stdSimplex.obj₀Equiv.symm 0)
   let s : (Δ[0] : SSet.{u}) ⟶ F.Z := SSet.const w₀
   -- Build a `SSet.coherentIso`-homotopy `HW : F.Z ⊗ SSet.coherentIso ⟶ F.Z` via the subcomplex
   -- `A₀ ⊔ A₁` of `F.Z ⊗ SSet.coherentIso` spanned by the two endpoints.
@@ -1037,7 +1022,7 @@ private theorem exists_colimit_in_equivalenceCore {K C : SSet.{u}} [C.Quasicateg
       (LeanFormalizations.Quasicategories.joinExtensionsRestrict ι₀ H') :=
     rlp_monomorphisms_joinExtensionsRestrict_of_rightAnodyne ι₀
       (rightAnodyneExtensions_coherentEndpoint K SSet.coherentIso.x₀) H'
-  obtain ⟨cH_raw, hcH⟩ := surjective_app_zero_of_rlp_monomorphisms hrlp c₀
+  obtain ⟨cH_raw, hcH⟩ := surjective_app_of_rlp_monomorphisms hrlp (op ⦋0⦌) c₀
   let cH : (simplicialUndercategory H') _⦋0⦌ := cH_raw
   have hch_eq : (simplicialUndercategoryChange (r := ι₀ ≫ H') H' ι₀ (𝟙 Z)
       (by rw [Category.comp_id])).app (op ⦋0⦌) cH = c₀ := by
@@ -1456,7 +1441,7 @@ private theorem exists_limit_in_equivalenceCore {K C : SSet.{u}} [C.Quasicategor
       (LeanFormalizations.Quasicategories.leftJoinExtensionsRestrict ι₀ H') :=
     rlp_monomorphisms_leftJoinExtensionsRestrict_of_leftAnodyne ι₀
       (leftAnodyneExtensions_coherentEndpoint K SSet.coherentIso.x₀) H'
-  obtain ⟨cH, hcH⟩ := surjective_app_zero_of_rlp_monomorphisms hrlp c₀
+  obtain ⟨cH, hcH⟩ := surjective_app_of_rlp_monomorphisms hrlp (op ⦋0⦌) c₀
   have hcH_Z : LeanFormalizations.Quasicategories.IsLimitCone H' cH :=
     ((isLeftCofinal_coherentEndpoint K SSet.coherentIso.x₀).isLimitCone_iff H' cH).2
       (by rwa [hcH])

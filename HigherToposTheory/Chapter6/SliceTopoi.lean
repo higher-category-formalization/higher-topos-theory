@@ -12,13 +12,13 @@ import HigherToposTheory.Chapter5.PresheafOvercategoryEquivalence
 import HigherToposTheory.Chapter5.PresheafRecognition
 import HigherToposTheory.Chapter5.PresheafSlices
 import HigherToposTheory.Chapter5.RightFibrationColimits
+import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import HigherToposTheory.Chapter6.LimitsInSlices
+import HigherToposTheory.Chapter6.TruncatedPresheafColimits
 import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter6.UniversalColimits
 import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
-import HigherToposTheory.Chapter7.InfinityToposConnectivity
-import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.ReflectiveTopos
 import all HigherToposTheory.Chapter4.FiniteCofinalDesingularization
 import all HigherToposTheory.Chapter5.FreeCocompletionUniqueness
@@ -229,14 +229,14 @@ theorem IsInfinityTopos.of_categoricalEquivalences {X Y : SSet.{max (u + 1) v}} 
 
 /-! ### Slices -/
 
-private theorem isInfinityTopos_slice_of_mono {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
-    {B : SSet.{u}} (i : X ⟶ PresheafAmbient.presheaves.{u, u + 1} B) [Mono i] (y : X _⦋0⦌) :
-    IsInfinityTopos.{u, u + 1}
-      (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)) := by
+private theorem isInfinityTopos_slice_of_mono {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X)
+    {B : SSet.{u}} (i : X ⟶ PresheafAmbient.presheaves.{u, v} B) [Mono i] (y : X _⦋0⦌) :
+    IsInfinityTopos.{u, v}
+      (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{max (u + 1) v}) ⟶ X)) := by
   have := hX.quasicategory_ambient
   have hXc : AdmitsSmallColimits.{u} X := hX.admitsSmallColimits
   obtain ⟨C, _, L, R, adj, hR, hL, κ, hκ⟩ := hX
-  let y₀ : (Δ[0] : SSet.{u + 1}) ⟶ X := SSet.const y
+  let y₀ : (Δ[0] : SSet.{max (u + 1) v}) ⟶ X := SSet.const y
   let q := simplicialOvercategoryProjection y₀
   have hq : IsRightFibration q := isRightFibration_simplicialOvercategoryProjection y₀
   have := quasicategory_simplicialOvercategory y₀
@@ -246,36 +246,31 @@ private theorem isInfinityTopos_slice_of_mono {X : SSet.{u + 1}} (hX : IsInfinit
     admitsSmallColimits_simplicialOvercategory (@hXc) y₀
   have hqc : PreservesSmallColimits.{u} q :=
     preservesSmallColimits_simplicialOvercategoryProjection (@hXc) y₀
-  have hPc : AdmitsSmallColimits.{u} (PresheafAmbient.presheaves.{u, u + 1} C) :=
+  have hPc : AdmitsSmallColimits.{u} (PresheafAmbient.presheaves.{u, v} C) :=
     admitsSmallColimits_presheaves C
   have hq' : IsRightFibration (pullback.snd q L) := (isRightFibration_iff_rightFibrations _).2
     (LeanFormalizations.Quasicategories.rightFibrations.of_isPullback
       (IsPullback.of_hasPullback q L) ((isRightFibration_iff_rightFibrations _).1 hq))
   -- The fibre product of the slice with the presheaves is an ∞-category of presheaves.
   have : FunctorToTypes.Small.{u}
-      (relativeLink ((PresheafAmbient.yoneda.{u, u + 1} C ≫ L) ≫ i)
-        (SSet.const (i.app (op ⦋0⦌) y) : (Δ[0] : SSet.{u + 1}) ⟶ _)) :=
+      (relativeLink ((PresheafAmbient.yoneda.{u, v} C ≫ L) ≫ i)
+        (SSet.const (i.app (op ⦋0⦌) y) : (Δ[0] : SSet.{max (u + 1) v}) ⟶ _)) :=
     small_relativeLink_presheaves _ _ _ _
-  have := small_relativeLink_of_mono (PresheafAmbient.yoneda.{u, u + 1} C ≫ L) i y this
+  have := small_relativeLink_of_mono (PresheafAmbient.yoneda.{u, v} C ≫ L) i y this
   obtain ⟨S, _, F, -, hF⟩ := exists_presheafEquivalence_pullback C (@hXc) (@hLc) y
   obtain ⟨R', adj', hR', hcomp⟩ := adj.exists_rightAdjoint_pullback_fst hR hq
-  have hS : IsInfinityTopos.{u, u + 1} (PresheafAmbient.presheaves.{u, u + 1} S) :=
-    isInfinityTopos_of_iso_presheaves (uliftFunctorSelfIso.{u + 1} (presheaves S)).symm
-  have hQ : IsInfinityTopos.{u, u + 1} (pullback q L) := hS.of_categoricalEquivalences hF
   refine isInfinityTopos_of_presheafEquivalence hF adj' hR' ?_ hκ.isRegular fun {K} _ hK c hc ↦ ?_
   · -- Left exactness.
-    refine (isLeftExact_iff_preservesFiniteLimitDiagrams
-      (admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_) _).2 fun K _ c hc ↦ ?_
-    · obtain ⟨r, hr, hrlim⟩ := hQ.connectivityAmbient.exists_isLimitDiagram K p
-      refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨r, hr⟩, ?_⟩
-      rwa [isInfinityLimit_iff_isLimitDiagram, Equiv.apply_symm_apply]
-    · obtain ⟨e, he⟩ := (isRepresentableRightFibration_pointOvercategory y).2
-      refine isLimitDiagram_comp_pullback_fst hL hq (adj'.isFinal_map he) ?_ c hc
-      have h := (isLimitDiagram_iff_of_areHomotopic
-        ((adj'.areHomotopic_counit hR').comp_left (SSet.const e))).2
-          (by rw [Category.comp_id]; exact (isFinal_iff_constCone e).1 he)
-      rw [SSet.const_comp] at h
-      exact (isFinal_iff_constCone _).2 h
+    have hQ := (LeftExactInfinityCategories.admitsFiniteLimits_iff_of_categoricalEquivalences
+      hF).1 (PresheafAmbient.admitsFiniteColimits_op_presheaves.{u, v} S)
+    refine (isLeftExact_iff_preservesFiniteLimitDiagrams hQ _).2 fun K _ c hc ↦ ?_
+    obtain ⟨e, he⟩ := (isRepresentableRightFibration_pointOvercategory y).2
+    refine isLimitDiagram_comp_pullback_fst hL hq (adj'.isFinal_map he) ?_ c hc
+    have h := (isLimitDiagram_iff_of_areHomotopic
+      ((adj'.areHomotopic_counit hR').comp_left (SSet.const e))).2
+        (by rw [Category.comp_id]; exact (isFinal_iff_constCone e).1 he)
+    rw [SSet.const_comp] at h
+    exact (isFinal_iff_constCone _).2 h
   · -- Accessibility.
     have h₁ : IsColimitDiagram ((c ≫ R') ≫ pullback.snd q L) := by
       refine (congrArg IsColimitDiagram (Category.assoc c R' (pullback.snd q L))).mpr
@@ -289,28 +284,36 @@ private theorem isInfinityTopos_slice_of_mono {X : SSet.{u + 1}} (hX : IsInfinit
 
 /-- **HTT Proposition 6.3.5.1(1).** Let `X` be an ∞-topos and let `y` be an object of `X`. Then the
 slice `X_{/y}` is an ∞-topos. -/
-theorem isInfinityTopos_simplicialOvercategory {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) (y : X _⦋0⦌) :
-    IsInfinityTopos.{u, u + 1}
-      (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)) := by
+theorem isInfinityTopos_simplicialOvercategory_anyUniverse {X : SSet.{max (u + 1) v}}
+    (hX : IsInfinityTopos.{u, v} X) (y : X _⦋0⦌) :
+    IsInfinityTopos.{u, v}
+      (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{max (u + 1) v}) ⟶ X)) := by
   have := hX.quasicategory_ambient
   obtain ⟨C, _, L, R, adj, hR, -⟩ := id hX
   -- Replace `X` by a full subcategory of presheaves, whose comma categories are small.
-  let D : SSet.{u + 1} := essentialImageSubcategory R
+  let D : SSet.{max (u + 1) v} := essentialImageSubcategory R
   have : D.Quasicategory := fullSubcategory_quasicategory _
   let ρ : X ⟶ D := toEssentialImage R
   have hρ : categoricalEquivalences ρ := categoricalEquivalences_toEssentialImage hR
   have h := isInfinityTopos_slice_of_mono (hX.of_categoricalEquivalences hρ)
     (essentialImageSubcategory R).ι (ρ.app (Opposite.op ⦋0⦌) y)
   have he := categoricalEquivalences_simplicialOvercategoryPostcomp
-    (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X) ρ hρ
+    (SSet.const y : (Δ[0] : SSet.{max (u + 1) v}) ⟶ X) ρ hρ
   rw [← SSet.const_comp] at h
-  have := quasicategory_simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)
-  have := quasicategory_simplicialOvercategory ((SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X) ≫ ρ)
+  have := quasicategory_simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{max (u + 1) v}) ⟶ X)
+  have := quasicategory_simplicialOvercategory ((SSet.const y : (Δ[0] : SSet.{max (u + 1) v}) ⟶ X) ≫ ρ)
   obtain ⟨s, h₁, h₂⟩ := exists_homotopyInverse he
   exact h.of_categoricalEquivalences ((categoricalEquivalences_iff_exists_inverse s).2 ⟨_,
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₂,
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₁⟩)
+
+
+/-- The point slice of an ∞-topos in the minimal ambient universe is an ∞-topos. -/
+theorem isInfinityTopos_simplicialOvercategory {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) (y : X _⦋0⦌) :
+    IsInfinityTopos.{u, u + 1}
+      (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)) :=
+  isInfinityTopos_simplicialOvercategory_anyUniverse hX y
 
 end
 

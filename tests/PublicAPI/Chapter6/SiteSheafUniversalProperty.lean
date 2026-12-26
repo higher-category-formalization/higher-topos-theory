@@ -6,6 +6,7 @@ open HigherToposTheory
 
 -- SiteSheafUniversalProperty (HTT Proposition 6.2.3.20)
 example : List Lean.Name := [
+  ``SiteSheafUniversalProperty.hasColimitDescent,
   ``SiteSheafUniversalProperty.giraud,
   ``SiteSheafUniversalProperty.sheaves,
   ``SiteSheafUniversalProperty.sheavesIso,

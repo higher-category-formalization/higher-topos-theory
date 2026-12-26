@@ -20,7 +20,8 @@ of geometric morphisms, the full subcategory `geometricMorphisms Y X` of `Fun(Y,
 - `isPullback_geometricMorphisms_sheavesOnSite`: the functor `Fun_*(Y, -)` carries the square of
   `Shv(C)`, `P(C)`, `Shv(N(hC))` and `P(N(hC))` to a strict pullback square. This formulation needs
   that `Shv(C)` and `Shv(N(hC))` are ∞-topoi with geometric inclusions, which is HTT Proposition
-  6.2.2.7. It is a hypothesis (`IsSheafTopos`).
+  6.2.2.7. The theorem `sheafTopos` in `Chapter7/HomotopyCategorySheavesRTop.lean` supplies
+  this hypothesis (`IsSheafTopos`) for both sites.
 -/
 
 public section
