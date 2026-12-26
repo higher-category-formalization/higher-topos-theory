@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter5.SingularDiskAttachment
+import HigherToposTheory.Chapter5.SimplicialDiskGenerators
 
 /-!
 # Two realized intervals attached along their endpoints
@@ -53,5 +54,20 @@ example :
         RelativeDiskAttachment.singularComparison intervalDisks =
       RelativeDiskAttachment.characteristicSingularPairMap intervalDisks (ULift.up false) :=
   RelativeDiskAttachment.simplicialCellPair_singularComparison intervalDisks (ULift.up false)
+
+example :
+    RelativeDiskAttachment.cellNewSimplexEquiv intervalDisks (ULift.up true) ≠
+      RelativeDiskAttachment.cellNewSimplexEquiv intervalDisks (ULift.up false) :=
+  fun h ↦ Bool.noConfusion (congrArg ULift.down
+    ((RelativeDiskAttachment.cellNewSimplexEquiv intervalDisks).injective h))
+
+example (R : AddCommGrpCat.{u}) :
+    (simplexDiskPair.{u} 1).normalizedRelativeGenerator R (RelativeDiskAttachment.diskNewSimplex 1) ≫
+        (SSetPair.normalizedRelativeMap R
+          (RelativeDiskAttachment.simplicialCellPair intervalDisks (ULift.up false))).f 1 =
+      (RelativeDiskAttachment.simplicialAttachmentPair intervalDisks).normalizedRelativeGenerator R
+        (RelativeDiskAttachment.cellNewSimplex intervalDisks (ULift.up false)) :=
+  SSetPair.normalizedRelativeGenerator_map R _ _ _
+    (RelativeDiskAttachment.simplicialCellPair_top intervalDisks (ULift.up false))
 
 end HigherToposTheory
