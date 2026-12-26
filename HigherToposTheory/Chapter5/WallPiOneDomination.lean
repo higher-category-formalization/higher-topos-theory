@@ -214,7 +214,8 @@ theorem exists_finite_connected_subcomplex_realization_homotopySection (X : KanC
         ((toTop.map_comp _ _).symm.trans (congrArg toTop.map (Subcomplex.toRange_ι f))) (t z)
     exact he.symm ▸ ht
 
-private theorem exists_realizedVertex_path {A : SSet.{u}} (a : toTop.obj A) :
+/-- Every point of a simplicial realization is joined to a realized vertex. -/
+public theorem exists_realizedVertex_path {A : SSet.{u}} (a : toTop.obj A) :
     ∃ v : A _⦋0⦌, Nonempty (Path (realizedVertex v) a) := by
   let e := realizationComponentEquiv A
   obtain ⟨v, hv⟩ := π₀.mk_surjective (e.symm (ZerothHomotopy.mk a))

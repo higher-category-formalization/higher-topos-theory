@@ -2,11 +2,13 @@ module
 
 public import HigherToposTheory.Chapter5.CompactSpacesFiniteRetracts
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
+public import Mathlib.AlgebraicTopology.SimplicialSet.FundamentalGroupoid.Basic
 
 import HigherToposTheory.Chapter5.DiskAttachmentFundamentalGroup
 import HigherToposTheory.Chapter5.FiniteFundamentalGroup
 import HigherToposTheory.Chapter5.FiniteKanFundamentalGroupModels
 import HigherToposTheory.Chapter5.FiniteNormalKernel
+import HigherToposTheory.Chapter5.FundamentalGroupHomotopy
 import HigherToposTheory.Chapter5.WallPiOneDomination
 import HigherToposTheory.Chapter5.WallPiOneKillRelator
 import HigherToposTheory.Chapter5.WallRelatorDisk
@@ -120,5 +122,25 @@ theorem exists_finite_piOneSource_of_isCompactObject (X : KanCat.{u})
   let := hconn
   let := fg_realizedFundamentalGroup (Y : SSet.{u}) y
   exact of_finite_domination x Y.ι (realizedVertex y) sectionπ hsectionπ s hs
+
+/-- The finite source can be based at a vertex, where the actual simplicial map induces
+a bijection on endomorphisms in the fundamental groupoid. The realized vertex image
+is joined to the prescribed point of the target. -/
+theorem exists_finite_simplicialPiOneSource_of_isCompactObject (X : KanCat.{u})
+    (hX : IsCompactObject.{u + 1, u} (spaces.ofKan X))
+    [PathConnectedSpace (toTop.obj X.obj)] (x : toTop.obj X.obj) :
+    ∃ K : SSet.{u}, K.Finite ∧ PathConnectedSpace (toTop.obj K) ∧
+      ∃ (f : K ⟶ X.obj) (b : K _⦋0⦌),
+        Nonempty (Path (toTop.map f (realizedVertex b)) x) ∧
+        Function.Bijective ((SSet.mapFundamentalGroupoid f).mapEnd
+          (SSet.FundamentalGroupoid.mk b)) ∧
+        ∃ s : C(toTop.obj X.obj, toTop.obj K),
+          ((toTop.map f).hom.comp s).Homotopic (ContinuousMap.id _) := by
+  obtain ⟨K, hK, hconn, f, k, ⟨q⟩, hf, s, hs⟩ :=
+    exists_finite_piOneSource_of_isCompactObject X hX x
+  obtain ⟨b, ⟨p⟩⟩ := WallPiOneDomination.exists_realizedVertex_path k
+  refine ⟨K, hK, hconn, f, b, ⟨(p.map (toTop.map f).hom.continuous).trans q⟩, ?_, s, hs⟩
+  exact (bijective_mapFundamentalGroupoid_mapEnd_iff_realized f b).2
+    ((fundamentalGroup_map_bijective_iff_of_path (toTop.map f).hom p).2 hf)
 
 end HigherToposTheory.WallPiOneAssembly
