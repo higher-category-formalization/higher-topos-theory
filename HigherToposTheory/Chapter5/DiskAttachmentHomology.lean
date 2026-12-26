@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.SingularDiskAttachment
 
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
+import Mathlib.LinearAlgebra.FreeModule.Basic
 
 /-!
 # Relative homology of a finite-model disk attachment
@@ -251,6 +252,37 @@ theorem exists_basis_integralSingularAttachmentHomology (hX : FiniteCellAssembly
       ((finsuppCoefficientsIso J H).hom (Finsupp.single j (orientation (ULift.up 1)))) = _
   rw [finsuppCoefficientsIso_single]
   exact hh
+
+/-- Outside the disk degree, a vanishing homology group of the old stage
+remains zero in the attachment. -/
+theorem isZero_singularHomology_attachment (hX : FiniteCellAssembly.Model X)
+    (R : AddCommGrpCat.{u}) (k : ℕ) (hk : k ≠ n)
+    (hOld : IsZero ((TopCat.toSSet.obj X).homology R k)) :
+    IsZero ((TopCat.toSSet.obj (attachment disks)).homology R k) := by
+  let P := singularSubsetPair (Set.range (oldIn disks))
+  let e := (SSet.homologyFunctor R k).mapIso (TopCat.toSSet.mapIso (oldInRangeIso disks))
+  have hLeft : IsZero (P.left.homology R k) := hOld.of_iso e.symm
+  exact (P.homology_exact₂ R k).isZero_of_both_isZero hLeft
+    (isZero_singularAttachmentHomology disks hX R k hk)
+
+/-- When the old stage has no homology in the disk degree, the attachment's
+absolute integral homology in that degree embeds into its free relative group.
+The result applies to the old-stage model used by the attachment construction. -/
+theorem integralSingularHomology_attachment_isTorsionFree_top (hX : FiniteCellAssembly.Model X)
+    (hOld : IsZero ((TopCat.toSSet.obj X).homology (AddCommGrpCat.of (ULift.{u} ℤ)) n)) :
+    Module.IsTorsionFree ℤ ((TopCat.toSSet.obj (attachment disks)).homology
+      (C := AddCommGrpCat.{u}) (AddCommGrpCat.of (ULift.{u} ℤ)) n) := by
+  let R := AddCommGrpCat.of (ULift.{u} ℤ)
+  let P := singularSubsetPair (Set.range (oldIn disks))
+  let e := (SSet.homologyFunctor R n).mapIso (TopCat.toSSet.mapIso (oldInRangeIso disks))
+  have hLeft : IsZero (P.left.homology R n) := hOld.of_iso e.symm
+  have hπ : Mono (P.homologyπ R n) :=
+    (P.homology_exact₂ R n).mono_g (hLeft.eq_of_src _ _)
+  let orientation := (diskTopHomologyIso n R).addCommGroupIsoToAddEquiv
+  obtain ⟨b, _⟩ := exists_basis_integralSingularAttachmentHomology disks hX orientation
+  have : Module.Free ℤ (P.homology (C := AddCommGrpCat.{u}) R n) := Module.Free.of_basis b
+  exact Function.Injective.moduleIsTorsionFree (P.homologyπ R n).hom.toIntLinearMap
+    ((AddCommGrpCat.mono_iff_injective _).1 hπ) (map_smul _)
 
 end
 
