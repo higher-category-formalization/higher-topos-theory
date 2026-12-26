@@ -73,7 +73,7 @@ morphism `w ⟶ v` of `EM_{n+2}(C)`. By naturality it is a homomorphism for the 
 well, and the two structures agree by the Eckmann-Hilton argument (`isMonHom_of_natural`).
 
 For `n = 1` the multiplication is not a homomorphism, and this argument does not apply. The
-comparison for `π₁` is not proved here.
+comparison for `π₁` is in `HigherToposTheory.Chapter7.HomotopyGroupGrp`.
 
 The cartesian monoidal structures on the homotopy categories, and the monoidal structures on the
 functors which preserve finite products, are parameters. They exist by

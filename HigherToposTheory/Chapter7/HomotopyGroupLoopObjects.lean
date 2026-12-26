@@ -101,7 +101,8 @@ by `HigherToposTheory.Chapter7.SphereComultiplication` it is the group structure
 `HigherToposTheory.Chapter7.SphereHomotopyGroupObjects`, which comes from the simplicial homotopy
 groups of the spaces of morphisms. The other one, `loopGroupObject`, comes from the Čech nerve. For
 `n ≥ 2` the two are compared on Eilenberg-MacLane objects in
-`HigherToposTheory.Chapter7.HomotopyGroupCommGrp`. For `n = 1` they are not compared.
+`HigherToposTheory.Chapter7.HomotopyGroupCommGrp`, and for `n = 1` in
+`HigherToposTheory.Chapter7.HomotopyGroupGrp`.
 
 The input on truncations is that a morphism from a final object to a `k`-truncated object is
 `(k - 1)`-truncated (`isTruncatedMorphism_sub_one_of_isFinal`), so loops lower the truncation degree

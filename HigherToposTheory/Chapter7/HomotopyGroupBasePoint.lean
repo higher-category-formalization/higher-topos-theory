@@ -59,7 +59,8 @@ with the functor `π₀`.
   from `EM_0(X)` to the nerve of the category of pointed objects of `Disc X`.
 
 The group structures of `πₙ(x)` and of `Ωⁿ x` are compared for `n ≥ 2`, on Eilenberg-MacLane objects,
-in `HigherToposTheory.Chapter7.HomotopyGroupCommGrp`. For `n = 1` they are not compared.
+in `HigherToposTheory.Chapter7.HomotopyGroupCommGrp`, and for `n = 1` in
+`HigherToposTheory.Chapter7.HomotopyGroupGrp`.
 
 ## The proof
 

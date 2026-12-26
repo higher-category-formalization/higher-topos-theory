@@ -51,7 +51,7 @@ of the object `x` of `Fun(EM_{n+2}(X), X)`. The values of the pullback in `Fun(E
 identified with the pullbacks of the values `t(v)` by any natural isomorphism `θ` between the two
 functors on the slice.
 
-The case `n = 1`, clause (2), is not treated.
+The case `n = 1`, clause (2), is in `HigherToposTheory.Chapter7.HomotopyGroupGrpNatural`.
 -/
 
 public section
