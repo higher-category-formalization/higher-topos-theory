@@ -916,6 +916,16 @@ noncomputable def wallEulerChar (C : ChainComplex (ModuleCat.{u} R) ℕ) (N : �
     [∀ n, Module.Finite R (C.X n)] [∀ n, Module.Projective R (C.X n)] : ReducedK0 R :=
   ∑ i : Fin N, (-1 : ℤ) ^ (i : ℕ) • ReducedK0.ofModule R (C.X i)
 
+/-- Extending the sum by one degree adds that term's signed projective class. -/
+theorem wallEulerChar_succ (C : ChainComplex (ModuleCat.{u} R) ℕ) (n : ℕ)
+    [∀ i, Module.Finite R (C.X i)] [∀ i, Module.Projective R (C.X i)] :
+    wallEulerChar C (n + 1) =
+      wallEulerChar C n + (-1 : ℤ) ^ n • ReducedK0.ofModule R (C.X n) := by
+  unfold wallEulerChar
+  rw [Fin.sum_univ_eq_sum_range (fun i ↦ (-1 : ℤ) ^ i • ReducedK0.ofModule R (C.X i)),
+    Fin.sum_univ_eq_sum_range (fun i ↦ (-1 : ℤ) ^ i • ReducedK0.ofModule R (C.X i)),
+    Finset.sum_range_succ]
+
 /-- `wallEulerChar` is independent of the bound `N` once `C.X n` is trivial for all `n ≥ N`. -/
 theorem wallEulerChar_eq_of_ge (C : ChainComplex (ModuleCat.{u} R) ℕ) {N M : ℕ}
     [∀ n, Module.Finite R (C.X n)] [∀ n, Module.Projective R (C.X n)]
@@ -929,14 +939,47 @@ theorem wallEulerChar_eq_of_ge (C : ChainComplex (ModuleCat.{u} R) ℕ) {N M : �
   have : Subsingleton (C.X k) := hN k hge
   rw [ReducedK0.ofModule_eq_zero_of_subsingleton, smul_zero]
 
+/-- A sequence of classes with target term in degree zero and a shifted source summand
+in positive degrees has alternating sum equal to the target Euler class minus the source
+Euler class. -/
+theorem alternatingSum_eq_wallEulerChar_sub
+    (C P : ChainComplex (ModuleCat.{u} R) ℕ) (N : ℕ)
+    [∀ n, Module.Finite R (C.X n)] [∀ n, Module.Projective R (C.X n)]
+    [∀ n, Module.Finite R (P.X n)] [∀ n, Module.Projective R (P.X n)]
+    (termClass : ℕ → ReducedK0 R)
+    (hzero : termClass 0 = ReducedK0.ofModule R (P.X 0))
+    (hsucc : ∀ n, termClass (n + 1) = ReducedK0.ofModule R (C.X n) +
+      ReducedK0.ofModule R (P.X (n + 1))) :
+    (∑ i : Fin (N + 1), (-1 : ℤ) ^ (i : ℕ) • termClass i) =
+      wallEulerChar P (N + 1) - wallEulerChar C N := by
+  unfold wallEulerChar
+  rw [Fin.sum_univ_succ (n := N), Fin.sum_univ_succ (n := N)]
+  simp only [Fin.val_zero, pow_zero, one_zsmul, Fin.val_succ, hzero, hsucc,
+    smul_add, Finset.sum_add_distrib]
+  have hCterm :
+      (∑ x : Fin N, (-1 : ℤ) ^ ((x : ℕ) + 1) • ReducedK0.ofModule R (C.X x)) =
+        -(∑ x : Fin N, (-1 : ℤ) ^ (x : ℕ) • ReducedK0.ofModule R (C.X x)) := by
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [pow_succ, mul_neg_one, neg_zsmul]
+  rw [hCterm]
+  abel
+
+/-- The Wall Euler characteristic vanishes when the terms below the summation bound are free. -/
+theorem wallEulerChar_eq_zero_of_free_below (C : ChainComplex (ModuleCat.{u} R) ℕ) (N : ℕ)
+    [∀ n, Module.Finite R (C.X n)] [∀ n, Module.Projective R (C.X n)]
+    (hfree : ∀ n < N, Module.Free R (C.X n)) : wallEulerChar C N = 0 := by
+  unfold wallEulerChar
+  exact Finset.sum_eq_zero fun i _ => by
+    let := hfree i i.isLt
+    rw [ReducedK0.ofModule_eq_zero_of_free, smul_zero]
+
 /-- The Wall Euler characteristic of a bounded chain complex of finitely generated free
 `R`-modules vanishes. -/
 theorem wallEulerChar_eq_zero_of_free (C : ChainComplex (ModuleCat.{u} R) ℕ) (N : ℕ)
     [∀ n, Module.Finite R (C.X n)] [∀ n, Module.Free R (C.X n)] :
-    wallEulerChar C N = 0 := by
-  unfold wallEulerChar
-  exact Finset.sum_eq_zero fun i _ ↦ by
-    rw [ReducedK0.ofModule_eq_zero_of_free, smul_zero]
+    wallEulerChar C N = 0 :=
+  wallEulerChar_eq_zero_of_free_below C N fun _ _ => inferInstance
 
 /-- Elementary exactness of a sequence of `R`-modules: a bounded exact sequence of finitely
 generated projective `R`-modules has vanishing alternating sum in `K̃₀(R)`. -/
@@ -1373,18 +1416,9 @@ theorem wallEulerChar_eq_of_quasiIso {C D : ChainComplex (ModuleCat.{u} R) ℕ}
   have hsplit :
       (∑ i : Fin (N + 1), (-1 : ℤ) ^ (i : ℕ) • ReducedK0.ofModule R (M i)) =
         wallEulerChar D (N + 1) - wallEulerChar C N := by
-    unfold wallEulerChar
-    rw [Fin.sum_univ_succ (n := N), Fin.sum_univ_succ (n := N)]
-    simp only [Fin.val_zero, pow_zero, one_zsmul, Fin.val_succ, M,
-      ReducedK0.ofModule_prod, smul_add, Finset.sum_add_distrib]
-    have hCterm :
-        (∑ x : Fin N, (-1 : ℤ) ^ ((x : ℕ) + 1) • ReducedK0.ofModule R (C.X x)) =
-          -(∑ x : Fin N, (-1 : ℤ) ^ (x : ℕ) • ReducedK0.ofModule R (C.X x)) := by
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun x _ ↦ ?_
-      rw [pow_succ, mul_neg_one, neg_zsmul]
-    rw [hCterm]
-    abel
+    apply alternatingSum_eq_wallEulerChar_sub C D N (fun n ↦ ReducedK0.ofModule R (M n)) rfl
+    intro n
+    exact ReducedK0.ofModule_prod (C.X n) (D.X (n + 1))
   rw [hsplit, ← wallEulerChar_eq_of_ge D (Nat.le_succ N) hD, sub_eq_zero] at hcone
   exact hcone.symm
 
