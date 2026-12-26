@@ -47,6 +47,23 @@ theorem swap_moves_far_lift :
   have he : Equiv.swap (0 : Fin 2) 1 * (1 : C₂) = 1 := hleft.symm.trans (hp.trans hright)
   exact (by decide : Equiv.swap (0 : Fin 2) 1 * (1 : C₂) ≠ 1) he
 
+/-- The two distinct lifts above the far endpoint project to the same vertex of the
+actual original mapping cylinder. -/
+theorem swap_preserves_far_vertex :
+    (cylInr (map near classifying) ≫
+      mappingCylinderDeck near classifying (Equiv.swap (0 : Fin 2) 1) ≫
+      mappingCylinderProjection near classifying).app (op ⦋0⦌) farLift =
+      (cylInr (map near classifying) ≫
+        mappingCylinderProjection near classifying).app (op ⦋0⦌) farLift := by
+  have h :
+      cylInr (map near classifying) ≫
+        mappingCylinderDeck near classifying (Equiv.swap (0 : Fin 2) 1) ≫
+        mappingCylinderProjection near classifying =
+        cylInr (map near classifying) ≫ mappingCylinderProjection near classifying := by
+    rw [← Category.assoc, cylInr_mappingCylinderDeck, Category.assoc,
+      cylInr_mappingCylinderProjection, ← Category.assoc, mulLeft_projection]
+  exact congrArg (fun k ↦ k.app (op ⦋0⦌) farLift) h
+
 end
 
 end HigherToposTheory.Examples.SimplicialCoverMappingCylinder

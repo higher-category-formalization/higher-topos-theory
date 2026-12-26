@@ -46,6 +46,24 @@ lemma mulLeft_mapOver {A B : SSet.{u}} (f : A ⟶ B)
   ext n ⟨s, x⟩
   rfl
 
+/-- The projection of the explicit cover to the original simplicial set. -/
+def projection {A : SSet.{u}} (α : A ⟶ BG G) : simplicialCover α ⟶ A where
+  app _ := TypeCat.ofHom Prod.fst
+  naturality _ _ _ := rfl
+
+@[reassoc]
+theorem mapOver_projection {A B : SSet.{u}} (f : A ⟶ B)
+    {α : A ⟶ BG G} {β : B ⟶ BG G} (h : f ≫ β = α) :
+    mapOver f h ≫ projection β = projection α ≫ f := by
+  ext n ⟨s, x⟩
+  rfl
+
+@[reassoc (attr := simp)]
+theorem mulLeft_projection {A : SSet.{u}} (α : A ⟶ BG G) (g : G) :
+    mulLeft α g ≫ projection α = projection α := by
+  ext n ⟨s, x⟩
+  rfl
+
 /-- Pulling the classifying map back along the first projection places the second factor
 outside the cover, with its simplicial operators unchanged. -/
 def productIso {A : SSet.{u}} (T : SSet.{u}) (α : A ⟶ BG G) :
@@ -266,6 +284,72 @@ def singularPairIsoLiftedCylinderRange :
       singularSubsetPair (RealizedMappingCylinder.sourceSubspace (map f α)) :=
   realizationSingularPair.mapIso (mappingCylinderPairIso f α) ≪≫
     RealizedMappingCylinder.singularPairIsoSubspace (map f α)
+
+private lemma prismProjection_ι₀ :
+    SSet.ι₀ ≫ (projection (f ≫ α) ▷ (Δ[1] : SSet.{u})) =
+      projection (f ≫ α) ≫ SSet.ι₀ := by
+  ext n ⟨s, x⟩ <;> rfl
+
+private lemma prismProjection_ι₁ :
+    SSet.ι₁ ≫ (projection (f ≫ α) ▷ (Δ[1] : SSet.{u})) =
+      projection (f ≫ α) ≫ SSet.ι₁ := by
+  ext n ⟨s, x⟩ <;> rfl
+
+/-- Forget the lift on both parts of the cylinder of the lifted map. -/
+def mappingCylinderProjection : mappingCylinder (map f α) ⟶ mappingCylinder f :=
+  (mappingCylinder_isPushout (map f α)).desc
+    ((projection (f ≫ α) ▷ (Δ[1] : SSet.{u})) ≫ cylInl f)
+    (projection α ≫ cylInr f) (by
+      rw [← Category.assoc, prismProjection_ι₁, Category.assoc, (mappingCylinder_isPushout f).w,
+        ← Category.assoc]
+      rfl)
+
+@[reassoc (attr := simp)]
+theorem cylInl_mappingCylinderProjection :
+    cylInl (map f α) ≫ mappingCylinderProjection f α =
+      (projection (f ≫ α) ▷ (Δ[1] : SSet.{u})) ≫ cylInl f :=
+  (mappingCylinder_isPushout (map f α)).inl_desc ..
+
+@[reassoc (attr := simp)]
+theorem cylInr_mappingCylinderProjection :
+    cylInr (map f α) ≫ mappingCylinderProjection f α = projection α ≫ cylInr f :=
+  (mappingCylinder_isPushout (map f α)).inr_desc ..
+
+/-- Forgetting the lift on the time-zero source agrees with its original cover projection. -/
+@[reassoc (attr := simp)]
+theorem cylLeft_mappingCylinderProjection :
+    cylLeft (map f α) ≫ mappingCylinderProjection f α = projection (f ≫ α) ≫ cylLeft f := by
+  rw [← ι₀_comp_cylInl, Category.assoc, cylInl_mappingCylinderProjection,
+    ← Category.assoc, prismProjection_ι₀, Category.assoc, ι₀_comp_cylInl]
+
+private lemma productIso_projection :
+    (productIso Δ[1] (f ≫ α)).hom ≫ (projection (f ≫ α) ▷ (Δ[1] : SSet.{u})) =
+      projection (fst A Δ[1] ≫ (f ≫ α)) := rfl
+
+/-- The comparison with the lifted cylinder is over the original mapping cylinder. -/
+theorem mappingCylinderIso_projection :
+    (mappingCylinderIso f α).hom ≫ mappingCylinderProjection f α =
+      projection (cylProj f ≫ α) := by
+  apply (cylinder_isPushout f α).hom_ext
+  · let i := mapOver (cylInl f) (cylinderInl_over f α)
+    have h := mapOver_inl_mappingCylinderIso_hom f α
+    calc
+      i ≫ (mappingCylinderIso f α).hom ≫ mappingCylinderProjection f α =
+          (productIso Δ[1] (f ≫ α)).hom ≫ cylInl (map f α) ≫
+            mappingCylinderProjection f α := by
+        simpa only [Category.assoc] using congrArg (· ≫ mappingCylinderProjection f α) h
+      _ = projection (fst A Δ[1] ≫ (f ≫ α)) ≫ cylInl f := by
+        rw [cylInl_mappingCylinderProjection]
+        simpa only [Category.assoc] using congrArg (· ≫ cylInl f) (productIso_projection f α)
+      _ = i ≫ projection (cylProj f ≫ α) := (mapOver_projection _ _).symm
+  · let j := mapOver (cylInr f) (cylinderInr_over f α)
+    have h := mapOver_inr_mappingCylinderIso_hom f α
+    calc
+      j ≫ (mappingCylinderIso f α).hom ≫ mappingCylinderProjection f α =
+          cylInr (map f α) ≫ mappingCylinderProjection f α := by
+        simpa only [Category.assoc] using congrArg (· ≫ mappingCylinderProjection f α) h
+      _ = projection α ≫ cylInr f := cylInr_mappingCylinderProjection f α
+      _ = j ≫ projection (cylProj f ≫ α) := (mapOver_projection _ _).symm
 
 end
 
