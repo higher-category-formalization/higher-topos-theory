@@ -6,6 +6,7 @@ import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
 import HigherToposTheory.Chapter1.ReedyStructureData
 import HigherToposTheory.Chapter1.SpacesComponents
 import Mathlib.CategoryTheory.ComposableArrows.Basic
+import Mathlib.CategoryTheory.Yoneda
 
 /-!
 A nonconstant walking span can be strictified from its original simplicial
@@ -15,7 +16,9 @@ terminal replacement on the constructed strict output.
 
 open CategoryTheory Limits HomotopicalAlgebra MonoidalClosed MorphismProperty SSet
 open HigherToposTheory HigherToposTheory.OrdinaryCofibrantStrictification
+open HigherToposTheory.CoherentDiagramComparison (WalkingIdem)
 open HigherToposTheory.OriginalOrdinaryStrictification
+open LeanFormalizations.Quasicategories (WalkingIdempotentEnd)
 
 namespace HigherToposTheory.Examples.OriginalOrdinaryStrictification
 
@@ -79,6 +82,31 @@ theorem walkingArrow_has_strictRepresentative :
   have hR : (ReedyCategory.ofWellFoundedGT (Fin 2)).HasTrivialEndomorphisms :=
     ⟨fun _ _ ↦ Subsingleton.elim _ _, fun _ _ ↦ Subsingleton.elim _ _⟩
   exact ⟨exists_strict_of_reedy hR modelCompatible _, two_not_iso_point⟩
+
+private abbrev idemObject : WalkingIdem.{0} := PUnit.unit
+
+private abbrev idemEdge : idemObject ⟶ idemObject := ULift.up WalkingIdempotentEnd.idempotent
+
+private abbrev idemDiagram : WalkingIdem.{0} ⥤ SSet.{0} :=
+  coyoneda.obj (Opposite.op idemObject) ⋙ SimplicialObject.const (Type 0)
+
+private theorem idemBifibrantValues (j : WalkingIdem.{0}) :
+    IsCofibrant (idemDiagram.obj j) ∧ IsFibrant (idemDiagram.obj j) :=
+  ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance,
+    (inferInstance : IsFibrant ((SimplicialObject.const (Type 0)).obj (idemObject ⟶ j)))⟩
+
+/-- The discrete representable of the walking idempotent has a strict representative
+in the original bifibrant nerve. Its idempotent acts nontrivially on the identity. -/
+theorem walkingIdem_has_strictRepresentative :
+    (∃ (G : WalkingIdem.{0} ⥤ SSet.{0}) (hG : ∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j)),
+      AreHomotopic (bifibrantDiagramNerve (pointwiseBifibrantDiagram idemDiagram idemBifibrantValues))
+        (bifibrantDiagramNerve (pointwiseBifibrantDiagram G hG))) ∧
+      idemDiagram.map idemEdge ≠ 𝟙 (idemDiagram.obj idemObject) := by
+  refine ⟨exists_strict_of_walkingIdem modelCompatible _, fun h ↦ ?_⟩
+  have hEdge := congrArg
+    (fun f : idemDiagram.obj idemObject ⟶ idemDiagram.obj idemObject ↦
+      f.app (Opposite.op (SimplexCategory.mk 0)) (𝟙 idemObject)) h
+  exact (by decide : WalkingIdempotentEnd.idempotent ≠ .identity) (congrArg ULift.down hEdge)
 
 private theorem compatibleReplacement (b : Bool) :
     HasCompatibleReplacement (cofibrantStrictification modelCompatible (original b)) := by
