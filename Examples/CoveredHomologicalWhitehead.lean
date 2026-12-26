@@ -9,7 +9,8 @@ import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
 /-!
 The lifted initial vertex inclusion into the interval is a weak equivalence.
-The lifted terminal vertex is outside its image.
+The lifted terminal vertex is outside its image. The same map also satisfies
+the covered mapping-cylinder criterion.
 -/
 
 open CategoryTheory Limits HomologicalComplex Opposite SSet
@@ -64,6 +65,28 @@ theorem liftedEndpoint :
     rw [show endpoint = SSet.const (stdSimplex.obj₀Equiv.symm 0) from
       stdSimplex.δ_one_eq_const] at hx
     exact (by decide : (0 : Fin 2) ≠ 1) (stdSimplex.obj₀Equiv.symm.injective hx)
+
+private theorem liftedEndpoint_cylinder_zero (n : ℕ) :
+    IsZero ((coveredAttachmentPair (mappingCylinderPair endpoint) (cylProj endpoint ≫ α)).homology
+      (AddCommGrpCat.of (ULift.{0} ℤ)) n) := by
+  let R := AddCommGrpCat.of (ULift.{0} ℤ)
+  have : QuasiIso (SSet.chainComplexMap (simplicialCover.map endpoint α) R) :=
+    liftedEndpoint_quasiIso
+  have h := isZero_mappingCylinderPair_homology (simplicialCover.map endpoint α) R
+    (fun k ↦ (quasiIsoAt_iff_isIso_homologyMap _ k).1 inferInstance) n
+  exact h.of_iso ((SSetPair.homologyFunctor R n).mapIso (coveredMappingCylinderPairIso endpoint α))
+
+/-- The covered cylinder criterion applies even though the lifted endpoint map
+misses a vertex. -/
+theorem liftedEndpoint_fromCylinder :
+    simplicialGeometricWeakEquivalences (simplicialCover.map endpoint α) ∧
+      ¬ Function.Surjective ((simplicialCover.map endpoint α).app (op ⦋0⦌)) := by
+  refine ⟨coveredMap_geometricWeakEquivalence_of_isZero_cylinderHomology endpoint α
+    (simplyConnectedCover 0 _) (simplyConnectedCover 1 _) liftedEndpoint_cylinder_zero, ?_⟩
+  obtain ⟨v, hv⟩ := liftedEndpoint.2
+  rintro hs
+  obtain ⟨x, hx⟩ := hs v
+  exact hv x hx
 
 end
 end HigherToposTheory.Examples.CoveredHomologicalWhitehead
