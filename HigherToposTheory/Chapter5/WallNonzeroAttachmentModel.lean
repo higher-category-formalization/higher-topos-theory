@@ -27,18 +27,18 @@ namespace HigherToposTheory
 
 universe u v
 
-/-- Attaching a finite free stalk in degree `m` to a finite free complex supported through
-`m` gives a cone with finite free terms supported through `m + 1`. -/
-theorem homotopyCofiber_single_finiteFreeTerms
+/-- Attaching a finite free stalk in degree `m` to a finite free complex that is zero
+from degree `N` gives a finite free cone that is zero from degree `max (m + 2) N`. -/
+theorem homotopyCofiber_single_finiteFreeTerms_of_bound
     {R : Type u} [Ring R] {F : ModuleCat.{v} R} [Module.Finite R F] [Module.Free R F]
-    {P : ChainComplex (ModuleCat.{v} R) ℕ} {m : ℕ}
+    {P : ChainComplex (ModuleCat.{v} R) ℕ} {m N : ℕ}
     (a : (single _ (ComplexShape.down ℕ) m).obj F ⟶ P)
     (hPFin : ∀ n, Module.Finite R (P.X n))
     (hPFree : ∀ n, Module.Free R (P.X n))
-    (hPBound : ∀ n ≥ m + 1, Subsingleton (P.X n)) :
+    (hPBound : ∀ n ≥ N, Subsingleton (P.X n)) :
     (∀ n, Module.Finite R ((homotopyCofiber a).X n)) ∧
       (∀ n, Module.Free R ((homotopyCofiber a).X n)) ∧
-      (∀ n ≥ m + 2, Subsingleton ((homotopyCofiber a).X n)) := by
+      (∀ n ≥ max (m + 2) N, Subsingleton ((homotopyCofiber a).X n)) := by
   let S := (single (ModuleCat.{v} R) (ComplexShape.down ℕ) m).obj F
   have hSZero (n : ℕ) (hn : n ≠ m) : Subsingleton (S.X n) :=
     ModuleCat.subsingleton_of_isZero (isZero_single_obj_X _ m F n hn)
@@ -56,9 +56,9 @@ theorem homotopyCofiber_single_finiteFreeTerms
     let := hPFree n
     infer_instance
   obtain ⟨hFin, _, hBound⟩ :=
-    homotopyCofiber_finiteProjectiveTerms a (m + 1) (m + 1) (fun n => (hSTerms n).1)
+    homotopyCofiber_finiteProjectiveTerms a (m + 1) N (fun n => (hSTerms n).1)
       hSProj (fun n hn => hSZero n (by omega)) hPFin hPProj hPBound
-  refine ⟨hFin, ?_, fun n hn => hBound n (max_le hn (by omega))⟩
+  refine ⟨hFin, ?_, hBound⟩
   intro n
   cases n with
   | zero =>
@@ -73,6 +73,21 @@ theorem homotopyCofiber_single_finiteFreeTerms
       let := (hSTerms n).2
       let := hPFree (n + 1)
       exact Module.Free.of_equiv e.toLinearEquiv.symm
+
+/-- Attaching a finite free stalk in degree `m` to a finite free complex supported through
+`m` gives a cone with finite free terms supported through `m + 1`. -/
+theorem homotopyCofiber_single_finiteFreeTerms
+    {R : Type u} [Ring R] {F : ModuleCat.{v} R} [Module.Finite R F] [Module.Free R F]
+    {P : ChainComplex (ModuleCat.{v} R) ℕ} {m : ℕ}
+    (a : (single _ (ComplexShape.down ℕ) m).obj F ⟶ P)
+    (hPFin : ∀ n, Module.Finite R (P.X n))
+    (hPFree : ∀ n, Module.Free R (P.X n))
+    (hPBound : ∀ n ≥ m + 1, Subsingleton (P.X n)) :
+    (∀ n, Module.Finite R ((homotopyCofiber a).X n)) ∧
+      (∀ n, Module.Free R ((homotopyCofiber a).X n)) ∧
+      (∀ n ≥ m + 2, Subsingleton ((homotopyCofiber a).X n)) := by
+  simpa only [max_eq_left (show m + 1 ≤ m + 2 by omega)] using
+    homotopyCofiber_single_finiteFreeTerms_of_bound a hPFin hPFree hPBound
 
 /-- Given a chain presentation of the new stage by the actual attaching map `a`, transport
 that presentation along a finite free model of the old stage. The forward equivalence
