@@ -134,23 +134,28 @@ theorem simplicialCellPair_singularComparison (j : J) :
     rw [MorphismProperty.Arrow.w, MorphismProperty.Arrow.w, hr]
   · exact hr
 
+/-- The simplicial attachment maps to the singular set of the realized attachment
+by a geometric weak equivalence. -/
+theorem geometricWeakEquivalence_singularComparison_right (hX : Model X) :
+    simplicialGeometricWeakEquivalences (singularComparison disks).right := by
+  obtain ⟨e, he⟩ := (AttachmentHomotopy.he_iff_nonempty_homotopyEquiv _).1
+    (realizeComparison_he disks hX)
+  change simplicialGeometricWeakEquivalences (sSetTopAdj.homEquiv _ _ (realizeComparison disks))
+  have heq : TopCat.ofHom e.toFun = realizeComparison disks := by
+    apply ConcreteCategory.hom_ext
+    exact DFunLike.congr_fun he
+  rw [← heq]
+  exact FiniteCWSimplicialModels.simplicialGeometricWeakEquivalences_of_homotopyEquiv e
+
 /-- For stages with a finite model, the comparison induces an isomorphism on relative
 simplicial homology with coefficients in any abelian group in the same universe. -/
 theorem isIso_homologyMap_singularComparison (hX : Model X) (R : AddCommGrpCat.{u}) (k : ℕ) :
     IsIso (SSetPair.homologyMap (singularComparison disks) R k) := by
-  obtain ⟨e, he⟩ := (AttachmentHomotopy.he_iff_nonempty_homotopyEquiv _).1
-    (realizeComparison_he disks hX)
   have hl : simplicialGeometricWeakEquivalences (singularComparison disks).left := by
     change simplicialGeometricWeakEquivalences (TopCat.toSSet.map (oldInRangeIso disks).hom)
     exact MorphismProperty.of_isIso _ _
-  have hr : simplicialGeometricWeakEquivalences (singularComparison disks).right := by
-    change simplicialGeometricWeakEquivalences (sSetTopAdj.homEquiv _ _ (realizeComparison disks))
-    have heq : TopCat.ofHom e.toFun = realizeComparison disks := by
-      apply ConcreteCategory.hom_ext
-      exact DFunLike.congr_fun he
-    rw [← heq]
-    exact FiniteCWSimplicialModels.simplicialGeometricWeakEquivalences_of_homotopyEquiv e
-  have := quasiIso_pairChainComplexMap_of_geometricWeakEquivalences R _ hl hr
+  have := quasiIso_pairChainComplexMap_of_geometricWeakEquivalences R _ hl
+    (geometricWeakEquivalence_singularComparison_right disks hX)
   exact (quasiIsoAt_iff_isIso_homologyMap _ k).1 inferInstance
 
 end

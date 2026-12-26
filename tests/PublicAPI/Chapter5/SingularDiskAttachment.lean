@@ -5,4 +5,5 @@ example : List Lean.Name :=
     ``HigherToposTheory.RelativeDiskAttachment.oldInRangeIso,
     ``HigherToposTheory.RelativeDiskAttachment.singularComparison,
     ``HigherToposTheory.RelativeDiskAttachment.simplicialCellPair_singularComparison,
+    ``HigherToposTheory.RelativeDiskAttachment.geometricWeakEquivalence_singularComparison_right,
     ``HigherToposTheory.RelativeDiskAttachment.isIso_homologyMap_singularComparison]

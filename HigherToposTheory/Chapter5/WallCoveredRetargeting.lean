@@ -104,6 +104,63 @@ theorem realizedClassifyingMap_projectedAttachment (β : TopCat.toSSet.obj (toTo
   rw [realizedClassifyingMap]
   rfl
 
+private theorem exists_projectedAttachmentRetargetingHomotopy {K : SSet.{u}}
+    (e : ContinuousMap.HomotopyEquiv (toTop.obj K) (attachment disks)) (g : K ⟶ B)
+    (hg : (toTop.map g).hom.Homotopic
+      ((extend disks ≫ RealizedMappingCylinder.projection f).hom.comp e.toFun)) :
+    let i := sSetTopAdj.homEquiv K (attachment disks) (TopCat.ofHom e.toFun)
+    Nonempty (SSet.Homotopy (g ≫ sSetTopAdj.unit.app B)
+      (i ≫ (TopCat.toSSet.map (extend disks) ≫
+        TopCat.toSSet.map (RealizedMappingCylinder.projection f)))) := by
+  let φ : toTop.obj K ⟶ attachment disks := TopCat.ofHom e.toFun
+  let cap := φ ≫ WallBoundary.projectedAttachmentMap disks
+  let extendToCyl : attachment disks ⟶ toTop.obj (mappingCylinder f) := extend disks
+  let project := RealizedMappingCylinder.projection f
+  let i := sSetTopAdj.homEquiv K (attachment disks) φ
+  have hAdj : sSetTopAdj.homEquiv K (toTop.obj B) cap =
+      i ≫ (TopCat.toSSet.map extendToCyl ≫ TopCat.toSSet.map project) := by
+    change sSetTopAdj.homEquiv K (toTop.obj B) (φ ≫ (extendToCyl ≫ project)) = _
+    rw [Adjunction.homEquiv_naturality_right, Functor.map_comp]
+  have hUnit : sSetTopAdj.homEquiv K (toTop.obj B) (toTop.map g) = g ≫ sSetTopAdj.unit.app B := by
+    rw [Adjunction.homEquiv_unit]
+    exact (sSetTopAdj.unit.naturality g).symm
+  have h := (homotopic_iff_singularAdjoint (toTop.map g) cap).1 hg
+  rw [hUnit, hAdj] at h
+  exact h
+
+/-- The normalized cover of a given geometric retargeting is chain homotopy
+equivalent to the normalized cover of the actual simplicial disk pushout.
+Both classifiers come from the same map on the singular set of the target. -/
+theorem exists_retargetedAttachmentCoverChainHomotopyEquiv
+    {K : SSet.{u}} (hModel : FiniteCellAssembly.Model (toTop.obj A))
+    (β : TopCat.toSSet.obj (toTop.obj B) ⟶ BG G)
+    (e : ContinuousMap.HomotopyEquiv (toTop.obj K) (attachment disks)) (g : K ⟶ B)
+    (hg : (toTop.map g).hom.Homotopic
+      ((extend disks ≫ RealizedMappingCylinder.projection f).hom.comp e.toFun)) :
+    Nonempty (HomotopyEquiv
+      (coverNormalizedChainComplex (g ≫ sSetTopAdj.unit.app B ≫ β))
+      (coverNormalizedChainComplex (classifyingMapOfTarget disks
+        (TopCat.toSSet.map (RealizedMappingCylinder.projection f) ≫ β)))) := by
+  let extendToCyl : attachment disks ⟶ toTop.obj (mappingCylinder f) := extend disks
+  let a := TopCat.toSSet.map extendToCyl
+  let v := TopCat.toSSet.map (RealizedMappingCylinder.projection f)
+  let η := sSetTopAdj.unit.app B
+  let i := sSetTopAdj.homEquiv K (attachment disks) (TopCat.ofHom e.toFun)
+  have : (TopCat.toSSet.obj (attachment disks)).KanComplex := singularSet_kanComplex _
+  have : (TopCat.toSSet.obj (toTop.obj B)).KanComplex := singularSet_kanComplex _
+  obtain ⟨H⟩ := exists_projectedAttachmentRetargetingHomotopy disks e g hg
+  obtain ⟨l, _, _, _, _⟩ := exists_normalizedCoverHomotopySquare g (a ≫ v) i η
+    (FiniteCWSimplicialModels.simplicialGeometricWeakEquivalences_of_homotopyEquiv e)
+    (simplicialGeometricWeakEquivalences_unit B) H β
+  have : (singularSubsetPair (Set.range (oldIn disks))).right.KanComplex :=
+    singularSet_kanComplex (attachment disks)
+  obtain ⟨r, _⟩ := exists_coverNormalizedChainComplexMap_homotopyEquiv_of_geometric
+    (geometricWeakEquivalence_singularComparison_right disks hModel) ((a ≫ v) ≫ β)
+  have hα : classifyingMapOfTarget disks (v ≫ β) =
+      (singularComparison disks).right ≫ ((a ≫ v) ≫ β) :=
+    congrArg ((singularComparison disks).right ≫ ·) (Category.assoc a v β).symm
+  exact hα.symm ▸ ⟨l.trans r.symm⟩
+
 /-- The finite model of the actual attachment maps into the original Kan target.
 For the classifier pulled back along the singular unit, the two comparison
 maps on normalized covering chains are homotopy equivalences. The source
@@ -144,15 +201,7 @@ theorem exists_finiteAttachmentCoveredRetargeting [B.KanComplex] [Finite J]
   have hi : simplicialGeometricWeakEquivalences i :=
     FiniteCWSimplicialModels.simplicialGeometricWeakEquivalences_of_homotopyEquiv e
   have hη : simplicialGeometricWeakEquivalences η := simplicialGeometricWeakEquivalences_unit B
-  have hAdj : sSetTopAdj.homEquiv K (toTop.obj B) cap = i ≫ (a ≫ v) := by
-    change sSetTopAdj.homEquiv K (toTop.obj B) (φ ≫ (extendToCyl ≫ p)) = _
-    rw [Adjunction.homEquiv_naturality_right, Functor.map_comp]
-  have hUnit : sSetTopAdj.homEquiv K (toTop.obj B) (toTop.map g) = g ≫ η := by
-    rw [Adjunction.homEquiv_unit]
-    exact (sSetTopAdj.unit.naturality g).symm
-  have hSquare := (homotopic_iff_singularAdjoint (toTop.map g) cap).1 hg
-  rw [hAdj, hUnit] at hSquare
-  obtain ⟨H⟩ := hSquare
+  obtain ⟨H⟩ := exists_projectedAttachmentRetargetingHomotopy disks e g hg
   have : (TopCat.toSSet.obj (attachment disks)).KanComplex := singularSet_kanComplex _
   have : (TopCat.toSSet.obj (toTop.obj B)).KanComplex := singularSet_kanComplex _
   exact ⟨K, hK, e, g, H, exists_normalizedCoverHomotopySquare g (a ≫ v) i η hi hη H β⟩

@@ -40,6 +40,19 @@ private def fromEdge (i : Fin 2) : toTop.obj (simplexDiskPair.{0} 2).left :=
 private def a : toTop.obj triangle :=
   (SimplexCategory.toTopHomeo.{0} ⦋2⦌).symm (StdSimplex.single 0)
 
+private theorem disks_boundary_moves : (disks false).left (fromEdge 0) ≠ (disks false).left (fromEdge 1) := by
+  intro h
+  have hEdge (i : Fin 2) : (disks false).left (fromEdge i) =
+      toTop.map (stdSimplex.δ (0 : Fin 3))
+        ((SimplexCategory.toTopHomeo.{0} ⦋1⦌).symm (StdSimplex.single i)) := by
+    change toTop.map (SSet.boundary 2).ι
+      (toTop.map (SSet.boundary.ι (0 : Fin 3)) _) = _
+    rw [← toTop.map_comp_apply, SSet.boundary.ι_ι]
+  rw [hEdge, hEdge] at h
+  exact (by decide : (0 : Fin 2) ≠ 1)
+    (StdSimplex.single_injective ((SimplexCategory.toTopHomeo.{0} ⦋1⦌).symm.injective
+      ((isClosedEmbedding_realization (stdSimplex.δ (0 : Fin 3))).injective h)))
+
 /-- The attaching map distinguishes both ends of an edge. The actual two-disk
 attachment has a finite retargeting that preserves the based bijection and
 the section. The same retargeting identifies the homology of the covering
@@ -61,17 +74,7 @@ theorem twoTriangleRetargetingWithCover
             ((homotopyCofiber (coverNormalizedChainComplexMap g (η ≫ β))).homology k ≅
               (homotopyCofiber (coverNormalizedChainComplexMap attach (project ≫ β))).homology k) := by
   constructor
-  · intro h
-    have hEdge (i : Fin 2) : (disks false).left (fromEdge i) =
-        toTop.map (stdSimplex.δ (0 : Fin 3))
-          ((SimplexCategory.toTopHomeo.{0} ⦋1⦌).symm (StdSimplex.single i)) := by
-      change toTop.map (SSet.boundary 2).ι
-        (toTop.map (SSet.boundary.ι (0 : Fin 3)) _) = _
-      rw [← toTop.map_comp_apply, SSet.boundary.ι_ι]
-    rw [hEdge, hEdge] at h
-    exact (by decide : (0 : Fin 2) ≠ 1)
-      (StdSimplex.single_injective ((SimplexCategory.toTopHomeo.{0} ⦋1⦌).symm.injective
-        ((isClosedEmbedding_realization (stdSimplex.δ (0 : Fin 3))).injective h)))
+  · exact disks_boundary_moves
   · let : target.KanComplex := kanComplex_kanReplacement _
     let := standardSimplex_simplyConnected 2
     let : PathConnectedSpace (toTop.obj triangle) :=
@@ -92,6 +95,24 @@ theorem twoTriangleRetargetingWithCover
         a (Path.refl _) hπ hF.invFun hsection
     let _ := hq
     exact ⟨K, hK, hconn, e, g, hπ, ⟨_, hs⟩, fun k ↦ ⟨isoOfQuasiIsoAt q k⟩⟩
+
+/-- The retargeted normalized cover is chain homotopy equivalent to the actual
+simplicial pushout for two triangles with moving boundaries. -/
+theorem twoTriangleRetargetingCoverChainHomotopyEquiv
+    (β : TopCat.toSSet.obj (toTop.obj target) ⟶ BG (Multiplicative ℤ)) :
+    (disks false).left (fromEdge 0) ≠ (disks false).left (fromEdge 1) ∧
+      ∃ K : SSet.{0}, K.Finite ∧ ∃ g : K ⟶ target,
+        Nonempty (HomotopyEquiv
+          (coverNormalizedChainComplex (g ≫ sSetTopAdj.unit.app target ≫ β))
+          (coverNormalizedChainComplex (classifyingMapOfTarget disks
+            (TopCat.toSSet.map (RealizedMappingCylinder.projection f) ≫ β)))) := by
+  let : target.KanComplex := kanComplex_kanReplacement _
+  let cw := realizationCW triangle
+  let : Finite cw.Cells := finite_realizationCWCells triangle
+  have hModel := FiniteCWSimplicialModels.exists_finite_poset_model_of_cwComplex cw
+  obtain ⟨K, hK, e, g, hg, _, _⟩ := exists_finiteAttachmentCoveredConeQuasiIso disks hModel β
+  exact ⟨disks_boundary_moves, K, hK, g,
+    exists_retargetedAttachmentCoverChainHomotopyEquiv disks hModel β e g hg⟩
 
 /-- The two actual triangles preserve the based bijection and the section. -/
 theorem twoTriangleRetargeting :

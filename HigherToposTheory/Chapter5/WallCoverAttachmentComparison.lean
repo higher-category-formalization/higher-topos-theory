@@ -173,14 +173,7 @@ private theorem quasiIso_comparisonMap (β : TopCat.toSSet.obj Y ⟶ BG G)
   refine quasiIso_normalizedCoverRelativeMap _ _ ?_ ?_
   · change simplicialGeometricWeakEquivalences (TopCat.toSSet.map (oldInRangeIso disks).hom)
     exact MorphismProperty.of_isIso _ _
-  · obtain ⟨e, he⟩ := (AttachmentHomotopy.he_iff_nonempty_homotopyEquiv _).1
-      (realizeComparison_he disks hX)
-    change simplicialGeometricWeakEquivalences (sSetTopAdj.homEquiv _ _ (realizeComparison disks))
-    have heq : TopCat.ofHom e.toFun = realizeComparison disks := by
-      apply ConcreteCategory.hom_ext
-      exact DFunLike.congr_fun he
-    rw [← heq]
-    exact FiniteCWSimplicialModels.simplicialGeometricWeakEquivalences_of_homotopyEquiv e
+  · exact geometricWeakEquivalence_singularComparison_right disks hX
 
 private def simplicialCellCycle (β : TopCat.toSSet.obj Y ⟶ BG G) (j : J) :
     (simplicialRelative disks β).cycles n :=
