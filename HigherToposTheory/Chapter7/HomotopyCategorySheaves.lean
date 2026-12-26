@@ -47,10 +47,11 @@ Shv(N(hC)) ⟶ P(N(hC))
 is cartesian. Here the vertical map on the right is the geometric morphism whose inverse image is
 the restriction of presheaves along `θ : C ⟶ N(hC)`. Its direct image `R` is right Kan extension.
 
-The ∞-category of ∞-topoi and its pullbacks are not available, so we prove the universal property: a
-geometric morphism `p : Y ⟶ P(C)` takes values in `Shv(C)` if and only if `p ≫ R` takes values in
+This module proves the factorization criterion. A geometric morphism `p : Y ⟶ P(C)` takes
+values in `Shv(C)` if and only if `p ≫ R` takes values in
 `Shv(N(hC))` (`range_le_sheavesOnSite_iff_comp`). The statement for the ∞-categories `Fun_*(Y, -)`
-is in `Chapter7/HomotopyCategorySheavesPullback.lean`.
+is in `Chapter7/HomotopyCategorySheavesPullback.lean`. The square in `rTop` and the corrected
+localicity statement are in `Chapter7/HomotopyCategorySheavesRTop.lean`.
 
 ## Proof
 

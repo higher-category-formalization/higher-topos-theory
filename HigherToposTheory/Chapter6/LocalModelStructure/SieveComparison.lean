@@ -11,13 +11,14 @@ import HigherToposTheory.Chapter6.MonomorphismFactorization
 import HigherToposTheory.Chapter6.NToposCechInduction
 import HigherToposTheory.Chapter6.SpacesSubobjectClassifier
 import HigherToposTheory.Chapter6.TopologicalLocalizations.SieveMonomorphisms
-import all HigherToposTheory.Chapter1.SpacesComponents
-import all HigherToposTheory.Chapter5.PrintedYonedaMapping
+import HigherToposTheory.Chapter1.SpacesComponents
+import HigherToposTheory.Chapter5.PrintedYonedaMapping
 import all HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEndpoint
-import all HigherToposTheory.Chapter6.SubterminalPresheaves
+import HigherToposTheory.Chapter5.SpacesEdgeTransport
+import HigherToposTheory.Chapter6.SubterminalPresheaves
 import all HigherToposTheory.Chapter6.YonedaPointClasses
-import all HigherToposTheory.Chapter6.LocalModelStructure.StrictPresheafComparison
-import all HigherToposTheory.Chapter6.LocalModelStructure.ObjectwiseRestriction
+import HigherToposTheory.Chapter6.LocalModelStructure.StrictPresheafComparison
+import HigherToposTheory.Chapter6.LocalModelStructure.ObjectwiseRestriction
 
 /-!
 # Evaluation of the injective comparison `θ` and covering sieve monomorphisms
