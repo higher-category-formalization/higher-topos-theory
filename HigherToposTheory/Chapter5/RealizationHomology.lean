@@ -1,0 +1,152 @@
+module
+
+public import HigherToposTheory.Chapter1.SingularWeakEquivalences
+public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
+public import Mathlib.AlgebraicTopology.SingularHomology.Basic
+
+import HigherToposTheory.Chapter1.RealizedBooleanCube
+import HigherToposTheory.Chapter5.SimplicialCoveringHomology
+import Mathlib.Algebra.Homology.HomologySequenceLemmas
+
+/-!
+# Simplicial homology and singular homology of realizations
+
+The unit of realization followed by singularization induces a natural isomorphism from
+simplicial homology to singular homology of the realization. For pairs, realize the inclusion
+and apply the singular functor to both spaces and to the realized inclusion. The same unit
+induces an isomorphism on relative homology by the long exact sequence.
+-/
+
+public section
+
+open CategoryTheory Limits HomologicalComplex SSet
+open LeanFormalizations.Quasicategories
+open LeanFormalizations.Quasicategories.KanHomotopyCategory
+
+universe u
+
+namespace HigherToposTheory
+
+private theorem quasiIso_chainComplexMap_realizationUnit (R : AddCommGrpCat.{u}) (K : SSet.{u}) :
+    QuasiIso (SSet.chainComplexMap (sSetTopAdj.unit.app K) R) := by
+  rw [quasiIso_iff]
+  intro n
+  rw [quasiIsoAt_iff_isIso_homologyMap]
+  have := toKanHomotopyCategory_isLocalization.{u}
+  let H := SSet.homologyFunctor R n
+  have hH : anodyneExtensions.IsInvertedBy H := fun _ _ f hf ↦ by
+    have := quasiIso_chainComplexMap_of_anodyneExtensions R hf
+    exact (quasiIsoAt_iff_isIso_homologyMap (SSet.chainComplexMap f R) n).1 inferInstance
+  let L := Localization.lift H hH toKanHomotopyCategory
+  let e : toKanHomotopyCategory ⋙ L ≅ H := Localization.fac _ hH _
+  have := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences
+    (sSetTopAdj.unit.app K)
+    (simplicialGeometricWeakEquivalences_unit K)
+  change IsIso (H.map (sSetTopAdj.unit.app K))
+  rw [← NatIso.naturality_1 e (sSetTopAdj.unit.app K)]
+  change IsIso (e.inv.app _ ≫ L.map (toKanHomotopyCategory.map (sSetTopAdj.unit.app K)) ≫
+    e.hom.app _)
+  infer_instance
+
+/-- The realization–singular adjunction unit induces the natural comparison of absolute
+homology in all degrees. -/
+noncomputable def simplicialHomologyIsoSingularHomology (R : AddCommGrpCat.{u}) (n : ℕ) :
+    SSet.homologyFunctor R n ≅ SSet.toTop ⋙
+      (AlgebraicTopology.singularHomologyFunctor AddCommGrpCat.{u} n).obj R := by
+  refine NatIso.ofComponents (fun K ↦ ?_) (fun {K L} f ↦ ?_)
+  · have := quasiIso_chainComplexMap_realizationUnit R K
+    let f := SSet.homologyMap (sSetTopAdj.unit.app K) R n
+    have hf : IsIso f :=
+      (quasiIsoAt_iff_isIso_homologyMap (SSet.chainComplexMap (sSetTopAdj.unit.app K) R) n).1
+        inferInstance
+    exact @asIso _ _ _ _ f hf
+  · change SSet.homologyMap f R n ≫ SSet.homologyMap (sSetTopAdj.unit.app L) R n =
+      SSet.homologyMap (sSetTopAdj.unit.app K) R n ≫
+        SSet.homologyMap (TopCat.toSSet.map (SSet.toTop.map f)) R n
+    rw [← SSet.homologyMap_comp, ← SSet.homologyMap_comp]
+    exact congrArg (fun g : K ⟶ TopCat.toSSet.obj (SSet.toTop.obj L) ↦
+      SSet.homologyMap g R n) (sSetTopAdj.unit.naturality f)
+
+@[simp]
+theorem simplicialHomologyIsoSingularHomology_hom_app (R : AddCommGrpCat.{u}) (n : ℕ)
+    (K : SSet.{u}) :
+    (simplicialHomologyIsoSingularHomology R n).hom.app K =
+      SSet.homologyMap (sSetTopAdj.unit.app K) R n := by
+  unfold simplicialHomologyIsoSingularHomology
+  rfl
+
+/-- Realize the two simplicial sets in a pair and take the singular complexes of both
+realizations and of the realized inclusion. -/
+noncomputable def realizationSingularPair : SSetPair.{u} ⥤ SSetPair.{u} where
+  obj P := by
+    haveI : Mono (SSet.toTop.map P.hom) :=
+      (TopCat.mono_iff_injective _).2 (RealizedBooleanCube.injective_realization P.hom)
+    exact SSetPair.of (TopCat.toSSet.map (SSet.toTop.map P.hom))
+  map {P Q} φ := SSetPair.homMk
+    ((SSet.toTop ⋙ TopCat.toSSet).map φ.left)
+    ((SSet.toTop ⋙ TopCat.toSSet).map φ.right) (by
+      change ((SSet.toTop ⋙ TopCat.toSSet).map φ.left) ≫
+          ((SSet.toTop ⋙ TopCat.toSSet).map Q.hom) =
+        ((SSet.toTop ⋙ TopCat.toSSet).map P.hom) ≫ ((SSet.toTop ⋙ TopCat.toSSet).map φ.right)
+      simpa only [← Functor.map_comp] using (SSet.toTop ⋙ TopCat.toSSet).congr_map (MorphismProperty.Arrow.w φ))
+  map_id P := by
+    apply MorphismProperty.Arrow.Hom.ext
+    · exact (SSet.toTop ⋙ TopCat.toSSet).map_id P.left
+    · exact (SSet.toTop ⋙ TopCat.toSSet).map_id P.right
+  map_comp φ ψ := by
+    apply MorphismProperty.Arrow.Hom.ext
+    · exact (SSet.toTop ⋙ TopCat.toSSet).map_comp φ.left ψ.left
+    · exact (SSet.toTop ⋙ TopCat.toSSet).map_comp φ.right ψ.right
+
+/-- The two adjunction unit maps form a morphism of pairs. -/
+noncomputable def realizationSingularPairUnit :
+    𝟭 SSetPair.{u} ⟶ realizationSingularPair.{u} where
+  app P := SSetPair.homMk (sSetTopAdj.unit.app P.left) (sSetTopAdj.unit.app P.right)
+    (sSetTopAdj.unit.naturality P.hom).symm
+  naturality _ _ φ := MorphismProperty.Arrow.Hom.ext
+    (sSetTopAdj.unit.naturality φ.left) (sSetTopAdj.unit.naturality φ.right)
+
+private theorem quasiIso_chainComplexMap_realizationSingularPairUnit
+    (R : AddCommGrpCat.{u}) (P : SSetPair.{u}) :
+    QuasiIso (SSetPair.chainComplexMap (realizationSingularPairUnit.app P) R) := by
+  let Q := realizationSingularPair.obj P
+  let η : P ⟶ Q := realizationSingularPairUnit.app P
+  let φ : P.chainComplexShortComplex R ⟶ Q.chainComplexShortComplex R :=
+    { τ₁ := SSet.chainComplexMap η.left R
+      τ₂ := SSet.chainComplexMap η.right R
+      τ₃ := SSetPair.chainComplexMap η R
+      comm₁₂ := by
+        change ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map η.left ≫
+            ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map Q.hom =
+          ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map P.hom ≫
+            ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).map η.right
+        rw [← Functor.map_comp, ← Functor.map_comp]
+        exact ((SSet.chainComplexFunctor AddCommGrpCat.{u}).obj R).congr_map
+          (MorphismProperty.Arrow.w η)
+      comm₂₃ := (((SSetPair.chainComplexFunctorπ AddCommGrpCat.{u}).app R).naturality η) }
+  exact HomologicalComplex.HomologySequence.quasiIso_τ₃ φ
+    (P.shortExact_chainComplexShortComplex R) (Q.shortExact_chainComplexShortComplex R)
+    (quasiIso_chainComplexMap_realizationUnit R P.left)
+    (quasiIso_chainComplexMap_realizationUnit R P.right)
+
+/-- The comparison of relative simplicial homology with singular homology of the realized
+pair, induced by the realization–singular unit. -/
+noncomputable def relativeSimplicialHomologyIsoSingularHomology (R : AddCommGrpCat.{u}) (n : ℕ) :
+    SSetPair.homologyFunctor R n ≅ realizationSingularPair ⋙ SSetPair.homologyFunctor R n := by
+  let α := Functor.whiskerRight realizationSingularPairUnit (SSetPair.homologyFunctor R n)
+  have h (P : SSetPair.{u}) : IsIso (α.app P) := by
+    have := quasiIso_chainComplexMap_realizationSingularPairUnit R P
+    exact (quasiIsoAt_iff_isIso_homologyMap _ n).1 inferInstance
+  haveI : IsIso α := (NatTrans.isIso_iff_isIso_app α).2 h
+  exact asIso α
+
+@[simp]
+theorem relativeSimplicialHomologyIsoSingularHomology_hom_app (R : AddCommGrpCat.{u})
+    (n : ℕ) (P : SSetPair.{u}) :
+    (relativeSimplicialHomologyIsoSingularHomology R n).hom.app P =
+      SSetPair.homologyMap (realizationSingularPairUnit.app P) R n := by
+  unfold relativeSimplicialHomologyIsoSingularHomology
+  rfl
+
+end HigherToposTheory
