@@ -137,7 +137,11 @@ theorem walkingSpan_has_strictRepresentative (b : Bool) :
     (∃ (G : WalkingSpan ⥤ SSet.{0}) (hG : ∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j)),
       AreHomotopic (original b) (bifibrantDiagramNerve (pointwiseBifibrantDiagram G hG))) ∧
       IsEmpty ((spanDiagram b).obj WalkingSpan.left ≅ (spanDiagram b).obj WalkingSpan.zero) := by
-  exact ⟨exists_strict_of_compatibleReplacement modelCompatible (original b) (compatibleReplacement b),
+  obtain ⟨Y, η, hY, hη⟩ := compatibleReplacement b
+  have hQ (j : WalkingSpan) : IsCofibrant (Y.obj j) ∧ IsFibrant (Y.obj j) :=
+    ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance, hY j⟩
+  exact ⟨⟨Y, hQ, homotopic_of_bifibrantCover modelCompatible (original b) (𝟙 Y)
+    hQ hY (fun _ ↦ inferInstance) η (fun j ↦ ((mem_trivialCofibrations_iff _).1 (hη j)).2)⟩,
     two_not_iso_point⟩
 
 end

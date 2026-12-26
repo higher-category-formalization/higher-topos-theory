@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter4.OrdinaryCofibrantStrictification
 import all HigherToposTheory.Chapter4.SimplicialWeightedDiagramColimit
 import all HigherToposTheory.Chapter4.DiscreteIndexEnrichedDiagrams
 import HigherToposTheory.Chapter4.EnrichedChunkPathObject
+import HigherToposTheory.Chapter4.StrictDiagramMappingPath
 import Mathlib.AlgebraicTopology.ModelCategory.Instances
 import Mathlib.CategoryTheory.Adjunction.Whiskering
 
@@ -185,6 +186,21 @@ theorem strictification_exists_weak_lift_of_graphFactorization [HasColimitsOfSiz
   let := h₁w j
   change WeakEquivalence (l.app j ≫ p₁.app j)
   infer_instance
+
+/-- A weak cover between strict pointwise fibrant diagrams supplies a natural
+weak equivalence from the actual strictification to the cover. -/
+theorem strictification_exists_weak_lift_of_fibrantCover [HasColimitsOfSize.{u, u} A]
+    (T : EnrichedTensors SSet.{u} A) (R : EnrichedCotensors SSet.{u} A) (hT : T.IsModelCompatible)
+    (F : EnrichedFunctorCategory SSet.{u} Src A)
+    (hF : ∀ x, IsCofibrant (F.toEnrichedFunctor.obj x))
+    {Q Y : I ⥤ A} (q : Q ⟶ Y)
+    (hQ : ∀ j, IsFibrant (Q.obj j)) (hY : ∀ j, IsFibrant (Y.obj j))
+    (hq : ∀ j, WeakEquivalence (q.app j))
+    (η : (strictification T R hT F hF).strict ⟶ Y)
+    (hη : ∀ j, WeakEquivalence (η.app j)) :
+    ∃ l : (strictification T R hT F hF).strict ⟶ Q, ∀ j, WeakEquivalence (l.app j) := by
+  obtain ⟨P, i, p, hfac, hi, hp⟩ := StrictDiagramMappingPath.exists_graphFactorization T R hT q hY
+  exact strictification_exists_weak_lift_of_graphFactorization T R hT F hF q hQ hq i p hfac hi hp η hη
 
 end
 

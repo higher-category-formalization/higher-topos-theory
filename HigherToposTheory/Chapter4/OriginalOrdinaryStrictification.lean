@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter4.BifibrantDiagramNerves
 import all HigherToposTheory.Chapter4.CoherentNerveAdjunctLift
 import all HigherToposTheory.Chapter4.OriginalOrdinaryStrictModelComparison
 import HigherToposTheory.Chapter1.EnrichedPrecompositionEquivalence
+import HigherToposTheory.Chapter4.WeightedStrictificationLifting
 
 /-!
 # Same-target strictification with compatible replacement
@@ -186,6 +187,27 @@ def cofibrantStrictification [HasColimitsOfSize.{u,u} A]
     (((tensors hA).isLeftQuillenBifunctor_iff (cotensors hA)).1 ((modelCondition hA).tensor _))
     (coherentOf p) (fun x ↦ ((bifibrant_iff _).1 (coherentOf_selected p x)).1)
 
+/-- A natural pointwise weak equivalence from the actual strict output to a
+pointwise bifibrant diagram identifies that diagram with the original one
+up to homotopy in the same bifibrant nerve. -/
+theorem homotopic_of_bifibrantReplacement [HasColimitsOfSize.{u,u} A]
+    (hA : IsSimplicialModelCategory.{u} A) (p : Base ⟶ modelBifibrantNerve.{u,v,w} A)
+    {G : I ⥤ A} (hG : ∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j))
+    (i : (cofibrantStrictification hA p).strict ⟶ G)
+    (hi : ∀ j, WeakEquivalence (i.app j)) :
+    AreHomotopic p (bifibrantDiagramNerve (pointwiseBifibrantDiagram G hG)) := by
+  have sm7 := (isEnrichedModelCategory_iff_pullbackComparison.1 (modelCondition hA)).2.2
+  obtain ⟨S, hS⟩ := (cofibrantStrictification hA p).exists_bifibrantSpan_of_weakReplacement
+    (tensors hA) sm7 (fun x ↦ ((bifibrant_iff _).1 (coherentOf_selected p x)).2)
+    i (fun j ↦ (hG j).2) hi
+  let s := realizedSimplexMap (nerve I)
+  have hMid : Selected S.apex := fun x ↦ (bifibrant_iff _).2 ⟨S.cofibrant_apex x, hS x⟩
+  have hl := areHomotopic s hA hMid (coherentOf_selected p) S.left S.weak_left
+  have hg := areHomotopic s hA hMid (restricted_selected G hG) S.right S.weak_right
+  have h := (hl.symm.trans hg).comp_right (toTopNerve ≫ (ambientNerveIso (A := A)).hom)
+  dsimp only [s] at h
+  rwa [recover_original p, recover_strict G hG] at h
+
 /-- A compatible replacement of the actual strict output yields a strict
 pointwise bifibrant representative homotopic to the original diagram in
 the same bifibrant nerve. -/
@@ -194,17 +216,32 @@ theorem exists_strict_of_compatibleReplacement [HasColimitsOfSize.{u,u} A]
     (hr : HasCompatibleReplacement (cofibrantStrictification hA p)) :
     ∃ (G : I ⥤ A) (hG : ∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j)),
       AreHomotopic p (bifibrantDiagramNerve (pointwiseBifibrantDiagram G hG)) := by
-  have sm7 := (isEnrichedModelCategory_iff_pullbackComparison.1 (modelCondition hA)).2.2
-  obtain ⟨G, hG, S, hS⟩ := (cofibrantStrictification hA p).exists_bifibrantSpan (tensors hA)
-    sm7 (fun x ↦ ((bifibrant_iff _).1 (coherentOf_selected p x)).2) hr
-  let s := realizedSimplexMap (nerve I)
-  have hMid : Selected S.apex := fun x ↦ (bifibrant_iff _).2 ⟨S.cofibrant_apex x, hS x⟩
-  have hl := areHomotopic s hA hMid (coherentOf_selected p) S.left S.weak_left
-  have hg := areHomotopic s hA hMid (restricted_selected G hG) S.right S.weak_right
-  have h := (hl.symm.trans hg).comp_right (toTopNerve ≫ (ambientNerveIso (A := A)).hom)
-  refine ⟨G, hG, ?_⟩
-  dsimp only [s] at h
-  rwa [recover_original p, recover_strict G hG] at h
+  obtain ⟨G, i, hG, hi⟩ := hr
+  have hbf (j : I) : IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j) := by
+    let := (cofibrantStrictification hA p).cofibrant j
+    let := ((mem_trivialCofibrations_iff _).1 (hi j)).1
+    exact ⟨isCofibrant_of_cofibration (i.app j), hG j⟩
+  exact ⟨G, hbf, homotopic_of_bifibrantReplacement hA p hbf i
+    (fun j ↦ ((mem_trivialCofibrations_iff _).1 (hi j)).2)⟩
+
+/-- A pointwise weak fibrant replacement of the actual strict output and a
+pointwise weak cover by a strict bifibrant diagram identify the cover with
+the original diagram up to homotopy in its bifibrant nerve. -/
+theorem homotopic_of_bifibrantCover [HasColimitsOfSize.{u,u} A]
+    (hA : IsSimplicialModelCategory.{u} A) (p : Base ⟶ modelBifibrantNerve.{u,v,w} A)
+    {Q Y : I ⥤ A} (q : Q ⟶ Y)
+    (hQ : ∀ j, IsCofibrant (Q.obj j) ∧ IsFibrant (Q.obj j))
+    (hY : ∀ j, IsFibrant (Y.obj j)) (hq : ∀ j, WeakEquivalence (q.app j))
+    (η : (cofibrantStrictification hA p).strict ⟶ Y)
+    (hη : ∀ j, WeakEquivalence (η.app j)) :
+    AreHomotopic p (bifibrantDiagramNerve (pointwiseBifibrantDiagram Q hQ)) := by
+  let T := tensors hA
+  let R := cotensors hA
+  have hT := (T.isLeftQuillenBifunctor_iff R).1 ((modelCondition hA).tensor T)
+  obtain ⟨i, hi⟩ := strictification_exists_weak_lift_of_fibrantCover T R hT (coherentOf p)
+    (fun x ↦ ((bifibrant_iff _).1 (coherentOf_selected p x)).1)
+    q (fun j ↦ (hQ j).2) hY hq η hη
+  exact homotopic_of_bifibrantReplacement hA p hQ i hi
 
 end
 
