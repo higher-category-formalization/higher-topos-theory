@@ -4,6 +4,7 @@ import Examples.HypercoverFiniteRefinement
 import HigherToposTheory.Chapter7.RelativeNerveMappingSections
 import LeanFormalizations.Quasicategories.CodiscreteNerveVertexLabels
 import Mathlib.AlgebraicTopology.CechNerve
+import Mathlib.AlgebraicTopology.SimplicialSet.Splitting
 
 /-!
 # The augmented Čech refinement on the two-point site
@@ -11,7 +12,9 @@ import Mathlib.AlgebraicTopology.CechNerve
 For the cover of the discrete space `Bool` by its two singletons, the ordinary augmented
 Čech nerve has no vertex over the whole space. Over the empty open it has two different
 vertices and both orders of the mixed edge. Its augmentation gives the strict local
-acyclic fibration in the point-parameter regression of Hub #4070.
+acyclic fibration in the point-parameter regression of Hub #4070. The square with
+`∅ ⟶ Δ[0]` has no lift on the terminal representable. On the split Čech refinement
+it has the identity lift under tensor with the point.
 -/
 
 open CategoryTheory Limits Opposite SSet TopologicalSpace
@@ -92,6 +95,8 @@ private abbrev evaluatedCospan (T : Cᵒᵖ) (d : SimplexCategoryᵒᵖ) :=
   WidePullbackShape.wideCospan (yoneda.obj X) (fun _ : Fin (d.unop.len + 1) => P)
     (fun _ => cover) ⋙ (evaluation Cᵒᵖ (Type 0)).obj T
 
+/-- A section of the evaluated wide cospan is determined by its vertex labels.
+The base component and its compatibility conditions are unique. -/
 private def wordCoords (T : Cᵒᵖ) (d : SimplexCategoryᵒᵖ) :
     (F.obj T).obj d ≃ (Fin (d.unop.len + 1) → Labels T) :=
   (Types.isLimitEquivSections (F := evaluatedCospan T d)
@@ -290,6 +295,203 @@ private theorem pointLift_restrict_vertex (b : Bool) :
         (vertex (op (pt b)) ⟨b, le_rfl⟩, stdSimplex.objEquiv.symm (𝟙 _))) =
       (F.obj (op ⊥)).map (vertexMap (0 : Fin 2)).op (mixedEdge b) :=
   restrict_vertex b
+
+/-! ### The split mark on the actual Čech presheaf -/
+
+private abbrev boolNerve : SSet.{0} := nerve (Codiscrete Bool)
+
+/-- Forget the containment proofs on the labels. -/
+private def forgetLabels (T : Cᵒᵖ) : F.obj T ⟶ boolNerve :=
+  (codiscreteChart T).hom ≫ nerveMap (Codiscrete.functorOfFun Subtype.val)
+
+private theorem forgetLabels_word (T : Cᵒᵖ) (d : SimplexCategoryᵒᵖ)
+    (x : (F.obj T).obj d) (j : Fin (d.unop.len + 1)) :
+    Codiscrete.equivFun ((forgetLabels T).app d x) j = (wordCoords T d x j).1 := rfl
+
+private instance (T : Cᵒᵖ) : Mono (forgetLabels T) := by
+  let appMono (d : SimplexCategoryᵒᵖ) : Mono ((forgetLabels T).app d) := by
+    apply (mono_iff_injective _).2
+    intro x y h
+    apply (wordCoords T d).injective
+    funext j
+    apply Subtype.ext
+    exact congrArg (fun z => Codiscrete.equivFun z j) h
+  exact NatTrans.mono_of_mono_app _
+
+private theorem forgetLabels_restrict {T V : Cᵒᵖ} (g : T ⟶ V) (d : SimplexCategoryᵒᵖ)
+    (x : (F.obj T).obj d) :
+    (forgetLabels V).app d ((F.map g).app d x) = (forgetLabels T).app d x := by
+  apply Codiscrete.equivFun.injective
+  funext j
+  rw [forgetLabels_word, forgetLabels_word, wordCoords_restrict]
+
+private def nondegenerate (n : ℕ) : Cᵒᵖ ⥤ Type where
+  obj T := (F.obj T).nonDegenerate n
+  map {T V} g := TypeCat.ofHom fun x => ⟨(F.map g).app _ x.val, by
+    rw [← nonDegenerate_iff_of_mono (forgetLabels V), forgetLabels_restrict]
+    exact (nonDegenerate_iff_of_mono (forgetLabels T) x.val).2 x.property⟩
+  map_id T := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    apply Subtype.ext
+    change (F.map (𝟙 T)).app _ x.val = x.val
+    simp
+  map_comp g h := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    apply Subtype.ext
+    change (F.map (g ≫ h)).app _ x.val = (F.map h).app _ ((F.map g).app _ x.val)
+    simp
+
+private def includeNondegenerate (n : ℕ) : nondegenerate n ⟶ (levels F).obj (op ⦋n⦌) where
+  app _ := TypeCat.ofHom Subtype.val
+  naturality _ _ _ := rfl
+
+/-- The presheaf splitting evaluates to Mathlib's splitting at every open. -/
+private def cechSplitting : (levels F).Splitting where
+  N := nondegenerate
+  ι := includeNondegenerate
+  isColimit' d := by
+    apply evaluationJointlyReflectsColimits
+    intro T
+    refine (isColimitMapCoconeCofanMkEquiv ((evaluation Cᵒᵖ (Type 0)).obj T) _ _).symm ?_
+    exact (F.obj T).splitting.isColimit d
+
+private def wordOpen {n : ℕ} (w : Fin (n + 1) → Bool) : C := ⨅ j, pt (w j)
+
+private def simplexOfWord {T : Cᵒᵖ} {n : ℕ} (w : Fin (n + 1) → Bool)
+    (h : T.unop ⟶ wordOpen w) : (F.obj T) _⦋n⦌ :=
+  (wordCoords T (op ⦋n⦌)).symm (fun j => ⟨w j, h.le.trans (iInf_le _ j)⟩)
+
+private theorem simplexOfWord_coord {T : Cᵒᵖ} {n : ℕ} (w : Fin (n + 1) → Bool)
+    (h : T.unop ⟶ wordOpen w) (j : Fin (n + 1)) :
+    (wordCoords T (op ⦋n⦌) (simplexOfWord w h) j).1 = w j := by
+  simp [simplexOfWord]
+
+private theorem sigma_open_ext {I : Type} {T : Cᵒᵖ} {O : I → C}
+    {x y : Σ i, T.unop ⟶ O i} (h : x.1 = y.1) : x = y := by
+  obtain ⟨i, u⟩ := x
+  obtain ⟨j, v⟩ := y
+  change i = j at h
+  subst j
+  congr 1
+  exact Subsingleton.elim _ _
+
+/-- A pointwise word chart with restriction preserving the index gives a coproduct of opens. -/
+private def coproductOfOpens {I : Type} (O : I → C) (Q : Cᵒᵖ ⥤ Type)
+    (coord : ∀ T, Q.obj T ≃ Σ i, T.unop ⟶ O i)
+    (restrict : ∀ {T V : Cᵒᵖ} (g : T ⟶ V) (x : Q.obj T),
+      (coord V (Q.map g x)).1 = (coord T x).1) :
+    Q ≅ ∐ fun i => yoneda.obj (O i) :=
+  (NatIso.ofComponents (fun T => ((coproductCoords O T).trans (coord T).symm).toIso)
+    (by
+      intro T V g
+      apply ConcreteCategory.hom_ext
+      intro x
+      obtain ⟨⟨i, h⟩, rfl⟩ := (coproductCoords O T).symm.surjective x
+      change (coord V).symm (coproductCoords O V
+        ((∐ fun j => yoneda.obj (O j) : Cᵒᵖ ⥤ Type).map g ((coproductCoords O T).symm ⟨i, h⟩))) =
+          Q.map g ((coord T).symm (coproductCoords O T ((coproductCoords O T).symm ⟨i, h⟩)))
+      rw [Equiv.apply_symm_apply, coproductCoords_symm_mk]
+      have hι := congrArg (fun f : (yoneda.obj (O i)).obj T ⟶
+        (∐ fun j => yoneda.obj (O j) : Cᵒᵖ ⥤ Type).obj V => f h)
+        ((Sigma.ι (fun j => yoneda.obj (O j)) i).naturality g)
+      change (Sigma.ι (fun j => yoneda.obj (O j)) i).app V (g.unop ≫ h) =
+        (∐ fun j => yoneda.obj (O j) : Cᵒᵖ ⥤ Type).map g
+          ((Sigma.ι (fun j => yoneda.obj (O j)) i).app T h) at hι
+      rw [← hι, ← coproductCoords_symm_mk, Equiv.apply_symm_apply]
+      apply (coord V).injective
+      rw [Equiv.apply_symm_apply]
+      apply sigma_open_ext
+      rw [restrict, Equiv.apply_symm_apply])).symm
+
+private def levelCoords (n : ℕ) (T : Cᵒᵖ) :
+    (F.obj T) _⦋n⦌ ≃ Σ w : Fin (n + 1) → Bool, T.unop ⟶ wordOpen w where
+  toFun x := ⟨fun j => (wordCoords T (op ⦋n⦌) x j).1, homOfLE (le_iInf fun j =>
+    (wordCoords T (op ⦋n⦌) x j).2)⟩
+  invFun a := simplexOfWord a.1 a.2
+  left_inv x := by
+    apply (wordCoords T (op ⦋n⦌)).injective
+    funext j
+    exact Subtype.ext (simplexOfWord_coord _ _ _)
+  right_inv a := sigma_open_ext (funext (simplexOfWord_coord a.1 a.2))
+
+private theorem levels_coproduct (n : ℕ) :
+    IsCoproductOfRepresentables ((levels F).obj (op ⦋n⦌)) := by
+  refine ⟨_, wordOpen, ⟨coproductOfOpens _ _ (levelCoords n) ?_⟩⟩
+  intro T V g x
+  funext j
+  exact congrArg Subtype.val (wordCoords_restrict g (op ⦋n⦌) x j)
+
+private abbrev nondegWord {n : ℕ} (a : boolNerve.nonDegenerate n) : Fin (n + 1) → Bool :=
+  Codiscrete.equivFun a.val
+
+private theorem forgetLabels_simplexOfWord {T : Cᵒᵖ} {n : ℕ} (a : boolNerve _⦋n⦌)
+    (h : T.unop ⟶ wordOpen (Codiscrete.equivFun a)) :
+    (forgetLabels T).app (op ⦋n⦌) (simplexOfWord (Codiscrete.equivFun a) h) = a := by
+  apply Codiscrete.equivFun.injective
+  funext j
+  exact (forgetLabels_word T (op ⦋n⦌) _ j).trans (simplexOfWord_coord _ h j)
+
+private def nondegCoords (n : ℕ) (T : Cᵒᵖ) :
+    (nondegenerate n).obj T ≃ Σ a : boolNerve.nonDegenerate n, T.unop ⟶ wordOpen (nondegWord a) where
+  toFun x :=
+    ⟨⟨(forgetLabels T).app _ x.val, (nonDegenerate_iff_of_mono (forgetLabels T) x.val).2 x.property⟩,
+      homOfLE (le_iInf fun j => (wordCoords T (op ⦋n⦌) x.val j).2)⟩
+  invFun a := ⟨simplexOfWord (nondegWord a.1) a.2, by
+    rw [← nonDegenerate_iff_of_mono (forgetLabels T), forgetLabels_simplexOfWord]
+    exact a.1.property⟩
+  left_inv x := by
+    apply Subtype.ext
+    apply (wordCoords T (op ⦋n⦌)).injective
+    funext j
+    apply Subtype.ext
+    simp only [simplexOfWord, Equiv.apply_symm_apply]
+    exact forgetLabels_word T (op ⦋n⦌) x.val j
+  right_inv a := sigma_open_ext (Subtype.ext (forgetLabels_simplexOfWord a.1.val a.2))
+
+private theorem nondeg_coproduct (n : ℕ) : IsCoproductOfRepresentables (cechSplitting.N n) := by
+  refine ⟨_, fun a => wordOpen (nondegWord a),
+    ⟨coproductOfOpens _ _ (nondegCoords n) ?_⟩⟩
+  intro T V g x
+  exact Subtype.ext (forgetLabels_restrict g (op ⦋n⦌) x.val)
+
+/-- Both mixed edges are nondegenerate and survive the split mark. -/
+private theorem mixedEdge_nondegenerate (b : Bool) :
+    mixedEdge b ∈ (F.obj (op ⊥)).nonDegenerate 1 := by
+  rw [mem_nonDegenerate_iff_notMem_degenerate]
+  rintro ⟨m, hm, f, y, hy⟩
+  obtain rfl : m = 0 := by omega
+  apply mixedEdge_endpoints_ne b
+  rw [← hy, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    ← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp]
+  rw [Subsingleton.elim (vertexMap (0 : Fin 2) ≫ f) (vertexMap (1 : Fin 2) ≫ f)]
+
+/-- The split generator for each mixed edge is represented by the empty open. -/
+private theorem mixedEdge_summand (b : Bool) :
+    wordOpen (nondegWord ((nondegCoords 1 (op ⊥)) ⟨mixedEdge b, mixedEdge_nondegenerate b⟩).1) =
+      ⊥ := by
+  let w := nondegWord ((nondegCoords 1 (op ⊥)) ⟨mixedEdge b, mixedEdge_nondegenerate b⟩).1
+  have hw (j : Fin 2) : w j = if j = 0 then b else !b := by
+    change Codiscrete.equivFun ((forgetLabels (op ⊥)).app _ (mixedEdge b)) j = _
+    rw [forgetLabels_word (op ⊥) (op ⦋1⦌)]
+    simp [mixedEdge]
+  apply le_antisymm _ bot_le
+  intro p hp
+  have h₀ := (iInf_le (fun j => pt (w j)) 0) hp
+  have h₁ := (iInf_le (fun j => pt (w j)) 1) hp
+  rw [hw] at h₀ h₁
+  cases b <;> simp_all [pt]
+
+private theorem cech_split : IsSplitHypercover J q :=
+  ⟨⟨cech_strict, levels_coproduct⟩, ⟨cechSplitting, nondeg_coproduct⟩⟩
+
+/-- The literal Čech object is the marked split refinement, with the point-tensor identity lift. -/
+private theorem cech_identity_refines :
+    IsSplitHypercover J q ∧ q ≫ 𝟙 G = q ∧
+      presheafTensorMapRight F i₀ ≫ pointLift = presheafTensorMapLeft q K₀ ≫ topArrow ∧
+      pointLift ≫ q = presheafTensorMapLeft q Δ[0] ≫ bot₀ :=
+  ⟨cech_split, lift_equations⟩
 
 end
 
