@@ -219,9 +219,18 @@ abbrev cyclicClassifyingNerve (p d : ℕ) : SSet.{0} :=
 
 /-- The standard surjective cyclic prime-power reduction
 `Multiplicative (ZMod (p ^ (r + 1))) →* Multiplicative (ZMod (p ^ r))`. -/
+@[expose]
 def cyclicReductionHom (p r : ℕ) :
     Multiplicative (ZMod (p ^ (r + 1))) →* Multiplicative (ZMod (p ^ r)) :=
   (ZMod.castHom (pow_dvd_pow p (Nat.le_succ r)) (ZMod (p ^ r))).toAddMonoidHom.toMultiplicative
+
+/-- Formula for `cyclicReductionHom` on elements. -/
+@[simp]
+theorem cyclicReductionHom_apply (p r : ℕ) (x : Multiplicative (ZMod (p ^ (r + 1)))) :
+    cyclicReductionHom p r x =
+      Multiplicative.ofAdd
+        (ZMod.castHom (pow_dvd_pow p (Nat.le_succ r)) (ZMod (p ^ r)) (Multiplicative.toAdd x)) :=
+  rfl
 
 /-- The standard cyclic prime-power reduction is surjective. -/
 theorem cyclicReductionHom_surjective (p r : ℕ) :
