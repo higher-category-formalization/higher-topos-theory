@@ -3,6 +3,9 @@ module
 public import HigherToposTheory.Chapter7.HypercoverFiniteRefinement
 public import Mathlib.CategoryTheory.Sites.Spaces
 public import Mathlib.Topology.Order
+public import LeanFormalizations.Quasicategories.CodiscreteNerveProjection
+public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
+public import Mathlib.AlgebraicTopology.SimplicialSet.Finite
 
 /-!
 # A local, non-global strict local acyclic fibration
@@ -325,3 +328,214 @@ theorem bot_refinement_example :
     (𝟙 G) StrictLocalAcyclic.id _ (toG _) (toG _) (by ext V : 2; exact hom_ext_const _ _)
 
 end HigherToposTheory.HypercoverFiniteRefinementExample
+
+namespace HigherToposTheory.HypercoverTests
+
+/-!
+### An interval with two prescribed endpoint labels
+
+Example for the finite-parameter test in HCF Hub #4070, an input to
+HTT Example 7.1.6.9(2).  For a simplicial presheaf U use the square
+
+    U × ∂Δ[1]  ── topArrow ──▶ (U × Δ[1]) × E
+        │                            │
+       inc                           f
+        ▼                            ▼
+    U × Δ[1]   ───── id ─────▶  U × Δ[1]
+
+Here E is the nerve of the codiscrete category on two labels. The bottom
+map sees the entire edge. The top map prescribes the two labels in order.
+Fixing a map r : W ⟶ U determines a unique lift in this particular example.
+
+The construction uses the shared library at the Book's pin and the pointwise
+Cartesian tensor.
+-/
+
+open CategoryTheory MonoidalCategory CartesianMonoidalCategory Opposite SSet
+open scoped Simplicial
+
+namespace MarkedInterval
+noncomputable section
+
+variable {C : Type} [SmallCategory C]
+
+abbrev I : SSet.{0} := Δ[1]
+abbrev K : SSet.{0} := ∂Δ[1]
+abbrev E : SSet.{0} := nerve (Codiscrete (Fin 2))
+
+/-- Vertex j carries label j. -/
+def mark : I ⟶ E :=
+  (codiscreteNerveHomEquivVertices I (Fin 2)).symm fun x => Codiscrete.mk (stdSimplex.obj₀Equiv x)
+
+abbrev cst (C : Type) [SmallCategory C] := Functor.const Cᵒᵖ (C := SSet.{0})
+
+variable (U : Cᵒᵖ ⥤ SSet.{0})
+
+abbrev G := U ⊗ (cst C).obj I
+abbrev F := G U ⊗ (cst C).obj E
+abbrev f : F U ⟶ G U := fst _ _
+abbrev inc : U ⊗ (cst C).obj K ⟶ G U := U ◁ (cst C).map ∂Δ[1].ι
+abbrev sectionMap : G U ⟶ F U := lift (𝟙 _) (snd _ _ ≫ (cst C).map mark)
+
+theorem sectionMap_f : sectionMap U ≫ f U = 𝟙 _ := rfl
+
+/-- The vertical projection lifts every simplicial boundary at each test object. -/
+theorem acyclic (T : Cᵒᵖ) :
+    modelCategoryQuillen.I.rlp ((f U).app T) :=
+  trivialKanFibration_fst_nerveCodiscrete ((G U).obj T) (Fin 2)
+
+abbrev topArrow : U ⊗ (cst C).obj K ⟶ F U :=
+  lift (inc U) (snd _ _ ≫ (cst C).map (∂Δ[1].ι ≫ mark))
+
+theorem square : topArrow U ≫ f U = inc U ≫ 𝟙 (G U) := rfl
+
+variable {U} {W : Cᵒᵖ ⥤ SSet.{0}} (r : W ⟶ U)
+
+/-- The lift after precomposing the original square along r. -/
+abbrev diagonal := (r ▷ (cst C).obj I) ≫ sectionMap U
+
+theorem restrict :
+    inc W ≫ diagonal r = (r ▷ (cst C).obj K) ≫ topArrow U := rfl
+
+theorem over :
+    diagonal r ≫ f U = r ▷ (cst C).obj I := rfl
+
+abbrev endpoint (j : Fin 2) : K _⦋0⦌ :=
+  ⟨stdSimplex.obj₀Equiv.symm j, by rw [SSet.boundary_obj_eq_univ 0 1]; trivial⟩
+
+theorem endpoint_label (j : Fin 2) :
+    ((mark.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j)).obj 0).as = j := by
+  change (codiscreteNerveHomEquivVertices I (Fin 2) mark
+    (stdSimplex.obj₀Equiv.symm j)).as = j
+  simp only [mark, Equiv.apply_symm_apply]
+
+private theorem eval_eq {P Q : Cᵒᵖ ⥤ SSet.{0}} {a b : P ⟶ Q}
+    (h : a = b) (V : Cᵒᵖ) (n : ℕ) (x : P.obj V _⦋n⦌) :
+    (a.app V).app (op ⦋n⦌) x = (b.app V).app (op ⦋n⦌) x := by rw [h]
+
+/-- The projection fixes the first factor. The boundary then fixes all vertex labels. -/
+theorem unique (ℓ : G W ⟶ F U)
+    (hK : inc W ≫ ℓ = (r ▷ (cst C).obj K) ≫ topArrow U)
+    (hI : ℓ ≫ f U = r ▷ (cst C).obj I) :
+    ℓ = diagonal r := by
+  apply CartesianMonoidalCategory.hom_ext
+  · exact hI.trans (over r).symm
+  · apply NatTrans.ext
+    funext V
+    apply (codiscreteNerveHomEquivVertices _ (Fin 2)).injective
+    funext x
+    rcases x with ⟨w, x⟩
+    let k : K _⦋0⦌ := ⟨x, by rw [SSet.boundary_obj_eq_univ 0 1]; trivial⟩
+    have hh := eval_eq (hK.trans (restrict r).symm) V 0 (w, k)
+    exact congrArg (fun y : ((F U).obj V) _⦋0⦌ => y.2.obj 0) hh
+
+/-- The upper equation recovers the original vertex, the parameter and its label. -/
+theorem endpoint_value (ℓ : G W ⟶ F U)
+    (hK : inc W ≫ ℓ = (r ▷ (cst C).obj K) ≫ topArrow U)
+    (V : Cᵒᵖ) (w : W.obj V _⦋0⦌) (j : Fin 2) :
+    let y := (ℓ.app V).app (op ⦋0⦌) (w, stdSimplex.obj₀Equiv.symm j)
+    y.1 = ((r.app V).app (op ⦋0⦌) w, stdSimplex.obj₀Equiv.symm j) ∧
+      (y.2.obj 0).as = j := by
+  have hh := eval_eq hK V 0 (w, endpoint j)
+  exact ⟨congrArg (fun y : ((F U).obj V) _⦋0⦌ => y.1) hh,
+    (congrArg (fun y : ((F U).obj V) _⦋0⦌ => (y.2.obj 0).as) hh).trans (endpoint_label j)⟩
+
+/-- The lower equation recovers every edge, including the nondegenerate one. -/
+theorem edge_value (ℓ : G W ⟶ F U)
+    (hI : ℓ ≫ f U = r ▷ (cst C).obj I)
+    (V : Cᵒᵖ) (w : W.obj V _⦋1⦌) (a : I _⦋1⦌) :
+    ((ℓ.app V).app (op ⦋1⦌) (w, a)).1 = ((r.app V).app (op ⦋1⦌) w, a) :=
+  eval_eq hI V 1 (w, a)
+
+/-- Swap just the labels, leaving the projection unchanged. -/
+def swapped : I ⟶ E :=
+  (codiscreteNerveHomEquivVertices I (Fin 2)).symm fun x =>
+    Codiscrete.mk (Fin.rev (stdSimplex.obj₀Equiv x))
+
+abbrev wrong (U : Cᵒᵖ ⥤ SSet.{0}) : G U ⟶ F U :=
+  lift (𝟙 _) (snd _ _ ≫ (cst C).map swapped)
+
+theorem wrong_over (U : Cᵒᵖ ⥤ SSet.{0}) :
+    wrong U ≫ f U = 𝟙 (G U) := rfl
+
+theorem wrong_boundary (V : Cᵒᵖ) (w : W.obj V _⦋0⦌) :
+    inc W ≫ (r ▷ (cst C).obj I) ≫ wrong U ≠ (r ▷ (cst C).obj K) ≫ topArrow U := by
+  intro h
+  have h0 := (endpoint_value r _ h V w 0).2
+  change (codiscreteNerveHomEquivVertices I (Fin 2) swapped
+    (stdSimplex.obj₀Equiv.symm 0)).as = 0 at h0
+  simp only [swapped, Equiv.apply_symm_apply] at h0
+  exact (by decide : Fin.rev (0 : Fin 2) ≠ 0) h0
+
+/-- The obstruction is witnessed by the identity section over X. -/
+theorem wrong_on_representable (X : C) :
+    let P := yoneda.obj X ⋙ Functor.const SimplexCategoryᵒᵖ
+    inc P ≫ wrong P ≠ topArrow P :=
+  wrong_boundary (𝟙 _) (op X) (𝟙 X)
+
+/-- Resetting the interval coordinate to 0 or 1 gives distinct maps into the lower target. -/
+theorem distinct_endpoints (X : C) :
+    let P := yoneda.obj X ⋙ Functor.const SimplexCategoryᵒᵖ
+    (P ◁ (cst C).map (SSet.const (Y := I) (X := I) (stdSimplex.obj₀Equiv.symm 0))) ≠
+    (P ◁ (cst C).map (SSet.const (Y := I) (X := I) (stdSimplex.obj₀Equiv.symm 1))) := by
+  intro P h
+  have he := eval_eq h (op X) 0 (𝟙 X, stdSimplex.obj₀Equiv.symm 0)
+  have h01 := congrArg (fun y : (G P).obj (op X) _⦋0⦌ => stdSimplex.obj₀Equiv y.2) he
+  exact (by decide : (0 : Fin 2) ≠ 1) h01
+
+end
+end MarkedInterval
+
+namespace MarkedInterval.Book
+
+open CategoryTheory Opposite SSet HigherToposTheory
+open HigherToposTheory.StrictLocalLifting HigherToposTheory.HypercoverFiniteRefinement
+open scoped Simplicial
+
+variable {C : Type} [SmallCategory C] (J : GrothendieckTopology C)
+variable (U : Cᵒᵖ ⥤ SSet.{0})
+
+/-- Objectwise lifts give the required strict local lifts on the maximal sieve. -/
+theorem projection_local : StrictLocalAcyclic J (f U) := by
+  intro n
+  rw [locallyLift_iff_exists]
+  intro T a b h
+  let i := (∂Δ[n] : (Δ[n] : SSet.{0}).Subcomplex).ι
+  let _ : HasLiftingProperty i ((f U).app (op T)) :=
+    acyclic U (op T) i (modelCategoryQuillen.boundary_ι_mem_I n)
+  let sq : CommSq a i ((f U).app (op T)) b := ⟨h⟩
+  refine ⟨⊤, J.top_mem T, fun V g _ => ⟨sq.lift ≫ (F U).map g.op, ?_, ?_⟩⟩
+  · rw [← Category.assoc, sq.fac_left]
+  · rw [Category.assoc, (f U).naturality, ← Category.assoc, sq.fac_right]
+
+/-- Both equations on the original Book arrows, for any specified refinement.
+Uniqueness here uses the special choice of a codiscrete nerve. -/
+theorem unique_lift {W : Cᵒᵖ ⥤ SSet.{0}} (r : W ⟶ U) :
+    ∃! ℓ : presheafTensor W I ⟶ F U,
+      presheafTensorMapRight W (∂Δ[1] : I.Subcomplex).ι ≫ ℓ =
+        presheafTensorMapLeft r K ≫ topArrow U ∧
+      ℓ ≫ f U = presheafTensorMapLeft r I ≫ 𝟙 (G U) := by
+  exact ⟨diagonal r, ⟨restrict r, over r⟩, fun ℓ h => unique r ℓ h.1 h.2⟩
+
+/-- Realize the test with U = W = yX and the identity refinement.
+The second section satisfies the lower equation but fails the boundary test. -/
+theorem marked_interval_test (X : C) :
+    let P := representableSSet X
+    let i := (∂Δ[1] : I.Subcomplex).ι
+    I.Finite ∧ Mono i ∧ Nonempty (K _⦋0⦌) ∧
+    IsSplitHypercover J (𝟙 P) ∧ StrictLocalAcyclic J (f P) ∧
+    topArrow P ≫ f P = presheafTensorMapRight P i ≫ 𝟙 (G P) ∧
+    (∃! ℓ : presheafTensor P I ⟶ F P,
+      presheafTensorMapRight P i ≫ ℓ = presheafTensorMapLeft (𝟙 P) K ≫ topArrow P ∧
+      ℓ ≫ f P = presheafTensorMapLeft (𝟙 P) I ≫ 𝟙 (G P)) ∧
+    wrong P ≫ f P = presheafTensorMapLeft (𝟙 P) I ≫ 𝟙 (G P) ∧
+    presheafTensorMapRight P i ≫ wrong P ≠ presheafTensorMapLeft (𝟙 P) K ≫ topArrow P := by
+  intro P i
+  exact ⟨inferInstance, inferInstance, ⟨endpoint 0⟩,
+    HypercoverFiniteRefinementExample.Split.id_isSplitHypercover X J,
+    projection_local J P, square P, unique_lift P (𝟙 P), wrong_over P,
+    wrong_on_representable X⟩
+
+end MarkedInterval.Book
+
+end HigherToposTheory.HypercoverTests
