@@ -2655,6 +2655,7 @@ public import HigherToposTheory.Chapter5.SmallSetLocalizationUniversalProperty
 public import HigherToposTheory.Chapter5.SpacesEdges
 public import HigherToposTheory.Chapter5.SpacesFunctionCotensor
 public import HigherToposTheory.Chapter5.SphericalFoldLocality
+public import HigherToposTheory.Chapter5.StandardSimplicialCover
 public import HigherToposTheory.Chapter5.StronglyReflectiveInverseImage
 public import HigherToposTheory.Chapter5.StronglyReflectiveSubcategories
 public import HigherToposTheory.Chapter5.StronglySaturatedLiteralPresentability
@@ -3091,6 +3092,7 @@ public import HigherToposTheory.Chapter6.RTopPullbacks.PresheafPullback
 public import HigherToposTheory.Chapter6.RTopPullbacks.SmallRexClosure
 public import HigherToposTheory.Chapter6.RTopPullbacks.UnconditionalRTopPullbacks
 public import HigherToposTheory.Chapter6.RTopSmallLimits
+public import HigherToposTheory.Chapter6.RTopSubcategory
 public import HigherToposTheory.Chapter6.RankZeroLocalizationAccessibility
 public import HigherToposTheory.Chapter6.RealizationArrowComparison
 public import HigherToposTheory.Chapter6.RealizationArrowVertex
@@ -3285,6 +3287,7 @@ public import HigherToposTheory.Chapter6.YonedaLeftExactAt
 public import HigherToposTheory.Chapter6.YonedaPullbackDetection
 public import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
 public import HigherToposTheory.Chapter6.ZeroTypeHomDetection
+public import HigherToposTheory.Chapter7.AbelianSheafCohomology
 public import HigherToposTheory.Chapter7.ArrowsOverEdge
 public import HigherToposTheory.Chapter7.ArrowsOverEdgeFibres
 public import HigherToposTheory.Chapter7.BandedGerbeCompatibility
@@ -3316,6 +3319,7 @@ public import HigherToposTheory.Chapter7.CellLikePullback.FunctorToposPullbackSq
 public import HigherToposTheory.Chapter7.CellLikePullback.RTopSquareCriterion
 public import HigherToposTheory.Chapter7.CellLikePullbackStability
 public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
+public import HigherToposTheory.Chapter7.CellLikeShapeGeneral
 public import HigherToposTheory.Chapter7.CellLikeSliceShapeEquivalence
 public import HigherToposTheory.Chapter7.CellLikeToposFibres
 public import HigherToposTheory.Chapter7.ClassicalDimensionComparison
@@ -3517,6 +3521,7 @@ public import HigherToposTheory.Chapter7.ProductFinalBoundaryWedge
 public import HigherToposTheory.Chapter7.ProductLeftExactComparison
 public import HigherToposTheory.Chapter7.ProductLeftExactInverse
 public import HigherToposTheory.Chapter7.ProductWedgeComparison
+public import HigherToposTheory.Chapter7.ProperBaseChangeGeneral
 public import HigherToposTheory.Chapter7.ProperGeometricMorphismComposition
 public import HigherToposTheory.Chapter7.ProperGeometricMorphismStability
 public import HigherToposTheory.Chapter7.ProperTopologicalMaps
@@ -3634,6 +3639,7 @@ public import HigherToposTheory.Foundations.GroupObjectDescent
 public import HigherToposTheory.Foundations.NaturalMonoidStructures
 public import HigherToposTheory.Foundations.PathTorsorComparison
 public import HigherToposTheory.Foundations.SimplicialEilenbergMacLane
+public import HigherToposTheory.Foundations.SimplicialHomotopyGroupRecognition
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsEquivalences
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsPointedSpheres
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsSphereClasses

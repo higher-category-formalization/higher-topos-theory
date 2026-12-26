@@ -33,16 +33,10 @@ exercising both placed partial advances for HTT Lemma 7.2.2.25 together:
    fiber isomorphisms `fiberAmbientIso` and `fiberBaseIso` commute with restriction while the
    triangle comparisons `sliceToTriangleCompositionMap` and `sliceToTrianglePointMap` possess
    simplicial homotopy inverses.
-3. **Three-level summand separation & cross-module `Z''` bridge on `B(ℤ/2)`
-   (`witness_B2_threeLevel_summand_bridge`)**:
-   Viewing `g_B2 : B(ℤ/2) ⟶ 1` as a relative `1`-gerbe vertex `g_u` of `unbandedGerbes spaces.{0} 1`
-   with nontrivial `ℤ/2` band category `B = SingleObj (ULift (Multiplicative (ZMod 2)))` and
-   `φ = Over.forget c₀`, two distinct bandings `f_A` (`0 ∈ ℤ/2`) and `g_A'` (`1 ∈ ℤ/2`) on the
-   same underlying `1`-gerbe strictly separate Level 2 from Level 3 via
-   `isFixedBandComponent_over_iff` (honoring Hub `#3662`). Plugging
-   `BandedGerbeMappingEquivalence.arrowMappingAmbientToLeftMapping` directly into
-   `RelativeBandFunctor.bandedGerbesMappingSummandComparison` yields the commuting trivial Kan
-   fibration and simplicial homotopy equivalence `Z'' ⟶ leftMappingSpace f_A f_A`.
+3. **Fixed-mark separation and the arrow-to-summand comparison on `B(ℤ/2)`:**
+   The supplied constant test classifier gives two marks of the same gerbe. The example
+   distinguishes the fixed-mark and unbanded conditions and checks the comparison for a
+   matching mark.
 -/
 
 open CategoryTheory HomotopicalAlgebra HigherToposTheory
@@ -244,7 +238,7 @@ theorem witness_B2_arrowSlice_strictFibers :
     hasSimplicialHomotopyInverse_sliceToTriangleCompositionMap α gerbeSliceB2 b₀,
     hasSimplicialHomotopyInverse_sliceToTrianglePointMap α sourcePoint gerbeSliceB2 b₀⟩
 
-/-! ### 3. Three-level summand separation & direct cross-module `Z''` bridge on `B(ℤ/2)` -/
+/-! ### 3. Fixed-mark separation and the direct cross-module `Z''` bridge on `B(ℤ/2)` -/
 
 /-- `gerbeArrowB2` (`B(ℤ/2) ⟶ 1`) is a relative `1`-gerbe arrow in `spaces.{0}`. -/
 private theorem isRelativeNGerbe_gerbeArrowB2 :
@@ -299,18 +293,10 @@ def constBandFunctorZ2 : (unbandedGerbes spaces.{0} 1 : SSet.{1}) ⟶ nerve Band
   SSet.const (ComposableArrows.mk₀ BandGroupoidZ2.star)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Moving 3-level summand separation and cross-module `Z''` bridge on `B(ℤ/2)`:**
-On the concrete relative `1`-gerbe `gerbeArrowB2 : B(ℤ/2) ⟶ 1` lifted to
-`g_u : (unbandedGerbes spaces.{0} 1) _⦋0⦌`, with nontrivial band groupoid
-`BandGroupoidZ2 = B(ℤ/2)`, `c₀ = BandGroupoidZ2.star`, `φ = Over.forget BandGroupoidZ2.star`,
-and `χ = constBandFunctorZ2`:
-1. Two bandings `f_A` (`0 ∈ ℤ/2`) and `g_A'` (`1 ∈ ℤ/2`) of the exact same moving `1`-gerbe `g_u`
-   strictly separate Level 2 (`unbandedGerbes`) from Level 3 (`bandedGerbesPullback`) on the
-   identity path component `c_id` via `isFixedBandComponent_over_iff` (Hub `#3662`).
-2. Plugging `BandedGerbeMappingEquivalence.arrowMappingAmbientToLeftMapping` (on the lifted
-   basepoint section `α : id_1 ⟶ gerbeSliceB2`) directly into
-   `RelativeBandFunctor.bandedGerbesMappingSummandComparison` yields the commuting trivial Kan
-   fibration and simplicial homotopy equivalence `Z'' ⟶ leftMappingSpace f_A f_A`. -/
+/-- The constant test classifier gives two marks on the same moving gerbe.
+The identity component distinguishes the unbanded and fixed-mark conditions.
+For a matching mark, the arrow and summand comparisons give the trivial Kan fibration
+and simplicial homotopy equivalence. -/
 theorem witness_B2_threeLevel_summand_bridge :
     ∃ (f_A g_A' : (bandedGerbesPullback 1 constBandFunctorZ2
         (Over.forget BandGroupoidZ2.star)) _⦋0⦌)
@@ -364,7 +350,7 @@ theorem witness_B2_threeLevel_summand_bridge :
   let g_u : (unbandedGerbes spaces.{0} 1 : SSet.{1}) _⦋0⦌ :=
     ⟨g_full, mem_unbandedGerbes_zero 1 g_full⟩
   have hg_u_incl : (unbandedGerbesIncl spaces.{0} 1).app (op ⦋0⦌) g_u = gerbeArrowB2 := rfl
-  -- Two distinct bandings on `g_u`: `0 ∈ ℤ/2` (`𝟙 BandGroupoidZ2.star`) and `1 ∈ ℤ/2` (`ofAdd 1`).
+  -- Two marks of `g_u` for the supplied classifier: `0 ∈ ℤ/2` (`𝟙 BandGroupoidZ2.star`) and `1 ∈ ℤ/2` (`ofAdd 1`).
   let band₀ : Over BandGroupoidZ2.star := Over.mk (𝟙 BandGroupoidZ2.star)
   let band₁ : Over BandGroupoidZ2.star :=
     Over.mk (Y := BandGroupoidZ2.star)

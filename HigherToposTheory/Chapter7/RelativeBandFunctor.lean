@@ -21,21 +21,9 @@ import all HigherToposTheory.Chapter7.GerbeCohomologyClassification
 import all LeanFormalizations.Quasicategories.CylinderMappingComponents
 
 /-!
-# Relative band category, fixed band category, relative band functor, and banded mapping spaces
+# Relative and fixed band categories and marked mapping spaces
 
-This module formalizes [HTT Notation 7.2.2.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=749)
-(April 9, 2017, printed pp. 731–732), the relative band functor `χ : Gerb_n(X) ⟶ N(Band(X))` and
-fixed-band pullback `Gerb^A_n(X) := Gerb_n(X) ×_{N(Band(X))} N(Band_A(X))` following
-[HTT Remark 7.2.2.23](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=749), and the exact
-3-level mapping-space comparison for
-[HTT Lemma 7.2.2.25](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=751) (printed pp. 733–734),
-honoring the source erratum and 3-way component separation recorded on Hub `#3662`:
-
-1. Ambient mapping space in `Fun(Δ¹, X)` (`leftMappingSpace f_arr g_arr`),
-2. Unbanded gerbe mapping space in `Gerb_n(X)` (`leftMappingSpace f_u g_u`, the pullback-square
-   component summand of Level 1),
-3. Fixed-band gerbe mapping space in `Gerb^A_n(X)` (`leftMappingSpace f_A g_A`, the identity-band
-   component summand `Z''` of Level 2 and Level 1).
+Constructs relative bands and the fixed-band overcategory of HTT Notation 7.2.2.22. The mapping-space comparisons for Lemma 7.2.2.25 take a supplied classifier and faithful marking functor and distinguish the ambient arrow, pullback-square gerbe, and fixed-mark summands of Hub #3662.
 -/
 
 public section

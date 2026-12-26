@@ -42,14 +42,9 @@ import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 import Mathlib.CategoryTheory.LiftingProperties.Limits
 
 /-!
-# Arrow-slice mapping diagram, strict fibers, and base change for HTT Lemma 7.2.2.25
+# Arrow-slice mapping diagrams and strict fibers for HTT Lemma 7.2.2.25
 
-This module formalizes the simplicial arrow-slice diagram, trivial Kan fibrations, strict fiber
-comparisons with `UndercategoryMappingFiber`, and slice base change for
-[HTT Lemma 7.2.2.25](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=751)
-(April 9, 2017 IAS edition, printed pp. 733–734 / PDF pp. 751–752), preserving the 3-way
-`Z' / unbanded / Z''` distinction of Hub `#3662` and reusing the fiberwise comparison machinery of
-`HigherToposTheory.Chapter7.GerbeCohomologyClassification`.
+Constructs the simplicial arrow-slice diagram, its fibrations, strict fiber comparisons, and transport along a supplied Cartesian square. The final fiberwise criterion takes the geometric slice predicate comparison and homotopy equivalence of slice precomposition as inputs.
 -/
 
 public section
