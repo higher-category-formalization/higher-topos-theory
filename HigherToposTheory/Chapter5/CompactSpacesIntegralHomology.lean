@@ -2,11 +2,13 @@ module
 
 public import HigherToposTheory.Chapter5.CompactSpacesFiniteRetracts
 public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.Algebra.Module.Torsion.Free
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Basic
 public import Mathlib.RingTheory.Finiteness.Basic
 
 import HigherToposTheory.Chapter5.SimplicialCoveringHomology
 import Mathlib.Algebra.Category.ModuleCat.Colimits
+import Mathlib.LinearAlgebra.FreeModule.Basic
 import Mathlib.RingTheory.Finiteness.Finsupp
 
 /-!
@@ -28,19 +30,25 @@ universe u
 
 namespace HigherToposTheory
 
-/-- Integral homology is finitely generated in every degree for a finite simplicial set. -/
-theorem finite_integralSimplicialHomology_of_finite (Y : SSet.{u}) [Y.Finite] (n : ℕ) :
-    Module.Finite ℤ (Y.homology (C := AddCommGrpCat.{u}) (AddCommGrpCat.of (ULift.{u} ℤ)) n) := by
+private noncomputable def normalizedIntegralChainsIso (Y : SSet.{u}) (n : ℕ) :
+    AddCommGrpCat.of (Y.nonDegenerate n →₀ ULift.{u} ℤ) ≅
+      (Y.normalizedChainComplex (AddCommGrpCat.of (ULift.{u} ℤ))).X n := by
   let R := AddCommGrpCat.of (ULift.{u} ℤ)
-  let C := Y.normalizedChainComplex R
   let F := forget₂ (ModuleCat.{u} ℤ) AddCommGrpCat.{u}
   let h := isColimitCofanMkObjOfIsColimit F
     (fun _ : Y.nonDegenerate n ↦ ModuleCat.of ℤ (ULift.{u} ℤ)) _
     (ModuleCat.finsuppCoconeIsColimit ℤ (ULift.{u} ℤ) (Y.nonDegenerate n))
   let e := h.coconePointUniqueUpToIso (Y.isColimitCofanNormalizedChainComplex R n)
-  let fromFinsupp : AddCommGrpCat.of (Y.nonDegenerate n →₀ ULift.{u} ℤ) ⟶ C.X n := e.hom
+  exact e
+
+/-- Integral homology is finitely generated in every degree for a finite simplicial set. -/
+theorem finite_integralSimplicialHomology_of_finite (Y : SSet.{u}) [Y.Finite] (n : ℕ) :
+    Module.Finite ℤ (Y.homology (C := AddCommGrpCat.{u}) (AddCommGrpCat.of (ULift.{u} ℤ)) n) := by
+  let R := AddCommGrpCat.of (ULift.{u} ℤ)
+  let C := Y.normalizedChainComplex R
+  let e := normalizedIntegralChainsIso Y n
   have : Module.Finite ℤ (C.X n) :=
-    Module.Finite.of_surjective fromFinsupp.hom.toIntLinearMap
+    Module.Finite.of_surjective e.hom.hom.toIntLinearMap
       ((AddCommGrpCat.epi_iff_surjective e.hom).1 inferInstance)
   have : Module.Finite ℤ (C.cycles n) :=
     Module.Finite.of_injective (C.iCycles n).hom.toIntLinearMap
@@ -52,6 +60,24 @@ theorem finite_integralSimplicialHomology_of_finite (Y : SSet.{u}) [Y.Finite] (n
   have : IsIso f := (quasiIsoAt_iff_isIso_homologyMap _ n).1 inferInstance
   exact Module.Finite.of_surjective f.hom.toIntLinearMap
     ((AddCommGrpCat.epi_iff_surjective f).1 inferInstance)
+
+/-- In the top degree of a simplicial set, integral homology embeds in the group of
+normalized chains and is torsion-free. -/
+theorem integralSimplicialHomology_isTorsionFree_top (Y : SSet.{u}) (n : ℕ)
+    [Y.HasDimensionLT (n + 1)] :
+    Module.IsTorsionFree ℤ
+      (Y.homology (C := AddCommGrpCat.{u}) (AddCommGrpCat.of (ULift.{u} ℤ)) n) := by
+  let R := AddCommGrpCat.of (ULift.{u} ℤ)
+  let C := Y.normalizedChainComplex R
+  let q := homologyMap (Y.toNormalizedChainComplex R) n
+  have : IsIso q := (quasiIsoAt_iff_isIso_homologyMap _ n).1 inferInstance
+  have hz : IsZero (C.X (n + 1)) := Y.isZero_normalizedChainComplex_X_of_hasDimensionLT R
+    (n + 1) (n + 1) le_rfl
+  let e := C.isoHomologyπ (n + 1) n (ChainComplex.prev ℕ n) (hz.eq_of_src _ _)
+  let i := q ≫ e.inv ≫ C.iCycles n ≫ (normalizedIntegralChainsIso Y n).inv
+  let j := i.hom.toIntLinearMap
+  exact Function.Injective.moduleIsTorsionFree j
+    ((AddCommGrpCat.mono_iff_injective i).1 inferInstance) (map_smul j)
 
 /-- The integral homology of a compact Kan complex is degreewise finitely generated and
 vanishes in all degrees greater than or equal to a uniform bound. -/

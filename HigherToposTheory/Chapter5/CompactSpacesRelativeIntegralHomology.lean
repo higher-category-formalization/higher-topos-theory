@@ -3,10 +3,12 @@ module
 public import HigherToposTheory.Chapter5.CompactSpacesIntegralHomology
 public import HigherToposTheory.Chapter5.SimplicialMappingTelescope
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
+public import Mathlib.LinearAlgebra.Basis.Defs
 
 import HigherToposTheory.Chapter5.SimplicialCoveringHomology
 import Mathlib.Algebra.Homology.ShortComplex.Ab
 import Mathlib.RingTheory.Finiteness.Finsupp
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Relative integral homology of finite-source mapping cylinders
@@ -80,5 +82,36 @@ theorem exists_finite_bound_integralMappingCylinderHomology {A : SSet.{u}} [A.Fi
     exact (P.homology_exact₃ R (n + 1) n rfl).isZero_of_both_isZero
       ((hzero _ hb').of_iso (asIso (SSet.homologyMap (cylInr f) R (n + 1))).symm)
       (A.isZero_homology_of_hasDimensionLT R n a (by omega))
+
+/-- The relative group in the last possible degree of a finite-source approximation is
+finite free when the target homology in that degree vanishes. Its connecting map embeds it
+in the top integral homology group of the source. -/
+theorem exists_basis_integralMappingCylinderHomology_of_isZero {A : SSet.{u}} [A.Finite]
+    (n : ℕ) [A.HasDimensionLT (n + 1)] (X : KanCat.{u})
+    (hX : IsCompactObject.{u + 1, u} (spaces.ofKan X)) (f : A ⟶ X.obj)
+    (hzero : IsZero (X.obj.homology (AddCommGrpCat.of (ULift.{u} ℤ)) (n + 1))) :
+    let R : AddCommGrpCat.{u} := AddCommGrpCat.of (ULift.{u} ℤ)
+    ∃ r : ℕ, Nonempty (Module.Basis (Fin r) ℤ
+      ((mappingCylinderPair f).homology (C := AddCommGrpCat.{u}) R (n + 1))) := by
+  let R := AddCommGrpCat.of (ULift.{u} ℤ)
+  let P := mappingCylinderPair f
+  obtain ⟨_, hfin, _⟩ := exists_finite_bound_integralMappingCylinderHomology X hX f
+  have : Module.Finite ℤ (P.homology (C := AddCommGrpCat.{u}) R (n + 1)) := hfin (n + 1)
+  have : QuasiIso (SSet.chainComplexMap (cylInr f) R) :=
+    quasiIso_chainComplexMap_of_anodyneExtensions R (anodyneExtensions_cylInr f)
+  let i := SSet.homologyMap (cylInr f) R (n + 1)
+  have : IsIso i := (quasiIsoAt_iff_isIso_homologyMap _ (n + 1)).1 inferInstance
+  have hCyl : IsZero (P.right.homology R (n + 1)) := hzero.of_iso (asIso i).symm
+  let δ := P.homologyδ R (n + 1) n
+  have hMono : Mono δ :=
+    (P.homology_exact₃ R (n + 1) n rfl).mono_g (hCyl.eq_of_src _ _)
+  have : Module.IsTorsionFree ℤ (P.left.homology (C := AddCommGrpCat.{u}) R n) :=
+    integralSimplicialHomology_isTorsionFree_top A n
+  have : Module.IsTorsionFree ℤ (P.homology (C := AddCommGrpCat.{u}) R (n + 1)) :=
+    Function.Injective.moduleIsTorsionFree δ.hom.toIntLinearMap
+      ((AddCommGrpCat.mono_iff_injective δ).1 hMono) (map_smul δ.hom.toIntLinearMap)
+  obtain ⟨r, basis⟩ := Module.basisOfFiniteTypeTorsionFree'
+    (R := ℤ) (M := P.homology (C := AddCommGrpCat.{u}) R (n + 1))
+  exact ⟨r, ⟨basis⟩⟩
 
 end HigherToposTheory
