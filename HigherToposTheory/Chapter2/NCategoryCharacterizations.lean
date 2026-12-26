@@ -15,6 +15,7 @@ import all HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 import HigherToposTheory.Chapter1.SimplicialJoinDegreewise
 import all HigherToposTheory.Chapter2.NCategories
 import all LeanFormalizations.Quasicategories.CylinderMappingFiberKan
+import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
 
 /-!
@@ -292,10 +293,6 @@ private theorem associator_whiskerLeft_fst (X A : SSet.{u}) :
     (α_ X A Δ[1]).hom ≫ (X ◁ fst A Δ[1]) = fst (X ⊗ A) Δ[1] := by
   apply CartesianMonoidalCategory.hom_ext <;> simp
 
-/-- Evaluation of the functor simplicial set at a vertex of the source. -/
-private def evalAt {X : SSet.{u}} (x : X _⦋0⦌) (C : SSet.{u}) : (ihom X).obj C ⟶ C :=
-  lift (SSet.const x) (𝟙 _) ≫ (ihom.ev X).app C
-
 /-- Uncurrying a homotopy relative to `A` in `Fun(X, C)` gives a homotopy relative to `X × A`
 in `C`. Its edge at a vertex `(x, b)` is the value at `x` of the edge at `b`. -/
 private theorem isHomotopicRelOver_uncurry {X A B : SSet.{u}} {i : A ⟶ B}
@@ -311,7 +308,8 @@ private theorem isHomotopicRelOver_uncurry {X A B : SSet.{u}} {i : A ⟶ B}
       ← uncurry_natural_left, hi, uncurry_natural_left, ← Category.assoc,
       associator_whiskerLeft_fst]
   · have : cylinderEdge ((α_ X B Δ[1]).hom ≫ uncurry F) b =
-        (evalAt b.1 C).app _ (cylinderEdge F b.2) := by
+        (LeanFormalizations.Quasicategories.PointwiseIsomorphisms.evaluation X C b.1).app _
+          (cylinderEdge F b.2) := by
       rw [cylinderEdge, cylinderEdge, ← SSet.yonedaEquiv_comp]
       congr 1
     rw [this]

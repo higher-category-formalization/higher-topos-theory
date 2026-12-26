@@ -26,7 +26,7 @@ import Mathlib.Topology.Separation.Connected
 
 open CategoryTheory Opposite HigherToposTheory HigherToposTheory.CWSpacesModelEquivalence
 open HigherToposTheory.TopologicalCategory SSet Topology
-open scoped Simplicial ContinuousMap
+open scoped Simplicial ContinuousMap unitInterval
 
 namespace CWSpacesModelEquivalenceExample
 
@@ -94,6 +94,26 @@ example :
     Nonempty (ContinuousMap.HomotopyEquiv
       (cgGeometricRealization.obj (cgSingular.obj circleCW.obj)).obj circleCW.obj.obj) :=
   ⟨cwSingularCounitHomotopyEquiv circleCW⟩
+
+-- The cylinder over the realized circle is dominated by the circle via
+-- projection and the zero section. The homotopy contracts the real coordinate.
+example :
+    let X := TopCat.of (|(SSet.boundary.{0} 2 : SSet.{0})| × ℝ)
+    ∃ e : ContinuousMap.HomotopyEquiv |TopCat.toSSet.obj X| X,
+      e.toFun = (sSetTopAdj.counit.app X).hom := by
+  let A : SSet.{0} := SSet.boundary 2
+  let i : C(|A| × ℝ, |A|) := ⟨Prod.fst, continuous_fst⟩
+  let r : C(|A|, |A| × ℝ) := (ContinuousMap.id _).prodMk (ContinuousMap.const _ 0)
+  have h : (r.comp i).Homotopic (ContinuousMap.id (|A| × ℝ)) := by
+    refine ⟨⟨⟨fun p : I × (|A| × ℝ) ↦ (p.2.1, (p.1 : ℝ) * p.2.2),
+      (continuous_fst.comp continuous_snd).prodMk
+        ((continuous_subtype_val.comp continuous_fst).mul
+          (continuous_snd.comp continuous_snd))⟩, ?_, ?_⟩⟩
+    · intro p
+      simp [i, r]
+    · intro p
+      simp
+  exact exists_singularCounitHomotopyEquiv_of_cwDomination (realizationCW A) i r h
 
 -- Every classical CW complex `X` (e.g. `|∂Δ[2]|`) also carries a categorical
 -- `TopCat.CWComplex` structure via `classicalCWComplex`.
