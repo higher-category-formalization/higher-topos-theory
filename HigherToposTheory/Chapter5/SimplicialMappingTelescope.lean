@@ -412,9 +412,9 @@ end RealizationClosedEmbedding
 
 section MappingCylinder
 
-variable {Z : SSet.{u}} (g : Z ⟶ Z)
+variable {Z Y : SSet.{u}} (g : Z ⟶ Y)
 
-/-- The mapping cylinder of `g : Z ⟶ Z`, gluing `Z ⊗ Δ[1]` to `Z` along `ι₁` via `g`. -/
+/-- The mapping cylinder of `g : Z ⟶ Y`, gluing `Z ⊗ Δ[1]` to `Y` along `ι₁` via `g`. -/
 def mappingCylinder : SSet.{u} :=
   pushout (SSet.ι₁ (X := Z)) g
 
@@ -422,24 +422,24 @@ def mappingCylinder : SSet.{u} :=
 def cylInl : Z ⊗ Δ[1] ⟶ mappingCylinder g :=
   pushout.inl (SSet.ι₁ (X := Z)) g
 
-/-- Inclusion of the target copy `Z` into `mappingCylinder g`. -/
-def cylInr : Z ⟶ mappingCylinder g :=
+/-- Inclusion of the target copy `Y` into `mappingCylinder g`. -/
+def cylInr : Y ⟶ mappingCylinder g :=
   pushout.inr (SSet.ι₁ (X := Z)) g
 
 /-- Inclusion of the source copy `Z` at `0` into `mappingCylinder g`. -/
 def cylLeft : Z ⟶ mappingCylinder g :=
   SSet.ι₀ ≫ cylInl g
 
-/-- Canonical projection `mappingCylinder g ⟶ Z`. -/
-def cylProj : mappingCylinder g ⟶ Z :=
-  pushout.desc (fst Z Δ[1] ≫ g) (𝟙 Z) (by rw [SSet.ι₁_fst_assoc, Category.comp_id])
+/-- Canonical projection `mappingCylinder g ⟶ Y`. -/
+def cylProj : mappingCylinder g ⟶ Y :=
+  pushout.desc (fst Z Δ[1] ≫ g) (𝟙 Y) (by rw [SSet.ι₁_fst_assoc, Category.comp_id])
 
 @[reassoc (attr := simp)]
 lemma cylInl_comp_proj : cylInl g ≫ cylProj g = fst Z Δ[1] ≫ g :=
   pushout.inl_desc _ _ _
 
 @[reassoc (attr := simp)]
-lemma cylInr_comp_proj : cylInr g ≫ cylProj g = 𝟙 Z :=
+lemma cylInr_comp_proj : cylInr g ≫ cylProj g = 𝟙 Y :=
   pushout.inr_desc _ _ _
 
 @[reassoc (attr := simp)]
@@ -585,7 +585,7 @@ instance mono_cylLeft : Mono (cylLeft g) := by
       stdSimplex.objEquiv.symm (SimplexCategory.const d.unop ⦋1⦌ 0)
     let probeL : ((Z ⊗ Δ[1]).obj d) ⟶ Option (Z.obj d) :=
       TypeCat.ofHom fun p ↦ if p.2 = zero1 then some p.1 else none
-    let probeR : Z.obj d ⟶ Option (Z.obj d) :=
+    let probeR : Y.obj d ⟶ Option (Z.obj d) :=
       TypeCat.ofHom fun _ ↦ none
     have hw : ev.map (SSet.ι₁ (X := Z)) ≫ probeL = ev.map g ≫ probeR := by
       apply ConcreteCategory.hom_ext
@@ -609,6 +609,12 @@ instance mono_cylLeft : Mono (cylLeft g) := by
     have := (hcomp x).symm.trans ((congrArg probe hxy).trans (hcomp y))
     exact Option.some.inj this
   exact NatTrans.mono_of_mono_app _
+
+end MappingCylinder
+
+section TelescopeStages
+
+variable {Z : SSet.{u}} (g : Z ⟶ Z)
 
 /-- In `SSet`, pushouts preserve monomorphisms. -/
 lemma mono_pushout_inl_sset {A B C : SSet.{u}} (f : A ⟶ B) (k : A ⟶ C) [Mono k] :
@@ -762,7 +768,7 @@ lemma telStageIncl_comp_mappingTelescope_ι (n : ℕ) :
     (homOfLE (show (⟨n⟩ : NatIdx.{u}) ≤ ⟨n + 1⟩ from Nat.le_succ n))
   rwa [telDiag, natSeqFunctor_map_succ] at h
 
-end MappingCylinder
+end TelescopeStages
 
 /-! ### Part 3: Retraction from a pointed homotopy idempotent -/
 
