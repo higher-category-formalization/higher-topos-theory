@@ -1,8 +1,10 @@
 module
 
 public import HigherToposTheory.Chapter6.RelativeHomotopyDegreeZeroAction
+public import HigherToposTheory.Chapter6.RelativeHomotopyDegreeZeroActionMult
 public import HigherToposTheory.Chapter6.RelativeHomotopyPullbackIdentification
 public import HigherToposTheory.Chapter6.RelativeHomotopyMappingSpaces
+public import HigherToposTheory.Chapter6.RelativeHomotopySequenceConstruction
 import all HigherToposTheory.Chapter6.RelativeHomotopySequenceConstruction
 import all HigherToposTheory.Chapter6.RelativeHomotopyInfinityToposExactness
 import all HigherToposTheory.Chapter6.RelativeHomotopyDegreeZeroAction
@@ -40,15 +42,21 @@ It supplies the following results toward [HTT Remark 6.5.1.5](https://www.math.i
    both in `pointSlice X x` (`IsExactPointedPair`) and in `discreteObjectsCategory (pointSlice X x)`
    (`IsExactPointedPairInDisc`: ordinary `CategoryTheory.IsPullback` kernel and Mathlib
    `CategoryTheory.EffectiveEpi`).
-3. **Pointed degree-zero operation and orbit exactness:**
-   an operation `act : f^* π₁(g) × π₀(f) ⟶ π₀(f)` satisfying the unit law, `δ₁`-compatibility, and
-   `i₀`-invariance, such that `⟨prF, act⟩ : f^* π₁(g) × π₀(f) ⟶ π₀(f) ×_{π₀(g ∘ f)} π₀(f)` is an
-   effective epimorphism in `pointSlice X x` (`IsEffectiveEpimorphism`) and in
-   `discreteObjectsCategory (pointSlice X x)` (`CategoryTheory.EffectiveEpi`).
+3. **Degree-0 group action and orbit exactness:**
+   an action `act : f^* π₁(g) × π₀(f) ⟶ π₀(f)` equipped with the canonical `GrpObj` structure on
+   `f^* π₁(g)`, satisfying the unit law, `δ₁`-compatibility, `i₀`-invariance, and the exact
+   group multiplication / associativity law (`PointedDegreeZeroGroupAction` and
+   `PointedDegreeZeroGroupActionInDisc`), such that
+   `⟨prF, act⟩ : f^* π₁(g) × π₀(f) ⟶ π₀(f) ×_{π₀(g ∘ f)} π₀(f)` is an effective epimorphism in
+   `pointSlice X x` (`IsEffectiveEpimorphism`) and in `discreteObjectsCategory (pointSlice X x)`
+   (`CategoryTheory.EffectiveEpi`).
+4. **Exact `σ`-realized morphism characterization:**
+   exposes the underlying slice realization `sliceSeq : RelativeHomotopySeq (triangleEdgeInSlice σ)`
+   together with explicit object and edge equations identifying `relObj`, `compObj`, `pullObj`,
+   `iMap`, `jMap`, and `δMap` with the canonical `Φ_h`-transport of `sliceSeq`.
 
-The public record leaves open the identification of `iMap`, `jMap`, and `δMap` with the
-specific maps of the original triangle. Compatibility of the degree-zero operation with
-group multiplication also remains open.
+The accompanying `RelativeHomotopyTriangleMaps` module compares the slice-level maps with
+the forgetful, cotensor-component, and hemispherical maps for the supplied triangle.
 
 ## Method
 
@@ -109,6 +117,15 @@ private def pointedDegreeZeroActionOfEq {E : SSet.{u}} [E.Quasicategory] {t t' :
     {δ₁ : PointedMorphism G F} {i₀ : PointedMorphism F D}
     (A : PointedDegreeZeroAction δ₁ i₀) :
     PointedDegreeZeroAction (pointedMorphismOfEq ht δ₁) (pointedMorphismOfEq ht i₀) := by
+  subst ht; exact A
+
+/-- Transport `PointedDegreeZeroGroupAction` along an equality of basepoints. -/
+private def pointedDegreeZeroGroupActionOfEq {E : SSet.{u}} [E.Quasicategory]
+    [CartesianMonoidalCategory E.HomotopyCategory] {t t' : E _⦋0⦌}
+    (ht : t = t') {G F D : PointedVertex E t}
+    {δ₁ : PointedMorphism G F} {i₀ : PointedMorphism F D}
+    (A : PointedDegreeZeroGroupAction δ₁ i₀) :
+    PointedDegreeZeroGroupAction (pointedMorphismOfEq ht δ₁) (pointedMorphismOfEq ht i₀) := by
   subst ht; exact A
 
 /-- A categorical equivalence between ∞-topoi preserves `IsEffectiveEpimorphism`. -/
@@ -626,6 +643,117 @@ structure RelativeHomotopyLongExactSequence {X : SSet.{u + 1}} [X.Quasicategory]
     PointedDegreeZeroActionInDisc (δMap 0) (iMap 0)
       (isTruncatedObject_zero_of_isFinal (isFinal_overcategoryVertex_id x))
       (isTruncatedObject_pull 1) (isTruncatedObject_rel 0) (isTruncatedObject_comp 0)
+  /-- Underlying `σ`-realized relative homotopy sequence `RelativeHomotopySeq (triangleEdgeInSlice σ)`
+  in `X_{/z}`, tying `iMap`, `jMap`, and `δMap` to the canonical hemisphere-inclusion and
+  boundary-restriction morphisms of `σ`. -/
+  sliceSeq :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    RelativeHomotopySeq (triangleEdgeInSlice σ)
+  /-- Exact object realization of `relObj n` as the `Φ_h`-transport of `sliceSeq.relObj n`. -/
+  relObj_obj_eq (n : ℕ) :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    (relObj n).obj =
+      (sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
+        (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h)).app
+        (op ⦋0⦌) (sliceSeq.relObj n).obj
+  /-- Exact basepoint-edge realization of `relObj n` as the `Φ_h`-transport of `sliceSeq.relObj n`. -/
+  relObj_point_edge_eq (n : ℕ) :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    (relObj n).point.edge =
+      ((sliceSeq.relObj n).point.map
+        (sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
+          (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h))).edge
+  /-- Exact object realization of `compObj n` as the `Φ_h`-transport of `sliceSeq.domObj n`. -/
+  compObj_obj_eq (n : ℕ) :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    (compObj n).obj =
+      (sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
+        (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h)).app
+        (op ⦋0⦌) (sliceSeq.domObj n).obj
+  /-- Exact basepoint-edge realization of `compObj n` as the `Φ_h`-transport of `sliceSeq.domObj n`. -/
+  compObj_point_edge_eq (n : ℕ) :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    (compObj n).point.edge =
+      ((sliceSeq.domObj n).point.map
+        (sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
+          (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h))).edge
+  /-- Exact object realization of `pullObj n` as the `Φ_h`-transport of `sliceSeq.pullObj n`. -/
+  pullObj_obj_eq (n : ℕ) :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    (pullObj n).obj =
+      (sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
+        (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h)).app
+        (op ⦋0⦌) (sliceSeq.pullObj n).obj
+  /-- Exact basepoint-edge realization of `pullObj n` as the `Φ_h`-transport of `sliceSeq.pullObj n`. -/
+  pullObj_point_edge_eq (n : ℕ) :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    (pullObj n).point.edge =
+      ((sliceSeq.pullObj n).point.map
+        (sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
+          (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h))).edge
+  /-- Exact morphism realization of `iMap n` as the `Φ_h`-transport of `sliceSeq.iMap n`. -/
+  iMap_sliceSeq_edge_eq (n : ℕ) :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    (iMap n).edge.edge =
+      ((sliceSeq.iMap n).edge.map
+        (sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
+          (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h))).edge
+  /-- Exact morphism realization of `jMap n` as the `Φ_h`-transport of `sliceSeq.jMap n`. -/
+  jMap_sliceSeq_edge_eq (n : ℕ) :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    (jMap n).edge.edge =
+      ((sliceSeq.jMap n).edge.map
+        (sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
+          (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h))).edge
+  /-- Exact morphism realization of `δMap n` as the `Φ_h`-transport of `sliceSeq.δMap n`. -/
+  δMap_sliceSeq_edge_eq (n : ℕ) :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    (δMap n).edge.edge =
+      ((sliceSeq.δMap n).edge.map
+        (sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
+          (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h))).edge
+  /-- Degree-0 group action of `f^* π₁(g)` on `π₀(f)` in `ho(pointSlice X x)` with full group
+  multiplication compatibility (`right_mul_law` and `left_mul_law`) and orbit exactness. -/
+  degreeZeroGroupAction :
+    letI : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    ∀ [CartesianMonoidalCategory
+        (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory],
+      PointedDegreeZeroGroupAction (δMap 0) (iMap 0)
+  /-- Degree-0 group action of `f^* π₁(g)` on `π₀(f)` in the ordinary topos `Disc(X_{/x})` with
+  full group multiplication compatibility (`right_mul_law` and `left_mul_law`) and orbit exactness. -/
+  degreeZeroGroupActionInDisc :
+    letI : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    ∀ [CartesianMonoidalCategory
+        (discreteObjectsCategory
+          (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)))],
+      PointedDegreeZeroGroupActionInDisc (δMap 0) (iMap 0)
+        (isTruncatedObject_zero_of_isFinal (isFinal_overcategoryVertex_id x))
+        (isTruncatedObject_pull 1) (isTruncatedObject_rel 0) (isTruncatedObject_comp 0)
+
+namespace RelativeHomotopyLongExactSequence
+
+/-- The edge of `iMap n` is transported from the underlying slice sequence. -/
+alias iMap_edge_eq := iMap_sliceSeq_edge_eq
+
+/-- The edge of `jMap n` is transported from the underlying slice sequence. -/
+alias jMap_edge_eq := jMap_sliceSeq_edge_eq
+
+/-- The boundary edge of `δMap n` is transported from the underlying slice sequence. -/
+alias δMap_edge_eq := δMap_sliceSeq_edge_eq
+
+end RelativeHomotopyLongExactSequence
 
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
@@ -700,6 +828,34 @@ private def relativeHomotopyLongExactSequenceOfSeq
       (isExactPointedPair_map_of_isCategoricalEquivalence hEz hEx hΦh (hExactZ.2.2 n))
   let ActX : PointedDegreeZeroAction (δMap 0) (iMap 0) :=
     pointedDegreeZeroActionOfEq hΦh_id (ActZ.map_of_isCategoricalEquivalence hEz hEx hΦh)
+  let : HasFiniteProducts
+      (simplicialOvercategory (SSet.const v_h : (Δ[0] : SSet.{u + 1}) ⟶ Xz)).HomotopyCategory :=
+    hEz.hasFiniteProducts_homotopyCategory
+  let : CartesianMonoidalCategory
+      (simplicialOvercategory (SSet.const v_h : (Δ[0] : SSet.{u + 1}) ⟶ Xz)).HomotopyCategory :=
+    CartesianMonoidalCategory.ofChosenFiniteProducts
+      (getLimitCone (.empty _)) (fun A B ↦ getLimitCone (pair A B))
+  let GrpActZ := Classical.choice (exists_pointedDegreeZeroGroupAction_of_edge_infinityTopos hXz Sz)
+  let GrpActX : ∀ [CartesianMonoidalCategory
+        (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory],
+      PointedDegreeZeroGroupAction (δMap 0) (iMap 0) :=
+    pointedDegreeZeroGroupActionOfEq hΦh_id
+      (GrpActZ.map_of_isCategoricalEquivalence hEz hEx hΦh (isFinal_overcategoryVertex_id v_h))
+  let GrpActDisc : ∀ [CartesianMonoidalCategory
+        (discreteObjectsCategory
+          (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)))],
+      PointedDegreeZeroGroupActionInDisc (δMap 0) (iMap 0)
+        (isTruncatedObject_zero_of_isFinal (isFinal_overcategoryVertex_id x))
+        (hTruncPull 1) (hTruncRel 0) (hTruncComp 0) :=
+    letI : HasFiniteProducts
+        (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory :=
+      hEx.hasFiniteProducts_homotopyCategory
+    letI : CartesianMonoidalCategory
+        (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory :=
+      CartesianMonoidalCategory.ofChosenFiniteProducts
+        (getLimitCone (.empty _)) (fun A B ↦ getLimitCone (pair A B))
+    GrpActX.toDisc hEx (isFinal_overcategoryVertex_id x)
+      (hTruncPull 1) (hTruncRel 0) (hTruncComp 0)
   exact {
     relObj := relObj
     compObj := compObj
@@ -760,91 +916,19 @@ private def relativeHomotopyLongExactSequenceOfSeq
         (jMap (n + 1)) (δMap n) (hTruncComp (n + 1)) (hTruncPull (n + 1)) (hTruncRel n)).1 (hExJδ n)
     degreeZeroAction := ActX
     degreeZeroActionInDisc := ActX.toDisc hEx (isFinal_overcategoryVertex_id x)
-      (hTruncPull 1) (hTruncRel 0) (hTruncComp 0) }
-
-private theorem relativeHomotopyLongExactSequenceOfSeq_relObj
-    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
-    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
-    (σ : Edge.CompStruct f g h)
-    (Sz : letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-        quasicategory_simplicialOvercategory _
-      RelativeHomotopySeq (triangleEdgeInSlice σ)) (n : ℕ) :
-    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-      quasicategory_simplicialOvercategory _
-    let Φ_h := sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
-      (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h)
-    (relativeHomotopyLongExactSequenceOfSeq hX σ Sz).relObj n =
-      pointedVertexOfEq (sliceMapOfEq_id _ _ _) ((Sz.relObj n).map Φ_h) := rfl
-
-private theorem relativeHomotopyLongExactSequenceOfSeq_compObj
-    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
-    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
-    (σ : Edge.CompStruct f g h)
-    (Sz : letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-        quasicategory_simplicialOvercategory _
-      RelativeHomotopySeq (triangleEdgeInSlice σ)) (n : ℕ) :
-    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-      quasicategory_simplicialOvercategory _
-    let Φ_h := sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
-      (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h)
-    (relativeHomotopyLongExactSequenceOfSeq hX σ Sz).compObj n =
-      pointedVertexOfEq (sliceMapOfEq_id _ _ _) ((Sz.domObj n).map Φ_h) := rfl
-
-private theorem relativeHomotopyLongExactSequenceOfSeq_pullObj
-    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
-    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
-    (σ : Edge.CompStruct f g h)
-    (Sz : letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-        quasicategory_simplicialOvercategory _
-      RelativeHomotopySeq (triangleEdgeInSlice σ)) (n : ℕ) :
-    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-      quasicategory_simplicialOvercategory _
-    let Φ_h := sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
-      (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h)
-    (relativeHomotopyLongExactSequenceOfSeq hX σ Sz).pullObj n =
-      pointedVertexOfEq (sliceMapOfEq_id _ _ _) ((Sz.pullObj n).map Φ_h) := rfl
-
-private theorem relativeHomotopyLongExactSequenceOfSeq_iMap_edge
-    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
-    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
-    (σ : Edge.CompStruct f g h)
-    (Sz : letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-        quasicategory_simplicialOvercategory _
-      RelativeHomotopySeq (triangleEdgeInSlice σ)) (n : ℕ) :
-    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-      quasicategory_simplicialOvercategory _
-    let Φ_h := sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
-      (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h)
-    ((relativeHomotopyLongExactSequenceOfSeq hX σ Sz).iMap n).edge.edge =
-      ((Sz.iMap n).edge.map Φ_h).edge := rfl
-
-private theorem relativeHomotopyLongExactSequenceOfSeq_jMap_edge
-    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
-    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
-    (σ : Edge.CompStruct f g h)
-    (Sz : letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-        quasicategory_simplicialOvercategory _
-      RelativeHomotopySeq (triangleEdgeInSlice σ)) (n : ℕ) :
-    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-      quasicategory_simplicialOvercategory _
-    let Φ_h := sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
-      (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h)
-    ((relativeHomotopyLongExactSequenceOfSeq hX σ Sz).jMap n).edge.edge =
-      ((Sz.jMap n).edge.map Φ_h).edge := rfl
-
-private theorem relativeHomotopyLongExactSequenceOfSeq_δMap_edge
-    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
-    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
-    (σ : Edge.CompStruct f g h)
-    (Sz : letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-        quasicategory_simplicialOvercategory _
-      RelativeHomotopySeq (triangleEdgeInSlice σ)) (n : ℕ) :
-    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-      quasicategory_simplicialOvercategory _
-    let Φ_h := sliceMapOfEq (simplicialOvercategoryProjection (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X))
-      (overcategoryVertex h) (simplicialOvercategoryProjection_overcategoryVertex h)
-    ((relativeHomotopyLongExactSequenceOfSeq hX σ Sz).δMap n).edge.edge =
-      ((Sz.δMap n).edge.map Φ_h).edge := rfl
+      (hTruncPull 1) (hTruncRel 0) (hTruncComp 0)
+    sliceSeq := Sz
+    relObj_obj_eq := fun _ ↦ rfl
+    relObj_point_edge_eq := fun _ ↦ rfl
+    compObj_obj_eq := fun _ ↦ rfl
+    compObj_point_edge_eq := fun _ ↦ rfl
+    pullObj_obj_eq := fun _ ↦ rfl
+    pullObj_point_edge_eq := fun _ ↦ rfl
+    iMap_sliceSeq_edge_eq := fun _ ↦ rfl
+    jMap_sliceSeq_edge_eq := fun _ ↦ rfl
+    δMap_sliceSeq_edge_eq := fun _ ↦ rfl
+    degreeZeroGroupAction := GrpActX
+    degreeZeroGroupActionInDisc := GrpActDisc }
 
 /-- Every composable pair of morphisms
 `x --f--> y --g--> z` with composite `h` (`σ : Edge.CompStruct f g h`) in an ∞-topos `X`

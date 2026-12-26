@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter6.RelativeHomotopyLongExactSequence
+import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.SpacesSubobjectClassifier
 import HigherToposTheory.Chapter7.InfinityToposPoints
 
@@ -23,7 +24,7 @@ three term identifications, exactness of the consecutive pairs, and the degree-z
 exactness. The inputs are discrete, so the example has trivial positive-degree homotopy groups.
 -/
 
-open CategoryTheory Limits Opposite SSet
+open CategoryTheory Limits MonoidalCategory Opposite SSet
 open SSet.HomotopyCategory (homMk)
 open LeanFormalizations.Quasicategories (boundaryLastVertex)
 open HigherToposTheory
@@ -125,9 +126,12 @@ theorem not_isIso_constTrue : ¬ IsIso (homMk (spacesEdgeOfHom constTrue.{u})) :
   simp at hVal
 
 /-- The exact-sequence existence result in `spaces.{u}` for the composable pair
-`Bool --collapse--> * --true--> Bool`. All three maps are non-equivalences, and the
-result includes the term identifications for the first map and the composite. -/
+`Bool --collapse--> * --true--> Bool`. All three maps are non-equivalences. The sequence
+includes the term identifications and the group multiplication laws for the degree-zero action. -/
 theorem exists_nontrivial_relativeHomotopyLongExactSequence_spaces :
+    letI : (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+        (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})).Quasicategory :=
+      quasicategory_simplicialOvercategory _
     ∃ (L : RelativeHomotopyLongExactSequence
         (spacesCompStruct collapseBool.{u} includeTrue.{u})),
       ¬ IsIso (homMk (spacesEdgeOfHom collapseBool.{u})) ∧
@@ -136,11 +140,92 @@ theorem exists_nontrivial_relativeHomotopyLongExactSequence_spaces :
       (∀ n : ℕ, IsRelativeSphereHomotopyGroup (spacesEdgeOfHom collapseBool.{u}) n
         (boundaryLastVertex n) (L.relObj n).point) ∧
       (∀ n : ℕ, IsRelativeSphereHomotopyGroup (spacesEdgeOfHom constTrue.{u}) n
-        (boundaryLastVertex n) (L.compObj n).point) := by
+        (boundaryLastVertex n) (L.compObj n).point) ∧
+      (∀ [CartesianMonoidalCategory
+          (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+            (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})).HomotopyCategory],
+        Nonempty (PointedDegreeZeroGroupAction (L.δMap 0) (L.iMap 0))) ∧
+      (∀ [CartesianMonoidalCategory
+          (discreteObjectsCategory
+            (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+              (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})))],
+        Nonempty (PointedDegreeZeroGroupActionInDisc (L.δMap 0) (L.iMap 0)
+          (isTruncatedObject_zero_of_isFinal
+            (isFinal_overcategoryVertex_id (spaces.ofKan boolSpace.{u})))
+          (L.isTruncatedObject_pull 1) (L.isTruncatedObject_rel 0)
+          (L.isTruncatedObject_comp 0))) := by
+  let : (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+      (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})).Quasicategory :=
+    quasicategory_simplicialOvercategory _
   obtain ⟨L⟩ := IsInfinityTopos.exists_relativeHomotopyLongExactSequence isInfinityTopos_spaces.{u}
     (spacesCompStruct collapseBool.{u} includeTrue.{u})
-  exact ⟨L, not_isIso_collapseBool, not_isIso_includeTrue, not_isIso_constTrue,
-    L.isRelativeSphereHomotopyGroup_rel, L.isRelativeSphereHomotopyGroup_comp⟩
+  refine ⟨L, not_isIso_collapseBool, not_isIso_includeTrue, not_isIso_constTrue,
+    L.isRelativeSphereHomotopyGroup_rel, L.isRelativeSphereHomotopyGroup_comp, ?_, ?_⟩
+  · intro _
+    exact ⟨L.degreeZeroGroupAction⟩
+  · intro _
+    exact ⟨L.degreeZeroGroupActionInDisc⟩
+
+/-- Concrete instantiation of the `left_mul_law` associativity diagram for the degree-0 group
+action of `f^* π₁(g)` on `π₀(f)` in `ho(pointSlice spaces.{u} (spaces.ofKan Bool))` and in the
+ordinary topos `Disc(spaces_{/Bool}) = discreteObjectsCategory (pointSlice spaces.{u} (spaces.ofKan Bool))`
+on the non-trivial triangle `Bool --collapse--> * --true--> Bool`. -/
+theorem exists_nontrivial_degreeZeroGroupAction_spaces :
+    letI : (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+        (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    ∃ (L : RelativeHomotopyLongExactSequence
+        (spacesCompStruct collapseBool.{u} includeTrue.{u})),
+      (letI : HasFiniteProducts
+          (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+            (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})).HomotopyCategory :=
+        (isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces.{u}
+          (spaces.ofKan boolSpace.{u})).hasFiniteProducts_homotopyCategory
+      letI : CartesianMonoidalCategory
+          (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+            (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})).HomotopyCategory :=
+        CartesianMonoidalCategory.ofChosenFiniteProducts
+          (getLimitCone (.empty _)) (fun A B ↦ getLimitCone (pair A B))
+      let A := L.degreeZeroGroupAction
+      letI := A.grpObj
+      ((MonObj.mul (X := HomotopyCategory.mk (L.pullObj 1).obj) ▷
+          HomotopyCategory.mk (L.relObj 0).obj) ≫ A.leftActHom =
+        (α_ _ _ _).hom ≫
+          (HomotopyCategory.mk (L.pullObj 1).obj ◁ A.leftActHom) ≫ A.leftActHom)) ∧
+      (∀ [CartesianMonoidalCategory (discreteObjectsCategory
+        (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+          (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})))],
+        let A := L.degreeZeroGroupActionInDisc
+        letI := A.grpObj
+        ((MonObj.mul (X := HomotopyCategory.mk (discreteObj (L.isTruncatedObject_pull 1))) ▷
+            HomotopyCategory.mk (discreteObj (L.isTruncatedObject_rel 0))) ≫ A.leftActHom =
+          (α_ _ _ _).hom ≫
+            (HomotopyCategory.mk (discreteObj (L.isTruncatedObject_pull 1)) ◁ A.leftActHom) ≫
+              A.leftActHom) ∧
+        EffectiveEpi ((GrpObj.inv (X := HomotopyCategory.mk (discreteObj (L.isTruncatedObject_pull 1))) ▷
+            HomotopyCategory.mk (discreteObj (L.isTruncatedObject_rel 0))) ≫
+          A.prodIso.inv ≫ homMk (discreteEdgeOf A.action.orbitMap A.action.isTruncProd
+            A.action.isTruncPair))) := by
+  let : (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+      (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  obtain ⟨L⟩ := IsInfinityTopos.exists_relativeHomotopyLongExactSequence isInfinityTopos_spaces.{u}
+    (spacesCompStruct collapseBool.{u} includeTrue.{u})
+  refine ⟨L, ?_, ?_⟩
+  · let : HasFiniteProducts
+        (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+          (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})).HomotopyCategory :=
+      (isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces.{u}
+        (spaces.ofKan boolSpace.{u})).hasFiniteProducts_homotopyCategory
+    let : CartesianMonoidalCategory
+        (simplicialOvercategory (SSet.const (spaces.ofKan boolSpace.{u}) :
+          (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})).HomotopyCategory :=
+      CartesianMonoidalCategory.ofChosenFiniteProducts
+        (getLimitCone (.empty _)) (fun A B ↦ getLimitCone (pair A B))
+    exact L.degreeZeroGroupAction.left_mul_law
+  · intro _
+    exact ⟨L.degreeZeroGroupActionInDisc.left_mul_law,
+      L.degreeZeroGroupActionInDisc.left_orbit_effectiveEpi.2.2⟩
 
 end
 

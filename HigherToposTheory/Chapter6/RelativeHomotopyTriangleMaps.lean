@@ -502,34 +502,11 @@ end TriangleTransport
 
 section TriangleSequence
 
-/-- **Enriched HTT Remark 6.5.1.5 realization:** a `RelativeHomotopyLongExactSequence σ` together
-with the underlying composable-triangle / hemisphere-boundary sequence
-`seq : RelativeHomotopySeq (triangleEdgeInSlice σ)` in `X_{/z}` and direct identifications of
-`relObj`, `compObj`, `pullObj`, `iMap`, `jMap`, and `δMap` with the `triangleSliceEquiv h`-transport
-of `seq`. -/
+/-- The composable-triangle realization of the relative homotopy exact sequence.
+The underlying sequence and transport equations are inherited from the long exact sequence. -/
 structure RelativeHomotopyTriangleSequence {X : SSet.{u + 1}} [X.Quasicategory]
     {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
-    (σ : Edge.CompStruct f g h) extends RelativeHomotopyLongExactSequence σ where
-  /-- The underlying arrow-shape hemisphere-boundary sequence for `triangleEdgeInSlice σ` in
-  `X_{/z}`. -/
-  seq : letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-      quasicategory_simplicialOvercategory _
-    RelativeHomotopySeq (triangleEdgeInSlice σ)
-  /-- Direct identification of `relObj n` (`π_n(f)`) with the transported `seq.relObj n`. -/
-  relObj_eq (n : ℕ) : relObj n = triangleRelObj σ seq n
-  /-- Direct identification of `compObj n` (`π_n(g ∘ f)`) with the transported `seq.domObj n`. -/
-  compObj_eq (n : ℕ) : compObj n = triangleCompObj σ seq n
-  /-- Direct identification of `pullObj n` (`f^* π_n(g)`) with the transported `seq.pullObj n`. -/
-  pullObj_eq (n : ℕ) : pullObj n = trianglePullObj σ seq n
-  /-- Direct identification of `iMap n` with the transported `seq.iMap n`
-  (`0`-truncation of `rawI n` induced by `domToHemiTgt n`). -/
-  iMap_edge_eq (n : ℕ) : (iMap n).edge.edge = (triangleIMap σ seq n).edge.edge
-  /-- Direct identification of `jMap n` with the transported `seq.jMap n`
-  (`0`-truncation of `rawJ n` induced by `pullToDom n`). -/
-  jMap_edge_eq (n : ℕ) : (jMap n).edge.edge = (triangleJMap σ seq n).edge.edge
-  /-- Direct identification of `δMap n` with the transported `seq.δMap n`
-  (`0`-truncation of `rawδ n` induced by the hemisphere restriction `hemiTgtToHemiSrc n`). -/
-  δMap_edge_eq (n : ℕ) : (δMap n).edge.edge = (triangleδMap σ seq n).edge.edge
+    (σ : Edge.CompStruct f g h) extends RelativeHomotopyLongExactSequence σ
 
 /-- Explicit construction of a `RelativeHomotopyTriangleSequence σ` from any
 `seq : RelativeHomotopySeq (triangleEdgeInSlice σ)` in `X_{/z}`, reusing the shared internal
@@ -542,14 +519,7 @@ def RelativeHomotopyTriangleSequence.ofSeq
         quasicategory_simplicialOvercategory _
       RelativeHomotopySeq (triangleEdgeInSlice σ)) :
     RelativeHomotopyTriangleSequence σ :=
-  { toRelativeHomotopyLongExactSequence := relativeHomotopyLongExactSequenceOfSeq hX σ seq
-    seq := seq
-    relObj_eq := relativeHomotopyLongExactSequenceOfSeq_relObj hX σ seq
-    compObj_eq := relativeHomotopyLongExactSequenceOfSeq_compObj hX σ seq
-    pullObj_eq := relativeHomotopyLongExactSequenceOfSeq_pullObj hX σ seq
-    iMap_edge_eq := relativeHomotopyLongExactSequenceOfSeq_iMap_edge hX σ seq
-    jMap_edge_eq := relativeHomotopyLongExactSequenceOfSeq_jMap_edge hX σ seq
-    δMap_edge_eq := relativeHomotopyLongExactSequenceOfSeq_δMap_edge hX σ seq }
+  ⟨relativeHomotopyLongExactSequenceOfSeq hX σ seq⟩
 
 /-- **Existence of an enriched composable-triangle sequence** in any ∞-topos `X`. -/
 theorem IsInfinityTopos.exists_relativeHomotopyTriangleSequence
@@ -568,6 +538,54 @@ namespace RelativeHomotopyTriangleSequence
 variable {X : SSet.{u + 1}} [X.Quasicategory]
   {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
   {σ : Edge.CompStruct f g h}
+
+/-- The underlying arrow-shape hemisphere-boundary sequence in `X_{/z}`. -/
+abbrev seq (L : RelativeHomotopyTriangleSequence σ) :
+    letI : (simplicialOvercategory (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    RelativeHomotopySeq (triangleEdgeInSlice σ) :=
+  L.sliceSeq
+
+private theorem pointedVertex_eq_of_obj_eq_of_edge_eq {D : SSet.{u}} {t : D _⦋0⦌}
+    {V W : PointedVertex D t} (hObj : V.obj = W.obj) (hEdge : V.point.edge = W.point.edge) :
+    V = W := by
+  obtain ⟨v, p⟩ := V
+  obtain ⟨w, q⟩ := W
+  change v = w at hObj
+  subst w
+  have hPoint : p = q := Edge.ext hEdge
+  cases hPoint
+  rfl
+
+/-- The relative term is the slice transport of the corresponding term of `L.seq`. -/
+theorem relObj_eq (L : RelativeHomotopyTriangleSequence σ) (n : ℕ) :
+    L.relObj n = triangleRelObj σ L.seq n :=
+  pointedVertex_eq_of_obj_eq_of_edge_eq (L.relObj_obj_eq n) (L.relObj_point_edge_eq n)
+
+/-- The composite term is the slice transport of the corresponding term of `L.seq`. -/
+theorem compObj_eq (L : RelativeHomotopyTriangleSequence σ) (n : ℕ) :
+    L.compObj n = triangleCompObj σ L.seq n :=
+  pointedVertex_eq_of_obj_eq_of_edge_eq (L.compObj_obj_eq n) (L.compObj_point_edge_eq n)
+
+/-- The pullback term is the slice transport of the corresponding term of `L.seq`. -/
+theorem pullObj_eq (L : RelativeHomotopyTriangleSequence σ) (n : ℕ) :
+    L.pullObj n = trianglePullObj σ L.seq n :=
+  pointedVertex_eq_of_obj_eq_of_edge_eq (L.pullObj_obj_eq n) (L.pullObj_point_edge_eq n)
+
+/-- The edge of `L.iMap n` is the transported edge of `L.seq.iMap n`. -/
+theorem iMap_edge_eq (L : RelativeHomotopyTriangleSequence σ) (n : ℕ) :
+    (L.iMap n).edge.edge = (triangleIMap σ L.seq n).edge.edge :=
+  L.iMap_sliceSeq_edge_eq n
+
+/-- The edge of `L.jMap n` is the transported edge of `L.seq.jMap n`. -/
+theorem jMap_edge_eq (L : RelativeHomotopyTriangleSequence σ) (n : ℕ) :
+    (L.jMap n).edge.edge = (triangleJMap σ L.seq n).edge.edge :=
+  L.jMap_sliceSeq_edge_eq n
+
+/-- The edge of `L.δMap n` is the transported edge of `L.seq.δMap n`. -/
+theorem δMap_edge_eq (L : RelativeHomotopyTriangleSequence σ) (n : ℕ) :
+    (L.δMap n).edge.edge = (triangleδMap σ L.seq n).edge.edge :=
+  L.δMap_sliceSeq_edge_eq n
 
 private theorem homMk_eq_of_edge_eq {D : SSet.{u + 1}} {a b a' b' : D _⦋0⦌}
     (ha : a = a') (hb : b = b') (e₁ : Edge a b) (e₂ : Edge a' b') (he : e₁.edge = e₂.edge) :
