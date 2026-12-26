@@ -460,7 +460,11 @@ theorem witness_spaces_K_Z2_lemma_7_2_2_24 (m : ℕ) :
         have h1 : @IsMonHom _ _ _ _ _ mFib mGp
             ((eqToIso (congrArg I.obj (Functor.congr_obj htogrp (H.obj (HomotopyCategory.mk p)))) ≪≫
               em.fiberIso p pi0 P0).inv) :=
-          @isMonHom_inv_explicit _ _ _ _ _ mGp mFib _ (em.fiberIso_isMonHom p pi0 P0)
+          (@Mon.mkIso _ _ _ (Mon.mk (mon := mGp)) (Mon.mk (mon := mFib))
+            (eqToIso (congrArg I.obj (Functor.congr_obj htogrp (H.obj (HomotopyCategory.mk p)))) ≪≫
+              em.fiberIso p pi0 P0)
+            (em.fiberIso_isMonHom p pi0 P0).one_hom
+            (em.fiberIso_isMonHom p pi0 P0).mul_hom).inv.isMonHom_hom
         have h2 : @IsMonHom _ _ _ _ _ mGp mA
             (I.map ((Grp.forget (discreteObjectsCategory spaces.{0})).map (toGrp.map class_p.hom)) ≫
               eqToHom (congrArg (fun G : Grp (discreteObjectsCategory spaces.{0}) ↦ I.obj G.X)
@@ -472,7 +476,7 @@ theorem witness_spaces_K_Z2_lemma_7_2_2_24 (m : ℕ) :
                 (f ≫ eqToHom (congrArg (fun G ↦ I.obj G.X) hG)) := by
             intro G₁ G₂ hG f hf; subst hG; simpa only [eqToHom_refl, Category.comp_id] using hf
           exact hCast (Functor.congr_obj hembed_toGrp A_comm) _
-            (@isMonHom_map_explicit _ _ _ _ _ _ I _
+            (@Functor.map.instIsMonHom _ _ _ _ _ _ I _
               (toGrp.obj (H.obj (HomotopyCategory.mk p))).X
               (toGrp.obj (embed.obj A_comm)).X _ _
               ((Grp.forget (discreteObjectsCategory spaces.{0})).map (toGrp.map class_p.hom))
@@ -481,8 +485,8 @@ theorem witness_spaces_K_Z2_lemma_7_2_2_24 (m : ℕ) :
             (grpObjOfDiscreteIso spacesTopos A A_comm.toGrp U_A_iso).toMonObj
             (I.map U_A_iso.hom) :=
           isMonHom_grpObjOfDiscreteIso spacesTopos A A_comm.toGrp U_A_iso
-        have h12 := @isMonHom_comp_explicit _ _ _ _ _ _ mFib mGp mA _ _ h1 h2
-        have h123 := @isMonHom_comp_explicit _ _ _ _ _ _ mFib mA _ _ _ h12 h3
+        have h12 := @instIsMonHomComp _ _ _ _ _ _ mFib mGp mA _ _ h1 h2
+        have h123 := @instIsMonHomComp _ _ _ _ _ _ mFib mA _ _ _ h12 h3
         have hEq :
             ((eqToIso (congrArg I.obj (Functor.congr_obj htogrp (H.obj (HomotopyCategory.mk p)))) ≪≫
                 em.fiberIso p pi0 P0).inv ≫

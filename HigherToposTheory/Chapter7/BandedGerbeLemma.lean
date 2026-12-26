@@ -309,7 +309,7 @@ private theorem isMonHom_map_U_of_toGrp (hX : IsInfinityTopos.{u, u + 1} X)
     simp only [Functor.comp_map, Functor.map_comp, eqToHom_map] at hI
     exact hI.symm
   rw [hf_eq]
-  exact @isMonHom_map_explicit _ _ _ _ _ _ (discreteObjectsInclusion X) _
+  exact @Functor.map.instIsMonHom _ _ _ _ _ _ (discreteObjectsInclusion X) _
     (toGrp.obj G).X (toGrp.obj H).X _ _
     ((Grp.forget (discreteObjectsCategory X)).map (toGrp.map f))
     (toGrp.map f).hom.isMonHom_hom
@@ -358,39 +358,22 @@ private theorem isMonHom_compIso_idIso (hX : IsInfinityTopos.{u, u + 1} X)
     preservesFiniteProducts_slicePullbackFunctor hX Ps
   let : PreservesFiniteProducts (SSet.mapHomotopyCategory Pp.functor) :=
     preservesFiniteProducts_slicePullbackFunctor hX Pp
-  let : PreservesFiniteProducts (SSet.mapHomotopyCategory Pid.functor) :=
-    preservesFiniteProducts_slicePullbackFunctor hX Pid
   let : (SSet.mapHomotopyCategory Ps.functor).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
   let : (SSet.mapHomotopyCategory Pp.functor).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
-  let mP : MonObj (HomotopyCategory.mk (Pp.functor.app (op ⦋0⦌) v)) :=
-    (SSet.mapHomotopyCategory Pp.functor).monObjObj (HomotopyCategory.mk v)
-  let mPsP : MonObj (HomotopyCategory.mk (Ps.functor.app (op ⦋0⦌) (Pp.functor.app (op ⦋0⦌) v))) :=
-    (SSet.mapHomotopyCategory Ps.functor).monObjObj (HomotopyCategory.mk (Pp.functor.app (op ⦋0⦌) v))
-  let mComp : MonObj ((SSet.mapHomotopyCategory Pp.functor ⋙ SSet.mapHomotopyCategory Ps.functor).obj
-      (HomotopyCategory.mk v)) :=
-    @Functor.monObjObj _ _ _ _ _ _
-      (SSet.mapHomotopyCategory Pp.functor ⋙ SSet.mapHomotopyCategory Ps.functor)
-      (Functor.Monoidal.ofChosenFiniteProducts _).toLaxMonoidal (HomotopyCategory.mk v) _
-  let mId : MonObj ((𝟭 _).obj (HomotopyCategory.mk v)) :=
-    @Functor.monObjObj _ _ _ _ _ _ (𝟭 _)
-      (Functor.Monoidal.ofChosenFiniteProducts (𝟭 _)).toLaxMonoidal (HomotopyCategory.mk v) _
   let α := (LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hsp).some
-  have h1 := isMonHom_id_comp_ofChosenFiniteProducts
-    (SSet.mapHomotopyCategory Pp.functor) (SSet.mapHomotopyCategory Ps.functor) (HomotopyCategory.mk v)
-  have h2 := isMonHom_of_natIso_cartesian (compNatIso α Ps Pp Pid ≪≫ idNatIso Pid)
-    (HomotopyCategory.mk v)
-  have h3 := isMonHom_id_of_idFunctor_cartesian (HomotopyCategory.mk v)
-  have h12 := @isMonHom_comp_explicit _ _ _ _ _ _ mPsP mComp mId _ _ h1 h2
-  have h123 := @isMonHom_comp_explicit _ _ _ _ _ _ mPsP mId _ _ _ h12 h3
+  have h := ((Functor.mapMonCompIso
+        (F := SSet.mapHomotopyCategory Pp.functor)
+        (G := SSet.mapHomotopyCategory Ps.functor)).inv.app (Mon.mk (HomotopyCategory.mk v)) ≫
+      ((SSet.mapHomotopyCategory Pp.functor ⋙ SSet.mapHomotopyCategory Ps.functor).mapMonNatIso
+        (compNatIso α Ps Pp Pid ≪≫ idNatIso Pid)).hom.app (Mon.mk (HomotopyCategory.mk v)) ≫
+      (Functor.mapMonIdIso (C := _)).hom.app (Mon.mk (HomotopyCategory.mk v))).isMonHom_hom
   have hEq :
-      (𝟙 ((SSet.mapHomotopyCategory Ps.functor).obj ((SSet.mapHomotopyCategory Pp.functor).obj (HomotopyCategory.mk v))) ≫
-        (compNatIso α Ps Pp Pid ≪≫ idNatIso Pid).hom.app (HomotopyCategory.mk v)) ≫
-        𝟙 (HomotopyCategory.mk v) =
-      ((compNatIso α Ps Pp Pid ≪≫ idNatIso Pid).app (HomotopyCategory.mk v)).hom := by
-    rw [Category.id_comp]
-    exact Category.comp_id ((compNatIso α Ps Pp Pid ≪≫ idNatIso Pid).hom.app (HomotopyCategory.mk v))
+      𝟙 _ ≫ ((compNatIso α Ps Pp Pid ≪≫ idNatIso Pid).hom.app (HomotopyCategory.mk v) ≫
+        𝟙 (HomotopyCategory.mk v)) =
+      ((compNatIso α Ps Pp Pid ≪≫ idNatIso Pid).app (HomotopyCategory.mk v)).hom :=
+    (Category.id_comp _).trans (Category.comp_id _)
   dsimp only
-  exact hEq ▸ h123
+  exact hEq ▸ h
 
 /-- Core algebraic identity for the induced action map `act_K : piK.t ⊗ (K × A) ⟶ piK.t` and its
 section `Φ := lift (toUnit _ ≫ η[piK.t]) (𝟙 _) ≫ act_K : K × A ⟶ piK.t`.
@@ -593,13 +576,17 @@ private theorem exists_gerbeBanding_twist (hX : IsInfinityTopos.{u, u + 1} X)
   let iso₀ : (slicePullbackFibreFunctor Pu).obj (HomotopyCategory.mk bandK₀.piData.t) ≅
       HomotopyCategory.mk A.val :=
     (slicePullbackFibreFunctor Pu).mapIso bandK₀.iso ≪≫ ePull
-  have hiso₀ : IsMonHom iso₀.hom :=
-    isMonHom_comp_explicit
-      (isMonHom_map_explicit (slicePullbackFibreFunctor Pu) bandK₀.isMonHom)
-      (isMonHom_pullbackConstantSliceAtFinalIso hX ht Pu hqK hlimK hK₁ hK₂)
+  have hiso₀ : IsMonHom iso₀.hom := by
+    have : IsMonHom bandK₀.iso.hom := bandK₀.isMonHom
+    have : IsMonHom ePull.hom := isMonHom_pullbackConstantSliceAtFinalIso hX ht Pu hqK hlimK hK₁ hK₂
+    change IsMonHom ((slicePullbackFibreFunctor Pu).map bandK₀.iso.hom ≫ ePull.hom)
+    infer_instance
   let α_A : HomotopyCategory.mk A.val ≅ HomotopyCategory.mk A.val := iso₀.symm ≪≫ iso_u
-  have hα_A : IsMonHom α_A.hom :=
-    isMonHom_comp_explicit (isMonHom_inv_explicit iso₀ hiso₀) hiso_u
+  have hα_A : IsMonHom α_A.hom := by
+    have : IsMonHom iso₀.hom := hiso₀
+    have : IsMonHom iso_u.hom := hiso_u
+    change IsMonHom (iso₀.inv ≫ iso_u.hom)
+    infer_instance
   let twist : HomotopyCategory.mk (overcategoryVertex πK₁) ⟶
       HomotopyCategory.mk (overcategoryVertex πK₁) :=
     (constantSliceRepresentableEquiv hqK hlimK hK₁ hK₂
@@ -637,9 +624,9 @@ private theorem exists_gerbeBanding_twist (hX : IsInfinityTopos.{u, u + 1} X)
     isIso_of_slicePullbackFibreFunctor_effectiveEpimorphism hX ht hu_epi Pu twist hTwistFibIso
   have hTwistFibMon : IsMonHom ((slicePullbackFibreFunctor Pu).map twist) := by
     rw [hTwistEq]
-    have hePullMon := isMonHom_pullbackConstantSliceAtFinalIso hX ht Pu hqK hlimK hK₁ hK₂
-    exact isMonHom_comp_explicit hePullMon
-      (isMonHom_comp_explicit hα_A (isMonHom_inv_explicit ePull hePullMon))
+    have : IsMonHom ePull.hom := isMonHom_pullbackConstantSliceAtFinalIso hX ht Pu hqK hlimK hK₁ hK₂
+    have : IsMonHom α_A.hom := hα_A
+    infer_instance
   have hTwistMon : IsMonHom twist :=
     isMonHom_of_slicePullback_effectiveEpimorphism hX ht hu_epi Pu
       (isTruncatedObject_overcategoryVertex_constantSlice hX ht
@@ -648,7 +635,11 @@ private theorem exists_gerbeBanding_twist (hX : IsInfinityTopos.{u, u + 1} X)
   let bandK : GerbeBanding hX m K A hqK hlimK hK₁ hK₂ :=
     { piData := bandK₀.piData
       iso := bandK₀.iso ≪≫ asIso twist
-      isMonHom := isMonHom_comp_explicit bandK₀.isMonHom hTwistMon }
+      isMonHom := by
+        have : IsMonHom bandK₀.iso.hom := bandK₀.isMonHom
+        have : IsMonHom twist := hTwistMon
+        change IsMonHom (bandK₀.iso.hom ≫ twist)
+        infer_instance }
   refine ⟨bandK, rfl, ?_⟩
   simp only [eqToHom_refl, Category.id_comp, bandK, Iso.trans_hom, asIso_hom, Functor.map_comp,
     Category.assoc]
@@ -816,12 +807,14 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
       IsMonHom e_u_total.hom := by
     have h1 := em.fiberIso_isMonHom p_u piK' Pu'
     have h2 := hiso_u'
-    have h3 : IsMonHom isoA_hX.inv := isMonHom_inv_explicit isoA_hX hisoA_hX
-    have h12 := @isMonHom_comp_explicit _ _ _ _ _ _
+    have h3 : IsMonHom isoA_hX.inv := by
+      have : IsMonHom isoA_hX.hom := hisoA_hX
+      infer_instance
+    have h12 := @instIsMonHomComp _ _ _ _ _ _
       (I.monObjObj (toGrp.obj (H.obj (HomotopyCategory.mk p_u))).X)
       ((slicePullbackFibreFunctor Pu').monObjObj (HomotopyCategory.mk piK'.t))
       _ _ _ h1 h2
-    have h123 := @isMonHom_comp_explicit _ _ _ _ _ _
+    have h123 := @instIsMonHomComp _ _ _ _ _ _
       (I.monObjObj (toGrp.obj (H.obj (HomotopyCategory.mk p_u))).X) _ (I.monObjObj A_comm.X)
       _ _ h12 h3
     have hEq :
@@ -998,7 +991,7 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
       IsMonHom c_u.hom := by
     have hU := isMonHom_map_U_of_toGrp hX htogrp class_u.inv
     have hFib := em.fiberIso_isMonHom p_u piK' Pu'
-    have hComp := @isMonHom_comp_explicit _ _ _ _ _ _
+    have hComp := @instIsMonHomComp _ _ _ _ _ _
       (I.monObjObj (toGrp.obj (embed.obj A_comm)).X)
       (I.monObjObj (toGrp.obj (H.obj (HomotopyCategory.mk p_u))).X)
       ((slicePullbackFibreFunctor Pu').monObjObj (HomotopyCategory.mk piK'.t))
@@ -1070,23 +1063,18 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
       (SSet.mapHomotopyCategory P_i.functor).monObjObj (HomotopyCategory.mk piK'.t)
     let mLHS := (slicePullbackFibreFunctor Pu₂).monObjObj
       (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t))
-    let mComp := @Functor.monObjObj _ _ _ _ _ _
-      (SSet.mapHomotopyCategory P_i.functor ⋙ slicePullbackFibreFunctor Pu₂)
-      (Functor.Monoidal.ofChosenFiniteProducts _).toLaxMonoidal (HomotopyCategory.mk piK'.t) _
     let mPu := (slicePullbackFibreFunctor Pu').monObjObj (HomotopyCategory.mk piK'.t)
-    have h1 := isMonHom_id_comp_ofChosenFiniteProducts
-      (SSet.mapHomotopyCategory P_i.functor) (slicePullbackFibreFunctor Pu₂) (HomotopyCategory.mk piK'.t)
-    have h2 := isMonHom_of_natIso_cartesian θ_i (HomotopyCategory.mk piK'.t)
-    have h3 := @isMonHom_inv_explicit _ _ _ _ _ (I.monObjObj A_comm.X) mPu c_u hc_u_mon
-    have h12 := @isMonHom_comp_explicit _ _ _ _ _ _ mLHS mComp mPu _ _ h1 h2
-    have h123 := @isMonHom_comp_explicit _ _ _ _ _ _ mLHS mPu (I.monObjObj A_comm.X) _ _ h12 h3
-    have hEq :
-        (𝟙 ((slicePullbackFibreFunctor Pu₂).obj
-            ((SSet.mapHomotopyCategory P_i.functor).obj (HomotopyCategory.mk piK'.t))) ≫
-          θ_i.hom.app (HomotopyCategory.mk piK'.t)) ≫ c_u.inv =
-        θ_i.hom.app (HomotopyCategory.mk piK'.t) ≫ c_u.inv := by
-      rw [Category.id_comp]
-    exact hEq ▸ h123
+    have h12 : @IsMonHom _ _ _ _ _ mLHS mPu (θ_i.hom.app (HomotopyCategory.mk piK'.t)) := by
+      have h := ((Functor.mapMonCompIso
+            (F := SSet.mapHomotopyCategory P_i.functor)
+            (G := slicePullbackFibreFunctor Pu₂)).inv.app (Mon.mk (HomotopyCategory.mk piK'.t)) ≫
+          ((SSet.mapHomotopyCategory P_i.functor ⋙ slicePullbackFibreFunctor Pu₂).mapMonNatIso
+            θ_i).hom.app (Mon.mk (HomotopyCategory.mk piK'.t))).isMonHom_hom
+      exact Category.id_comp (θ_i.hom.app (HomotopyCategory.mk piK'.t)) ▸ h
+    have h3 : @IsMonHom _ _ _ _ _ mPu (I.monObjObj A_comm.X) c_u.inv :=
+      (@Mon.mkIso _ _ _ (Mon.mk (mon := I.monObjObj A_comm.X)) (Mon.mk (mon := mPu))
+        c_u hc_u_mon.one_hom hc_u_mon.mul_hom).inv.isMonHom_hom
+    exact @instIsMonHomComp _ _ _ _ _ _ mLHS mPu (I.monObjObj A_comm.X) _ _ h12 h3
   have hψ₁_mon := hψ_mon P₁ θ₁
   have hψ₂_mon := hψ_mon P₂ θ₂
   have hψm_mon := hψ_mon Pm θ_m
@@ -1323,27 +1311,20 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
         (hoFunctor.map_comp Pu_unit.functor (simplicialOvercategoryProjection (SSet.const t₀)))).symm
     let mIter := @Functor.monObjObj _ _ _ _ _ _ π₀ _
       ((SSet.mapHomotopyCategory Pu_unit.functor).obj (HomotopyCategory.mk piK'.t)) grpPu_unit.toMonObj
-    let mComp := @Functor.monObjObj _ _ _ _ _ _ (SSet.mapHomotopyCategory Pu_unit.functor ⋙ π₀)
-      (Functor.Monoidal.ofChosenFiniteProducts _).toLaxMonoidal (HomotopyCategory.mk piK'.t) _
-    let mFib0 := (slicePullbackFibreFunctor Pu_unit).monObjObj (HomotopyCategory.mk piK'.t)
     let mFib' := (slicePullbackFibreFunctor Pu').monObjObj (HomotopyCategory.mk piK'.t)
-    have h1 := isMonHom_id_comp_ofChosenFiniteProducts
-      (SSet.mapHomotopyCategory Pu_unit.functor) π₀ (HomotopyCategory.mk piK'.t)
-    have h2 : @IsMonHom _ _ _ _ _ mComp mFib0 (𝟙 _) := by
-      have hNat := isMonHom_of_natIso_cartesian (eqToIso hCompF) (HomotopyCategory.mk piK'.t)
-      have hRefl : (eqToIso hCompF).hom.app (HomotopyCategory.mk piK'.t) = 𝟙 _ := by
-        simp only [eqToIso.hom, eqToHom_app]
-        exact eqToHom_refl _ rfl
-      exact hRefl ▸ hNat
-    have h3 := isMonHom_of_natIso_cartesian θ_unit_id (HomotopyCategory.mk piK'.t)
-    have h12 := @isMonHom_comp_explicit _ _ _ _ _ _ mIter mComp mFib0 _ _ h1 h2
-    have h123 := @isMonHom_comp_explicit _ _ _ _ _ _ mIter mFib0 mFib' _ _ h12 h3
-    have h1234 := @isMonHom_comp_explicit _ _ _ _ _ _ mIter mFib' _ _ _ h123 hiso_u'
-    have hEq : ((𝟙 _ ≫ 𝟙 _) ≫ θ_unit_id.hom.app (HomotopyCategory.mk piK'.t)) ≫ iso_u'.hom =
-        eA_unit.hom := by
-      dsimp only [eA_unit]
-      simp only [Iso.trans_hom, Iso.app_hom, Category.id_comp]
-    exact hEq ▸ h1234
+    have h123 : @IsMonHom _ _ _ _ _ mIter mFib' (θ_unit_id.hom.app (HomotopyCategory.mk piK'.t)) := by
+      have h := ((Functor.mapMonCompIso
+            (F := SSet.mapHomotopyCategory Pu_unit.functor) (G := π₀)).inv.app
+            (Mon.mk (HomotopyCategory.mk piK'.t)) ≫
+          ((SSet.mapHomotopyCategory Pu_unit.functor ⋙ π₀).mapMonNatIso
+            (eqToIso hCompF ≪≫ θ_unit_id)).hom.app (Mon.mk (HomotopyCategory.mk piK'.t))).isMonHom_hom
+      have hApp : 𝟙 _ ≫ (eqToIso hCompF ≪≫ θ_unit_id).hom.app (HomotopyCategory.mk piK'.t) =
+          θ_unit_id.hom.app (HomotopyCategory.mk piK'.t) :=
+        (Category.id_comp _).trans
+          ((congrArg (· ≫ θ_unit_id.hom.app (HomotopyCategory.mk piK'.t))
+            ((eqToHom_app hCompF _).trans (eqToHom_refl _ rfl))).trans (Category.id_comp _))
+      exact hApp ▸ h
+    exact @instIsMonHomComp _ _ _ _ _ _ mIter mFib' _ _ _ h123 hiso_u'
   let u₀_epi : Edge t₀ K0 := uK.ofEq ht₀_eq.symm rfl
   have hu₀_epi : IsEffectiveEpimorphism u₀_epi := by
     have : ∀ {a : X _⦋0⦌} (h : a = tK), IsEffectiveEpimorphism (uK.ofEq h.symm rfl) := by
@@ -1371,39 +1352,31 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
       (SSet.mapHomotopyCategory P₂.functor).monObjObj (HomotopyCategory.mk piK'.t)
     let mPsP₂ : MonObj (HomotopyCategory.mk (Ps.functor.app (op ⦋0⦌) (P₂.functor.app (op ⦋0⦌) piK'.t))) :=
       (SSet.mapHomotopyCategory Ps.functor).monObjObj (HomotopyCategory.mk (P₂.functor.app (op ⦋0⦌) piK'.t))
-    let mComp1 := @Functor.monObjObj _ _ _ _ _ _
-      (SSet.mapHomotopyCategory P₂.functor ⋙ SSet.mapHomotopyCategory Ps.functor)
-      (Functor.Monoidal.ofChosenFiniteProducts _).toLaxMonoidal (HomotopyCategory.mk piK'.t) _
-    let mComp2 := @Functor.monObjObj _ _ _ _ _ _
-      (SSet.mapHomotopyCategory Pu_unit.functor ⋙ SSet.mapHomotopyCategory Pbang.functor)
-      (Functor.Monoidal.ofChosenFiniteProducts _).toLaxMonoidal (HomotopyCategory.mk piK'.t) _
     let mPbang : MonObj ((SSet.mapHomotopyCategory Pbang.functor).obj
         ((SSet.mapHomotopyCategory Pu_unit.functor).obj (HomotopyCategory.mk piK'.t))) :=
       @Functor.monObjObj _ _ _ _ _ _ (SSet.mapHomotopyCategory Pbang.functor) _
         ((SSet.mapHomotopyCategory Pu_unit.functor).obj (HomotopyCategory.mk piK'.t)) grpPu_unit.toMonObj
     let := constantSliceGrpObj hqK' hlimK' hK₁' hK₂'
-    have h1 := isMonHom_id_comp_ofChosenFiniteProducts
-      (SSet.mapHomotopyCategory P₂.functor) (SSet.mapHomotopyCategory Ps.functor) (HomotopyCategory.mk piK'.t)
-    have h2 := isMonHom_of_natIso_cartesian
-      (compNatIso α₂ Ps P₂ Pd₂ ≪≫ (compNatIso β₂ Pbang Pu_unit Pd₂).symm)
-      (HomotopyCategory.mk piK'.t)
-    have h3 := @isMonHom_inv_explicit _ _ _ _ _ mPbang mComp2
-      (Iso.refl _)
-      (isMonHom_id_comp_ofChosenFiniteProducts
-        (SSet.mapHomotopyCategory Pu_unit.functor) (SSet.mapHomotopyCategory Pbang.functor)
-        (HomotopyCategory.mk piK'.t))
+    have h123 : @IsMonHom _ _ _ _ _ mPsP₂ mPbang
+        ((compNatIso α₂ Ps P₂ Pd₂ ≪≫ (compNatIso β₂ Pbang Pu_unit Pd₂).symm).hom.app
+          (HomotopyCategory.mk piK'.t)) := by
+      have h := ((Functor.mapMonCompIso
+            (F := SSet.mapHomotopyCategory P₂.functor)
+            (G := SSet.mapHomotopyCategory Ps.functor)).inv.app (Mon.mk (HomotopyCategory.mk piK'.t)) ≫
+          ((SSet.mapHomotopyCategory P₂.functor ⋙ SSet.mapHomotopyCategory Ps.functor).mapMonNatIso
+            (compNatIso α₂ Ps P₂ Pd₂ ≪≫ (compNatIso β₂ Pbang Pu_unit Pd₂).symm)).hom.app
+            (Mon.mk (HomotopyCategory.mk piK'.t)) ≫
+          (Functor.mapMonCompIso
+            (F := SSet.mapHomotopyCategory Pu_unit.functor)
+            (G := SSet.mapHomotopyCategory Pbang.functor)).hom.app
+            (Mon.mk (HomotopyCategory.mk piK'.t))).isMonHom_hom
+      exact ((Category.id_comp
+        ((compNatIso α₂ Ps P₂ Pd₂ ≪≫ (compNatIso β₂ Pbang Pu_unit Pd₂).symm).hom.app
+          (HomotopyCategory.mk piK'.t) ≫ 𝟙 _)).trans (Category.comp_id _)) ▸ h
     have h4 := isMonHom_pullbackAlongTerminalToConstantSliceIso (A := A.val) hX ht₀
       ((mem_fullSubcategory_obj_zero _ _).1 A.property) hu₀_epi bang Pu₀
       Pbang hqK' hlimK' hK₁' hK₂' (Pu_unit.functor.app (op ⦋0⦌) piK'.t) eA_unit heA_unit_mon
-    have h12 := @isMonHom_comp_explicit _ _ _ _ _ _ mPsP₂ mComp1 mComp2 _ _ h1 h2
-    have h123 := @isMonHom_comp_explicit _ _ _ _ _ _ mPsP₂ mComp2 mPbang _ _ h12 h3
-    have h1234 := @isMonHom_comp_explicit _ _ _ _ _ _ mPsP₂ mPbang _ _ _ h123 h4
-    have hEq :
-        ((𝟙 _ ≫ (compNatIso α₂ Ps P₂ Pd₂ ≪≫ (compNatIso β₂ Pbang Pu_unit Pd₂).symm).hom.app
-          (HomotopyCategory.mk piK'.t)) ≫ (Iso.refl _).inv) ≫ e_pb_const.hom = e₂.hom := by
-      dsimp only [e₂]
-      simp only [Iso.trans_hom, Iso.refl_inv, Iso.app_hom, Category.id_comp, Category.comp_id]
-    exact hEq ▸ h1234
+    exact @instIsMonHomComp _ _ _ _ _ _ mPsP₂ mPbang _ _ _ h123 h4
   -- Step 8: Define `act_K : piK'.t ⊗ (K0 × A) ⟶ piK'.t` and `Φ : K0 × A ⟶ piK'.t` in `h(X_{/K0})`.
   let := constantSliceGrpObj hqK' hlimK' hK₁' hK₂'
   let act_K : HomotopyCategory.mk piK'.t ⊗ HomotopyCategory.mk (overcategoryVertex πK₁') ⟶
@@ -1465,28 +1438,13 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
     let : MonObj (HomotopyCategory.mk (Ps.functor.app (op ⦋0⦌) (P_i.functor.app (op ⦋0⦌) piK'.t))) :=
       (SSet.mapHomotopyCategory Ps.functor).monObjObj
         (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t))
-    let mLHS := (slicePullbackFibreFunctor Pu').monObjObj
-      (HomotopyCategory.mk (Ps.functor.app (op ⦋0⦌) (P_i.functor.app (op ⦋0⦌) piK'.t)))
-    let mComp := @Functor.monObjObj _ _ _ _ _ _
-      (SSet.mapHomotopyCategory Ps.functor ⋙ slicePullbackFibreFunctor Pu')
-      (Functor.Monoidal.ofChosenFiniteProducts _).toLaxMonoidal
-      (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t)) _
-    let mRHS := (slicePullbackFibreFunctor Pu₂).monObjObj
-      (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t))
-    have h1 := isMonHom_id_comp_ofChosenFiniteProducts
-      (SSet.mapHomotopyCategory Ps.functor) (slicePullbackFibreFunctor Pu')
-      (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t))
-    have h2 := isMonHom_of_natIso_cartesian θ_s
-      (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t))
-    have h12 := @isMonHom_comp_explicit _ _ _ _ _ _ mLHS mComp mRHS _ _ h1 h2
-    have hEq :
-        𝟙 ((slicePullbackFibreFunctor Pu').obj
-            ((SSet.mapHomotopyCategory Ps.functor).obj
-              (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t)))) ≫
-          θ_s.hom.app (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t)) =
-        θ_s.hom.app (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t)) :=
-      Category.id_comp _
-    exact hEq ▸ h12
+    have h := ((Functor.mapMonCompIso
+          (F := SSet.mapHomotopyCategory Ps.functor)
+          (G := slicePullbackFibreFunctor Pu')).inv.app
+          (Mon.mk (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t))) ≫
+        ((SSet.mapHomotopyCategory Ps.functor ⋙ slicePullbackFibreFunctor Pu').mapMonNatIso
+          θ_s).hom.app (Mon.mk (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t)))).isMonHom_hom
+    exact Category.id_comp (θ_s.hom.app (HomotopyCategory.mk (P_i.functor.app (op ⦋0⦌) piK'.t))) ▸ h
   have hδ₁_mon :
       letI := (slicePullbackFibreFunctor Pu').monObjObj (HomotopyCategory.mk piK'.t)
       letI := I.monObjObj A_comm.X
@@ -1499,12 +1457,14 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
     let mPuPsP₁ := @Functor.monObjObj _ _ _ _ _ _ (slicePullbackFibreFunctor Pu') _ _ mPsP₁
     let mPu2P₁ := (slicePullbackFibreFunctor Pu₂).monObjObj
       (HomotopyCategory.mk (P₁.functor.app (op ⦋0⦌) piK'.t))
-    have h1 := @isMonHom_map_explicit _ _ _ _ _ _ (slicePullbackFibreFunctor Pu') _ _ _ _ mPsP₁
-      e₁.inv (@isMonHom_inv_explicit _ _ _ _ _ mPsP₁ _ e₁ he₁_mon)
+    have h1 := @Functor.map.instIsMonHom _ _ _ _ _ _ (slicePullbackFibreFunctor Pu') _
+      _ _ _ mPsP₁ e₁.inv
+      (@Mon.mkIso _ _ _ (Mon.mk (mon := mPsP₁)) (Mon.mk (X := HomotopyCategory.mk piK'.t))
+        e₁ he₁_mon.one_hom he₁_mon.mul_hom).inv.isMonHom_hom
     have h2 := hθs_mon P₁
     have h3 := hψ₁_mon
-    have h12 := @isMonHom_comp_explicit _ _ _ _ _ _ mPuK mPuPsP₁ mPu2P₁ _ _ h1 h2
-    have h123 := @isMonHom_comp_explicit _ _ _ _ _ _ mPuK mPu2P₁ (I.monObjObj A_comm.X) _ _ h12 h3
+    have h12 := @instIsMonHomComp _ _ _ _ _ _ mPuK mPuPsP₁ mPu2P₁ _ _ h1 h2
+    have h123 := @instIsMonHomComp _ _ _ _ _ _ mPuK mPu2P₁ (I.monObjObj A_comm.X) _ _ h12 h3
     have hEq : ((slicePullbackFibreFunctor Pu').map e₁.inv ≫
         θ_s.hom.app (HomotopyCategory.mk (P₁.functor.app (op ⦋0⦌) piK'.t))) ≫
         (θ₁.hom.app (HomotopyCategory.mk piK'.t) ≫ c_u.inv) = δ₁.hom := by
@@ -1523,12 +1483,14 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
     let mPuPsP₂ := @Functor.monObjObj _ _ _ _ _ _ (slicePullbackFibreFunctor Pu') _ _ mPsP₂
     let mPu2P₂ := (slicePullbackFibreFunctor Pu₂).monObjObj
       (HomotopyCategory.mk (P₂.functor.app (op ⦋0⦌) piK'.t))
-    have h1 := @isMonHom_map_explicit _ _ _ _ _ _ (slicePullbackFibreFunctor Pu') _ _ _ _ mPsP₂
-      e₂.inv (@isMonHom_inv_explicit _ _ _ _ _ mPsP₂ _ e₂ he₂_mon)
+    have h1 := @Functor.map.instIsMonHom _ _ _ _ _ _ (slicePullbackFibreFunctor Pu') _
+      _ _ _ mPsP₂ e₂.inv
+      (@Mon.mkIso _ _ _ (Mon.mk (mon := mPsP₂)) (Mon.mk (X := HomotopyCategory.mk (overcategoryVertex πK₁')))
+        e₂ he₂_mon.one_hom he₂_mon.mul_hom).inv.isMonHom_hom
     have h2 := hθs_mon P₂
     have h3 := hψ₂_mon
-    have h12 := @isMonHom_comp_explicit _ _ _ _ _ _ mPuConst mPuPsP₂ mPu2P₂ _ _ h1 h2
-    have h123 := @isMonHom_comp_explicit _ _ _ _ _ _ mPuConst mPu2P₂ (I.monObjObj A_comm.X) _ _ h12 h3
+    have h12 := @instIsMonHomComp _ _ _ _ _ _ mPuConst mPuPsP₂ mPu2P₂ _ _ h1 h2
+    have h123 := @instIsMonHomComp _ _ _ _ _ _ mPuConst mPu2P₂ (I.monObjObj A_comm.X) _ _ h12 h3
     have hEq : ((slicePullbackFibreFunctor Pu').map e₂.inv ≫
         θ_s.hom.app (HomotopyCategory.mk (P₂.functor.app (op ⦋0⦌) piK'.t))) ≫
         (θ₂.hom.app (HomotopyCategory.mk piK'.t) ≫ c_u.inv) = δ₂.hom := by
@@ -1547,13 +1509,15 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
     let mPuPsPm := @Functor.monObjObj _ _ _ _ _ _ (slicePullbackFibreFunctor Pu') _ _ mPsPm
     let mPu2Pm := (slicePullbackFibreFunctor Pu₂).monObjObj
       (HomotopyCategory.mk (Pm.functor.app (op ⦋0⦌) piK'.t))
-    have h1 := @isMonHom_inv_explicit _ _ _ _ _ mPu2Pm (I.monObjObj A_comm.X) ψ_m hψm_mon
-    have h2 := @isMonHom_inv_explicit _ _ _ _ _ mPuPsPm mPu2Pm
-      (θ_s.app (HomotopyCategory.mk (Pm.functor.app (op ⦋0⦌) piK'.t))) (hθs_mon Pm)
-    have h3 := @isMonHom_map_explicit _ _ _ _ _ _ (slicePullbackFibreFunctor Pu') _ _ _ mPsPm _
-      e_m.hom hem_mon
-    have h12 := @isMonHom_comp_explicit _ _ _ _ _ _ (I.monObjObj A_comm.X) mPu2Pm mPuPsPm _ _ h1 h2
-    have h123 := @isMonHom_comp_explicit _ _ _ _ _ _ (I.monObjObj A_comm.X) mPuPsPm mPuK _ _ h12 h3
+    have h1 := (@Mon.mkIso _ _ _ (Mon.mk (mon := mPu2Pm)) (Mon.mk (mon := I.monObjObj A_comm.X))
+      ψ_m hψm_mon.one_hom hψm_mon.mul_hom).inv.isMonHom_hom
+    have h2 := (@Mon.mkIso _ _ _ (Mon.mk (mon := mPuPsPm)) (Mon.mk (mon := mPu2Pm))
+      (θ_s.app (HomotopyCategory.mk (Pm.functor.app (op ⦋0⦌) piK'.t)))
+      (hθs_mon Pm).one_hom (hθs_mon Pm).mul_hom).inv.isMonHom_hom
+    have h3 := @Functor.map.instIsMonHom _ _ _ _ _ _ (slicePullbackFibreFunctor Pu') _
+      _ _ mPsPm _ e_m.hom hem_mon
+    have h12 := @instIsMonHomComp _ _ _ _ _ _ (I.monObjObj A_comm.X) mPu2Pm mPuPsPm _ _ h1 h2
+    have h123 := @instIsMonHomComp _ _ _ _ _ _ (I.monObjObj A_comm.X) mPuPsPm mPuK _ _ h12 h3
     have hEq : (ψ_m.inv ≫ (θ_s.app (HomotopyCategory.mk (Pm.functor.app (op ⦋0⦌) piK'.t))).inv) ≫
         (slicePullbackFibreFunctor Pu').map e_m.hom = δ₃.hom := by
       dsimp only [δ₃]
@@ -1586,7 +1550,7 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
       letI := (slicePullbackFibreFunctor Pu').monObjObj (HomotopyCategory.mk piK'.t)
       IsMonHom ((slicePullbackFibreFunctor Pu').map Φ) := by
     rw [hΦ_fib]
-    exact @isMonHom_comp_explicit _ _ _ _ _ _
+    exact @instIsMonHomComp _ _ _ _ _ _
       ((slicePullbackFibreFunctor Pu').monObjObj (HomotopyCategory.mk (overcategoryVertex πK₁')))
       (I.monObjObj A_comm.X)
       ((slicePullbackFibreFunctor Pu').monObjObj (HomotopyCategory.mk piK'.t))
@@ -1597,7 +1561,10 @@ theorem nonempty_gerbeBanding_of_commGrp (hX : IsInfinityTopos.{u, u + 1} X)
   let bandK₀ : GerbeBanding hX m K0 A hqK' hlimK' hK₁' hK₂' :=
     { piData := piK'
       iso := (asIso Φ).symm
-      isMonHom := isMonHom_inv_explicit (asIso Φ) hΦ_mon }
+      isMonHom := by
+        have : IsMonHom (asIso Φ).hom := hΦ_mon
+        change IsMonHom (asIso Φ).inv
+        infer_instance }
   -- Step 10: Twist `bandK₀` so its pullback along `uK` is literally `iso_u'`.
   exact exists_gerbeBanding_twist hX ht' huK_epi hqK' hlimK' hK₁' hK₂' bandK₀ Pu' iso_u' hiso_u'
 
