@@ -270,7 +270,7 @@ theorem moving_hemisphere_incidence_spaces :
       SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
   obtain ⟨hn, hf, _, _, L, τ, P, υ, F, hF, B, _, _, _, _, _, _, _, _, _, _, _, _⟩ :=
     exists_nontrivial_deltaBoundaryComparison_spaces.{u} 0
-  obtain ⟨s', t', _, _, outgoing, incoming, hs, ht, hδ, hI, hJ, _, _, _⟩ :=
+  obtain ⟨s', t', _, _, outgoing, incoming, hs, ht, hδ, hI, hJ, _, _, _, _⟩ :=
     B.exists_compare_δMap_and_incidentMaps_disc L
   let hS := B.sourceTruncated
   let hT := OriginalTriangleBoundary.targetTruncated _ υ

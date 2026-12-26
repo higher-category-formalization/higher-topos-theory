@@ -151,8 +151,9 @@ set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 1100000 in
 /-- The original hemisphere boundary and both incident maps agree with the geometric
 relative sequence under the same endpoint comparisons. The incoming map is the reflected
-restriction through the source hemisphere model; the outgoing map is the reflected
-restriction from the target hemisphere model. -/
+restriction through the source hemisphere model. The outgoing map is the reflected
+restriction from the target hemisphere model. A represented constant lower lift maps to
+the sequence source point by the same source isomorphism. -/
 public theorem OriginalTriangleBoundary.exists_compare_δMap_and_incidentMaps_disc
     (B : OriginalTriangleBoundary σ τ P υ F) (L : RelativeHomotopyTriangleSequence σ) :
     letI : (truncatedObjects 0 (pointSlice X x) : SSet.{u + 1}).Quasicategory :=
@@ -187,10 +188,17 @@ public theorem OriginalTriangleBoundary.exists_compare_δMap_and_incidentMaps_di
         homMk incoming = C.incoming ≫ homMk B.sourceUnit ∧
       eId.hom ≫ homMk (triangleBoundaryTargetPoint (σ := σ) (υ := υ) a₀) ≫
           homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk t' =
-        homMk (L.relObj i).point := by
+        homMk (L.relObj i).point ∧
+      (∀ m : pointRepresentable a₀ ⟶ pointRepresentable (overcategoryVertex P.evaluation),
+        (m ≫ nativeBoundarySourceComparison (triangleEdgeInSlice σ) i τ P).left =
+          (pointRepresentable a₀).hom ≫ (nativeBaseIso (triangleEdgeInSlice σ)).hom ≫
+            hemisphereSourcePoint (triangleEdgeInSlice σ) i →
+        eId.hom ≫ homMk ((representedEdge m).map (triangleBoundaryProjection σ)) ≫
+            homMk B.sourceUnit ≫ homMk s' =
+          homMk (L.pullObj (i + 1)).point) := by
   let : (truncatedObjects 0 (pointSlice X x) : SSet.{u + 1}).Quasicategory :=
     fullSubcategory_quasicategory _
-  obtain ⟨s, t, s', t', eId, C, _, _, hsIso, htIso, hsUnit, htUnit, hδ, hPt, hIraw, hJraw⟩ :=
+  obtain ⟨s, t, s', t', eId, C, _, _, hsIso, htIso, hsUnit, htUnit, hδ, hPt, hIraw, hJraw, hSrcPoint⟩ :=
     B.exists_compare_δMap_with_incident L
   obtain ⟨ri, hri⟩ := exists_edge_of_homotopyCategory_hom C.outgoing
   obtain ⟨rj, hrj⟩ := exists_edge_of_homotopyCategory_hom C.incoming
@@ -207,7 +215,7 @@ public theorem OriginalTriangleBoundary.exists_compare_δMap_and_incidentMaps_di
   let hR := L.isTruncatedObject_rel i
   refine ⟨s', t', eId, C, I₀, J₀, discreteEdge_isIso_of_ambient s' hS hP hsIso,
     discreteEdge_isIso_of_ambient t' hT hR htIso,
-    discreteEdge_square_of_ambient hS hT hP hR B.boundary (L.δMap i).edge s' t' hδ, hI, hJ, ?_, ?_, hPt⟩
+    discreteEdge_square_of_ambient hS hT hP hR B.boundary (L.δMap i).edge s' t' hδ, hI, hJ, ?_, ?_, hPt, hSrcPoint⟩
   · simpa only [hri, compositeUnit, eqToHom_comp_homMk_ofEq] using hI₀
   · simpa only [hrj, compositeUnit, eqToHom_comp_homMk_ofEq] using hJ₀
 
