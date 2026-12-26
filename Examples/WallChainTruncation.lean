@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter5.WallChainTruncation
+import HigherToposTheory.Chapter5.WallTerminalEuler
 import Mathlib.Algebra.Homology.Double
 import Mathlib.LinearAlgebra.Prod
 
@@ -110,35 +110,66 @@ private theorem projectionComplex_exactAt_zero : projectionComplex.ExactAt 0 := 
   rw [double_d _ _ (by decide)]
   infer_instance
 
+private theorem projectionComplex_exact_below_one (i : ℕ) (hi : i < 1) :
+    projectionComplex.ExactAt i := by
+  obtain rfl : i = 0 := by omega
+  exact projectionComplex_exactAt_zero
+
+private theorem projectionComplex_isZero_above_one (i : ℕ) (hi : 1 < i) :
+    IsZero (projectionComplex.X i) :=
+  projectionComplex_isZero i (by omega) (by omega)
+
+private theorem projectionComplex_term_finite_free (i : ℕ) :
+    Module.Finite ℤ (projectionComplex.X i) ∧ Module.Free ℤ (projectionComplex.X i) := by
+  by_cases h₁ : i = 1
+  · subst i
+    let e := degreeOneIso.symm.toLinearEquiv
+    exact ⟨Module.Finite.equiv e, Module.Free.of_equiv e⟩
+  by_cases h₀ : i = 0
+  · subst i
+    let e := degreeZeroIso.symm.toLinearEquiv
+    exact ⟨Module.Finite.equiv e, Module.Free.of_equiv e⟩
+  have := ModuleCat.subsingleton_of_isZero (projectionComplex_isZero i h₁ h₀)
+  exact ⟨inferInstance, inferInstance⟩
+
+private instance (i : ℕ) : Module.Finite ℤ (projectionComplex.X i) :=
+  (projectionComplex_term_finite_free i).1
+
+private instance (i : ℕ) : Module.Projective ℤ (projectionComplex.X i) := by
+  have := (projectionComplex_term_finite_free i).2
+  infer_instance
+
+private noncomputable def projectionHomologyIso : projectionComplex.homology 1 ≅ integers :=
+  have hd : projectionComplex.d 2 1 = 0 :=
+    (projectionComplex_isZero_above_one 2 (by decide)).eq_of_src _ _
+  (wallLowerTruncationTopIsoHomology projectionComplex 1 hd).symm ≪≫
+    wallLowerTruncationXIsoCycles projectionComplex 1 ≪≫ projectionCyclesIso
+
 /-- A split surjection with a nonzero kernel truncates to a stalk on `ℤ` in degree one. -/
 noncomputable example : wallLowerTruncation projectionComplex 1 ≅
-    (single (ModuleCat ℤ) (ComplexShape.down ℕ) 1).obj integers := by
-  have hC (i : ℕ) (hi : 1 < i) : IsZero (projectionComplex.X i) :=
-    projectionComplex_isZero i (by omega) (by omega)
-  have hd : projectionComplex.d 2 1 = 0 := (hC 2 (by decide)).eq_of_src _ _
-  let e := (wallLowerTruncationTopIsoHomology projectionComplex 1 hd).symm ≪≫
-    wallLowerTruncationXIsoCycles projectionComplex 1 ≪≫ projectionCyclesIso
-  exact wallLowerTruncationIsoSingle projectionComplex 1 hC ≪≫
-    (single (ModuleCat ℤ) (ComplexShape.down ℕ) 1).mapIso e
+    (single (ModuleCat ℤ) (ComplexShape.down ℕ) 1).obj integers :=
+  wallLowerTruncationIsoSingle projectionComplex 1 projectionComplex_isZero_above_one ≪≫
+    (single (ModuleCat ℤ) (ComplexShape.down ℕ) 1).mapIso projectionHomologyIso
 
 /-- The actual cutoff inclusion gives a chain homotopy equivalence for this moving differential. -/
 example : ∃ e : HomotopyEquiv (wallLowerTruncation projectionComplex 1) projectionComplex,
     e.hom = wallLowerTruncationι projectionComplex 1 := by
   have : Module.Projective ℤ (projectionComplex.cycles 1) :=
     Module.Projective.of_equiv projectionCyclesIso.symm.toLinearEquiv
-  have : ∀ i, Module.Projective ℤ (projectionComplex.X i) := by
-    intro i
-    by_cases h₁ : i = 1
-    · subst i
-      exact Module.Projective.of_equiv degreeOneIso.symm.toLinearEquiv
-    by_cases h₀ : i = 0
-    · subst i
-      exact Module.Projective.of_equiv degreeZeroIso.symm.toLinearEquiv
-    have := ModuleCat.subsingleton_of_isZero (projectionComplex_isZero i h₁ h₀)
-    infer_instance
-  apply homotopyEquivalences_wallLowerTruncationι
-  intro i hi
-  obtain rfl : i = 0 := by omega
-  exact projectionComplex_exactAt_zero
+  exact homotopyEquivalences_wallLowerTruncationι _ _ projectionComplex_exact_below_one
+
+/-- The split projection has zero Wall class and nonzero stably free terminal homology. -/
+example : wallEulerChar projectionComplex 2 = 0 ∧
+    Module.IsStablyFree ℤ (projectionComplex.homology 1) ∧
+    Nontrivial (projectionComplex.homology 1) := by
+  have : Module.Free ℤ (projectionComplex.homology 1) :=
+    Module.Free.of_equiv projectionHomologyIso.symm.toLinearEquiv
+  have hχ : wallEulerChar projectionComplex 2 = 0 := by
+    simpa only [ReducedK0.ofModule_eq_zero_of_free, smul_zero] using
+      wallEulerChar_eq_signed_homology projectionComplex 1 projectionComplex_exact_below_one
+        projectionComplex_isZero_above_one
+  exact ⟨hχ, (wallEulerChar_eq_zero_iff_stablyFree_homology projectionComplex 1
+    projectionComplex_exact_below_one projectionComplex_isZero_above_one).1 hχ,
+    projectionHomologyIso.symm.toLinearEquiv.injective.nontrivial⟩
 
 end HigherToposTheory.Examples

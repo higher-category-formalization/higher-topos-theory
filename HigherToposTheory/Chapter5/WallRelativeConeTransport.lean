@@ -1,9 +1,13 @@
 module
 
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomotopyCofiber
+public import Mathlib.Algebra.Homology.QuasiIso
 
+import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
+import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 
 /-!
 # Transport of the relative chain cone
@@ -11,6 +15,8 @@ import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 For the algebraic step in Wall's finiteness argument used in HTT Remark 5.4.1.6,
 replacing the target chains by a chain homotopy equivalent model preserves the
 chain homotopy type of the actual relative cone.
+When the cone map's input is the first map of a short exact sequence,
+the canonical map from the cone to the quotient is a quasi-isomorphism.
 -/
 
 public section
@@ -272,6 +278,92 @@ noncomputable def wallRelativeConeHomotopyEquiv (f : C ⟶ D) (e : HomotopyEquiv
 theorem wallRelativeConeHomotopyEquiv_hom (f : C ⟶ D) (e : HomotopyEquiv D P) :
     (wallRelativeConeHomotopyEquiv f e).hom = wallRelativeConeMap f e.hom :=
   (wallRelativeConeMap_homotopyEquivalences f e).choose_spec
+
+end
+
+/-- Extension by zero along an embedding of complex shapes preserves short exact sequences. -/
+private theorem shortExact_map_extendFunctor {A ι ι' : Type*} [Category* A] [Abelian A]
+    {c : ComplexShape ι} {c' : ComplexShape ι'} (e : c.Embedding c')
+    {S : ShortComplex (HomologicalComplex A c)} (hS : S.ShortExact) :
+    (S.map (e.extendFunctor A)).ShortExact := by
+  apply (shortExact_iff_degreewise_shortExact _).mpr
+  intro j
+  by_cases! hj : ∃ i, e.f i = j
+  · obtain ⟨i, hi⟩ := hj
+    rw [← ShortComplex.map_comp]
+    exact ShortComplex.shortExact_of_iso (S.mapNatIso (e.extendFunctorCompEvalIso A hi)).symm
+      ((shortExact_iff_degreewise_shortExact S).mp hS i)
+  · exact ShortComplex.ShortExact.mk'
+      (ShortComplex.exact_of_isZero_X₂ _ (S.X₂.isZero_extend_X e j hj))
+      ((S.X₁.isZero_extend_X e j hj).mono _)
+      ((S.X₃.isZero_extend_X e j hj).epi _)
+
+section
+
+variable {A : Type u} [Category.{v} A] [Abelian A] (S : ShortComplex (ChainComplex A ℕ))
+
+/-- The canonical map from the relative cone of a short complex to its third term. -/
+noncomputable def wallRelativeConeToCokernel : homotopyCofiber S.f ⟶ S.X₃ :=
+  homotopyCofiber.desc S.f S.g (Homotopy.ofEq S.zero)
+
+@[reassoc (attr := simp)]
+theorem inr_wallRelativeConeToCokernel :
+    homotopyCofiber.inr S.f ≫ wallRelativeConeToCokernel S = S.g :=
+  homotopyCofiber.inr_desc _ _ _
+
+open homotopyCofiber CochainComplex in
+set_option backward.isDefEq.respectTransparency false in
+private lemma coneExtensionComparison_toCokernel :
+    coneExtensionComparison S.f ≫ extendMap (wallRelativeConeToCokernel S) embeddingDownNat =
+      mappingCone.descShortComplex (S.map (embeddingDownNat.extendFunctor A)) := by
+  let S' := S.map (embeddingDownNat.extendFunctor A)
+  have hInr : inr (extendMap S.f embeddingDownNat) ≫ coneExtensionComparison S.f ≫
+      extendMap (wallRelativeConeToCokernel S) embeddingDownNat =
+        extendMap S.g embeddingDownNat := by
+    rw [← Category.assoc, coneExtensionComparison, inr_desc, ← extendMap_comp,
+      inr_wallRelativeConeToCokernel]
+  ext n
+  simp only [comp_f]
+  refine (fun (k : ℤ) (hk : (ComplexShape.up ℤ).Rel n k) =>
+    ext_from_X (extendMap S.f embeddingDownNat) k n hk ?_ ?_) (n + 1) rfl
+  · by_cases hk' : ∃ i, embeddingDownNat.f i = k
+    · obtain ⟨i, rfl⟩ := hk'
+      have hn : embeddingDownNat.f (i + 1) = n := by
+        change n + 1 = embeddingDownNat.f i at hk
+        rw [ComplexShape.embeddingDownNat_f] at hk ⊢
+        omega
+      subst n
+      have hi : (ComplexShape.down ℕ).Rel (i + 1) i := rfl
+      have hleft := congrArg (· ≫
+        (extendMap (wallRelativeConeToCokernel S) embeddingDownNat).f
+          (embeddingDownNat.f (i + 1))) (inlX_coneExtensionComparison S.f i (i + 1) hi)
+      simp only [Category.assoc] at hleft
+      rw [hleft]
+      simp only [extendMap_f _ _ rfl, Iso.inv_hom_id_assoc, wallRelativeConeToCokernel,
+        inlX_desc_f_assoc, Homotopy.ofEq_hom, Pi.zero_apply, zero_comp, comp_zero]
+      have hi' : embeddingDownNat.f i + (-1) = embeddingDownNat.f (i + 1) := by
+        simp only [ComplexShape.embeddingDownNat_f, Nat.cast_add, Nat.cast_one]
+        omega
+      exact (mappingCone.inl_v_descShortComplex_f S' _ _ hi').symm
+    · exact (S.X₁.isZero_extend_X _ _ (fun i hi => hk' ⟨i, hi⟩)).eq_of_src _ _
+  · change (inr (extendMap S.f embeddingDownNat)).f n ≫ _ =
+      (mappingCone.inr S'.f).f n ≫ (mappingCone.descShortComplex S').f n
+    rw [mappingCone.inr_f_descShortComplex_f]
+    change _ = (extendMap S.g embeddingDownNat).f n
+    simpa only [comp_f] using congrArg (fun m => m.f n) hInr
+
+/-- For a short exact sequence of nonnegative chain complexes, the canonical
+map from the cone of its first map to its third term is a quasi-isomorphism. -/
+theorem quasiIso_wallRelativeConeToCokernel (hS : S.ShortExact) :
+    QuasiIso (wallRelativeConeToCokernel S) := by
+  apply (quasiIso_extendMap_iff _ embeddingDownNat).1
+  have := isIso_coneExtensionComparison S.f
+  have : QuasiIso (coneExtensionComparison S.f ≫
+      extendMap (wallRelativeConeToCokernel S) embeddingDownNat) := by
+    rw [coneExtensionComparison_toCokernel]
+    exact CochainComplex.mappingCone.quasiIso_descShortComplex
+      (shortExact_map_extendFunctor embeddingDownNat hS)
+  exact quasiIso_of_comp_left (coneExtensionComparison S.f) _
 
 end
 
