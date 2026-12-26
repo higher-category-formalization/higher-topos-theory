@@ -14,6 +14,7 @@ extra label leaves every mapping simplicial set unchanged and identifies distinc
 
 open CategoryTheory HomotopicalAlgebra MorphismProperty SSet
 open HigherToposTheory HigherToposTheory.EnrichedModel HigherToposTheory.JoyalBergner
+open LeanFormalizations.Quasicategories.SimplicialComponents
 open scoped Simplicial
 
 namespace BergnerFibrationsExamples
@@ -36,20 +37,22 @@ private theorem cofibrations_eq :
   rw [isExcellentModelCategory_kan.enrichedModel_cofibrations, enrichedCofibrations_kan,
     weakSaturation_eq_llp_rlp_of_isLocallyPresentable]
 
-example : IsLocalFibration (homotopyBase SSet.{0}) forgetLabels ∧
-    ¬ IsFibrant target ∧ ¬ Function.Injective forgetLabels.obj := by
+example : Fibration forgetLabels ∧ ¬ IsFibrant target ∧
+    ¬ Function.Injective forgetLabels.obj := by
   have hW : weakEquivalences SmallSimplicialCategory.{0} = bergnerWeakEquivalences :=
     isExcellentModelCategory_kan.enrichedModel_weakEquivalences.trans enrichedWeakEquivalences_kan
-  have ht : trivialFibrations SmallSimplicialCategory.{0} forgetLabels := by
-    rw [trivialFibrations_eq_generating_rlp cofibrations_eq]
-    refine (bergnerGenerators_rlp_iff forgetLabels).2 ⟨fun x ↦ ⟨(x, false), rfl⟩, ?_⟩
-    intro x y
-    change (monomorphisms SSet.{0}).rlp (𝟙 _)
-    exact (monomorphisms SSet.{0}).rlp.id_mem _
-  let : Fibration forgetLabels := ((mem_trivialFibrations_iff _).1 ht).1
-  exact ⟨isLocalFibration_of_bergner_fibration cofibrations_eq hW forgetLabels,
+  let e := ((fullyFaithful_iff forgetLabels).2 fun _ _ ↦ by
+    change Function.Bijective (mapπ₀ (𝟙 _))
+    exact Function.bijective_iff_has_inverse.2 ⟨id, mapπ₀_id_apply, mapπ₀_id_apply⟩).some
+  have hLocal : IsLocalFibration (homotopyBase SSet.{0}) forgetLabels := by
+    refine (isLocalFibration_kan_iff forgetLabels).2 ⟨fun _ _ ↦ inferInstanceAs (Fibration (𝟙 _)), ?_⟩
+    intro x y i
+    let z : ObjectFirst.onLabels (Prod.fst : target × Bool → target) := (y, x.2)
+    exact ⟨z, rfl, e.preimageIso (X := of x) (Y := of z) i,
+      e.map_preimage (X := of x) (Y := of z) i.hom⟩
+  exact ⟨(bergner_fibration_iff_isLocalFibration cofibrations_eq hW forgetLabels).2 hLocal,
     fun h ↦ not_kanComplex_stdSimplex_one
-      ((isLocallyFibrant_of_bergner_isFibrant cofibrations_eq hW target)
+      ((bergner_isFibrant_iff_isLocallyFibrant cofibrations_eq hW target).1 h
         WalkingArrow.Obj.source WalkingArrow.Obj.target),
     fun h ↦ Bool.false_ne_true (congrArg Prod.snd (h
       (a₁ := (WalkingArrow.Obj.source, false)) (a₂ := (WalkingArrow.Obj.source, true)) rfl))⟩

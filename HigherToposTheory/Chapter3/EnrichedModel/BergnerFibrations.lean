@@ -6,12 +6,23 @@ import HigherToposTheory.Chapter3.EnrichedModel.EnrichedFibrations
 import HigherToposTheory.Chapter3.EnrichedModel.ChangeOfBaseQuillen
 import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 import HigherToposTheory.Chapter1.KanModelStructure
+import LeanFormalizations.Quasicategories.ExInfinityUnitMonomorphism
 import LeanFormalizations.Quasicategories.KanQuillenCriterion
 
 /-!
 # Bergner fibrations over arbitrary targets
 
-[HTT Remark A.3.2.25](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=883).
+[HTT Remark A.3.2.25](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=883),
+April 2017, printed p. 865. See [Bergner, Theorem 1.1](https://arxiv.org/abs/math/0406507).
+
+For equivalence lifting, extend the given edge to the Book's walking isomorphism cylinder
+in the locally Kan replacement. Pull back a fibration replacement of the extension.
+Right properness on the mapping simplicial sets gives an interval over the original target.
+
+Conversely, apply the fibrant-target theorem after applying `Ex∞` to the mapping objects.
+The comparison into the pullback of the resulting fibration is surjective on objects
+and a weak equivalence on homs. The fixed-object lifting lemma then gives the required
+lift into the original source.
 -/
 
 public section
@@ -47,8 +58,7 @@ private theorem hom_isPullback {P A B D : SC.{u}} {a : P ⟶ A} {b : P ⟶ B}
   let c' := c.whisker e.inverse
   let H := originalHomCone (V := SSet.{u}) c' x y
   let H' := H.whisker e.functor
-  let d := diagramIsoCospan (limitHomDiagram _ (coneObject c' x) (coneObject c' y)
-    |> (e.functor ⋙ ·))
+  let d := diagramIsoCospan (e.functor ⋙ limitHomDiagram _ (coneObject c' x) (coneObject c' y))
   let K := (Cone.postcompose d.hom).obj H'
   have hH := originalHomConeIsLimit (V := SSet.{u}) (c := c')
     (h.isLimit.whiskerEquivalence e.symm) x y
@@ -311,6 +321,137 @@ theorem isLocalFibration_of_bergner_fibration [M : ModelCategory SmallSimplicial
   let : Fibration P := (fibration_iff P).2
     (congrArg (fun T : MorphismProperty SmallSimplicialCategory.{u} ↦ T P) eq ▸ hP)
   exact localFibration_of_fibration P
+
+private def exInfinityEnrichmentUnit_fullyFaithful (A : SC.{u}) :
+    (componentFunctor (exInfinityEnrichmentUnit.app A)).FullyFaithful :=
+  ((fullyFaithful_iff _).2 fun x y ↦
+    bijective_mapπ₀_of_localized_isIso toKanHomotopyCategory _
+      (isIso_toKanHomotopyCategory_map_exInfinityUnit
+        (EnrichedCategory.Hom (V := SSet.{u}) x y))).some
+
+private theorem localFibration_exInfinityEnrichment {A B : SC.{u}} (P : A ⟶ B)
+    (hP : IsLocalFibration (homotopyBase SSet.{u}) P) :
+    IsLocalFibration (homotopyBase SSet.{u}) (exInfinityEnrichment.map P) := by
+  have hp := (isLocalFibration_kan_iff_strictEquivalenceLifting P).1 hP
+  refine (isLocalFibration_kan_iff_strictEquivalenceLifting _).2 ⟨fun x y ↦ ?_, ?_⟩
+  · let := hp.1 (show A from x) (show A from y)
+    exact fibration_exInfinity_map (P.map _ _)
+  · intro x y a ha
+    change A at x
+    change B at y
+    let rB := exInfinityEnrichmentUnit.app B
+    let rA := exInfinityEnrichmentUnit.app A
+    let η := (rB.map (P.obj x) y).app (Opposite.op ⦋0⦌)
+    let : IsIso η := isIso_exInfinityUnit_app_zero _
+    obtain ⟨a₀, rfl⟩ := ((isIso_iff_bijective η).1 inferInstance).2 a
+    have ha₀ : IsIso (homMk a₀) := by
+      change IsIso (homMk ((rB.map _ _).app _ a₀)) at ha
+      rw [← componentFunctor_map_homMk] at ha
+      let ff := exInfinityEnrichmentUnit_fullyFaithful B
+      let := ff.full
+      let := ff.faithful
+      exact isIso_of_reflects_iso (homMk a₀) (componentFunctor rB)
+    obtain ⟨z, hz, b, hb, hpb⟩ := hp.2 x y a₀ ha₀
+    subst y
+    refine ⟨z, rfl, (rA.map x z).app _ b, ?_, ?_⟩
+    · rw [← componentFunctor_map_homMk]
+      exact (componentFunctor rA).map_isIso (homMk b)
+    · have hnat := mapHom_congr (exInfinityEnrichmentUnit.naturality P)
+        (x := x) (y := z) rfl rfl rfl rfl
+      simp only [mapHom_rfl] at hnat
+      change P.map x z ≫ rB.map (P.obj x) (P.obj z) =
+        rA.map x z ≫ (exInfinityEnrichment.map P).map x z at hnat
+      change ((rA.map x z ≫ (exInfinityEnrichment.map P).map x z).app _ b) = η a₀
+      rw [← hnat]
+      exact congrArg η hpb
+
+private theorem fibration_of_localFibration {A B : SC.{u}} (P : A ⟶ B)
+    (hP : IsLocalFibration (homotopyBase SSet.{u}) P) : Fibration P := by
+  let p := exInfinityEnrichment.map P
+  let r := exInfinityEnrichmentUnit.app B
+  let Q := pullback p r
+  let q : Q ⟶ B := pullback.snd p r
+  let i : A ⟶ Q := pullback.lift (exInfinityEnrichmentUnit.app A) P
+    (exInfinityEnrichmentUnit.naturality P).symm
+  have hi₁ : i ≫ pullback.fst p r = exInfinityEnrichmentUnit.app A := pullback.lift_fst ..
+  have hi₂ : i ≫ q = P := pullback.lift_snd ..
+  let : Fibration p := (kanExcellent.fibration_iff_isLocalFibration p
+    (exInfinityEnrichment_isFibrant B)).2 (localFibration_exInfinityEnrichment P hP)
+  let : Fibration q := inferInstanceAs (Fibration (pullback.snd p r))
+  have hsurj : Function.Surjective i.obj := by
+    intro z
+    let x : A := (pullback.fst p r).obj z
+    have h₁ : (pullback.fst p r).obj (i.obj x) = (pullback.fst p r).obj z :=
+      congrArg (fun t : A ⟶ exInfinityEnrichment.obj A ↦ t.obj x) hi₁
+    have h₂ : (pullback.snd p r).obj (i.obj x) = (pullback.snd p r).obj z := by
+      apply (show Function.Injective r.obj from Function.injective_id)
+      have commute (v : Q) :
+          p.obj ((pullback.fst p r).obj v) = r.obj ((pullback.snd p r).obj v) :=
+        congrArg (fun t : Q ⟶ exInfinityEnrichment.obj B ↦ t.obj v) pullback.condition
+      rw [← commute (i.obj x), ← commute z, h₁]
+    exact ⟨x, pullback_obj_ext p r h₁ h₂⟩
+  have hiHom (x y : A) : WeakEquivalence (i.map x y) := by
+    let : WeakEquivalence ((pullback.fst p r).map (i.obj x) (i.obj y)) :=
+      pullback_fst_weakEquivalence_on_homs p r (localFibration_exInfinityEnrichment P hP).1
+        (exInfinityEnrichmentUnit_hom_weakEquivalence B) _ _
+    have hcomp : WeakEquivalence (i.map x y ≫ (pullback.fst p r).map (i.obj x) (i.obj y)) := by
+      change WeakEquivalence ((i ≫ pullback.fst p r).map x y)
+      rw [hi₁]
+      exact exInfinityEnrichmentUnit_hom_weakEquivalence A x y
+    exact weakEquivalence_of_postcomp (i.map x y) ((pullback.fst p r).map (i.obj x) (i.obj y))
+  let : IsLocallyPresentable.{u} SC.{u} := isLocallyPresentable_smallSimplicialCategory
+  let : IsLocallyPresentable.{u} SSet.{u} := kanExcellent.isLocallyPresentable
+  obtain ⟨I, S, T, g, J, hJs, hI, _, _, hJ⟩ := kanExcellent.exists_generators
+  obtain ⟨J', K, L, j, rfl⟩ := (isSmall_iff_eq_ofHoms.{u} J).1 hJs
+  have hE : cofibrations SC.{u} = weakSaturation.{u} (ObjectFirst.mixedGenerators g) :=
+    kanExcellent.enrichedModel_cofibrations.trans (weakSaturation_eq_enrichedCofibrations g hI).symm
+  have hW := kanExcellent.enrichedModel_weakEquivalences
+  have hWalk : ObjectFirst.homCells j ≤ trivialCofibrations SC.{u} := by
+    rintro X Y f ⟨t⟩
+    refine trivialCofibration_walkingArrowMap hI hE hW (j t) ?_
+    rw [← fibrations_llp, ← hJ]
+    exact le_llp_rlp _ _ ⟨t⟩
+  rw [fibration_iff, ← trivialCofibrations_rlp]
+  intro X Y k hk
+  let : Cofibration k := ((mem_trivialCofibrations_iff _).1 hk).1
+  let : WeakEquivalence k := ((mem_trivialCofibrations_iff _).1 hk).2
+  refine ⟨fun {a b} sq ↦ ?_⟩
+  let sq' : CommSq (a ≫ i) k q b := ⟨by rw [Category.assoc, hi₂, sq.w]⟩
+  obtain ⟨α⟩ := ((inferInstance : HasLiftingProperty k q).sq_hasLift sq').exists_lift
+  have hiP : HasHomFibrations (i ≫ q) := hi₂.symm ▸ hP.1
+  obtain ⟨β, hβ, hβP⟩ := liftWithOriginalObjectLabels g j hE hJ hI hW hWalk
+    k i q hsurj hiHom hiP a α.l α.fac_left
+  exact CommSq.HasLift.mk' ⟨β, hβ, by simpa only [hi₂, α.fac_right] using hβP⟩
+
+/-- HTT Remark A.3.2.25. For small simplicial categories, the fibrations of the
+Bergner model structure are exactly the local fibrations of HTT Definition A.3.2.9. -/
+theorem bergner_fibration_iff_isLocalFibration [M : ModelCategory SmallSimplicialCategory.{u}]
+    (hC : cofibrations SmallSimplicialCategory.{u} = weakSaturation.{u} bergnerGenerators)
+    (hW : weakEquivalences SmallSimplicialCategory.{u} = bergnerWeakEquivalences)
+    {A B : SmallSimplicialCategory.{u}} (P : A ⟶ B) :
+    Fibration P ↔ IsLocalFibration (homotopyBase SSet.{u}) P := by
+  refine ⟨fun h ↦ isLocalFibration_of_bergner_fibration hC hW P, fun h ↦ ?_⟩
+  have eq := fibrations_eq_kanExcellent M hC hW
+  have hP : letI := kanExcellent.enrichedModel; Fibration P :=
+    fibration_of_localFibration P h
+  have hP' : letI := kanExcellent.enrichedModel; fibrations SmallSimplicialCategory.{u} P := by
+    let _ : ModelCategory SmallSimplicialCategory.{u} := kanExcellent.enrichedModel
+    exact (fibration_iff P).1 hP
+  exact (fibration_iff P).2
+    (congrArg (fun T : MorphismProperty SmallSimplicialCategory.{u} ↦ T P) eq.symm ▸ hP')
+
+/-- The fibrant objects of the Bergner model structure are the locally Kan simplicial
+categories. This is the fibration characterization applied to the terminal functor. -/
+theorem bergner_isFibrant_iff_isLocallyFibrant [ModelCategory SmallSimplicialCategory.{u}]
+    (hC : cofibrations SmallSimplicialCategory.{u} = weakSaturation.{u} bergnerGenerators)
+    (hW : weakEquivalences SmallSimplicialCategory.{u} = bergnerWeakEquivalences)
+    (A : SmallSimplicialCategory.{u}) :
+    IsFibrant A ↔ IsLocallyFibrant SSet.{u} A := by
+  let : IsCofibrant (𝟙_ SSet.{u}) := kanExcellent.allCofibrant _
+  let hT : IsTerminal (𝟙_ SSet.{u}) := CartesianMonoidalCategory.isTerminalTensorUnit
+  rw [isFibrant_iff_of_isTerminal (terminalCollapse hT A) (terminalEnrichedCat_isTerminal hT),
+    bergner_fibration_iff_isLocalFibration hC hW,
+    isLocallyFibrant_iff_isLocalFibration_terminalCollapse]
 
 end
 
