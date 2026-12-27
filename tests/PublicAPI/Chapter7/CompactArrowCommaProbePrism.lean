@@ -7,5 +7,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.pointOvercategoryArrowPrism_postcomp,
   ``HigherToposTheory.exists_transposeProbeSquares,
   ``HigherToposTheory.exists_targetCounitProbePullbackFamily,
-  ``HigherToposTheory.areHomotopic_probeSourcesOfCartesianCylinders
+  ``HigherToposTheory.areHomotopic_probeSourcesOfCartesianCylinders,
+  ``HigherToposTheory.exists_targetCounitProbePullbackComparison
 ]

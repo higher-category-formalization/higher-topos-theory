@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import HigherToposTheory.Chapter4.PointedYonedaTransport
 import all HigherToposTheory.Chapter4.FixedTargetSliceComparison
 import HigherToposTheory.Chapter6.SlicePullbackSquares
+import HigherToposTheory.Chapter6.EtaleSliceFibration
 import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter7.CompactArrowCommaTargetChart
 import all HigherToposTheory.Chapter7.CompactArrowPointComma
@@ -295,6 +296,56 @@ theorem areHomotopic_probeSourcesOfCartesianCylinders
   exact (areHomotopic_iff_nonempty_iso j k).2
     ⟨eqToIso (hReadMk j' j (hRead j' V j hJ hj)).symm ≪≫
       (mapHomotopyCategory d').mapIso m ≪≫ eqToIso (hReadMk k' k (hRead k' W k hK hk))⟩
+
+
+private theorem probeInitialArrowBase {K Y : SSet.{v}} {T W : Y _⦋0⦌} (e : Edge T W) :
+    (SSet.ι₀ : K ⟶ K ⊗ (Δ[1] : SSet.{v})) ≫ snd _ _ ≫ SSet.yonedaEquiv.symm e.edge = SSet.const T := by
+  rw [SSet.ι₀, lift_snd_assoc]
+  have h : stdSimplex.isTerminalObj₀.from K ≫ stdSimplex.δ (1 : Fin 2) =
+      SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) := by
+    rw [stdSimplex.δ_one_eq_const, SSet.comp_const]
+  rw [← h, Category.assoc, e.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero, SSet.comp_const]
+
+/-- The image of the original probe family under the target inverse image
+is the native slice pullback along the fixed counit. The comparison
+lives in the actual strict arrow fibre at the fixed product target. -/
+theorem exists_targetCounitProbePullbackComparison
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    (F W : Y _⦋0⦌) (r : Y ⟶ sliceOver F)
+    (ε : SSet.Homotopy (r ≫ sliceProj F) (𝟙 Y)) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaEval F = horizontalArrowDiagram ε.h)
+    (hs : σ ≫ arrowPointCommaSlice F = r) (hb : σ ≫ arrowPointCommaBase F = 𝟙 Y)
+    (hCart : ∀ u : (Δ[1] : SSet.{v + 1}) ⟶ Y,
+      IsCartesianEdge (arrowEndpoint Y 1) (u ≫ σ ≫ arrowPointCommaEval F)) :
+    let T := (r ≫ sliceProj F).app (op ⦋0⦌) W
+    let b := SSet.const (X := (Δ[0] : SSet.{v + 1})) T
+    let e := SSet.yonedaEquiv.symm (homEdge ε W).edge
+    ∀ P : SlicePullback b (SSet.const W) e,
+      ∃ a : sliceOver W ⟶ fixedTargetArrowFiber b,
+        a ≫ pullback.fst (arrowEndpoint Y 1) b =
+          overcategoryArrow (SSet.const W) ≫ (ihom (Δ[1] : SSet.{v + 1})).map (r ≫ sliceProj F) ∧
+        AreHomotopic a (P.functor ≫ overcategoryToFixedTargetArrowFiber b) := by
+  intro T b e P
+  let K := sliceOver W
+  let p := arrowEndpoint Y 1
+  let H := snd K (Δ[1] : SSet.{v + 1}) ≫ e
+  let A := overcategoryArrow (SSet.const (X := (Δ[0] : SSet.{v + 1})) W) ≫
+    (ihom (Δ[1] : SSet.{v + 1})).map (r ≫ sliceProj F)
+  obtain ⟨V, hV, hV₀, hV₁, hVC⟩ := exists_targetCounitProbePullbackFamily F W r ε σ hσ hs hb hCart
+  have hH : SSet.ι₀ ≫ H = SSet.const T := probeInitialArrowBase (homEdge ε W)
+  have ha : A ≫ p = stdSimplex.isTerminalObj₀.from K ≫ b := by
+    change (overcategoryArrow (SSet.const W) ≫ (ihom (Δ[1] : SSet.{v + 1})).map (r ≫ sliceProj F)) ≫ p = _
+    rw [← hV₀, Category.assoc, hV, hH, SSet.comp_const]
+  let a : K ⟶ fixedTargetArrowFiber b := pullback.lift A (stdSimplex.isTerminalObj₀.from K) ha
+  have hA : a ≫ pullback.fst p b = A := pullback.lift_fst _ _ _
+  let c := P.functor ≫ overcategoryToFixedTargetArrowFiber b
+  have hc : c ≫ pullback.fst p b = SSet.ι₀ ≫ P.square := by
+    rw [Category.assoc, ← overcategoryArrow, P.square_zero]
+  refine ⟨a, hA, ?_⟩
+  exact areHomotopic_probeSourcesOfCartesianCylinders
+    (EtaleSliceFibration.isCartesianFibration_targetEval hY) H V P.square
+    hV P.square_target (hV₁.trans P.square_one.symm) hVC P.isCartesianEdge_square
+    T hH a c (hA.trans hV₀.symm) hc
 
 
 end
