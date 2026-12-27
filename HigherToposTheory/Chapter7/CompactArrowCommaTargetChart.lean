@@ -23,6 +23,7 @@ import LeanFormalizations.Quasicategories.RightAnodyneCartesianProduct
 import HigherToposTheory.Chapter6.EtaleSliceFibration
 import HigherToposTheory.Chapter6.GrothendieckTopologies
 import HigherToposTheory.Chapter6.PullbackSquareProducts
+import HigherToposTheory.Chapter6.PullbackObjects
 import HigherToposTheory.Chapter6.SliceProducts
 import all HigherToposTheory.Chapter6.LeftExactLocalizations.CenterPullbackInversion
 import all HigherToposTheory.Chapter6.ArrowPullbacks
@@ -1102,6 +1103,92 @@ theorem exists_probePostcomposeProduct
   refine ⟨s ≫ overEdgeToTarget α, hadj, ?_, pullbackSquareProductInTargetSlice P hp hP d hd⟩
   change (overEdgeToTarget α).app (op ⦋0⦌) (s.app (op ⦋0⦌) (overcategoryVertex u)) = _
   rw [← ht₀, hs, ht₁]
+
+
+private theorem exists_edgeOfPullbackSquareDiagonal {X : SSet.{v}} {x a b t : X _⦋0⦌}
+    {l : Edge x a} {u : Edge x b} {f : Edge a t} {g : Edge b t}
+    {P : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ X} (hs : IsSquareWithSides P l u f g) :
+    ∃ d : Edge x t,
+      SSet.yonedaEquiv.symm d.edge = lift (𝟙 (Δ[1] : SSet.{v})) (𝟙 _) ≫ P := by
+  let d := lift (𝟙 (Δ[1] : SSet.{v})) (𝟙 _) ≫ P
+  have hFace (i : Fin 2) : X.δ i (SSet.yonedaEquiv d) =
+      P.app (op ⦋0⦌) (squareShapeVertex (1 - i) (1 - i)) := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, SSet.yonedaEquiv_comp]
+    apply congrArg (P.app (op ⦋0⦌))
+    change (SSet.yonedaEquiv (stdSimplex.δ i), SSet.yonedaEquiv (stdSimplex.δ i)) = _
+    fin_cases i
+    · change (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2)),
+          SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2))) =
+        (stdSimplex.obj₀Equiv.symm 1, stdSimplex.obj₀Equiv.symm 1)
+      rw [stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_const]
+    · change (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2)),
+          SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2))) =
+        (stdSimplex.obj₀Equiv.symm 0, stdSimplex.obj₀Equiv.symm 0)
+      rw [stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_const]
+  let e := Edge.mk (SSet.yonedaEquiv d)
+    ((hFace (1 : Fin 2)).trans hs.corners.1)
+    ((hFace (0 : Fin 2)).trans hs.corners.2.2.2)
+  exact ⟨e, Equiv.symm_apply_apply _ _⟩
+
+/-- The two literal arrow vertices of a Cartesian square have a native
+slice postcomposition chart. Both product projections read back to the
+original source face and the original domain edge. -/
+theorem exists_arrowProbePostcomposeProduct
+    {X : SSet.{v + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{v, v + 1} X)
+    {V : (Δ[1] : SSet.{v + 1}) ⟶ (ihom (Δ[1] : SSet.{v + 1})).obj X}
+    (hV : HigherToposTheory.IsCartesianEdge (arrowEndpoint X 1) V)
+    (α : (Δ[1] : SSet.{v + 1}) ⟶ X) (hα : V ≫ arrowEndpoint X 1 = α)
+    {G : simplicialOvercategory (edgeEndpointPoint α 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint α 0)}
+    (hG : (slicePullbackCorrespondence α).IsAssociatedRight G) :
+    let f := edgeOfMap α
+    let w₀ := SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ V)
+    let w₁ := SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ V)
+    let hFaces := arrowSquare_target_faces f (hα.trans (Equiv.symm_apply_apply _ _).symm)
+    let x := arrowVertexInSliceOfEq w₀ hFaces.1
+    let a := arrowVertexInSliceOfEq w₁ hFaces.2
+    ∃ F : simplicialOvercategory (edgeEndpointPoint α 0) ⟶
+        simplicialOvercategory (edgeEndpointPoint α 1),
+      IsQuasicategoryLeftAdjoint F G ∧
+      ∃ (l : Edge (F.app (op ⦋0⦌) x) a)
+        (r : Edge (F.app (op ⦋0⦌) x) (overcategoryVertex f)),
+        (l.map (sliceProj (edgeVertex α 1))).edge =
+          SSet.yonedaEquiv (V ≫ arrowEndpoint X 0) ∧
+        (r.map (sliceProj (edgeVertex α 1))).edge = (arrowVertexEdge w₀).edge ∧
+        Nonempty (IsLimit (BinaryFan.mk (homMk l) (homMk r))) := by
+  intro f w₀ w₁ hFaces x a
+  let E : Edge w₀ w₁ := Edge.mk (SSet.yonedaEquiv V)
+    (stdSimplex.yonedaEquiv_δ_comp V (1 : Fin 2)).symm
+    (stdSimplex.yonedaEquiv_δ_comp V (0 : Fin 2)).symm
+  let l := (arrowVertexEdge w₀).ofEq rfl hFaces.1
+  let r := (arrowVertexEdge w₁).ofEq rfl hFaces.2
+  let P := uncurry V
+  have hSq : IsSquareWithSides P l (E.map (arrowEndpoint X 0)) f r := by
+    have h := isSquareWithSides_uncurry_edge E
+    rw [show SSet.yonedaEquiv.symm E.edge = V from Equiv.symm_apply_apply _ _] at h
+    refine h.of_edge_eq rfl rfl ?_ rfl
+    change SSet.yonedaEquiv α = (arrowEndpoint X 1).app (op ⦋1⦌) (SSet.yonedaEquiv V)
+    rw [← SSet.yonedaEquiv_comp, hα]
+  have hPB : IsPullbackSquare P := (isCartesianEdge_arrowTarget_iff_isPullbackSquare V).1 hV
+  obtain ⟨d, hd⟩ := exists_edgeOfPullbackSquareDiagonal hSq
+  have hSwap : IsPullbackSquare ((β_ (Δ[1] : SSet.{v + 1}) Δ[1]).hom ≫ P) :=
+    (isPullbackSquare_swap P).2 hPB
+  have hd' : SSet.yonedaEquiv.symm d.edge =
+      lift (𝟙 (Δ[1] : SSet.{v + 1})) (𝟙 _) ≫ (β_ _ _).hom ≫ P := by
+    rw [hd, ← Category.assoc]
+    apply congrArg (· ≫ P)
+    apply CartesianMonoidalCategory.hom_ext <;> simp
+  obtain ⟨F, hF, hFx, o, p, ho, hp, hProd⟩ :=
+    exists_probePostcomposeProduct hX α hG ((β_ _ _).hom ≫ P) hSwap hSq.swap d hd'
+  refine ⟨F, hF, o.ofEq hFx.symm rfl, p.ofEq hFx.symm rfl, ?_, hp, ?_⟩
+  · change (o.map (sliceProj (edgeVertex α 1))).edge = _
+    rw [ho]
+    exact (SSet.yonedaEquiv_comp V (arrowEndpoint X 0)).symm
+  · have hCast {y} (h : overcategoryVertex d = y) :
+        Nonempty (IsLimit (BinaryFan.mk (homMk (o.ofEq h rfl)) (homMk (p.ofEq h rfl)))) := by
+      subst y
+      exact hProd
+    exact hCast hFx.symm
 
 
 end

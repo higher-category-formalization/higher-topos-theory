@@ -1,6 +1,8 @@
 module
 
 public import HigherToposTheory.Chapter7.CompactArrowCommaExponential
+import HigherToposTheory.Chapter7.CompactArrowCommaCounitTransport
+import HigherToposTheory.Chapter5.PresheafRecognition
 public import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 public import HigherToposTheory.Chapter4.RepresentableRightFibrations
 public import HigherToposTheory.Chapter5.SiftedColimitProducts
@@ -680,6 +682,66 @@ theorem exists_compactCommaRelativeHomAt
   exact ⟨z, hz, arrowsIntoVertex_projection test _,
     ((rightFibrationPointwiseEquivalence_tfae m
       (rightFibrations_leftJoinExtensionsProjection _) hq).out 1 3).1 hm⟩
+
+open SSet.HomotopyCategory (homMk)
+open SliceClassification (IsHoProduct homEdge)
+
+private theorem relativeHomTestProductProjections
+    {C Z : SSet.{v + 1}} [Z.Quasicategory] (hZ : IsInfinityTopos.{v, v + 1} Z)
+    (g : C ⟶ Z) (a : Z _⦋0⦌) {P : Z ⟶ Z} {test : C ⟶ Z}
+    (hP : IsProductWithFunctor a P) (htest : AreHomotopic test (g ≫ P)) (w : C _⦋0⦌) :
+    ∃ (l : mk (test.app (op ⦋0⦌) w) ⟶ mk a)
+      (r : mk (test.app (op ⦋0⦌) w) ⟶ mk (g.app (op ⦋0⦌) w)),
+      Nonempty (IsLimit (BinaryFan.mk l r)) := by
+  obtain ⟨G, hG, hPG⟩ := hP
+  obtain ⟨ε, hε, _⟩ := exists_cartesianTargetCounitSection hZ a G hG
+  let z := g.app (op ⦋0⦌) w
+  let p := homMk (overVertexEdgeStruct a (G.app (op ⦋0⦌) z))
+  let q := homMk (homEdge ε z)
+  have hpq : IsHoProduct p q := (hε z).2
+  have hT : AreHomotopic test (g ≫ (G ≫ sliceProj a)) := htest.trans (hPG.comp_left g)
+  obtain ⟨i⟩ := hT.nonempty_iso_app w
+  let l := i.hom ≫ p
+  let r := i.hom ≫ q
+  have hProd : IsHoProduct l r := by
+    intro v
+    constructor
+    · intro e f h
+      apply (cancel_mono i.hom).1
+      apply (hpq v).1
+      simpa only [l, r, Category.assoc] using h
+    · rintro ⟨f, h⟩
+      obtain ⟨k, hk⟩ := (hpq v).2 (f, h)
+      exact ⟨k ≫ i.inv, by simpa only [l, r, Category.assoc, Iso.inv_hom_id_assoc] using hk⟩
+  choose k hk using fun b : BinaryFan (mk a) (mk z) ↦
+    (hProd (HomotopyCategory.objEquiv b.pt)).2 (b.fst, b.snd)
+  refine ⟨l, r, ⟨BinaryFan.isLimitMk k (fun b ↦ congrArg Prod.fst (hk b))
+    (fun b ↦ congrArg Prod.snd (hk b)) ?_⟩⟩
+  intro b m hm hn
+  exact (hProd (HomotopyCategory.objEquiv b.pt)).1
+    (Prod.ext (hm.trans (congrArg Prod.fst (hk b)).symm)
+      (hn.trans (congrArg Prod.snd (hk b)).symm))
+
+/-- Identify the actual product at a probe with the value of the native
+test functor. The comparison retains both projections, using the
+specified identification of the probe factor. -/
+theorem exists_nativeTestIso_of_product
+    {C Z : SSet.{v + 1}} [Z.Quasicategory] (hZ : IsInfinityTopos.{v, v + 1} Z)
+    (g : C ⟶ Z) (a : Z _⦋0⦌) {P : Z ⟶ Z} {test : C ⟶ Z}
+    (hP : IsProductWithFunctor a P) (htest : AreHomotopic test (g ≫ P)) (w : C _⦋0⦌)
+    {d k : Z _⦋0⦌} (l : mk d ⟶ mk a) (r : mk d ⟶ mk k)
+    (hd : IsLimit (BinaryFan.mk l r)) (b : mk k ≅ mk (g.app (op ⦋0⦌) w)) :
+    ∃ (l' : mk (test.app (op ⦋0⦌) w) ⟶ mk a)
+      (r' : mk (test.app (op ⦋0⦌) w) ⟶ mk (g.app (op ⦋0⦌) w))
+      (i : mk d ≅ mk (test.app (op ⦋0⦌) w)),
+      Nonempty (IsLimit (BinaryFan.mk l' r')) ∧ i.hom ≫ l' = l ∧ i.hom ≫ r' = r ≫ b.hom := by
+  obtain ⟨l', r', ⟨h⟩⟩ := relativeHomTestProductProjections hZ g a hP htest w
+  let hd' := BinaryFan.isLimitCompRightIso (BinaryFan.mk l r) b.hom hd
+  let i := hd'.conePointUniqueUpToIso h
+  exact ⟨l', r', i, ⟨h⟩,
+    hd'.conePointUniqueUpToIso_hom_comp h ⟨WalkingPair.left⟩,
+    hd'.conePointUniqueUpToIso_hom_comp h ⟨WalkingPair.right⟩⟩
+
 
 end
 
