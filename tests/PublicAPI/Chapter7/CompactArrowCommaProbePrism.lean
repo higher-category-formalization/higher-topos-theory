@@ -1,0 +1,8 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.probeArrowSquare_overcategoryArrow,
+  ``HigherToposTheory.pointOvercategoryArrowPrism_postcomp
+]
