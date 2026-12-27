@@ -41,3 +41,12 @@ example :
     have hT := congrArg (fun x : Y _⦋0⦌ ↦ (spaces.vertexEquiv x).obj _⦋0⦌) hVU
     change PEmpty = Fin 1 at hT
     exact (cast hT.symm (0 : Fin 1)).elim
+
+example :
+    let K := (Δ[1] : SSet.{1})
+    let I := SSet.functionSpaceVertexEquiv K Y baseChange
+    let hR : HigherToposTheory.IsLeftExact (FilteredDiagonalBaseChange.diagonalFunctor K Y) :=
+      FilteredDiagonalBaseChange.isLeftExact_diagonalFunctor K Y admitsFiniteColimits_op_spaces
+    HigherToposTheory.IsLeftExact (map hR (fun _ : Unit ↦ 𝟙 K) I) := by
+  intro K I hR
+  exact isLeftExact_map admitsFiniteColimits_op_spaces hR (fun _ : Unit ↦ 𝟙 K) I
