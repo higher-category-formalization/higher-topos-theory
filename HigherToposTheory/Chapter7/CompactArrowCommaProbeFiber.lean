@@ -186,5 +186,85 @@ theorem exists_probeTransportArrowSpaceIsoCylinder
     apply Subtype.ext
     rw [hh', hk]
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The fibre of the strict fixed-target arrow family fixes the two
+original endpoint evaluations. The isomorphism retains the actual arrow. -/
+theorem exists_strictFixedTargetArrowFamilyFiberIsoCylinder
+    {K V : SSet.{v}} (a : K ⟶ V) (c : V _⦋0⦌) (z : K _⦋0⦌) :
+    let w := SSet.const (X := (Δ[0] : SSet.{v})) c
+    let s := fixedTargetSource w
+    let v := SSet.const (X := (Δ[0] : SSet.{v})) z
+    let Q := pullback.snd s a
+    let x := a.app (op ⦋0⦌) z
+    let e := SSet.const (X := (Δ[0] : SSet.{v})) (x, c)
+    ∃ i : pullback Q v ≅ cylinderMappingFiber x c,
+      i.hom ≫ pullback.fst (arrowEndpoints V) e =
+        pullback.fst Q v ≫ pullback.fst s a ≫ pullback.fst (arrowEndpoint V 1) w := by
+  intro w s v' Q x e
+  let b := SSet.const (X := (Δ[0] : SSet.{v})) x
+  let L := pullback s b
+  let C := pullback (arrowEndpoints V) e
+  let r := pullback.fst (arrowEndpoints V) e
+  let π := pullback.fst (arrowEndpoint V 1) w
+  let f := pullback.fst s b ≫ π
+  have hf₀ : f ≫ arrowEndpoint V 0 = SSet.const x := by
+    change pullback.fst s b ≫ π ≫ arrowEndpoint V 0 = _
+    rw [show π ≫ arrowEndpoint V 0 = s from rfl, pullback.condition, SSet.comp_const]
+  have hf₁ : f ≫ arrowEndpoint V 1 = SSet.const c := by
+    rw [Category.assoc, show π ≫ arrowEndpoint V 1 = pullback.snd (arrowEndpoint V 1) w ≫ w
+      from pullback.condition, SSet.comp_const, SSet.comp_const]
+  have hf : f ≫ arrowEndpoints V = stdSimplex.isTerminalObj₀.from L ≫ e := by
+    apply CartesianMonoidalCategory.hom_ext
+    · change f ≫ arrowEndpoints V ≫ fst V V = _
+      rw [arrowEndpoints, lift_fst, hf₀]
+      rfl
+    · change f ≫ arrowEndpoints V ≫ snd V V = _
+      rw [arrowEndpoints, lift_snd, hf₁]
+      rfl
+  let F : L ⟶ C := pullback.lift f (stdSimplex.isTerminalObj₀.from _) hf
+  have hF : F ≫ r = f := pullback.lift_fst _ _ _
+  have hr₀ : r ≫ arrowEndpoint V 0 = SSet.const x := by
+    rw [← lift_fst (arrowEndpoint V 0) (arrowEndpoint V 1), ← Category.assoc]
+    change r ≫ arrowEndpoints V ≫ fst V V = _
+    rw [← Category.assoc, pullback.condition, Category.assoc, SSet.const_comp, SSet.comp_const]
+    rfl
+  have hr₁ : r ≫ arrowEndpoint V 1 = SSet.const c := by
+    rw [← lift_snd (arrowEndpoint V 0) (arrowEndpoint V 1), ← Category.assoc]
+    change r ≫ arrowEndpoints V ≫ snd V V = _
+    rw [← Category.assoc, pullback.condition, Category.assoc, SSet.const_comp, SSet.comp_const]
+    rfl
+  let G₁ : C ⟶ fixedTargetArrowFiber w := pullback.lift r (stdSimplex.isTerminalObj₀.from _)
+    (by rw [hr₁, SSet.comp_const])
+  have hG₁ : G₁ ≫ π = r := pullback.lift_fst _ _ _
+  have hGb : G₁ ≫ s = stdSimplex.isTerminalObj₀.from C ≫ b := by
+    change G₁ ≫ π ≫ arrowEndpoint V 0 = _
+    rw [← Category.assoc, hG₁, hr₀, SSet.comp_const]
+  let G : C ⟶ L := pullback.lift G₁ (stdSimplex.isTerminalObj₀.from _) hGb
+  have hG : G ≫ pullback.fst s b = G₁ := pullback.lift_fst _ _ _
+  let IC : L ≅ C := ⟨F, G, by
+    apply pullback.hom_ext
+    · apply pullback.hom_ext
+      · change ((F ≫ G) ≫ pullback.fst s b) ≫ π = ((𝟙 L) ≫ pullback.fst s b) ≫ π
+        rw [Category.assoc F, hG, Category.assoc, hG₁, hF, Category.id_comp]
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _,
+    by
+      apply pullback.hom_ext
+      · change (G ≫ F) ≫ r = 𝟙 C ≫ r
+        rw [Category.assoc, hF, ← Category.assoc G, hG, hG₁, Category.id_comp]
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _⟩
+  let I₁ := pullbackLeftPullbackSndIso s a v'
+  have hA : v' ≫ a = b := SSet.const_comp _ _
+  let I₂ := pullback.congrHom (f₁ := s) rfl hA
+  have h₂ : I₂.hom ≫ pullback.fst s b = pullback.fst s (v' ≫ a) := by
+    dsimp only [I₂]
+    generalize b = b' at hA ⊢
+    subst b'
+    simp [pullback.congrHom]
+  refine ⟨I₁ ≪≫ I₂ ≪≫ IC, ?_⟩
+  change (I₁.hom ≫ I₂.hom ≫ F) ≫ r = _
+  simp only [Category.assoc, hF, f]
+  rw [← Category.assoc I₂.hom, h₂, pullbackLeftPullbackSndIso_hom_fst_assoc]
+
 end
 end HigherToposTheory
