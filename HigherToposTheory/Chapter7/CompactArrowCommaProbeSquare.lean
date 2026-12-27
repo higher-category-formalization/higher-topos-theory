@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter7.CompactArrowCommaProbeArrowFamily
 import all HigherToposTheory.Chapter7.CompactArrowCommaProbeComparison
+import all HigherToposTheory.Chapter6.ArrowPullbacks
 import HigherToposTheory.Chapter5.AdjointFunctorCategories.ParametricOuterTriangle
 
 /-!
@@ -144,6 +145,73 @@ theorem exists_relativeProbeSquareLift_terminal
   obtain ⟨U, hU, hU₁, hU₀, hUi⟩ :=
     exists_relativeProbeLastOuterTriangle hp i b t P₀ S.first hC hEnd hB hT hSU hSb S.target_face
   exact ⟨⟨U, V, hU, hV, hU₀, hV₂, hU₁⟩, hV₀, hUi, hVi⟩
+
+/-- The four sides of the original time-by-arrow square. -/
+private theorem probeTransportSquareBoundary :
+    let I := (Δ[1] : SSet.{v})
+    let c₀ := stdSimplex.isTerminalObj₀.from I ≫ stdSimplex.δ (1 : Fin 2)
+    let c₁ := stdSimplex.isTerminalObj₀.from I ≫ stdSimplex.δ (0 : Fin 2)
+    stdSimplex.δ (2 : Fin 3) ≫ prismSimplex (m := 1) 0 = lift c₀ (𝟙 I) ∧
+    stdSimplex.δ (0 : Fin 3) ≫ prismSimplex (m := 1) 0 = lift (𝟙 I) c₁ ∧
+    stdSimplex.δ (2 : Fin 3) ≫ prismSimplex (m := 1) 1 = lift (𝟙 I) c₀ ∧
+    stdSimplex.δ (0 : Fin 3) ≫ prismSimplex (m := 1) 1 = lift c₁ (𝟙 I) := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    apply SSet.yonedaEquiv.injective <;>
+    apply prodStdSimplex.objEquiv.injective <;>
+    apply DFunLike.ext <;>
+    intro j <;> fin_cases j <;> rfl
+
+private theorem probeSquareTriangle_fst (i : Fin 2) :
+    prismSimplex.{v} (m := 1) i ≫ fst (Δ[1] : SSet.{v}) (Δ[1] : SSet.{v}) = stdSimplex.σ i := by
+  apply SSet.yonedaEquiv.injective
+  apply stdSimplex.ext
+  intro j
+  fin_cases i <;> fin_cases j <;> rfl
+
+/-- Glue the two displayed triangles to the actual time-by-arrow square. -/
+def ProbeTransportTriangles.toSquare
+    {K E B : SSet.{v}} {p : E ⟶ B} {P : K ⊗ (Δ[1] : SSet.{v}) ⟶ B} {s t : K ⊗ (Δ[1] : SSet.{v}) ⟶ E}
+    (M : ProbeTransportTriangles p P s t) : K ⊗ ((Δ[1] : SSet.{v}) ⊗ (Δ[1] : SSet.{v})) ⟶ E :=
+  ((tensorLeft K).map_isPushout isPushout_squareTriangles).desc M.first M.second M.diagonal
+
+/-- The two diagonal triangles of the glued square are the original fillers. -/
+theorem ProbeTransportTriangles.toSquare_faces
+    {K E B : SSet.{v}} {p : E ⟶ B} {P : K ⊗ (Δ[1] : SSet.{v}) ⟶ B} {s t : K ⊗ (Δ[1] : SSet.{v}) ⟶ E}
+    (M : ProbeTransportTriangles p P s t) :
+    (K ◁ prismSimplex (m := 1) 0) ≫ M.toSquare = M.first ∧
+    (K ◁ prismSimplex (m := 1) 1) ≫ M.toSquare = M.second :=
+  ⟨((tensorLeft K).map_isPushout isPushout_squareTriangles).inl_desc _ _ _,
+   ((tensorLeft K).map_isPushout isPushout_squareTriangles).inr_desc _ _ _⟩
+
+/-- The base of the glued square repeats the probe map in the arrow direction. -/
+theorem ProbeTransportTriangles.toSquare_base
+    {K E B : SSet.{v}} {p : E ⟶ B} {P : K ⊗ (Δ[1] : SSet.{v}) ⟶ B} {s t : K ⊗ (Δ[1] : SSet.{v}) ⟶ E}
+    (M : ProbeTransportTriangles p P s t) :
+    M.toSquare ≫ p = (K ◁ fst (Δ[1] : SSet.{v}) (Δ[1] : SSet.{v})) ≫ P := by
+  have h := (tensorLeft K).map_isPushout isPushout_squareTriangles.{v}
+  apply h.hom_ext
+  · change (K ◁ prismSimplex (m := 1) 0) ≫ M.toSquare ≫ p = (K ◁ prismSimplex (m := 1) 0) ≫ (K ◁ fst (Δ[1] : SSet.{v}) (Δ[1] : SSet.{v})) ≫ P
+    rw [← Category.assoc, M.toSquare_faces.1, M.first_base, ← Category.assoc,
+      ← whiskerLeft_comp, probeSquareTriangle_fst]
+  · change (K ◁ prismSimplex (m := 1) 1) ≫ M.toSquare ≫ p = (K ◁ prismSimplex (m := 1) 1) ≫ (K ◁ fst (Δ[1] : SSet.{v}) (Δ[1] : SSet.{v})) ≫ P
+    rw [← Category.assoc, M.toSquare_faces.2, M.second_base, ← Category.assoc,
+      ← whiskerLeft_comp, probeSquareTriangle_fst]
+
+/-- Cut a transport square along its original diagonal. -/
+def probeTransportTrianglesOfSquare
+    {K E B : SSet.{v}} {p : E ⟶ B} {P : K ⊗ (Δ[1] : SSet.{v}) ⟶ B} {s t : K ⊗ (Δ[1] : SSet.{v}) ⟶ E}
+    (M : K ⊗ ((Δ[1] : SSet.{v}) ⊗ (Δ[1] : SSet.{v})) ⟶ E) (hM : M ≫ p = (K ◁ fst (Δ[1] : SSet.{v}) (Δ[1] : SSet.{v})) ≫ P)
+    (hs : K ◁ (stdSimplex.δ (2 : Fin 3) ≫ prismSimplex (m := 1) 1) ≫ M = s)
+    (ht : K ◁ (stdSimplex.δ (0 : Fin 3) ≫ prismSimplex (m := 1) 0) ≫ M = t) :
+    ProbeTransportTriangles p P s t where
+  first := (K ◁ prismSimplex (m := 1) 0) ≫ M
+  second := (K ◁ prismSimplex (m := 1) 1) ≫ M
+  first_base := by rw [Category.assoc, hM, ← Category.assoc, ← whiskerLeft_comp, probeSquareTriangle_fst]
+  second_base := by rw [Category.assoc, hM, ← Category.assoc, ← whiskerLeft_comp, probeSquareTriangle_fst]
+  target_face := by rwa [← Category.assoc, ← whiskerLeft_comp]
+  source_face := by rwa [← Category.assoc, ← whiskerLeft_comp]
+  diagonal := by simp only [← Category.assoc, ← whiskerLeft_comp, triangle_diagonal]
 
 end
 end HigherToposTheory
