@@ -762,6 +762,45 @@ theorem exists_compactArrowPointCommaTargetChart
     exact AccessibleLocalization.isFullyFaithful_comp (isFullyFaithful_compactArrowPointCommaInclusion_fiber F U) hJ
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Forget the fixed-target slice in the actual endpoint chart square.
+Its target edge is the literal image of the probe under the target
+inverse image and slice projection, and the square is Cartesian. -/
+theorem compactEndpointChart_probeArrow
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    (F : Y _⦋0⦌) (r : Y ⟶ sliceOver F) {B : SSet.{v + 1}} (p : B ⟶ Y)
+    (j : B ⟶ pullback (arrowEndpoint (sliceOver F) 1) r)
+    (hj : j ≫ pullback.snd (arrowEndpoint (sliceOver F) 1) r = p)
+    (e : (Δ[1] : SSet.{v + 1}) ⟶ B)
+    (he : HigherToposTheory.IsCartesianEdge (pullback.snd (arrowEndpoint (sliceOver F) 1) r) (e ≫ j)) :
+    let α := e ≫ p ≫ r ≫ sliceProj F
+    let V := e ≫ j ≫ pullback.fst (arrowEndpoint (sliceOver F) 1) r ≫
+      (ihom (Δ[1] : SSet.{v + 1})).map (sliceProj F)
+    V ≫ arrowEndpoint Y 1 = α ∧ HigherToposTheory.IsCartesianEdge (arrowEndpoint Y 1) V := by
+  intro α V
+  let Z := sliceOver F
+  let L := sliceProj F
+  let d := arrowEndpoint Z 1
+  let Q := pullback.fst d r
+  let q := pullback.snd d r
+  let : Z.Quasicategory := quasicategory_simplicialOvercategory _
+  have hZ := EtaleSliceFibration.isCartesianFibration_targetEval (isInfinityTopos_simplicialOvercategory hY F)
+  have hV₀ : V ≫ arrowEndpoint Y 1 = α := by
+    change (e ≫ j ≫ Q ≫ (ihom (Δ[1] : SSet.{v + 1})).map L) ≫ arrowEndpoint Y 1 = _
+    simp only [Category.assoc, LeanFormalizations.Quasicategories.arrowEndpoint_postcomp]
+    rw [← Category.assoc Q, show Q ≫ d = q ≫ r from pullback.condition, Category.assoc,
+      ← Category.assoc j q (r ≫ L), hj]
+  have hC := (hZ.isCartesianEdge_iff_of_isPullback (IsPullback.of_hasPullback d r) (e ≫ j)).1 he
+  have hL : IsRightFibration L := isRightFibration_simplicialOvercategoryProjection _
+  have hCV : HigherToposTheory.IsCartesianEdge (arrowEndpoint Y 1) V := by
+    have h := (SliceClassification.isPullbackSquare_iff_comp_rightFibration hL
+      (uncurry ((e ≫ j) ≫ Q))).1 ((isCartesianEdge_arrowTarget_iff_isPullbackSquare _).1 hC)
+    apply (isCartesianEdge_arrowTarget_iff_isPullbackSquare _).2
+    rw [show V = ((e ≫ j) ≫ Q) ≫ (ihom (Δ[1] : SSet.{v + 1})).map L by
+      simp only [V, Q, d, L, Z, Category.assoc], uncurry_natural_right]
+    exact h
+  exact ⟨hV₀, hCV⟩
+
+set_option backward.isDefEq.respectTransparency false in
 /-- After forgetting to the underlying product targets, the chart of the
 actual source endpoint is the native slice pullback of the chart of the
 actual terminal endpoint. The probe map is the image under the target
@@ -788,30 +827,11 @@ theorem compactEndpointChart_probePullback
             (arrowVertexInSliceOfEq (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ V))
               (arrowSquare_target_faces f hV).2))) := by
   intro u₁ f V
-  let Z := sliceOver F
-  let L := sliceProj F
-  let d := arrowEndpoint Z 1
-  let Q := pullback.fst d r
-  let q := pullback.snd d r
-  let : Z.Quasicategory := quasicategory_simplicialOvercategory _
-  have hZ := EtaleSliceFibration.isCartesianFibration_targetEval (isInfinityTopos_simplicialOvercategory hY F)
-  have hV₀ : V ≫ arrowEndpoint Y 1 = SSet.yonedaEquiv.symm f.edge := by
-    change (e ≫ j ≫ Q ≫ (ihom (Δ[1] : SSet.{v + 1})).map L) ≫ arrowEndpoint Y 1 = _
-    simp only [Category.assoc, LeanFormalizations.Quasicategories.arrowEndpoint_postcomp]
-    rw [← Category.assoc Q, show Q ≫ d = q ≫ r from pullback.condition, Category.assoc,
-      ← Category.assoc j q (r ≫ L), hj]
-    exact (Equiv.symm_apply_apply _ _).symm
-  have hC := (hZ.isCartesianEdge_iff_of_isPullback (IsPullback.of_hasPullback d r) (e ≫ j)).1 he
-  have hL : IsRightFibration L := isRightFibration_simplicialOvercategoryProjection _
-  have hCV : HigherToposTheory.IsCartesianEdge (arrowEndpoint Y 1) V := by
-    have h := (SliceClassification.isPullbackSquare_iff_comp_rightFibration hL
-      (uncurry ((e ≫ j) ≫ Q))).1 ((isCartesianEdge_arrowTarget_iff_isPullbackSquare _).1 hC)
-    apply (isCartesianEdge_arrowTarget_iff_isPullbackSquare _).2
-    rw [show V = ((e ≫ j) ≫ Q) ≫ (ihom (Δ[1] : SSet.{v + 1})).map L by
-      simp only [V, Q, d, L, Z, Category.assoc], uncurry_natural_right]
-    exact h
+  obtain ⟨hα, hCart⟩ := compactEndpointChart_probeArrow hY F r p j hj e he
+  have hV₀ : V ≫ arrowEndpoint Y 1 = SSet.yonedaEquiv.symm f.edge :=
+    hα.trans (Equiv.symm_apply_apply _ _).symm
   exact ⟨hV₀, fun hg ↦ probeEndpointSlice_pullback
-    (EtaleSliceFibration.isCartesianFibration_targetEval hY) f V hCV hV₀ hg⟩
+    (EtaleSliceFibration.isCartesianFibration_targetEval hY) f V hCart hV₀ hg⟩
 
 /-- Transpose the actual target counit square. The arrow between its
 two product targets is the slice pullback of the probe along the
@@ -1189,6 +1209,71 @@ theorem exists_arrowProbePostcomposeProduct
       subst y
       exact hProd
     exact hCast hFx.symm
+
+
+open SSet.HomotopyCategory (mk)
+
+private theorem arrowVertexInSliceOfEq_eq_edgeOfMap
+    {Y : SSet.{v}} (w : ((ihom (Δ[1] : SSet.{v})).obj Y) _⦋0⦌)
+    (α : (Δ[1] : SSet.{v}) ⟶ Y) (h : arrowVertexEquiv Y w = α)
+    {T : Y _⦋0⦌} (hT : (arrowEndpoint Y 1).app (op ⦋0⦌) w = T)
+    (hE : edgeVertex α 1 = T) :
+    arrowVertexInSliceOfEq w hT = overcategoryVertex ((edgeOfMap α).ofEq rfl hE) := by
+  apply (simplicialOvercategoryVertexEquiv _).injective
+  apply Subtype.ext
+  rw [arrowVertexInSliceOfEq, simplicialOvercategoryVertexEquiv_overcategoryVertex,
+    simplicialOvercategoryVertexEquiv_overcategoryVertex]
+  change _ ≫ SSet.yonedaEquiv.symm (arrowVertexEdge w).edge =
+    _ ≫ SSet.yonedaEquiv.symm (SSet.yonedaEquiv α)
+  rw [arrowVertexEdge_edge_eq, Equiv.symm_apply_apply, Equiv.symm_apply_apply, h]
+
+private theorem arrowVertexEquiv_target
+    {Y : SSet.{v}} (w : ((ihom (Δ[1] : SSet.{v})).obj Y) _⦋0⦌) :
+    edgeVertex (arrowVertexEquiv Y w) 1 = (arrowEndpoint Y 1).app (op ⦋0⦌) w := by
+  have h := congrArg SSet.yonedaEquiv (edgeVertex_δ_zero (arrowVertexEquiv Y w))
+  rw [stdSimplex.yonedaEquiv_δ_comp, SSet.yonedaEquiv_const, ← arrowVertexEdge_edge_eq] at h
+  exact h.symm.trans (arrowVertexEdge w).tgt_eq
+
+/-- The probe factor in the native target slice is the literal edge
+between the two product targets. Both the original probe and this edge
+are read back after the target counit square is transposed. -/
+theorem targetCounitChart_probeFactor
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    (F : Y _⦋0⦌) (r : Y ⟶ sliceOver F) (σ : Y ⟶ arrowPointComma F)
+    (hs : σ ≫ arrowPointCommaSlice F = r) (hb : σ ≫ arrowPointCommaBase F = 𝟙 Y)
+    (u₁ : (Δ[1] : SSet.{v + 1}) ⟶ Y)
+    (hu₁ : HigherToposTheory.IsCartesianEdge (arrowEndpoint Y 1) (u₁ ≫ σ ≫ arrowPointCommaEval F)) :
+    let α := u₁ ≫ r ≫ sliceProj F
+    let R := u₁ ≫ σ ≫ arrowPointCommaEval F
+    let a := SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ R)
+    let T := (arrowEndpoint Y 0).app (op ⦋0⦌) a
+    let W := (arrowEndpoint Y 1).app (op ⦋0⦌) a
+    let f := arrowVertexEdge a
+    ∃ (hT : edgeVertex α 1 = T) (hW : edgeVertex u₁ 1 = W),
+      ∀ {G : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 1) ⟶
+        simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 0)},
+        (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).IsAssociatedRight G →
+        Nonempty (mk (overcategoryVertex ((edgeOfMap α).ofEq rfl hT)) ≅
+          mk ((typedSlicePullback f G).app (op ⦋0⦌)
+            (overcategoryVertex ((edgeOfMap u₁).ofEq rfl hW)))) := by
+  intro α R a T W f
+  obtain ⟨hV, h₁, h₀, hPB⟩ := targetCounitChart_probeBasePullback hY F r σ hs hb u₁ hu₁
+  let V := arrowTranspose R
+  let w₀ := SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ V)
+  let w₁ := SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ V)
+  have hFaces := arrowSquare_target_faces f hV
+  have hT : edgeVertex α 1 = T :=
+    ((congrArg (fun m : (Δ[1] : SSet.{v + 1}) ⟶ Y ↦ edgeVertex m 1) h₀).symm.trans
+      (arrowVertexEquiv_target w₀)).trans hFaces.1
+  have hW : edgeVertex u₁ 1 = W :=
+    ((congrArg (fun m : (Δ[1] : SSet.{v + 1}) ⟶ Y ↦ edgeVertex m 1) h₁).symm.trans
+      (arrowVertexEquiv_target w₁)).trans hFaces.2
+  refine ⟨hT, hW, fun hG ↦ ?_⟩
+  have h := hPB hG
+  have hx := arrowVertexInSliceOfEq_eq_edgeOfMap w₀ α h₀ hFaces.1 hT
+  have hy := arrowVertexInSliceOfEq_eq_edgeOfMap w₁ u₁ h₁ hFaces.2 hW
+  rw [← hx, ← hy]
+  exact h
 
 
 end
