@@ -3,6 +3,12 @@ module
 public import HigherToposTheory.Chapter7.CompactArrowCommaProbeComparison
 import all HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import HigherToposTheory.Chapter4.FixedTargetSliceComparison
+import all HigherToposTheory.Chapter7.CompactArrowCommaProbeComparison
+import all HigherToposTheory.Chapter7.CompactArrowCommaTargetChart
+import all HigherToposTheory.Chapter7.CompactArrowPointComma
+import all HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
+import HigherToposTheory.Chapter4.PointedYonedaTransport
+import all HigherToposTheory.Chapter6.NTopoi
 
 /-!
 # The fixed-target family of compact probe arrows
@@ -15,6 +21,7 @@ public section
 
 open CategoryTheory Limits CartesianMonoidalCategory MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories
+open HigherToposTheory.SliceClassification (sliceProj sliceOver sliceOne)
 open scoped Simplicial
 
 universe v
@@ -66,6 +73,78 @@ theorem exists_probeArrowMap_of_fixedTargetCylinder
   apply uncurry_injective
   rw [uncurry_natural_right]
   simp only [horizontalArrowDiagram, uncurry_curry, Category.assoc, hn]
+
+/-- The actual compact relative diagram has a coherent map over the probe
+slice to arrows from its chosen canonical product source to its original
+terminal target. The terminal target is read in the native join slice. -/
+theorem exists_compactProbeArrowFamilyMap
+    {Y D : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    {F W : Y _⦋0⦌} (r : Y ⟶ sliceOver F)
+    (J : compactArrowPointComma Y F ⟶ pullback (arrowEndpoint (sliceOver F) 1) r)
+    (hJ : J ≫ pullback.snd (arrowEndpoint (sliceOver F) 1) r = compactArrowPointCommaBase Y F)
+    (hCart : ∀ e : (Δ[1] : SSet.{v + 1}) ⟶ compactArrowPointComma Y F,
+      IsCartesianEdge (compactArrowPointCommaBase Y F) e →
+        IsCartesianEdge (pullback.snd (arrowEndpoint (sliceOver F) 1) r) (e ≫ J))
+    (s t : Over.mk (sliceProj W) ⟶ Over.mk (compactArrowCommaCoreBase F))
+    (q : D ⟶ sliceOver W) (d : D ⟶ leftFibrationCotensor (compactArrowPointCommaBase Y F) Δ[1]) :
+    let K := sliceOver W
+    let T := (r ≫ sliceProj F).app (op ⦋0⦌) W
+    let b₀ := SSet.const (X := (Δ[0] : SSet.{v + 1})) T
+    let I := (Δ[1] : SSet.{v + 1})
+    let p := arrowEndpoint Y 1
+    let C := (ihom I).obj Y
+    let V := fixedTargetArrowFiber b₀
+    let E := compactArrowPointComma Y F
+    let p₀ := compactArrowPointCommaBase Y F
+    let i := (cartesianEdgeSubcomplex p₀).ι
+    let f := d ≫ pullback.fst ((ihom I).map p₀) (curry (snd I Y))
+    let G := J ≫ pullback.fst (arrowEndpoint (sliceOver F) 1) r ≫ (ihom I).map (sliceProj F)
+    let P := pointOvercategoryArrowPrism W ≫ r ≫ sliceProj F
+    d ≫ leftFibrationCotensorProjection p₀ I = q ≫ sliceProj W →
+    f ≫ arrowEndpoint E 0 = q ≫ s.left ≫ i → f ≫ arrowEndpoint E 1 = q ≫ t.left ≫ i →
+    ∀ (S : K ⊗ I ⟶ C),
+      S ≫ p = P → SSet.ι₀ ≫ S = s.left ≫ i ≫ G →
+      (∀ x : K _⦋0⦌, IsCocartesianEdge p (IntervalCorrespondence.intervalEdge x ≫ S)) →
+      ∀ (a : K ⟶ V), a ≫ pullback.fst p b₀ = SSet.ι₁ ≫ S →
+      ∃ (c : V _⦋0⦌) (b : (sliceOver T) _⦋0⦌),
+        (pullback.fst p b₀).app (op ⦋0⦌) c = (t.left ≫ i ≫ G).app (op ⦋0⦌) (sliceOne W) ∧
+        (overcategoryToFixedTargetArrowFiber b₀).app (op ⦋0⦌) b = c ∧
+        let v := SSet.const (X := (Δ[0] : SSet.{v + 1})) c
+        let Q := Over.mk (pullback.snd (fixedTargetSource v) a)
+        rightFibrations Q.hom ∧
+        ∃ m : Over.mk q ⟶ Q, m.left ≫ Q.hom = q := by
+  intro K T b₀ I p C V E p₀ i f G P hd hd₀ hd₁ S hS hS₀ hSCo a ha
+  obtain ⟨haP, ha₀, ha₁⟩ := compactProbeArrowOfDiagram_coordinates r J hJ s t q d hd hd₀ hd₁
+  obtain ⟨m, hmP, hm₀, hm₁⟩ := exists_compactProbeArrowMate_for_source hY r J hJ hCart s t q
+    S hS hS₀ hSCo (compactProbeArrowOfDiagram r J d) haP ha₀ ha₁
+  obtain ⟨H, hH, _⟩ := exists_compactEndpointChart_probeCylinder hY r J hJ hCart t
+  let w := (t.left ≫ i ≫ G).app (op ⦋0⦌) (sliceOne W)
+  have hT : SSet.ι₁ ≫ P = SSet.const T := by
+    dsimp only [P]
+    rw [← Category.assoc SSet.ι₁, pointOvercategoryArrowPrism_one, SSet.const_comp]
+  have hw : p.app (op ⦋0⦌) w = T := by
+    have h : SSet.const (X := K) w ≫ p = SSet.const T := by
+      rw [← H.h₁, Category.assoc, hH, hT]
+    rw [SSet.const_comp] at h
+    have he := congrArg (fun f ↦ SSet.yonedaEquiv ((SSet.const (X := Δ[0]) (sliceOne W)) ≫ f)) h
+    simpa only [SSet.comp_const, SSet.yonedaEquiv_const] using he
+  let c := strictFiberVertex p w hw
+  have hc : (pullback.fst p b₀).app (op ⦋0⦌) c = w := strictFiberVertex_fst p w hw
+  have hcT : (pullback.fst p b₀ ≫ p).app (op ⦋0⦌) c = T := by
+    change p.app (op ⦋0⦌) ((pullback.fst p b₀).app (op ⦋0⦌) c) = T
+    rw [hc, hw]
+  let b := arrowVertexInSliceOfEq ((pullback.fst p b₀).app (op ⦋0⦌) c) hcT
+  have hb : (overcategoryToFixedTargetArrowFiber b₀).app (op ⦋0⦌) b = c :=
+    overcategoryToFixedTargetArrowFiber_readback_vertex T c hcT
+  obtain ⟨u, hu, _⟩ := exists_probeArrowMap_of_fixedTargetCylinder p T q m hmP a c
+    (by rw [hm₀, ha]) (by rw [hm₁, SSet.const_comp, hc])
+  let v := SSet.const (X := (Δ[0] : SSet.{v + 1})) c
+  let : InnerFibration p := (EtaleSliceFibration.isCartesianFibration_targetEval hY).innerFibration
+  let : V.Quasicategory := quasicategory_of_innerFibration (pullback.snd p b₀)
+  have hright := IntervalCorrespondence.isRightFibration_fixedTargetSource v
+  refine ⟨c, b, hc, hb, rightFibrations.pullback_snd _ _ ((isRightFibration_iff_rightFibrations _).1 hright), ?_⟩
+  exact ⟨Over.homMk u hu, hu⟩
+
 
 end
 end HigherToposTheory
