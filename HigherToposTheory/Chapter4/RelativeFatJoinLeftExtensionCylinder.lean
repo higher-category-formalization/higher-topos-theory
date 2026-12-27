@@ -19,11 +19,17 @@ variable {J S : SSet.{u}} (q : J ⟶ S)
 def pairsRightIdentityIso : pairs (Over.mk q) (Over.mk (𝟙 S)) ≅ J :=
   asIso (pullback.fst q (𝟙 S))
 
+/-- The pair isomorphism over a right identity is the actual first projection. -/
+theorem pairsRightIdentityIso_hom : (pairsRightIdentityIso q).hom =
+    first (Over.mk q) (Over.mk (𝟙 S)) := by
+  unfold pairsRightIdentityIso
+  exact asIso_hom _
+
 private theorem pairsRightIdentityIso_inv_second :
     (pairsRightIdentityIso q).inv ≫ second (Over.mk q) (Over.mk (𝟙 S)) = q := by
   have hw : first (Over.mk q) (Over.mk (𝟙 S)) ≫ q = second (Over.mk q) (Over.mk (𝟙 S)) :=
     (pullback.condition (f := q) (g := 𝟙 S)).trans (Category.comp_id _)
-  rw [← hw]
+  rw [← hw, ← pairsRightIdentityIso_hom]
   exact (pairsRightIdentityIso q).inv_hom_id_assoc _
 
 private def cylinderToRightIdentity : LeftExtensionCylinder q ⟶ carrier (Over.mk q) (Over.mk (𝟙 S)) :=
