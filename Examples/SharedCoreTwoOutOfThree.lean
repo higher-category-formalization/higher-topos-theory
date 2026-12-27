@@ -1,12 +1,13 @@
 module
 
 import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreFilteredDiagramDescent
+import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreCofibrationProducts
 import HigherToposTheory.Chapter1.TrivialModelStructure
 import Mathlib.CategoryTheory.Presentable.Type
 
 /-! Agreement on all image arrows leaves a genuine mixed composable pair unchecked. -/
 
-open CategoryTheory MorphismProperty
+open CategoryTheory Limits MorphismProperty
 
 namespace HigherToposTheory.Examples.SharedCoreTwoOutOfThree
 
@@ -170,6 +171,37 @@ example :
     (weakEquivalences Enlarged).IsStableUnderFilteredColimits.{1, 1} :=
   core.imageModelStructure_weakEquivalences_filtered_of_aleph0 κ le_rfl
     genPair gen_small gen_left gen_right gen_trivialFibrations gen_fibrations rfl
+
+private abbrev productSource : Bool → Type
+  | false => Unit
+  | true => Bool
+
+private abbrev productMap (b : Bool) : productSource b ⟶ Bool :=
+  match b with
+  | false => point
+  | true => ↾Bool.not
+
+local instance : HasLimitsOfSize.{0, 0} Enlarged := by
+  let : IsLocallyPresentable.{1} Enlarged :=
+    ⟨⟨Cardinal.lift.{1} κ, inferInstance, inferInstance⟩⟩
+  let : HasLimitsOfSize.{1, 1} Enlarged := hasLimitsOfSize_of_isLocallyPresentable
+  exact hasLimitsOfSizeShrink.{0, 0, 1, 1} _
+
+/-- The product of a point inclusion and the transposition of the two-element
+set is a cofibration in the actual enlarged category of continuous presheaves. -/
+example :
+    letI := actualModel
+    cofibrations Enlarged (Limits.Pi.map (fun b ↦ J'.map (productMap b))) := by
+  let := actualModel
+  exact core.imageModelStructure_pi_map_cofibration κ le_rfl
+    genPair gen_small gen_left gen_right gen_trivialFibrations gen_fibrations
+    ⟨fun _ _ _ _ _ _ _ _ _ _ ↦ trivial⟩ productMap (fun _ ↦ trivial)
+
+/-- Finite-coordinate partial products miss the everywhere-true element
+of the full countable product of two-point sets. -/
+example : ¬ ∃ n : ℕ, ∀ k ≥ n, (fun _ : ℕ ↦ true) k = false := by
+  rintro ⟨n, hn⟩
+  exact Bool.noConfusion (hn n le_rfl)
 
 private noncomputable abbrev uncountableRank := Order.succ κ
 

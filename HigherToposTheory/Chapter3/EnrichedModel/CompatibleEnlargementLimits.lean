@@ -20,6 +20,65 @@ open HigherToposTheory.WeakExponentialLimit HigherToposTheory.EnrichedFunctorCat
 
 universe w v u u' a
 
+namespace HigherToposTheory.EnrichedModel.SharedSmallCore
+
+variable {C : Type u} {C' : Type u'} [Category.{w} C] [Category.{max w v} C']
+  [IsLocallyPresentable.{w} C] [HasColimitsOfSize.{max w v, max w v} C']
+  {F : C ⥤ C'} (h : SharedSmallCore F)
+
+include h
+
+/-- Full faithfulness gives the limit universal property on maps from each
+old object. The images of the shared generators detect the comparison isomorphism. -/
+theorem preservesLimitsOfSize : PreservesLimitsOfSize.{w, w} F := by
+  let : Fact (Cardinal.lift.{v, w} h.rank).IsRegular :=
+    ⟨Cardinal.IsRegular.lift h.rank_regular.out⟩
+  let := h.isCardinalLocallyPresentable_target
+  let : IsLocallyPresentable.{max w v} C' :=
+    ⟨⟨Cardinal.lift.{v, w} h.rank, inferInstance, inferInstance⟩⟩
+  let : HasLimitsOfSize.{w, w} C := hasLimitsOfSize_of_isLocallyPresentable
+  let : HasLimitsOfSize.{max w v, max w v} C' := hasLimitsOfSize_of_isLocallyPresentable
+  let : HasLimitsOfSize.{w, w} C' := hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
+  let ff := h.fullyFaithful
+  refine { preservesLimitsOfShape := fun {_} _ ↦ { preservesLimit := fun {D} ↦ ?_ } }
+  let k := limit.post D F
+  have hbij (X : C) : Function.Bijective (fun f : F.obj X ⟶ F.obj (limit D) ↦ f ≫ k) := by
+    constructor
+    · intro f g e
+      apply ff.homEquiv.symm.injective
+      apply limit.hom_ext
+      intro i
+      apply ff.map_injective
+      have hi := congrArg (fun l ↦ l ≫ limit.π (D ⋙ F) i) e
+      simpa only [F.map_comp, Functor.FullyFaithful.homEquiv_symm_apply,
+        Functor.FullyFaithful.map_preimage, Category.assoc, k, limit.post_π] using hi
+    · intro f
+      let c : Cone D :=
+        { pt := X
+          π :=
+            { app := fun i ↦ ff.preimage (f ≫ limit.π (D ⋙ F) i)
+              naturality := by
+                intro i j e
+                apply ff.map_injective
+                simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp,
+                  F.map_comp, Functor.FullyFaithful.map_preimage, Category.assoc]
+                exact congrArg (f ≫ ·) (limit.w (D ⋙ F) e).symm } }
+      refine ⟨F.map (limit.lift D c), ?_⟩
+      apply limit.hom_ext
+      intro i
+      rw [Category.assoc, limit.post_π, ← F.map_comp, limit.lift_π]
+      exact ff.map_preimage _
+  have hgen := h.imageGen_isStrongGenerator
+  have : Mono k := (hgen.isSeparating.mono_iff k).2 (by
+    rintro _ ⟨X⟩
+    exact (hbij X.1).1)
+  have : IsIso k := hgen.isIso_of_mono k (by
+    rintro _ ⟨X⟩
+    exact (hbij X.1).2)
+  exact preservesLimit_of_isIso_post (F := D) (G := F)
+
+end HigherToposTheory.EnrichedModel.SharedSmallCore
+
 namespace HigherToposTheory.EnrichedModel.CompatibleModelEnlargement
 
 attribute [local instance] enrichedCategory
@@ -32,51 +91,11 @@ variable {S : Type u} {S' : Type u'} [Category.{w} S] [Category.{max w v} S']
 
 include h
 
-/-- Full faithfulness gives the limit universal property on maps from each
-old object. The images of the shared generators detect the comparison isomorphism. -/
+/-- A compatible model enlargement preserves original-small limits. -/
 theorem preservesLimits : PreservesLimitsOfSize.{w, w} J := by
   let := hS.isLocallyPresentable
   let := hS'.isLocallyPresentable
-  let : HasLimitsOfSize.{w, w} S := hasLimitsOfSize_of_isLocallyPresentable
-  let : HasLimitsOfSize.{max w v, max w v} S' := hasLimitsOfSize_of_isLocallyPresentable
-  let : HasLimitsOfSize.{w, w} S' := hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
-  let ff := h.core.fullyFaithful
-  refine { preservesLimitsOfShape := fun {_} _ ↦ { preservesLimit := fun {D} ↦ ?_ } }
-  let k := limit.post D J
-  have hbij (X : S) : Function.Bijective (fun f : J.obj X ⟶ J.obj (limit D) ↦ f ≫ k) := by
-    constructor
-    · intro f g e
-      apply ff.homEquiv.symm.injective
-      apply limit.hom_ext
-      intro i
-      apply ff.map_injective
-      have hi := congrArg (fun l ↦ l ≫ limit.π (D ⋙ J) i) e
-      simpa only [J.map_comp, Functor.FullyFaithful.homEquiv_symm_apply,
-        Functor.FullyFaithful.map_preimage, Category.assoc, k, limit.post_π] using hi
-    · intro f
-      let c : Cone D :=
-        { pt := X
-          π :=
-            { app := fun i ↦ ff.preimage (f ≫ limit.π (D ⋙ J) i)
-              naturality := by
-                intro i j e
-                apply ff.map_injective
-                simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp,
-                  J.map_comp, Functor.FullyFaithful.map_preimage, Category.assoc]
-                exact congrArg (f ≫ ·) (limit.w (D ⋙ J) e).symm } }
-      refine ⟨J.map (limit.lift D c), ?_⟩
-      apply limit.hom_ext
-      intro i
-      rw [Category.assoc, limit.post_π, ← J.map_comp, limit.lift_π]
-      exact ff.map_preimage _
-  have hgen := h.core.imageGen_isStrongGenerator
-  have : Mono k := (hgen.isSeparating.mono_iff k).2 (by
-    rintro _ ⟨X⟩
-    exact (hbij X.1).1)
-  have : IsIso k := hgen.isIso_of_mono k (by
-    rintro _ ⟨X⟩
-    exact (hbij X.1).2)
-  exact preservesLimit_of_isIso_post (F := D) (G := J)
+  exact h.core.preservesLimitsOfSize
 
 variable
   [∀ X : S, PreservesColimit (Functor.empty.{0} S) (tensorLeft X)]
