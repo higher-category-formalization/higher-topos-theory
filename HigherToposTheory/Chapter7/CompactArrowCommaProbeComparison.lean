@@ -978,6 +978,46 @@ theorem exists_canonicalProbeSourceCylinder {K Y : SSet.{v}} [Y.Quasicategory]
 
 end
 
+theorem probeArrowSquare_naturality {D K Y : SSet.{v}}
+    (d : D ⟶ K) (H : K ⟶ (ihom (Δ[1] : SSet.{v})).obj Y) :
+    probeArrowSquare (d ≫ H) = (d ▷ (Δ[1] : SSet.{v})) ≫ probeArrowSquare H := by
+  simp only [probeArrowSquare, uncurry_natural_left]
+  rw [← Category.assoc, ← BraidedCategory.braiding_naturality_left, Category.assoc]
+
+/-- The actual Cartesian endpoint cylinder gives one family of product
+cones in the terminal target slice. The adjusted coCartesian source is
+its projected diagonal, with the original probe as the second leg. -/
+theorem exists_actualProbeProductSquare {K Y : SSet.{v}} [Y.Quasicategory]
+    (H : K ⊗ (Δ[1] : SSet.{v}) ⟶ (ihom (Δ[1] : SSet.{v})).obj Y)
+    (hCart : ∀ x : K _⦋0⦌,
+      IsCartesianEdge (arrowEndpoint Y 1) (IntervalCorrespondence.intervalEdge x ≫ H))
+    (T : Y _⦋0⦌) (hT : SSet.ι₁ ≫ H ≫ arrowEndpoint Y 1 = SSet.const T) :
+    let P := probeArrowSquare H
+    ∃ (S : K ⊗ (Δ[1] : SSet.{v}) ⟶ (ihom (Δ[1] : SSet.{v})).obj Y)
+      (Q : (K ⊗ (Δ[1] : SSet.{v})) ⊗ Δ[1] ⟶ sliceOver T),
+      S ≫ arrowEndpoint Y 1 = H ≫ arrowEndpoint Y 1 ∧
+      SSet.ι₀ ≫ S = SSet.ι₀ ≫ H ∧
+      (∀ x : K _⦋0⦌, IsCocartesianEdge (arrowEndpoint Y 1) (IntervalCorrespondence.intervalEdge x ≫ S)) ∧
+      Q ≫ sliceProj T = P ∧ SSet.ι₁ ≫ SSet.ι₁ ≫ Q = SSet.const (sliceOne T) ∧
+      (∀ x : K _⦋0⦌, IsLimitDiagram (productSpanOfSquare (probeSquareInclusion x ≫ Q))) ∧
+      (SSet.ι₁ ▷ (Δ[1] : SSet.{v})) ≫ Q ≫ sliceProj T = probeArrowSquare (SSet.ι₁ ≫ H) ∧
+      SSet.ι₁ ≫ Q ≫ sliceProj T = H ≫ arrowEndpoint Y 1 ∧
+      diagonalSquareFamily K ≫ Q ≫ sliceProj T = probeArrowSquare (SSet.ι₁ ≫ S) := by
+  intro P
+  have hP₁ : SSet.ι₁ ≫ P = H ≫ arrowEndpoint Y 1 := (probeArrowSquare_faces H).2
+  have hp : SSet.ι₁ ≫ SSet.ι₁ ≫ P = SSet.const T := by rw [hP₁, hT]
+  have hpb (x : K _⦋0⦌) : IsPullbackSquare (probeSquareInclusion x ≫ P) := by
+    change IsPullbackSquare ((IntervalCorrespondence.intervalEdge x ▷ Δ[1]) ≫ probeArrowSquare H)
+    rw [← probeArrowSquare_naturality]
+    exact (isPullbackSquare_swap _).2 ((isCartesianEdge_arrowTarget_iff_isPullbackSquare _).1 (hCart x))
+  obtain ⟨Q, hQ, hQ₁, hQprod⟩ := exists_probeProductSquareInTargetSlice T P hp hpb
+  obtain ⟨S, hS, hS₀, hD, hSCo⟩ := exists_canonicalProbeSourceCylinder H
+  refine ⟨S, Q, hS, hS₀, hSCo, hQ, hQ₁, hQprod, ?_, ?_, ?_⟩
+  · rw [hQ, probeArrowSquare_naturality]
+  · rw [hQ, hP₁]
+  · rw [hQ, hD]
+
+
 end
 
 end

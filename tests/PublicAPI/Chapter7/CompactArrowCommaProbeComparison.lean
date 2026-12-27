@@ -15,5 +15,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.exists_compactProbeArrowMate,
   ``HigherToposTheory.exists_compactProbeArrowMate_of_diagram,
   ``HigherToposTheory.exists_probeProductSquareInTargetSlice,
-  ``HigherToposTheory.exists_canonicalProbeSourceCylinder
+  ``HigherToposTheory.exists_canonicalProbeSourceCylinder,
+  ``HigherToposTheory.exists_actualProbeProductSquare
 ]
