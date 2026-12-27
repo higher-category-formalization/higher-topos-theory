@@ -266,6 +266,14 @@ theorem sliceProj_arrowVertexInSliceOfEq {C : SSet.{v}} (w : ((ihom (Δ[1] : SSe
       (arrowEndpoint C 0).app (op ⦋0⦌) w :=
   simplicialOvercategoryProjection_overcategoryVertex ((arrowVertexEdge w).ofEq rfl h)
 
+/-- The structural edge of the slice chart is the original arrow simplex. -/
+theorem overVertexEdgeStruct_arrowVertexInSliceOfEq {C : SSet.{v}}
+    (w : ((ihom (Δ[1] : SSet.{v})).obj C) _⦋0⦌)
+    {z : C _⦋0⦌} (h : (arrowEndpoint C 1).app (op ⦋0⦌) w = z) :
+    (overVertexEdgeStruct z (arrowVertexInSliceOfEq w h)).edge = (arrowVertexEdge w).edge := by
+  rw [arrowVertexInSliceOfEq, overVertexEdgeStruct_overcategoryVertex]
+  rfl
+
 /-- The literal two faces of the Cartesian square identify an endpoint
 with the pullback of the other, in the slice over the source of the actual probe. -/
 theorem probeEndpointSlice_pullback {C : SSet.{v}} [C.Quasicategory]
