@@ -6,6 +6,7 @@ import LeanFormalizations.Quasicategories.RightMappingSpaces
 import all HigherToposTheory.Chapter7.CompactArrowCommaProbeSquare
 import all HigherToposTheory.Chapter7.CompactArrowCommaProbeComparison
 import all HigherToposTheory.Chapter6.ArrowPullbacks
+import HigherToposTheory.Chapter3.RightFibrationEquivalenceTests
 
 /-!
 # Fixed-boundary diagrams for probe transport
@@ -350,6 +351,71 @@ theorem trivialKanFibrations_probeTransportSquareRestriction
         (l ≫ probeTransportSquareRestriction p b s t j)).val = z
     unfold probeTransportSquareRestriction
     rw [fixedProbeDiagramHomEquiv_restriction, show (_ : K ⊗ ((Δ[1] : SSet.{v}) ⊗ (Δ[1] : SSet.{v})) ⟶ E) = D.toSquare from hl, hD]
+
+/-- The actual vertical cylinder of a map into the constrained arrow space. -/
+def probeTransportArrowDiagram {K E B : SSet.{v}} (p : E ⟶ B)
+    (b : (Δ[1] : SSet.{v}) ⟶ B) (s t : (Δ[1] : SSet.{v}) ⟶ E) (i : Fin 2)
+    (f : K ⟶ probeTransportArrowSpace p b s t i) : K ⊗ (Δ[1] : SSet.{v}) ⟶ E :=
+  (fixedProbeDiagramHomEquiv p (probeSquareEnd i ≫ fst _ _ ≫ b)
+    (probeSquareVertex 0) (probeSquareVertex 1) (probeSquareVertex i ≫ s) (probeSquareVertex i ≫ t) f).val
+
+/-- The cylinder uses the same parameter map as the constrained arrow. -/
+theorem probeTransportArrowDiagram_precomp {K K' E B : SSet.{v}} (p : E ⟶ B)
+    (b : (Δ[1] : SSet.{v}) ⟶ B) (s t : (Δ[1] : SSet.{v}) ⟶ E) (i : Fin 2)
+    (k : K' ⟶ K) (f : K ⟶ probeTransportArrowSpace p b s t i) :
+    probeTransportArrowDiagram p b s t i (k ≫ f) =
+      (k ▷ (Δ[1] : SSet.{v})) ≫ probeTransportArrowDiagram p b s t i f :=
+  fixedProbeDiagramHomEquiv_precomp _ _ _ _ _ _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The two vertical restrictions of a coherent family of transport
+squares are categorical equivalences simultaneously. -/
+theorem categoricalEquivalences_probeTransportArrowComparison
+    {D E B : SSet.{v}} {p : E ⟶ B} (hp : IsCartesianFibration p) (hq : IsCocartesianFibration p)
+    (b : (Δ[1] : SSet.{v}) ⟶ B) (s t : (Δ[1] : SSet.{v}) ⟶ E) (hs : s ≫ p = b) (ht : t ≫ p = b)
+    (hS : IsCocartesianEdge p s) (hT : IsCartesianEdge p t)
+    (M : ProbeTransportTriangles p (snd D (Δ[1] : SSet.{v}) ≫ b) (snd D (Δ[1] : SSet.{v}) ≫ s) (snd D (Δ[1] : SSet.{v}) ≫ t))
+    (f : D ⟶ probeTransportArrowSpace p b s t 0) (g : D ⟶ probeTransportArrowSpace p b s t 1)
+    (hf : probeTransportArrowDiagram p b s t 0 f = D ◁ stdSimplex.δ (2 : Fin 3) ≫ M.first)
+    (hg : probeTransportArrowDiagram p b s t 1 g = D ◁ stdSimplex.δ (0 : Fin 3) ≫ M.second) :
+    categoricalEquivalences f ↔ categoricalEquivalences g := by
+  unfold probeTransportArrowDiagram at hf hg
+  let e := fixedProbeDiagramHomEquiv (K := D) p (fst (Δ[1] : SSet.{v}) (Δ[1] : SSet.{v}) ≫ b)
+    (probeSquareSide 0) (probeSquareSide 1) s t
+  have hM : M.toSquare ≫ p = snd D ((Δ[1] : SSet.{v}) ⊗ (Δ[1] : SSet.{v})) ≫ fst (Δ[1] : SSet.{v}) (Δ[1] : SSet.{v}) ≫ b := by
+    rw [M.toSquare_base, whiskerLeft_snd_assoc]
+  have hMs : D ◁ probeSquareSide 0 ≫ M.toSquare = snd D (Δ[1] : SSet.{v}) ≫ s := by
+    rw [probeTransportSquareSide_eq_face.1, whiskerLeft_comp, Category.assoc, M.toSquare_faces.2,
+      M.source_face]
+  have hMt : D ◁ probeSquareSide 1 ≫ M.toSquare = snd D (Δ[1] : SSet.{v}) ≫ t := by
+    rw [probeTransportSquareSide_eq_face.2, whiskerLeft_comp, Category.assoc, M.toSquare_faces.1,
+      M.target_face]
+  let m : D ⟶ probeTransportSquareSpace p b s t := e.symm ⟨M.toSquare, hM, hMs, hMt⟩
+  have hm : (e m).val = M.toSquare := congrArg Subtype.val (Equiv.apply_symm_apply e _)
+  let r (i : Fin 2) := probeTransportSquareRestriction p b s t i
+  have h₀ : m ≫ r 0 = f := by
+    apply (fixedProbeDiagramHomEquiv p (probeSquareEnd 0 ≫ fst (Δ[1] : SSet.{v}) (Δ[1] : SSet.{v}) ≫ b)
+      (probeSquareVertex 0) (probeSquareVertex 1) (probeSquareVertex 0 ≫ s) (probeSquareVertex 0 ≫ t)).injective
+    apply Subtype.ext
+    dsimp only [r, probeTransportSquareRestriction]
+    rw [fixedProbeDiagramHomEquiv_restriction, show (_ : D ⊗ ((Δ[1] : SSet.{v}) ⊗ (Δ[1] : SSet.{v})) ⟶ E) = M.toSquare from hm, hf,
+      probeTransportSquareEnd_eq_face.1, whiskerLeft_comp, Category.assoc, M.toSquare_faces.1]
+  have h₁ : m ≫ r 1 = g := by
+    apply (fixedProbeDiagramHomEquiv p (probeSquareEnd 1 ≫ fst (Δ[1] : SSet.{v}) (Δ[1] : SSet.{v}) ≫ b)
+      (probeSquareVertex 0) (probeSquareVertex 1) (probeSquareVertex 1 ≫ s) (probeSquareVertex 1 ≫ t)).injective
+    apply Subtype.ext
+    dsimp only [r, probeTransportSquareRestriction]
+    rw [fixedProbeDiagramHomEquiv_restriction, show (_ : D ⊗ ((Δ[1] : SSet.{v}) ⊗ (Δ[1] : SSet.{v})) ⟶ E) = M.toSquare from hm, hg,
+      probeTransportSquareEnd_eq_face.2, whiskerLeft_comp, Category.assoc, M.toSquare_faces.2]
+  have hr (i : Fin 2) : categoricalEquivalences (r i) := by
+    apply categoricalEquivalence_of_rlp_monomorphisms
+    rw [← trivialKanFibrations_eq_rlp_monomorphisms]
+    exact trivialKanFibrations_probeTransportSquareRestriction hp hq b s t hs ht hS hT i
+  rw [← h₀, ← h₁]
+  exact ⟨fun h ↦ categoricalEquivalences.comp_mem _ _
+      (categoricalEquivalences.of_postcomp _ _ (hr 0) h) (hr 1),
+    fun h ↦ categoricalEquivalences.comp_mem _ _
+      (categoricalEquivalences.of_postcomp _ _ (hr 1) h) (hr 0)⟩
 
 end
 end HigherToposTheory

@@ -7,5 +7,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.fixedProbeDiagramHomEquiv,
   ``HigherToposTheory.fixedProbeDiagramRestriction,
   ``HigherToposTheory.probeTransportSquareRestriction,
-  ``HigherToposTheory.trivialKanFibrations_probeTransportSquareRestriction
+  ``HigherToposTheory.trivialKanFibrations_probeTransportSquareRestriction,
+  ``HigherToposTheory.categoricalEquivalences_probeTransportArrowComparison
 ]
