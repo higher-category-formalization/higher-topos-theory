@@ -14,5 +14,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.probeEndpointSlice_pullback,
   ``HigherToposTheory.exists_compactEndpointProbePrism,
   ``HigherToposTheory.exists_liftEndpointProbeSquare,
-  ``HigherToposTheory.exists_compactEndpointProbeSliceSquare
+  ``HigherToposTheory.exists_compactEndpointProbeSliceSquare,
+  ``HigherToposTheory.exists_compactEndpointCounitTriangle,
+  ``HigherToposTheory.exists_compactEndpointCounitPullbackSquare
 ]

@@ -17,6 +17,7 @@ import all HigherToposTheory.Chapter6.LeftExactLocalizations.CenterBandInversion
 import all HigherToposTheory.Chapter6.LeftExactLocalizations.CenterPullbackInversion
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter7.PullbackSquareFibres
+import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 
 /-!
 # Transport of arrows between compact comma endpoints
@@ -429,6 +430,134 @@ theorem exists_compactEndpointProbeSliceSquare
   have hQpb : IsPullbackSquare Q :=
     (SliceClassification.isPullbackSquare_iff_comp_rightFibration hF Q).2 (hQ.symm ▸ hleft)
   exact ⟨P, Q, hr, ho, hp, hQ, hQpb, hQa, hQc, hQw⟩
+
+open SliceClassification (isSquareWithSides_homotopy)
+open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (compStruct_of_homMk_comp_eq)
+
+private theorem uncurry_terminalRow {X : SSet.{v}}
+    (d : (Δ[1] : SSet.{v}) ⟶ (ihom (Δ[1] : SSet.{v})).obj X) :
+    SSet.ι₁ ≫ uncurry d = arrowVertexEquiv X (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ d)) := by
+  rw [arrowVertexEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.comp_const]
+  rfl
+
+private theorem arrowDiagram_counit_terminalRow {Y : SSet.{v}}
+    {Z : SSet.{v}} (L : Z ⟶ Y) (r : Y ⟶ Z)
+    (ε : SSet.Homotopy (r ≫ L) (𝟙 Y)) (u₁ : (Δ[1] : SSet.{v}) ⟶ Y) :
+    SSet.ι₁ ≫ uncurry (u₁ ≫ horizontalArrowDiagram ε.h) =
+      SSet.yonedaEquiv.symm (homEdge ε (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ u₁))).edge := by
+  let f := Edge.mk' (SSet.yonedaEquiv u₁)
+  have hf : SSet.yonedaEquiv.symm f.edge = u₁ := Equiv.symm_apply_apply _ _
+  have ht : Y.δ (0 : Fin 2) (SSet.yonedaEquiv u₁) =
+      SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ u₁) :=
+    (stdSimplex.yonedaEquiv_δ_comp _ _).symm
+  have h := (isSquareWithSides_homotopy ε f).swap.right.symm
+  rw [hf] at h
+  rw [ht] at h
+  let P : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ Y := (u₁ ▷ (Δ[1] : SSet.{v})) ≫ ε.h
+  have hP : uncurry (horizontalArrowDiagram P) = (β_ (Δ[1] : SSet.{v}) Δ[1]).hom ≫ P := by
+    calc
+      _ = (β_ (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (β_ (Δ[1] : SSet.{v}) Δ[1]).hom ≫
+          uncurry (horizontalArrowDiagram P) := (SymmetricCategory.symmetry_assoc _ _ _).symm
+      _ = _ := congrArg (fun t ↦ (β_ (Δ[1] : SSet.{v}) Δ[1]).hom ≫ t)
+        (uncurry_horizontalArrowDiagram P)
+  rw [← horizontalArrowDiagram_comp]
+  change SSet.ι₁ ≫ uncurry (horizontalArrowDiagram P) = _
+  rw [hP]
+  exact h
+
+/-- Transpose the actual terminal display through the universal target counit.
+The resulting triangle has the literal compact display and counit as its other two sides. -/
+theorem exists_compactEndpointCounitTriangle
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (F : Y _⦋0⦌)
+    (r : Y ⟶ sliceOver F) (ε : SSet.Homotopy (r ≫ sliceProj F) (𝟙 Y))
+    (hε : ∀ W : Y _⦋0⦌, IsUniversalArrowTo (sliceProj F) (homEdge ε W))
+    (e : (Δ[1] : SSet.{v + 1}) ⟶ compactArrowPointComma Y F) :
+    let u₁ := e ≫ compactArrowPointCommaBase Y F
+    let a := e ≫ compactArrowPointCommaSlice Y F
+    let c := u₁ ≫ r
+    ∃ (τ : (Δ[2] : SSet.{v + 1}) ⟶ Y) (w : (Δ[1] : SSet.{v + 1}) ⟶ sliceOver F),
+      stdSimplex.δ (0 : Fin 3) ≫ τ = SSet.ι₁ ≫ uncurry (u₁ ≫ horizontalArrowDiagram ε.h) ∧
+      stdSimplex.δ (1 : Fin 3) ≫ τ = SSet.ι₁ ≫ uncurry (e ≫ compactArrowPointCommaEval Y F) ∧
+      stdSimplex.δ (2 : Fin 3) ≫ τ = w ≫ sliceProj F ∧
+      stdSimplex.δ (1 : Fin 2) ≫ w = stdSimplex.δ (0 : Fin 2) ≫ a ∧
+      stdSimplex.δ (0 : Fin 2) ≫ w = stdSimplex.δ (0 : Fin 2) ≫ c := by
+  intro u₁ a c
+  let : (sliceOver F).Quasicategory := quasicategory_simplicialOvercategory _
+  let x := SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ e)
+  let W := (compactArrowPointCommaBase Y F).app (op ⦋0⦌) x
+  let z := (compactArrowPointCommaSlice Y F).app (op ⦋0⦌) x
+  let A := (compactArrowPointCommaEval Y F).app (op ⦋0⦌) x
+  have hA : (arrowEndpoint Y 0).app (op ⦋0⦌) A = (sliceProj F).app (op ⦋0⦌) z :=
+    ConcreteCategory.congr_hom (congr_app (indexedArrowPointCommaEval_arrowEndpoint_zero
+      (etaleLocallyConstantCompactArrows Y) F) (op ⦋0⦌)) x
+  let aW : Edge ((sliceProj F).app (op ⦋0⦌) z) W := (arrowVertexEdge A).ofEq hA rfl
+  obtain ⟨bW, hb⟩ := (hε W).exists_edge aW
+  obtain ⟨tri⟩ := compStruct_of_homMk_comp_eq hb
+  let w := SSet.yonedaEquiv.symm bW.edge
+  let τ := SSet.yonedaEquiv.symm tri.simplex
+  have hW : SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ u₁) = W := by
+    dsimp only [u₁, W, x]
+    rw [← Category.assoc, SSet.yonedaEquiv_comp]
+  refine ⟨τ, w, ?_, ?_, ?_, ?_, ?_⟩
+  · change stdSimplex.δ (0 : Fin 3) ≫ SSet.yonedaEquiv.symm tri.simplex = _
+    rw [stdSimplex.δ_comp_yonedaEquiv_symm, tri.d₀, arrowDiagram_counit_terminalRow, hW]
+  · change stdSimplex.δ (1 : Fin 3) ≫ SSet.yonedaEquiv.symm tri.simplex = _
+    rw [stdSimplex.δ_comp_yonedaEquiv_symm, tri.d₁, uncurry_terminalRow, ← Category.assoc,
+      SSet.yonedaEquiv_comp]
+    change SSet.yonedaEquiv.symm (arrowVertexEdge A).edge = arrowVertexEquiv Y A
+    rw [arrowVertexEdge_edge_eq, Equiv.symm_apply_apply]
+  · change stdSimplex.δ (2 : Fin 3) ≫ SSet.yonedaEquiv.symm tri.simplex = _
+    rw [stdSimplex.δ_comp_yonedaEquiv_symm, tri.d₂, SSet.yonedaEquiv_symm_comp]
+    rfl
+  · change stdSimplex.δ (1 : Fin 2) ≫ SSet.yonedaEquiv.symm bW.edge =
+      stdSimplex.δ (0 : Fin 2) ≫ a
+    rw [bW.δ_one_yonedaEquiv_symm]
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply]
+    dsimp only [a, z, x]
+    rw [← Category.assoc]
+    exact (SSet.yonedaEquiv_comp _ _).symm
+  · change stdSimplex.δ (0 : Fin 2) ≫ SSet.yonedaEquiv.symm bW.edge =
+      stdSimplex.δ (0 : Fin 2) ≫ c
+    rw [bW.δ_zero_yonedaEquiv_symm]
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply]
+    dsimp only [c]
+    rw [← Category.assoc, SSet.yonedaEquiv_comp, hW]
+    rfl
+
+/-- The target counit gives a common product target for every actual probe.
+The factorization at the terminal endpoint transports to a pullback square
+in the fixed-target slice, and the ambient prism retains the original base. -/
+theorem exists_compactEndpointCounitPullbackSquare
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    (F : Y _⦋0⦌) (r : Y ⟶ sliceOver F)
+    (hr : IsQuasicategoryLeftAdjoint (sliceProj F) r) :
+    ∃ (ε : SSet.Homotopy (r ≫ sliceProj F) (𝟙 Y)),
+      (∀ W : Y _⦋0⦌, IsUniversalArrowTo (sliceProj F) (homEdge ε W)) ∧
+      ∀ (e : (Δ[1] : SSet.{v + 1}) ⟶ compactArrowPointComma Y F),
+      IsCartesianEdge (compactArrowPointCommaBase Y F) e →
+      let u₁ := e ≫ compactArrowPointCommaBase Y F
+      ∃ (P : (Δ[2] : SSet.{v + 1}) ⊗ Δ[1] ⟶ Y)
+        (Q : (Δ[1] : SSet.{v + 1}) ⊗ Δ[1] ⟶ sliceOver F),
+        rightSquareInclusion ≫ P = uncurry (u₁ ≫ horizontalArrowDiagram ε.h) ∧
+        outerSquareInclusion ≫ P = uncurry (e ≫ compactArrowPointCommaEval Y F) ∧
+        Q ≫ sliceProj F = leftSquareInclusion ≫ P ∧
+        IsPullbackSquare Q ∧
+        leftCylinderEndpoint 0 Δ[1] ≫ Q = e ≫ compactArrowPointCommaSlice Y F ∧
+        leftCylinderEndpoint 1 Δ[1] ≫ Q = u₁ ≫ r := by
+  obtain ⟨ε, hε, σ, hσ, hs, hb, hcart⟩ := exists_cartesianTargetCounitSection hY F r hr
+  have hUniversal (W : Y _⦋0⦌) : IsUniversalArrowTo (sliceProj F) (homEdge ε W) := (hε W).1
+  refine ⟨ε, hUniversal, fun e he ↦ ?_⟩
+  let u₁ := e ≫ compactArrowPointCommaBase Y F
+  obtain ⟨τ, w, hτ₀, hτ₁, hτ₂, hw₀, hw₁⟩ :=
+    exists_compactEndpointCounitTriangle F r ε hUniversal e
+  have hR : u₁ ≫ σ ≫ arrowPointCommaEval F = u₁ ≫ horizontalArrowDiagram ε.h :=
+    congrArg (u₁ ≫ ·) hσ
+  obtain ⟨P, Q, hpR, hpO, _, hQ, hQpb, ha, hc, _⟩ :=
+    exists_compactEndpointProbeSliceSquare hY F r σ hs hb e he (hcart u₁).2 τ w
+      (by rw [hR]; exact hτ₀) hτ₁ hτ₂ hw₀ hw₁
+  exact ⟨P, Q, hpR.trans (congrArg uncurry hR), hpO, hQ, hQpb, ha, hc⟩
 
 end
 

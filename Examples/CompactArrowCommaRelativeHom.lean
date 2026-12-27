@@ -184,6 +184,32 @@ theorem moving_cartesianTargetCounitSection :
     show arrowPointCommaEval F ≫ arrowEndpoint Y 1 = arrowPointCommaBase F from rfl,
     hbase, Category.comp_id]
 
+open MonoidalClosed
+open LeanFormalizations.Quasicategories (curry_arrowEndpoint leftCylinderEndpoint)
+
+/-- The actual compact endpoint changes along the empty-to-point probe.
+The chart pullback in the fixed-target slice retains this domain and the
+prism still projects to the same base edge. -/
+theorem moving_compactEndpointCounitPullbackSquare :
+    ∃ (P : (Δ[2] : SSet.{1}) ⊗ Δ[1] ⟶ Y)
+      (Q : (Δ[1] : SSet.{1}) ⊗ Δ[1] ⟶ sliceOver F),
+      leftCylinderEndpoint 1 Δ[1] ≫ outerSquareInclusion ≫ P = baseChange ∧
+      IsPullbackSquare Q ∧
+      SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫
+        leftCylinderEndpoint 0 Δ[1] ≫ Q ≫ sliceProj F) ≠ A := by
+  obtain ⟨e, _, hb, he, _, hmove, _⟩ := moving_cartesian_transport
+  let : (sliceOver F).Quasicategory := quasicategory_simplicialOvercategory (SSet.const F)
+  obtain ⟨π, hπ, _⟩ := isInfinityTopos_spaces.exists_geometricMorphism_slice F
+  obtain ⟨_, _, h⟩ :=
+    exists_compactEndpointCounitPullbackSquare isInfinityTopos_spaces F π.inverseImage hπ
+  obtain ⟨P, Q, _, houter, _, hQ, hleft, _⟩ := h e he
+  refine ⟨P, Q, ?_, hQ, ?_⟩
+  · rw [houter, ← curry_arrowEndpoint, curry_uncurry, Category.assoc]
+    exact hb
+  · rw [← Category.assoc (leftCylinderEndpoint 0 Δ[1]) Q (sliceProj F), hleft,
+      ← Category.assoc (stdSimplex.δ (1 : Fin 2)), SSet.yonedaEquiv_comp]
+    exact hmove
+
 end
 
 end HigherToposTheory.Examples.CompactArrowPointComma
