@@ -14,6 +14,7 @@ import all HigherToposTheory.Chapter4.PointedYonedaTransport
 import all HigherToposTheory.Chapter4.PointedMappingFibration
 import all HigherToposTheory.Chapter6.RelativePairCone
 import HigherToposTheory.Chapter3.CartesianExponentials
+import HigherToposTheory.Chapter3.LeftFibrationCotensor
 import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
 import HigherToposTheory.Chapter5.AdjointFunctorCategories.ParametricOuterTriangle
 import all HigherToposTheory.Chapter7.PullbackSquareFibres
@@ -729,6 +730,86 @@ theorem exists_compactProbeArrowMate
       rw [← Category.assoc SSet.ι₁, pointOvercategoryArrowPrism_one, SSet.const_comp]
     rw [hP₁, SSet.comp_const, SSet.comp_const]
   · rw [hm₁, K.h₁, SSet.comp_const]
+
+
+private theorem probeEndpoint_braiding
+    (D : SSet.{v}) (k : Fin 2) (i : D ⟶ D ⊗ (Δ[1] : SSet.{v}))
+    (hi : i = if k = 0 then SSet.ι₀ else SSet.ι₁) :
+    i ≫ (β_ D (Δ[1] : SSet.{v})).hom = leftCylinderEndpoint k D := by
+  subst i
+  fin_cases k
+  · apply CartesianMonoidalCategory.hom_ext
+    · simp [leftCylinderEndpoint, SSet.ι₀]
+    · simp [leftCylinderEndpoint, SSet.ι₀]
+  · apply CartesianMonoidalCategory.hom_ext
+    · simp [leftCylinderEndpoint, SSet.ι₁]
+    · simp [leftCylinderEndpoint, SSet.ι₁]
+
+/-- Read the coherent mate from a diagram in the literal compact relative
+cotensor. The three input coordinates are the relative diagram projection
+and the two actual face maps to the endpoint sections. -/
+theorem exists_compactProbeArrowMate_of_diagram
+    {Y D : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    {F W : Y _⦋0⦌} (r : Y ⟶ sliceOver F)
+    (J : compactArrowPointComma Y F ⟶ pullback (arrowEndpoint (sliceOver F) 1) r)
+    (hJ : J ≫ pullback.snd (arrowEndpoint (sliceOver F) 1) r = compactArrowPointCommaBase Y F)
+    (hCart : ∀ e : (Δ[1] : SSet.{v + 1}) ⟶ compactArrowPointComma Y F,
+      HigherToposTheory.IsCartesianEdge (compactArrowPointCommaBase Y F) e →
+        HigherToposTheory.IsCartesianEdge (pullback.snd (arrowEndpoint (sliceOver F) 1) r) (e ≫ J))
+    (s t : Over.mk (sliceProj W) ⟶ Over.mk (compactArrowCommaCoreBase F))
+    (q : D ⟶ sliceOver W) (d : D ⟶ leftFibrationCotensor (compactArrowPointCommaBase Y F) Δ[1]) :
+    let E := compactArrowPointComma Y F
+    let p := compactArrowPointCommaBase Y F
+    let i := (cartesianEdgeSubcomplex p).ι
+    let I := (Δ[1] : SSet.{v + 1})
+    let f := d ≫ pullback.fst ((ihom I).map p) (curry (snd I Y))
+    let C := (ihom I).obj Y
+    let G := J ≫ pullback.fst (arrowEndpoint (sliceOver F) 1) r ≫ (ihom I).map (sliceProj F)
+    let P := pointOvercategoryArrowPrism W ≫ r ≫ sliceProj F
+    d ≫ leftFibrationCotensorProjection p I = q ≫ sliceProj W →
+    f ≫ arrowEndpoint E 0 = q ≫ s.left ≫ i →
+    f ≫ arrowEndpoint E 1 = q ≫ t.left ≫ i →
+    ∃ (S : sliceOver W ⊗ I ⟶ C) (m : D ⊗ I ⟶ C),
+      S ≫ arrowEndpoint Y 1 = P ∧ SSet.ι₀ ≫ S = s.left ≫ i ≫ G ∧
+      (∀ x : (sliceOver W) _⦋0⦌,
+        IsCocartesianEdge (arrowEndpoint Y 1) (IntervalCorrespondence.intervalEdge x ≫ S)) ∧
+      m ≫ arrowEndpoint Y 1 = SSet.const ((r ≫ sliceProj F).app (op ⦋0⦌) W) ∧
+      SSet.ι₀ ≫ m = q ≫ SSet.ι₁ ≫ S ∧
+      SSet.ι₁ ≫ m = SSet.const ((t.left ≫ i ≫ G).app (op ⦋0⦌) (sliceOne W)) := by
+  intro E p i I f C G P hd hd₀ hd₁
+  let a : D ⊗ I ⟶ C := (β_ D I).hom ≫ uncurry (f ≫ (ihom I).map G)
+  have hg : G ≫ arrowEndpoint Y 1 = p ≫ r ≫ sliceProj F := by
+    simp only [G, I, Category.assoc, LeanFormalizations.Quasicategories.arrowEndpoint_postcomp]
+    rw [← Category.assoc (pullback.fst (arrowEndpoint (sliceOver F) 1) r), pullback.condition,
+      Category.assoc, ← Category.assoc J, hJ]
+  have hf : f ≫ (ihom I).map p = q ≫ sliceProj W ≫ curry (snd I Y) := by
+    have h : f ≫ (ihom I).map p = (d ≫ leftFibrationCotensorProjection p I) ≫ curry (snd I Y) := by
+      dsimp only [f]
+      rw [Category.assoc, pullback.condition, Category.assoc]
+    rw [h, hd, Category.assoc]
+  have ha : a ≫ arrowEndpoint Y 1 = fst D I ≫ q ≫ sliceProj W ≫ r ≫ sliceProj F := by
+    dsimp only [a]
+    rw [Category.assoc, ← uncurry_natural_right, Category.assoc, ← Functor.map_comp, hg,
+      Functor.map_comp, ← Category.assoc f, hf]
+    have h : uncurry (curry (snd I Y) ≫ (ihom I).map (r ≫ sliceProj F)) =
+        snd I Y ≫ r ≫ sliceProj F := by rw [uncurry_natural_right, uncurry_curry]
+    rw [← Category.assoc q (sliceProj W), Category.assoc (q ≫ sliceProj W),
+      uncurry_natural_left, h]
+    simp only [Category.assoc, whiskerLeft_snd_assoc, braiding_hom_snd_assoc]
+  have face (k : Fin 2) (j : D ⟶ D ⊗ I) (hj : j = if k = 0 then SSet.ι₀ else SSet.ι₁) :
+      j ≫ a = f ≫ arrowEndpoint E k ≫ G := by
+    dsimp only [a]
+    rw [← Category.assoc, probeEndpoint_braiding D k j hj, ← curry_arrowEndpoint, curry_uncurry,
+      Category.assoc, LeanFormalizations.Quasicategories.arrowEndpoint_postcomp]
+  have ha₀ : SSet.ι₀ ≫ a = q ≫ s.left ≫ i ≫ G := by
+    rw [face 0 SSet.ι₀ rfl, ← Category.assoc, hd₀]
+    simp only [Category.assoc]
+  have ha₁ : SSet.ι₁ ≫ a = q ≫ t.left ≫ i ≫ G := by
+    rw [face 1 SSet.ι₁ rfl, ← Category.assoc, hd₁]
+    simp only [Category.assoc]
+  obtain ⟨S, hS, hS₀, hSCo, hLift⟩ := exists_compactProbeArrowMate hY r J hJ hCart s t q
+  obtain ⟨m, hm, hm₀, hm₁⟩ := hLift a ha ha₀ ha₁
+  exact ⟨S, m, hS, hS₀, hSCo, hm, hm₀, hm₁⟩
 
 
 end
