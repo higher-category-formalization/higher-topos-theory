@@ -12,16 +12,12 @@ public import Mathlib.RingTheory.Localization.Away.Basic
 
 import HigherToposTheory.Chapter1.FiniteCWSimplicialModels
 import Mathlib.Algebra.Category.Grp.EpiMono
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
-import Mathlib.Algebra.Homology.ShortComplex.Ab
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalComplex
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Nondegenerate
-import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 
 /-!
 # Singular homology of the Wieland sphere-power attachment
@@ -155,8 +151,6 @@ private structure AttachmentPosetModel (d : C(EuclideanSphere 2, EuclideanSphere
   Q : Type
   instP : PartialOrder P
   instQ : PartialOrder Q
-  instFinP : Fintype P
-  instFinQ : Fintype Q
   m : P →o Q
   eP : |nerve P| ≃ₜ EuclideanSphere 2
   eQ : |nerve Q| ≃ₜ EuclideanSphere 2
@@ -170,7 +164,6 @@ private structure AttachmentPosetModel (d : C(EuclideanSphere 2, EuclideanSphere
       bottom d (eQ y)
 
 attribute [local instance] AttachmentPosetModel.instP AttachmentPosetModel.instQ
-  AttachmentPosetModel.instFinP AttachmentPosetModel.instFinQ
 
 /-- Construct an explicit finite poset model for any `SphereAttachment.space d` from any finite
 simplicial triangulation of the 2-sphere. -/
@@ -238,8 +231,6 @@ private theorem exists_attachmentPosetModel_of_triangulation
     Q := Faces K
     instP := inferInstance
     instQ := inferInstance
-    instFinP := inferInstance
-    instFinQ := inferInstance
     m := m
     eP := eP
     eQ := eQ
@@ -604,86 +595,6 @@ end SphereAttachment
 
 namespace WielandPowerAttachment
 
-private def isoKernelOfExactMono {A B C : AddCommGrpCat.{0}} (f : A ⟶ B) (g : B ⟶ C)
-    (hfg : f ≫ g = 0) (hex : (ShortComplex.mk f g hfg).Exact) [Mono f] :
-    A ≅ kernel g :=
-  let lift {T : AddCommGrpCat.{0}} (k : T ⟶ B) (hk : k ≫ g = 0) : T ⟶ A :=
-    have h : ∀ t : T, ∃ a : A, f a = k t := fun t =>
-      (ShortComplex.ab_exact_iff _).1 hex (k t) (ConcreteCategory.congr_hom hk t)
-    AddCommGrpCat.ofHom
-      { toFun := fun t => (h t).choose
-        map_zero' := (AddCommGrpCat.mono_iff_injective f).1 inferInstance (by
-          rw [(h 0).choose_spec, map_zero, map_zero])
-        map_add' := fun x y => (AddCommGrpCat.mono_iff_injective f).1 inferInstance (
-          calc f ((h (x + y)).choose) = k (x + y) := (h (x + y)).choose_spec
-            _ = k x + k y := map_add k.hom x y
-            _ = f ((h x).choose) + f ((h y).choose) := by
-              rw [(h x).choose_spec, (h y).choose_spec]
-            _ = f ((h x).choose + (h y).choose) := (map_add f.hom _ _).symm) }
-  let hlim : IsLimit (KernelFork.ofι f hfg) :=
-    KernelFork.IsLimit.ofι _ _
-      (fun {T} k hk => lift k hk)
-      (fun {T} k hk => by
-        ext t
-        exact ((ShortComplex.ab_exact_iff _).1 hex (k t)
-          (ConcreteCategory.congr_hom hk t)).choose_spec)
-      (fun {T} k hk m hm => by
-        apply (cancel_mono f).1
-        rw [hm]
-        ext t
-        exact ((ShortComplex.ab_exact_iff _).1 hex (k t)
-          (ConcreteCategory.congr_hom hk t)).choose_spec.symm)
-  hlim.conePointUniqueUpToIso (limit.isLimit _)
-
-private def isoCokernelOfExactEpi {A B C : AddCommGrpCat.{0}} (f : A ⟶ B) (g : B ⟶ C)
-    (hfg : f ≫ g = 0) (hex : (ShortComplex.mk f g hfg).Exact) [Epi g] :
-    C ≅ cokernel f :=
-  let hcolim : IsColimit (CokernelCofork.ofπ g hfg) :=
-    CokernelCofork.IsColimit.ofπ _ _
-      (fun {T} k hk =>
-        have hsurj : Function.Surjective g := (AddCommGrpCat.epi_iff_surjective g).1 inferInstance
-        have hwd : ∀ b₁ b₂ : B, g b₁ = g b₂ → k b₁ = k b₂ := fun b₁ b₂ hb => by
-          have hsub : g (b₁ - b₂) = 0 := by rw [map_sub, hb, sub_self]
-          obtain ⟨a, ha⟩ := (ShortComplex.ab_exact_iff _).1 hex (b₁ - b₂) hsub
-          have hka : k (b₁ - b₂) = 0 := by
-            rw [← ha]
-            exact ConcreteCategory.congr_hom hk a
-          exact sub_eq_zero.mp (by rwa [map_sub] at hka)
-        AddCommGrpCat.ofHom
-          { toFun := fun c => k (hsurj c).choose
-            map_zero' := by
-              rw [hwd (hsurj 0).choose 0 ((hsurj 0).choose_spec.trans (map_zero g.hom).symm),
-                map_zero]
-            map_add' := fun x y => by
-              rw [hwd (hsurj (x + y)).choose ((hsurj x).choose + (hsurj y).choose) (by
-                rw [(hsurj (x + y)).choose_spec, map_add, (hsurj x).choose_spec,
-                  (hsurj y).choose_spec]), map_add] })
-      (fun {T} k hk => by
-        ext b
-        have hsurj : Function.Surjective g := (AddCommGrpCat.epi_iff_surjective g).1 inferInstance
-        have hwd : ∀ b₁ b₂ : B, g b₁ = g b₂ → k b₁ = k b₂ := fun b₁ b₂ hb => by
-          have hsub : g (b₁ - b₂) = 0 := by rw [map_sub, hb, sub_self]
-          obtain ⟨a, ha⟩ := (ShortComplex.ab_exact_iff _).1 hex (b₁ - b₂) hsub
-          have hka : k (b₁ - b₂) = 0 := by
-            rw [← ha]
-            exact ConcreteCategory.congr_hom hk a
-          exact sub_eq_zero.mp (by rwa [map_sub] at hka)
-        exact hwd (hsurj (g b)).choose b (hsurj (g b)).choose_spec)
-      (fun {T} k hk m hm => by
-        apply (cancel_epi g).1
-        rw [hm]
-        ext b
-        have hsurj : Function.Surjective g := (AddCommGrpCat.epi_iff_surjective g).1 inferInstance
-        have hwd : ∀ b₁ b₂ : B, g b₁ = g b₂ → k b₁ = k b₂ := fun b₁ b₂ hb => by
-          have hsub : g (b₁ - b₂) = 0 := by rw [map_sub, hb, sub_self]
-          obtain ⟨a, ha⟩ := (ShortComplex.ab_exact_iff _).1 hex (b₁ - b₂) hsub
-          have hka : k (b₁ - b₂) = 0 := by
-            rw [← ha]
-            exact ConcreteCategory.congr_hom hk a
-          exact sub_eq_zero.mp (by rwa [map_sub] at hka)
-        exact (hwd (hsurj (g b)).choose b (hsurj (g b)).choose_spec).symm)
-  hcolim.coconePointUniqueUpToIso (colimit.isColimit _)
-
 private def cokernelIsoOfEqZero {X Y : AddCommGrpCat.{0}} (f : X ⟶ Y) (hf : f = 0) :
     cokernel f ≅ Y := by
   have : IsIso (cokernel.π f) :=
@@ -786,12 +697,12 @@ theorem singularHomology_universal (k : ℕ) (R : AddCommGrpCat.{0}) :
     rw [← hconj, Iso.hom_inv_id_assoc]
   refine ⟨h0, h1, ?_, ?_, hge4⟩
   · let eCok₁ : (H R 2).obj (space k) ≅ cokernel ((H R 2).map (TopCat.ofHom d)) :=
-      isoCokernelOfExactEpi _ _ hcomp₂ hex₂
+      hex₂.gIsCokernel.coconePointUniqueUpToIso (colimit.isColimit _)
     let eCok₂ : cokernel ((H R 2).map (TopCat.ofHom d)) ≅ cokernel (k • 𝟙 R) :=
       cokernel.mapIso _ _ eS2 eS2 hsq
     exact ⟨eCok₁ ≪≫ eCok₂⟩
   · let eKer₁ : (H R 3).obj (space k) ≅ kernel ((H R 2).map (TopCat.ofHom d)) :=
-      isoKernelOfExactMono _ _ hcomp₃ hex₃
+      hex₃.fIsKernel.conePointUniqueUpToIso (limit.isLimit _)
     let eKer₂ : kernel ((H R 2).map (TopCat.ofHom d)) ≅ kernel (k • 𝟙 R) :=
       kernel.mapIso _ _ eS2 eS2 hsq
     exact ⟨eKer₁ ≪≫ eKer₂⟩
@@ -973,25 +884,6 @@ private instance isConnected_stdSimplex_zero : (Δ[0] : SSet.{0}).IsConnected :=
   have : SSet.IsPreconnected (Δ[0] : SSet.{0}) := hsub
   exact {}
 
-private def isTerminal_toSSet_pUnit : IsTerminal (TopCat.toSSet.obj (TopCat.of PUnit.{1})) :=
-  IsTerminal.ofUniqueHom
-    (fun _ =>
-      { app := fun n => TypeCat.ofHom (fun _ =>
-          ULift.up (TopCat.ofHom (ContinuousMap.const (SimplexCategory.toTop.{0}.obj n.unop)
-            (PUnit.unit : PUnit.{1}))))
-        naturality := fun _ _ _ => by
-          ext _
-          apply ULift.ext
-          apply TopCat.ext
-          intro _
-          rfl })
-    (fun _ _ => by
-      ext _ _
-      apply ULift.ext
-      apply TopCat.ext
-      intro _
-      rfl)
-
 private theorem quasiIso_singularChainComplexMap_iff_toSSet
     {C : Type*} [Category* C] [Preadditive C] [HasCoproducts.{0} C] [CategoryWithHomology C]
     (X : TopCat.{0}) (t : X ⟶ TopCat.of PUnit.{1})
@@ -1001,7 +893,8 @@ private theorem quasiIso_singularChainComplexMap_iff_toSSet
   change QuasiIso (SSet.chainComplexMap (TopCat.toSSet.map t) R) ↔
     QuasiIso (SSet.chainComplexMap f R)
   let e : TopCat.toSSet.obj (TopCat.of PUnit.{1}) ≅ (Δ[0] : SSet.{0}) :=
-    isTerminal_toSSet_pUnit.uniqueUpToIso SSet.stdSimplex.isTerminalObj₀
+    (IsTerminal.isTerminalObj TopCat.toSSet _ TopCat.isTerminalPUnit).uniqueUpToIso
+      SSet.stdSimplex.isTerminalObj₀
   have hcomp : TopCat.toSSet.map t ≫ e.hom = f :=
     SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
   have hch : SSet.chainComplexMap (TopCat.toSSet.map t) R ≫ SSet.chainComplexMap e.hom R =
@@ -1126,7 +1019,9 @@ theorem quasiIso_chainComplexMap_toSSet_module_of_isUnit
 
 /-- Localized augmentation quasi-isomorphism on the literal singular nerve
 `TopCat.toSSet.obj (space k) ⟶ Δ[0]` with coefficients in the free rank-1 module
-`ModuleCat.of (Localization.Away (k : ℤ)) (Localization.Away (k : ℤ))`. -/
+`ModuleCat.of (Localization.Away (k : ℤ)) (Localization.Away (k : ℤ))`.
+(For `k ≥ 1`, `Localization.Away (k : ℤ)` is nontrivial by `nontrivial_localizationAway`; at
+`k = 0`, `Localization.Away (0 : ℤ)` is the zero ring.) -/
 theorem quasiIso_chainComplexMap_toSSet_localized
     (k : ℕ) (f : TopCat.toSSet.obj (space k) ⟶ (Δ[0] : SSet.{0})) :
     QuasiIso (SSet.chainComplexMap f
@@ -1137,7 +1032,9 @@ theorem quasiIso_chainComplexMap_toSSet_localized
 
 /-- Localized augmentation quasi-isomorphism on the literal topological space
 `space k ⟶ TopCat.of PUnit.{1}` with coefficients in
-`ModuleCat.of (Localization.Away (k : ℤ)) (Localization.Away (k : ℤ))`. -/
+`ModuleCat.of (Localization.Away (k : ℤ)) (Localization.Away (k : ℤ))`.
+(For `k ≥ 1`, `Localization.Away (k : ℤ)` is nontrivial by `nontrivial_localizationAway`; at
+`k = 0`, `Localization.Away (0 : ℤ)` is the zero ring.) -/
 theorem quasiIso_singularChainComplexMap_localized
     (k : ℕ) (t : space k ⟶ TopCat.of PUnit.{1}) :
     QuasiIso (((singularChainComplexFunctor (ModuleCat.{0} (Localization.Away (k : ℤ)))).obj

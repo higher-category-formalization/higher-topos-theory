@@ -15,7 +15,7 @@ pushout `WielandPowerAttachment.space k`:
    `k = 1`, where `H₂(space 1; ℤ) ≅ ZMod 1` is `Subsingleton`.
 2. **Concrete `k = 2` vs. `k = 0` integral and torsion contrasts:**
    - `H₂(space 2; ℤ)` is nontrivial and annihilated by `2`, while `H_n(space 2; ℤ) = 0` for
-     `n ≥ 1, n ≠ 2`;
+     `n ≥ 1, n ≠ 2` (in particular `H₃(space 2; ℤ) = 0`);
    - `H₃(space 0; ℤ)` is nontrivial (unlike `k = 2`);
    - over `ZMod 2`, both `H₂(space 2; ZMod 2)` and `H₃(space 2; ZMod 2)` are nontrivial;
    - over `ZMod 3` and `ℚ`, the augmentation to `Δ[0]` is a `QuasiIso`.
@@ -28,6 +28,9 @@ pushout `WielandPowerAttachment.space k`:
    - non-vacuity: the same map `f₂` is **not** a `QuasiIso` over `ℤ` (`AddCommGrpCat.of ℤ`) or
      over `ZMod 2`, and `f₀ : TopCat.toSSet.obj (space 0) ⟶ Δ[0]` is **not** a `QuasiIso` over
      `Localization.Away (2 : ℤ)`.
+4. **Concrete `k = 3` coprime coefficient contrast:**
+   - `H₃(space 3; ZMod 3)` is nontrivial whereas `H₃(space 3; ZMod 2) = 0` (exercising
+     `singularHomology_modSelf` and `singularHomology_coprime_acyclic`).
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicTopology SSet
@@ -105,6 +108,7 @@ theorem concrete_two_and_zero_contrast :
       ModuleCat.of (Localization.Away (2 : ℤ)) (Localization.Away (2 : ℤ))
     (Nontrivial ((H (AddCommGrpCat.of ℤ) 2).obj (space 2)) ∧
       (∀ x : (H (AddCommGrpCat.of ℤ) 2).obj (space 2), 2 • x = 0) ∧
+      (∀ n : ℕ, 1 ≤ n → n ≠ 2 → IsZero ((H (AddCommGrpCat.of ℤ) n).obj (space 2))) ∧
       ¬ QuasiIso (SSet.chainComplexMap f₂ (AddCommGrpCat.of ℤ))) ∧
     (Nontrivial ((H (AddCommGrpCat.of (ZMod 2)) 2).obj (space 2)) ∧
       Nontrivial ((H (AddCommGrpCat.of (ZMod 2)) 3).obj (space 2)) ∧
@@ -121,7 +125,7 @@ theorem concrete_two_and_zero_contrast :
     (Nontrivial ((H (AddCommGrpCat.of ℤ) 3).obj (space 0)) ∧
       ¬ QuasiIso (SSet.chainComplexMap f₀ (AddCommGrpCat.of (Localization.Away (2 : ℤ))))) := by
   intro f₂ t₂ f₀ M₂
-  obtain ⟨_, ⟨eℤ2⟩, _⟩ := singularHomology_integral 2 (by decide)
+  obtain ⟨_, ⟨eℤ2⟩, hZeroℤ2⟩ := singularHomology_integral 2 (by decide)
   obtain ⟨⟨eMod2_2⟩, ⟨eMod2_3⟩⟩ := singularHomology_modSelf 2
   obtain ⟨_, _, _, ⟨e0_3⟩, _⟩ := singularHomology_integral_zero
   have hNtℤ2 : Nontrivial ↥((TopCat.toSSet.obj (space 2)).homology (AddCommGrpCat.of ℤ) 2) :=
@@ -131,7 +135,7 @@ theorem concrete_two_and_zero_contrast :
     nontrivial_of_iso eMod2_2
   have hNtLoc2 : Nontrivial (Localization.Away (2 : ℤ)) :=
     nontrivial_localizationAway 2 (by decide)
-  refine ⟨⟨hNtℤ2, ?_, not_quasiIso_of_nontrivial_homology_pos f₂ _ (n := 2) (by decide) hNtℤ2⟩,
+  refine ⟨⟨hNtℤ2, ?_, hZeroℤ2, not_quasiIso_of_nontrivial_homology_pos f₂ _ (n := 2) (by decide) hNtℤ2⟩,
     ⟨hNtMod2_2, nontrivial_of_iso eMod2_3,
       not_quasiIso_of_nontrivial_homology_pos f₂ _ (n := 2) (by decide) hNtMod2_2⟩,
     ⟨?_, ?_⟩,
@@ -160,6 +164,14 @@ theorem concrete_two_and_zero_contrast :
       eLoc0_3 ≪≫ asIso (kernel.ι ((0 : ℕ) • 𝟙 (AddCommGrpCat.of (Localization.Away (2 : ℤ)))))
     exact not_quasiIso_of_nontrivial_homology_pos f₀ _ (n := 3) (by decide)
       (nontrivial_of_iso e3')
+
+/-- Concrete `k = 3` coprime coefficient contrast: `H₃(space 3; ZMod 3)` is nontrivial whereas
+`H₃(space 3; ZMod 2) = 0`. -/
+theorem concrete_three_mod_contrast :
+    Nontrivial ((H (AddCommGrpCat.of (ZMod 3)) 3).obj (space 3)) ∧
+      IsZero ((H (AddCommGrpCat.of (ZMod 2)) 3).obj (space 3)) := by
+  obtain ⟨_, ⟨e3_3⟩⟩ := singularHomology_modSelf 3
+  exact ⟨nontrivial_of_iso e3_3, singularHomology_coprime_acyclic 3 2 (by decide) 3 (by decide)⟩
 
 end
 
