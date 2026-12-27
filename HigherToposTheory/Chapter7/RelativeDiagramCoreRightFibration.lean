@@ -25,7 +25,8 @@ noncomputable section
 
 variable {T Q B : SSet.{u}} {g : T ⟶ Q} {q : Q ⟶ B}
 
-private theorem isCartesianFibration_composite_rightFibration (hg : rightFibrations g)
+/-- A right fibration over a Cartesian index is Cartesian over the original site. -/
+theorem isCartesianFibration_composite_rightFibration (hg : rightFibrations g)
     (hq : IsCartesianFibration q) : IsCartesianFibration (g ≫ q) :=
   (isCartesianFibration_iff_shared _).2
     (cartesianFibrations_comp _ _ (cartesianFibrations_of_rightFibrations _ hg)
