@@ -13,12 +13,15 @@ import all HigherToposTheory.Chapter7.CompactArrowCommaTargetChart
 import all HigherToposTheory.Chapter7.CompactArrowPointComma
 import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
-import HigherToposTheory.Chapter6.RelativeHomotopySlicePullback
 import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 import all HigherToposTheory.Chapter5.DiagramSliceMateTransport
 import all HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 import all HigherToposTheory.Chapter6.NTopoi
+import all HigherToposTheory.Chapter7.CompactArrowCommaRelativeHom
+import all HigherToposTheory.Chapter6.RelativeHomotopySlicePullback
+import HigherToposTheory.Chapter6.ToposAdjointFunctors
+import HigherToposTheory.Chapter7.UniversalColimitProducts
 
 /-!
 # The native probe prism of an endpoint family
@@ -33,7 +36,7 @@ public section
 open CategoryTheory Limits CartesianMonoidalCategory MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories
 open HigherToposTheory.SliceClassification (sliceProj sliceOver sliceOne homEdge)
-open HigherToposTheory.RelativeHomotopyBoundary (exists_cartesianLiftSourceIso)
+open HigherToposTheory.RelativeHomotopyBoundary (exists_cartesianLiftSourceIso typedSlicePullback)
 open scoped Simplicial
 
 universe v
@@ -617,6 +620,56 @@ theorem exists_compactProbeProductReadback
   · simpa only [Category.assoc] using hDchart
   · rw [hFix]
     exact (hLegs.comp_right _).trans hProd
+
+
+/-- The native probe product test has a right adjoint. Its pullback square
+family is chosen for the same associated pullback functor that supplies
+the dependent product. -/
+theorem exists_rightAdjoint_compactProbeTest
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    {T W : Y _⦋0⦌} (f : Edge T W)
+    {g : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 0)}
+    (hg : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).IsAssociatedRight g) :
+    let Z := sliceOver T
+    ∃ P : SlicePullback (SSet.const T) (SSet.const W) (SSet.yonedaEquiv.symm f.edge),
+      P.functor = typedSlicePullback f g ∧
+      ∀ (a : Z _⦋0⦌) {B : Z ⊗ Z ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj Z},
+        IsBinaryProductFamily B →
+        ∃ R : Z ⟶ sliceOver W,
+          IsQuasicategoryLeftAdjoint (lift (SSet.const (X := sliceOver W) a) P.functor ≫ productApex B) R := by
+  intro Z
+  let e := SSet.yonedaEquiv.symm f.edge
+  have hC := EtaleSliceFibration.isCartesianFibration_targetEval hY
+  obtain ⟨Q, hQ⟩ := exists_slicePullback_of_associatedRight hC e hg
+  have hCast {b₀ b₁ : (Δ[0] : SSet.{v + 1}) ⟶ Y}
+      (h₀ : edgeEndpointPoint e 0 = b₀) (h₁ : edgeEndpointPoint e 1 = b₁) :
+      ∃ P : SlicePullback b₀ b₁ e,
+        P.functor = eqToHom (congrArg simplicialOvercategory h₁.symm) ≫ g ≫
+          eqToHom (congrArg simplicialOvercategory h₀) := by
+    subst b₀
+    subst b₁
+    exact ⟨Q, by simpa using hQ⟩
+  have h₀ : edgeEndpointPoint e 0 = SSet.const T := RelativeHomotopyBoundary.endpoint_zero f
+  have h₁ : edgeEndpointPoint e 1 = SSet.const W := RelativeHomotopyBoundary.endpoint_one f
+  obtain ⟨P, hP⟩ := hCast h₀ h₁
+  have hG : P.functor = typedSlicePullback f g := hP
+  obtain ⟨_, push, _, hPush⟩ := exists_adjoints_typedSlicePullback hY f hg
+  let : Z.Quasicategory := quasicategory_simplicialOvercategory _
+  let : (sliceOver W).Quasicategory := quasicategory_simplicialOvercategory _
+  let hZ := isInfinityTopos_simplicialOvercategory hY T
+  refine ⟨P, hG, fun a B hB ↦ ?_⟩
+  let L := lift (SSet.const (X := Z) a) (𝟙 Z) ≫ productApex B
+  have hL : PresheafAmbient.PreservesSmallColimits.{v} L := by
+    intro K _ d hd
+    have h := (hZ.binaryProductPreservesColimitsSeparately (K := K) hB).2 (SSet.const a) d hd
+    simpa only [L, productApex, SSet.comp_const] using h
+  obtain ⟨E, hE⟩ := hZ.exists_rightAdjoint hZ hL
+  have hTest : P.functor ≫ L = lift (SSet.const (X := sliceOver W) a) P.functor ≫ productApex B := by
+    dsimp only [L]
+    rw [← Category.assoc, comp_lift, SSet.comp_const, Category.comp_id]
+  have hPAdj : IsQuasicategoryLeftAdjoint P.functor push := hG.symm ▸ hPush
+  exact ⟨E ≫ push, hTest ▸ isQuasicategoryLeftAdjoint_comp _ _ _ _ hPAdj hE⟩
 
 
 end

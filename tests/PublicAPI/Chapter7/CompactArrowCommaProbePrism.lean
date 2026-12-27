@@ -11,5 +11,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.exists_targetCounitProbePullbackComparison,
   ``HigherToposTheory.areHomotopic_probeChartOfTerminalCylinder,
   ``HigherToposTheory.areHomotopic_productApex_of_probeSquares,
-  ``HigherToposTheory.exists_compactProbeProductReadback
+  ``HigherToposTheory.exists_compactProbeProductReadback,
+  ``HigherToposTheory.exists_rightAdjoint_compactProbeTest
 ]
