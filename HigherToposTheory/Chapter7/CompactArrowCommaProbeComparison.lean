@@ -14,6 +14,7 @@ import all HigherToposTheory.Chapter4.PointedYonedaTransport
 import all HigherToposTheory.Chapter4.PointedMappingFibration
 import all HigherToposTheory.Chapter6.RelativePairCone
 import HigherToposTheory.Chapter3.CartesianExponentials
+import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
 import HigherToposTheory.Chapter5.AdjointFunctorCategories.ParametricOuterTriangle
 import all HigherToposTheory.Chapter7.PullbackSquareFibres
 
@@ -407,6 +408,18 @@ section
 open CartesianMonoidalCategory
 open AdjointFunctorCategories (fillParametricFirstOuterTriangle)
 
+private theorem probeFace_zero {K : SSet.{v}} :
+    K ◁ stdSimplex.δ (1 : Fin 2) = fst K Δ[0] ≫ SSet.ι₀ := by
+  apply CartesianMonoidalCategory.hom_ext
+  · rw [Category.assoc, SSet.ι₀_fst, Category.comp_id, CartesianMonoidalCategory.whiskerLeft_fst]
+  · simp [SSet.ι₀, stdSimplex.δ_one_eq_const, SSet.comp_const]
+
+private theorem probeFace_one {K : SSet.{v}} :
+    K ◁ stdSimplex.δ (0 : Fin 2) = fst K Δ[0] ≫ SSet.ι₁ := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp [Category.assoc]
+  · simp [SSet.ι₁, stdSimplex.δ_zero_eq_const, SSet.comp_const]
+
 private theorem probeTriangle_repeat_source :
     stdSimplex.δ.{v} (2 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
       stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) := by
@@ -483,16 +496,8 @@ theorem exists_transportNativeProbeArrowFamily
   let B₀ := curry P₀
   have hMeet : stdSimplex.δ (0 : Fin 2) ≫ A = stdSimplex.δ (1 : Fin 2) ≫ T := by
     apply uncurry_injective
-    have hLower : K ◁ stdSimplex.δ (1 : Fin 2) = fst K Δ[0] ≫ SSet.ι₀ := by
-      apply CartesianMonoidalCategory.hom_ext
-      · rw [Category.assoc, SSet.ι₀_fst, Category.comp_id, CartesianMonoidalCategory.whiskerLeft_fst]
-      · simp [SSet.ι₀, stdSimplex.δ_one_eq_const, SSet.comp_const]
-    have hUpper : K ◁ stdSimplex.δ (0 : Fin 2) = fst K Δ[0] ≫ SSet.ι₁ := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp [Category.assoc]
-      · simp [SSet.ι₁, stdSimplex.δ_zero_eq_const, SSet.comp_const]
-    rw [uncurry_natural_left, uncurry_natural_left, uncurry_curry, uncurry_curry, hUpper,
-      hLower, Category.assoc, Category.assoc, hat]
+    rw [uncurry_natural_left, uncurry_natural_left, uncurry_curry, uncurry_curry,
+      probeFace_one, probeFace_zero, Category.assoc, Category.assoc, hat]
   have baseFace (i : Fin 3) (c : K ⊗ (Δ[1] : SSet.{v}) ⟶ E)
       (h : c ≫ p = K ◁ stdSimplex.δ i ≫ P₀) :
       stdSimplex.δ i ≫ B₀ = curry c ≫ pK := by
@@ -532,6 +537,99 @@ theorem exists_transportNativeProbeArrowFamily
   rw [Category.assoc, hV]
   dsimp only [P₁]
   rw [← Category.assoc, ← whiskerLeft_comp, probeTriangle_repeat_target]
+
+
+private theorem probeVertex_two {K : SSet.{v}} :
+    SSet.ι₁ ≫ (K ◁ stdSimplex.δ (0 : Fin 3)) =
+      SSet.ι₁ ≫ (K ◁ stdSimplex.δ (1 : Fin 3)) := by
+  have h : stdSimplex.δ.{v} (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) =
+      stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) := by
+    change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
+    rw [← Functor.map_comp, ← Functor.map_comp]
+    exact congrArg stdSimplex.map (by decide :
+      SimplexCategory.δ (0 : Fin 2) ≫ SimplexCategory.δ (0 : Fin 3) =
+        SimplexCategory.δ (0 : Fin 2) ≫ SimplexCategory.δ (1 : Fin 3))
+  have h' := congrArg (K ◁ ·) h
+  simp only [whiskerLeft_comp, probeFace_one, Category.assoc] at h'
+  have h'' := congrArg (lift (𝟙 K) (stdSimplex.isTerminalObj₀.from K) ≫ ·) h'
+  simpa only [← Category.assoc, lift_fst, Category.id_comp] using h''
+
+private theorem probeVertex_one {K : SSet.{v}} :
+    SSet.ι₀ ≫ (K ◁ stdSimplex.δ (0 : Fin 3)) =
+      SSet.ι₁ ≫ (K ◁ stdSimplex.δ (2 : Fin 3)) := by
+  have h : stdSimplex.δ.{v} (1 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) =
+      stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) := by
+    change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
+    rw [← Functor.map_comp, ← Functor.map_comp]
+    exact congrArg stdSimplex.map (by decide :
+      SimplexCategory.δ (1 : Fin 2) ≫ SimplexCategory.δ (0 : Fin 3) =
+        SimplexCategory.δ (0 : Fin 2) ≫ SimplexCategory.δ (2 : Fin 3))
+  have h' := congrArg (K ◁ ·) h
+  simp only [whiskerLeft_comp, probeFace_zero, probeFace_one, Category.assoc] at h'
+  have h'' := congrArg (lift (𝟙 K) (stdSimplex.isTerminalObj₀.from K) ≫ ·) h'
+  simpa only [← Category.assoc, lift_fst, Category.id_comp] using h''
+
+/-- Lift the probe cylinder from its prescribed source through a coCartesian
+fibration, with the parameter as the first tensor factor. -/
+theorem exists_probeCocartesianSourceCylinder
+    {K E B : SSet.{v}} {p : E ⟶ B} (hp : IsCocartesianFibration p)
+    (P : K ⊗ (Δ[1] : SSet.{v}) ⟶ B) (a : K ⟶ E) (ha : a ≫ p = SSet.ι₀ ≫ P) :
+    ∃ s : K ⊗ (Δ[1] : SSet.{v}) ⟶ E, s ≫ p = P ∧ SSet.ι₀ ≫ s = a ∧
+      ∀ x : K _⦋0⦌, IsCocartesianEdge p (IntervalCorrespondence.intervalEdge x ≫ s) := by
+  let β := (β_ K (Δ[1] : SSet.{v})).hom
+  let i := lift (stdSimplex.isTerminalObj₀.from K ≫ stdSimplex.δ (1 : Fin 2)) (𝟙 K)
+  have hi : SSet.ι₀ ≫ β = i := by
+    apply CartesianMonoidalCategory.hom_ext
+    · rw [Category.assoc, braiding_hom_fst, lift_fst]
+      simp [SSet.ι₀, stdSimplex.δ_one_eq_const, SSet.comp_const]
+    · simp [β, i, Category.assoc]
+  have h₀ : i ≫ (β_ (Δ[1] : SSet.{v}) K).hom = SSet.ι₀ := by
+    rw [← hi, Category.assoc]
+    exact Category.comp_id _
+  obtain ⟨c, hci, hcp, hc⟩ := MarkedSSet.exists_cocartesian_lift_leftCylinder hp a
+    ((β_ (Δ[1] : SSet.{v}) K).hom ≫ P) (by rw [ha, ← Category.assoc, h₀])
+  refine ⟨β ≫ c, ?_, ?_, fun x ↦ ?_⟩
+  · rw [Category.assoc, hcp, ← Category.assoc β]
+    exact Category.id_comp _
+  · rw [← Category.assoc, hi]
+    exact hci
+  · rw [← Category.assoc, IntervalCorrespondence.intervalEdge, lift_braiding_hom]
+    exact hc x
+
+/-- The vertical mate over the terminal base of a probe cylinder has the
+terminal source and target of the specified transports. -/
+theorem exists_probeVerticalMate
+    {K E B : SSet.{v}} {p : E ⟶ B} (hp : IsCartesianFibration p) (hq : IsCocartesianFibration p)
+    (P : K ⊗ (Δ[1] : SSet.{v}) ⟶ B)
+    (a t s : K ⊗ (Δ[1] : SSet.{v}) ⟶ E)
+    (ha : a ≫ p = fst K Δ[1] ≫ SSet.ι₀ ≫ P)
+    (ht : t ≫ p = P) (hs : s ≫ p = P)
+    (hat : SSet.ι₁ ≫ a = SSet.ι₀ ≫ t)
+    (has : SSet.ι₀ ≫ s = SSet.ι₀ ≫ a)
+    (hCocart : ∀ x : K _⦋0⦌,
+      IsCocartesianEdge p (IntervalCorrespondence.intervalEdge x ≫ s)) :
+    ∃ m : K ⊗ (Δ[1] : SSet.{v}) ⟶ E, m ≫ p = fst K Δ[1] ≫ SSet.ι₁ ≫ P ∧
+      SSet.ι₀ ≫ m = SSet.ι₁ ≫ s ∧ SSet.ι₁ ≫ m = SSet.ι₁ ≫ t := by
+  have hb : K ◁ stdSimplex.σ (0 : Fin 1) ≫ fst K Δ[0] = fst K Δ[1] := whiskerLeft_fst _ _
+  have hbase₀ : K ◁ (stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2)) =
+      fst K Δ[1] ≫ SSet.ι₀ := by
+    rw [whiskerLeft_comp, probeFace_zero, ← Category.assoc, hb]
+  have hbase₁ : K ◁ (stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (0 : Fin 2)) =
+      fst K Δ[1] ≫ SSet.ι₁ := by
+    rw [whiskerLeft_comp, probeFace_one, ← Category.assoc, hb]
+  have hs₀ : K ◁ stdSimplex.δ (1 : Fin 2) ≫ s = K ◁ stdSimplex.δ (1 : Fin 2) ≫ a := by
+    rw [probeFace_zero, Category.assoc, Category.assoc, has]
+  obtain ⟨U, V, _, _, hU₀, _, hV₂, hV₁, hM⟩ :=
+    exists_transportNativeProbeArrowFamily hp hq P a t s (by simpa only [hbase₀, Category.assoc] using ha)
+      ht hs hat hs₀ hCocart
+  let m := K ◁ stdSimplex.δ (0 : Fin 3) ≫ V
+  refine ⟨m, ?_, ?_, ?_⟩
+  · simpa only [m, hbase₁, Category.assoc] using hM
+  · dsimp only [m]
+    rw [← Category.assoc, probeVertex_one, Category.assoc, hV₂]
+  · dsimp only [m]
+    rw [← Category.assoc, probeVertex_two, Category.assoc, hV₁, ← Category.assoc,
+      ← probeVertex_two, Category.assoc, hU₀]
 
 
 end
