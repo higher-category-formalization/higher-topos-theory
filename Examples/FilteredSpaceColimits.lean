@@ -105,6 +105,31 @@ example :
     walkerTotalProjection (IsPullback.of_hasPullback pointedSpacesProjection walkerClassifier)
   exact ⟨a, ha, h _⟩
 
+/-- Select the initial endpoint of the walking arrow. At the moving diagram
+this selects the empty stage, while the other stage is a point. The actual
+pointed total over the selected endpoint pulls back from the joined interval
+that compares the two whole cone families. -/
+example :
+    let r : (Δ[0] : SSet.{1}) ⟶ walking := stdSimplex.δ (1 : Fin 2)
+    let b := 𝟙 diagramSpace
+    let b₀ := b ≫ (pre r).app spaces.{0}
+    let c := (β_ diagramSpace (Δ[0] : SSet.{1})).hom ≫ uncurry b₀
+    ∃ (q : HigherToposTheory.simplicialJoin (Δ[0] : SSet.{1}) (Δ[1] : SSet.{1}) ⟶
+        functorSimplicialSet diagramSpace spaces.{0})
+      (a : Limits.pullback pointedSpacesProjection c ⟶ Limits.pullback pointedSpacesProjection (uncurry q)),
+      joinIntervalConeInclusion _ 0 ≫ q = spaceColimitConeFamily b₀ ∧
+      joinIntervalConeInclusion _ 1 ≫ q = simplicialRightConeFunctor.map r ≫ spaceColimitConeFamily b ∧
+      a ≫ Limits.pullback.fst pointedSpacesProjection (uncurry q) =
+        Limits.pullback.fst pointedSpacesProjection c ∧
+      IsPullback a (Limits.pullback.snd pointedSpacesProjection c)
+        (Limits.pullback.snd pointedSpacesProjection (uncurry q))
+        (diagramSpace ◁ HigherToposTheory.simplicialJoinInl (Δ[0] : SSet.{1}) (Δ[1] : SSet.{1})) ∧
+      r ≫ emptyToPoint ≠ terminalEndpoint ≫ emptyToPoint := by
+  intro r b b₀ c
+  obtain ⟨q, h₀, h₁, a, ha, h⟩ := exists_pointedSpaceColimitConeFamily_reindex r b
+    (Limits.pullback.snd pointedSpacesProjection c) (IsPullback.of_hasPullback pointedSpacesProjection c)
+  exact ⟨q, a, h₀, h₁, ha, h, Ne.symm walkingStagesDistinct⟩
+
 /-- The walking-arrow colimit gives the constant presheaf with that colimit as
 its value. The very same universal cone evaluates on the moving empty-to-point
 diagram, whose two stages are distinct. -/

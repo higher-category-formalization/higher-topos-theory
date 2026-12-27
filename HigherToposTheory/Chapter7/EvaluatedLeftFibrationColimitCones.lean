@@ -1,9 +1,11 @@
 module
 
 public import HigherToposTheory.Chapter4.ClassifiedLeftFibrationColimits
+public import HigherToposTheory.Chapter6.UniversalColimitsLocalization
 public import HigherToposTheory.Chapter7.InternalColimitPresheafComparison
 
 import all HigherToposTheory.Chapter5.FilteredSpaceColimits
+import all HigherToposTheory.Chapter6.UniversalColimitsLocalization
 
 /-!
 # Evaluating a family of classified left fibrations over colimit cones
@@ -203,5 +205,114 @@ theorem exists_pointedSpaceColimitConeFamily_extension
   exact (isColimitDiagram_evalAtVertex_iff_geometric_of_pointedFamily q p'
     (IsPullback.of_hasPullback pointedSpacesProjection (uncurry q)) d).1
     (isColimitDiagram_spaceColimitConeFamily_evalAtVertex b d)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The chosen evaluated cone restricts along the entire diagram parameter. -/
+theorem spaceColimitConeFamily_precompose {K P D : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] (i : P ⟶ D) (b : D ⟶ functorSimplicialSet K spaces.{u}) :
+    spaceColimitConeFamily (i ≫ b) = spaceColimitConeFamily b ≫ (pre i).app spaces.{u} := by
+  simp only [spaceColimitConeFamily, pre_map, NatTrans.comp_app, Category.assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A change of indexing shape compares the chosen colimit cone of the restricted
+classifier with the original colimit cone restricted to that shape. The joined
+interval records one map of cones over the common diagram in the entire parameter. -/
+theorem exists_spaceColimitConeFamily_reindex {K L D : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) :
+    ∃ q : simplicialJoin K (Δ[1] : SSet.{u + 1}) ⟶ functorSimplicialSet D spaces.{u},
+      joinIntervalConeInclusion K 0 ≫ q = spaceColimitConeFamily (b ≫ (pre r).app spaces.{u}) ∧
+      joinIntervalConeInclusion K 1 ≫ q = simplicialRightConeFunctor.map r ≫ spaceColimitConeFamily b := by
+  let q₀ := spaceColimitConeFamily (b ≫ (pre r).app spaces.{u})
+  let q₁ := simplicialRightConeFunctor.map r ≫ spaceColimitConeFamily b
+  have hbase (M : SSet.{u + 1}) [FunctorToTypes.Small.{u} M]
+      (a : D ⟶ functorSimplicialSet M spaces.{u}) :
+      simplicialRightConeDiagram.app M ≫ spaceColimitConeFamily a = transposeFamily a := by
+    apply uncurry_injective
+    rw [uncurry_natural_left, uncurry_spaceColimitConeFamily_restriction, transposeFamily, uncurry_curry]
+  have htranspose : transposeFamily (b ≫ (pre r).app spaces.{u}) = r ≫ transposeFamily b := by
+    calc
+      _ = transposeFamily (transposeFamily (r ≫ transposeFamily b)) := by
+        rw [transposeFamily_pre r (transposeFamily b), transposeFamily_twice]
+      _ = _ := transposeFamily_twice _
+  have h₀ : simplicialJoinInl K Δ[0] ≫ q₀ = r ≫ transposeFamily b :=
+    (hbase K _).trans htranspose
+  have h₁ : simplicialJoinInl K Δ[0] ≫ q₁ = r ≫ transposeFamily b := by
+    change simplicialRightConeDiagram.app K ≫
+      (simplicialRightConeFunctor.map r ≫ spaceColimitConeFamily b) = _
+    rw [← Category.assoc, ← simplicialRightConeDiagram.naturality r, Functor.id_map,
+      Category.assoc, hbase]
+  have hcol : IsColimitDiagram q₀ := (isColimitDiagram_functorSpaces_iff _).2
+    (isColimitDiagram_spaceColimitConeFamily_evalAtVertex _)
+  exact exists_joinInterval_of_isColimitDiagram q₀ q₁ h₀ h₁ hcol
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem spaceColimitConeFamily_tip {K D : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (b : D ⟶ functorSimplicialSet K spaces.{u}) :
+    simplicialRightConePoint.app K ≫ spaceColimitConeFamily b =
+      SSet.const (functionSpaceVertexEquiv D spaces.{u} (b ≫ spaceColimitFunctor K)) := by
+  apply SSet.yonedaEquiv.injective
+  rw [SSet.yonedaEquiv_const]
+  apply (functionSpaceVertexEquiv D spaces.{u}).symm.injective
+  rw [Equiv.symm_apply_apply]
+  exact spaceColimitConeFamily_apex b
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The map of cones across a change of shape induces an actual natural
+transformation between the two evaluated colimit functors. -/
+theorem exists_spaceColimitFunctor_reindex {K L D : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) :
+    ∃ a : (Δ[1] : SSet.{u + 1}) ⟶ functorSimplicialSet D spaces.{u},
+      stdSimplex.δ (1 : Fin 2) ≫ a = SSet.const
+        (functionSpaceVertexEquiv D spaces.{u} (b ≫ (pre r).app spaces.{u} ≫ spaceColimitFunctor K)) ∧
+      stdSimplex.δ (0 : Fin 2) ≫ a = SSet.const
+        (functionSpaceVertexEquiv D spaces.{u} (b ≫ spaceColimitFunctor L)) := by
+  obtain ⟨q, h₀, h₁⟩ := exists_spaceColimitConeFamily_reindex r b
+  have hEnd (j : Fin 2) : stdSimplex.δ j.rev ≫ simplicialJoinInr K Δ[1] =
+      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K j :=
+    (simplicialJoinInr_naturality (𝟙 K) (stdSimplex.δ j.rev)).symm
+  have hEnd₀ : stdSimplex.δ (1 : Fin 2) ≫ simplicialJoinInr K Δ[1] =
+      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 0 := hEnd 0
+  have hEnd₁ : stdSimplex.δ (0 : Fin 2) ≫ simplicialJoinInr K Δ[1] =
+      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 1 := hEnd 1
+  have hTip : simplicialRightConePoint.app K ≫ simplicialRightConeFunctor.map r =
+      simplicialRightConePoint.app L := by
+    rw [← simplicialRightConePoint.naturality r]
+    exact Category.id_comp _
+  refine ⟨simplicialJoinInr K Δ[1] ≫ q, ?_, ?_⟩
+  · rw [← Category.assoc, hEnd₀, Category.assoc, h₀, spaceColimitConeFamily_tip, Category.assoc]
+  · rw [← Category.assoc, hEnd₁, Category.assoc, h₁, ← Category.assoc, hTip, spaceColimitConeFamily_tip]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The comparison across a change of shape retains the original total
+space. Its given pointed classifier square is the restriction of the
+comparison's total pointed fibration along the original diagram inclusion. -/
+theorem exists_pointedSpaceColimitConeFamily_reindex {K L D E : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) (p : E ⟶ D ⊗ K)
+    {g : E ⟶ simplicialUndercategory (onePointSpaceVertex.{u})}
+    (h : IsPullback g p pointedSpacesProjection ((β_ D K).hom ≫ uncurry (b ≫ (pre r).app spaces.{u}))) :
+    ∃ q : simplicialJoin K (Δ[1] : SSet.{u + 1}) ⟶ functorSimplicialSet D spaces.{u},
+      joinIntervalConeInclusion K 0 ≫ q = spaceColimitConeFamily (b ≫ (pre r).app spaces.{u}) ∧
+      joinIntervalConeInclusion K 1 ≫ q = simplicialRightConeFunctor.map r ≫ spaceColimitConeFamily b ∧
+      ∃ a : E ⟶ pullback pointedSpacesProjection (uncurry q),
+        a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g ∧
+        IsPullback a p (pullback.snd pointedSpacesProjection (uncurry q))
+          (D ◁ simplicialJoinInl K (Δ[1] : SSet.{u + 1})) := by
+  obtain ⟨q, h₀, h₁⟩ := exists_spaceColimitConeFamily_reindex r b
+  let i := D ◁ simplicialJoinInl K (Δ[1] : SSet.{u + 1})
+  have hb : i ≫ uncurry q = (β_ D K).hom ≫ uncurry (b ≫ (pre r).app spaces.{u}) := by
+    change (D ◁ simplicialJoinInl K Δ[1]) ≫ uncurry q = _
+    rw [← uncurry_natural_left, ← joinIntervalConeInclusion_base K 0, Category.assoc, h₀]
+    exact uncurry_spaceColimitConeFamily_restriction _
+  let a := pullback.lift g (p ≫ i) (by rw [Category.assoc, hb]; exact h.w)
+  have ha : a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g := pullback.lift_fst _ _ _
+  have hApex : IsPullback (a ≫ pullback.fst pointedSpacesProjection (uncurry q)) p
+      pointedSpacesProjection (i ≫ uncurry q) := by
+    rw [ha, hb]
+    exact h
+  exact ⟨q, h₀, h₁, a, ha, IsPullback.of_right hApex (pullback.lift_snd _ _ _)
+    (IsPullback.of_hasPullback pointedSpacesProjection (uncurry q))⟩
 
 end HigherToposTheory
