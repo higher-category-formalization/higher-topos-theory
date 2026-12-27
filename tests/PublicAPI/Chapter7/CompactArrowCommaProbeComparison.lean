@@ -4,5 +4,8 @@ import HigherToposTheory
 
 example : List Lean.Name := [
   ``HigherToposTheory.exists_actualCompactProbeNativeTestIso,
-  ``HigherToposTheory.exists_compactProbeChartWithNativeEndpoints
+  ``HigherToposTheory.exists_compactProbeChartWithNativeEndpoints,
+  ``HigherToposTheory.exists_originalCompactEndpointProbe,
+  ``HigherToposTheory.exists_originalCompactEndpointProbeCylinder,
+  ``HigherToposTheory.exists_compactEndpointChart_probeCylinder
 ]
