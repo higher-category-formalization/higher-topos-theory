@@ -20,6 +20,10 @@ import all HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
 import HigherToposTheory.Chapter5.AccessibleCompactRestriction
 import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
 import LeanFormalizations.Quasicategories.RightAnodyneCartesianProduct
+import HigherToposTheory.Chapter6.PullbackSquareProducts
+import HigherToposTheory.Chapter6.SliceProducts
+import all HigherToposTheory.Chapter6.LeftExactLocalizations.CenterPullbackInversion
+import all HigherToposTheory.Chapter6.ArrowPullbacks
 
 /-!
 # The coherent target chart for compact comma endpoints
@@ -852,6 +856,114 @@ theorem targetCounitChart_probeBasePullback
     have hproj : arrowPointCommaEval F ≫ arrowEndpoint Y 0 =
         arrowPointCommaSlice F ≫ sliceProj F := pullback.condition
     rw [hproj, ← Category.assoc σ, hs]
+
+open SSet.HomotopyCategory (homMk)
+
+private theorem probeTriangle_firstFace_source {X : SSet.{v}} (q : (Δ[2] : SSet.{v}) ⟶ X)
+    {x z : X _⦋0⦌} (d : Edge x z)
+    (hd : stdSimplex.δ (1 : Fin 3) ≫ q = SSet.yonedaEquiv.symm d.edge) :
+    X.δ (1 : Fin 2) (SSet.yonedaEquiv (stdSimplex.δ (2 : Fin 3) ≫ q)) = x := by
+  have h : stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) =
+      stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) := by
+    apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro i
+    fin_cases i
+    rfl
+  rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, h, Category.assoc, hd,
+    stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, d.src_eq]
+
+private theorem probeTriangle_firstFace_target {X : SSet.{v}} (q : (Δ[2] : SSet.{v}) ⟶ X)
+    {y z : X _⦋0⦌} (e : Edge y z)
+    (he : stdSimplex.δ (0 : Fin 3) ≫ q = SSet.yonedaEquiv.symm e.edge) :
+    X.δ (0 : Fin 2) (SSet.yonedaEquiv (stdSimplex.δ (2 : Fin 3) ≫ q)) = y := by
+  have h : stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) =
+      stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) := by
+    apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro i
+    fin_cases i
+    rfl
+  rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, h, Category.assoc, he,
+    stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, e.src_eq]
+
+/-- The actual diagonal of a pullback square gives a product in the slice
+over its terminal corner. The two product projections lie over the two
+original sides of the square. -/
+theorem pullbackSquareProductInTargetSlice
+    {X : SSet.{v}} [X.Quasicategory] {x a b t : X _⦋0⦌}
+    {l : Edge x a} {u : Edge x b} {f : Edge a t} {g : Edge b t}
+    (P : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ X)
+    (hp : IsPullbackSquare P) (hP : IsSquareWithSides P l u f g)
+    (d : Edge x t)
+    (hd : SSet.yonedaEquiv.symm d.edge = lift (𝟙 (Δ[1] : SSet.{v})) (𝟙 _) ≫ P) :
+    ∃ (l' : Edge (overcategoryVertex d) (overcategoryVertex f))
+      (u' : Edge (overcategoryVertex d) (overcategoryVertex g)),
+      (l'.map (sliceProj t)).edge = l.edge ∧
+      (u'.map (sliceProj t)).edge = u.edge ∧
+      Nonempty (IsLimit (BinaryFan.mk (homMk l') (homMk u'))) := by
+  let L := sliceProj t
+  have hL : IsRightFibration L := isRightFibration_simplicialOvercategoryProjection _
+  let : (sliceOver t).Quasicategory := quasicategory_simplicialOvercategory _
+  obtain ⟨D, hD⟩ := exists_edge_overcategoryVertex_of_compStruct (Edge.CompStruct.compId d)
+  obtain ⟨F, hF⟩ := exists_edge_overcategoryVertex_of_compStruct (Edge.CompStruct.compId f)
+  obtain ⟨G, hG⟩ := exists_edge_overcategoryVertex_of_compStruct (Edge.CompStruct.compId g)
+  change L.app (op ⦋1⦌) D.edge = d.edge at hD
+  change L.app (op ⦋1⦌) F.edge = f.edge at hF
+  change L.app (op ⦋1⦌) G.edge = g.edge at hG
+  let em {Z : SSet.{v}} {i j : Z _⦋0⦌} (e : Edge i j) : (Δ[1] : SSet.{v}) ⟶ Z :=
+    SSet.yonedaEquiv.symm e.edge
+  have hd₀ : em D ≫ L = stdSimplex.δ (1 : Fin 3) ≫ (squareTriangle 0 ≫ P) := by
+    change SSet.yonedaEquiv.symm D.edge ≫ L = _
+    rw [SSet.yonedaEquiv_symm_comp, hD, hd, ← Category.assoc, triangle_diagonal]
+  have hd₁ : em D ≫ L = stdSimplex.δ (1 : Fin 3) ≫ (squareTriangle 1 ≫ P) := by
+    change SSet.yonedaEquiv.symm D.edge ≫ L = _
+    rw [SSet.yonedaEquiv_symm_comp, hD, hd, ← Category.assoc, triangle_diagonal]
+  have hf : em F ≫ L = stdSimplex.δ (0 : Fin 3) ≫ (squareTriangle 1 ≫ P) := by
+    change SSet.yonedaEquiv.symm F.edge ≫ L = _
+    rw [SSet.yonedaEquiv_symm_comp, hF, hP.bottom, ← Category.assoc, squareTriangle_one_last]
+    rfl
+  have hg : em G ≫ L = stdSimplex.δ (0 : Fin 3) ≫ (squareTriangle 0 ≫ P) := by
+    change SSet.yonedaEquiv.symm G.edge ≫ L = _
+    rw [SSet.yonedaEquiv_symm_comp, hG, hP.right, ← Category.assoc, squareTriangle_zero_last]
+    rfl
+  have hCart := ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge L).1 hL).2
+  obtain ⟨S, hS₀, hS₁, hSL⟩ := (hCart (em G)).exists_triangle (em D)
+    (D.δ_zero_yonedaEquiv_symm.trans G.δ_zero_yonedaEquiv_symm.symm) (squareTriangle 0 ≫ P) hg.symm hd₀.symm
+  obtain ⟨T, hT₀, hT₁, hTL⟩ := (hCart (em F)).exists_triangle (em D)
+    (D.δ_zero_yonedaEquiv_symm.trans F.δ_zero_yonedaEquiv_symm.symm) (squareTriangle 1 ≫ P) hf.symm hd₁.symm
+  let Q := isPushout_squareTriangles.desc S T (hS₁.trans hT₁.symm)
+  have hQ₀ : squareTriangle 0 ≫ Q = S := isPushout_squareTriangles.inl_desc _ _ _
+  have hQ₁ : squareTriangle 1 ≫ Q = T := isPushout_squareTriangles.inr_desc _ _ _
+  have hQ : Q ≫ L = P := by
+    apply isPushout_squareTriangles.hom_ext
+    · rw [← Category.assoc, hQ₀, hSL]
+    · rw [← Category.assoc, hQ₁, hTL]
+  have hQpb := (SliceClassification.isPullbackSquare_iff_comp_rightFibration hL Q).2 (hQ.symm ▸ hp)
+  let L' := Edge.mk (SSet.yonedaEquiv (stdSimplex.δ (2 : Fin 3) ≫ T))
+    (probeTriangle_firstFace_source T D hT₁) (probeTriangle_firstFace_target T F hT₀)
+  let U' := Edge.mk (SSet.yonedaEquiv (stdSimplex.δ (2 : Fin 3) ≫ S))
+    (probeTriangle_firstFace_source S D hS₁) (probeTriangle_firstFace_target S G hS₀)
+  have hSQ : IsSquareWithSides Q L' U' F G := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · change em L' = SSet.ι₀ ≫ Q
+      rw [← squareTriangle_one_first, Category.assoc, hQ₁]
+      exact Equiv.symm_apply_apply _ _
+    · change em U' = leftCylinderEndpoint 0 Δ[1] ≫ Q
+      rw [← squareTriangle_zero_first, Category.assoc, hQ₀]
+      exact Equiv.symm_apply_apply _ _
+    · change em F = leftCylinderEndpoint 1 Δ[1] ≫ Q
+      rw [← squareTriangle_one_last, Category.assoc, hQ₁, hT₀]
+    · change em G = SSet.ι₁ ≫ Q
+      rw [← squareTriangle_zero_last, Category.assoc, hQ₀, hS₀]
+  refine ⟨L', U', ?_, ?_, hQpb.nonempty_isLimit_binaryFan hSQ (isFinal_overcategoryVertex_id t)⟩
+  · apply SSet.yonedaEquiv.symm.injective
+    change SSet.yonedaEquiv.symm (L.app (op ⦋1⦌) L'.edge) = _
+    rw [← SSet.yonedaEquiv_symm_comp, hSQ.left, Category.assoc, hQ, hP.left]
+  · apply SSet.yonedaEquiv.symm.injective
+    change SSet.yonedaEquiv.symm (L.app (op ⦋1⦌) U'.edge) = _
+    rw [← SSet.yonedaEquiv_symm_comp, hSQ.top, Category.assoc, hQ, hP.top]
+
 
 end
 
