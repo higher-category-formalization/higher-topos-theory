@@ -91,6 +91,27 @@ def IsEtaleLocallyConstantCompact {Z : SSet.{u + 1}} [Z.Quasicategory]
         Nonempty ((mapHomotopyCategory π.inverseImage).obj (HomotopyCategory.mk x) ≅
           (mapHomotopyCategory q.inverseImage).obj (HomotopyCategory.mk C))
 
+/-- The small effective cover and compact constant charts of an étale-locally-constant
+compact object in the original slices. -/
+theorem isEtaleLocallyConstantCompact_iff {Z : SSet.{u + 1}} [Z.Quasicategory]
+    (x : Z _⦋0⦌) :
+    IsEtaleLocallyConstantCompact x ↔
+      ∃ (K : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} K)
+        (c : simplicialRightCone K ⟶ Z) (_ : IsColimitDiagram c)
+        (t : Z _⦋0⦌) (_ : IsFinal Z t)
+        (e : Z.Edge (c.app (op ⦋0⦌) (simplicialRightConeVertex K)) t)
+        (_ : IsEffectiveEpimorphism e),
+        ∀ k : K _⦋0⦌,
+          let U := (simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k
+          ∃ (π : GeometricMorphism.{u, u + 1} (sliceOver U) Z)
+            (_ : IsQuasicategoryLeftAdjoint (sliceProj U) π.inverseImage)
+            (q : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u})
+            (C : spaces.{u} _⦋0⦌)
+            (_ : IsCompactObject.{u + 1, u} C),
+            Nonempty ((mapHomotopyCategory π.inverseImage).obj (HomotopyCategory.mk x) ≅
+              (mapHomotopyCategory q.inverseImage).obj (HomotopyCategory.mk C)) :=
+  Iff.rfl
+
 /-- `IsEtaleLocallyConstantCompact` is invariant under isomorphism in the homotopy category. -/
 theorem IsEtaleLocallyConstantCompact.of_iso {Z : SSet.{u + 1}} [Z.Quasicategory]
     {x y : Z _⦋0⦌} (hiso : Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk y))
@@ -238,14 +259,19 @@ def etaleLocallyConstantCompactArrows (Y : SSet.{u + 1}) [Y.Quasicategory] :
     Set ((Δ[1] : SSet.{u + 1}) ⟶ Y) :=
   {f | IsEtaleLocallyConstantCompact (overcategoryVertex (Edge.mk' (SSet.yonedaEquiv f)))}
 
+/-- Membership of a simplex map is tested in the slice over its target. -/
+theorem mem_etaleLocallyConstantCompactArrows_iff_overcategoryVertex
+    {Y : SSet.{u + 1}} [Y.Quasicategory] (f : (Δ[1] : SSet.{u + 1}) ⟶ Y) :
+    f ∈ etaleLocallyConstantCompactArrows Y ↔
+      IsEtaleLocallyConstantCompact (overcategoryVertex (Edge.mk' (SSet.yonedaEquiv f))) :=
+  Iff.rfl
+
 /-- Membership can be tested on the actual overcategory vertex of a typed edge. -/
 theorem mem_etaleLocallyConstantCompactArrows_iff {Y : SSet.{u + 1}} [Y.Quasicategory]
     {A U : Y _⦋0⦌} (e : Edge A U) :
     SSet.yonedaEquiv.symm e.edge ∈ etaleLocallyConstantCompactArrows Y ↔
       IsEtaleLocallyConstantCompact (overcategoryVertex e) := by
-  change IsEtaleLocallyConstantCompact
-    (overcategoryVertex (Edge.mk' (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)))) ↔ _
-  rw [Equiv.apply_symm_apply]
+  rw [mem_etaleLocallyConstantCompactArrows_iff_overcategoryVertex, Equiv.apply_symm_apply]
   rcases e with ⟨a, ha, hu⟩
   subst A
   subst U
@@ -542,6 +568,22 @@ def compactSliceSubcategory {Y : SSet.{u + 1}} [Y.Quasicategory] (U : Y _⦋0⦌
   fullSubcategory (sliceOver U)
     (fun x ↦ IsEtaleLocallyConstantCompact (HomotopyCategory.objEquiv x))
 
+/-- The compact slice is the full subcategory on the compact locally constant vertices. -/
+theorem compactSliceSubcategory_eq_fullSubcategory {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (U : Y _⦋0⦌) :
+    compactSliceSubcategory U = fullSubcategory (sliceOver U)
+      (fun x ↦ IsEtaleLocallyConstantCompact (HomotopyCategory.objEquiv x)) := by
+  rw [compactSliceSubcategory]
+
+theorem mem_compactSliceSubcategory_obj_zero_iff {Y : SSet.{u + 1}} [Y.Quasicategory]
+    {U : Y _⦋0⦌} (x : (sliceOver U) _⦋0⦌) :
+    x ∈ (compactSliceSubcategory U).obj (op ⦋0⦌) ↔ IsEtaleLocallyConstantCompact x :=
+  mem_fullSubcategory_obj_zero _ x
+
+instance compactSliceSubcategory_quasicategory {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (U : Y _⦋0⦌) : (compactSliceSubcategory U).toSSet.Quasicategory :=
+  fullSubcategory_quasicategory _
+
 /-- Restricting comparison of the two slice models compares the two compact comma fibers. -/
 theorem categoricalEquivalences_compactFiberChartComparison {Y : SSet.{u + 1}} [Y.Quasicategory]
     (hY : IsInfinityTopos.{u, u + 1} Y) (F U : Y _⦋0⦌) :
@@ -600,7 +642,6 @@ theorem categoricalEquivalences_compactFiberChartComparison {Y : SSet.{u + 1}} [
   have hf : quasicategoryIsofibrations (sliceProj F) :=
     (isRightFibration_simplicialOvercategoryProjection (SSet.const F)).isCartesianFibration
       |>.quasicategoryIsofibrations
-  have : (compactSliceSubcategory U : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory P
   have : (R : SSet.{u + 1}).Quasicategory := by
     rw [show R = fullSubcategory _ Q from hR]
     exact fullSubcategory_quasicategory Q

@@ -69,6 +69,18 @@ theorem arrow_mem : SSet.yonedaEquiv.symm arrow.edge ∈ L := by
     isInfinityTopos_spaces) (isCompactObject_of_finite_discreteKan (Fin 4))
   rwa [identityGeometricMorphism_inverseImage] at h
 
+-- The actual four-point arrow gives a compact slice vertex and an effective cover.
+example :
+    overcategoryVertex arrow ∈ (compactSliceSubcategory U).obj (op ⦋0⦌) ∧
+      ∃ (K : SSet.{1}) (c : simplicialRightCone K ⟶ sliceOver U)
+        (t : (sliceOver U) _⦋0⦌)
+        (e : (sliceOver U).Edge (c.app (op ⦋0⦌) (simplicialRightConeVertex K)) t),
+        IsColimitDiagram c ∧ IsEffectiveEpimorphism e := by
+  have := quasicategory_simplicialOvercategory (SSet.const (X := Δ[0]) U)
+  have hx := (mem_etaleLocallyConstantCompactArrows_iff arrow).mp arrow_mem
+  obtain ⟨K, _, c, hc, t, _, e, he, _⟩ := (isEtaleLocallyConstantCompact_iff _).mp hx
+  exact ⟨(mem_compactSliceSubcategory_obj_zero_iff _).mpr hx, K, c, t, e, hc, he⟩
+
 private def yArrow : (Δ[0] : SSet.{1}) ⟶ arrowClassFullSubcategory L := by
   let q := (overcategoryArrow (SSet.const U)).app (op ⦋0⦌) (overcategoryVertex arrow)
   refine SSet.const ⟨q, (mem_fullSubcategory_obj_zero _ _).2 ?_⟩

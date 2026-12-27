@@ -6,6 +6,7 @@ open HigherToposTheory
 
 example : List Lean.Name := [
   ``IsEtaleLocallyConstantCompact,
+  ``isEtaleLocallyConstantCompact_iff,
   ``IsEtaleLocallyConstantCompact.of_iso,
   ``isCompactObject_of_finite_discreteKan,
   ``IsEtaleLocallyConstantCompact.of_constant,
@@ -13,6 +14,7 @@ example : List Lean.Name := [
   ``IsEtaleLocallyConstantCompact.of_geometricMorphism,
   ``IsEtaleLocallyConstantCompact.iff_of_categoricalEquivalences,
   ``etaleLocallyConstantCompactArrows,
+  ``mem_etaleLocallyConstantCompactArrows_iff_overcategoryVertex,
   ``mem_etaleLocallyConstantCompactArrows_iff,
   ``const_mem_etaleLocallyConstantCompactArrows,
   ``mem_etaleLocallyConstantCompactArrows_iff_fixedTargetFiber,
@@ -32,6 +34,9 @@ example : List Lean.Name := [
   ``exists_colimitDiagram_compactArrowPointComma_source,
   ``indexedArrowPointCommaFiberIso,
   ``compactSliceSubcategory,
+  ``compactSliceSubcategory_eq_fullSubcategory,
+  ``mem_compactSliceSubcategory_obj_zero_iff,
+  ``compactSliceSubcategory_quasicategory,
   ``categoricalEquivalences_compactFiberChartComparison,
   ``exists_final_sliceProjPullback_over_sliceInverseImage,
   ``exists_compactSliceFiberRepresentingSpan,
