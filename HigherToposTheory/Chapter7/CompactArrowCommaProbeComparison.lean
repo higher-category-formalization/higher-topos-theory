@@ -22,6 +22,8 @@ import HigherToposTheory.Chapter7.ProductFiniteLimits
 import HigherToposTheory.Chapter6.SliceCounitSquares
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 import LeanFormalizations.Quasicategories.RightAnodyneCylinderEndpoint
+import HigherToposTheory.Chapter6.GiraudDisjointnessFromDescent
+import all HigherToposTheory.Chapter6.SpacesDescent.OriginalCartesianMate
 
 /-!
 # Native product comparison at a compact comma probe
@@ -870,6 +872,111 @@ theorem exists_probeProductSquareInTargetSlice
   apply (isPullbackSquare_iff_isLimitDiagram_productSpan_of_isFinal Q hQt').1
   exact (SliceClassification.isPullbackSquare_iff_comp_rightFibration hL Q).2 (hQ.symm ▸ hp x)
 
+
+section
+
+open GiraudDisjointness
+
+
+private abbrev initialCorner (K : SSet.{v}) : K ⟶ (K ⊗ Δ[1]) ⊗ Δ[1] := SSet.ι₀ ≫ SSet.ι₀
+
+abbrev diagonalSquareFamily (K : SSet.{v}) : K ⊗ Δ[1] ⟶ (K ⊗ Δ[1]) ⊗ Δ[1] :=
+  lift (𝟙 (K ⊗ Δ[1])) (snd K Δ[1])
+
+/-- The square endomorphism `(t, a) ↦ (min t a, a)` used to turn the source
+of a Cartesian endpoint square into its literal postcomposite. -/
+private def probeSourceSquareCollapse (K : SSet.{v}) : (K ⊗ Δ[1]) ⊗ Δ[1] ⟶ (K ⊗ Δ[1]) ⊗ Δ[1] :=
+  lift (lift (fst (K ⊗ Δ[1]) Δ[1] ≫ fst K Δ[1])
+    (lift (fst (K ⊗ Δ[1]) Δ[1] ≫ snd K Δ[1]) (snd (K ⊗ Δ[1]) Δ[1]) ≫ intervalMin)) (snd (K ⊗ Δ[1]) Δ[1])
+
+private theorem probeSourceSquareCollapse_faces (K : SSet.{v}) :
+    SSet.ι₀ ≫ probeSourceSquareCollapse K = fst K Δ[1] ≫ initialCorner K ∧
+    SSet.ι₁ ≫ probeSourceSquareCollapse K = SSet.ι₁ ∧
+    (SSet.ι₀ ▷ Δ[1]) ≫ probeSourceSquareCollapse K = (SSet.ι₀ ▷ Δ[1]) ∧
+    (SSet.ι₁ ▷ Δ[1]) ≫ probeSourceSquareCollapse K = diagonalSquareFamily K := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · apply CartesianMonoidalCategory.hom_ext
+    · apply CartesianMonoidalCategory.hom_ext
+      · simp [probeSourceSquareCollapse, Category.assoc]
+      · simp [probeSourceSquareCollapse, comp_lift_assoc, SSet.ι₀, SSet.comp_const]
+        exact lift_intervalMin_const_zero _
+    · simp [probeSourceSquareCollapse, Category.assoc, SSet.ι₀, SSet.comp_const]
+  · apply CartesianMonoidalCategory.hom_ext
+    · apply CartesianMonoidalCategory.hom_ext
+      · simp [probeSourceSquareCollapse]
+      · simp [probeSourceSquareCollapse, comp_lift_assoc, SSet.ι₁]
+        exact lift_intervalMin_const_one _
+    · simp [probeSourceSquareCollapse]
+  · apply CartesianMonoidalCategory.hom_ext
+    · apply CartesianMonoidalCategory.hom_ext
+      · simp [probeSourceSquareCollapse, SSet.ι₀]
+      · simp [probeSourceSquareCollapse, comp_lift_assoc, SSet.ι₀, SSet.comp_const]
+        exact lift_const_zero_intervalMin _
+    · simp [probeSourceSquareCollapse]
+  · apply CartesianMonoidalCategory.hom_ext
+    · apply CartesianMonoidalCategory.hom_ext
+      · simp [probeSourceSquareCollapse, SSet.ι₁]
+      · simp [probeSourceSquareCollapse, comp_lift_assoc, SSet.ι₁, SSet.comp_const]
+        exact lift_const_one_intervalMin _
+    · simp [probeSourceSquareCollapse, diagonalSquareFamily]
+
+abbrev probeArrowSquare {D Y : SSet.{v}}
+    (H : D ⟶ (ihom (Δ[1] : SSet.{v})).obj Y) : D ⊗ Δ[1] ⟶ Y :=
+  (β_ D Δ[1]).hom ≫ uncurry H
+
+private theorem probeArrowSquare_faces {D Y : SSet.{v}}
+    (H : D ⟶ (ihom (Δ[1] : SSet.{v})).obj Y) :
+    SSet.ι₀ ≫ probeArrowSquare H = H ≫ arrowEndpoint Y 0 ∧
+    SSet.ι₁ ≫ probeArrowSquare H = H ≫ arrowEndpoint Y 1 := by
+  constructor
+  · rw [probeArrowSquare, ← Category.assoc, probeEndpoint_braiding _ 0 SSet.ι₀ rfl,
+      ← curry_arrowEndpoint, curry_uncurry]
+  · rw [probeArrowSquare, ← Category.assoc, probeEndpoint_braiding _ 1 SSet.ι₁ rfl,
+      ← curry_arrowEndpoint, curry_uncurry]
+
+/-- The coCartesian source cylinder starts at the actual source of the
+Cartesian square and ends at its diagonal. The source projection is
+constant in the probe direction. -/
+theorem exists_canonicalProbeSourceCylinder {K Y : SSet.{v}} [Y.Quasicategory]
+    (H : K ⊗ Δ[1] ⟶ (ihom (Δ[1] : SSet.{v})).obj Y) :
+    ∃ S : K ⊗ Δ[1] ⟶ (ihom (Δ[1] : SSet.{v})).obj Y,
+      S ≫ arrowEndpoint Y 1 = H ≫ arrowEndpoint Y 1 ∧
+      SSet.ι₀ ≫ S = SSet.ι₀ ≫ H ∧
+      probeArrowSquare (SSet.ι₁ ≫ S) = diagonalSquareFamily K ≫ probeArrowSquare H ∧
+      ∀ x : K _⦋0⦌, IsCocartesianEdge (arrowEndpoint Y 1) (IntervalCorrespondence.intervalEdge x ≫ S) := by
+  let P := probeArrowSquare H
+  let C := probeSourceSquareCollapse K
+  let S := curry ((β_ Δ[1] (K ⊗ Δ[1])).hom ≫ C ≫ P)
+  have hCo : probeArrowSquare S = C ≫ P := by
+    simp only [probeArrowSquare, S, uncurry_curry, ← Category.assoc]
+    rfl
+  obtain ⟨hc₀, hc₁, hci₀, hci₁⟩ := probeSourceSquareCollapse_faces K
+  have hRestr {D : SSet.{v}} (d : D ⟶ K ⊗ Δ[1]) :
+      probeArrowSquare (d ≫ S) = (d ▷ Δ[1]) ≫ C ≫ P := by
+    simp only [probeArrowSquare, uncurry_natural_left]
+    rw [← Category.assoc, ← BraidedCategory.braiding_naturality_left, Category.assoc]
+    have h := congrArg ((d ▷ Δ[1]) ≫ ·) hCo
+    simpa only [probeArrowSquare, Category.assoc] using h
+  refine ⟨S, ?_, ?_, ?_, fun x ↦ ?_⟩
+  · rw [← (probeArrowSquare_faces S).2, hCo, ← Category.assoc, hc₁]
+    exact (probeArrowSquare_faces H).2
+  · apply uncurry_injective
+    have h := hRestr (SSet.ι₀ : K ⟶ K ⊗ Δ[1])
+    rw [← Category.assoc, hci₀] at h
+    have hH : probeArrowSquare (SSet.ι₀ ≫ H) = (SSet.ι₀ ▷ Δ[1]) ≫ P := by
+      simp only [probeArrowSquare, P, uncurry_natural_left]
+      rw [← Category.assoc, ← BraidedCategory.braiding_naturality_left, Category.assoc]
+    exact (cancel_epi (β_ K Δ[1]).hom).1 (h.trans hH.symm)
+  · rw [hRestr, ← Category.assoc, hci₁]
+  · have hi : (IntervalCorrespondence.intervalEdge x ≫ S) ≫ arrowEndpoint Y 0 =
+        SSet.const ((initialCorner K ≫ P).app (op ⦋0⦌) x) := by
+      rw [Category.assoc, ← (probeArrowSquare_faces S).1, hCo, ← Category.assoc SSet.ι₀, hc₀,
+        Category.assoc, ← Category.assoc (IntervalCorrespondence.intervalEdge x),
+        IntervalCorrespondence.intervalEdge, lift_fst, Category.assoc, SSet.const_comp]
+    exact isCocartesianEdge_arrowTarget_of_source_const _ _ hi
+
+
+end
 
 end
 
