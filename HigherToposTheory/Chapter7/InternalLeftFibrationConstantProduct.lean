@@ -3,7 +3,10 @@ module
 public import HigherToposTheory.Chapter7.InternalLeftFibrationInclusion
 public import HigherToposTheory.Chapter5.DiagonalCofinal
 public import HigherToposTheory.Chapter5.SiftedColimitProducts
+import all HigherToposTheory.Chapter7.InternalLeftFibrationInclusion
 import HigherToposTheory.Chapter7.ProductLeftExactInverse
+import HigherToposTheory.Chapter6.NToposGiraudAxioms
+import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 import LeanFormalizations.Quasicategories.FinalObjects
 
@@ -120,6 +123,125 @@ theorem nonempty_constantProductFamily [C.Quasicategory] (hC : AdmitsFiniteColim
     dsimp only [Q]
     rw [← Category.assoc, h, ← isCartesianEdge_arrowTarget_iff_isPullbackSquare]
     exact P.isCartesianEdge_square _
+
+namespace ConstantProductFamily
+
+variable {I : ((ihom K).obj C) _⦋0⦌} (P : ConstantProductFamily I)
+
+private abbrev square (x : C _⦋0⦌) : Square ⟶ (ihom K).obj C :=
+  uncurry (IntervalCorrespondence.intervalEdge x ≫ P.squares)
+
+private theorem arrowFace {Y : SSet.{u}} (a : Interval ⟶ (ihom Interval).obj Y) (j : Fin 2) :
+    lift (𝟙 Interval) (SSet.const (stdSimplex.obj₀Equiv.symm j)) ≫ uncurry a =
+      arrowVertexEquiv Y (a.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j)) := by
+  have h := NToposGiraud.arrowVertexEquiv_comp_curry
+    (SSet.const (stdSimplex.obj₀Equiv.symm j) : (Δ[0] : SSet.{u}) ⟶ Interval) (uncurry a)
+  rw [curry_uncurry, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const, SSet.comp_const] at h
+  exact h.symm
+
+private theorem intervalEdge_vertex (x : C _⦋0⦌) (j : Fin 2) :
+    (IntervalCorrespondence.intervalEdge x).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j) =
+      (x, stdSimplex.obj₀Equiv.symm j) := by
+  change (C.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op x, stdSimplex.obj₀Equiv.symm j) = _
+  rw [SimplexCategory.const_eq_id, op_id, C.map_id]
+  rfl
+
+private theorem square_left (x : C _⦋0⦌) :
+    SSet.ι₀ ≫ P.square x =
+      arrowVertexEquiv ((ihom K).obj C) ((overcategoryArrow (SSet.const I)).app (op ⦋0⦌)
+        (P.toSlice.app (op ⦋0⦌) x)) := by
+  change lift (𝟙 Interval) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ P.square x = _
+  rw [square, arrowFace]
+  have h := congrArg (fun f ↦ f.app (op ⦋0⦌) x) P.left
+  change P.squares.app (op ⦋0⦌) (x, stdSimplex.obj₀Equiv.symm 0) =
+    (overcategoryArrow (SSet.const I)).app (op ⦋0⦌) (P.toSlice.app (op ⦋0⦌) x) at h
+  rw [NatTrans.comp_app_apply, intervalEdge_vertex, h]
+
+private theorem square_right (x : C _⦋0⦌) :
+    ∃ r : Interval ⟶ C, SSet.ι₁ ≫ P.square x = r ≫ functorDiagonal K C := by
+  obtain ⟨a, ha⟩ := P.right
+  refine ⟨arrowVertexEquiv C (a.app (op ⦋0⦌) x), ?_⟩
+  change lift (𝟙 Interval) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ P.square x = _
+  rw [square, arrowFace]
+  have h := congrArg (fun f ↦ f.app (op ⦋0⦌) x) ha
+  change P.squares.app (op ⦋0⦌) (x, stdSimplex.obj₀Equiv.symm 1) =
+    ((ihom Interval).map (functorDiagonal K C)).app (op ⦋0⦌) (a.app (op ⦋0⦌) x) at h
+  rw [NatTrans.comp_app_apply, intervalEdge_vertex, h, LocalMorphismClasses.arrowVertexEquiv_postcomp]
+
+private def comparisonCube (x : C _⦋0⦌) (e : Interval ⟶ K) : Square ⊗ Interval ⟶ C :=
+  lift (snd _ _ ≫ e) (fst _ _) ≫ uncurry (P.square x)
+
+private theorem comparisonCube_at (x : C _⦋0⦌) (e : Interval ⟶ K) (j : Fin 2) :
+    lift (𝟙 Square) (SSet.const (stdSimplex.obj₀Equiv.symm j)) ≫ P.comparisonCube x e =
+      P.square x ≫ evalAtVertex (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j)) C := by
+  rw [comparisonCube, comp_evalAtVertex, ← Category.assoc]
+  congr 1
+  simp only [comp_lift, lift_fst, lift_snd_assoc, SSet.const_comp]
+
+private theorem comparisonCube_side (x : C _⦋0⦌) (e : Interval ⟶ K) (j : Interval ⟶ Square) :
+    (j ⊗ₘ 𝟙 Interval) ≫ P.comparisonCube x e =
+      (β_ Interval Interval).hom ≫ (e ▷ Interval) ≫ uncurry (j ≫ P.square x) := by
+  rw [comparisonCube, uncurry_natural_left]
+  simp only [← Category.assoc]
+  congr 1
+
+private theorem isPullbackSquare_eval [C.Quasicategory] (hC : AdmitsFiniteColimits C.op)
+    (x : C _⦋0⦌) (k : K _⦋0⦌) :
+    IsPullbackSquare (P.square x ≫ evalAtVertex k C) := by
+  let q := horn22LeftConeIsoSquare.hom ≫ P.square x
+  change IsLimitDiagram (horn22LeftConeIsoSquare.hom ≫ P.square x ≫ evalAtVertex k C)
+  rw [← Category.assoc]
+  exact (isLimitDiagram_functor_iff q (fun a ↦ by
+    obtain ⟨v, hv⟩ := (admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hC)
+      (Λ[2, 2] : SSet.{u}) ((simplicialLeftConeDiagram.app _ ≫ q) ≫ evalAtVertex a C)
+    exact ⟨_, (simplicialOvercategoryVertexEquiv _ v).property,
+      (isInfinityLimit_iff_isLimitDiagram _ _).1 hv⟩)).1 (P.isPullback x) k
+
+/-- Every comparison square of the actual slice family is a pullback. -/
+theorem isPullbackSquare_comparison [C.Quasicategory] (hC : AdmitsFiniteColimits C.op)
+    (x : C _⦋0⦌) (e : Interval ⟶ K) :
+    IsPullbackSquare (comparisonSquare I (P.toSlice.app (op ⦋0⦌) x) e) := by
+  let Q := P.comparisonCube x e
+  have h₀ : IsPullbackSquare (SSet.ι₀ ≫ Q) := by
+    change IsPullbackSquare (lift (𝟙 Square) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
+      P.comparisonCube x e)
+    rw [comparisonCube_at]
+    exact P.isPullbackSquare_eval hC x _
+  have h₁ : IsPullbackSquare (SSet.ι₁ ≫ Q) := by
+    change IsPullbackSquare (lift (𝟙 Square) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫
+      P.comparisonCube x e)
+    rw [comparisonCube_at]
+    exact P.isPullbackSquare_eval hC x _
+  have hb : IsPullbackSquare ((SSet.ι₁ ⊗ₘ 𝟙 Interval) ≫ Q) := by
+    obtain ⟨r, hr⟩ := P.square_right x
+    dsimp only [Q]
+    rw [comparisonCube_side, hr, uncurry_natural_left, uncurry_functorDiagonal,
+      whiskerLeft_snd, whiskerRight_snd_assoc, braiding_hom_snd_assoc]
+    apply isPullbackSquare_of_isEquivalenceEdge_leftCylinderEndpoint
+    · rw [← Category.assoc, leftCylinderEndpoint, lift_fst, SSet.const_comp]
+      exact isEquivalenceEdge_const _
+    · rw [← Category.assoc, leftCylinderEndpoint, lift_fst, SSet.const_comp]
+      exact isEquivalenceEdge_const _
+  have h := UniversalToposSheafMorphisms.isPullbackSquare_cube_top_of_faces Q h₀ h₁ hb
+  dsimp only [Q] at h
+  rw [comparisonCube_side, P.square_left, ← isPullbackSquare_swap, ← Category.assoc,
+    SymmetricCategory.symmetry, Category.id_comp] at h
+  exact h
+
+/-- The constant-product family lands in the full subcategory defined by any selected edges. -/
+def toDiagrams [C.Quasicategory] (hC : AdmitsFiniteColimits C.op)
+    {ι : Type w} (edges : ι → (Interval ⟶ K)) : C ⟶ (diagrams edges I : SSet.{u}) :=
+  Subcomplex.lift P.toSlice (range_le_diagrams_of_vertices edges I P.toSlice fun x ↦
+    hasPullbackComparisons_of_isPullbackSquare edges I _ fun n ↦
+      P.isPullbackSquare_comparison hC x (edges n))
+
+/-- Its underlying slice family is exactly the chosen coherent family. -/
+theorem toDiagrams_ι [C.Quasicategory] (hC : AdmitsFiniteColimits C.op)
+    {ι : Type w} (edges : ι → (Interval ⟶ K)) :
+    P.toDiagrams hC edges ≫ (diagrams edges I).ι = P.toSlice :=
+  Subcomplex.lift_ι _ _
+
+end ConstantProductFamily
 
 end
 

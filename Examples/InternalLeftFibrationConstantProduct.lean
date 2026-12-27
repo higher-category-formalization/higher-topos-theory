@@ -56,3 +56,25 @@ example :
   simp only [Category.assoc] at h
   rw [h, Category.comp_id]
   exact ⟨rfl, moving_endpoints_ne⟩
+
+/-! The moving family lands in the diagram subcategory, with a pullback square on the
+nonidentity edge of the original empty-to-point diagram. -/
+example :
+    let I := functionSpaceVertexEquiv Walking spaces.{0} moving
+    let edges (_ : Unit) := 𝟙 Walking
+    ∃ (P : ConstantProductFamily I) (f : Walking ⟶ (diagrams edges I : SSet.{1})),
+      f ≫ (diagrams edges I).ι = moving ≫ P.toSlice ∧
+      IsPullbackSquare (comparisonSquare I
+        ((f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)).val) (𝟙 Walking)) := by
+  intro I edges
+  obtain ⟨P⟩ := nonempty_constantProductFamily admitsFiniteColimits_op_spaces I
+  let f := moving ≫ P.toDiagrams admitsFiniteColimits_op_spaces edges
+  have hf : f ≫ (diagrams edges I).ι = moving ≫ P.toSlice := by
+    dsimp only [f]
+    rw [Category.assoc, P.toDiagrams_ι]
+  refine ⟨P, f, hf, ?_⟩
+  have h := congrArg (fun a ↦ a.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) hf
+  change (f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)).val =
+    P.toSlice.app (op ⦋0⦌) (moving.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) at h
+  rw [h]
+  exact P.isPullbackSquare_comparison admitsFiniteColimits_op_spaces _ _
