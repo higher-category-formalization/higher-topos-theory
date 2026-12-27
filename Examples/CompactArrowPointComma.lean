@@ -6,16 +6,19 @@ import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
+import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter4.CofinalKanComplex
 import HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.EtaleSliceFibration
 import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
+import HigherToposTheory.Chapter7.CompactCommaFiniteColimits
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.ProductLeftExactInverse
 import HigherToposTheory.Chapter7.ProperGeometricMorphisms
 import HigherToposTheory.Chapter7.SkyscraperSheaves
+import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 
 /-!
 # A moving compact arrow in spaces
@@ -281,6 +284,111 @@ theorem moving_cartesian_slice_evaluation :
   rw [← hEval]
   change (s ≫ E ≫ pullback.fst _ _).app (op ⦋0⦌) y₀ = _
   rw [← Category.assoc, hs, Category.id_comp, ← SSet.yonedaEquiv_comp, hd]
+
+
+def constantTestArrow : Y.Edge A F :=
+  spacesEdgeOfHom (discreteKanFunctor.map (TypeCat.ofHom (fun _ : Fin 4 ↦ (0 : Fin 3))))
+
+private theorem testVertex_ne : overcategoryVertex testArrow ≠ overcategoryVertex constantTestArrow := by
+  intro h
+  have he := congrArg (fun a ↦ (overVertexEdgeStruct F a).edge) h
+  rw [overVertexEdgeStruct_overcategoryVertex, overVertexEdgeStruct_overcategoryVertex] at he
+  have hm := congrArg spacesHom (Edge.ext he : testArrow = constantTestArrow)
+  let f : discreteKan (Fin 4) ⟶ discreteKan (Fin 3) :=
+    discreteKanFunctor.map (TypeCat.ofHom (fun i : Fin 4 ↦ ⟨i.val % 3, Nat.mod_lt _ (by decide)⟩))
+  let g : discreteKan (Fin 4) ⟶ discreteKan (Fin 3) :=
+    discreteKanFunctor.map (TypeCat.ofHom (fun _ : Fin 4 ↦ (0 : Fin 3)))
+  change spacesHom (spacesEdgeOfHom f) = spacesHom (spacesEdgeOfHom g) at hm
+  rw [spacesHom_spacesEdgeOfHom, spacesHom_spacesEdgeOfHom] at hm
+  have h1 := congrArg (fun f : discreteKan (Fin 4) ⟶ discreteKan (Fin 3) ↦
+    f.hom.app (op ⦋0⦌) (1 : Fin 4)) hm
+  change (1 : Fin 3) = 0 at h1
+  exact (by decide : (1 : Fin 3) ≠ 0) h1
+
+abbrev Pair : SSet.{1} := nerve (Discrete (ULift.{1} Bool))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The two-object diagram in the strict fiber over `U` has a coproduct there. Its two
+vertices use different maps from the same compact four-point space to the same target `F`. -/
+theorem moving_fiber_binary_coproduct :
+    let p := compactArrowPointCommaBase Y F
+    let v := SSet.const (X := Δ[0]) U
+    let T := overcategoryVertex testArrow
+    let T' := overcategoryVertex constantTestArrow
+    ∃ (d : Pair ⟶ pullback p v) (c : simplicialRightCone Pair ⟶ pullback p v),
+      T ≠ T' ∧
+      discreteNerveVertex (ULift.{1} Bool) ⟨false⟩ ≫ d ≫ pullback.fst p v ≫
+        compactArrowPointCommaSlice Y F = SSet.const T ∧
+      discreteNerveVertex (ULift.{1} Bool) ⟨true⟩ ≫ d ≫ pullback.fst p v ≫
+        compactArrowPointCommaSlice Y F = SSet.const T' ∧
+      simplicialRightConeDiagram.app _ ≫ c = d ∧ IsColimitDiagram c := by
+  let p := compactArrowPointCommaBase Y F
+  let v := SSet.const (X := Δ[0]) U
+  let T' := overcategoryVertex constantTestArrow
+  let y' : (Δ[0] : SSet.{1}) ⟶ compactArrowPointComma Y F :=
+    pullback.lift yArrow (SSet.const T') (by
+      rw [← Category.assoc, yArrow_ι, Category.assoc, overcategoryArrow_source,
+        SSet.const_comp, SSet.const_comp]
+      rw [simplicialOvercategoryProjection_overcategoryVertex,
+        simplicialOvercategoryProjection_overcategoryVertex])
+  have hy' : y' ≫ p = v := by
+    change y' ≫ p = SSet.const U
+    rw [← y_base]
+    change y' ≫ compactArrowPointCommaArrow Y F ≫ arrowClassTarget L =
+      y ≫ compactArrowPointCommaArrow Y F ≫ arrowClassTarget L
+    rw [← Category.assoc, ← Category.assoc]
+    congr 1
+    exact (pullback.lift_fst _ _ _).trans (pullback.lift_fst _ _ _).symm
+  let l : (Δ[0] : SSet.{1}) ⟶ pullback p v :=
+    pullback.lift y (𝟙 _) (by rw [Category.id_comp]; exact y_base)
+  let r : (Δ[0] : SSet.{1}) ⟶ pullback p v :=
+    pullback.lift y' (𝟙 _) (by rw [Category.id_comp]; exact hy')
+  let d : Pair ⟶ pullback p v := (discreteNerveIsoCoproduct (ULift.{1} Bool)).hom ≫
+    Sigma.desc (fun b : ULift.{1} Bool ↦ if b.down then r else l)
+  have h0 : discreteNerveVertex (ULift.{1} Bool) ⟨false⟩ ≫ d = l := by
+    dsimp only [d]
+    rw [← Category.assoc, discreteNerveVertex_comp_hom, Sigma.ι_comp_desc]
+    simp
+  have h1 : discreteNerveVertex (ULift.{1} Bool) ⟨true⟩ ≫ d = r := by
+    dsimp only [d]
+    rw [← Category.assoc, discreteNerveVertex_comp_hom, Sigma.ι_comp_desc]
+    simp
+  let : Pair.Finite := SSet.finite_of_iso (discreteNerveIsoCoproduct (ULift.{1} Bool)).symm
+  obtain ⟨c, hc, hcol⟩ := admitsFiniteColimits_compactCommaFiber isInfinityTopos_spaces U F Pair d
+  refine ⟨d, c, testVertex_ne, ?_, ?_, hc, hcol⟩
+  · rw [← Category.assoc, ← Category.assoc, h0]
+    dsimp only [l]
+    rw [pullback.lift_fst, y_slice]
+  · rw [← Category.assoc, ← Category.assoc, h1]
+    dsimp only [r]
+    rw [pullback.lift_fst]
+    exact pullback.lift_snd _ _ _
+
+
+/-- In the Cartesian section category over the actual slice at `U`, the two
+sections evaluating to the distinct target maps have a coproduct. -/
+theorem moving_cartesian_section_binary_coproduct :
+    let p := compactArrowPointCommaBase Y F
+    let v := SSet.const (X := Δ[0]) U
+    let S := (cartesianSections (pullback.snd p (sliceProj U)) : SSet.{1})
+    ∃ (e : S ⟶ pullback p v) (d : Pair ⟶ S) (c : simplicialRightCone Pair ⟶ S),
+      trivialKanFibrations e ∧
+      discreteNerveVertex (ULift.{1} Bool) ⟨false⟩ ≫ d ≫ e ≫ pullback.fst p v ≫
+        compactArrowPointCommaSlice Y F = SSet.const (overcategoryVertex testArrow) ∧
+      discreteNerveVertex (ULift.{1} Bool) ⟨true⟩ ≫ d ≫ e ≫ pullback.fst p v ≫
+        compactArrowPointCommaSlice Y F = SSet.const (overcategoryVertex constantTestArrow) ∧
+      simplicialRightConeDiagram.app _ ≫ c = d ∧ IsColimitDiagram c := by
+  obtain ⟨d, _, _, h0, h1, _, _⟩ := moving_fiber_binary_coproduct
+  obtain ⟨e, he, _⟩ := exists_trivialKanFibration_compactCommaCartesianSliceEvaluation
+    isInfinityTopos_spaces U F
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations he
+  let : Pair.Finite := SSet.finite_of_iso (discreteNerveIsoCoproduct (ULift.{1} Bool)).symm
+  obtain ⟨c, hc, hcol⟩ := admitsFiniteColimits_compactCommaCartesianSliceSections
+    isInfinityTopos_spaces U F Pair (d ≫ s)
+  refine ⟨e, d ≫ s, c, he, ?_, ?_, hc, hcol⟩
+  · simpa only [Category.assoc, reassoc_of% hs, Category.id_comp] using h0
+  · simpa only [Category.assoc, reassoc_of% hs, Category.id_comp] using h1
+
 
 end
 
