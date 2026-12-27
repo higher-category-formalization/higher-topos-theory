@@ -45,18 +45,18 @@ private theorem rightFibrations_hom_of_fibrant {S : SSet.{u}} [ModelCategory (Ov
   exact (isRightFibration_iff_rightFibrations _).1
     (isRightFibration_hom_of_contravariantHFibrations t (hF ▸ (fibration_iff t).1 ht))
 
-/-- **HTT Corollary 3.3.1.6.** In the contravariant model over any `S`, the
-actual gap from a strict pullback square of right fibrations to the pullback of
-any fibrant replacement cospan is a weak equivalence, with both original
-projection composites. Strict base change supplies right fibrancy for the
-original pullback projections. -/
-theorem contravariantHomotopyPullback_of_rightFibrations
+/-- An actual pullback square of right fibrations is a contravariant homotopy
+pullback if one leg is a Kan fibration after pullback to each vertex. The
+comparison with a fibrant replacement retains the original projections. -/
+theorem contravariantHomotopyPullback_of_vertexFiberFibrations
     {S : SSet.{u}} [ModelCategory (Over S)]
     (hW : weakEquivalences (Over S) = contravariantHEquivalences S)
     (hF : fibrations (Over S) = contravariantHFibrations S)
     {W X Y Z X' Y' Z' : Over S} {i : W ⟶ X} {j : W ⟶ Y} {p : X ⟶ Z} {q : Y ⟶ Z}
     (sq : IsPullback i.left j.left p.left q.left)
-    (hp : rightFibrations p.left) (hq : rightFibrations q.left) (hZ : rightFibrations Z.hom)
+    (hW₀ : rightFibrations W.hom) (hX : rightFibrations X.hom)
+    (hY : rightFibrations Y.hom) (hZ : rightFibrations Z.hom)
+    (hp : ∀ v : Δ[0] ⟶ S, Fibration ((Over.pullback v ⋙ Over.forget _).map p))
     {p' : X' ⟶ Z'} {q' : Y' ⟶ Z'} [Fibration p'] [Fibration q'] [IsFibrant Z']
     (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
     [WeakEquivalence a] [WeakEquivalence b] [WeakEquivalence c]
@@ -71,10 +71,6 @@ theorem contravariantHomotopyPullback_of_rightFibrations
   have gap_fst : gap ≫ pullback.fst p' q' = i ≫ a := pullback.lift_fst _ _ _
   have gap_snd : gap ≫ pullback.snd p' q' = j ≫ b := pullback.lift_snd _ _ _
   refine ⟨gap_fst, gap_snd, ?_⟩
-  have hX : rightFibrations X.hom := p.w ▸ rightFibrations.comp_mem _ _ hp hZ
-  have hY : rightFibrations Y.hom := q.w ▸ rightFibrations.comp_mem _ _ hq hZ
-  have hW₀ : rightFibrations W.hom :=
-    i.w ▸ rightFibrations.comp_mem _ _ (rightFibrations.of_isPullback sq.flip hq) hX
   let : IsFibrant X' := isFibrant_of_fibration p'
   let : IsFibrant Y' := isFibrant_of_fibration q'
   have hX' := rightFibrations_hom_of_fibrant hF X'
@@ -109,7 +105,7 @@ theorem contravariantHomotopyPullback_of_rightFibrations
       [(F.obj B).KanComplex] : Fibration (F.map f) :=
     fibration_of_isRightFibration_of_kanComplex _
       ((isRightFibration_iff_rightFibrations _).2 (vertexFiberFunctor_rightFibrations v f hf))
-  let : Fibration (F.map p) := fiberFibration p hp
+  let : Fibration (F.map p) := hp v
   let : Fibration (F.map p') := fiberFibration p' hp'
   let : Fibration (pullback.snd (F.map p) (F.map q)) := kanFibration_pullback_snd _ _
   let : Fibration (pullback.snd (F.map p') (F.map q')) := kanFibration_pullback_snd _ _
@@ -131,5 +127,38 @@ theorem contravariantHomotopyPullback_of_rightFibrations
     rw [F.map_comp, src.isoPullback_inv_fst_assoc]
   · simp only [Category.assoc, tgt.isoPullback_inv_snd, pullback.lift_snd, ← F.map_comp, gap_snd]
     rw [F.map_comp, src.isoPullback_inv_snd_assoc]
+
+/-- **HTT Corollary 3.3.1.6.** In the contravariant model over any `S`, the
+actual gap from a strict pullback square of right fibrations to the pullback of
+any fibrant replacement cospan is a weak equivalence, with both original
+projection composites. Strict base change supplies right fibrancy for the
+original pullback projections. -/
+theorem contravariantHomotopyPullback_of_rightFibrations
+    {S : SSet.{u}} [ModelCategory (Over S)]
+    (hW : weakEquivalences (Over S) = contravariantHEquivalences S)
+    (hF : fibrations (Over S) = contravariantHFibrations S)
+    {W X Y Z X' Y' Z' : Over S} {i : W ⟶ X} {j : W ⟶ Y} {p : X ⟶ Z} {q : Y ⟶ Z}
+    (sq : IsPullback i.left j.left p.left q.left)
+    (hp : rightFibrations p.left) (hq : rightFibrations q.left) (hZ : rightFibrations Z.hom)
+    {p' : X' ⟶ Z'} {q' : Y' ⟶ Z'} [Fibration p'] [Fibration q'] [IsFibrant Z']
+    (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
+    [WeakEquivalence a] [WeakEquivalence b] [WeakEquivalence c]
+    (ha : a ≫ p' = p ≫ c) (hb : b ≫ q' = q ≫ c) :
+    let gap := pullback.lift (f := p') (g := q') (i ≫ a) (j ≫ b) (by
+      have comm : i ≫ p = j ≫ q := Over.OverMorphism.ext sq.w
+      rw [Category.assoc, ha, Category.assoc, hb, ← Category.assoc, comm, Category.assoc])
+    gap ≫ pullback.fst p' q' = i ≫ a ∧
+      gap ≫ pullback.snd p' q' = j ≫ b ∧ weakEquivalences (Over S) gap := by
+  have hX : rightFibrations X.hom := p.w ▸ rightFibrations.comp_mem _ _ hp hZ
+  have hY : rightFibrations Y.hom := q.w ▸ rightFibrations.comp_mem _ _ hq hZ
+  have hW₀ : rightFibrations W.hom :=
+    i.w ▸ rightFibrations.comp_mem _ _ (rightFibrations.of_isPullback sq.flip hq) hX
+  have hpf (v : Δ[0] ⟶ S) : Fibration ((Over.pullback v ⋙ Over.forget _).map p) := by
+    let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+    let : ((vertexFiberFunctor v).obj Z).KanComplex :=
+      kanComplex_pullback_of_rightFibrations _ hZ v
+    exact fibration_of_isRightFibration_of_kanComplex _
+      ((isRightFibration_iff_rightFibrations _).2 (vertexFiberFunctor_rightFibrations v p hp))
+  exact contravariantHomotopyPullback_of_vertexFiberFibrations hW hF sq hW₀ hX hY hZ hpf a b c ha hb
 
 end HigherToposTheory

@@ -18,6 +18,11 @@ import all LeanFormalizations.Quasicategories.FilteredUniverse
 import LeanFormalizations.Quasicategories.InitialVertexLeftAnodyne
 import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter5.IndAmbientCones
+import HigherToposTheory.Chapter2.BifibrationFiberwiseEquivalence
+import HigherToposTheory.Chapter2.CovariantSimplicialModel
+import HigherToposTheory.Chapter4.CovariantOvercategoryBaseChange
+import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
+import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 
 /-!
 # Homotopy limits of compact left fibrations
@@ -257,6 +262,99 @@ private theorem hasCardinalLT_uliftFunctor {K : SSet.{u}} {κ : Cardinal.{v}}
 
 variable {J D : Type u} [SmallCategory J] [SmallCategory D]
 
+/-- The coherent cone classified by the relative nerve of a diagram extended
+to an initial index. Its legs come from the same relative nerve as its vertices. -/
+def relativeNerveClassifiedCone {ι : J ⥤ D} {d₀ : D} (hd₀ : IsInitial d₀)
+    (Φ : D ⥤ Over C) :
+    simplicialLeftCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve J)) ⟶
+      (ihom ((SSet.uliftFunctor.{u + 1, u}).obj C)).obj spaces.{u} :=
+  let t : Cone ι := ⟨d₀, { app _j := hd₀.to _, naturality _ _ _ := hd₀.hom_ext _ _ }⟩
+  liftedCone (smallLeftFibrationDiagram (relativeNerveOverProjection Φ)) (nerveLeftCone t)
+
+
+/-- Evaluating the classified cone at an original diagram vertex restricts the
+single relative-nerve classifier to that vertex. -/
+theorem relativeNerveClassifiedCone_base {ι : J ⥤ D} {d₀ : D} (hd₀ : IsInitial d₀)
+    (Φ : D ⥤ Over C) (j : J) :
+    let U := SSet.uliftFunctor.{u + 1, u}
+    let q := relativeNerveClassifiedCone (ι := ι) hd₀ Φ
+    (functionSpaceVertexEquiv _ spaces.{u}).symm
+        ((simplicialLeftConeDiagram.app _ ≫ q).app (op ⦋0⦌) (ULift.up (nerveEquiv.symm j))) =
+      U.map (lift (𝟙 C) (SSet.const (nerveEquiv.symm (ι.obj j)))) ≫
+        smallLeftFibrationDiagram (relativeNerveOverProjection Φ) := by
+  let t : Cone ι := ⟨d₀, { app j := hd₀.to _, naturality _ _ _ := hd₀.hom_ext _ _ }⟩
+  let Q := smallLeftFibrationDiagram (relativeNerveOverProjection Φ)
+  have hr := liftedCone_base Q (nerveLeftCone t) (nerveEquiv.symm j)
+  rw [simplicialLeftConeDiagram_nerveLeftCone] at hr
+  have he : (nerveMap ι).app (op ⦋0⦌) (nerveEquiv.symm j) = nerveEquiv.symm (ι.obj j) := by
+    apply nerveEquiv.injective
+    rfl
+  rw [he] at hr
+  exact hr
+
+/-- Evaluating the classified cone at its apex restricts the same classifier
+to the initial vertex of the right Kan extension. -/
+theorem relativeNerveClassifiedCone_apex {ι : J ⥤ D} {d₀ : D} (hd₀ : IsInitial d₀)
+    (Φ : D ⥤ Over C) :
+    let U := SSet.uliftFunctor.{u + 1, u}
+    let q := relativeNerveClassifiedCone (ι := ι) hd₀ Φ
+    (functionSpaceVertexEquiv _ spaces.{u}).symm
+        (q.app (op ⦋0⦌) (simplicialLeftConeVertex _)) =
+      U.map (lift (𝟙 C) (SSet.const (nerveEquiv.symm d₀))) ≫
+        smallLeftFibrationDiagram (relativeNerveOverProjection Φ) := by
+  let t : Cone ι := ⟨d₀, { app j := hd₀.to _, naturality _ _ _ := hd₀.hom_ext _ _ }⟩
+  exact liftedCone_point _ (nerveLeftCone t) (simplicialLeftConePoint_nerveLeftCone t)
+
+/-- The rank-free limit comparison for the original relative nerve. Its restriction
+to an index vertex classifies the literal value at that vertex. -/
+theorem isLimitDiagram_relativeNerveClassifiedCone
+    {ι : J ⥤ D} [ι.Full] [ι.Faithful] [Mono (nerveMap ι)] {d₀ : D} (hd₀ : IsInitial d₀)
+    {Φ : D ⥤ Over C} {F : J ⥤ Over C} (α : ι ⋙ Φ ⟶ F) [Φ.IsRightKanExtension α]
+    (hF : IsCovariantInjectivelyFibrant F) :
+    IsLimitDiagram (relativeNerveClassifiedCone (ι := ι) hd₀ Φ) := by
+  let p := relativeNerveOverProjection Φ
+  have hp : leftFibrations p := leftFibrations_relativeNerveOverProjection α hF
+  let Q := smallLeftFibrationDiagram p
+  have hQ := smallLeftFibration_classification p hp
+  let t : Cone ι := ⟨d₀, { app j := hd₀.to _, naturality _ _ _ := hd₀.hom_ext _ _ }⟩
+  let c := nerveLeftCone t
+  change IsLimitDiagram (liftedCone Q c)
+  have hcb : simplicialLeftConeDiagram.app _ ≫ c = nerveMap ι :=
+    simplicialLeftConeDiagram_nerveLeftCone t
+  have hcp : simplicialLeftConePoint.app _ ≫ c = SSet.const (nerveEquiv.symm d₀) :=
+    simplicialLeftConePoint_nerveLeftCone t
+  have ha : leftAnodyneExtensions (simplicialLeftConePoint.app _ ≫ c) := by
+    rw [hcp]
+    exact ((isInitial_nerve_iff_nonempty_isInitial _).2 ⟨hd₀⟩).leftAnodyneExtensions_point
+  apply isLimitDiagram_functor_of_pointwise
+  intro x
+  obtain ⟨x, rfl⟩ : ∃ x' : C _⦋0⦌, liftVertex x' = x := ⟨x.down, rfl⟩
+  have h : liftedCone Q c ≫ evalAtVertex (liftVertex x) spaces.{u} =
+      (liftLeftConeIso.{u, u + 1} (nerve J)).inv ≫
+        UL.map (c ≫ lift (stdSimplex.isTerminalObj₀.from _ ≫ SSet.const x) (𝟙 (nerve D))) ≫ Q := by
+    rw [liftedCone, Category.assoc, Category.assoc, liftedFamily_evalAtVertex, Functor.map_comp,
+      Category.assoc]
+  refine (iff_of_eq (congrArg IsLimitDiagram h)).2 ?_
+  refine (isLimitDiagram_classifiedCone_iff hp Q hQ c ha _).2 ?_
+  rw [hcb]
+  exact (geometric_sectionRestriction_iff hp _ _).1
+    (simplicialGeometricWeakEquivalences_of_trivialKanFibrations
+      (trivialKanFibrations_sectionSpaceRestriction_relativeNerveOver α hF (SSet.const x)))
+
+/-- The full classifying family restricts at each index to the actual diagram value. -/
+theorem relativeNerveClassifiedCone_classifies_value
+    {ι : J ⥤ D} {Φ : D ⥤ Over C} {F : J ⥤ Over C} (α : ι ⋙ Φ ⟶ F)
+    [Φ.IsRightKanExtension α] (hF : IsCovariantInjectivelyFibrant F) (d : D) :
+    let U := SSet.uliftFunctor.{u + 1, u}
+    let Q := smallLeftFibrationDiagram (relativeNerveOverProjection Φ)
+    LeftFibrationCovariantZigzag (Over.mk (U.map (Φ.obj d).hom))
+      (Over.mk (pullback.snd pointedSpacesProjection
+        (U.map (lift (𝟙 C) (SSet.const (nerveEquiv.symm d))) ≫ Q))) := by
+  let p := relativeNerveOverProjection Φ
+  have hp : leftFibrations p := leftFibrations_relativeNerveOverProjection α hF
+  exact classified_of_isPullback (isPullback_relativeNerveOverProjection Φ d) hp _
+    (smallLeftFibration_classification p hp)
+
 /-- A right Kan extension of an injectively fibrant diagram of compact left fibrations to a
 category with an initial object has compact value there. -/
 private theorem isKappaCompactLeftFibration_rightKan_initial [UnivLE.{w, u}] {κ : Cardinal.{v}}
@@ -283,25 +381,8 @@ private theorem isKappaCompactLeftFibration_rightKan_initial [UnivLE.{w, u}] {κ
     simplicialLeftConeDiagram_nerveLeftCone t
   have hcp : simplicialLeftConePoint.app _ ≫ c = SSet.const (nerveEquiv.symm d₀) :=
     simplicialLeftConePoint_nerveLeftCone t
-  have hca : leftAnodyneExtensions (simplicialLeftConePoint.app _ ≫ c) := by
-    rw [hcp]
-    exact ((isInitial_nerve_iff_nonempty_isInitial _).2 ⟨hd₀⟩).leftAnodyneExtensions_point
-  have hlim : IsLimitDiagram (liftedCone Q c) := by
-    apply isLimitDiagram_functor_of_pointwise
-    intro x
-    obtain ⟨x, rfl⟩ : ∃ x' : C _⦋0⦌, liftVertex x' = x := ⟨x.down, rfl⟩
-    have h : liftedCone Q c ≫ evalAtVertex (liftVertex x) spaces.{u} =
-        (liftLeftConeIso.{u, u + 1} (nerve J)).inv ≫
-          UL.map (c ≫ lift (stdSimplex.isTerminalObj₀.from _ ≫ SSet.const x) (𝟙 (nerve D))) ≫
-            Q := by
-      rw [liftedCone, Category.assoc, Category.assoc, liftedFamily_evalAtVertex, Functor.map_comp,
-        Category.assoc]
-    refine (iff_of_eq (congrArg IsLimitDiagram h)).2 ?_
-    refine (isLimitDiagram_classifiedCone_iff hp Q hQ c hca _).2 ?_
-    rw [hcb]
-    exact (geometric_sectionRestriction_iff hp _ _).1
-      (simplicialGeometricWeakEquivalences_of_trivialKanFibrations
-        (trivialKanFibrations_sectionSpaceRestriction_relativeNerveOver α hF (SSet.const x)))
+  have hlim : IsLimitDiagram (liftedCone Q c) :=
+    isLimitDiagram_relativeNerveClassifiedCone hd₀ α hF
   let : FunctorToTypes.Small.{u} (UL.obj (nerve J)) := IndAmbient.small_lift.{u, u + 1} _
   have h := IsSmallKappaContinuous.of_isLimitDiagram.{u, v, w}
     (hasSmallKappaFilteredColimits_ulift_iff.2 hC) (hasCardinalLT_uliftFunctor hJ)
@@ -470,6 +551,74 @@ theorem isCovariantHomotopyLimit_iff_isHomotopyLimit [HomotopicalAlgebra.ModelCa
   · rintro ⟨R, hR⟩
     exact ⟨R.diagram, R.hom, (isCovariantInjectivelyFibrant_iff hCof hW _).2 R.fibrant,
       fun j ↦ hW ▸ R.weakEquivalence j, (hw _).2 hR⟩
+
+
+
+private theorem uliftZigzag_of_covariantComparison {A B : Over C} (m : A ⟶ B)
+    (hA : leftFibrations A.hom) (hB : leftFibrations B.hom)
+    (hm : covariantHEquivalences C m) :
+    LeftFibrationCovariantZigzag ((Over.post UL).obj A) ((Over.post UL).obj B) := by
+  have hcat := categoricalEquivalence_of_leftFibration_vertexFibers m.left B.hom m.w
+    ((isLeftFibration_iff_leftFibrations _).2 hA) ((isLeftFibration_iff_leftFibrations _).2 hB)
+    (fun x ↦ by
+      let v : Δ[0] ⟶ C := SSet.const x
+      have hw := (covariantHEquivalences_iff_geometric_vertexFibres m hA hB).1 hm v
+      let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+      let : (pullback A.hom v).KanComplex := kanComplex_pullback_of_leftFibrations _ hA v
+      let : (pullback B.hom v).KanComplex := kanComplex_pullback_of_leftFibrations _ hB v
+      have hw' : simplicialGeometricWeakEquivalences (baseChangeMap m.w v) := hw
+      exact SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
+        ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).2
+          ((geometric_iff_homotopyInverse _).1 hw')))
+  exact Relation.EqvGen.rel _ _ ⟨leftFibrations_uliftFunctor_map hA,
+    leftFibrations_uliftFunctor_map hB, (Over.post UL).map m,
+    covariantHEquivalences_of_sliceUnderlyingCategoricalEquivalence _
+      (categoricalEquivalences_uliftFunctor_map hcat.categoricalEquivalences)⟩
+
+/-- A supplied covariant homotopy limit cone gives a coherent limiting cone of
+classifying presheaves. The original diagram is compared to the classified
+diagram through one natural transformation, and the apex comparison comes
+from the supplied cone. -/
+theorem exists_classifyingCone_of_isCovariantHomotopyLimit
+    {F : J ⥤ Over C} {c : Cone F} (hc : IsCovariantHomotopyLimit c)
+    (hV : ∀ j, leftFibrations (F.obj j).hom) (hA : leftFibrations c.pt.hom) :
+    let U := SSet.uliftFunctor.{u + 1, u}
+    ∃ (G : J ⥤ Over C) (η : F ⟶ G),
+      (∀ j, covariantHEquivalences C (η.app j)) ∧
+      covariantHEquivalences C (limit.lift G ((Cone.postcompose η).obj c)) ∧
+      let ι : J ⥤ WithInitial J := WithInitial.incl
+      let Φ := ι.ran.obj G
+      let q := relativeNerveClassifiedCone (ι := ι) WithInitial.starInitial Φ
+      let Q := smallLeftFibrationDiagram (relativeNerveOverProjection Φ)
+      IsLimitDiagram q ∧
+      (∀ j, LeftFibrationCovariantZigzag (Over.mk (U.map (F.obj j).hom))
+        (Over.mk (pullback.snd pointedSpacesProjection
+          (U.map (lift (𝟙 C) (SSet.const (nerveEquiv.symm (ι.obj j)))) ≫ Q)))) ∧
+      LeftFibrationCovariantZigzag (Over.mk (U.map c.pt.hom))
+        (Over.mk (pullback.snd pointedSpacesProjection
+          (U.map (lift (𝟙 C) (SSet.const (nerveEquiv.symm (WithInitial.star : WithInitial J)))) ≫ Q))) := by
+  obtain ⟨G, η, hG, hη, hlim⟩ := hc
+  let ι : J ⥤ WithInitial J := WithInitial.incl
+  let : ι.Full := inferInstanceAs (WithInitial.incl : J ⥤ WithInitial J).Full
+  let : ι.Faithful := inferInstanceAs (WithInitial.incl : J ⥤ WithInitial J).Faithful
+  let : Mono (nerveMap ι) := mono_nerveMap ι (by intro a b h; injection h)
+  let Φ := ι.ran.obj G
+  let α := ι.ranCounit.app G
+  have hΦ (d : WithInitial J) : leftFibrations (Φ.obj d).hom := leftFibrations.of_isPullback
+    (isPullback_relativeNerveOverProjection Φ d) (leftFibrations_relativeNerveOverProjection α hG)
+  let e := rightKanInitialIso G
+  have hmap : covariantHEquivalences C (limit.lift G ((Cone.postcompose η).obj c) ≫ e.inv) :=
+    covariantHEquivalences_comp hlim (covariantHEquivalences_of_rlp_monomorphisms _ (MorphismProperty.rlp_of_isIso _ _))
+  refine ⟨G, η, hη, hlim, isLimitDiagram_relativeNerveClassifiedCone WithInitial.starInitial α hG,
+    fun j ↦ ?_, ?_⟩
+  · have he : covariantHEquivalences C (η.app j ≫ inv (α.app j)) :=
+      covariantHEquivalences_comp (hη j) (covariantHEquivalences_of_rlp_monomorphisms _ (MorphismProperty.rlp_of_isIso _ _))
+    exact Relation.EqvGen.trans _ _ _
+      (uliftZigzag_of_covariantComparison _ (hV j) (hΦ (ι.obj j)) he)
+      (relativeNerveClassifiedCone_classifies_value α hG (ι.obj j))
+  · exact Relation.EqvGen.trans _ _ _
+      (uliftZigzag_of_covariantComparison _ hA (hΦ WithInitial.star) hmap)
+      (relativeNerveClassifiedCone_classifies_value α hG WithInitial.star)
 
 /-- **HTT Lemma 5.3.4.8 (3).** A `κ`-small homotopy limit of `κ`-compact left fibrations over `C`
 is `κ`-compact. The indexing category `J` is `κ`-small when its nerve has fewer than `κ`
