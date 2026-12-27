@@ -9,6 +9,11 @@ import all HigherToposTheory.Chapter7.CompactArrowPointComma
 import all HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
 import HigherToposTheory.Chapter4.PointedYonedaTransport
 import all HigherToposTheory.Chapter6.NTopoi
+import HigherToposTheory.Chapter3.RightFibrationEquivalenceTests
+import HigherToposTheory.Chapter3.CartesianCategoricalEquivalenceBaseChange
+import HigherToposTheory.Chapter4.DiagramExistenceTransport
+import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
+import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 
 /-!
 # The fixed-target family of compact probe arrows
@@ -144,6 +149,69 @@ theorem exists_compactProbeArrowFamilyMap
   have hright := IntervalCorrespondence.isRightFibration_fixedTargetSource v
   refine ⟨c, b, hc, hb, rightFibrations.pullback_snd _ _ ((isRightFibration_iff_rightFibrations _).1 hright), ?_⟩
   exact ⟨Over.homMk u hu, hu⟩
+
+/-- Homotopic probes into a right fibration give coherently equivalent
+pullbacks over the original parameter. The comparison passes through the
+right fibration over the full coherent cylinder. -/
+theorem exists_rightFibrationPullbackComparison_of_areHomotopic
+    {K Y E : SSet.{v}} [Y.Quasicategory] {p : E ⟶ Y} (hp : rightFibrations p)
+    {f g : K ⟶ Y} (h : AreHomotopic f g) :
+    let P := Over.mk (pullback.snd p f)
+    let Q := Over.mk (pullback.snd p g)
+    ∃ m : P ⟶ Q, RightFibrationPointwiseEquivalence m := by
+  intro P Q
+  let J := SSet.coherentIso.{v}
+  obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq
+    ((areHomotopic_iff_functionSpaceIsoClass_eq f g).1 h)
+  let v := pullback.snd p H
+  let R := Over.mk (v ≫ fst K J)
+  have hV : rightFibrations v := rightFibrations.pullback_snd _ _ hp
+  have hF : rightFibrations (fst K J) := by
+    have hJ : IsRightFibration (terminal.from J) := by
+      intro n i hi
+      exact SSet.coherentIso.rlp_terminal_from (horn (n + 1) i).ι inferInstance
+    have hpb := IsPullback.of_isLimit_binaryFan_of_isTerminal
+      (tensorProductIsBinaryProduct K J) terminalIsTerminal
+    exact rightFibrations.of_isPullback hpb.flip ((isRightFibration_iff_rightFibrations _).1 hJ)
+  have hR : rightFibrations R.hom := rightFibrations.comp_mem _ _ hV hF
+  have hCart := ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge v).1
+    ((isRightFibration_iff_rightFibrations v).2 hV)).1
+  have endMap (x : J _⦋0⦌) (a : K ⟶ Y) (hx : lift (𝟙 K) (SSet.const x) ≫ H = a) :
+      ∃ i : Over.mk (pullback.snd p a) ⟶ R, RightFibrationPointwiseEquivalence i := by
+    let j := lift (𝟙 K) (SSet.const x)
+    let I := pullbackLeftPullbackSndIso p H j ≪≫ pullback.congrHom rfl hx
+    let i := I.inv ≫ pullback.fst v j
+    have hI : I.hom ≫ pullback.snd p a = pullback.snd v j := by
+      have hcongr {l l' : K ⟶ Y} (h : l = l') :
+          (pullback.congrHom (f₁ := p) rfl h).hom ≫ pullback.snd p l' = pullback.snd p l := by
+        subst l'
+        simp [pullback.congrHom]
+      rw [Iso.trans_hom, Category.assoc, hcongr, pullbackLeftPullbackSndIso_hom_snd]
+    have hi : i ≫ R.hom = pullback.snd p a := by
+      change (I.inv ≫ pullback.fst v j) ≫ v ≫ fst K J = _
+      rw [Category.assoc, pullback.condition_assoc, lift_fst, Category.comp_id, ← hI, Iso.inv_hom_id_assoc]
+    have hIeq : categoricalEquivalences (pullback.fst v j) :=
+      (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).1
+        (hCart.isCategoricalEquivalence_pullback_fst
+          ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
+            (coherentIso.categoricalEquivalence_cylinder_endpoint K x)))
+    let m : Over.mk (pullback.snd p a) ⟶ R := Over.homMk i hi
+    refine ⟨m, (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence m
+      (rightFibrations.pullback_snd _ _ hp) hR).2 ?_⟩
+    exact (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
+      (categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso _) hIeq)
+  obtain ⟨i, hi⟩ := endMap SSet.coherentIso.x₀ f h₀
+  obtain ⟨j, hj⟩ := endMap SSet.coherentIso.x₁ g h₁
+  have hP : rightFibrations P.hom := rightFibrations.pullback_snd _ _ hp
+  have hQ : rightFibrations Q.hom := rightFibrations.pullback_snd _ _ hp
+  obtain ⟨k, hjk, hkj⟩ := ((rightFibrationPointwiseEquivalence_tfae j hQ hR).out 1 2).1 hj
+  have hk : RightFibrationPointwiseEquivalence k :=
+    ((rightFibrationPointwiseEquivalence_tfae k hR hQ).out 1 2).2 (show HasSimplicialHomotopyInverseOver k from ⟨j, hkj, hjk⟩)
+  refine ⟨i ≫ k, (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hP hQ).2 ?_⟩
+  have hi' := (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hP hR).1 hi
+  have hk' := (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hR hQ).1 hk
+  rw [SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences] at hi' hk' ⊢
+  exact categoricalEquivalences.comp_mem _ _ hi' hk'
 
 
 end
