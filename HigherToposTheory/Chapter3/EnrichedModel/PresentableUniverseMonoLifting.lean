@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.EffectiveUnionLifting
 public import HigherToposTheory.Chapter3.EnrichedModel.PresentableUniverseSubobjects
 public import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreModelComparison
+public import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreMonoFactorization
 public import HigherToposTheory.Chapter3.EnrichedModel.CompatibleEnlargementCoreConstruction
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
@@ -91,11 +92,8 @@ variable [HasPushouts D] [HasBinaryProducts C]
   [(monomorphisms D).IsStableUnderFilteredColimits.{max (w + 1) v, max (w + 1) v}]
   [PreservesLimitsOfShape (Discrete WalkingPair) J]
 
-/-- The actual image model satisfies the monomorphism clause of (A2) when maps
-out of old objects have regular image factorizations, unions are effective, and
-filtered colimits of monomorphisms are monomorphisms. The source mono axiom
-is used only on the small intersection attached at each extension step. -/
-theorem imageModelStructure_monomorphisms_le_cofibrations_of_effectiveUnions
+omit [HasBinaryProducts C] [PreservesLimitsOfShape (Discrete WalkingPair) J] in
+private theorem imageModelStructure_monomorphisms_le_cofibrations_of_old_image_coverage
     [ModelCategory C] (κ : Cardinal.{w}) [Fact κ.IsRegular] (hκ : ρ ≤ κ)
     (G : Bool → MorphismProperty C) (hG : ∀ b, Small.{w} (G b).toSet)
     (hleft : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.left κ)
@@ -104,7 +102,7 @@ theorem imageModelStructure_monomorphisms_le_cofibrations_of_effectiveUnions
     (hSource : monomorphisms C ≤ cofibrations C)
     (hImage : ∀ (X : C) {Y : D} (f : (J).obj X ⟶ Y),
       ∃ (Z : D) (e : (J).obj X ⟶ Z) (m : Z ⟶ Y),
-      IsRegularEpi e ∧ Mono m ∧ e ≫ m = f)
+      (J).essImage Z ∧ Mono m ∧ e ≫ m = f)
     (hUnion : ∀ {U V W : D} (f : U ⟶ W) (g : V ⟶ W) [Mono f] [Mono g],
       Mono (pushout.desc f g pullback.condition)) :
     letI : IsLocallyPresentable.{w} C := ⟨⟨ρ, inferInstance, inferInstance⟩⟩
@@ -133,15 +131,64 @@ theorem imageModelStructure_monomorphisms_le_cofibrations_of_effectiveUnions
       (fun hIso ↦ hS ((Subobject.isIso_arrow_iff_eq_top S).1 hIso))
     obtain ⟨a, rfl⟩ := (ObjectProperty.ofObj_iff _ _).1 hX
     obtain ⟨Z, e, m, he, hm, fac⟩ := hImage ((inclusion C ρ).obj a) f
-    let : IsRegularEpi e := he
     let : Mono m := hm
-    refine ⟨Z, m, hm, mem_essImage_of_regularEpi_from_image C ρ e, fun hle ↦ ?_⟩
+    refine ⟨Z, m, hm, he, fun hle ↦ ?_⟩
     exact hf (e ≫ Subobject.ofMkLE m S hle) (by rw [Category.assoc, Subobject.ofMkLE_arrow, fac])
   · intro X Y m hm hY
     obtain ⟨X₀, Y₀, m₀, hm₀, ⟨e⟩⟩ := exists_mono_arrowIso_of_mem_essImage C ρ m hY
     have hc : cofibrations D ((J).map m₀) :=
       (h.imageModelStructure_map_iff κ hκ G hG hleft hright hI hJ m₀).2.1.2 (hSource m₀ hm₀)
     exact hasLiftingProperty_of_wfs _ _ (((cofibrations D).arrow_mk_iso_iff e).1 hc) hp
+
+omit [HasBinaryProducts C] [PreservesLimitsOfShape (Discrete WalkingPair) J] in
+/-- The actual image model satisfies the monomorphism clause of (A2) when unions
+are effective, filtered colimits preserve monomorphisms, and source monomorphisms
+are cofibrations. The old-image factorization is supplied by the shared core. -/
+theorem imageModelStructure_monomorphisms_le_cofibrations_of_effectiveUnions_of_core
+    [ModelCategory C] (κ : Cardinal.{w}) [Fact κ.IsRegular] (hκ : ρ ≤ κ)
+    (G : Bool → MorphismProperty C) (hG : ∀ b, Small.{w} (G b).toSet)
+    (hleft : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.left κ)
+    (hright : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.right κ)
+    (hI : (G true).rlp = trivialFibrations C) (hJ : (G false).rlp = fibrations C)
+    (hSource : monomorphisms C ≤ cofibrations C)
+    (hUnion : ∀ {U V W : D} (f : U ⟶ W) (g : V ⟶ W) [Mono f] [Mono g],
+      Mono (pushout.desc f g pullback.condition)) :
+    letI : IsLocallyPresentable.{w} C := ⟨⟨ρ, inferInstance, inferInstance⟩⟩
+    letI := (sharedSmallCore.{w, v} C ρ).imageModelStructure κ hκ G hG hleft hright hI hJ
+    monomorphisms D ≤ cofibrations D := by
+  let : IsLocallyPresentable.{w} C := ⟨⟨ρ, inferInstance, inferInstance⟩⟩
+  refine imageModelStructure_monomorphisms_le_cofibrations_of_old_image_coverage C ρ κ hκ
+    G hG hleft hright hI hJ hSource ?_ hUnion
+  intro X Y f
+  obtain ⟨Z, e, m, hZ, _, hm, fac⟩ :=
+    (sharedSmallCore.{w, v} C ρ).exists_strongEpi_mono_factorization_of_mem_essImage f
+      ⟨X, ⟨Iso.refl _⟩⟩
+  exact ⟨Z, e, m, hZ, hm, fac⟩
+
+/-- The actual image model satisfies the monomorphism clause of (A2) when maps
+out of old objects have regular image factorizations, unions are effective, and
+filtered colimits of monomorphisms are monomorphisms. -/
+theorem imageModelStructure_monomorphisms_le_cofibrations_of_effectiveUnions
+    [ModelCategory C] (κ : Cardinal.{w}) [Fact κ.IsRegular] (hκ : ρ ≤ κ)
+    (G : Bool → MorphismProperty C) (hG : ∀ b, Small.{w} (G b).toSet)
+    (hleft : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.left κ)
+    (hright : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.right κ)
+    (hI : (G true).rlp = trivialFibrations C) (hJ : (G false).rlp = fibrations C)
+    (hSource : monomorphisms C ≤ cofibrations C)
+    (hImage : ∀ (X : C) {Y : D} (f : (J).obj X ⟶ Y),
+      ∃ (Z : D) (e : (J).obj X ⟶ Z) (m : Z ⟶ Y),
+      IsRegularEpi e ∧ Mono m ∧ e ≫ m = f)
+    (hUnion : ∀ {U V W : D} (f : U ⟶ W) (g : V ⟶ W) [Mono f] [Mono g],
+      Mono (pushout.desc f g pullback.condition)) :
+    letI : IsLocallyPresentable.{w} C := ⟨⟨ρ, inferInstance, inferInstance⟩⟩
+    letI := (sharedSmallCore.{w, v} C ρ).imageModelStructure κ hκ G hG hleft hright hI hJ
+    monomorphisms D ≤ cofibrations D := by
+  refine imageModelStructure_monomorphisms_le_cofibrations_of_old_image_coverage C ρ κ hκ
+    G hG hleft hright hI hJ hSource ?_ hUnion
+  intro X Y f
+  obtain ⟨Z, e, m, he, hm, fac⟩ := hImage X f
+  let : IsRegularEpi e := he
+  exact ⟨Z, e, m, mem_essImage_of_regularEpi_from_image C ρ e, hm, fac⟩
 
 end
 
