@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter7.CompactArrowCommaProbeComparison
+public import HigherToposTheory.Chapter7.ProductLeftExactInverse
 import all HigherToposTheory.Chapter7.CompactArrowCommaProbeComparison
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import all HigherToposTheory.Chapter4.PointedYonedaTransport
@@ -17,7 +18,7 @@ import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 import all HigherToposTheory.Chapter5.DiagramSliceMateTransport
 import all HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
-public import HigherToposTheory.Chapter7.ProductLeftExactInverse
+import all HigherToposTheory.Chapter6.NTopoi
 
 /-!
 # The native probe prism of an endpoint family
@@ -490,6 +491,133 @@ theorem areHomotopic_productApex_of_probeSquares
 
 
 end
+
+private theorem probeTerminalLeg_endpoints {K : SSet.{v}} :
+    SSet.ι₀ ≫ (SSet.ι₁ ▷ (Δ[1] : SSet.{v})) = (SSet.ι₁ : K ⟶ K ⊗ Δ[1]) ≫ SSet.ι₀ ∧
+    SSet.ι₁ ≫ (SSet.ι₁ ▷ (Δ[1] : SSet.{v})) = (SSet.ι₁ : K ⟶ K ⊗ Δ[1]) ≫ SSet.ι₁ ∧
+    SSet.ι₀ ≫ diagonalSquareFamily K = (SSet.ι₀ : K ⟶ K ⊗ Δ[1]) ≫ SSet.ι₀ ∧
+    SSet.ι₁ ≫ diagonalSquareFamily K = (SSet.ι₁ : K ⟶ K ⊗ Δ[1]) ≫ SSet.ι₁ := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    apply SSet.hom_ext <;> intro n <;> apply ConcreteCategory.hom_ext <;> intro x <;> rfl
+
+private theorem horizontalArrowDiagram_probeArrowSquare {K Y : SSet.{v}}
+    (a : K ⟶ (ihom (Δ[1] : SSet.{v})).obj Y) :
+    horizontalArrowDiagram (probeArrowSquare a) = a := by
+  apply uncurry_injective
+  rw [horizontalArrowDiagram, uncurry_curry, probeArrowSquare, ← Category.assoc,
+    SymmetricCategory.symmetry, Category.id_comp]
+
+/-- For the actual compact source, the canonical coCartesian transport
+has the native product test as its terminal source. Both inputs of the
+product are recovered from the corresponding literal legs. -/
+theorem exists_compactProbeProductReadback
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    (F W : Y _⦋0⦌) (r : Y ⟶ sliceOver F)
+    (ε : SSet.Homotopy (r ≫ sliceProj F) (𝟙 Y)) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaEval F = horizontalArrowDiagram ε.h)
+    (hs : σ ≫ arrowPointCommaSlice F = r) (hb : σ ≫ arrowPointCommaBase F = 𝟙 Y)
+    (hCartσ : ∀ u : (Δ[1] : SSet.{v + 1}) ⟶ Y,
+      IsCartesianEdge (arrowEndpoint Y 1) (u ≫ σ ≫ arrowPointCommaEval F))
+    (J : compactArrowPointComma Y F ⟶ pullback (arrowEndpoint (sliceOver F) 1) r)
+    (hJ : J ≫ pullback.snd (arrowEndpoint (sliceOver F) 1) r = compactArrowPointCommaBase Y F)
+    (hCartJ : ∀ e : (Δ[1] : SSet.{v + 1}) ⟶ compactArrowPointComma Y F,
+      IsCartesianEdge (compactArrowPointCommaBase Y F) e →
+        IsCartesianEdge (pullback.snd (arrowEndpoint (sliceOver F) 1) r) (e ≫ J))
+    (s : Over.mk (sliceProj W) ⟶ Over.mk (compactArrowCommaCoreBase F)) :
+    let K := sliceOver W
+    let T := (r ≫ sliceProj F).app (op ⦋0⦌) W
+    let b := SSet.const (X := (Δ[0] : SSet.{v + 1})) T
+    let Z := sliceOver T
+    let I := (Δ[1] : SSet.{v + 1})
+    let i := (cartesianEdgeSubcomplex (compactArrowPointCommaBase Y F)).ι
+    let G := J ≫ pullback.fst (arrowEndpoint (sliceOver F) 1) r ≫ (ihom I).map (sliceProj F)
+    let P := pointOvercategoryArrowPrism W ≫ r ≫ sliceProj F
+    let e := SSet.yonedaEquiv.symm (homEdge ε W).edge
+    ∀ (k : SlicePullback b (SSet.const W) e)
+      {B : Z ⊗ Z ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj Z}, IsBinaryProductFamily B →
+      ∃ (S : K ⊗ I ⟶ (ihom I).obj Y) (a₀ : Z _⦋0⦌) (D : K ⟶ Z)
+        (a : K ⟶ fixedTargetArrowFiber b),
+        S ≫ arrowEndpoint Y 1 = P ∧ SSet.ι₀ ≫ S = s.left ≫ i ≫ G ∧
+        (∀ x : K _⦋0⦌, IsCocartesianEdge (arrowEndpoint Y 1) (IntervalCorrespondence.intervalEdge x ≫ S)) ∧
+        a ≫ pullback.fst (arrowEndpoint Y 1) b = SSet.ι₁ ≫ S ∧
+        SSet.const (X := K) a₀ ≫ overcategoryArrow b = SSet.const ((s.left ≫ i ≫ G).app (op ⦋0⦌) (sliceOne W)) ∧
+        AreHomotopic a (D ≫ overcategoryToFixedTargetArrowFiber b) ∧
+        AreHomotopic (lift (SSet.const (X := K) a₀) k.functor ≫ productApex B) D := by
+  intro K T b Z I i G P e k B hB
+  have hT : SSet.ι₁ ≫ P = SSet.const T := by
+    dsimp only [P]
+    rw [← Category.assoc SSet.ι₁, pointOvercategoryArrowPrism_one, SSet.const_comp]
+  obtain ⟨H, hH, hHC⟩ := exists_compactEndpointChart_probeCylinder hY r J hJ hCartJ s
+  obtain ⟨S, Q, hS, hS₀, hSC, hQ, hQ₁, hQprod, hE, hU, hD⟩ :=
+    exists_actualProbeProductSquare H.h hHC T (by rw [hH, hT])
+  let l := (SSet.ι₁ ▷ I) ≫ Q
+  let u := SSet.ι₁ ≫ Q
+  let d := diagonalSquareFamily K ≫ Q
+  let F' := overcategoryToFixedTargetArrowFiber b
+  let p := arrowEndpoint Y 1
+  let : Z.Quasicategory := quasicategory_simplicialOvercategory _
+  obtain ⟨hl₀, hl₁, hd₀, hd₁⟩ := probeTerminalLeg_endpoints (K := K)
+  have hlend : SSet.ι₁ ≫ l = SSet.const (sliceOne T) := by
+    rw [← Category.assoc, hl₁, Category.assoc, hQ₁]
+  have hdend : SSet.ι₁ ≫ d = SSet.const (sliceOne T) := by
+    rw [← Category.assoc, hd₁, Category.assoc, hQ₁]
+  have hwBase : SSet.ι₁ ≫ S ≫ p = SSet.const T := by rw [hS, hH, hT]
+  let a : K ⟶ fixedTargetArrowFiber b := pullback.lift (SSet.ι₁ ≫ S)
+    (stdSimplex.isTerminalObj₀.from K) (by rw [Category.assoc, hwBase, SSet.comp_const])
+  have ha : a ≫ pullback.fst p b = SSet.ι₁ ≫ S := pullback.lift_fst _ _ _
+  have hDchart : AreHomotopic a (SSet.ι₀ ≫ d ≫ F') := by
+    apply areHomotopic_probeChartOfTerminalCylinder T d hdend a
+    change a ≫ pullback.fst p b = horizontalArrowDiagram (diagonalSquareFamily K ≫ Q ≫ sliceProj T)
+    rw [ha]
+    exact (horizontalArrowDiagram_probeArrowSquare _).symm.trans
+      (congrArg horizontalArrowDiagram hD.symm)
+  obtain ⟨g, hg, hgP⟩ := exists_targetCounitProbePullbackComparison hY F W r ε σ hσ hs hb hCartσ k
+  have huChart : AreHomotopic g (SSet.ι₀ ≫ u ≫ F') := by
+    apply areHomotopic_probeChartOfTerminalCylinder T u hQ₁ g
+    change g ≫ pullback.fst p b = horizontalArrowDiagram (SSet.ι₁ ≫ Q ≫ sliceProj T)
+    rw [hg, hU, hH, ← pointOvercategoryArrowPrism_postcomp, horizontalArrowDiagram_probeArrowSquare]
+  have hu₀ : AreHomotopic k.functor (SSet.ι₀ ≫ u) := by
+    apply DiagramSliceAdjunction.areHomotopic_cancel_equivalence F'
+      (categoricalEquivalences_overcategoryToFixedTargetArrowFiber b)
+    exact hgP.symm.trans huChart
+  let w := (s.left ≫ i ≫ G).app (op ⦋0⦌) (sliceOne W)
+  have hwp : p.app (op ⦋0⦌) w = T := by
+    have h : SSet.const (X := K) w ≫ p = SSet.const T := by
+      rw [← H.h₁, Category.assoc, hH, hT]
+    rw [SSet.const_comp] at h
+    have he := congrArg (fun f ↦ SSet.yonedaEquiv ((SSet.const (X := Δ[0]) (sliceOne W)) ≫ f)) h
+    simpa only [SSet.comp_const, SSet.yonedaEquiv_const] using he
+  let w₀ := strictFiberVertex p w hwp
+  have hw₀ : (pullback.fst p b).app (op ⦋0⦌) w₀ = w := strictFiberVertex_fst p w hwp
+  have hh : (pullback.fst p b ≫ p).app (op ⦋0⦌) w₀ = T := by
+    change p.app (op ⦋0⦌) ((pullback.fst p b).app (op ⦋0⦌) w₀) = T
+    rw [hw₀, hwp]
+  let a₀ := arrowVertexInSliceOfEq ((pullback.fst p b).app (op ⦋0⦌) w₀) hh
+  have hw₁ : F'.app (op ⦋0⦌) a₀ = w₀ := overcategoryToFixedTargetArrowFiber_readback_vertex T w₀ hh
+  have ha₀ : SSet.const (X := K) a₀ ≫ overcategoryArrow b = SSet.const w := by
+    change SSet.const (X := K) a₀ ≫ F' ≫ pullback.fst p b = _
+    rw [← Category.assoc, SSet.const_comp, hw₁, SSet.const_comp, hw₀]
+  have hlChart : AreHomotopic (SSet.const (X := K) a₀ ≫ F') (SSet.ι₀ ≫ l ≫ F') := by
+    apply areHomotopic_probeChartOfTerminalCylinder T l hlend
+    change SSet.const (X := K) a₀ ≫ F' ≫ pullback.fst p b =
+      horizontalArrowDiagram ((SSet.ι₁ ▷ I) ≫ Q ≫ sliceProj T)
+    rw [ha₀, hE, horizontalArrowDiagram_probeArrowSquare, H.h₁]
+  have hl₀' : AreHomotopic (SSet.const (X := K) a₀) (SSet.ι₀ ≫ l) :=
+    DiagramSliceAdjunction.areHomotopic_cancel_equivalence F'
+      (categoricalEquivalences_overcategoryToFixedTargetArrowFiber b) hlChart
+  have hProd := areHomotopic_productApex_of_probeSquares hB Q hQprod
+  have hLegs : AreHomotopic (lift (SSet.const (X := K) a₀) k.functor)
+      (lift (SSet.ι₁ ≫ SSet.ι₀ ≫ Q) (SSet.ι₀ ≫ SSet.ι₁ ≫ Q)) := by
+    have hh := AreHomotopic.lift hl₀' hu₀
+    change AreHomotopic _ (lift (SSet.ι₀ ≫ (SSet.ι₁ ▷ I) ≫ Q) (SSet.ι₀ ≫ SSet.ι₁ ≫ Q)) at hh
+    rw [← Category.assoc SSet.ι₀, hl₀, Category.assoc] at hh
+    exact hh
+  have hFix : SSet.ι₀ ≫ d = SSet.ι₀ ≫ SSet.ι₀ ≫ Q := by rw [← Category.assoc, hd₀, Category.assoc]
+  refine ⟨S, a₀, SSet.ι₀ ≫ d, a, hS.trans hH, hS₀.trans H.h₀, hSC, ha, ha₀, ?_, ?_⟩
+  · simpa only [Category.assoc] using hDchart
+  · rw [hFix]
+    exact (hLegs.comp_right _).trans hProd
+
 
 end
 end HigherToposTheory
