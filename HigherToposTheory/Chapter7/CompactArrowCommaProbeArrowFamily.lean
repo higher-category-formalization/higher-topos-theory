@@ -15,6 +15,10 @@ import HigherToposTheory.Chapter4.DiagramExistenceTransport
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
+import HigherToposTheory.Chapter2.InnerFibrationsJoyal
+import HigherToposTheory.Chapter5.AdjointFunctorCategories.RelativeOuterHorn
+import all HigherToposTheory.Chapter7.PullbackSquareFibres
+import all LeanFormalizations.Quasicategories.LastOuterHornFilling
 
 /-!
 # The fixed-target family of compact probe arrows
@@ -295,6 +299,125 @@ theorem exists_nativeProbeArrowFamilyComparison
   have hu' := (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hR hQ).1 hu
   rw [SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences] at hi' hu' ⊢
   exact categoricalEquivalences.comp_mem _ _ hi' hu'
+
+
+/-- A relative inner triangle whose two short cylinders and their partial
+filler are prescribed over a fixed base cylinder. -/
+theorem exists_relativeProbeInnerTriangle {A K E B : SSet.{v}} {p : E ⟶ B}
+    [InnerFibration p] (i : A ⟶ K) [Mono i]
+    (F G : K ⊗ (Δ[1] : SSet.{v}) ⟶ E) (T : K ⊗ (Δ[2] : SSet.{v}) ⟶ B)
+    (V : A ⊗ (Δ[2] : SSet.{v}) ⟶ E)
+    (hJoin : K ◁ stdSimplex.δ (0 : Fin 2) ≫ F = K ◁ stdSimplex.δ (1 : Fin 2) ≫ G)
+    (hF : F ≫ p = K ◁ stdSimplex.δ (2 : Fin 3) ≫ T)
+    (hG : G ≫ p = K ◁ stdSimplex.δ (0 : Fin 3) ≫ T)
+    (hV : V ≫ p = (i ▷ (Δ[2] : SSet.{v})) ≫ T)
+    (hVF : A ◁ stdSimplex.δ (2 : Fin 3) ≫ V = (i ▷ (Δ[1] : SSet.{v})) ≫ F)
+    (hVG : A ◁ stdSimplex.δ (0 : Fin 3) ≫ V = (i ▷ (Δ[1] : SSet.{v})) ≫ G) :
+    ∃ U : K ⊗ (Δ[2] : SSet.{v}) ⟶ E, U ≫ p = T ∧
+      K ◁ stdSimplex.δ (2 : Fin 3) ≫ U = F ∧ K ◁ stdSimplex.δ (0 : Fin 3) ≫ U = G ∧
+      (i ▷ (Δ[2] : SSet.{v})) ≫ U = V := by
+  let Q := Functor.PullbackObjObj.ofHasPullback internalHom i p
+  let q : (ihom K).obj E ⟶ Q.pt := Q.π
+  let f₁ : Q.pt ⟶ (ihom A).obj E := Q.fst
+  let f₂ : Q.pt ⟶ (ihom K).obj B := Q.snd
+  have hq₁ : q ≫ f₁ = (pre i).app E := Q.π_fst
+  have hq₂ : q ≫ f₂ = (ihom K).map p := Q.π_snd
+  let : InnerFibration q := innerFibration_pullbackObjObjπ Q
+  have hb : curry V ≫ (ihom A).map p = curry T ≫ (pre i).app B := by
+    apply uncurry_injective
+    rw [uncurry_natural_right, uncurry_pre_app, uncurry_curry, uncurry_curry, hV]
+  let b : (Δ[2] : SSet.{v}) ⟶ Q.pt := pullback.lift (curry V) (curry T) hb
+  have hb₁ : b ≫ f₁ = curry V := pullback.lift_fst _ _ _
+  have hb₂ : b ≫ f₂ = curry T := pullback.lift_snd _ _ _
+  have hj : stdSimplex.δ (0 : Fin 2) ≫ curry F = stdSimplex.δ (1 : Fin 2) ≫ curry G := by
+    apply uncurry_injective
+    rw [uncurry_natural_left, uncurry_natural_left, uncurry_curry, uncurry_curry, hJoin]
+  let face (k : Fin 3) (D : K ⊗ (Δ[1] : SSet.{v}) ⟶ E)
+      (hD : D ≫ p = K ◁ stdSimplex.δ k ≫ T)
+      (hVD : A ◁ stdSimplex.δ k ≫ V = (i ▷ (Δ[1] : SSet.{v})) ≫ D) :
+      stdSimplex.δ k ≫ b = curry D ≫ q := by
+    apply Q.isPullback.hom_ext
+    · change (stdSimplex.δ k ≫ b) ≫ f₁ = (curry D ≫ q) ≫ f₁
+      rw [Category.assoc, Category.assoc, hb₁, hq₁]
+      apply uncurry_injective
+      rw [uncurry_natural_left, uncurry_pre_app, uncurry_curry, uncurry_curry, hVD]
+    · change (stdSimplex.δ k ≫ b) ≫ f₂ = (curry D ≫ q) ≫ f₂
+      rw [Category.assoc, Category.assoc, hb₂, hq₂]
+      apply uncurry_injective
+      rw [uncurry_natural_left, uncurry_natural_right, uncurry_curry, uncurry_curry, hD]
+  obtain ⟨D, hD₂, hD₀, hDq⟩ := exists_triangle_of_innerFibration q hj b
+    (face _ F hF hVF) (face _ G hG hVG)
+  have hD₁ : D ≫ (pre i).app E = curry V := by
+    rw [← hq₁, ← Category.assoc, hDq, hb₁]
+  have hDp : D ≫ (ihom K).map p = curry T := by
+    rw [← hq₂, ← Category.assoc, hDq, hb₂]
+  refine ⟨uncurry D, ?_, ?_, ?_, ?_⟩
+  · rw [← uncurry_natural_right, hDp, uncurry_curry]
+  · rw [← uncurry_natural_left, hD₂, uncurry_curry]
+  · rw [← uncurry_natural_left, hD₀, uncurry_curry]
+  · rw [← uncurry_pre_app, hD₁, uncurry_curry]
+
+/-- A relative last triangle whose long side and Cartesian final side
+are prescribed, with the supplied partial triangle retained. -/
+theorem exists_relativeProbeLastOuterTriangle {A K E B : SSet.{v}} {p : E ⟶ B}
+    (hp : IsCartesianFibration p) (i : A ⟶ K) [Mono i]
+    (F G : K ⊗ (Δ[1] : SSet.{v}) ⟶ E) (T : K ⊗ (Δ[2] : SSet.{v}) ⟶ B)
+    (V : A ⊗ (Δ[2] : SSet.{v}) ⟶ E)
+    (he : ∀ x : K _⦋0⦌, IsCartesianEdge p (IntervalCorrespondence.intervalEdge x ≫ G))
+    (hJoin : K ◁ stdSimplex.δ (0 : Fin 2) ≫ F = K ◁ stdSimplex.δ (0 : Fin 2) ≫ G)
+    (hF : F ≫ p = K ◁ stdSimplex.δ (1 : Fin 3) ≫ T)
+    (hG : G ≫ p = K ◁ stdSimplex.δ (0 : Fin 3) ≫ T)
+    (hV : V ≫ p = (i ▷ (Δ[2] : SSet.{v})) ≫ T)
+    (hVF : A ◁ stdSimplex.δ (1 : Fin 3) ≫ V = (i ▷ (Δ[1] : SSet.{v})) ≫ F)
+    (hVG : A ◁ stdSimplex.δ (0 : Fin 3) ≫ V = (i ▷ (Δ[1] : SSet.{v})) ≫ G) :
+    ∃ U : K ⊗ (Δ[2] : SSet.{v}) ⟶ E, U ≫ p = T ∧
+      K ◁ stdSimplex.δ (1 : Fin 3) ≫ U = F ∧ K ◁ stdSimplex.δ (0 : Fin 3) ≫ U = G ∧
+      (i ▷ (Δ[2] : SSet.{v})) ≫ U = V := by
+  let H := horn₂₂.isPushout.{v}
+  let j := (horn 2 (2 : Fin 3)).ι
+  have hι₁ : horn₂₂.ι₀₂.{v} ≫ j = stdSimplex.δ (1 : Fin 3) := by simp [j]
+  have hι₀ : horn₂₂.ι₁₂.{v} ≫ j = stdSimplex.δ (0 : Fin 3) := by simp [j]
+  have hj : stdSimplex.δ (0 : Fin 2) ≫ curry F = stdSimplex.δ (0 : Fin 2) ≫ curry G := by
+    apply uncurry_injective
+    rw [uncurry_natural_left, uncurry_natural_left, uncurry_curry, uncurry_curry, hJoin]
+  let d := H.desc (curry F) (curry G) hj
+  have hd₁ : horn₂₂.ι₀₂ ≫ d = curry F := H.inl_desc _ _ _
+  have hd₀ : horn₂₂.ι₁₂ ≫ d = curry G := H.inr_desc _ _ _
+  have hV' : curry V ≫ (ihom A).map p = curry T ≫ (pre i).app B := by
+    apply uncurry_injective
+    rw [uncurry_natural_right, uncurry_pre_app, uncurry_curry, uncurry_curry, hV]
+  have baseFace (k : Fin 3) (D : K ⊗ (Δ[1] : SSet.{v}) ⟶ E)
+      (hD : D ≫ p = K ◁ stdSimplex.δ k ≫ T) :
+      curry D ≫ (ihom K).map p = stdSimplex.δ k ≫ curry T := by
+    apply uncurry_injective
+    rw [uncurry_natural_right, uncurry_natural_left, uncurry_curry, uncurry_curry, hD]
+  have partialFace (k : Fin 3) (D : K ⊗ (Δ[1] : SSet.{v}) ⟶ E)
+      (hD : A ◁ stdSimplex.δ k ≫ V = (i ▷ (Δ[1] : SSet.{v})) ≫ D) :
+      curry D ≫ (pre i).app E = stdSimplex.δ k ≫ curry V := by
+    apply uncurry_injective
+    rw [uncurry_pre_app, uncurry_natural_left, uncurry_curry, uncurry_curry, hD]
+  have hdP : d ≫ (ihom K).map p = j ≫ curry T := H.hom_ext
+    (by rw [← Category.assoc, hd₁, ← Category.assoc, hι₁, baseFace _ _ hF])
+    (by rw [← Category.assoc, hd₀, ← Category.assoc, hι₀, baseFace _ _ hG])
+  have hdV : d ≫ (pre i).app E = j ≫ curry V := H.hom_ext
+    (by rw [← Category.assoc, hd₁, ← Category.assoc, hι₁, partialFace _ _ hVF])
+    (by rw [← Category.assoc, hd₀, ← Category.assoc, hι₀, partialFace _ _ hVG])
+  have he' (x : K _⦋0⦌) : IsCartesianEdge p
+      (lastOuterHornFinalEdge 0 ≫ d ≫ evalAtVertex x E) := by
+    rw [LeanFormalizations.Quasicategories.lastOuterHornFinalEdge_zero_eq, ← Category.assoc, hd₀,
+      comp_evalAtVertex, uncurry_curry]
+    exact he x
+  obtain ⟨l, hl, hlV, hlT⟩ :=
+    AdjointFunctorCategories.fillRelativeCartesianOuterHorn i hp 0 d (curry V) (curry T)
+      hdV hdP hV' he'
+  have hl' : j ≫ l = d := hl
+  have hl₁ : stdSimplex.δ (1 : Fin 3) ≫ l = curry F := by rw [← hι₁, Category.assoc, hl', hd₁]
+  have hl₀ : stdSimplex.δ (0 : Fin 3) ≫ l = curry G := by rw [← hι₀, Category.assoc, hl', hd₀]
+  refine ⟨uncurry l, ?_, ?_, ?_, ?_⟩
+  · rw [← uncurry_natural_right, hlT, uncurry_curry]
+  · rw [← uncurry_natural_left, hl₁, uncurry_curry]
+  · rw [← uncurry_natural_left, hl₀, uncurry_curry]
+  · rw [← uncurry_pre_app, hlV, uncurry_curry]
 
 
 end
