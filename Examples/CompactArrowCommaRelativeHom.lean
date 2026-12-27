@@ -2,6 +2,7 @@ module
 
 public import Examples.CompactArrowPointComma
 public import HigherToposTheory.Chapter7.CompactArrowCommaCounitTransport
+public import HigherToposTheory.Chapter7.CompactArrowCommaTargetChart
 public import HigherToposTheory.Chapter7.CompactArrowCommaRelativeHom
 public import LeanFormalizations.Quasicategories.CylinderMappingComponents
 import all Examples.CompactArrowPointComma
@@ -209,6 +210,49 @@ theorem moving_compactEndpointCounitPullbackSquare :
   · rw [← Category.assoc (leftCylinderEndpoint 0 Δ[1]) Q (sliceProj F), hleft,
       ← Category.assoc (stdSimplex.δ (1 : Fin 2)), SSet.yonedaEquiv_comp]
     exact hmove
+
+/-- Base change of the coherent chart along the empty-to-point probe is an
+equivalence. The chart of the actual transported compact arrow still has
+the changed domain. -/
+theorem moving_arrowPointCommaTargetChartEquivalence :
+    let Z := sliceOver F
+    let p := arrowPointCommaBase F
+    ∃ (r : Y ⟶ Z)
+      (j : arrowPointComma F ⟶ pullback (arrowEndpoint Z 1) r)
+      (hj : j ≫ pullback.snd (arrowEndpoint Z 1) r = p)
+      (d : (Δ[1] : SSet.{1}) ⟶ arrowPointComma F),
+      d ≫ p = baseChange ∧ categoricalEquivalences (baseChangeMap hj baseChange) ∧
+      SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ d ≫ j ≫
+        pullback.fst (arrowEndpoint Z 1) r ≫ arrowEndpoint Z 0 ≫ sliceProj F) ≠ A := by
+  intro Z p
+  let : Z.Quasicategory := quasicategory_simplicialOvercategory _
+  obtain ⟨π, hπ, _⟩ := isInfinityTopos_spaces.exists_geometricMorphism_slice F
+  obtain ⟨_, _, _, j, hj, _, _, _, hsource, _, hchart⟩ :=
+    exists_arrowPointCommaTargetChartEquivalence isInfinityTopos_spaces F π.inverseImage hπ
+  obtain ⟨e, _, hb, _, _, hmove, _⟩ := moving_cartesian_transport
+  let i : compactArrowPointComma Y F ⟶ arrowPointComma F :=
+    pullback.lift (compactArrowPointCommaEval Y F) (compactArrowPointCommaSlice Y F)
+      (indexedArrowPointCommaEval_arrowEndpoint_zero _ _)
+  have hi₀ : i ≫ arrowPointCommaEval F = compactArrowPointCommaEval Y F :=
+    pullback.lift_fst _ _ _
+  have hi₁ : i ≫ arrowPointCommaSlice F = compactArrowPointCommaSlice Y F :=
+    pullback.lift_snd _ _ _
+  refine ⟨π.inverseImage, j, hj, e ≫ i, ?_, hchart baseChange, ?_⟩
+  · change (e ≫ i) ≫ arrowPointCommaEval F ≫ arrowEndpoint Y 1 = _
+    rw [Category.assoc e i, ← Category.assoc i, hi₀]
+    exact hb
+  · have hsource' : j ≫ pullback.fst (arrowEndpoint Z 1) π.inverseImage ≫ arrowEndpoint Z 0 =
+        arrowPointCommaSlice F := hsource
+    have hsrc : i ≫ j ≫ pullback.fst (arrowEndpoint Z 1) π.inverseImage ≫ arrowEndpoint Z 0 ≫ sliceProj F =
+        compactArrowPointCommaSource Y F := by
+      calc
+        _ = i ≫ (j ≫ pullback.fst (arrowEndpoint Z 1) π.inverseImage ≫ arrowEndpoint Z 0) ≫
+            sliceProj F := by simp only [Category.assoc]
+        _ = _ := by rw [hsource', ← Category.assoc i, hi₁]
+    simp only [Category.assoc]
+    rw [hsrc, ← Category.assoc (stdSimplex.δ (1 : Fin 2)), SSet.yonedaEquiv_comp]
+    exact hmove
+
 
 end
 

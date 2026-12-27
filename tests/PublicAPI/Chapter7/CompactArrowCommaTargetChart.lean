@@ -5,5 +5,6 @@ import HigherToposTheory
 example : List Lean.Name := [
   ``HigherToposTheory.isFiberFinal_targetCounitVertex,
   ``HigherToposTheory.exists_arrowPointCommaTargetChart,
-  ``HigherToposTheory.exists_arrowPointCommaTargetChartFiber
+  ``HigherToposTheory.exists_arrowPointCommaTargetChartFiber,
+  ``HigherToposTheory.exists_arrowPointCommaTargetChartEquivalence
 ]
