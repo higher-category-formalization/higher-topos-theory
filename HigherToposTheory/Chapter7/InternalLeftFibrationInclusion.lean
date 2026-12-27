@@ -120,6 +120,13 @@ def HasPullbackComparisons {ι : Type w} (edges : ι → ((Δ[1] : SSet.{u}) ⟶
     (I : ((ihom K).obj C) _⦋0⦌) (a : (DiagramSlice I) _⦋0⦌) : Prop :=
   ∀ n, IsPullbackSquare (comparisonSquare I a (edges n))
 
+/-- Pullback squares on the selected edges give the comparison condition at a slice vertex. -/
+theorem hasPullbackComparisons_of_isPullbackSquare {ι : Type w}
+    (edges : ι → ((Δ[1] : SSet.{u}) ⟶ K)) (I : ((ihom K).obj C) _⦋0⦌)
+    (a : (DiagramSlice I) _⦋0⦌) (h : ∀ n, IsPullbackSquare (comparisonSquare I a (edges n))) :
+    HasPullbackComparisons edges I a :=
+  h
+
 /-- A fully faithful left exact map detects the initial-vertex pullback condition. -/
 theorem hasPullbackComparisons_pointSliceMap_iff [C.Quasicategory] [D.Quasicategory]
     {R : C ⟶ D} (hR : IsLeftExact R) (hff : SimplicialMap.IsFullyFaithful R)
@@ -141,6 +148,15 @@ def diagrams {ι : Type w} (edges : ι → ((Δ[1] : SSet.{u}) ⟶ K))
     (I : ((ihom K).obj C) _⦋0⦌) : (DiagramSlice I).Subcomplex :=
   fullSubcategory (DiagramSlice I) (fun a ↦
     HasPullbackComparisons edges I (HomotopyCategory.objEquiv a))
+
+/-- A family in the diagram slice lands in `diagrams` when its vertices satisfy the
+selected pullback comparisons. -/
+theorem range_le_diagrams_of_vertices {A : SSet.{u}}
+    {ι : Type w} (edges : ι → ((Δ[1] : SSet.{u}) ⟶ K))
+    (I : ((ihom K).obj C) _⦋0⦌) (f : A ⟶ DiagramSlice I)
+    (h : ∀ a : A _⦋0⦌, HasPullbackComparisons edges I (f.app (op ⦋0⦌) a)) :
+    Subcomplex.range f ≤ diagrams edges I :=
+  range_le_fullSubcategory_of_vertices _ f h
 
 abbrev imageDiagram (R : C ⟶ D) (I : ((ihom K).obj C) _⦋0⦌) : ((ihom K).obj D) _⦋0⦌ :=
   ((ihom K).map R).app (op ⦋0⦌) I
