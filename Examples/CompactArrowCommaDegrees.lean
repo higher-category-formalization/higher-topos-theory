@@ -2,8 +2,8 @@ module
 
 public import Examples.CompactArrowPointComma
 public import HigherToposTheory.Chapter7.CompactArrowCommaDegrees
-import all HigherToposTheory.Chapter7.CompactArrowCommaDegrees
 public import HigherToposTheory.Chapter7.CompactArrowCommaYoneda
+import HigherToposTheory.Chapter7.CompactArrowCommaSegalRepresentation
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 
@@ -85,6 +85,31 @@ theorem moving_compact_comma_degree_one :
   rw [← Category.assoc, hCore]
   exact hValues k
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Evaluation at either endpoint of the moving degree-one section recovers its
+original Cartesian edge over the parameter. -/
+theorem moving_compact_comma_degree_one_endpoints :
+    let D := compactArrowCommaDegrees isInfinityTopos_spaces F
+    let p := compactArrowPointCommaBase Y F
+    ∃ (e : Δ[1] ⟶ compactArrowPointComma Y F) (φ : Over.mk baseChange ⟶ D.obj (op ⦋1⦌)),
+      IsCartesianEdge p e ∧ stdSimplex.δ (0 : Fin 2) ≫ e = y ∧
+      ∀ j : Fin 2,
+        (φ ≫ D.map (SimplexCategory.δ j).op ≫
+          (compactArrowCommaDegreeZeroIso isInfinityTopos_spaces F).hom).left ≫
+          (cartesianEdgeSubcomplex p).ι = e := by
+  dsimp only
+  let p := compactArrowPointCommaBase Y F
+  let hp := isCartesianFibration_compactArrowPointCommaBase isInfinityTopos_spaces F
+  obtain ⟨e, φ, hCart, hTarget, hValues, _⟩ := moving_compact_comma_degree_one
+  refine ⟨e, φ, hCart, hTarget, fun j ↦ ?_⟩
+  let a := stdSimplex.map (SimplexCategory.δ j)
+  change (φ.left ≫ relativeDiagramCoreRestrict hp a ≫
+    (compactArrowCommaDegreeZeroIso isInfinityTopos_spaces F).hom.left) ≫
+      (cartesianEdgeSubcomplex p).ι = e
+  rw [Category.assoc, Category.assoc, compactArrowCommaDegreeZeroIso_eq,
+    relativeDiagramCorePointIso_hom_ι, relativeDiagramCoreRestrict_ι_assoc,
+    leftFibrationCotensorMap_relativeDiagramForgetBase_assoc, SliceClassification.pre_evaluation]
+  exact hValues _
 
 /-- Sections of the actual two-edge spine over the moving empty-to-point probe
 are glued from the two edge sections along their shared endpoint. -/
@@ -96,6 +121,52 @@ theorem moving_compact_comma_spine_sections :
       (D.map (SSet.const (necklaceSubcomplexSrc [1]) :
         Δ[0] ⟶ (necklaceSubcomplex [1] : SSet.{1})).op) :=
   isPullback_compactArrowCommaSpineSections isInfinityTopos_spaces F 1 baseChange
+
+set_option backward.isDefEq.respectTransparency false in
+/-- For the moving empty-to-point probe, the degree-two Segal equivalence lands in
+the glued section space, with projections given by the two original edge restrictions. -/
+theorem moving_compact_comma_segal_gluing :
+    let S := sectionSpaceInSlice baseChange
+    let D := relativeDiagramCores (isCartesianFibration_compactArrowPointCommaBase
+      isInfinityTopos_spaces F) ⋙ S
+    let f := D.map (SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last 1)) : Δ[0] ⟶ Δ[1]).op
+    let g := D.map (SSet.const (necklaceSubcomplexSrc [1]) :
+      Δ[0] ⟶ (necklaceSubcomplex [1] : SSet.{1})).op
+    let a := (necklaceSubcomplex.{1} [1, 1]).ι
+    let e := compactCommaSpine_eq_necklaceSubcomplex.{1} 2
+    let s : D.obj (op (Δ[2] : SSet.{1})) ⟶ D.obj (op (compactCommaSpine 2 : SSet.{1})) :=
+      S.map (compactArrowCommaSegalRestriction isInfinityTopos_spaces F 2)
+    ∃ i : D.obj (op (necklaceSubcomplex [1, 1] : SSet.{1})) ≅ pullback f g,
+      HasSimplicialHomotopyInverse s ∧
+      (s ≫ D.map (eqToHom e.symm).op ≫ i.hom) ≫ pullback.fst f g =
+        D.map (necklaceHead 1 [1] ≫ a).op ∧
+      (s ≫ D.map (eqToHom e.symm).op ≫ i.hom) ≫ pullback.snd f g =
+        D.map (necklaceTail 1 [1] ≫ a).op := by
+  dsimp only
+  let S := sectionSpaceInSlice baseChange
+  let D := relativeDiagramCores (isCartesianFibration_compactArrowPointCommaBase
+    isInfinityTopos_spaces F) ⋙ S
+  let e := compactCommaSpine_eq_necklaceSubcomplex.{1} 2
+  let s : D.obj (op (Δ[2] : SSet.{1})) ⟶ D.obj (op (compactCommaSpine 2 : SSet.{1})) :=
+    S.map (compactArrowCommaSegalRestriction isInfinityTopos_spaces F 2)
+  have hs : s ≫ D.map (eqToHom e.symm).op = D.map (necklaceSubcomplex.{1} [1, 1]).ι.op := by
+    have hι' : eqToHom e.symm ≫ (compactCommaSpine.{1} 2).ι =
+        (necklaceSubcomplex [1, 1]).ι ≫ 𝟙 (Δ[2] : SSet.{1}) :=
+      compactCommaSpine_necklaceSubcomplex_ι 2
+    have hι : eqToHom e.symm ≫ (compactCommaSpine.{1} 2).ι =
+        (necklaceSubcomplex.{1} [1, 1]).ι :=
+      hι'.trans (Category.comp_id _)
+    change S.map (compactArrowCommaSegalRestriction isInfinityTopos_spaces F 2) ≫ _ = _
+    rw [compactArrowCommaSegalRestriction_eq]
+    change D.map (compactCommaSpine.{1} 2).ι.op ≫ _ = _
+    rw [← D.map_comp, ← op_comp, hι]
+  have h := moving_compact_comma_spine_sections
+  refine ⟨h.isoPullback, (rightFibrationSectionEquivalence_compactArrowCommaSegalRestriction
+    isInfinityTopos_spaces F 2 (Over.mk baseChange)).2.2, ?_, ?_⟩
+  · rw [Category.assoc, Category.assoc, h.isoPullback_hom_fst, ← Category.assoc, hs,
+      ← D.map_comp, ← op_comp]
+  · rw [Category.assoc, Category.assoc, h.isoPullback_hom_snd, ← Category.assoc, hs,
+      ← D.map_comp, ← op_comp]
 
 /-- The actual degree-two compact comma over spaces uses the same represented
 degree-zero and degree-one input as the rest of the simplex degrees. Its probe

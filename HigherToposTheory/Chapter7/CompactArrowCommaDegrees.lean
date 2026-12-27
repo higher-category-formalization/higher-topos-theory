@@ -80,9 +80,12 @@ def relativeDiagramCoreFiberIso [B.Quasicategory] {p : E ⟶ B} (hp : IsCartesia
   cartesianEdgeFiberIsoCore (isCartesianFibration_relativeDiagrams hp K) b ≪≫
     equivalenceCoreFunctor.mapIso (leftFibrationCotensorFibreIso p K b)
 
+/-- Restricting the shape of a relative diagram precomposes its underlying diagram. -/
 @[reassoc]
-private theorem diagramRestrict_fst (p : E ⟶ B) {K L : SSet.{v}} (a : K ⟶ L) :
-    leftFibrationCotensorMap p a ≫ relativeDiagramForgetBase p K = relativeDiagramForgetBase p L ≫ (pre a).app E :=
+theorem leftFibrationCotensorMap_relativeDiagramForgetBase (p : E ⟶ B)
+    {K L : SSet.{v}} (a : K ⟶ L) :
+    leftFibrationCotensorMap p a ≫ relativeDiagramForgetBase p K =
+      relativeDiagramForgetBase p L ≫ (pre a).app E :=
   leftFibrationCotensorMap_fst p a
 
 private theorem isCartesianEdge_diagramRestrict {p : E ⟶ B} (hp : IsCartesianFibration p)
@@ -91,7 +94,8 @@ private theorem isCartesianEdge_diagramRestrict {p : E ⟶ B} (hp : IsCartesianF
     IsCartesianEdge (leftFibrationCotensorProjection p K) (e ≫ leftFibrationCotensorMap p a) := by
   apply (isCartesianEdge_relativeDiagrams_iff hp K _).2
   intro k
-  rw [Category.assoc, diagramRestrict_fst_assoc, SliceClassification.pre_evaluation]
+  rw [Category.assoc, leftFibrationCotensorMap_relativeDiagramForgetBase_assoc,
+    SliceClassification.pre_evaluation]
   exact (isCartesianEdge_relativeDiagrams_iff hp L e).1 he _
 
 private def cartesianCoreMap {E' : SSet.{v}} {p : E ⟶ B} {q : E' ⟶ B}
@@ -140,7 +144,8 @@ theorem relativeDiagramCoreRestrict_id {p : E ⟶ B} (hp : IsCartesianFibration 
   have h : leftFibrationCotensorMap p (𝟙 K) = 𝟙 _ := by
     apply pullback.hom_ext
     · change leftFibrationCotensorMap p (𝟙 K) ≫ relativeDiagramForgetBase p K = _
-      rw [diagramRestrict_fst, pre_id, NatTrans.id_app, Category.comp_id, Category.id_comp]
+      rw [leftFibrationCotensorMap_relativeDiagramForgetBase, pre_id, NatTrans.id_app,
+        Category.comp_id, Category.id_comp]
     · exact (leftFibrationCotensorMap_projection p (𝟙 K)).trans (Category.id_comp _).symm
   rw [h, Category.comp_id]
 
@@ -156,8 +161,9 @@ theorem relativeDiagramCoreRestrict_comp {p : E ⟶ B} (hp : IsCartesianFibratio
   apply pullback.hom_ext
   · change leftFibrationCotensorMap p (a ≫ b) ≫ relativeDiagramForgetBase p K =
       (leftFibrationCotensorMap p b ≫ leftFibrationCotensorMap p a) ≫ relativeDiagramForgetBase p K
-    rw [diagramRestrict_fst, Category.assoc, diagramRestrict_fst,
-      diagramRestrict_fst_assoc, pre_map, NatTrans.comp_app]
+    rw [leftFibrationCotensorMap_relativeDiagramForgetBase, Category.assoc,
+      leftFibrationCotensorMap_relativeDiagramForgetBase,
+      leftFibrationCotensorMap_relativeDiagramForgetBase_assoc, pre_map, NatTrans.comp_app]
   · rw [leftFibrationCotensorMap_projection, Category.assoc, leftFibrationCotensorMap_projection,
       leftFibrationCotensorMap_projection]
 
@@ -218,7 +224,8 @@ theorem relativeDiagramCoreFiberIso_restrict [B.Quasicategory] {p : E ⟶ B}
   apply (cancel_mono ((equivalenceCore ((ihom K).obj (pullback p b))).ι ≫
     (ihom K).map (pullback.fst p b))).1
   simp only [Category.assoc, relativeDiagramCoreFiberIso_hom_fst, baseChangeMap_fst_assoc,
-    relativeDiagramCoreRestrict_ι_assoc, diagramRestrict_fst, equivalenceCoreMap_ι_assoc]
+    relativeDiagramCoreRestrict_ι_assoc, leftFibrationCotensorMap_relativeDiagramForgetBase,
+    equivalenceCoreMap_ι_assoc]
   rw [← (pre a).naturality (pullback.fst p b), ← Category.assoc (equivalenceCore _).ι,
     ← Category.assoc (relativeDiagramCoreFiberIso hp L b).hom,
     relativeDiagramCoreFiberIso_hom_fst]
@@ -297,6 +304,33 @@ theorem isPullback_compactArrowCommaSpineCores {Y : SSet.{u + 1}} [Y.Quasicatego
 def compactCommaSpine (n : ℕ) : (Δ[n] : SSet.{v}).Subcomplex :=
   necklaceAt (List.replicate n 1) (by simp)
 
+private theorem necklaceAt_toSSet (L : List ℕ) {n : ℕ} (h : L.sum = n) :
+    (necklaceAt.{v} L h : SSet.{v}) = (necklaceSubcomplex L : SSet.{v}) := by
+  subst n
+  rfl
+
+private theorem necklaceAt_ι (L : List ℕ) {n : ℕ} (h : L.sum = n) :
+    eqToHom (necklaceAt_toSSet.{v} L h).symm ≫ (necklaceAt L h).ι =
+      (necklaceSubcomplex L).ι ≫ eqToHom (congrArg (fun k : ℕ ↦ (Δ[k] : SSet.{v})) h) := by
+  subst n
+  change 𝟙 _ ≫ (necklaceSubcomplex L).ι = (necklaceSubcomplex L).ι ≫ 𝟙 _
+  simp
+
+/-- The underlying simplicial set of the spine is the necklace of unit beads. -/
+theorem compactCommaSpine_eq_necklaceSubcomplex (n : ℕ) :
+    (compactCommaSpine.{v} n : SSet.{v}) =
+      (necklaceSubcomplex (List.replicate n 1) : SSet.{v}) :=
+  necklaceAt_toSSet _ _
+
+/-- The canonical transport identifies the spine inclusion with the necklace inclusion,
+with the ambient simplex reindexed by the sum of the bead lengths. -/
+theorem compactCommaSpine_necklaceSubcomplex_ι (n : ℕ) :
+    eqToHom (compactCommaSpine_eq_necklaceSubcomplex.{v} n).symm ≫ (compactCommaSpine n).ι =
+      (necklaceSubcomplex (List.replicate n 1)).ι ≫
+        eqToHom (congrArg (fun k : ℕ ↦ (Δ[k] : SSet.{v}))
+          (show (List.replicate n 1).sum = n by simp)) :=
+  necklaceAt_ι _ _
+
 private def cartesianCoreSliceIso {E' : SSet.{v}} {p : E ⟶ B} {q : E' ⟶ B}
     (i : Over.mk p ≅ Over.mk q) :
     Over.mk ((cartesianEdgeSubcomplex p).ι ≫ p) ≅ Over.mk ((cartesianEdgeSubcomplex q).ι ≫ q) :=
@@ -357,6 +391,19 @@ def relativeDiagramCorePointIso (p : E ⟶ B) :
       Over.mk ((cartesianEdgeSubcomplex p).ι ≫ p) :=
   cartesianCoreSliceIso (relativeDiagramPointIso p)
 
+/-- The point comparison evaluates the underlying diagram at the vertex of the point. -/
+@[reassoc]
+theorem relativeDiagramCorePointIso_hom_ι (p : E ⟶ B) :
+    (relativeDiagramCorePointIso p).hom.left ≫ (cartesianEdgeSubcomplex p).ι =
+      (cartesianEdgeSubcomplex (leftFibrationCotensorProjection p Δ[0])).ι ≫
+        relativeDiagramForgetBase p Δ[0] ≫
+          evalAtVertex (stdSimplex.obj₀Equiv.symm (0 : Fin 1)) E := by
+  have h : pointCotensorNatIso.hom.app E =
+      evalAtVertex (stdSimplex.obj₀Equiv.symm (0 : Fin 1)) E :=
+    pointCotensorNatIso_hom_app E
+  rw [← h]
+  exact cartesianCoreMap_ι _ (MarkedSSet.isCartesianEdge_iso_hom (relativeDiagramPointIso p))
+
 /-- In each simplicial degree the total space records a chain in the same strict compact comma,
 and only Cartesian changes of parameter. -/
 @[expose] def compactArrowCommaDegrees {Y : SSet.{u + 1}} [Y.Quasicategory]
@@ -371,6 +418,14 @@ def compactArrowCommaDegreeZeroIso {Y : SSet.{u + 1}} [Y.Quasicategory]
     (compactArrowCommaDegrees hY F).obj (op ⦋0⦌) ≅ Over.mk (compactArrowCommaCoreBase F) :=
   relativeDiagramCorePointIso (compactArrowPointCommaBase Y F)
 
+/-- The degree-zero comparison is evaluation of the point-shaped diagrams. -/
+theorem compactArrowCommaDegreeZeroIso_eq {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) (F : Y _⦋0⦌) :
+    compactArrowCommaDegreeZeroIso hY F =
+      relativeDiagramCorePointIso (compactArrowPointCommaBase Y F) := by
+  unfold compactArrowCommaDegreeZeroIso
+  rfl
+
 /-- At any parameter the given degree is the core of the actual chains in the original strict
 compact comma. -/
 def compactArrowCommaDegreeFiberIso {Y : SSet.{u + 1}} [Y.Quasicategory]
@@ -381,6 +436,15 @@ def compactArrowCommaDegreeFiberIso {Y : SSet.{u + 1}} [Y.Quasicategory]
   relativeDiagramCoreFiberIso (isCartesianFibration_compactArrowPointCommaBase hY F)
     (stdSimplex.obj n) (SSet.const U)
 
+/-- The degree fibre comparison is the relative diagram core comparison at that simplex. -/
+theorem compactArrowCommaDegreeFiberIso_eq {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) (F U : Y _⦋0⦌) (n : SimplexCategory) :
+    compactArrowCommaDegreeFiberIso hY F U n =
+      relativeDiagramCoreFiberIso (isCartesianFibration_compactArrowPointCommaBase hY F)
+        (stdSimplex.obj n) (SSet.const U) := by
+  unfold compactArrowCommaDegreeFiberIso
+  rfl
+
 /-- The Segal map is restriction of the original chain to its consecutive edges.
 This is the comparison in the original parameter base, with no choices of composites. -/
 def compactArrowCommaSegalRestriction {Y : SSet.{u + 1}} [Y.Quasicategory]
@@ -390,6 +454,15 @@ def compactArrowCommaSegalRestriction {Y : SSet.{u + 1}} [Y.Quasicategory]
         (op (compactCommaSpine.{u + 1} n : SSet.{u + 1})) :=
   (relativeDiagramCores (isCartesianFibration_compactArrowPointCommaBase hY F)).map
     (compactCommaSpine.{u + 1} n).ι.op
+
+/-- The Segal restriction is the map induced by the spine inclusion. -/
+theorem compactArrowCommaSegalRestriction_eq {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) (F : Y _⦋0⦌) (n : ℕ) :
+    compactArrowCommaSegalRestriction hY F n =
+      (relativeDiagramCores (isCartesianFibration_compactArrowPointCommaBase hY F)).map
+        (compactCommaSpine.{u + 1} n).ι.op := by
+  unfold compactArrowCommaSegalRestriction
+  rfl
 
 /-- Segal restriction is a geometric weak equivalence at every original parameter. -/
 theorem simplicialGeometricWeakEquivalences_compactArrowCommaSegalRestriction
