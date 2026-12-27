@@ -13,6 +13,7 @@ import HigherToposTheory.Chapter3.RightFibrationEquivalenceTests
 import HigherToposTheory.Chapter3.CartesianCategoricalEquivalenceBaseChange
 import HigherToposTheory.Chapter4.DiagramExistenceTransport
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
+import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 
 /-!
@@ -212,6 +213,88 @@ theorem exists_rightFibrationPullbackComparison_of_areHomotopic
   have hk' := (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hR hQ).1 hk
   rw [SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences] at hi' hk' ⊢
   exact categoricalEquivalences.comp_mem _ _ hi' hk'
+
+private theorem categoricalEquivalences_fixedTargetArrowFiberPostcomp
+    {X Y : SSet.{v}} [X.Quasicategory] [Y.Quasicategory] {j : X ⟶ Y}
+    (hj : categoricalEquivalences j) (b : X _⦋0⦌) :
+    categoricalEquivalences (fixedTargetArrowFiberPostcomp j b) := by
+  have hEndpoint (C : SSet.{v}) [C.Quasicategory] :
+      quasicategoryIsofibrations (arrowEndpoint C 1) := by
+    change quasicategoryIsofibrations (arrowEndpoints C ≫ snd C C)
+    exact quasicategoryIsofibrations.comp_mem _ _ (quasicategoryIsofibrations_arrowEndpoints C)
+      (quasicategoryIsofibrations.of_isPullback
+        (IsPullback.of_isLimit_binaryFan_of_isTerminal
+          (tensorProductIsBinaryProduct C C) terminalIsTerminal)
+        (SSet.quasicategoryIsofibrations_terminal_from C))
+  let : (Δ[0] : SSet.{v}).Quasicategory := quasicategory_stdSimplex 0
+  refine categoricalEquivalences_of_pullbackMap
+    (IsPullback.of_hasPullback (arrowEndpoint X 1) (SSet.const b)).flip
+    (IsPullback.of_hasPullback (arrowEndpoint Y 1) (SSet.const (j.app (op ⦋0⦌) b))).flip
+    (hEndpoint X) (hEndpoint Y) ?_ ?_
+    (categoricalEquivalences.id_mem _) hj (hj.ihom_map _) ?_ ?_
+  · rw [SSet.const_comp, Category.id_comp]
+  · exact (LeanFormalizations.Quasicategories.arrowEndpoint_postcomp 1 j).symm
+  · exact (pullback.lift_snd _ _ _).trans (Category.comp_id _).symm
+  · exact pullback.lift_fst _ _ _
+
+/-- A source diagram in a strict target fibre that is homotopic to the
+charted native test defines the same right fibration of arrows to the
+chosen native target, over the original probe slice. -/
+theorem exists_nativeProbeArrowFamilyComparison
+    {K X Y : SSet.{v}} [K.Quasicategory] [X.Quasicategory] [Y.Quasicategory]
+    {j : X ⟶ Y} (hj : categoricalEquivalences j) (b : X _⦋0⦌)
+    (test : K ⟶ X) (a : K ⟶ Y) (ha : AreHomotopic a (test ≫ j)) :
+    let c := SSet.const (X := (Δ[0] : SSet.{v})) (j.app (op ⦋0⦌) b)
+    let P := Over.mk (pullback.snd (fixedTargetSource c) a)
+    let Q := Over.mk (arrowsIntoProjection test b)
+    ∃ m : P ⟶ Q, RightFibrationPointwiseEquivalence m := by
+  intro c P Q
+  let c₀ := SSet.const (X := (Δ[0] : SSet.{v})) b
+  let p₀ := fixedTargetSource c₀
+  let p := fixedTargetSource c
+  have h₀ : IsRightFibration p₀ := IntervalCorrespondence.isRightFibration_fixedTargetSource c₀
+  have h : IsRightFibration p := IntervalCorrespondence.isRightFibration_fixedTargetSource c
+  let : InnerFibration p₀ := h₀.innerFibration
+  let : InnerFibration p := h.innerFibration
+  let : (fixedTargetArrowFiber c₀).Quasicategory := quasicategory_of_innerFibration p₀
+  let : (fixedTargetArrowFiber c).Quasicategory := quasicategory_of_innerFibration p
+  have hRight := (isRightFibration_iff_rightFibrations p).1 h
+  let N := Over.mk (pullback.snd p₀ test)
+  let R := Over.mk (pullback.snd p (test ≫ j))
+  let k := fixedTargetArrowFiberPostcomp j b
+  have hk : k ≫ p = p₀ ≫ j := by
+    change k ≫ pullback.fst (arrowEndpoint Y 1) c ≫ arrowEndpoint Y 0 =
+      (pullback.fst (arrowEndpoint X 1) c₀ ≫ arrowEndpoint X 0) ≫ j
+    rw [← Category.assoc k, show k ≫ pullback.fst _ _ = _ from pullback.lift_fst _ _ _,
+      Category.assoc, LeanFormalizations.Quasicategories.arrowEndpoint_postcomp, Category.assoc]
+  let l : N.left ⟶ R.left := pullback.lift (pullback.fst p₀ test ≫ k) (pullback.snd p₀ test) (by
+    rw [Category.assoc, hk, pullback.condition_assoc])
+  have hl : categoricalEquivalences l := by
+    exact categoricalEquivalences_of_pullbackMap
+      (IsPullback.of_hasPullback p₀ test).flip (IsPullback.of_hasPullback p (test ≫ j)).flip
+      h₀.isCartesianFibration.quasicategoryIsofibrations h.isCartesianFibration.quasicategoryIsofibrations
+      (Category.id_comp _).symm hk.symm (categoricalEquivalences.id_mem _) hj
+      (categoricalEquivalences_fixedTargetArrowFiberPostcomp hj b)
+      ((pullback.lift_snd _ _ _).trans (Category.comp_id _).symm) (pullback.lift_fst _ _ _)
+  let v : Q ⟶ N := Over.homMk (arrowsIntoToStrictTarget test b)
+    (arrowsIntoToStrictTarget_snd test b)
+  let w : N ⟶ R := Over.homMk l (pullback.lift_snd _ _ _)
+  have hQ : rightFibrations Q.hom := rightFibrations_arrowsIntoProjection test b
+  have hR : rightFibrations R.hom := rightFibrations.pullback_snd _ _ hRight
+  have hP : rightFibrations P.hom := rightFibrations.pullback_snd _ _ hRight
+  have hvw : RightFibrationPointwiseEquivalence (v ≫ w) :=
+    (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hQ hR).2
+      ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
+        (categoricalEquivalences.comp_mem _ _ (categoricalEquivalences_arrowsIntoToStrictTarget test b) hl))
+  obtain ⟨u, hu₁, hu₂⟩ := ((rightFibrationPointwiseEquivalence_tfae (v ≫ w) hQ hR).out 1 2).1 hvw
+  have hu := ((rightFibrationPointwiseEquivalence_tfae u hR hQ).out 1 2).2
+    (show HasSimplicialHomotopyInverseOver u from ⟨v ≫ w, hu₂, hu₁⟩)
+  obtain ⟨i, hi⟩ := exists_rightFibrationPullbackComparison_of_areHomotopic hRight ha
+  refine ⟨i ≫ u, (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hP hQ).2 ?_⟩
+  have hi' := (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hP hR).1 hi
+  have hu' := (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hR hQ).1 hu
+  rw [SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences] at hi' hu' ⊢
+  exact categoricalEquivalences.comp_mem _ _ hi' hu'
 
 
 end
