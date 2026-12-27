@@ -864,10 +864,7 @@ theorem small_hom_of_mem_essImage {X Y : C'} (hX : F.essImage X) (hY : F.essImag
       rw [h.fullyFaithful.map_preimage]
       simp only [Category.assoc, Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id] }⟩⟩
 
-/-- For any `w`-small generating family `K'` in `C'` with endpoints in `F.essImage` and any
-`w`-small regular cardinal `μ₀`, Mathlib's `SmallObject.functorialFactorizationData` for `K'` at
-`Cardinal.lift.{v, w} μ₀` preserves `F.essImage` on the middle object `Z`. -/
-theorem mem_essImage_smallObject_Z
+private theorem mem_essImage_smallObject_Z_of_right_or_epi
     (K' : MorphismProperty C') (hKsm : Small.{w} K'.toSet)
     (hKess : ∀ a : K'.toSet, F.essImage a.1.left ∧ F.essImage a.1.right)
     (μ₀ : Cardinal.{w}) [Fact μ₀.IsRegular]
@@ -876,7 +873,8 @@ theorem mem_essImage_smallObject_Z
       letI : OrderBot (Cardinal.lift.{v, w} μ₀).ord.ToType :=
         cardinalIterationOrderBot (Cardinal.lift.{v, w} μ₀)
       K'.IsCardinalForSmallObjectArgument (Cardinal.lift.{v, w} μ₀))
-    (f : Arrow C') (hfL : F.essImage f.left) (hfR : F.essImage f.right) :
+    (f : Arrow C') (hfL : F.essImage f.left)
+    (hfR : F.essImage f.right ∨ ∀ a : K'.toSet, Epi a.1.hom) :
     letI : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
     letI : OrderBot (Cardinal.lift.{v, w} μ₀).ord.ToType :=
       cardinalIterationOrderBot (Cardinal.lift.{v, w} μ₀)
@@ -902,9 +900,13 @@ theorem mem_essImage_smallObject_Z
     rfl
   -- Step 1: One-step cell attachment preserves `F.essImage` on the source (and fixes the target).
   have hDiscAll := SmallObject.hasColimitsOfShape_discrete K' (Cardinal.lift.{v, w} μ₀)
-  have hstep : ∀ g : Arrow C', F.essImage g.left → F.essImage g.right →
+  let rightInImageOrEpi (g : Arrow C') : Prop := F.essImage g.right ∨ ∀ a : K'.toSet, Epi a.1.hom
+  have rightInImageOrEpi_of_iso {g g' : Arrow C'} (e : g ≅ g') :
+      rightInImageOrEpi g → rightInImageOrEpi g' :=
+    Or.imp_left (Functor.essImage.ofIso (Arrow.rightFunc.mapIso e))
+  have hstep : ∀ g : Arrow C', F.essImage g.left → rightInImageOrEpi g →
       F.essImage ((SmallObject.functor K'.homFamily).obj g).left ∧
-      F.essImage ((SmallObject.functor K'.homFamily).obj g).right := by
+        rightInImageOrEpi ((SmallObject.functor K'.homFamily).obj g) := by
     intro g hgL hgR
     refine ⟨?_, hgR⟩
     have hDiscG : HasColimitsOfShape (Discrete (SmallObject.FunctorObjIndex K'.homFamily g.hom)) C' :=
@@ -914,16 +916,28 @@ theorem mem_essImage_smallObject_Z
     have hIdxSmall : Small.{w} (SmallObject.FunctorObjIndex K'.homFamily g.hom) := by
       have (a : K'.toSet) : Small.{w} (a.1.left ⟶ g.left) :=
         h.small_hom_of_mem_essImage (hKess a).1 hgL
-      have (a : K'.toSet) : Small.{w} (a.1.right ⟶ g.right) :=
-        h.small_hom_of_mem_essImage (hKess a).2 hgR
-      refine small_of_injective
-        (f := fun x : SmallObject.FunctorObjIndex K'.homFamily g.hom ↦
-          (⟨x.i, x.t, x.b⟩ : Σ a : K'.toSet, (a.1.left ⟶ g.left) × (a.1.right ⟶ g.right))) ?_
-      rintro ⟨i₁, t₁, b₁, w₁⟩ ⟨i₂, t₂, b₂, w₂⟩ heq
-      simp only [Sigma.mk.injEq] at heq
-      rcases heq with ⟨rfl, hp⟩
-      cases eq_of_heq hp
-      rfl
+      rcases hgR with hgR | hEpi
+      · have (a : K'.toSet) : Small.{w} (a.1.right ⟶ g.right) :=
+          h.small_hom_of_mem_essImage (hKess a).2 hgR
+        refine small_of_injective
+          (f := fun x : SmallObject.FunctorObjIndex K'.homFamily g.hom ↦
+            (⟨x.i, x.t, x.b⟩ : Σ a : K'.toSet, (a.1.left ⟶ g.left) × (a.1.right ⟶ g.right))) ?_
+        rintro ⟨i₁, t₁, b₁, w₁⟩ ⟨i₂, t₂, b₂, w₂⟩ heq
+        simp only [Sigma.mk.injEq] at heq
+        rcases heq with ⟨rfl, hp⟩
+        cases eq_of_heq hp
+        rfl
+      · refine small_of_injective
+          (f := fun x : SmallObject.FunctorObjIndex K'.homFamily g.hom ↦
+            (⟨x.i, x.t⟩ : Σ a : K'.toSet, a.1.left ⟶ g.left)) ?_
+        rintro ⟨i₁, t₁, b₁, w₁⟩ ⟨i₂, t₂, b₂, w₂⟩ heq
+        simp only [Sigma.mk.injEq] at heq
+        rcases heq with ⟨rfl, ht⟩
+        cases eq_of_heq ht
+        let : Epi (K'.homFamily i₁) := hEpi i₁
+        have hb : b₁ = b₂ := (cancel_epi _).1 (w₁.symm.trans w₂)
+        subst b₂
+        rfl
     have hDiscSmall : Small.{w} (Arrow (Discrete (SmallObject.FunctorObjIndex K'.homFamily g.hom))) := by
       refine small_of_injective (f := fun a : Arrow (Discrete _) ↦ a.left.as) ?_
       rintro ⟨⟨x₁⟩, ⟨y₁⟩, ⟨⟨rfl⟩⟩⟩ ⟨⟨x₂⟩, ⟨y₂⟩, ⟨⟨rfl⟩⟩⟩ hx
@@ -952,31 +966,32 @@ theorem mem_essImage_smallObject_Z
   let S := SmallObject.succStruct K' (Cardinal.lift.{v, w} μ₀)
   let Φ := S.iterationFunctor (Cardinal.lift.{v, w} μ₀).ord.ToType
   have hstage (j : (Cardinal.lift.{v, w} μ₀).ord.ToType) :
-      F.essImage ((Φ.obj j).obj f).left ∧ F.essImage ((Φ.obj j).obj f).right := by
+      F.essImage ((Φ.obj j).obj f).left ∧ rightInImageOrEpi ((Φ.obj j).obj f) := by
     induction j using SuccOrder.limitRecOn with
     | isMin j hj =>
       rw [hj.eq_bot]
       let e := (S.iterationFunctorObjBotIso (Cardinal.lift.{v, w} μ₀).ord.ToType).app f
       exact ⟨Functor.essImage.ofIso (Arrow.leftFunc.mapIso e).symm
                (show F.essImage (Arrow.leftFunc.obj (S.X₀.obj f)) from hfL),
-             Functor.essImage.ofIso (Arrow.rightFunc.mapIso e).symm
-               (show F.essImage (Arrow.rightFunc.obj (S.X₀.obj f)) from hfR)⟩
+             rightInImageOrEpi_of_iso e.symm hfR⟩
     | succ j hj ih =>
       let e := (S.iterationFunctorObjSuccIso j hj).app f
       have hs := hstep ((Φ.obj j).obj f) ih.1 ih.2
       exact ⟨Functor.essImage.ofIso (Arrow.leftFunc.mapIso e).symm
                (show F.essImage (Arrow.leftFunc.obj ((S.succ (Φ.obj j)).obj f)) from hs.1),
-             Functor.essImage.ofIso (Arrow.rightFunc.mapIso e).symm
-               (show F.essImage (Arrow.rightFunc.obj ((S.succ (Φ.obj j)).obj f)) from hs.2)⟩
+             rightInImageOrEpi_of_iso e.symm hs.2⟩
     | isSuccLimit j hj ih =>
       have hIioSmall : Small.{w} (Set.Iio j) := small_of_injective Subtype.val_injective
       have hIioArrow : Small.{w} (Arrow (Set.Iio j)) := hsmallPosetArrow (Set.Iio j) hIioSmall
       have hc : IsColimit (((evaluation _ _).obj f).mapCocone ((Set.principalSegIio j).cocone Φ)) :=
         isColimitOfPreserves ((evaluation _ _).obj f) (Φ.isColimitOfIsWellOrderContinuous j hj)
       exact ⟨h.essImage_closedUnderSmallColimits hIioArrow _ _
-          (isColimitOfPreserves Arrow.leftFunc hc) (fun k ↦ (ih k.1 k.2).1),
-        h.essImage_closedUnderSmallColimits hIioArrow _ _
-          (isColimitOfPreserves Arrow.rightFunc hc) (fun k ↦ (ih k.1 k.2).2)⟩
+          (isColimitOfPreserves Arrow.leftFunc hc) (fun k ↦ (ih k.1 k.2).1), by
+        by_cases hEpi : ∀ a : K'.toSet, Epi a.1.hom
+        · exact Or.inr hEpi
+        · exact Or.inl (h.essImage_closedUnderSmallColimits hIioArrow _ _
+            (isColimitOfPreserves Arrow.rightFunc hc)
+            (fun k ↦ (ih k.1 k.2).2.resolve_right hEpi))⟩
   -- Step 3: Final colimit over `(Cardinal.lift.{v, w} μ₀).ord.ToType`.
   have hOrdArrow : Small.{w} (Arrow (Cardinal.lift.{v, w} μ₀).ord.ToType) :=
     hsmallPosetArrow (Cardinal.lift.{v, w} μ₀).ord.ToType hsmallOrd
@@ -984,6 +999,47 @@ theorem mem_essImage_smallObject_Z
     isColimitOfPreserves ((evaluation _ _).obj f) (colimit.isColimit Φ)
   exact h.essImage_closedUnderSmallColimits hOrdArrow _ _
     (isColimitOfPreserves Arrow.leftFunc hcAll) (fun j ↦ (hstage j).1)
+
+/-- For a `w`-small generating family with endpoints in `F.essImage`, the small object
+factorization at a lifted old regular rank preserves `F.essImage` on the middle object
+when both endpoints of the factored arrow are in the image. -/
+theorem mem_essImage_smallObject_Z
+    (K' : MorphismProperty C') (hKsm : Small.{w} K'.toSet)
+    (hKess : ∀ a : K'.toSet, F.essImage a.1.left ∧ F.essImage a.1.right)
+    (μ₀ : Cardinal.{w}) [Fact μ₀.IsRegular]
+    (hCard :
+      letI : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      letI : OrderBot (Cardinal.lift.{v, w} μ₀).ord.ToType :=
+        cardinalIterationOrderBot (Cardinal.lift.{v, w} μ₀)
+      K'.IsCardinalForSmallObjectArgument (Cardinal.lift.{v, w} μ₀))
+    (f : Arrow C') (hfL : F.essImage f.left) (hfR : F.essImage f.right) :
+    letI : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+    letI : OrderBot (Cardinal.lift.{v, w} μ₀).ord.ToType :=
+      cardinalIterationOrderBot (Cardinal.lift.{v, w} μ₀)
+    letI : K'.IsCardinalForSmallObjectArgument (Cardinal.lift.{v, w} μ₀) := hCard
+    F.essImage ((SmallObject.functorialFactorizationData K' (Cardinal.lift.{v, w} μ₀)).Z.obj f) :=
+  h.mem_essImage_smallObject_Z_of_right_or_epi K' hKsm hKess μ₀ hCard f hfL (Or.inl hfR)
+
+/-- For an epimorphic generating family, the small object factorization at a lifted old
+regular rank preserves `F.essImage` on the middle object when the source is in the image.
+Each attaching square is determined by its generator and its top arrow. -/
+theorem mem_essImage_smallObject_Z_of_epi
+    (K' : MorphismProperty C') (hKsm : Small.{w} K'.toSet)
+    (hKess : ∀ a : K'.toSet, F.essImage a.1.left ∧ F.essImage a.1.right)
+    (hEpi : ∀ a : K'.toSet, Epi a.1.hom)
+    (μ₀ : Cardinal.{w}) [Fact μ₀.IsRegular]
+    (hCard :
+      letI : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      letI : OrderBot (Cardinal.lift.{v, w} μ₀).ord.ToType :=
+        cardinalIterationOrderBot (Cardinal.lift.{v, w} μ₀)
+      K'.IsCardinalForSmallObjectArgument (Cardinal.lift.{v, w} μ₀))
+    (f : Arrow C') (hfL : F.essImage f.left) :
+    letI : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+    letI : OrderBot (Cardinal.lift.{v, w} μ₀).ord.ToType :=
+      cardinalIterationOrderBot (Cardinal.lift.{v, w} μ₀)
+    letI : K'.IsCardinalForSmallObjectArgument (Cardinal.lift.{v, w} μ₀) := hCard
+    F.essImage ((SmallObject.functorialFactorizationData K' (Cardinal.lift.{v, w} μ₀)).Z.obj f) :=
+  h.mem_essImage_smallObject_Z_of_right_or_epi K' hKsm hKess μ₀ hCard f hfL (Or.inr hEpi)
 
 end SharedSmallCore
 
