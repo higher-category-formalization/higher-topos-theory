@@ -82,6 +82,31 @@ theorem moving_slice_relativeHom :
   let : (sliceOver A).Quasicategory := quasicategory_simplicialOvercategory _
   exact ⟨ga, ha, gp, hp, l, rightFibrations_arrowsIntoProjection _ _, z, hz, hNat _⟩
 
+
+open SSet.HomotopyCategory (mk)
+
+/-- The native Hom attached to the transported compact comma point compares
+with its original fixed-endpoint core, and the identity probe recovers
+the same source in the actual target slice. -/
+theorem moving_compact_comma_relativeHom_at_endpoint :
+    let C := pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) V)
+    ∃ (x : C _⦋0⦌) (T : Y _⦋0⦌) (j : C ⟶ sliceOver T)
+      (test : sliceOver V ⟶ sliceOver T),
+      (compactArrowPointCommaSource Y F).app (op ⦋0⦌)
+        ((pullback.fst (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) V)).app (op ⦋0⦌) x) ≠ A ∧
+      HasSimplicialHomotopyInverse
+        ((compactCommaFixedEndpointIso isInfinityTopos_spaces F V x x).inv ≫
+          cylinderMappingFiberMap j x x) ∧
+      Nonempty (mk (test.app (op ⦋0⦌) (SliceClassification.sliceOne V)) ≅
+        mk (j.app (op ⦋0⦌) x)) := by
+  intro C
+  obtain ⟨z, hMove, _⟩ := moving_compact_comma_fixedEndpoint
+  let x := SSet.yonedaEquiv z
+  obtain ⟨π, _, j, hj, g, _, P, _, _, _, _, _, hIdentity, _⟩ :=
+    exists_compactCommaRelativeHomAt isInfinityTopos_spaces F V x x
+  exact ⟨x, _, j, typedSlicePullback _ g ≫ P,
+    by simpa only [SSet.yonedaEquiv_comp, x] using hMove, hj, hIdentity⟩
+
 end
 
 end HigherToposTheory.Examples.CompactArrowPointComma

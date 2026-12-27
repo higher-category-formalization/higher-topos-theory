@@ -1,18 +1,23 @@
 module
 
 public import HigherToposTheory.Chapter7.CompactArrowCommaExponential
+public import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 public import HigherToposTheory.Chapter4.RepresentableRightFibrations
 public import HigherToposTheory.Chapter5.SiftedColimitProducts
+public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter6.ProductDiagramLegs
 public import HigherToposTheory.Chapter6.RelativeHomotopySlicePullback
 public import HigherToposTheory.Chapter6.UniversalArrows
 public import LeanFormalizations.Quasicategories.CylinderMappingFiberEquivalence
 public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
-import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import HigherToposTheory.Chapter5.IdempotentCompletionSlice
+import HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.EtaleSliceFibration
+import HigherToposTheory.Chapter6.RelativeHomotopyOriginalSlices
+import all HigherToposTheory.Chapter6.UniversalArrows
 import all HigherToposTheory.Chapter6.RelativeHomotopySlicePullback
 import all HigherToposTheory.Chapter7.CompactArrowPointComma
+import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
 import HigherToposTheory.Chapter7.ProductLeftExactInverse
 import LeanFormalizations.Quasicategories.CategoricalInverses
 import LeanFormalizations.Quasicategories.KanFiberEquivalence
@@ -26,7 +31,7 @@ cylinder mapping space. The identification preserves the arrow itself.
 
 public section
 
-open CategoryTheory Limits MonoidalCategory Opposite SSet
+open CategoryTheory HomotopicalAlgebra Limits MonoidalCategory Opposite SSet
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
@@ -401,6 +406,105 @@ theorem exists_compactCommaTargetSliceMappingComparison
   have hj : SimplicialMap.IsFullyFaithful j :=
     (ff_of_equiv hk).comp ((ff_of_equiv (categoricalEquivalence_of_rlp_monomorphisms hrR)).comp hst)
   exact ⟨j, hj, hasSimplicialHomotopyInverse_cylinderMap_of_fullyFaithful j hj⟩
+
+open RelativeHomotopyBoundary (pointSliceMapTo pointSliceMapTo_trivialKanFibrations)
+open SSet.HomotopyCategory (mk)
+open ElementaryToposCartesianClosed (IsProductWithFunctor isCartesianClosed_of_isInfinityTopos)
+
+private theorem productWithFinal_iso {X : SSet.{v}} [X.Quasicategory]
+    {x t : X _⦋0⦌} {P : X ⟶ X} (hP : IsProductWithFunctor x P) (ht : IsFinal X t) :
+    Nonempty (mk (P.app (op ⦋0⦌) t) ≅ mk x) := by
+  obtain ⟨g, hg, hPg⟩ := hP
+  obtain ⟨s⟩ := nonempty_isTerminal_of_isFinal (hg.isFinal_map ht)
+  obtain ⟨s'⟩ := nonempty_isTerminal_of_isFinal (isFinal_overcategoryVertex_id x)
+  obtain ⟨i⟩ := hPg.iso_app_zero t
+  let j := (mapHomotopyCategory (sliceProj x)).mapIso (s.uniqueUpToIso s')
+  exact ⟨i ≪≫ j ≪≫ eqToIso (congrArg mk (simplicialOvercategoryProjection_overcategoryVertex (Edge.id x)))⟩
+
+/-- For the two actual endpoints in the strict comma at W, build the Hom
+test over W using the actual slice projection of the pulled-back target.
+The comparison to the chart retains every endpoint mapping space, and at
+the identity probe the test has source isomorphic to the first endpoint. -/
+theorem exists_compactCommaRelativeHomAt
+    {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
+    (F W : Y _⦋0⦌)
+    (x y : (pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) W)) _⦋0⦌) :
+    let C := pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) W)
+    ∃ (π : GeometricMorphism.{u, u + 1} (sliceOver W) Y)
+      (_ : IsQuasicategoryLeftAdjoint (sliceProj W) π.inverseImage),
+      let t := π.inverseImage.app (op ⦋0⦌) F
+      let T := (sliceProj W).app (op ⦋0⦌) t
+      let p := overVertexEdgeStruct W t
+      ∃ (j : C ⟶ sliceOver T),
+        HasSimplicialHomotopyInverse
+          ((compactCommaFixedEndpointIso hY F W x y).inv ≫ cylinderMappingFiberMap j x y) ∧
+        let a := j.app (op ⦋0⦌) x
+        let b := j.app (op ⦋0⦌) y
+        ∃ (g : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm p.edge) 1) ⟶
+              simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm p.edge) 0))
+          (_ : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm p.edge)).IsAssociatedRight g)
+          (P E : sliceOver T ⟶ sliceOver T)
+          (pushforward : sliceOver T ⟶ sliceOver W),
+          IsProductWithFunctor a P ∧ IsQuasicategoryLeftAdjoint P E ∧
+          IsQuasicategoryLeftAdjoint (typedSlicePullback p g) pushforward ∧
+          let test := typedSlicePullback p g ≫ P
+          let H := (E ≫ pushforward).app (op ⦋0⦌) b
+          Nonempty (mk (test.app (op ⦋0⦌) (SliceClassification.sliceOne W)) ≅ mk a) ∧
+          let q := arrowsIntoProjection test b
+          ∃ (z : (arrowsInto test b) _⦋0⦌),
+            IsFinal (arrowsInto test b) z ∧ q.app (op ⦋0⦌) z = H ∧
+            RightFibrationSectionEquivalence
+              (rightFibrationSliceRepresentative q (rightFibrations_arrowsIntoProjection test b) z) := by
+  intro C
+  obtain ⟨π, hπ, _⟩ := hY.exists_geometricMorphism_slice W
+  refine ⟨π, hπ, ?_⟩
+  intro t T p
+  obtain ⟨j₀, hj₀, _⟩ := exists_compactCommaTargetSliceMappingComparison hY W F π hπ
+  let : C.Quasicategory := quasicategory_compactCommaAt hY F W
+  let k : sliceOver t ⟶ sliceOver T := pointSliceMapTo (sliceProj W) rfl
+  have hkR : (MorphismProperty.monomorphisms SSet.{u + 1}).rlp k := by
+    rw [SSet.rlp_monomorphisms]
+    exact pointSliceMapTo_trivialKanFibrations
+      (isRightFibration_simplicialOvercategoryProjection (SSet.const W)) rfl
+  have hk : SimplicialMap.IsFullyFaithful k :=
+    ((SimplicialMap.isGeometricEquivalence_iff k).1
+      ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences k).2
+        (categoricalEquivalence_of_rlp_monomorphisms hkR))).1
+  let j := j₀ ≫ k
+  let i := compactCommaFixedEndpointIso hY F W x y
+  let m := cylinderMappingFiberMap j x y
+  let : (cylinderMappingFiber x y).KanComplex := cylinderMappingFiber_kanComplex x y
+  let : (cylinderMappingFiber (j.app (op ⦋0⦌) x) (j.app (op ⦋0⦌) y)).KanComplex :=
+    cylinderMappingFiber_kanComplex _ _
+  let : Fibration i.inv := (fibration_iff _).2 ((fibrations SSet.{u + 1}).of_isIso _)
+  let : (compactCommaFixedEndpointCore F W x y).KanComplex := isFibrant_of_fibration i.inv
+  have hm : HasSimplicialHomotopyInverse m :=
+    hasSimplicialHomotopyInverse_cylinderMap_of_fullyFaithful j (hj₀.comp hk) x y
+  refine ⟨j, hasSimplicialHomotopyInverse_of_iso_square m (i.inv ≫ m) i.hom (𝟙 _)
+    (by simp only [Category.comp_id, Iso.hom_inv_id_assoc]) hm, ?_⟩
+  intro a b
+  obtain ⟨g, hg⟩ := exists_slicePullbackFunctor (EtaleSliceFibration.isCartesianFibration_targetEval hY)
+    (SSet.yonedaEquiv.symm p.edge)
+  obtain ⟨_, pushforward, hLeft, hRight⟩ := exists_adjoints_typedSlicePullback hY p hg
+  obtain ⟨P, E, hP, hE⟩ :=
+    (isCartesianClosed_of_isInfinityTopos (isInfinityTopos_simplicialOvercategory hY T)).2 a
+  refine ⟨g, hg, P, E, pushforward, hP, hE, hRight, ?_⟩
+  intro test H
+  have hFinal := hLeft.isFinal_map (isFinal_overcategoryVertex_id W)
+  refine ⟨productWithFinal_iso hP hFinal, ?_⟩
+  intro q
+  have hAdj := isQuasicategoryLeftAdjoint_comp _ _ _ _ hRight hE
+  obtain ⟨ε, hε⟩ := hAdj.exists_isUniversalArrowTo
+  let z : (arrowsInto test b) _⦋0⦌ :=
+    arrowsIntoVertex test (SliceClassification.homEdge ε b)
+  let : (arrowsInto test b).Quasicategory := quasicategory_arrowsInto test b
+  have hz : IsFinal (arrowsInto test b) z := (isUniversalArrowTo_iff_isFinal test _).1 (hε b)
+  let hq := rightFibrations_arrowsIntoProjection test b
+  let m := rightFibrationSliceRepresentative q hq z
+  have hm := (isFinal_iff_rightFibrationPointwiseEquivalence_sliceRepresentative q hq z).1 hz
+  exact ⟨z, hz, arrowsIntoVertex_projection test _,
+    ((rightFibrationPointwiseEquivalence_tfae m
+      (rightFibrations_leftJoinExtensionsProjection _) hq).out 1 3).1 hm⟩
 
 end
 
