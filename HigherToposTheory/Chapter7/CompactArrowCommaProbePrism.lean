@@ -6,6 +6,9 @@ import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import HigherToposTheory.Chapter4.PointedYonedaTransport
 import all HigherToposTheory.Chapter4.FixedTargetSliceComparison
 import HigherToposTheory.Chapter6.SlicePullbackSquares
+import all HigherToposTheory.Chapter6.UniversalColimits
+import all HigherToposTheory.Chapter7.CompactArrowCommaTargetChart
+import all HigherToposTheory.Chapter7.CompactArrowPointComma
 
 /-!
 # The native probe prism of an endpoint family
@@ -19,7 +22,7 @@ public section
 
 open CategoryTheory Limits CartesianMonoidalCategory MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories
-open HigherToposTheory.SliceClassification (sliceOver)
+open HigherToposTheory.SliceClassification (sliceProj sliceOver homEdge)
 open scoped Simplicial
 
 universe v
@@ -136,6 +139,72 @@ theorem exists_transposeProbeSquares {K Y : SSet.{v}} [Y.Quasicategory]
     change IsPullbackSquare ((IntervalCorrespondence.intervalEdge x ▷ Δ[1]) ≫ probeArrowSquare H)
     rw [← probeArrowSquare_naturality]
     exact (isPullbackSquare_swap _).2 ((isCartesianEdge_arrowTarget_iff_isPullbackSquare _).1 (hCart x))
+
+
+private theorem probeArrowSquare_const {K Y : SSet.{v}}
+    (w : ((ihom (Δ[1] : SSet.{v})).obj Y) _⦋0⦌) :
+    probeArrowSquare (SSet.const (X := K) w) = snd K Δ[1] ≫ arrowVertexEquiv Y w := by
+  let i := stdSimplex.isTerminalObj₀.from K
+  have hw : uncurry (SSet.const (X := (Δ[0] : SSet.{v})) w) =
+      fst (Δ[1] : SSet.{v}) Δ[0] ≫ arrowVertexEquiv Y w := by
+    have h := uncurry_arrowVertexEquiv_symm (arrowVertexEquiv Y w)
+    rwa [Equiv.symm_apply_apply] at h
+  rw [show SSet.const (X := K) w = i ≫ SSet.const w from (SSet.comp_const i w).symm,
+    probeArrowSquare, uncurry_natural_left, hw, whiskerLeft_fst_assoc,
+    braiding_hom_fst_assoc]
+
+/-- The actual target counit squares, transposed together, are Cartesian
+lifts over the fixed counit at the terminal probe. Their terminal arrow
+family is the literal family of probe arrows. Their initial family is
+its image under the inverse image and slice projection. -/
+theorem exists_targetCounitProbePullbackFamily
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (F W : Y _⦋0⦌) (r : Y ⟶ sliceOver F)
+    (ε : SSet.Homotopy (r ≫ sliceProj F) (𝟙 Y)) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaEval F = horizontalArrowDiagram ε.h)
+    (hs : σ ≫ arrowPointCommaSlice F = r) (hb : σ ≫ arrowPointCommaBase F = 𝟙 Y)
+    (hCart : ∀ u : (Δ[1] : SSet.{v + 1}) ⟶ Y,
+      IsCartesianEdge (arrowEndpoint Y 1) (u ≫ σ ≫ arrowPointCommaEval F)) :
+    let K := sliceOver W
+    let b := SSet.const (X := (Δ[0] : SSet.{v + 1})) W
+    let e := SSet.yonedaEquiv.symm (homEdge ε W).edge
+    ∃ V : K ⊗ (Δ[1] : SSet.{v + 1}) ⟶ (ihom (Δ[1] : SSet.{v + 1})).obj Y,
+      V ≫ arrowEndpoint Y 1 = snd K Δ[1] ≫ e ∧
+      SSet.ι₀ ≫ V = overcategoryArrow b ≫ (ihom (Δ[1] : SSet.{v + 1})).map (r ≫ sliceProj F) ∧
+      SSet.ι₁ ≫ V = overcategoryArrow b ∧
+      ∀ x : K _⦋0⦌, IsCartesianEdge (arrowEndpoint Y 1) (IntervalCorrespondence.intervalEdge x ≫ V) := by
+  intro K b e
+  let H := pointOvercategoryArrowPrism W ≫ σ ≫ arrowPointCommaEval F
+  have hH (x : K _⦋0⦌) : IsCartesianEdge (arrowEndpoint Y 1) (IntervalCorrespondence.intervalEdge x ≫ H) := by
+    dsimp only [H]
+    rw [← Category.assoc (IntervalCorrespondence.intervalEdge x)]
+    exact hCart _
+  have hH₀ : H ≫ arrowEndpoint Y 0 = pointOvercategoryArrowPrism W ≫ r ≫ sliceProj F := by
+    change (pointOvercategoryArrowPrism W ≫ σ ≫ arrowPointCommaEval F) ≫ arrowEndpoint Y 0 = _
+    simp only [Category.assoc]
+    have hproj : arrowPointCommaEval F ≫ arrowEndpoint Y 0 =
+        arrowPointCommaSlice F ≫ sliceProj F := pullback.condition
+    rw [hproj, ← Category.assoc σ, hs]
+  have hH₁ : H ≫ arrowEndpoint Y 1 = pointOvercategoryArrowPrism W := by
+    change (pointOvercategoryArrowPrism W ≫ σ) ≫ arrowPointCommaBase F = _
+    rw [Category.assoc, hb, Category.comp_id]
+  have hHend : SSet.ι₁ ≫ H = SSet.const ((σ ≫ arrowPointCommaEval F).app (op ⦋0⦌) W) := by
+    dsimp only [H]
+    rw [← Category.assoc SSet.ι₁, pointOvercategoryArrowPrism_one, SSet.const_comp]
+  obtain ⟨V, hVp, hV₀, hV₁, hVC⟩ := exists_transposeProbeSquares H hH
+  refine ⟨V, ?_, ?_, ?_, hVC⟩
+  · rw [hVp, hHend, probeArrowSquare_const, hσ]
+    have h := arrowVertexEquiv_const_horizontalArrowDiagram (sliceProj F) r ε W
+    rw [SSet.const_comp, SSet.yonedaEquiv_const] at h
+    exact congrArg (snd K Δ[1] ≫ ·) h
+  · apply uncurry_injective
+    apply (cancel_epi (β_ K (Δ[1] : SSet.{v + 1})).hom).1
+    change probeArrowSquare (SSet.ι₀ ≫ V) =
+      probeArrowSquare (overcategoryArrow b ≫ (ihom (Δ[1] : SSet.{v + 1})).map (r ≫ sliceProj F))
+    rw [hV₀, hH₀, pointOvercategoryArrowPrism_postcomp]
+  · apply uncurry_injective
+    apply (cancel_epi (β_ K (Δ[1] : SSet.{v + 1})).hom).1
+    change probeArrowSquare (SSet.ι₁ ≫ V) = probeArrowSquare (overcategoryArrow b)
+    rw [hV₁, hH₁, probeArrowSquare_overcategoryArrow]
 
 
 end
