@@ -3,7 +3,7 @@ module
 public import Examples.CompactArrowPointComma
 public import HigherToposTheory.Chapter7.CompactArrowCommaDegrees
 import all HigherToposTheory.Chapter7.CompactArrowCommaDegrees
-import HigherToposTheory.Chapter7.CompactArrowCommaSegalRepresentation
+public import HigherToposTheory.Chapter7.CompactArrowCommaClassifyingLimits
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 
@@ -96,6 +96,25 @@ theorem moving_compact_comma_spine_sections :
       (D.map (SSet.const (necklaceSubcomplexSrc [1]) :
         Δ[0] ⟶ (necklaceSubcomplex [1] : SSet.{1})).op) :=
   isPullback_compactArrowCommaSpineSections isInfinityTopos_spaces F 1 baseChange
+
+/-- The actual degree-two compact comma over spaces uses the same represented
+degree-zero and degree-one input as the rest of the simplex degrees. Its probe
+comparison is the strict gluing over the original empty-to-point edge. -/
+theorem moving_compact_comma_degree_two_representation
+    (h₀ : HasPrintedYonedaRepresentative ((compactArrowCommaDegrees isInfinityTopos_spaces F ⋙
+      overOpFunctor Y).obj (op ⦋0⦌)))
+    (h₁ : HasPrintedYonedaRepresentative ((compactArrowCommaDegrees isInfinityTopos_spaces F ⋙
+      overOpFunctor Y).obj (op ⦋1⦌))) :
+    let D := relativeDiagramCores (isCartesianFibration_compactArrowPointCommaBase
+      isInfinityTopos_spaces F) ⋙ sectionSpaceInSlice baseChange
+    HasPrintedYonedaRepresentative ((compactArrowCommaDegrees isInfinityTopos_spaces F ⋙
+      overOpFunctor Y).obj (op ⦋2⦌)) ∧
+      IsPullback (D.map (necklaceHead 1 [1]).op) (D.map (necklaceTail 1 [1]).op)
+        (D.map (SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last 1)) : Δ[0] ⟶ Δ[1]).op)
+        (D.map (SSet.const (necklaceSubcomplexSrc [1]) :
+          Δ[0] ⟶ (necklaceSubcomplex [1] : SSet.{1})).op) :=
+  ⟨hasPrintedYonedaRepresentative_compactArrowCommaDegrees isInfinityTopos_spaces F h₀ h₁ 2,
+    moving_compact_comma_spine_sections⟩
 
 /-- The walking arrow, which is genuinely noninvertible, still appears as a
 degree-one point after keeping only equivalences between the arrows. -/

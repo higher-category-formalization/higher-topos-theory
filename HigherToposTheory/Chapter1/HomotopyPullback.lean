@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter1.HomotopyPushout
+public import HigherToposTheory.Chapter1.HomotopyLimitRestriction
 
 /-!
 # Homotopy pullbacks in model categories
@@ -145,5 +146,76 @@ theorem isHomotopyPullback_of_isPullback (sq : IsPullback a b p q) [Fibration p]
     (h.imp (fun ⟨hY, hB⟩ ↦
       ⟨(isCofibrant_op_iff_isFibrant Y).2 hY, (isCofibrant_op_iff_isFibrant B).2 hB⟩)
       ((isLeftProper_op_iff C).2))
+
+/-- A cospan with fibrant base and two fibration legs is injectively fibrant.
+Lift first at the base, and then lift each endpoint into its given leg. -/
+theorem isInjectivelyFibrant_cospan [Fibration p] [Fibration q] [IsFibrant Y] :
+    IsInjectivelyFibrant (cospan p q) := by
+  let G := cospan p q
+  intro U V m hm
+  constructor
+  intro l r sq
+  have h (d : WalkingCospan) : trivialCofibrations C (m.app d) := ⟨hm.1 d, hm.2 d⟩
+  have liftProp {T Z : C} (k : T ⟶ Z) [Fibration k] (d : WalkingCospan) :
+      HasLiftingProperty (m.app d) k := by
+    have hk := (fibration_iff k).1 inferInstance
+    rw [← trivialCofibrations_rlp] at hk
+    exact hk _ (h d)
+  let t := terminal.from Y
+  let : HasLiftingProperty (m.app WalkingCospan.one) t := liftProp t WalkingCospan.one
+  let s₀ : CommSq (l.app WalkingCospan.one) (m.app WalkingCospan.one) t
+      (terminal.from (V.obj WalkingCospan.one)) := ⟨terminalIsTerminal.hom_ext _ _⟩
+  let z := s₀.lift
+  let hl : CommSq (l.app WalkingCospan.left) (m.app WalkingCospan.left) p
+      (V.map WalkingCospan.Hom.inl ≫ z) := ⟨by
+    rw [← Category.assoc, ← m.naturality, Category.assoc, s₀.fac_left]
+    exact (l.naturality WalkingCospan.Hom.inl).symm⟩
+  let hr : CommSq (l.app WalkingCospan.right) (m.app WalkingCospan.right) q
+      (V.map WalkingCospan.Hom.inr ≫ z) := ⟨by
+    rw [← Category.assoc, ← m.naturality, Category.assoc, s₀.fac_left]
+    exact (l.naturality WalkingCospan.Hom.inr).symm⟩
+  let : HasLiftingProperty (m.app WalkingCospan.left) p := liftProp p WalkingCospan.left
+  let : HasLiftingProperty (m.app WalkingCospan.right) q := liftProp q WalkingCospan.right
+  let t' : V ⟶ G := cospanHomMk z hl.lift hr.lift hl.fac_right.symm hr.fac_right.symm
+  refine ⟨⟨t', ?_, ?_⟩⟩
+  · apply NatTrans.ext
+    funext j
+    rcases j with (_ | _ | _)
+    · exact s₀.fac_left
+    · exact hl.fac_left
+    · exact hr.fac_left
+  · exact (Functor.isTerminalConst WalkingCospan terminalIsTerminal).hom_ext _ _
+
+/-- A strict fibrant cospan resolution supplies the corresponding injectively fibrant
+replacement of the original cospan, retaining the two maps of the resolution. -/
+def FibrantCospanResolution.injectiveReplacement (R : FibrantCospanResolution p q) :
+    InjectiveFibrantReplacement (cospan p q) := by
+  let : Fibration R.f := R.fibration_f
+  let : Fibration R.g := R.fibration_g
+  let : IsFibrant R.base := R.fibrant_base
+  exact {
+    diagram := cospan R.f R.g
+    hom := cospanHomMk R.k R.i R.j R.i_f.symm R.j_g.symm
+    weakEquivalence := by
+      rintro (_ | _ | _)
+      · exact (weakEquivalence_iff R.k).1 R.weakEquivalence_k
+      · exact (weakEquivalence_iff R.i).1 R.weakEquivalence_i
+      · exact (weakEquivalence_iff R.j).1 R.weakEquivalence_j
+    fibrant := isInjectivelyFibrant_cospan }
+
+/-- The homotopy pullback criterion gives a homotopy limit of the original cospan.
+The two comparisons out of the original apex agree. -/
+theorem isHomotopyLimit_cospan_of_isHomotopyPullback (sq : CommSq a b p q)
+    (h : IsHomotopyPullback sq) : IsHomotopyLimit (PullbackCone.mk a b sq.w) := by
+  let R := FibrantCospanResolution.ofCospan p q
+  let c := PullbackCone.mk a b sq.w
+  have hc : R.injectiveReplacement.comparison c = R.comparison sq := by
+    apply pullback.hom_ext
+    · rw [R.comparison_fst]
+      exact limit.lift_π _ WalkingCospan.left
+    · rw [R.comparison_snd]
+      exact limit.lift_π _ WalkingCospan.right
+  exact ⟨R.injectiveReplacement,
+    hc.symm ▸ (isHomotopyPullback_iff sq R).1 h⟩
 
 end HigherToposTheory
