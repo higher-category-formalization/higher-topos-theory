@@ -18,6 +18,10 @@ import HigherToposTheory.Chapter3.LeftFibrationCotensor
 import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
 import HigherToposTheory.Chapter5.AdjointFunctorCategories.ParametricOuterTriangle
 import all HigherToposTheory.Chapter7.PullbackSquareFibres
+import HigherToposTheory.Chapter7.ProductFiniteLimits
+import HigherToposTheory.Chapter6.SliceCounitSquares
+import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
+import LeanFormalizations.Quasicategories.RightAnodyneCylinderEndpoint
 
 /-!
 # Native product comparison at a compact comma probe
@@ -810,6 +814,61 @@ theorem exists_compactProbeArrowMate_of_diagram
   obtain ⟨S, hS, hS₀, hSCo, hLift⟩ := exists_compactProbeArrowMate hY r J hJ hCart s t q
   obtain ⟨m, hm, hm₀, hm₁⟩ := hLift a ha ha₀ ha₁
   exact ⟨S, m, hS, hS₀, hSCo, hm, hm₀, hm₁⟩
+
+
+abbrev probeSquareInclusion {K : SSet.{v}} (x : K _⦋0⦌) :
+    (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ (K ⊗ Δ[1]) ⊗ Δ[1] :=
+  IntervalCorrespondence.intervalEdge x ▷ (Δ[1] : SSet.{v})
+
+private theorem probeSquareInclusion_terminal {K : SSet.{v}} (x : K _⦋0⦌) :
+    SSet.const (X := Δ[0]) (squareShapeVertex 1 1) ≫ probeSquareInclusion x =
+      SSet.const (X := Δ[0]) x ≫ SSet.ι₁ ≫ SSet.ι₁ := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply CartesianMonoidalCategory.hom_ext
+    · rfl
+    · rfl
+  · rfl
+
+/-- Lift a family of pullback squares with fixed terminal corner to the
+slice over that corner. Each lifted span is a product cone and every
+ambient coordinate is the one prescribed by the original square family. -/
+theorem exists_probeProductSquareInTargetSlice
+    {K Y : SSet.{v}} [Y.Quasicategory] (T : Y _⦋0⦌)
+    (P : (K ⊗ (Δ[1] : SSet.{v})) ⊗ Δ[1] ⟶ Y)
+    (ht : SSet.ι₁ ≫ SSet.ι₁ ≫ P = SSet.const T)
+    (hp : ∀ x : K _⦋0⦌, IsPullbackSquare (probeSquareInclusion x ≫ P)) :
+    ∃ Q : (K ⊗ (Δ[1] : SSet.{v})) ⊗ Δ[1] ⟶ sliceOver T,
+      Q ≫ sliceProj T = P ∧ SSet.ι₁ ≫ SSet.ι₁ ≫ Q = SSet.const (sliceOne T) ∧
+      ∀ x : K _⦋0⦌, IsLimitDiagram (productSpanOfSquare (probeSquareInclusion x ≫ Q)) := by
+  let L := sliceProj T
+  let a : K ⟶ sliceOver T := SSet.const (sliceOne T)
+  let : (sliceOver T).Quasicategory := quasicategory_simplicialOvercategory _
+  have hL := isRightFibration_simplicialOvercategoryProjection (SSet.const (X := Δ[0]) T)
+  have hLR := (isRightFibration_iff_rightFibrations L).1 hL
+  have ha : a ≫ L = SSet.const T := by
+    rw [SSet.const_comp]
+    exact congrArg (SSet.const (X := K)) (simplicialOvercategoryProjection_overcategoryVertex (Edge.id T))
+  let sq₁ : CommSq a SSet.ι₁ L (SSet.ι₁ ≫ P) := ⟨ha.trans ht.symm⟩
+  obtain ⟨b⟩ := ((rightAnodyneExtensions_terminalCylinderEndpoint K _ hLR).sq_hasLift sq₁).exists_lift
+  let sq₂ : CommSq b.l SSet.ι₁ L P := ⟨b.fac_right⟩
+  obtain ⟨c⟩ := ((rightAnodyneExtensions_terminalCylinderEndpoint (K ⊗ (Δ[1] : SSet.{v}))
+    _ hLR).sq_hasLift sq₂).exists_lift
+  have hc : SSet.ι₁ ≫ SSet.ι₁ ≫ c.l = SSet.const (sliceOne T) := by
+    rw [c.fac_left, b.fac_left]
+  refine ⟨c.l, c.fac_right, hc, fun x ↦ ?_⟩
+  let Q := probeSquareInclusion x ≫ c.l
+  have hQ : Q ≫ L = probeSquareInclusion x ≫ P := by rw [Category.assoc, c.fac_right]
+  have hQt : Q.app (op ⦋0⦌) (squareShapeVertex 1 1) = sliceOne T := by
+    have h : SSet.const (X := Δ[0]) (squareShapeVertex 1 1) ≫ Q = SSet.const (sliceOne T) := by
+      rw [← Category.assoc, probeSquareInclusion_terminal, Category.assoc, Category.assoc, hc,
+        SSet.comp_const]
+    apply_fun SSet.yonedaEquiv at h
+    simpa only [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] using h
+  have hQt' : IsFinal (sliceOver T) (Q.app (op ⦋0⦌) (squareShapeVertex 1 1)) := by
+    rw [hQt]
+    exact isFinal_overcategoryVertex_id T
+  apply (isPullbackSquare_iff_isLimitDiagram_productSpan_of_isFinal Q hQt').1
+  exact (SliceClassification.isPullbackSquare_iff_comp_rightFibration hL Q).2 (hQ.symm ▸ hp x)
 
 
 end
