@@ -3,7 +3,7 @@ module
 public import Examples.CompactArrowPointComma
 public import HigherToposTheory.Chapter7.CompactArrowCommaDegrees
 import all HigherToposTheory.Chapter7.CompactArrowCommaDegrees
-public import HigherToposTheory.Chapter7.CompactArrowCommaClassifyingLimits
+public import HigherToposTheory.Chapter7.CompactArrowCommaYoneda
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 
@@ -115,6 +115,19 @@ theorem moving_compact_comma_degree_two_representation
           Δ[0] ⟶ (necklaceSubcomplex [1] : SSet.{1})).op) :=
   ⟨hasPrintedYonedaRepresentative_compactArrowCommaDegrees isInfinityTopos_spaces F h₀ h₁ 2,
     moving_compact_comma_spine_sections⟩
+
+/-- The represented degree-zero family admits the restriction of a moving
+degree-one section along either original endpoint. -/
+theorem moving_compact_comma_degree_zero_representation :
+    let D := compactArrowCommaDegrees isInfinityTopos_spaces F
+    HasPrintedYonedaRepresentative ((D ⋙ overOpFunctor Y).obj (op ⦋0⦌)) ∧
+      ∃ φ : Over.mk baseChange ⟶ D.obj (op ⦋1⦌), ∀ j : Fin 2,
+        (φ ≫ D.map (SimplexCategory.δ j).op ≫
+          (compactArrowCommaDegreeZeroIso isInfinityTopos_spaces F).hom).left ≫
+          compactArrowCommaCoreBase F = baseChange := by
+  obtain ⟨_, φ, _, _, _, hEndpoints⟩ := moving_compact_comma_degree_one
+  exact ⟨hasPrintedYonedaRepresentative_compactArrowCommaDegreeZero isInfinityTopos_spaces F,
+    φ, hEndpoints⟩
 
 /-- The walking arrow, which is genuinely noninvertible, still appears as a
 degree-one point after keeping only equivalences between the arrows. -/

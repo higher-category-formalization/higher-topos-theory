@@ -20,5 +20,8 @@ example : List Lean.Name := [
   ``HigherToposTheory.hasPrintedYonedaRepresentative_of_isCovariantHomotopyLimit,
   ``HigherToposTheory.hasPrintedYonedaRepresentative_relativeDiagramCore_of_isPushout,
   ``HigherToposTheory.hasPrintedYonedaRepresentative_iff_of_rightFibrationSectionEquivalence,
-  ``HigherToposTheory.hasPrintedYonedaRepresentative_compactArrowCommaDegrees
+  ``HigherToposTheory.hasPrintedYonedaRepresentative_compactArrowCommaDegrees,
+  ``HigherToposTheory.printedYonedaZigzag_of_rightFibrationSliceRepresentative,
+  ``HigherToposTheory.hasPrintedYonedaRepresentative_compactArrowCommaDegreeZero,
+  ``HigherToposTheory.hasPrintedYonedaRepresentative_compactArrowCommaDegrees_of_degreeOne
 ]
