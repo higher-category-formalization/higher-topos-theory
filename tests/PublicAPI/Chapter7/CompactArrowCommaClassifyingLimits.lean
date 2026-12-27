@@ -25,3 +25,23 @@ example : List Lean.Name := [
   ``HigherToposTheory.hasPrintedYonedaRepresentative_compactArrowCommaDegreeZero,
   ``HigherToposTheory.hasPrintedYonedaRepresentative_compactArrowCommaDegrees_of_degreeOne
 ]
+
+open CategoryTheory Limits Opposite SSet
+open HigherToposTheory
+open LeanFormalizations.Quasicategories
+open scoped Simplicial
+
+universe u
+
+example {Y : SSet.{u}} (P : Over Y.op) (x : Y _⦋0⦌)
+    (h : LeftFibrationCovariantZigzag
+      (Over.mk ((SSet.uliftFunctor.{u + 1, u}).map P.hom))
+      (Over.mk (pullback.snd pointedSpacesProjection (printedYonedaPresheaf x)))) :
+    HasPrintedYonedaRepresentative P :=
+  (hasPrintedYonedaRepresentative_iff P).2 ⟨x, h⟩
+
+example {Y : SSet.{u}} (P : Over Y.op) (h : HasPrintedYonedaRepresentative P) :
+    ∃ x : Y _⦋0⦌, LeftFibrationCovariantZigzag
+      (Over.mk ((SSet.uliftFunctor.{u + 1, u}).map P.hom))
+      (Over.mk (pullback.snd pointedSpacesProjection (printedYonedaPresheaf x))) :=
+  (hasPrintedYonedaRepresentative_iff P).1 h

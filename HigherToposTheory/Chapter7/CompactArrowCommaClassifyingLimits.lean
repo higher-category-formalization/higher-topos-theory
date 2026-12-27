@@ -194,6 +194,16 @@ def HasPrintedYonedaRepresentative {Y : SSet.{u}} (P : Over Y.op) : Prop :=
       (Over.mk ((SSet.uliftFunctor.{u + 1, u}).map P.hom))
       (Over.mk (pullback.snd pointedSpacesProjection (printedYonedaPresheaf x)))
 
+/-- A printed Yoneda representative is witnessed by a vertex of the original
+base and a covariant zigzag from the lifted family to its Yoneda pullback. -/
+theorem hasPrintedYonedaRepresentative_iff {Y : SSet.{u}} (P : Over Y.op) :
+    HasPrintedYonedaRepresentative P ↔
+      ∃ x : Y _⦋0⦌,
+        LeftFibrationCovariantZigzag
+          (Over.mk ((SSet.uliftFunctor.{u + 1, u}).map P.hom))
+          (Over.mk (pullback.snd pointedSpacesProjection (printedYonedaPresheaf x))) :=
+  Iff.rfl
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem hasPrintedYonedaRepresentative_iff_of_comparison {Y : SSet.{u}}
     (P : Over Y.op) (v : (printedPresheaves Y) _⦋0⦌)
