@@ -21,6 +21,10 @@ import HigherToposTheory.Chapter5.AccessibleCompactRestriction
 import HigherToposTheory.Chapter6.UniversalArrows
 import HigherToposTheory.Chapter6.RelativeHomotopyOriginalSlices
 import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
+import HigherToposTheory.Chapter5.PresheafSlices
+import HigherToposTheory.Chapter5.RightFibrationColimits
+import HigherToposTheory.Chapter6.SlicePresentability
+import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.CompactlyGeneratedEquivalence
 import HigherToposTheory.Chapter5.CompactSpacesFiniteRetracts
@@ -1218,6 +1222,125 @@ theorem exists_compactCommaSectionComparison {Y B : SSet.{u + 1}} [Y.Quasicatego
         (adjust.hom ≫ r) ≫ pullback.fst I (sliceProj z)
     rw [Category.assoc, Category.assoc, hpb.isoPullback_inv_fst, hlI, hrI]
     simp [adjust, pullback.congrHom_hom]
+
+/-! ### Extending a diagram with a compact slice colimit -/
+
+section FiberColimits
+
+local instance {Y : SSet.{u + 1}} [Y.Quasicategory] (U : Y _⦋0⦌) : (sliceOver U).Quasicategory :=
+  quasicategory_simplicialOvercategory (SSet.const U)
+
+set_option backward.isDefEq.respectTransparency false in
+
+/-- Colimits in the slice give colimits in the actual fixed-target compact
+comma as soon as the apex of the slice colimit still belongs to the compact class. -/
+theorem exists_compactCommaChartColimit_of_mem_apex {Y K : SSet.{u + 1}} [Y.Quasicategory]
+    [FunctorToTypes.Small.{u} K] (hY : IsInfinityTopos.{u, u + 1} Y) (U F : Y _⦋0⦌)
+    (d : K ⟶ pullback ((compactSliceSubcategory U).ι ≫ sliceProj U) (sliceProj F))
+    (c : simplicialRightCone K ⟶ sliceOver U)
+    (hc : simplicialRightConeDiagram.app K ≫ c = d ≫ pullback.fst _ _ ≫ (compactSliceSubcategory U).ι)
+    (hCol : IsColimitDiagram c)
+    (hMem : IsEtaleLocallyConstantCompact (c.app (op ⦋0⦌) (simplicialRightConeVertex K))) :
+    ∃ l : simplicialRightCone K ⟶ pullback ((compactSliceSubcategory U).ι ≫ sliceProj U) (sliceProj F),
+      simplicialRightConeDiagram.app K ≫ l = d ∧
+      l ≫ pullback.fst _ _ ≫ (compactSliceSubcategory U).ι = c ∧ IsColimitDiagram l := by
+  let V := compactSliceSubcategory U
+  let v := V.ι ≫ sliceProj U
+  let q := sliceProj F
+  let P : ObjectProperty (sliceOver U).HomotopyCategory := fun x ↦
+    IsEtaleLocallyConstantCompact (HomotopyCategory.objEquiv x)
+  have hRange : Subcomplex.range c ≤ V := by
+    change Subcomplex.range c ≤ fullSubcategory (sliceOver U) P
+    refine simplicialJoin_range_le_fullSubcategory P c ?_ ?_
+    · apply range_le_fullSubcategory_of_vertices
+      intro k
+      change P (HomotopyCategory.mk ((simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k))
+      rw [hc]
+      exact (mem_fullSubcategory_obj_zero P _).1 ((d ≫ pullback.fst v q).app (op ⦋0⦌) k).property
+    · apply range_le_fullSubcategory_of_vertices
+      intro k
+      have hk : k = SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u + 1})) :=
+        stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
+      subst k
+      exact hMem
+  let c' := Subcomplex.lift c hRange
+  have hc'_ι : c' ≫ V.ι = c := Subcomplex.lift_ι _ _
+  have hc' : simplicialRightConeDiagram.app K ≫ c' = d ≫ pullback.fst v q := by
+    apply (cancel_mono V.ι).1
+    rw [Category.assoc, hc'_ι, Category.assoc, hc]
+  have hCol' : IsColimitDiagram c' :=
+    isColimitDiagram_of_fullSubcategory P c' (hc'_ι.symm ▸ hCol)
+  have : V.toSSet.Quasicategory := fullSubcategory_quasicategory P
+  have hF := isInfinityTopos_simplicialOvercategory hY F
+  obtain ⟨a, ha, haCol⟩ := hF.admitsSmallColimits (d ≫ pullback.snd v q)
+  have hqa : IsColimitDiagram (a ≫ q) :=
+    preservesSmallColimits_simplicialOvercategoryProjection hY.admitsSmallColimits (SSet.const F) a haCol
+  have hv : IsColimitDiagram (c' ≫ v) := by
+    change IsColimitDiagram (c' ≫ V.ι ≫ sliceProj U)
+    rw [← Category.assoc, hc'_ι]
+    exact preservesSmallColimits_simplicialOvercategoryProjection hY.admitsSmallColimits (SSet.const U) c hCol
+  have hbase : simplicialRightConeDiagram.app K ≫ c' ≫ v = (simplicialRightConeDiagram.app K ≫ a) ≫ q := by
+    rw [← Category.assoc, hc', ha, Category.assoc, Category.assoc, pullback.condition]
+  have hq : IsRightFibration q := isRightFibration_simplicialOvercategoryProjection _
+  obtain ⟨l, hl, hlq, hlCol⟩ := exists_isColimitDiagram_lift_of_isRightFibration hq haCol hqa hv hbase
+  let z := pullback.lift c' l hlq.symm
+  have hz₁ : z ≫ pullback.fst v q = c' := pullback.lift_fst _ _ _
+  have hz₂ : z ≫ pullback.snd v q = l := pullback.lift_snd _ _ _
+  refine ⟨z, ?_, ?_, ?_⟩
+  · apply pullback.hom_ext
+    · rw [Category.assoc, hz₁, hc']
+    · rw [Category.assoc, hz₂, hl, ha]
+  · rw [← Category.assoc, hz₁, hc'_ι]
+  · have hproj : IsRightFibration (pullback.fst v q) := (isRightFibration_iff_rightFibrations _).2
+      (LeanFormalizations.Quasicategories.rightFibrations.of_isPullback (IsPullback.of_hasPullback v q).flip
+        ((isRightFibration_iff_rightFibrations _).1 hq))
+    let : InnerFibration q := hq.innerFibration
+    let : InnerFibration (pullback.fst v q) := hproj.innerFibration
+    have hlRel := (isRelativeColimitDiagram_iff_of_isColimitDiagram_comp (hlq.symm ▸ hv)).2 hlCol
+    have hzRel : IsRelativeColimitDiagram (pullback.fst v q) z :=
+      isRelativeColimitDiagram_of_isPullback (IsPullback.of_hasPullback v q).flip z (hz₂.symm ▸ hlRel)
+    exact (isRelativeColimitDiagram_iff_of_isColimitDiagram_comp (hz₁.symm ▸ hCol')).1 hzRel
+
+
+/-- If colimits of the given shape in the target slice retain compactness,
+every diagram of that shape in the literal fixed-target fiber has a colimit
+extending the original diagram. -/
+theorem exists_compactCommaFiberColimit_of_closed {Y K : SSet.{u + 1}} [Y.Quasicategory]
+    [FunctorToTypes.Small.{u} K] (hY : IsInfinityTopos.{u, u + 1} Y) (U F : Y _⦋0⦌)
+    (hClosed : ∀ c : simplicialRightCone K ⟶ sliceOver U, IsColimitDiagram c →
+      (∀ k : K _⦋0⦌, IsEtaleLocallyConstantCompact
+        ((simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k)) →
+      IsEtaleLocallyConstantCompact (c.app (op ⦋0⦌) (simplicialRightConeVertex K)))
+    (d : K ⟶ pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U)) :
+    ∃ l, simplicialRightConeDiagram.app K ≫ l = d ∧ IsColimitDiagram l := by
+  let C := compactSliceSubcategory U
+  let p := C.ι ≫ sliceProj U
+  let q := sliceProj F
+  let : C.toSSet.Quasicategory := fullSubcategory_quasicategory _
+  have hRight : IsRightFibration (pullback.fst p q) :=
+    (isRightFibration_iff_rightFibrations _).2
+      (LeanFormalizations.Quasicategories.rightFibrations.of_isPullback
+        (IsPullback.of_hasPullback p q).flip
+        ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _)))
+  let : InnerFibration (pullback.fst p q) := hRight.innerFibration
+  let : (pullback p q).Quasicategory := quasicategory_of_innerFibration (pullback.fst p q)
+  let a := SSet.const (X := Δ[0]) U
+  let t := compactArrowPointCommaBase Y F
+  let : InnerFibration (pullback.snd t a) :=
+    (isCartesianFibration_of_isPullback (IsPullback.of_hasPullback t a)
+      (isCartesianFibration_compactArrowPointCommaBase hY F)).innerFibration
+  let : (pullback t a).Quasicategory := quasicategory_of_innerFibration (pullback.snd t a)
+  obtain ⟨m, hm⟩ := categoricalEquivalences_compactFiberChartComparison hY F U
+  refine exists_colimitDiagram_of_categoricalEquivalences hm (fun e ↦ ?_) d
+  let hU := isInfinityTopos_simplicialOvercategory hY U
+  obtain ⟨c, hc, hCol⟩ := hU.admitsSmallColimits (e ≫ pullback.fst p q ≫ C.ι)
+  have hMem := hClosed c hCol fun k ↦ by
+    rw [hc, ← Category.assoc]
+    exact (mem_fullSubcategory_obj_zero _ _).1 ((e ≫ pullback.fst p q).app (op ⦋0⦌) k).property
+  obtain ⟨l, hl, _, hColL⟩ := exists_compactCommaChartColimit_of_mem_apex hY U F e c hc hCol hMem
+  exact ⟨l, hl, hColL⟩
+
+end FiberColimits
 
 /-! An internal compact presentation further requires internal smallness and
 internal filteredness of the compact diagram. The external colimit and the
