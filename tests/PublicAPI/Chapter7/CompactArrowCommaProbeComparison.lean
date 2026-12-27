@@ -10,5 +10,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.exists_compactEndpointChart_probeCylinder,
   ``HigherToposTheory.exists_transportNativeProbeArrowFamily,
   ``HigherToposTheory.exists_probeCocartesianSourceCylinder,
-  ``HigherToposTheory.exists_probeVerticalMate
+  ``HigherToposTheory.exists_probeVerticalMate,
+  ``HigherToposTheory.exists_probeVerticalMate_over,
+  ``HigherToposTheory.exists_compactProbeArrowMate
 ]

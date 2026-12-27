@@ -632,6 +632,105 @@ theorem exists_probeVerticalMate
       ← probeVertex_two, Category.assoc, hU₀]
 
 
+private theorem intervalEdge_whiskerRight_probe {D K : SSet.{v}} (q : D ⟶ K) (x : D _⦋0⦌) :
+    IntervalCorrespondence.intervalEdge x ≫ (q ▷ (Δ[1] : SSet.{v})) =
+      IntervalCorrespondence.intervalEdge (q.app (op ⦋0⦌) x) := by
+  rw [IntervalCorrespondence.intervalEdge, lift_whiskerRight, SSet.const_comp]
+
+private theorem probeEndpoint_whiskerRight {D K : SSet.{v}} (q : D ⟶ K) :
+    SSet.ι₀ ≫ (q ▷ (Δ[1] : SSet.{v})) = q ≫ SSet.ι₀ ∧
+    SSet.ι₁ ≫ (q ▷ (Δ[1] : SSet.{v})) = q ≫ SSet.ι₁ := by
+  constructor
+  · apply CartesianMonoidalCategory.hom_ext
+    · simp [SSet.ι₀]
+    · simp [SSet.ι₀, SSet.comp_const]
+  · apply CartesianMonoidalCategory.hom_ext
+    · simp [SSet.ι₁]
+    · simp [SSet.ι₁, SSet.comp_const]
+
+/-- Pull the specified endpoint transports back along the projection of
+an arrow family and take its vertical mate. The endpoint transports
+are chosen on the base of that family. -/
+theorem exists_probeVerticalMate_over
+    {D K E B : SSet.{v}} {p : E ⟶ B} (hp : IsCartesianFibration p) (hq : IsCocartesianFibration p)
+    (P : K ⊗ (Δ[1] : SSet.{v}) ⟶ B) (q : D ⟶ K)
+    (a : D ⊗ (Δ[1] : SSet.{v}) ⟶ E) (t s : K ⊗ (Δ[1] : SSet.{v}) ⟶ E)
+    (ha : a ≫ p = fst D Δ[1] ≫ q ≫ SSet.ι₀ ≫ P)
+    (ht : t ≫ p = P) (hs : s ≫ p = P)
+    (hat : SSet.ι₁ ≫ a = q ≫ SSet.ι₀ ≫ t)
+    (has : SSet.ι₀ ≫ a = q ≫ SSet.ι₀ ≫ s)
+    (hCocart : ∀ x : K _⦋0⦌, IsCocartesianEdge p (IntervalCorrespondence.intervalEdge x ≫ s)) :
+    ∃ m : D ⊗ (Δ[1] : SSet.{v}) ⟶ E, m ≫ p = fst D Δ[1] ≫ q ≫ SSet.ι₁ ≫ P ∧
+      SSet.ι₀ ≫ m = q ≫ SSet.ι₁ ≫ s ∧ SSet.ι₁ ≫ m = q ≫ SSet.ι₁ ≫ t := by
+  let Q := q ▷ (Δ[1] : SSet.{v})
+  obtain ⟨hQ₀, hQ₁⟩ := probeEndpoint_whiskerRight q
+  obtain ⟨m, hm, h₀, h₁⟩ := exists_probeVerticalMate hp hq (Q ≫ P) a (Q ≫ t) (Q ≫ s)
+    (by rw [ha, ← Category.assoc SSet.ι₀, hQ₀, Category.assoc])
+    (by rw [Category.assoc, ht]) (by rw [Category.assoc, hs])
+    (by rw [hat, ← Category.assoc SSet.ι₀, hQ₀, Category.assoc])
+    (by rw [← Category.assoc, hQ₀, Category.assoc, has])
+    (by intro x; rw [← Category.assoc, intervalEdge_whiskerRight_probe]; exact hCocart _)
+  refine ⟨m, ?_, ?_, ?_⟩
+  · rwa [← Category.assoc SSet.ι₁, hQ₁, Category.assoc] at hm
+  · rwa [← Category.assoc SSet.ι₁, hQ₁, Category.assoc] at h₀
+  · rwa [← Category.assoc SSet.ι₁, hQ₁, Category.assoc] at h₁
+
+/-- An arrow family in the literal compact chart admits a coherent vertical
+mate at the fixed target. Its source comes from the coCartesian transport
+of the chosen source section, while its target is the original terminal
+endpoint. -/
+theorem exists_compactProbeArrowMate
+    {Y D : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    {F W : Y _⦋0⦌} (r : Y ⟶ sliceOver F)
+    (J : compactArrowPointComma Y F ⟶ pullback (arrowEndpoint (sliceOver F) 1) r)
+    (hJ : J ≫ pullback.snd (arrowEndpoint (sliceOver F) 1) r = compactArrowPointCommaBase Y F)
+    (hCart : ∀ e : (Δ[1] : SSet.{v + 1}) ⟶ compactArrowPointComma Y F,
+      HigherToposTheory.IsCartesianEdge (compactArrowPointCommaBase Y F) e →
+        HigherToposTheory.IsCartesianEdge (pullback.snd (arrowEndpoint (sliceOver F) 1) r) (e ≫ J))
+    (s t : Over.mk (sliceProj W) ⟶ Over.mk (compactArrowCommaCoreBase F))
+    (q : D ⟶ sliceOver W) :
+    let C := (ihom (Δ[1] : SSet.{v + 1})).obj Y
+    let p := arrowEndpoint Y 1
+    let i := (cartesianEdgeSubcomplex (compactArrowPointCommaBase Y F)).ι
+    let G := J ≫ pullback.fst (arrowEndpoint (sliceOver F) 1) r ≫
+      (ihom (Δ[1] : SSet.{v + 1})).map (sliceProj F)
+    let P := pointOvercategoryArrowPrism W ≫ r ≫ sliceProj F
+    ∃ S : sliceOver W ⊗ (Δ[1] : SSet.{v + 1}) ⟶ C,
+      S ≫ p = P ∧ SSet.ι₀ ≫ S = s.left ≫ i ≫ G ∧
+      (∀ x : (sliceOver W) _⦋0⦌,
+        IsCocartesianEdge p (IntervalCorrespondence.intervalEdge x ≫ S)) ∧
+      ∀ (a : D ⊗ (Δ[1] : SSet.{v + 1}) ⟶ C)
+        (_ : a ≫ p = fst D Δ[1] ≫ q ≫ sliceProj W ≫ r ≫ sliceProj F)
+        (_ : SSet.ι₀ ≫ a = q ≫ s.left ≫ i ≫ G)
+        (_ : SSet.ι₁ ≫ a = q ≫ t.left ≫ i ≫ G),
+        ∃ m : D ⊗ (Δ[1] : SSet.{v + 1}) ⟶ C,
+          m ≫ p = SSet.const ((r ≫ sliceProj F).app (op ⦋0⦌) W) ∧
+          SSet.ι₀ ≫ m = q ≫ SSet.ι₁ ≫ S ∧
+          SSet.ι₁ ≫ m = SSet.const ((t.left ≫ i ≫ G).app (op ⦋0⦌) (sliceOne W)) := by
+  intro C p i G P
+  have hp := EtaleSliceFibration.isCartesianFibration_targetEval hY
+  have hq := isCocartesianFibration_arrowEndpoint_one Y
+  obtain ⟨H, hH, _⟩ := exists_compactEndpointChart_probeCylinder hY r J hJ hCart s
+  obtain ⟨K, hK, _⟩ := exists_compactEndpointChart_probeCylinder hY r J hJ hCart t
+  have hSource : (s.left ≫ i ≫ G) ≫ p = SSet.ι₀ ≫ P := by
+    rw [← H.h₀, Category.assoc, hH]
+  obtain ⟨S, hS, hS₀, hSCo⟩ := exists_probeCocartesianSourceCylinder hq P (s.left ≫ i ≫ G) hSource
+  refine ⟨S, hS, hS₀, hSCo, ?_⟩
+  intro a ha ha₀ ha₁
+  have hP₀ : SSet.ι₀ ≫ P = sliceProj W ≫ r ≫ sliceProj F := by
+    dsimp only [P]
+    rw [← Category.assoc SSet.ι₀, pointOvercategoryArrowPrism_zero]
+  obtain ⟨m, hm, hm₀, hm₁⟩ := exists_probeVerticalMate_over hp hq P q a K.h S
+    (by rwa [hP₀]) hK hS (by rwa [K.h₀]) (by rwa [hS₀]) hSCo
+  refine ⟨m, ?_, hm₀, ?_⟩
+  · rw [hm]
+    have hP₁ : SSet.ι₁ ≫ P = SSet.const ((r ≫ sliceProj F).app (op ⦋0⦌) W) := by
+      dsimp only [P]
+      rw [← Category.assoc SSet.ι₁, pointOvercategoryArrowPrism_one, SSet.const_comp]
+    rw [hP₁, SSet.comp_const, SSet.comp_const]
+  · rw [hm₁, K.h₁, SSet.comp_const]
+
+
 end
 
 end
