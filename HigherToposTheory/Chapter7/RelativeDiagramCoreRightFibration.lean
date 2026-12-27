@@ -180,7 +180,7 @@ private theorem relativeCotensorRightFibrationMap_restrict {K L : SSet.{u}} (a :
   · change (_ ≫ _) ≫ relativeDiagramForgetBase q K = (_ ≫ _) ≫ relativeDiagramForgetBase q K
     rw [Category.assoc, Category.assoc, leftFibrationCotensorMap_fst,
       relativeCotensorRightFibrationMap_fst_assoc, relativeCotensorRightFibrationMap_fst,
-      (pre a).naturality g, diagramRestrict_fst_assoc]
+      (pre a).naturality g, leftFibrationCotensorMap_fst_assoc]
   · simp only [Category.assoc, leftFibrationCotensorMap_projection,
       relativeCotensorRightFibrationMap_snd]
 

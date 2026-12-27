@@ -130,7 +130,7 @@ private theorem relativeCotensorBaseChangeMap_restrict (h : IsPullback f q' q b)
   apply pullback.hom_ext
   · change (_ ≫ _) ≫ relativeDiagramForgetBase q K = (_ ≫ _) ≫ relativeDiagramForgetBase q K
     rw [Category.assoc, Category.assoc, leftFibrationCotensorMap_fst, relativeCotensorBaseChangeMap_fst_assoc,
-      relativeCotensorBaseChangeMap_fst, (pre a).naturality f, diagramRestrict_fst_assoc]
+      relativeCotensorBaseChangeMap_fst, (pre a).naturality f, leftFibrationCotensorMap_fst_assoc]
   · simp only [Category.assoc, leftFibrationCotensorMap_projection,
       relativeCotensorBaseChangeMap_snd, leftFibrationCotensorMap_projection_assoc]
 
