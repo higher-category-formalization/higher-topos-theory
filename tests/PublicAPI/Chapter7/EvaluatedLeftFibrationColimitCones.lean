@@ -19,5 +19,6 @@ example : List Lean.Name := [
   ``exists_spaceColimitFunctor_reindex,
   ``exists_pointedSpaceColimitConeFamily_reindex,
   ``exists_pointedSpaceColimitConeFamily_valueChange,
-  ``exists_spaceColimitFunctor_laxReindex
+  ``exists_spaceColimitFunctor_laxReindex,
+  ``exists_pointedSpaceColimitConeFamily_shapeValueSquare
 ]

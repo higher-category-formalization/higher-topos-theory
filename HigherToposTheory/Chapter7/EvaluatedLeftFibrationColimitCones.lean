@@ -274,6 +274,26 @@ private theorem spaceColimitConeFamily_tip {K D : SSet.{u + 1}} [FunctorToTypes.
   exact spaceColimitConeFamily_apex b
 
 set_option backward.isDefEq.respectTransparency false in
+private theorem uncurry_spaceColimitConeFamily_tip {K D : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] (b : D ⟶ functorSimplicialSet K spaces.{u}) :
+    uncurry (simplicialRightConePoint.app K ≫ spaceColimitConeFamily b) =
+      fst D (Δ[0] : SSet.{u + 1}) ≫ b ≫ spaceColimitFunctor K := by
+  rw [spaceColimitConeFamily_tip, ← SSet.yonedaEquiv_symm_zero]
+  have hConst : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u + 1}) ⟶ Δ[0]) = 𝟙 _ :=
+    stdSimplex.isTerminalObj₀.hom_ext _ _
+  simpa only [hConst, Category.id_comp] using uncurry_functionSpaceDiagramPoint (b ≫ spaceColimitFunctor K) Δ[0]
+
+private theorem joinIntervalConeInclusion_tip (K : SSet.{u + 1}) (j : Fin 2) :
+    stdSimplex.δ j.rev ≫ simplicialJoinInr K Δ[1] =
+      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K j :=
+  (simplicialJoinInr_naturality (𝟙 K) (stdSimplex.δ j.rev)).symm
+
+private theorem simplicialRightConePoint_map {K L : SSet.{u + 1}} (r : K ⟶ L) :
+    simplicialRightConePoint.app K ≫ simplicialRightConeFunctor.map r = simplicialRightConePoint.app L := by
+  rw [← simplicialRightConePoint.naturality r]
+  exact Category.id_comp _
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The map of cones across a change of shape induces an actual natural
 transformation between the two evaluated colimit functors. -/
 theorem exists_spaceColimitFunctor_reindex {K L D : SSet.{u + 1}}
@@ -285,20 +305,14 @@ theorem exists_spaceColimitFunctor_reindex {K L D : SSet.{u + 1}}
       stdSimplex.δ (0 : Fin 2) ≫ a = SSet.const
         (functionSpaceVertexEquiv D spaces.{u} (b ≫ spaceColimitFunctor L)) := by
   obtain ⟨q, h₀, h₁⟩ := exists_spaceColimitConeFamily_reindex r b
-  have hEnd (j : Fin 2) : stdSimplex.δ j.rev ≫ simplicialJoinInr K Δ[1] =
-      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K j :=
-    (simplicialJoinInr_naturality (𝟙 K) (stdSimplex.δ j.rev)).symm
   have hEnd₀ : stdSimplex.δ (1 : Fin 2) ≫ simplicialJoinInr K Δ[1] =
-      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 0 := hEnd 0
+      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 0 := joinIntervalConeInclusion_tip K 0
   have hEnd₁ : stdSimplex.δ (0 : Fin 2) ≫ simplicialJoinInr K Δ[1] =
-      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 1 := hEnd 1
-  have hTip : simplicialRightConePoint.app K ≫ simplicialRightConeFunctor.map r =
-      simplicialRightConePoint.app L := by
-    rw [← simplicialRightConePoint.naturality r]
-    exact Category.id_comp _
+      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 1 := joinIntervalConeInclusion_tip K 1
   refine ⟨simplicialJoinInr K Δ[1] ≫ q, ?_, ?_⟩
   · rw [← Category.assoc, hEnd₀, Category.assoc, h₀, spaceColimitConeFamily_tip, Category.assoc]
-  · rw [← Category.assoc, hEnd₁, Category.assoc, h₁, ← Category.assoc, hTip, spaceColimitConeFamily_tip]
+  · rw [← Category.assoc, hEnd₁, Category.assoc, h₁, ← Category.assoc, simplicialRightConePoint_map,
+      spaceColimitConeFamily_tip]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The comparison across a change of shape retains the original total
@@ -363,13 +377,7 @@ theorem exists_pointedSpaceColimitConeFamily_valueChange {K D E : SSet.{u + 1}}
   have hv : uncurry γ ≫ spaceColimitFunctor K = v := (uncurry_natural_right _ _).symm
   have ht : t ≫ uncurry q = fst P (Δ[0] : SSet.{u + 1}) ≫ v := by
     change (P ◁ simplicialRightConePoint.app K) ≫ uncurry q = _
-    rw [← uncurry_natural_left, spaceColimitConeFamily_tip, hv]
-    have hPoint : functionSpaceDiagramPoint v = SSet.const (functionSpaceVertexEquiv P spaces.{u} v) :=
-      SSet.yonedaEquiv_symm_zero _
-    have hConst : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u + 1}) ⟶ Δ[0]) = 𝟙 _ :=
-      stdSimplex.isTerminalObj₀.hom_ext _ _
-    rw [← hPoint]
-    simpa only [hConst, Category.id_comp] using uncurry_functionSpaceDiagramPoint v Δ[0]
+    rw [← uncurry_natural_left, uncurry_spaceColimitConeFamily_tip, hv]
   refine ⟨(spaceColimitConeFamily_apex _).trans hv, ?_, ?_, a, hClass, ha, fun i ↦ ?_⟩
   · rw [← ht]
     exact (IsPullback.of_hasPullback p' t).paste_horiz
@@ -422,5 +430,65 @@ theorem exists_spaceColimitFunctor_laxReindex {K L D : SSet.{u + 1}}
   · apply SSet.yonedaEquiv.injective
     rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
     exact c.d₀
+
+set_option maxHeartbeats 600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The change of shape is compatible with an actual value change. The two
+shape comparisons are faces of one family of cones, and its apex square has
+the original value change evaluated by each colimit functor as its other
+two sides. The input total and the apex total come from that same family. -/
+theorem exists_pointedSpaceColimitConeFamily_shapeValueSquare {K L D E : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (γ : (Δ[1] : SSet.{u + 1}) ⟶ functorSimplicialSet D (functorSimplicialSet L spaces.{u}))
+    (p : E ⟶ (D ⊗ (Δ[1] : SSet.{u + 1})) ⊗ K)
+    {g : E ⟶ simplicialUndercategory (onePointSpaceVertex.{u})}
+    (h : IsPullback g p pointedSpacesProjection
+      ((β_ (D ⊗ Δ[1]) K).hom ≫ uncurry (uncurry γ ≫ (pre r).app spaces.{u}))) :
+    let P := D ⊗ (Δ[1] : SSet.{u + 1})
+    ∃ q : simplicialJoin K (Δ[1] : SSet.{u + 1}) ⟶ functorSimplicialSet P spaces.{u},
+      let v := uncurry (simplicialJoinInr K Δ[1] ≫ q)
+      let t := P ◁ simplicialJoinInr K (Δ[1] : SSet.{u + 1})
+      let p' := pullback.snd pointedSpacesProjection (uncurry q)
+      (∀ i : Fin 2,
+        let qᵢ := q ≫ (pre (D ◁ stdSimplex.δ i)).app spaces.{u}
+        joinIntervalConeInclusion K 0 ≫ qᵢ =
+          spaceColimitConeFamily (uncurry (stdSimplex.δ i ≫ γ) ≫ (pre r).app spaces.{u}) ∧
+        joinIntervalConeInclusion K 1 ≫ qᵢ =
+          simplicialRightConeFunctor.map r ≫ spaceColimitConeFamily (uncurry (stdSimplex.δ i ≫ γ))) ∧
+      (P ◁ stdSimplex.δ (1 : Fin 2)) ≫ v = fst P (Δ[0] : SSet.{u + 1}) ≫
+        uncurry (γ ≫ (ihom D).map ((pre r).app spaces.{u} ≫ spaceColimitFunctor K)) ∧
+      (P ◁ stdSimplex.δ (0 : Fin 2)) ≫ v = fst P (Δ[0] : SSet.{u + 1}) ≫
+        uncurry (γ ≫ (ihom D).map (spaceColimitFunctor L)) ∧
+      IsPullback (pullback.fst p' t ≫ pullback.fst pointedSpacesProjection (uncurry q))
+        (pullback.snd p' t) pointedSpacesProjection v ∧
+      ∃ a : E ⟶ pullback pointedSpacesProjection (uncurry q),
+        a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g ∧
+        IsPullback a p p' (P ◁ simplicialJoinInl K (Δ[1] : SSet.{u + 1})) := by
+  intro P
+  obtain ⟨q, h₀, h₁, a, ha, hp⟩ := exists_pointedSpaceColimitConeFamily_reindex r (uncurry γ) p h
+  have hEnd₀ : stdSimplex.δ (1 : Fin 2) ≫ simplicialJoinInr K Δ[1] =
+      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 0 := joinIntervalConeInclusion_tip K 0
+  have hEnd₁ : stdSimplex.δ (0 : Fin 2) ≫ simplicialJoinInr K Δ[1] =
+      simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 1 := joinIntervalConeInclusion_tip K 1
+  refine ⟨q, ?_, ?_, ?_, ?_, a, ha, hp⟩
+  · intro i qᵢ
+    have hParam : (D ◁ stdSimplex.δ i) ≫ uncurry γ = uncurry (stdSimplex.δ i ≫ γ) :=
+      (uncurry_natural_left _ _).symm
+    constructor
+    · change joinIntervalConeInclusion K 0 ≫ (q ≫ _) = _
+      rw [← Category.assoc, h₀, ← spaceColimitConeFamily_precompose, ← Category.assoc, hParam]
+    · change joinIntervalConeInclusion K 1 ≫ (q ≫ _) = _
+      rw [← Category.assoc, h₁, Category.assoc, ← spaceColimitConeFamily_precompose, hParam]
+  · change (P ◁ stdSimplex.δ (1 : Fin 2)) ≫ uncurry (simplicialJoinInr K Δ[1] ≫ q) = _
+    rw [← uncurry_natural_left, ← Category.assoc, hEnd₀, Category.assoc, h₀,
+      uncurry_spaceColimitConeFamily_tip, uncurry_natural_right, Category.assoc]
+  · change (P ◁ stdSimplex.δ (0 : Fin 2)) ≫ uncurry (simplicialJoinInr K Δ[1] ≫ q) = _
+    rw [← uncurry_natural_left, ← Category.assoc, hEnd₁, Category.assoc, h₁,
+      ← Category.assoc, simplicialRightConePoint_map, uncurry_spaceColimitConeFamily_tip,
+      uncurry_natural_right]
+  · change IsPullback _ _ _ (uncurry (simplicialJoinInr K Δ[1] ≫ q))
+    rw [uncurry_natural_left]
+    exact (IsPullback.of_hasPullback _ _).paste_horiz
+      (IsPullback.of_hasPullback pointedSpacesProjection (uncurry q))
 
 end HigherToposTheory

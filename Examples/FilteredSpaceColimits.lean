@@ -210,6 +210,33 @@ example :
   obtain ⟨_, t, _, _, ht, _⟩ := exists_spaceColimitFunctor_laxReindex (𝟙 K) b walkingValueChange hb
   exact ⟨t, ht, walkingValueChange_endpoints_ne⟩
 
+/-- Collapse the walking-arrow shape to a point while the classifier values
+vary along the same moving parameter. The apex square retains both colimit
+transports and is classified by the pointed total of the comparison. -/
+example :
+    let r : walking ⟶ (Δ[0] : SSet.{1}) := stdSimplex.isTerminalObj₀.from walking
+    let γ := walkingValueChange
+    let b := (β_ valueParameter walking).hom ≫ uncurry (uncurry γ ≫ (pre r).app spaces.{0})
+    let p := Limits.pullback.snd pointedSpacesProjection b
+    ∃ q : HigherToposTheory.simplicialJoin walking (Δ[1] : SSet.{1}) ⟶
+        functorSimplicialSet valueParameter spaces.{0},
+      let v := uncurry (HigherToposTheory.simplicialJoinInr walking (Δ[1] : SSet.{1}) ≫ q)
+      let t := valueParameter ◁ HigherToposTheory.simplicialJoinInr walking (Δ[1] : SSet.{1})
+      let p' := Limits.pullback.snd pointedSpacesProjection (uncurry q)
+      (valueParameter ◁ stdSimplex.δ (1 : Fin 2)) ≫ v = fst valueParameter (Δ[0] : SSet.{1}) ≫
+        uncurry (γ ≫ (ihom diagramSpace).map ((pre r).app spaces.{0} ≫ spaceColimitFunctor walking)) ∧
+      (valueParameter ◁ stdSimplex.δ (0 : Fin 2)) ≫ v = fst valueParameter (Δ[0] : SSet.{1}) ≫
+        uncurry (γ ≫ (ihom diagramSpace).map (spaceColimitFunctor (Δ[0] : SSet.{1}))) ∧
+      IsPullback (Limits.pullback.fst p' t ≫ Limits.pullback.fst pointedSpacesProjection (uncurry q))
+        (Limits.pullback.snd p' t) pointedSpacesProjection v ∧
+      (∃ a, IsPullback a p p'
+        (valueParameter ◁ HigherToposTheory.simplicialJoinInl walking (Δ[1] : SSet.{1}))) ∧
+      stdSimplex.δ (1 : Fin 2) ≫ γ ≠ terminalEndpoint ≫ γ := by
+  intro r γ b p
+  obtain ⟨q, _, h₀, h₁, ht, a, _, ha⟩ := exists_pointedSpaceColimitConeFamily_shapeValueSquare r γ p
+    (IsPullback.of_hasPullback pointedSpacesProjection b)
+  exact ⟨q, h₀, h₁, ht, ⟨a, ha⟩, walkingValueChange_endpoints_ne⟩
+
 /-- The walking-arrow colimit gives the constant presheaf with that colimit as
 its value. The very same universal cone evaluates on the moving empty-to-point
 diagram, whose two stages are distinct. -/
