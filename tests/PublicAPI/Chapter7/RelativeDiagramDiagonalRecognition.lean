@@ -12,5 +12,6 @@ example : List Lean.Name := [
   ``diagonalTransposeIso,
   ``cartesianMappingSimplexRowsComparison_evaluation,
   ``categoricalEquivalences_relativeDiagramCoreDiagonalEvaluation_of_stdSimplex,
-  ``categoricalEquivalences_relativeDiagramCoreDiagonalEvaluation_of_mappingSimplexRows
+  ``categoricalEquivalences_relativeDiagramCoreDiagonalEvaluation_of_mappingSimplexRows,
+  ``categoricalEquivalences_relativeDiagramCoreDiagonalEvaluation
 ]
