@@ -3,7 +3,7 @@ module
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter4.Cofinality
 import HigherToposTheory.Chapter5.FilteredHFinal
-import HigherToposTheory.Chapter5.FilteredSpaceColimits
+import all HigherToposTheory.Chapter5.FilteredSpaceColimits
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
 import HigherToposTheory.Chapter7.EvaluatedLeftFibrationColimitCones
 import all HigherToposTheory.Chapter7.FunctorFilteredColimits
@@ -129,6 +129,63 @@ example :
   obtain ⟨q, h₀, h₁, a, ha, h⟩ := exists_pointedSpaceColimitConeFamily_reindex r b
     (Limits.pullback.snd pointedSpacesProjection c) (IsPullback.of_hasPullback pointedSpacesProjection c)
   exact ⟨q, a, h₀, h₁, ha, h, Ne.symm walkingStagesDistinct⟩
+
+private abbrev valueParameter := diagramSpace ⊗ walking
+
+private def walkingValueChange : walking ⟶
+    functorSimplicialSet diagramSpace (functorSimplicialSet (Δ[0] : SSet.{1}) spaces.{0}) :=
+  curry (curry (snd (Δ[0] : SSet.{1}) valueParameter ≫ walkerClassifier))
+
+private theorem walkerClassifier_moving_value :
+    let d := functionSpaceVertexEquiv walking spaces.{0} emptyToPoint
+    lift (SSet.const d) (𝟙 walking) ≫ walkerClassifier = emptyToPoint := by
+  intro d
+  have h := HigherToposTheory.transposeFamily_apply (𝟙 diagramSpace) d
+  rw [HigherToposTheory.transposeFamily, comp_evalAtVertex, uncurry_curry] at h
+  change _ = (functionSpaceVertexEquiv walking spaces.{0}).symm d at h
+  exact h.trans ((functionSpaceVertexEquiv walking spaces.{0}).symm_apply_apply _)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem walkingValueChange_endpoints_ne :
+    stdSimplex.δ (1 : Fin 2) ≫ walkingValueChange ≠ terminalEndpoint ≫ walkingValueChange := by
+  intro h
+  let d := functionSpaceVertexEquiv walking spaces.{0} emptyToPoint
+  let K := (Δ[0] : SSet.{1})
+  let x : K ⟶ diagramSpace ⊗ K := lift (SSet.const d) (𝟙 K)
+  let j : K ⟶ K ⊗ (diagramSpace ⊗ K) := lift (𝟙 K) x
+  have hEval (i : Fin 2) : j ≫ uncurry (uncurry (stdSimplex.δ i ≫ walkingValueChange)) =
+      stdSimplex.δ i ≫ emptyToPoint := by
+    have hx : x ≫ (diagramSpace ◁ stdSimplex.δ i) =
+        stdSimplex.δ i ≫ lift (SSet.const d) (𝟙 walking) := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [x, SSet.comp_const]
+    rw [uncurry_natural_left, uncurry_natural_left, walkingValueChange, uncurry_curry, uncurry_curry,
+      whiskerLeft_snd_assoc, ← Category.assoc, ← Category.assoc, lift_snd, hx, Category.assoc]
+    rw [walkerClassifier_moving_value]
+  exact walkingStagesDistinct ((hEval 0).symm.trans
+    ((congrArg (fun f ↦ j ≫ uncurry (uncurry f)) h.symm).trans (hEval 1)))
+
+/-- The value change evaluates the varying walking-arrow diagram at each of
+its vertices. Over the empty-to-point diagram the two actual values differ.
+One pointed total over the whole parameter supplies the colimit transport. -/
+example :
+    let K := (Δ[0] : SSet.{1})
+    let γ := walkingValueChange
+    let b := (β_ valueParameter K).hom ≫ uncurry (uncurry γ)
+    let p := Limits.pullback.snd pointedSpacesProjection b
+    let q := spaceColimitConeFamily (uncurry γ)
+    let p' := Limits.pullback.snd pointedSpacesProjection (uncurry q)
+    let t := valueParameter ◁ simplicialRightConePoint.app K
+    (functionSpaceVertexEquiv valueParameter spaces.{0}).symm (colimitConeApex q) =
+      uncurry (γ ≫ (ihom diagramSpace).map (spaceColimitFunctor K)) ∧
+    IsPullback (Limits.pullback.fst p' t ≫ Limits.pullback.fst pointedSpacesProjection (uncurry q))
+      (Limits.pullback.snd p' t) pointedSpacesProjection
+      (fst valueParameter (Δ[0] : SSet.{1}) ≫ uncurry (γ ≫ (ihom diagramSpace).map (spaceColimitFunctor K))) ∧
+    (∃ a, IsPullback a p p' (valueParameter ◁ simplicialRightConeDiagram.app K)) ∧
+    stdSimplex.δ (1 : Fin 2) ≫ γ ≠ terminalEndpoint ≫ γ := by
+  intro K γ b p q p' t
+  obtain ⟨hApex, hTotal, _, a, _, ha, _⟩ := exists_pointedSpaceColimitConeFamily_valueChange γ p
+    (IsPullback.of_hasPullback pointedSpacesProjection b)
+  exact ⟨hApex, hTotal, ⟨a, ha⟩, walkingValueChange_endpoints_ne⟩
 
 /-- The walking-arrow colimit gives the constant presheaf with that colimit as
 its value. The very same universal cone evaluates on the moving empty-to-point

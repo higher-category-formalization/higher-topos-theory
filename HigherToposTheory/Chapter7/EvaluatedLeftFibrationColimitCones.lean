@@ -171,6 +171,32 @@ noncomputable def FilteredSpaceColimitConeFamily.of_evaluatedDiagrams
     exact (congrArg IsLeftExact ((congrArg evaluate hb).trans hEval)).mpr (hstage k)
   apex_comparison := (congrArg (AreHomotopic f) (spaceColimitConeFamily_apex b)).mpr hapex
 
+set_option backward.isDefEq.respectTransparency false in
+private theorem pointedSpaceColimitConeFamily_extensionPullback
+    {K D E : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (b : D ⟶ functorSimplicialSet K spaces.{u}) (p : E ⟶ D ⊗ K)
+    {g : E ⟶ simplicialUndercategory (onePointSpaceVertex.{u})}
+    (h : IsPullback g p pointedSpacesProjection ((β_ D K).hom ≫ uncurry b)) :
+    let q := spaceColimitConeFamily b
+    let p' := pullback.snd pointedSpacesProjection (uncurry q)
+    ∃ a : E ⟶ pullback pointedSpacesProjection (uncurry q),
+      a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g ∧
+      IsPullback a p p' (D ◁ simplicialRightConeDiagram.app K) := by
+  intro q p'
+  let i := D ◁ simplicialRightConeDiagram.app K
+  have hb : i ≫ uncurry q = (β_ D K).hom ≫ uncurry b :=
+    uncurry_spaceColimitConeFamily_restriction b
+  let a := pullback.lift g (p ≫ i) (by rw [Category.assoc, hb]; exact h.w)
+  have hProj : a ≫ p' = p ≫ i := pullback.lift_snd _ _ _
+  have hClass : a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g := pullback.lift_fst _ _ _
+  have hApex : IsPullback (a ≫ pullback.fst pointedSpacesProjection (uncurry q)) p
+      pointedSpacesProjection (i ≫ uncurry q) := by
+    rw [hClass, hb]
+    exact h
+  have ha := IsPullback.of_right hApex hProj
+    (IsPullback.of_hasPullback pointedSpacesProjection (uncurry q))
+  exact ⟨a, hClass, ha⟩
+
 set_option maxHeartbeats 550000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The pointed-space total realization of a chosen cone extends the same
@@ -190,17 +216,7 @@ theorem exists_pointedSpaceColimitConeFamily_extension
         (pullback.snd p' (parameterVertexInclusion (simplicialRightCone K) d))
         (simplicialRightConeDiagram.app K)) := by
   intro q p'
-  let i := D ◁ simplicialRightConeDiagram.app K
-  have hb : i ≫ uncurry q = (β_ D K).hom ≫ uncurry b :=
-    uncurry_spaceColimitConeFamily_restriction b
-  let a := pullback.lift g (p ≫ i) (by rw [Category.assoc, hb]; exact h.w)
-  have hProj : a ≫ p' = p ≫ i := pullback.lift_snd _ _ _
-  have hApex : IsPullback (a ≫ pullback.fst pointedSpacesProjection (uncurry q)) p
-      pointedSpacesProjection (i ≫ uncurry q) := by
-    rw [show a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g from pullback.lift_fst _ _ _, hb]
-    exact h
-  have ha := IsPullback.of_right hApex hProj
-    (IsPullback.of_hasPullback pointedSpacesProjection (uncurry q))
+  obtain ⟨a, _, ha⟩ := pointedSpaceColimitConeFamily_extensionPullback b p h
   refine ⟨a, ha, fun d ↦ ?_⟩
   exact (isColimitDiagram_evalAtVertex_iff_geometric_of_pointedFamily q p'
     (IsPullback.of_hasPullback pointedSpacesProjection (uncurry q)) d).1
@@ -314,5 +330,97 @@ theorem exists_pointedSpaceColimitConeFamily_reindex {K L D E : SSet.{u + 1}}
     exact h
   exact ⟨q, h₀, h₁, a, ha, IsPullback.of_right hApex (pullback.lift_snd _ _ _)
     (IsPullback.of_hasPullback pointedSpacesProjection (uncurry q))⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A value change of diagrams over the whole parameter induces the actual
+map of colimit values. One pointed total family yields the cone, and the
+two endpoint totals are restrictions of the same pullback square. -/
+theorem exists_pointedSpaceColimitConeFamily_valueChange {K D E : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K]
+    (γ : (Δ[1] : SSet.{u + 1}) ⟶ functorSimplicialSet D (functorSimplicialSet K spaces.{u}))
+    (p : E ⟶ (D ⊗ (Δ[1] : SSet.{u + 1})) ⊗ K)
+    {g : E ⟶ simplicialUndercategory (onePointSpaceVertex.{u})}
+    (h : IsPullback g p pointedSpacesProjection ((β_ (D ⊗ Δ[1]) K).hom ≫ uncurry (uncurry γ))) :
+    let P := D ⊗ (Δ[1] : SSet.{u + 1})
+    let q := spaceColimitConeFamily (uncurry γ)
+    let p' := pullback.snd pointedSpacesProjection (uncurry q)
+    let v := uncurry (γ ≫ (ihom D).map (spaceColimitFunctor K))
+    let t := P ◁ simplicialRightConePoint.app K
+    (functionSpaceVertexEquiv P spaces.{u}).symm (colimitConeApex q) = v ∧
+    IsPullback (pullback.fst p' t ≫ pullback.fst pointedSpacesProjection (uncurry q))
+      (pullback.snd p' t) pointedSpacesProjection (fst P (Δ[0] : SSet.{u + 1}) ≫ v) ∧
+    (∀ i : Fin 2, q ≫ (pre (D ◁ stdSimplex.δ i)).app spaces.{u} =
+      spaceColimitConeFamily (uncurry (stdSimplex.δ i ≫ γ))) ∧
+    ∃ a : E ⟶ pullback pointedSpacesProjection (uncurry q),
+      a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g ∧
+      IsPullback a p p' (P ◁ simplicialRightConeDiagram.app K) ∧
+      ∀ i : Fin 2,
+        let j := (D ◁ stdSimplex.δ i) ▷ K
+        IsPullback (pullback.fst p j ≫ a) (pullback.snd p j) p'
+          (j ≫ (P ◁ simplicialRightConeDiagram.app K)) := by
+  intro P q p' v t
+  obtain ⟨a, hClass, ha⟩ := pointedSpaceColimitConeFamily_extensionPullback (uncurry γ) p h
+  have hv : uncurry γ ≫ spaceColimitFunctor K = v := (uncurry_natural_right _ _).symm
+  have ht : t ≫ uncurry q = fst P (Δ[0] : SSet.{u + 1}) ≫ v := by
+    change (P ◁ simplicialRightConePoint.app K) ≫ uncurry q = _
+    rw [← uncurry_natural_left, spaceColimitConeFamily_tip, hv]
+    have hPoint : functionSpaceDiagramPoint v = SSet.const (functionSpaceVertexEquiv P spaces.{u} v) :=
+      SSet.yonedaEquiv_symm_zero _
+    have hConst : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u + 1}) ⟶ Δ[0]) = 𝟙 _ :=
+      stdSimplex.isTerminalObj₀.hom_ext _ _
+    rw [← hPoint]
+    simpa only [hConst, Category.id_comp] using uncurry_functionSpaceDiagramPoint v Δ[0]
+  refine ⟨(spaceColimitConeFamily_apex _).trans hv, ?_, ?_, a, hClass, ha, fun i ↦ ?_⟩
+  · rw [← ht]
+    exact (IsPullback.of_hasPullback p' t).paste_horiz
+      (IsPullback.of_hasPullback pointedSpacesProjection (uncurry q))
+  · intro i
+    rw [uncurry_natural_left]
+    exact (spaceColimitConeFamily_precompose _ _).symm
+  · exact (IsPullback.of_hasPullback p _).paste_horiz ha
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A value change to the reindexed classifier composes with the shape
+comparison in the parameter functor category. The triangle retains the
+original value change after application of the evaluated colimit functor. -/
+theorem exists_spaceColimitFunctor_laxReindex {K L D : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u})
+    (γ : (Δ[1] : SSet.{u + 1}) ⟶ functorSimplicialSet D (functorSimplicialSet K spaces.{u}))
+    (hγ : stdSimplex.δ (0 : Fin 2) ≫ γ = SSet.const
+      (functionSpaceVertexEquiv _ _ (b ≫ (pre r).app spaces.{u}))) :
+    ∃ (s : (Δ[1] : SSet.{u + 1}) ⟶ functorSimplicialSet D spaces.{u})
+      (t : (Δ[2] : SSet.{u + 1}) ⟶ functorSimplicialSet D spaces.{u}),
+      stdSimplex.δ (1 : Fin 2) ≫ s = SSet.const
+        (functionSpaceVertexEquiv D spaces.{u} (b ≫ (pre r).app spaces.{u} ≫ spaceColimitFunctor K)) ∧
+      stdSimplex.δ (0 : Fin 2) ≫ s = SSet.const
+        (functionSpaceVertexEquiv D spaces.{u} (b ≫ spaceColimitFunctor L)) ∧
+      stdSimplex.δ (2 : Fin 3) ≫ t = γ ≫ (ihom D).map (spaceColimitFunctor K) ∧
+      stdSimplex.δ (0 : Fin 3) ≫ t = s := by
+  obtain ⟨s, hs₀, hs₁⟩ := exists_spaceColimitFunctor_reindex r b
+  let V := functorSimplicialSet D spaces.{u}
+  let : V.Quasicategory := functorSimplicialSet_quasicategory D spaces.{u}
+  let v := γ ≫ (ihom D).map (spaceColimitFunctor K)
+  have hEnds : stdSimplex.δ (0 : Fin 2) ≫ v = stdSimplex.δ (1 : Fin 2) ≫ s := by
+    change stdSimplex.δ (0 : Fin 2) ≫ (γ ≫ _) = _
+    rw [← Category.assoc, hγ, SSet.const_comp, hs₀]
+    apply congrArg (SSet.const (X := Δ[0]))
+    exact (functionSpaceVertexEquiv_post (b ≫ (pre r).app spaces.{u}) (spaceColimitFunctor K)).trans
+      (congrArg (functionSpaceVertexEquiv D spaces.{u}) (Category.assoc _ _ _))
+  let x : V _⦋0⦌ := SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ s)
+  let e : Edge (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ v)) x :=
+    Edge.mk (SSet.yonedaEquiv v) (stdSimplex.yonedaEquiv_δ_comp _ _).symm
+      ((stdSimplex.yonedaEquiv_δ_comp _ _).symm.trans (congrArg SSet.yonedaEquiv hEnds))
+  let f : Edge x (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ s)) :=
+    Edge.mk (SSet.yonedaEquiv s) (stdSimplex.yonedaEquiv_δ_comp _ _).symm
+      (stdSimplex.yonedaEquiv_δ_comp _ _).symm
+  let c := e.compStruct f
+  refine ⟨s, SSet.yonedaEquiv.symm c.simplex, hs₀, hs₁, ?_, ?_⟩
+  · apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+    exact c.d₂
+  · apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+    exact c.d₀
 
 end HigherToposTheory
