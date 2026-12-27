@@ -2,7 +2,9 @@ module
 
 public import HigherToposTheory.Chapter2.FiberFinalSubcomplex
 public import HigherToposTheory.Chapter2.RightMappingSpaces
+public import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
 public import HigherToposTheory.Chapter5.KappaCompactLeftFibrations
+public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 public import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 public import HigherToposTheory.Chapter6.ClassifyingObjectCharacterization.Core
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
@@ -17,7 +19,6 @@ import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
 import HigherToposTheory.Chapter5.PresentableRightLimitSections
 import HigherToposTheory.Chapter6.ToposSectionLimits
 import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
-import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 import HigherToposTheory.Chapter4.CofinalKanComplex
 import HigherToposTheory.Chapter5.AccessibleCompactRestriction
 import HigherToposTheory.Chapter6.UniversalArrows
@@ -55,6 +56,8 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory
+open HigherToposTheory.PointwiseKanExtension
+  (strictSectionVertexEquiv strictSectionVertexEquiv_parameter sectionSpaceParameterFamily_eq)
 open HigherToposTheory.SliceClassification (sliceOver sliceOne sliceProj)
 open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint leftJoinExtensionsProjection sectionSpace sectionSpaceHomEquiv
   functionSpaceDiagramPoint uncurry_functionSpaceDiagramPoint sectionSpacePostcompose)
@@ -99,6 +102,27 @@ def IsEtaleLocallyConstantCompact {Z : SSet.{u + 1}} [Z.Quasicategory]
         (_ : IsCompactObject.{u + 1, u} C),
         Nonempty ((mapHomotopyCategory π.inverseImage).obj (HomotopyCategory.mk x) ≅
           (mapHomotopyCategory q.inverseImage).obj (HomotopyCategory.mk C))
+
+/-- The small effective cover and compact constant charts of an étale-locally-constant
+compact object in the original slices. -/
+theorem isEtaleLocallyConstantCompact_iff {Z : SSet.{u + 1}} [Z.Quasicategory]
+    (x : Z _⦋0⦌) :
+    IsEtaleLocallyConstantCompact x ↔
+      ∃ (K : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} K)
+        (c : simplicialRightCone K ⟶ Z) (_ : IsColimitDiagram c)
+        (t : Z _⦋0⦌) (_ : IsFinal Z t)
+        (e : Z.Edge (c.app (op ⦋0⦌) (simplicialRightConeVertex K)) t)
+        (_ : IsEffectiveEpimorphism e),
+        ∀ k : K _⦋0⦌,
+          let U := (simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k
+          ∃ (π : GeometricMorphism.{u, u + 1} (sliceOver U) Z)
+            (_ : IsQuasicategoryLeftAdjoint (sliceProj U) π.inverseImage)
+            (q : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u})
+            (C : spaces.{u} _⦋0⦌)
+            (_ : IsCompactObject.{u + 1, u} C),
+            Nonempty ((mapHomotopyCategory π.inverseImage).obj (HomotopyCategory.mk x) ≅
+              (mapHomotopyCategory q.inverseImage).obj (HomotopyCategory.mk C)) :=
+  Iff.rfl
 
 /-- `IsEtaleLocallyConstantCompact` is invariant under isomorphism in the homotopy category. -/
 theorem IsEtaleLocallyConstantCompact.of_iso {Z : SSet.{u + 1}} [Z.Quasicategory]
@@ -247,14 +271,19 @@ def etaleLocallyConstantCompactArrows (Y : SSet.{u + 1}) [Y.Quasicategory] :
     Set ((Δ[1] : SSet.{u + 1}) ⟶ Y) :=
   {f | IsEtaleLocallyConstantCompact (overcategoryVertex (Edge.mk' (SSet.yonedaEquiv f)))}
 
+/-- Membership of a simplex map is tested in the slice over its target. -/
+theorem mem_etaleLocallyConstantCompactArrows_iff_overcategoryVertex
+    {Y : SSet.{u + 1}} [Y.Quasicategory] (f : (Δ[1] : SSet.{u + 1}) ⟶ Y) :
+    f ∈ etaleLocallyConstantCompactArrows Y ↔
+      IsEtaleLocallyConstantCompact (overcategoryVertex (Edge.mk' (SSet.yonedaEquiv f))) :=
+  Iff.rfl
+
 /-- Membership can be tested on the actual overcategory vertex of a typed edge. -/
 theorem mem_etaleLocallyConstantCompactArrows_iff {Y : SSet.{u + 1}} [Y.Quasicategory]
     {A U : Y _⦋0⦌} (e : Edge A U) :
     SSet.yonedaEquiv.symm e.edge ∈ etaleLocallyConstantCompactArrows Y ↔
       IsEtaleLocallyConstantCompact (overcategoryVertex e) := by
-  change IsEtaleLocallyConstantCompact
-    (overcategoryVertex (Edge.mk' (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)))) ↔ _
-  rw [Equiv.apply_symm_apply]
+  rw [mem_etaleLocallyConstantCompactArrows_iff_overcategoryVertex, Equiv.apply_symm_apply]
   rcases e with ⟨a, ha, hu⟩
   subst A
   subst U
@@ -551,6 +580,22 @@ def compactSliceSubcategory {Y : SSet.{u + 1}} [Y.Quasicategory] (U : Y _⦋0⦌
   fullSubcategory (sliceOver U)
     (fun x ↦ IsEtaleLocallyConstantCompact (HomotopyCategory.objEquiv x))
 
+/-- The compact slice is the full subcategory on the compact locally constant vertices. -/
+theorem compactSliceSubcategory_eq_fullSubcategory {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (U : Y _⦋0⦌) :
+    compactSliceSubcategory U = fullSubcategory (sliceOver U)
+      (fun x ↦ IsEtaleLocallyConstantCompact (HomotopyCategory.objEquiv x)) := by
+  rw [compactSliceSubcategory]
+
+theorem mem_compactSliceSubcategory_obj_zero_iff {Y : SSet.{u + 1}} [Y.Quasicategory]
+    {U : Y _⦋0⦌} (x : (sliceOver U) _⦋0⦌) :
+    x ∈ (compactSliceSubcategory U).obj (op ⦋0⦌) ↔ IsEtaleLocallyConstantCompact x :=
+  mem_fullSubcategory_obj_zero _ x
+
+instance compactSliceSubcategory_quasicategory {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (U : Y _⦋0⦌) : (compactSliceSubcategory U).toSSet.Quasicategory :=
+  fullSubcategory_quasicategory _
+
 /-- Restricting comparison of the two slice models compares the two compact comma fibers. -/
 theorem categoricalEquivalences_compactFiberChartComparison {Y : SSet.{u + 1}} [Y.Quasicategory]
     (hY : IsInfinityTopos.{u, u + 1} Y) (F U : Y _⦋0⦌) :
@@ -609,7 +654,6 @@ theorem categoricalEquivalences_compactFiberChartComparison {Y : SSet.{u + 1}} [
   have hf : quasicategoryIsofibrations (sliceProj F) :=
     (isRightFibration_simplicialOvercategoryProjection (SSet.const F)).isCartesianFibration
       |>.quasicategoryIsofibrations
-  have : (compactSliceSubcategory U : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory P
   have : (R : SSet.{u + 1}).Quasicategory := by
     rw [show R = fullSubcategory _ Q from hR]
     exact fullSubcategory_quasicategory Q
@@ -904,6 +948,18 @@ private theorem sectionOverPoint_family {K X S : SSet.{u}} (p : X ⟶ S) (b : K 
     stdSimplex.isTerminalObj₀.hom_ext _ _
   simpa only [h₀, Category.id_comp] using uncurry_functionSpaceDiagramPoint a Δ[0]
 
+private theorem yonedaEquiv_sectionOverPoint {K X S : SSet.{u}} (p : X ⟶ S) (b : K ⟶ S)
+    (a : K ⟶ X) (h : a ≫ p = b) :
+    SSet.yonedaEquiv (sectionOverPoint p b a h) = (strictSectionVertexEquiv p b).symm ⟨a, h⟩ := by
+  apply (strictSectionVertexEquiv p b).injective
+  rw [Equiv.apply_symm_apply]
+  apply Subtype.ext
+  let v := SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u}))
+  have hv : (sectionOverPoint p b a h).app (op ⦋0⦌) v = SSet.yonedaEquiv (sectionOverPoint p b a h) := by
+    rw [← SSet.yonedaEquiv_comp, Category.id_comp]
+  rw [← hv, strictSectionVertexEquiv_parameter, sectionSpaceParameterFamily_eq, sectionOverPoint_family]
+  simp only [braiding_hom_fst_assoc, lift_snd_assoc, Category.id_comp]
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem isFinal_sectionOverPoint {K X S : SSet.{u}} {p : X ⟶ S}
     (hp : IsCocartesianFibration p) (b : K ⟶ S) (a : K ⟶ X) (h : a ≫ p = b)
@@ -964,6 +1020,19 @@ def indexedArrowCoconeSpace {Y K : SSet.{u}}
     (sectionOverPoint (arrowEndpoint Y 1) b (b ≫ s)
       (by rw [Category.assoc, hs, Category.comp_id]))
   rightMappingSpace ev_b s_b
+
+/-- The cocone space is the right mapping space from the original arrow diagram to the
+restriction of the test section over the same target diagram. -/
+theorem indexedArrowCoconeSpace_eq_rightMappingSpace {Y K : SSet.{u}}
+    (ev : K ⟶ (ihom (Δ[1] : SSet.{u})).obj Y)
+    (s : Y ⟶ (ihom (Δ[1] : SSet.{u})).obj Y) (hs : s ≫ arrowEndpoint Y 1 = 𝟙 Y) :
+    let p := arrowEndpoint Y 1
+    let b := ev ≫ p
+    let E := strictSectionVertexEquiv p b
+    indexedArrowCoconeSpace ev s hs =
+      rightMappingSpace (E.symm ⟨ev, rfl⟩)
+        (E.symm ⟨b ≫ s, by rw [Category.assoc, hs, Category.comp_id]⟩) := by
+  simp only [indexedArrowCoconeSpace, yonedaEquiv_sectionOverPoint]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Coherent cocones on an arrow diagram with varying base are represented by
@@ -1126,6 +1195,12 @@ def compactCommaSectionProjection {Y B : SSet.{u + 1}} [Y.Quasicategory]
       sectionSpace (arrowClassTarget (etaleLocallyConstantCompactArrows Y)) b :=
   sectionSpacePostcompose _ _ (compactArrowPointCommaArrow Y F) rfl b
 
+theorem compactCommaSectionProjection_eq_postcompose {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) :
+    compactCommaSectionProjection F b =
+      sectionSpacePostcompose _ _ (compactArrowPointCommaArrow Y F) rfl b := by
+  rw [compactCommaSectionProjection]
+
 /-- The section category of the compact families, mapped into all families with the
 same target diagram. -/
 def compactSectionInclusion {Y B : SSet.{u + 1}} [Y.Quasicategory] (b : B ⟶ Y) :
@@ -1133,23 +1208,73 @@ def compactSectionInclusion {Y B : SSet.{u + 1}} [Y.Quasicategory] (b : B ⟶ Y)
       sectionSpace (arrowEndpoint Y 1) b :=
   sectionSpacePostcompose _ _ (arrowClassFullSubcategory (etaleLocallyConstantCompactArrows Y)).ι rfl b
 
+theorem compactSectionInclusion_eq_postcompose {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (b : B ⟶ Y) :
+    compactSectionInclusion b = sectionSpacePostcompose _ _
+      (arrowClassFullSubcategory (etaleLocallyConstantCompactArrows Y)).ι rfl b := by
+  rw [compactSectionInclusion]
+
+/-- The vertex representing the chosen product family restricted to the base probe. -/
+def compactProductSection {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y) :
+    (sectionSpace (arrowEndpoint Y 1) b) _⦋0⦌ :=
+  SSet.yonedaEquiv (sectionOverPoint (arrowEndpoint Y 1) b (b ≫ σ ≫ arrowPointCommaEval F)
+    (by rw [Category.assoc, Category.assoc σ, show arrowPointCommaEval F ≫ arrowEndpoint Y 1 =
+      arrowPointCommaBase F from rfl, hσ, Category.comp_id]))
+
+theorem strictSectionVertexEquiv_compactProductSection {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y) :
+    (strictSectionVertexEquiv (arrowEndpoint Y 1) b (compactProductSection F b σ hσ)).val =
+      b ≫ σ ≫ arrowPointCommaEval F := by
+  rw [compactProductSection, yonedaEquiv_sectionOverPoint, Equiv.apply_symm_apply]
+
 /-- The sectionwise slice of the compact families over the restriction of the chosen
 product section. Its right-fibration coordinate is the actual arrow to that section. -/
 def compactSectionsOverProduct {Y B : SSet.{u + 1}} [Y.Quasicategory]
     (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
     (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y) : SSet.{u + 1} :=
-  let s := SSet.yonedaEquiv (sectionOverPoint (arrowEndpoint Y 1) b (b ≫ σ ≫ arrowPointCommaEval F)
-    (by rw [Category.assoc, Category.assoc σ, show arrowPointCommaEval F ≫ arrowEndpoint Y 1 =
-      arrowPointCommaBase F from rfl, hσ, Category.comp_id]))
-  pullback (compactSectionInclusion b) (sliceProj s)
+  pullback (compactSectionInclusion b) (sliceProj (compactProductSection F b σ hσ))
+
+theorem compactSectionsOverProduct_eq_pullback {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y) :
+    compactSectionsOverProduct F b σ hσ =
+      pullback (compactSectionInclusion b) (sliceProj (compactProductSection F b σ hσ)) := by
+  rw [compactSectionsOverProduct]
 
 /-- The projection that retains the same compact family in the based slice. -/
 def compactSectionsOverProductProjection {Y B : SSet.{u + 1}} [Y.Quasicategory]
     (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
     (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y) : compactSectionsOverProduct F b σ hσ ⟶
-      sectionSpace (arrowClassTarget (etaleLocallyConstantCompactArrows Y)) b := by
-  unfold compactSectionsOverProduct
-  exact pullback.fst _ _
+      sectionSpace (arrowClassTarget (etaleLocallyConstantCompactArrows Y)) b :=
+  pullback.fst _ _
+
+theorem compactSectionsOverProductProjection_eq_fst {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y) :
+    compactSectionsOverProductProjection F b σ hσ =
+      eqToHom (compactSectionsOverProduct_eq_pullback F b σ hσ) ≫ pullback.fst _ _ := by
+  rw [compactSectionsOverProductProjection]
+  exact (Category.id_comp _).symm
+
+/-- The arrow from the compact family to the chosen product section in the original slice. -/
+def compactSectionsOverProductToSlice {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y) :
+    compactSectionsOverProduct F b σ hσ ⟶ sliceOver (compactProductSection F b σ hσ) :=
+  pullback.snd _ _
+
+/-- A compact family and an arrow to the product section determine a point of the comparison
+space when their underlying family sections agree. -/
+theorem isPullback_compactSectionsOverProduct {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y) :
+    IsPullback (compactSectionsOverProductProjection F b σ hσ)
+      (compactSectionsOverProductToSlice F b σ hσ) (compactSectionInclusion b)
+      (sliceProj (compactProductSection F b σ hσ)) :=
+  IsPullback.of_hasPullback _ _
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Over any base probe, the literal fixed-target compact comma and the restriction
