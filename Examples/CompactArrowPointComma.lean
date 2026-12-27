@@ -14,6 +14,7 @@ import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import HigherToposTheory.Chapter7.CompactCommaFiniteColimits
+import HigherToposTheory.Chapter7.CompactCommaReindexing
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.ProductLeftExactInverse
 import HigherToposTheory.Chapter7.ProperGeometricMorphisms
@@ -389,6 +390,89 @@ theorem moving_cartesian_section_binary_coproduct :
   · simpa only [Category.assoc, reassoc_of% hs, Category.id_comp] using h0
   · simpa only [Category.assoc, reassoc_of% hs, Category.id_comp] using h1
 
+
+
+private theorem baseChange_endpoint_zero : edgeEndpointPoint baseChange 0 = SSet.const V := by
+  rw [edgeEndpointPoint_zero, baseChange, stdSimplex.δ_comp_yonedaEquiv_symm, Edge.src_eq,
+    SSet.yonedaEquiv_symm_zero]
+  rfl
+
+private theorem baseChange_endpoint_one : edgeEndpointPoint baseChange 1 = SSet.const U := by
+  rw [edgeEndpointPoint_one, baseChange, stdSimplex.δ_comp_yonedaEquiv_symm, Edge.tgt_eq,
+    SSet.yonedaEquiv_symm_zero]
+  rfl
+
+private theorem source_ne_four_over_empty
+    (x : (pullback (compactArrowPointCommaBase Y F) (edgeEndpointPoint baseChange 0)) _⦋0⦌) :
+    (pullback.fst _ _ ≫ compactArrowPointCommaSource Y F).app (op ⦋0⦌) x ≠ A := by
+  intro h
+  let z := (pullback.fst (compactArrowPointCommaBase Y F) (edgeEndpointPoint baseChange 0)).app
+    (op ⦋0⦌) x
+  let a := (compactArrowPointCommaEval Y F).app (op ⦋0⦌) z
+  have hx : (arrowEndpoint Y 0).app (op ⦋0⦌) a = A := by
+    change ((compactArrowPointCommaEval Y F ≫ arrowEndpoint Y 0).app (op ⦋0⦌)) z = A
+    rwa [indexedArrowPointCommaEval_arrowEndpoint_zero]
+  have hProj : pullback.fst (compactArrowPointCommaBase Y F) (edgeEndpointPoint baseChange 0) ≫
+      compactArrowPointCommaBase Y F = SSet.const V := by
+    rw [pullback.condition, baseChange_endpoint_zero, SSet.comp_const]
+  have hz : (arrowEndpoint Y 1).app (op ⦋0⦌) a = V := by
+    change (pullback.fst _ _ ≫ compactArrowPointCommaEval Y F ≫ arrowEndpoint Y 1).app (op ⦋0⦌) x = V
+    rw [indexedArrowPointCommaEval_arrowEndpoint_one, hProj]
+    exact const_app_zero_vertex _ _
+  let a' := (arrowVertexEdge a).ofEq hx hz
+  exact (spacesHom a').hom.app (op ⦋0⦌) (0 : Fin 4) |>.elim
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Reindex the actual binary coproduct from the point to the empty base. The original
+four-point sources move, and its actual reindexed cone is still a coproduct. -/
+theorem moving_fiber_binary_coproduct_reindexing :
+    let p := compactArrowPointCommaBase Y F
+    let b₀ := edgeEndpointPoint baseChange 0
+    let b₁ := edgeEndpointPoint baseChange 1
+    ∃ (g : pullback p b₁ ⟶ pullback p b₀) (c : simplicialRightCone Pair ⟶ pullback p b₁),
+      (IntervalCorrespondence.ofEdge p baseChange).IsAssociatedRight g ∧
+      (discreteNerveVertex (ULift.{1} Bool) ⟨false⟩ ≫ simplicialRightConeDiagram.app _ ≫ c ≫
+        pullback.fst p b₁ ≫ compactArrowPointCommaSlice Y F) =
+          SSet.const (overcategoryVertex testArrow) ∧
+      (discreteNerveVertex (ULift.{1} Bool) ⟨true⟩ ≫ simplicialRightConeDiagram.app _ ≫ c ≫
+        pullback.fst p b₁ ≫ compactArrowPointCommaSlice Y F) =
+          SSet.const (overcategoryVertex constantTestArrow) ∧
+      IsColimitDiagram c ∧ IsColimitDiagram (c ≫ g) ∧
+      ∀ x : Pair _⦋0⦌, (simplicialRightConeDiagram.app _ ≫ c ≫ g ≫
+        pullback.fst p b₀ ≫ compactArrowPointCommaSource Y F).app (op ⦋0⦌) x ≠ A := by
+  let p := compactArrowPointCommaBase Y F
+  have hCart := isCartesianFibration_compactArrowPointCommaBase isInfinityTopos_spaces F
+  let : InnerFibration p := hCart.innerFibration
+  let (i : Fin 2) : (pullback p (edgeEndpointPoint baseChange i)).Quasicategory :=
+    quasicategory_of_innerFibration (pullback.snd p (edgeEndpointPoint baseChange i))
+  obtain ⟨g, hg⟩ := (IntervalCorrespondence.ofEdge p baseChange).exists_isAssociatedRight
+    (isCartesianFibration_of_isPullback (IsPullback.of_hasPullback p baseChange) hCart)
+  obtain ⟨d, c, _, h0, h1, hc, hcol⟩ := moving_fiber_binary_coproduct
+  have hEnds : ∃ c : simplicialRightCone Pair ⟶ pullback p (edgeEndpointPoint baseChange 1),
+      discreteNerveVertex (ULift.{1} Bool) ⟨false⟩ ≫ simplicialRightConeDiagram.app _ ≫ c ≫
+        pullback.fst p (edgeEndpointPoint baseChange 1) ≫ compactArrowPointCommaSlice Y F =
+          SSet.const (overcategoryVertex testArrow) ∧
+      discreteNerveVertex (ULift.{1} Bool) ⟨true⟩ ≫ simplicialRightConeDiagram.app _ ≫ c ≫
+        pullback.fst p (edgeEndpointPoint baseChange 1) ≫ compactArrowPointCommaSlice Y F =
+          SSet.const (overcategoryVertex constantTestArrow) ∧ IsColimitDiagram c := by
+    rw [baseChange_endpoint_one]
+    refine ⟨c, ?_, ?_, hcol⟩
+    · change discreteNerveVertex (ULift.{1} Bool) ⟨false⟩ ≫
+        (simplicialRightConeDiagram.app Pair ≫ c) ≫ pullback.fst p (SSet.const U) ≫
+          compactArrowPointCommaSlice Y F = _
+      rw [hc]
+      exact h0
+    · change discreteNerveVertex (ULift.{1} Bool) ⟨true⟩ ≫
+        (simplicialRightConeDiagram.app Pair ≫ c) ≫ pullback.fst p (SSet.const U) ≫
+          compactArrowPointCommaSlice Y F = _
+      rw [hc]
+      exact h1
+  obtain ⟨c, h0, h1, hcol⟩ := hEnds
+  let : Pair.Finite := SSet.finite_of_iso (discreteNerveIsoCoproduct (ULift.{1} Bool)).symm
+  refine ⟨g, c, hg, h0, h1, hcol,
+    preservesFiniteColimits_compactCommaFiber_reindexing isInfinityTopos_spaces F baseChange g hg
+      Pair c hcol, fun x ↦ ?_⟩
+  exact source_ne_four_over_empty ((simplicialRightConeDiagram.app _ ≫ c ≫ g).app (op ⦋0⦌) x)
 
 end
 
