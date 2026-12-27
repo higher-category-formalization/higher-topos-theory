@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter7.CompactArrowPointComma
 
 import HigherToposTheory.Chapter1.DiscreteSpaces
+import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
@@ -193,6 +194,8 @@ theorem moving_section_comparison :
         (l.app (op ⦋0⦌) m)).val
       trivialKanFibrations l ∧ trivialKanFibrations r ∧
       IsCartesianEdge (compactArrowPointCommaBase Y F) e ∧
+      l.app (op ⦋0⦌) m ∈ (cartesianSectionsAlong (compactArrowPointCommaBase Y F) baseChange).obj
+        (op ⦋0⦌) ∧
       (compactArrowPointCommaSource Y F).app (op ⦋0⦌)
         (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ e)) ≠ A ∧
       stdSimplex.δ (0 : Fin 2) ≫ e ≫ compactArrowPointCommaSlice Y F =
@@ -218,6 +221,17 @@ theorem moving_section_comparison :
   refine ⟨σ, hσ', M, l, r, m, ?_⟩
   have hE : (E (l.app (op ⦋0⦌) m)).val = e := by
     rw [hm, show E w = ⟨e, hb⟩ from E.apply_symm_apply _]
+  have hCartesian :
+      l.app (op ⦋0⦌) m ∈ (cartesianSectionsAlong (compactArrowPointCommaBase Y F) baseChange).obj
+        (op ⦋0⦌) := by
+    rw [mem_cartesianSectionsAlong_obj_zero_iff]
+    intro g
+    change IsCartesianEdge (compactArrowPointCommaBase Y F) (g ≫ (E (l.app (op ⦋0⦌) m)).val)
+    rw [hE]
+    rcases stdSimplex_one_edge_eq_id_or_const g with rfl | ⟨i, rfl⟩
+    · simpa only [Category.id_comp] using he
+    · rw [SSet.const_comp]
+      exact (isCartesianFibration_compactArrowPointCommaBase isInfinityTopos_spaces F).isCartesianEdge_const _
   have hSliceFamily :
       l ≫ compactCommaSectionProjection F baseChange ≫ compactSectionInclusion baseChange =
         r ≫ compactSectionsOverProductToSlice F baseChange σ hσ' ≫
@@ -226,7 +240,7 @@ theorem moving_section_comparison :
   rw [compactCommaSectionProjection_eq_postcompose, compactSectionInclusion_eq_postcompose] at hSliceFamily
   dsimp only
   rw [hE]
-  exact ⟨hl, hr, he, hSource, hSlice, ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) m,
+  exact ⟨hl, hr, he, hCartesian, hSource, hSlice, ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) m,
     ConcreteCategory.congr_hom (congr_app hSliceFamily (op ⦋0⦌)) m,
     strictSectionVertexEquiv_compactProductSection F baseChange σ hσ'⟩
 

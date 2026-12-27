@@ -15,7 +15,6 @@ import HigherToposTheory.Chapter2.BifibrationOpposite
 import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter4.FiniteProductDiagrams
-import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
 import HigherToposTheory.Chapter5.PresentableRightLimitSections
 import HigherToposTheory.Chapter6.ToposSectionLimits
 import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
@@ -56,8 +55,6 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory
-open HigherToposTheory.PointwiseKanExtension
-  (strictSectionVertexEquiv strictSectionVertexEquiv_parameter sectionSpaceParameterFamily_eq)
 open HigherToposTheory.SliceClassification (sliceOver sliceOne sliceProj)
 open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint leftJoinExtensionsProjection sectionSpace sectionSpaceHomEquiv
   functionSpaceDiagramPoint uncurry_functionSpaceDiagramPoint sectionSpacePostcompose)
@@ -1360,6 +1357,20 @@ def cartesianSectionsAlong {B X Y : SSet.{u}} (p : X ⟶ Y) (b : B ⟶ Y) :
   fullSubcategory _ fun x ↦ ∀ e : (Δ[1] : SSet.{u}) ⟶ B,
     IsCartesianEdge p (e ≫ (strictSectionVertexEquiv p b (HomotopyCategory.objEquiv x)).val)
 
+/-- Cartesian sections form the full subcategory on sections taking every probe edge
+to a Cartesian edge. -/
+theorem cartesianSectionsAlong_eq_fullSubcategory {B X Y : SSet.{u}} (p : X ⟶ Y) (b : B ⟶ Y) :
+    cartesianSectionsAlong p b = fullSubcategory _ (fun x ↦ ∀ e : (Δ[1] : SSet.{u}) ⟶ B,
+      IsCartesianEdge p (e ≫ (strictSectionVertexEquiv p b (HomotopyCategory.objEquiv x)).val)) := by
+  rw [cartesianSectionsAlong]
+
+theorem mem_cartesianSectionsAlong_obj_zero_iff {B X Y : SSet.{u}} (p : X ⟶ Y) (b : B ⟶ Y)
+    (x : (sectionSpace p b) _⦋0⦌) :
+    x ∈ (cartesianSectionsAlong p b).obj (op ⦋0⦌) ↔
+      ∀ e : (Δ[1] : SSet.{u}) ⟶ B, IsCartesianEdge p (e ≫ (strictSectionVertexEquiv p b x).val) := by
+  simp only [cartesianSectionsAlong_eq_fullSubcategory, mem_fullSubcategory_obj_zero,
+    ← HomotopyCategory.objEquiv_symm_apply, Equiv.apply_symm_apply]
+
 private theorem strictSectionVertexEquiv_postcompose {B X X' Y : SSet.{u}}
     (p : X ⟶ Y) (q : X' ⟶ Y) (f : X ⟶ X') (hf : f ≫ q = p) (b : B ⟶ Y)
     (x : (sectionSpace p b) _⦋0⦌) :
@@ -1383,14 +1394,13 @@ theorem mem_cartesianSectionsAlong_compactComma_iff {Y B : SSet.{u + 1}} [Y.Quas
     x ∈ (cartesianSectionsAlong (compactArrowPointCommaBase Y F) b).obj (op ⦋0⦌) ↔
       (compactCommaSectionProjection F b).app (op ⦋0⦌) x ∈
         (cartesianSectionsAlong (arrowClassTarget (etaleLocallyConstantCompactArrows Y)) b).obj (op ⦋0⦌) := by
-  rw [cartesianSectionsAlong, cartesianSectionsAlong, mem_fullSubcategory_obj_zero,
-    mem_fullSubcategory_obj_zero]
+  simp only [mem_cartesianSectionsAlong_obj_zero_iff]
   let p := compactArrowPointCommaBase Y F
   let q := arrowClassTarget (etaleLocallyConstantCompactArrows Y)
   let k := compactCommaSectionProjection F b
   have hPost : (strictSectionVertexEquiv q b (k.app (op ⦋0⦌) x)).val =
       (strictSectionVertexEquiv p b x).val ≫ compactArrowPointCommaArrow Y F := by
-    simpa only [k, compactCommaSectionProjection] using
+    simpa only [k, compactCommaSectionProjection_eq_postcompose] using
       strictSectionVertexEquiv_postcompose p q (compactArrowPointCommaArrow Y F) rfl b x
   change (∀ e : (Δ[1] : SSet.{u + 1}) ⟶ B,
       IsCartesianEdge p (e ≫ (strictSectionVertexEquiv p b x).val)) ↔
@@ -1424,11 +1434,12 @@ theorem exists_cartesianCompactCommaSectionComparison {Y B : SSet.{u + 1}} [Y.Qu
   have hEq : C.preimage p = D := by
     ext n x
     change p.app n x ∈ C.obj n ↔ x ∈ D.obj n
-    simp only [C, D, cartesianSectionsAlong, mem_fullSubcategory_obj]
+    simp only [C, D, cartesianSectionsAlong_eq_fullSubcategory, mem_fullSubcategory_obj]
     apply forall_congr' _
     intro v
     rw [← NatTrans.naturality_apply p v.op x]
-    simpa only [cartesianSectionsAlong, mem_fullSubcategory_obj_zero] using
+    simpa only [mem_cartesianSectionsAlong_obj_zero_iff, ← HomotopyCategory.objEquiv_symm_apply,
+      Equiv.apply_symm_apply] using
       (mem_cartesianSectionsAlong_compactComma_iff hY F b
         ((sectionSpace (compactArrowPointCommaBase Y F) b).map v.op x)).symm
   let t := (C.preimageIsoPullback p).symm ≪≫ Subcomplex.eqToIso hEq
