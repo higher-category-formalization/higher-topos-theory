@@ -102,13 +102,35 @@ private theorem fixedEndpointCorePullback {X : SSet.{v}} [X.Quasicategory]
       Category.assoc, endpointCorePoint_ι]
     rfl
 
+/-- The core of the arrow simplicial set with two prescribed endpoints. -/
+def fixedEndpointArrowCore {X : SSet.{v}} (x y : X _⦋0⦌) :=
+  pullback (equivalenceCoreMap (arrowEndpoints X)) (endpointCorePoint x y)
+
+/-- Forget the endpoint witnesses and keep the original arrow. -/
+def fixedEndpointArrowCoreArrow {X : SSet.{v}} (x y : X _⦋0⦌) :
+    fixedEndpointArrowCore x y ⟶ (ihom (Δ[1] : SSet.{v})).obj X :=
+  pullback.fst _ _ ≫ (equivalenceCore _).ι
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem fixedEndpointCorePullback_iso_hom_arrow {X : SSet.{v}} [X.Quasicategory]
+    (x y : X _⦋0⦌) :
+    (fixedEndpointCorePullback x y).isoPullback.hom ≫ fixedEndpointArrowCoreArrow x y =
+      pullback.fst (arrowEndpoints X) (endpointPoint x y) := by
+  let : (cylinderMappingFiber x y).KanComplex := cylinderMappingFiber_kanComplex x y
+  change (fixedEndpointCorePullback x y).isoPullback.hom ≫
+    pullback.fst (equivalenceCoreMap (arrowEndpoints X)) (endpointCorePoint x y) ≫
+    (equivalenceCore _).ι = _
+  rw [← Category.assoc, (fixedEndpointCorePullback x y).isoPullback_hom_fst, Category.assoc]
+  rw [equivalenceCoreMap_ι, ← Category.assoc]
+  exact (coreIsoOfKan (cylinderMappingFiber x y)).inv_hom_id_assoc _
+
 /-- The simultaneous endpoint fibre of the core of the arrow simplicial set
 of the strict compact comma at the parameter U. -/
 def compactCommaFixedEndpointCore {Y : SSet.{u + 1}} [Y.Quasicategory]
     (F U : Y _⦋0⦌)
     (x y : (pullback (compactArrowPointCommaBase Y F)
       (SSet.const (X := Δ[0]) U)) _⦋0⦌) : SSet.{u + 1} :=
-  pullback (equivalenceCoreMap (arrowEndpoints _)) (endpointCorePoint x y)
+  fixedEndpointArrowCore x y
 
 /-- Forget the core condition and the endpoint witnesses, keeping the same
 arrow in the original strict compact comma. -/
@@ -118,9 +140,8 @@ def compactCommaFixedEndpointArrow {Y : SSet.{u + 1}} [Y.Quasicategory]
       (SSet.const (X := Δ[0]) U)) _⦋0⦌) :
     compactCommaFixedEndpointCore F U x y ⟶
       (ihom (Δ[1] : SSet.{u + 1})).obj
-        (pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U)) := by
-  unfold compactCommaFixedEndpointCore
-  exact pullback.fst _ _ ≫ (equivalenceCore _).ι
+        (pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U)) :=
+  fixedEndpointArrowCoreArrow x y
 
 private theorem quasicategory_compactCommaAt {Y : SSet.{u + 1}} [Y.Quasicategory]
     (hY : IsInfinityTopos.{u, u + 1} Y) (F U : Y _⦋0⦌) :
@@ -155,16 +176,7 @@ theorem compactCommaFixedEndpointIso_hom_arrow {Y : SSet.{u + 1}} [Y.Quasicatego
       pullback.fst (arrowEndpoints _)
         (SSet.const (X := (Δ[0] : SSet.{u + 1})) (x, y)) := by
   let := quasicategory_compactCommaAt hY F U
-  let : (cylinderMappingFiber x y).KanComplex := cylinderMappingFiber_kanComplex x y
-  let h := fixedEndpointCorePullback x y
-  let C := pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U)
-  let j := (equivalenceCore ((ihom (Δ[1] : SSet.{u + 1})).obj C)).ι
-  change h.isoPullback.hom ≫
-    (pullback.fst (equivalenceCoreMap (arrowEndpoints C)) (endpointCorePoint x y) ≫ j) = _
-  rw [← Category.assoc, h.isoPullback_hom_fst, Category.assoc]
-  dsimp only [j]
-  rw [equivalenceCoreMap_ι, ← Category.assoc]
-  exact (coreIsoOfKan (cylinderMappingFiber x y)).inv_hom_id_assoc _
+  exact fixedEndpointCorePullback_iso_hom_arrow x y
 
 /-- Reindexing a fixed-endpoint cylinder carries its original arrow by the
 chosen functor between the strict comma fibres. -/
@@ -338,6 +350,47 @@ private theorem hasSimplicialHomotopyInverse_cylinderMap_of_fullyFaithful
     infer_instance
   exact (isIso_toKanHomotopyCategory_map_iff_of_kan w).1
     (IsIso.of_isIso_comp_left (K.map s) (K.map w))
+
+/-- A comparison of strict two-endpoint cores given by postcomposition
+with a fully faithful chart has a simplicial homotopy inverse. -/
+theorem hasSimplicialHomotopyInverse_fixedEndpointArrowCore_postcompose
+    {X Y : SSet.{v}} [X.Quasicategory] [Y.Quasicategory]
+    (f : X ⟶ Y) (hf : SimplicialMap.IsFullyFaithful f) (x y : X _⦋0⦌)
+    (g : fixedEndpointArrowCore x y ⟶ fixedEndpointArrowCore (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y))
+    (hg : g ≫ fixedEndpointArrowCoreArrow _ _ = fixedEndpointArrowCoreArrow x y ≫ (ihom Δ[1]).map f) :
+    HasSimplicialHomotopyInverse g := by
+  let x' := f.app (op ⦋0⦌) x
+  let y' := f.app (op ⦋0⦌) y
+  let I : cylinderMappingFiber x y ≅ fixedEndpointArrowCore x y :=
+    (fixedEndpointCorePullback x y).isoPullback
+  let J : cylinderMappingFiber x' y' ≅ fixedEndpointArrowCore x' y' :=
+    (fixedEndpointCorePullback x' y').isoPullback
+  let c := cylinderMappingFiberMap f x y
+  have hI : I.hom ≫ fixedEndpointArrowCoreArrow x y =
+      pullback.fst (arrowEndpoints X) (endpointPoint x y) :=
+    fixedEndpointCorePullback_iso_hom_arrow x y
+  have hJ : J.hom ≫ fixedEndpointArrowCoreArrow x' y' =
+      pullback.fst (arrowEndpoints Y) (endpointPoint x' y') :=
+    fixedEndpointCorePullback_iso_hom_arrow x' y'
+  let : Mono (endpointCorePoint x' y') := stdSimplex.isTerminalObj₀.mono_from _
+  let : Mono (fixedEndpointArrowCoreArrow x' y') := by
+    unfold fixedEndpointArrowCoreArrow
+    let : Mono (pullback.fst (equivalenceCoreMap (arrowEndpoints Y)) (endpointCorePoint x' y')) :=
+      (IsPullback.of_hasPullback _ _).mono_fst_of_mono
+    exact mono_comp (pullback.fst (equivalenceCoreMap (arrowEndpoints Y)) (endpointCorePoint x' y'))
+      (equivalenceCore ((ihom (Δ[1] : SSet.{v})).obj Y)).ι
+  have h : I.hom ≫ g = c ≫ J.hom := by
+    apply (cancel_mono (fixedEndpointArrowCoreArrow x' y')).1
+    rw [Category.assoc, hg, ← Category.assoc, hI, Category.assoc, hJ]
+    exact (cylinderMappingFiberMap_comp_fst f x y).symm
+  let : (cylinderMappingFiber x y).KanComplex := cylinderMappingFiber_kanComplex x y
+  let : (cylinderMappingFiber x' y').KanComplex := cylinderMappingFiber_kanComplex x' y'
+  let : Fibration I.inv := (fibration_iff _).2 ((fibrations SSet.{v}).of_isIso _)
+  let : Fibration J.inv := (fibration_iff _).2 ((fibrations SSet.{v}).of_isIso _)
+  let : (fixedEndpointArrowCore x y).KanComplex := isFibrant_of_fibration I.inv
+  let : (fixedEndpointArrowCore x' y').KanComplex := isFibrant_of_fibration J.inv
+  exact hasSimplicialHomotopyInverse_of_iso_square c g I.hom J.hom h.symm
+    (hasSimplicialHomotopyInverse_cylinderMap_of_fullyFaithful f hf x y)
 
 /-- A single chart comparison at each parameter identifies the mapping
 spaces of all pairs of actual compact comma objects with maps in the slice

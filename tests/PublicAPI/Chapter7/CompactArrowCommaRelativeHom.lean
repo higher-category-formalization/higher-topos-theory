@@ -3,6 +3,9 @@ module
 import HigherToposTheory
 
 example : List Lean.Name := [
+  ``HigherToposTheory.fixedEndpointArrowCore,
+  ``HigherToposTheory.fixedEndpointArrowCoreArrow,
+  ``HigherToposTheory.hasSimplicialHomotopyInverse_fixedEndpointArrowCore_postcompose,
   ``HigherToposTheory.compactCommaFixedEndpointCore,
   ``HigherToposTheory.compactCommaFixedEndpointArrow,
   ``HigherToposTheory.compactCommaFixedEndpointIso,
