@@ -3,6 +3,7 @@ module
 import HigherToposTheory
 
 example : List Lean.Name := [
+  ``HigherToposTheory.leftFibrationCotensorMap_relativeDiagramForgetBase,
   ``HigherToposTheory.relativeDiagramCoreFiberIso,
   ``HigherToposTheory.relativeDiagramCoreFiberIso_restrict,
   ``HigherToposTheory.relativeDiagramCorePointIso_hom_ι,

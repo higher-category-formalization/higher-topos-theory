@@ -84,6 +84,31 @@ theorem moving_compact_comma_degree_one :
   rw [← Category.assoc, hCore]
   exact hValues k
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Evaluation at either endpoint of the moving degree-one section recovers its
+original Cartesian edge over the parameter. -/
+theorem moving_compact_comma_degree_one_endpoints :
+    let D := compactArrowCommaDegrees isInfinityTopos_spaces F
+    let p := compactArrowPointCommaBase Y F
+    ∃ (e : Δ[1] ⟶ compactArrowPointComma Y F) (φ : Over.mk baseChange ⟶ D.obj (op ⦋1⦌)),
+      IsCartesianEdge p e ∧ stdSimplex.δ (0 : Fin 2) ≫ e = y ∧
+      ∀ j : Fin 2,
+        (φ ≫ D.map (SimplexCategory.δ j).op ≫
+          (compactArrowCommaDegreeZeroIso isInfinityTopos_spaces F).hom).left ≫
+          (cartesianEdgeSubcomplex p).ι = e := by
+  dsimp only
+  let p := compactArrowPointCommaBase Y F
+  let hp := isCartesianFibration_compactArrowPointCommaBase isInfinityTopos_spaces F
+  obtain ⟨e, φ, hCart, hTarget, hValues, _⟩ := moving_compact_comma_degree_one
+  refine ⟨e, φ, hCart, hTarget, fun j ↦ ?_⟩
+  let a := stdSimplex.map (SimplexCategory.δ j)
+  change (φ.left ≫ relativeDiagramCoreRestrict hp a ≫
+    (compactArrowCommaDegreeZeroIso isInfinityTopos_spaces F).hom.left) ≫
+      (cartesianEdgeSubcomplex p).ι = e
+  rw [Category.assoc, Category.assoc, compactArrowCommaDegreeZeroIso_eq,
+    relativeDiagramCorePointIso_hom_ι, relativeDiagramCoreRestrict_ι_assoc,
+    leftFibrationCotensorMap_relativeDiagramForgetBase_assoc, SliceClassification.pre_evaluation]
+  exact hValues _
 
 /-- Sections of the actual two-edge spine over the moving empty-to-point probe
 are glued from the two edge sections along their shared endpoint. -/

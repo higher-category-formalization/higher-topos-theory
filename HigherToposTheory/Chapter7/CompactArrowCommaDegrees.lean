@@ -80,9 +80,12 @@ def relativeDiagramCoreFiberIso [B.Quasicategory] {p : E ⟶ B} (hp : IsCartesia
   cartesianEdgeFiberIsoCore (isCartesianFibration_relativeDiagrams hp K) b ≪≫
     equivalenceCoreFunctor.mapIso (leftFibrationCotensorFibreIso p K b)
 
+/-- Restricting the shape of a relative diagram precomposes its underlying diagram. -/
 @[reassoc]
-private theorem diagramRestrict_fst (p : E ⟶ B) {K L : SSet.{v}} (a : K ⟶ L) :
-    leftFibrationCotensorMap p a ≫ relativeDiagramForgetBase p K = relativeDiagramForgetBase p L ≫ (pre a).app E :=
+theorem leftFibrationCotensorMap_relativeDiagramForgetBase (p : E ⟶ B)
+    {K L : SSet.{v}} (a : K ⟶ L) :
+    leftFibrationCotensorMap p a ≫ relativeDiagramForgetBase p K =
+      relativeDiagramForgetBase p L ≫ (pre a).app E :=
   leftFibrationCotensorMap_fst p a
 
 private theorem isCartesianEdge_diagramRestrict {p : E ⟶ B} (hp : IsCartesianFibration p)
@@ -91,7 +94,8 @@ private theorem isCartesianEdge_diagramRestrict {p : E ⟶ B} (hp : IsCartesianF
     IsCartesianEdge (leftFibrationCotensorProjection p K) (e ≫ leftFibrationCotensorMap p a) := by
   apply (isCartesianEdge_relativeDiagrams_iff hp K _).2
   intro k
-  rw [Category.assoc, diagramRestrict_fst_assoc, SliceClassification.pre_evaluation]
+  rw [Category.assoc, leftFibrationCotensorMap_relativeDiagramForgetBase_assoc,
+    SliceClassification.pre_evaluation]
   exact (isCartesianEdge_relativeDiagrams_iff hp L e).1 he _
 
 private def cartesianCoreMap {E' : SSet.{v}} {p : E ⟶ B} {q : E' ⟶ B}
@@ -140,7 +144,8 @@ theorem relativeDiagramCoreRestrict_id {p : E ⟶ B} (hp : IsCartesianFibration 
   have h : leftFibrationCotensorMap p (𝟙 K) = 𝟙 _ := by
     apply pullback.hom_ext
     · change leftFibrationCotensorMap p (𝟙 K) ≫ relativeDiagramForgetBase p K = _
-      rw [diagramRestrict_fst, pre_id, NatTrans.id_app, Category.comp_id, Category.id_comp]
+      rw [leftFibrationCotensorMap_relativeDiagramForgetBase, pre_id, NatTrans.id_app,
+        Category.comp_id, Category.id_comp]
     · exact (leftFibrationCotensorMap_projection p (𝟙 K)).trans (Category.id_comp _).symm
   rw [h, Category.comp_id]
 
@@ -156,8 +161,9 @@ theorem relativeDiagramCoreRestrict_comp {p : E ⟶ B} (hp : IsCartesianFibratio
   apply pullback.hom_ext
   · change leftFibrationCotensorMap p (a ≫ b) ≫ relativeDiagramForgetBase p K =
       (leftFibrationCotensorMap p b ≫ leftFibrationCotensorMap p a) ≫ relativeDiagramForgetBase p K
-    rw [diagramRestrict_fst, Category.assoc, diagramRestrict_fst,
-      diagramRestrict_fst_assoc, pre_map, NatTrans.comp_app]
+    rw [leftFibrationCotensorMap_relativeDiagramForgetBase, Category.assoc,
+      leftFibrationCotensorMap_relativeDiagramForgetBase,
+      leftFibrationCotensorMap_relativeDiagramForgetBase_assoc, pre_map, NatTrans.comp_app]
   · rw [leftFibrationCotensorMap_projection, Category.assoc, leftFibrationCotensorMap_projection,
       leftFibrationCotensorMap_projection]
 
@@ -218,7 +224,8 @@ theorem relativeDiagramCoreFiberIso_restrict [B.Quasicategory] {p : E ⟶ B}
   apply (cancel_mono ((equivalenceCore ((ihom K).obj (pullback p b))).ι ≫
     (ihom K).map (pullback.fst p b))).1
   simp only [Category.assoc, relativeDiagramCoreFiberIso_hom_fst, baseChangeMap_fst_assoc,
-    relativeDiagramCoreRestrict_ι_assoc, diagramRestrict_fst, equivalenceCoreMap_ι_assoc]
+    relativeDiagramCoreRestrict_ι_assoc, leftFibrationCotensorMap_relativeDiagramForgetBase,
+    equivalenceCoreMap_ι_assoc]
   rw [← (pre a).naturality (pullback.fst p b), ← Category.assoc (equivalenceCore _).ι,
     ← Category.assoc (relativeDiagramCoreFiberIso hp L b).hom,
     relativeDiagramCoreFiberIso_hom_fst]
