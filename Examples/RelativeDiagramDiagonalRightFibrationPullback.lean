@@ -42,3 +42,25 @@ example :
     relativeDiagramCoreDiagonalRightFibrationPullbackMap_fst hg hq,
     relativeDiagramCoreDiagonalRightFibrationPullbackMap_snd hg hq,
     contravariantHEquivalences_relativeDiagramCoreDiagonalRightFibrationPullbackOverMap hg hq⟩
+
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let W := (Δ[1] : SSet.{1}).op
+    let q := snd W W
+    let p := opFunctor.map (pullback.snd pointedSpacesProjection baseChange)
+    let h := IsPullback.of_hasPullback p q
+    ∃ (hp : rightFibrations p) (hq : IsCartesianFibration q),
+      let hg := rightFibrations.of_isPullback h hp
+      let hT := isCartesianFibration_composite_rightFibration hg hq
+      let m := diagonal.map (Functor.whiskerRight (Functor.whiskerLeft stdSimplex.op
+        (relativeDiagramCoreProductsComparison h hp hq hT)) (Over.forget W))
+      IsIso (m ≫ relativeDiagramCoreDiagonalRightFibrationPullbackMap hg hq) := by
+  intro W q p h
+  let : W.Quasicategory := HigherToposTheory.quasicategory_op
+  have hq : IsCartesianFibration q :=
+    isCartesianFibration_of_isPullback (product_isPullback_terminal W W)
+      (MarkedSSet.isCartesianFibration_toPoint W)
+  have hp : rightFibrations p :=
+    (leftFibrations_iff_op_rightFibrations _).1
+      (leftFibrations.of_isPullback (IsPullback.of_hasPullback _ _) leftFibrations_pointedSpacesProjection)
+  exact ⟨hp, hq, isIso_relativeDiagramCoreProductDiagonal_toRightFibrationPullback h hp hq⟩

@@ -11,5 +11,6 @@ example : List Lean.Name := [
   ``relativeDiagramCoreDiagonalRightFibrationPullbackMap_snd,
   ``categoricalEquivalences_relativeDiagramCoreDiagonalRightFibrationPullbackMap,
   ``relativeDiagramCoreDiagonalRightFibrationPullbackOverMap,
-  ``contravariantHEquivalences_relativeDiagramCoreDiagonalRightFibrationPullbackOverMap
+  ``contravariantHEquivalences_relativeDiagramCoreDiagonalRightFibrationPullbackOverMap,
+  ``isIso_relativeDiagramCoreProductDiagonal_toRightFibrationPullback
 ]
