@@ -6,7 +6,7 @@ public import HigherToposTheory.Chapter4.RepresentableRightFibrations
 import all HigherToposTheory.Chapter7.CompactArrowCommaFixedEndpointFamily
 import all HigherToposTheory.Chapter7.CompactArrowCommaProbeFiber
 import all HigherToposTheory.Chapter7.CompactArrowCommaProbeComparison
-import HigherToposTheory.Chapter7.CompactArrowCommaProbePrism
+public import HigherToposTheory.Chapter7.CompactArrowCommaProbePrism
 import all HigherToposTheory.Chapter7.CompactArrowCommaTargetChart
 import all HigherToposTheory.Chapter7.CompactArrowPointComma
 import all HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
@@ -241,19 +241,35 @@ private theorem exists_originalCompactDegreeOneInitialChart
     ← Category.assoc (β_ I D.left).hom, SymmetricCategory.symmetry, Category.id_comp, curry_uncurry]
   rfl
 
-/-- The actual fixed-endpoint degree-one family over the original probe
-slice is equivalent to the arrow family of a native product test with
-a right adjoint. -/
-theorem exists_compactProbeArrowNativeComparison
+/-- The original fixed-endpoint family compares over the probe slice with the
+actual product and pullback test. The witnesses specify the base counit, its
+slice pullback, the chosen product, and both terminal compact endpoint charts. -/
+theorem exists_compactProbeArrowNativeComparisonWithEndpoints
     {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
     {F W : Y _⦋0⦌}
     (s t : Over.mk (sliceProj W) ⟶ Over.mk (compactArrowCommaCoreBase F)) :
     let D := originalFixedEndpointFamily hY F W s.left t.left
     rightFibrations D.hom →
-    ∃ (T : Y _⦋0⦌) (test : sliceOver W ⟶ sliceOver T) (b : (sliceOver T) _⦋0⦌)
-      (R : sliceOver T ⟶ sliceOver W),
-      IsQuasicategoryLeftAdjoint test R ∧
-      ∃ m : D ⟶ Over.mk (arrowsIntoProjection test b), RightFibrationPointwiseEquivalence m := by
+    ∃ (r : Y ⟶ sliceOver F) (ε : SSet.Homotopy (r ≫ sliceProj F) (𝟙 Y))
+      (J : compactArrowPointComma Y F ⟶ pullback (arrowEndpoint (sliceOver F) 1) r),
+      let T := (r ≫ sliceProj F).app (op ⦋0⦌) W
+      let v := SSet.const (X := (Δ[0] : SSet.{u + 1})) T
+      let G := J ≫ pullback.fst (arrowEndpoint (sliceOver F) 1) r ≫ (ihom Δ[1]).map (sliceProj F)
+      let i := (cartesianEdgeSubcomplex (compactArrowPointCommaBase Y F)).ι
+      ∃ (P : SlicePullback v (SSet.const W) (SSet.yonedaEquiv.symm (homEdge ε W).edge))
+        (B : sliceOver T ⊗ sliceOver T ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj (sliceOver T))
+        (a b : (sliceOver T) _⦋0⦌) (R : sliceOver T ⟶ sliceOver W),
+        let test := lift (SSet.const (X := sliceOver W) a) P.functor ≫ productApex B
+        J ≫ pullback.snd (arrowEndpoint (sliceOver F) 1) r = compactArrowPointCommaBase Y F ∧
+        IsUniversalArrowTo (sliceProj F) (homEdge ε W) ∧
+        IsBinaryProductFamily B ∧
+        SSet.const (X := sliceOver W) a ≫ overcategoryArrow v =
+          SSet.const ((s.left ≫ i ≫ G).app (op ⦋0⦌) (sliceOne W)) ∧
+        (pullback.fst (arrowEndpoint Y 1) v).app (op ⦋0⦌)
+          ((overcategoryToFixedTargetArrowFiber v).app (op ⦋0⦌) b) =
+            (t.left ≫ i ≫ G).app (op ⦋0⦌) (sliceOne W) ∧
+        IsQuasicategoryLeftAdjoint test R ∧
+        ∃ m : D ⟶ Over.mk (arrowsIntoProjection test b), RightFibrationPointwiseEquivalence m := by
   intro D hD
   let E := compactArrowPointComma Y F
   let p := compactArrowPointCommaBase Y F
@@ -301,7 +317,7 @@ theorem exists_compactProbeArrowNativeComparison
     simpa only [g, Category.assoc] using congrArg (· ≫ i) hg
   obtain ⟨π, hπ, _⟩ := hY.exists_geometricMorphism_slice F
   let r := π.inverseImage
-  obtain ⟨ε, _, σ, hσ, hs, hb, hCσ⟩ := exists_cartesianTargetCounitSection hY F r hπ
+  obtain ⟨ε, hε, σ, hσ, hs, hb, hCσ⟩ := exists_cartesianTargetCounitSection hY F r hπ
   obtain ⟨J', hJ', _, hCJ, hFull⟩ := exists_compactArrowPointCommaTargetChart hY F r hπ
   let h := arrowEndpoint Y 1
   let P := pointOvercategoryArrowPrism W ≫ r ≫ sliceProj F
@@ -317,7 +333,7 @@ theorem exists_compactProbeArrowNativeComparison
   let hZ := isInfinityTopos_simplicialOvercategory hY T
   let B := binaryProductFamily hZ.exists_isLimitDiagram_binaryProduct
   have hB := isBinaryProductFamily_binaryProductFamily hZ.exists_isLimitDiagram_binaryProduct
-  obtain ⟨S, a₀, Dtest, source, hS, hS₀, hSC, hA, _, hRead, hTest⟩ :=
+  obtain ⟨S, a₀, Dtest, source, hS, hS₀, hSC, hA, haChart, hRead, hTest⟩ :=
     exists_compactProbeProductReadback hY F W r ε σ hσ hs hb (fun e ↦ (hCσ e).2) J' hJ' hCJ s P' hB
   let test := lift (SSet.const (X := sliceOver W) a₀) P'.functor ≫ productApex B
   obtain ⟨R, hR⟩ := hAdj a₀ hB
@@ -339,16 +355,36 @@ theorem exists_compactProbeArrowNativeComparison
   let jN := overcategoryToFixedTargetArrowFiber u₀
   have hSource : AreHomotopic source (test ≫ jN) :=
     hRead.trans (hTest.symm.comp_right jN)
+  have hbChart := (congrArg (fun x ↦ (pullback.fst h u₀).app (op ⦋0⦌) x) hbc).trans hc
   subst c
   obtain ⟨mN, hmN⟩ := exists_nativeProbeArrowFamilyComparison
     (categoricalEquivalences_overcategoryToFixedTargetArrowFiber u₀) b test source hSource
   let hN := rightFibrations_arrowsIntoProjection test b
-  refine ⟨T, test, b, R, hR, m ≫ mN, ?_⟩
+  refine ⟨r, ε, J', P', B, a₀, b, R, hJ', (hε W).1, hB, haChart, hbChart, hR, m ≫ mN, ?_⟩
   have hm₀ := ((rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence m hD hQ).1 hRFM).categoricalEquivalences
   have hm₁ := ((rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence mN hQ hN).1 hmN).categoricalEquivalences
   exact (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hD hN).2
     ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
       (categoricalEquivalences.comp_mem _ _ hm₀ hm₁))
+
+/-- The actual fixed-endpoint degree-one family over the original probe
+slice is equivalent to the arrow family of a native product test with
+a right adjoint. -/
+theorem exists_compactProbeArrowNativeComparison
+    {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
+    {F W : Y _⦋0⦌}
+    (s t : Over.mk (sliceProj W) ⟶ Over.mk (compactArrowCommaCoreBase F)) :
+    let D := originalFixedEndpointFamily hY F W s.left t.left
+    rightFibrations D.hom →
+    ∃ (T : Y _⦋0⦌) (test : sliceOver W ⟶ sliceOver T) (b : (sliceOver T) _⦋0⦌)
+      (R : sliceOver T ⟶ sliceOver W),
+      IsQuasicategoryLeftAdjoint test R ∧
+      ∃ m : D ⟶ Over.mk (arrowsIntoProjection test b), RightFibrationPointwiseEquivalence m := by
+  intro D hD
+  obtain ⟨r, _, _, P, B, a, b, R, _, _, _, _, _, hR, m, hm⟩ :=
+    exists_compactProbeArrowNativeComparisonWithEndpoints hY s t hD
+  exact ⟨(r ≫ sliceProj F).app (op ⦋0⦌) W,
+    lift (SSet.const (X := sliceOver W) a) P.functor ≫ productApex B, b, R, hR, m, hm⟩
 
 /-- The native Hom counit determines a final point in the actual
 fixed-endpoint family over the same representing vertex. The two
