@@ -11,5 +11,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.exists_compactCommaUniversalEndpointPullbacks,
   ``HigherToposTheory.exists_compactCommaTargetSliceMappingComparison,
   ``HigherToposTheory.exists_sliceRelativeHomRepresentative,
+  ``HigherToposTheory.exists_compactCommaFixedEndpoint_counitLift,
   ``HigherToposTheory.exists_compactCommaRelativeHomAt
 ]

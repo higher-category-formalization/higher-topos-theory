@@ -8,6 +8,7 @@ public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter6.ProductDiagramLegs
 public import HigherToposTheory.Chapter6.RelativeHomotopySlicePullback
 public import HigherToposTheory.Chapter6.UniversalArrows
+public import LeanFormalizations.Quasicategories.CylinderMappingComponents
 public import LeanFormalizations.Quasicategories.CylinderMappingFiberEquivalence
 public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 import HigherToposTheory.Chapter5.IdempotentCompletionSlice
@@ -410,6 +411,81 @@ theorem exists_compactCommaTargetSliceMappingComparison
 open RelativeHomotopyBoundary (pointSliceMapTo pointSliceMapTo_trivialKanFibrations)
 open SSet.HomotopyCategory (mk)
 open ElementaryToposCartesianClosed (IsProductWithFunctor isCartesianClosed_of_isInfinityTopos)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Once the two chart endpoints are identified with the source of a
+counit and the pullback of its target, transpose the counit to a vertex
+of the strict original two-endpoint arrow core. Its class is determined
+by the counit equation. -/
+theorem exists_compactCommaFixedEndpoint_counitLift
+    {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
+    (F U : Y _⦋0⦌)
+    {Z Z' : SSet.{u + 1}} [Z.Quasicategory] [Z'.Quasicategory]
+    {L : Z' ⟶ Z} {R : Z ⟶ Z'}
+    (adj : mapHomotopyCategory L ⊣ mapHomotopyCategory R)
+    (j : pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U) ⟶ Z')
+    (hj : SimplicialMap.IsFullyFaithful j)
+    (x y : (pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U)) _⦋0⦌)
+    {a b : Z _⦋0⦌}
+    (i : mk a ≅ (mapHomotopyCategory L).obj (mk (j.app (op ⦋0⦌) x)))
+    (k : mk (j.app (op ⦋0⦌) y) ≅ (mapHomotopyCategory R).obj (mk b))
+    (ε : Z.Edge a b) :
+    let I := compactCommaFixedEndpointIso hY F U x y
+    let project (w : (compactCommaFixedEndpointCore F U x y) _⦋0⦌) :=
+      cylinderMappingFiberVertexEquiv x y (I.inv.app (op ⦋0⦌) w)
+    let evaluate (f : mk x ⟶ mk y) :=
+      i.hom ≫ (mapHomotopyCategory L).map ((mapHomotopyCategory j).map f ≫ k.hom) ≫
+        adj.counit.app (mk b)
+    ∃ w, evaluate (SSet.HomotopyCategory.homMk (project w)) =
+        SSet.HomotopyCategory.homMk ε ∧
+      ∀ f : mk x ⟶ mk y, evaluate f = SSet.HomotopyCategory.homMk ε ↔
+        f = SSet.HomotopyCategory.homMk (project w) := by
+  intro I project evaluate
+  let : (pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U)).Quasicategory :=
+    quasicategory_compactCommaAt hY F U
+  obtain ⟨ff⟩ := hj.ordinary
+  let B := mk b
+  let A := (mapHomotopyCategory j).obj (mk x)
+  let g : (mapHomotopyCategory j).obj (mk x) ⟶ (mapHomotopyCategory j).obj (mk y) :=
+    (adj.homEquiv A B) (i.inv ≫ SSet.HomotopyCategory.homMk ε) ≫ k.inv
+  let liftClass : mk x ⟶ mk y := ff.preimage g
+  obtain ⟨e, he⟩ : ∃ e : Edge x y, SSet.HomotopyCategory.homMk e = liftClass :=
+    LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom liftClass
+  let z := (cylinderMappingFiberVertexEquiv x y).symm e
+  let w := I.hom.app (op ⦋0⦌) z
+  have wz : I.inv.app (op ⦋0⦌) w = z :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app I.hom_inv_id (op ⦋0⦌)) z
+  have hw : project w = e := by
+    change cylinderMappingFiberVertexEquiv x y (I.inv.app (op ⦋0⦌) w) = e
+    rw [wz, Equiv.apply_symm_apply]
+  have hg : (mapHomotopyCategory j).map (SSet.HomotopyCategory.homMk e) ≫ k.hom =
+      (adj.homEquiv A B) (i.inv ≫ SSet.HomotopyCategory.homMk ε) := by
+    rw [he]
+    change (mapHomotopyCategory j).map (ff.preimage g) ≫ k.hom = _
+    rw [ff.map_preimage]
+    dsimp only [g]
+    rw [Category.assoc, k.inv_hom_id, Category.comp_id]
+  have hε : evaluate (SSet.HomotopyCategory.homMk e) = SSet.HomotopyCategory.homMk ε := by
+    change i.hom ≫ (mapHomotopyCategory L).map
+      ((mapHomotopyCategory j).map (SSet.HomotopyCategory.homMk e) ≫ k.hom) ≫
+        adj.counit.app B = _
+    have hc := adj.homEquiv_counit A B ((adj.homEquiv A B)
+      (i.inv ≫ SSet.HomotopyCategory.homMk ε))
+    rw [Equiv.symm_apply_apply] at hc
+    exact (congrArg (fun v ↦ i.hom ≫ (mapHomotopyCategory L).map v ≫ adj.counit.app B)
+      hg).trans ((congrArg (i.hom ≫ ·) hc.symm).trans (Iso.hom_inv_id_assoc i _))
+  refine ⟨w, by rw [hw]; exact hε, fun f ↦ ?_⟩
+  rw [hw]
+  constructor
+  · intro hf
+    apply ff.map_injective
+    apply (cancel_mono k.hom).1
+    rw [hg]
+    apply (adj.homEquiv A B).symm.injective
+    rw [adj.homEquiv_counit, Equiv.symm_apply_apply]
+    exact (Iso.eq_inv_comp i).2 hf
+  · rintro rfl
+    exact hε
 
 private theorem productWithFinal_iso {X : SSet.{v}} [X.Quasicategory]
     {x t : X _⦋0⦌} {P : X ⟶ X} (hP : IsProductWithFunctor x P) (ht : IsFinal X t) :

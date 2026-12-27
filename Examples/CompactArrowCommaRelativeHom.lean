@@ -1,10 +1,13 @@
 module
 
 public import Examples.CompactArrowPointComma
+public import HigherToposTheory.Chapter7.CompactArrowCommaCounitTransport
 public import HigherToposTheory.Chapter7.CompactArrowCommaRelativeHom
 public import LeanFormalizations.Quasicategories.CylinderMappingComponents
 import all Examples.CompactArrowPointComma
+import Examples.CartesianCotensorRestriction
 import HigherToposTheory.Chapter6.EtaleSliceFibration
+import HigherToposTheory.Chapter7.ProperGeometricMorphisms
 
 /-! The fixed-endpoint identification retains the arrow at the transported
 compact comma object along the empty-to-point map in spaces. -/
@@ -50,7 +53,8 @@ theorem moving_compact_comma_fixedEndpoint :
         (op ⦋0⦌)) i
 
 open HigherToposTheory.RelativeHomotopyBoundary (typedSlicePullback)
-open HigherToposTheory.SliceClassification (sliceOver)
+open HigherToposTheory.SliceClassification (sliceOver sliceProj)
+open SSet.HomotopyCategory (mk homMk)
 
 /-- The native Hom test along the actual map from four points to the point
 is represented at the probe given by that same map into the point. -/
@@ -103,6 +107,82 @@ theorem moving_compact_comma_relativeHom_at_endpoint :
     exists_compactCommaRelativeHomAt isInfinityTopos_spaces F V x x
   exact ⟨x, _, j, test,
     by simpa only [SSet.yonedaEquiv_comp, x] using hMove, hj, hIdentity⟩
+
+/-- Transpose an actual slice counit at the compact endpoint obtained
+by transport to the empty parameter. Its lift has the identity class
+in the original strict comma. -/
+theorem moving_compact_comma_counitLift :
+    let C := pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) V)
+    ∃ (x : C _⦋0⦌) (w : (compactCommaFixedEndpointCore F V x x) _⦋0⦌),
+      (compactArrowPointCommaSource Y F).app (op ⦋0⦌)
+        ((pullback.fst (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) V)).app (op ⦋0⦌) x) ≠ A ∧
+      homMk (cylinderMappingFiberVertexEquiv x x
+        ((compactCommaFixedEndpointIso isInfinityTopos_spaces F V x x).inv.app (op ⦋0⦌) w)) = 𝟙 (mk x) := by
+  intro C
+  obtain ⟨z, hMove, _⟩ := moving_compact_comma_fixedEndpoint
+  let x := SSet.yonedaEquiv z
+  let : (sliceOver V).Quasicategory := quasicategory_simplicialOvercategory (SSet.const V)
+  obtain ⟨π, hπ, _⟩ := isInfinityTopos_spaces.exists_geometricMorphism_slice V
+  let T := π.inverseImage.app (op ⦋0⦌) F
+  obtain ⟨j, hj, _⟩ := exists_compactCommaTargetSliceMappingComparison isInfinityTopos_spaces V F π hπ
+  let a := j.app (op ⦋0⦌) x
+  let X := sliceOver T
+  let : X.Quasicategory := quasicategory_simplicialOvercategory (SSet.const T)
+  obtain ⟨adj⟩ := (ProperGeometricMorphisms.isQuasicategoryLeftAdjoint_id_of_isInfinityTopos
+    (isInfinityTopos_simplicialOvercategory
+      (isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces V) T)).nonempty_adjunction
+  obtain ⟨ε, hε⟩ : ∃ ε : X.Edge a a, homMk ε = adj.counit.app (mk a) :=
+    LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom (adj.counit.app (mk a))
+  obtain ⟨w, _, hw⟩ := exists_compactCommaFixedEndpoint_counitLift
+    isInfinityTopos_spaces F V (Z := X) (Z' := X) adj j hj x x (a := a) (b := a) (Iso.refl _) (Iso.refl _) ε
+  refine ⟨x, w, by simpa only [SSet.yonedaEquiv_comp, x] using hMove, ?_⟩
+  symm
+  exact (hw (𝟙 (mk x))).1 (by
+    dsimp only
+    have hjId := (mapHomotopyCategory j).map_id (mk x)
+    erw [hjId, Category.id_comp]
+    exact (Category.id_comp _).trans hε.symm)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Evaluation in the fixed target slice detects the change in the
+domain of the compact arrow along the empty-to-point probe. -/
+theorem moving_compactCommaArrowToFixedTargetSlice :
+    let p := compactArrowPointCommaBase Y F
+    ∃ l : (Δ[1] : SSet.{1}) ⟶
+        (cartesianEdgeSubcomplex (leftFibrationCotensorProjection p Δ[1])).toSSet,
+      l ≫ (cartesianEdgeSubcomplex (leftFibrationCotensorProjection p Δ[1])).ι ≫
+        leftFibrationCotensorProjection p Δ[1] = baseChange ∧
+      let q := compactCommaArrowToFixedTargetSlice isInfinityTopos_spaces F
+      SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ l ≫ q ≫
+        (cartesianEdgeSubcomplex (arrowEndpoint (sliceOver F) 1)).ι ≫
+        arrowEndpoint (sliceOver F) 1 ≫ sliceProj F) ≠ A := by
+  intro p
+  obtain ⟨l, hbase, hmove⟩ := moving_terminalCotensorRestriction
+  refine ⟨l, hbase, ?_⟩
+  dsimp only
+  rw [compactCommaArrowToFixedTargetSlice_endpoint_assoc,
+    show arrowEndpoint (compactArrowPointComma Y F) 1 =
+      evalAtVertex (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) (compactArrowPointComma Y F) from rfl]
+  have hVertex : (stdSimplex.δ.{1} (0 : Fin 2)).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
+      stdSimplex.obj₀Equiv.symm (1 : Fin 2) := rfl
+  simpa only [hVertex, ← SSet.yonedaEquiv_comp, Category.assoc] using hmove
+
+/-- The coherent product target over the empty-to-point probe is the
+actual pullback square of the counit at the fixed three-point target. -/
+theorem moving_cartesianTargetCounitSection :
+    ∃ (r : Y ⟶ sliceOver F) (σ : Y ⟶ arrowPointComma F),
+      σ ≫ arrowPointCommaSlice F = r ∧
+      (baseChange ≫ σ ≫ arrowPointCommaEval F) ≫ arrowEndpoint Y 1 = baseChange ∧
+      IsCartesianEdge (arrowEndpoint Y 1) (baseChange ≫ σ ≫ arrowPointCommaEval F) := by
+  let : (sliceOver F).Quasicategory := quasicategory_simplicialOvercategory (SSet.const F)
+  obtain ⟨π, hπ, _⟩ := isInfinityTopos_spaces.exists_geometricMorphism_slice F
+  obtain ⟨_, _, σ, _, hs, hbase, hcart⟩ :=
+    exists_cartesianTargetCounitSection isInfinityTopos_spaces F π.inverseImage hπ
+  refine ⟨π.inverseImage, σ, hs, ?_, (hcart baseChange).2⟩
+  change (baseChange ≫ σ ≫ arrowPointCommaEval F) ≫ arrowEndpoint Y 1 = baseChange
+  rw [Category.assoc, Category.assoc,
+    show arrowPointCommaEval F ≫ arrowEndpoint Y 1 = arrowPointCommaBase F from rfl,
+    hbase, Category.comp_id]
 
 end
 
