@@ -10,5 +10,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.exists_compactArrowPointCommaTargetChart,
   ``HigherToposTheory.compactEndpointChart_probePullback,
   ``HigherToposTheory.targetCounitChart_probeBasePullback,
-  ``HigherToposTheory.pullbackSquareProductInTargetSlice
+  ``HigherToposTheory.pullbackSquareProductInTargetSlice,
+  ``HigherToposTheory.exists_probePostcomposeProduct
 ]
