@@ -37,8 +37,10 @@ example :
         relativeDiagramCoreDiagonalEvaluation hp
     let e : (diagonal.obj (cartesianMappingSimplexRows D)) _⦋1⦌ :=
       ⟨𝟙 ⦋1⦌, (stdSimplex.isTerminalObj₀.from I).app (op ⦋1⦌) (stdSimplex.objEquiv.symm (𝟙 ⦋1⦌))⟩
-    f.app (op ⦋1⦌) e = stdSimplex.objEquiv.symm (𝟙 ⦋1⦌) := by
+    categoricalEquivalences (relativeDiagramCoreDiagonalEvaluation hp) ∧
+      f.app (op ⦋1⦌) e = stdSimplex.objEquiv.symm (𝟙 ⦋1⦌) := by
   intro hp f e
+  refine ⟨categoricalEquivalences_relativeDiagramCoreDiagonalEvaluation hp, ?_⟩
   have h : f = (cartesianMappingSimplexRowsDiagonalIso D).hom ≫ q :=
     cartesianMappingSimplexRowsComparison_evaluation D hp hq
   rw [h, NatTrans.comp_app, cartesianMappingSimplexRowsDiagonalIso_hom_app]
