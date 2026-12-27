@@ -72,16 +72,13 @@ private def partialMonoLiftOfSquare (sq : CommSq u i p v) : PartialMonoLift i p 
   under := by simp [Subobject.ofMkLE, Subobject.ofLE]
 
 private theorem partialMonoLift_chainBdd [WellPowered.{w} D] [HasColimitsOfSize.{w, w} D]
-    [(monomorphisms D).IsStableUnderFilteredColimits.{w, w}]
+    (hChain : ∀ (J : Type w) [PartialOrder J] [Std.Total (α := J) (· ≤ ·)] [Nonempty J]
+      (G : J ⥤ D) (c : Cocone G), (∀ j, Mono (c.ι.app j)) → Mono (colimit.desc G c))
     (K : Set (Shrink.{w} (PartialMonoLift i p u v)))
     (e : PartialMonoLift i p u v ≃o Shrink.{w} (PartialMonoLift i p u v))
     (hc : IsChain (· ≤ ·) K) (hK : K.Nonempty) : BddAbove K := by
   let : Nonempty K := hK.to_subtype
-  let : IsDirectedOrder K := ⟨fun x y ↦ by
-    rcases hc.total x.2 y.2 with h | h
-    · exact ⟨y, h, le_rfl⟩
-    · exact ⟨x, le_rfl, h⟩⟩
-  let : IsConnected K := IsFiltered.isConnected K
+  let : Std.Total (α := K) (· ≤ ·) := ⟨fun x y ↦ hc.total x.2 y.2⟩
   let x (k : K) := e.symm k.1
   have ordered : Monotone (fun k : K ↦ (x k).carrier) := by
     intro j k h
@@ -92,9 +89,7 @@ private theorem partialMonoLift_chainBdd [WellPowered.{w} D] [HasColimitsOfSize.
       naturality _ _ _ := by simp [F] }
   let b := colimit.desc F (Cocone.mk B α)
   have hb (j : K) : colimit.ι F j ≫ b = (x j).carrier.arrow := colimit.ι_desc _ _
-  have : Mono b := IsStableUnderColimitsOfShape.condition (W := monomorphisms D)
-    _ _ _ _ (colimit.isColimit F) (isColimitConstCocone K B) α (fun _ ↦ inferInstance)
-    b (fun j ↦ by simpa using hb j)
+  have : Mono b := hChain K F (Cocone.mk B α) (fun _ ↦ inferInstance)
   let m : Cocone F := Cocone.mk E
     { app j := (x j).map
       naturality j k f := by
@@ -166,13 +161,13 @@ private theorem partialMonoLift_attach [HasPullbacks D] [HasPushouts D]
   rw [← Category.assoc, old_map]
   exact dinl
 
-/-- Coherent extension of partial lifts along arbitrary monomorphisms.
-Effective unions let each detecting subobject be attached while retaining the
-existing lift. Only monomorphisms are required to be stable under filtered colimits. -/
-theorem hasLiftingProperty_mono_of_effectiveUnions [HasPullbacks D] [HasPushouts D]
+/-- Binary effective unions extend a partial lift. At a limit it is enough that
+a nonempty chain of subobjects has a monomorphic colimit leg to its fixed ambient object. -/
+theorem hasLiftingProperty_mono_of_effectiveUnions_of_chainColimits [HasPullbacks D] [HasPushouts D]
     [WellPowered.{w} D] [HasColimitsOfSize.{w, w} D]
-    [(monomorphisms D).IsStableUnderFilteredColimits.{w, w}]
     (P : ObjectProperty D) (p : E ⟶ T)
+    (hChain : ∀ (J : Type w) [PartialOrder J] [Std.Total (α := J) (· ≤ ·)] [Nonempty J]
+      (G : J ⥤ D) (c : Cocone G), (∀ j, Mono (c.ι.app j)) → Mono (colimit.desc G c))
     (hUnion : ∀ {U V W : D} (f : U ⟶ W) (g : V ⟶ W) [Mono f] [Mono g],
       Mono (pushout.desc f g pullback.condition))
     (hDetect : ∀ {W : D} (S : Subobject W), S ≠ ⊤ →
@@ -183,7 +178,7 @@ theorem hasLiftingProperty_mono_of_effectiveUnions [HasPullbacks D] [HasPushouts
   intro u v sq
   let e : PartialMonoLift i p u v ≃o Shrink.{w} (PartialMonoLift i p u v) := partialMonoLiftShrink
   let : Nonempty (Shrink.{w} (PartialMonoLift i p u v)) := ⟨e (partialMonoLiftOfSquare sq)⟩
-  obtain ⟨z, hz⟩ := zorn_le_nonempty fun K hc hK ↦ partialMonoLift_chainBdd K e hc hK
+  obtain ⟨z, hz⟩ := zorn_le_nonempty fun K hc hK ↦ partialMonoLift_chainBdd hChain K e hc hK
   let x := e.symm z
   have hx : x.carrier = ⊤ := by
     by_contra h
@@ -202,6 +197,36 @@ theorem hasLiftingProperty_mono_of_effectiveUnions [HasPullbacks D] [HasPushouts
         Subobject.ofMkLE_arrow]
     rw [← Category.assoc, hi, x.under]
   · rw [Category.assoc, x.over, IsIso.inv_hom_id_assoc]
+
+/-- Filtered-colimit stability of monomorphisms supplies the comparison for a nonempty
+chain of subobjects of a fixed object. -/
+theorem mono_colimit_desc_of_filtered_chain [HasColimitsOfSize.{w, w} D]
+    [(monomorphisms D).IsStableUnderFilteredColimits.{w, w}]
+    (J : Type w) [PartialOrder J] [Std.Total (α := J) (· ≤ ·)] [Nonempty J]
+    (G : J ⥤ D) (c : Cocone G) (hc : ∀ j, Mono (c.ι.app j)) : Mono (colimit.desc G c) := by
+  let : IsDirectedOrder J := ⟨fun x y ↦ by
+    rcases total_of (· ≤ ·) x y with h | h
+    · exact ⟨y, h, le_rfl⟩
+    · exact ⟨x, le_rfl, h⟩⟩
+  let : IsConnected J := IsFiltered.isConnected J
+  exact IsStableUnderColimitsOfShape.condition (W := monomorphisms D)
+    _ _ _ _ (colimit.isColimit G) (isColimitConstCocone J c.pt) c.ι hc
+    (colimit.desc G c) (fun _ ↦ by simp)
+
+/-- Coherent extension of partial lifts along arbitrary monomorphisms when
+monomorphisms are stable under filtered colimits. -/
+theorem hasLiftingProperty_mono_of_effectiveUnions [HasPullbacks D] [HasPushouts D]
+    [WellPowered.{w} D] [HasColimitsOfSize.{w, w} D]
+    [(monomorphisms D).IsStableUnderFilteredColimits.{w, w}]
+    (P : ObjectProperty D) (p : E ⟶ T)
+    (hUnion : ∀ {U V W : D} (f : U ⟶ W) (g : V ⟶ W) [Mono f] [Mono g],
+      Mono (pushout.desc f g pullback.condition))
+    (hDetect : ∀ {W : D} (S : Subobject W), S ≠ ⊤ →
+      ∃ (V : D) (t : V ⟶ W) (_ : Mono t), P V ∧ ¬ Subobject.mk t ≤ S)
+    (hLift : ∀ {U V : D} (f : U ⟶ V) [Mono f], P V → HasLiftingProperty f p)
+    (i : A ⟶ B) [Mono i] : HasLiftingProperty i p :=
+  hasLiftingProperty_mono_of_effectiveUnions_of_chainColimits P p
+    mono_colimit_desc_of_filtered_chain hUnion hDetect hLift i
 
 end
 

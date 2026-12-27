@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter3.EnrichedModel.CompatibleEnlargementCoreConstruction
 import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreMonoFactorization
+import HigherToposTheory.Chapter3.EnrichedModel.PresentableUniverseMonoLifting
 
 /-! The continuous presheaf enlargement of `Type 0` in `Type 1`. -/
 
@@ -22,6 +23,10 @@ private abbrev J : Type 0 ⥤ Enlarged := toContinuousPresheaves (Type 0) Cardin
 
 example : IsCardinalLocallyPresentable Enlarged (Cardinal.lift.{1} Cardinal.aleph0.{0}) :=
   isCardinalLocallyPresentable_continuousPresheaves.{0, 0} (Type 0) Cardinal.aleph0
+
+example : (MorphismProperty.monomorphisms Enlarged).IsStableUnderFilteredColimits.{1, 1} :=
+  monomorphisms_stableUnderFilteredColimits_continuousPresheaves_of_aleph0.{0, 0}
+    (Type 0) Cardinal.aleph0 rfl
 
 example :
     (∃ f g : J.obj PUnit ⟶ J.obj Bool, f ≠ g) ∧
