@@ -197,6 +197,16 @@ example :
     genPair gen_small gen_left gen_right gen_trivialFibrations gen_fibrations
     ⟨fun _ _ _ _ _ _ _ _ _ _ ↦ trivial⟩ productMap (fun _ ↦ trivial)
 
+/-- The all-cofibrations criterion gives product closure for an index that
+has no representative in the original universe. -/
+example :
+    letI := actualModel
+    (cofibrations Enlarged).IsStableUnderProductsOfShape Cardinal.{0} ∧
+      ¬ Small.{0} Cardinal.{0} :=
+  ⟨core.imageModelStructure_cofibrations_isStableUnderProducts_of_all κ le_rfl
+    genPair gen_small gen_left gen_right gen_trivialFibrations gen_fibrations rfl _,
+    not_small_cardinal.{0, 0}⟩
+
 /-- Finite-coordinate partial products miss the everywhere-true element
 of the full countable product of two-point sets. -/
 example : ¬ ∃ n : ℕ, ∀ k ≥ n, (fun _ : ℕ ↦ true) k = false := by
