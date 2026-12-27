@@ -10,6 +10,7 @@ the moving Cartesian edge over the walking arrow itself. -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory Opposite SSet
 open HigherToposTheory
+open HigherToposTheory.BisimplicialDiagonal
 open scoped Simplicial
 
 set_option backward.isDefEq.respectTransparency false in
@@ -36,3 +37,25 @@ example :
   apply exists_diagonalEdge_of_verticalEdge hp (𝟙 A)
     (b := stdSimplex.objEquiv.symm (𝟙 ⦋0⦌))
   exact stdSimplex.isTerminalObj₀.hom_ext _ _
+
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let A := (Δ[1] : SSet.{0})
+    let p := snd A A
+    let e := lift (𝟙 A) (𝟙 A)
+    ∃ (hp : IsCartesianFibration p)
+      (a : (Λ[2, 1] : SSet.{0}) ⟶ diagonal.obj (relativeDiagramCoreSimplicialDiagram hp))
+      (t : (Δ[2] : SSet.{0}) ⟶ A ⊗ A),
+      (horn 2 1).ι ≫ t = a ≫ relativeDiagramCoreDiagonalEvaluation hp ∧
+      stdSimplex.δ (1 : Fin 3) ≫ t = e ∧
+      t ≫ p = stdSimplex.σ (0 : Fin 2) := by
+  intro A p e
+  let : A.Quasicategory := quasicategory_stdSimplex 1
+  have hp : IsCartesianFibration p :=
+    isCartesianFibration_of_isPullback
+      (IsPullback.of_isLimit_binaryFan_of_isTerminal
+        (tensorProductIsBinaryProduct A A) stdSimplex.isTerminalObj₀)
+      (MarkedSSet.isCartesianFibration_toPoint A)
+  obtain ⟨a, t, ht, he, hb, _⟩ := exists_diagonalHorn_cartesianFactorization hp e
+  refine ⟨hp, a, t, ht, he, hb.trans ?_⟩
+  rw [show e ≫ p = 𝟙 A from lift_snd _ _, Category.comp_id]
