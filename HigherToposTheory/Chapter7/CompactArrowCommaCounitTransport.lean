@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter7.CompactArrowPointComma
 public import HigherToposTheory.Chapter6.ArrowSquares
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 public import HigherToposTheory.Chapter6.UniversalArrows
+public import HigherToposTheory.Chapter6.RelativeHomotopySlicePullback
 import all HigherToposTheory.Chapter3.LeftFibrationCotensor
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 import HigherToposTheory.Chapter6.RelativeHomotopySliceProduct
@@ -12,6 +13,10 @@ import all HigherToposTheory.Chapter6.SliceCounitSquares
 import HigherToposTheory.Chapter7.ProductFiniteLimits
 import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter6.TruncatedCoproductMorphisms
+import all HigherToposTheory.Chapter6.LeftExactLocalizations.CenterBandInversion
+import all HigherToposTheory.Chapter6.LeftExactLocalizations.CenterPullbackInversion
+import all HigherToposTheory.Chapter6.ArrowPullbacks
+import all HigherToposTheory.Chapter7.PullbackSquareFibres
 
 /-!
 # Transport of arrows between compact comma endpoints
@@ -231,6 +236,199 @@ theorem exists_cartesianTargetCounitSection
     (arrowPointCommaEval F)).1 (isRightFibration_arrowPointCommaEval F)
   exact ⟨isCartesianEdge_comp (arrowPointCommaEval F) (arrowEndpoint Y 1)
     (u₁ ≫ σ) (hEval.2 _) (by simpa only [Category.assoc] using hCart), hCart⟩
+
+open RelativeHomotopyBoundary (typedSlicePullback typedSlicePullback_iso_of_cartesianSquare)
+
+universe v
+
+/-- The targets of the literal endpoint arrows are the two vertices of the probe. -/
+theorem arrowSquare_target_faces {C : SSet.{v}} {U W : C _⦋0⦌} (f : Edge U W)
+    {V : (Δ[1] : SSet.{v}) ⟶ (ihom (Δ[1] : SSet.{v})).obj C}
+    (hV : V ≫ arrowEndpoint C 1 = SSet.yonedaEquiv.symm f.edge) :
+    (arrowEndpoint C 1).app (op ⦋0⦌) (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ V)) = U ∧
+    (arrowEndpoint C 1).app (op ⦋0⦌) (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ V)) = W := by
+  constructor
+  · rw [← SSet.yonedaEquiv_comp, Category.assoc, hV, stdSimplex.yonedaEquiv_δ_comp,
+      Equiv.apply_symm_apply, Edge.src_eq]
+  · rw [← SSet.yonedaEquiv_comp, Category.assoc, hV, stdSimplex.yonedaEquiv_δ_comp,
+      Equiv.apply_symm_apply, Edge.tgt_eq]
+
+/-- Present the literal arrow vertex in the join slice over its specified target. -/
+def arrowVertexInSliceOfEq {C : SSet.{v}} (w : ((ihom (Δ[1] : SSet.{v})).obj C) _⦋0⦌)
+    {z : C _⦋0⦌} (h : (arrowEndpoint C 1).app (op ⦋0⦌) w = z) : (sliceOver z) _⦋0⦌ :=
+  overcategoryVertex ((arrowVertexEdge w).ofEq rfl h)
+
+/-- The slice chart keeps the domain of the original arrow vertex. -/
+theorem sliceProj_arrowVertexInSliceOfEq {C : SSet.{v}} (w : ((ihom (Δ[1] : SSet.{v})).obj C) _⦋0⦌)
+    {z : C _⦋0⦌} (h : (arrowEndpoint C 1).app (op ⦋0⦌) w = z) :
+    (sliceProj z).app (op ⦋0⦌) (arrowVertexInSliceOfEq w h) =
+      (arrowEndpoint C 0).app (op ⦋0⦌) w :=
+  simplicialOvercategoryProjection_overcategoryVertex ((arrowVertexEdge w).ofEq rfl h)
+
+/-- The literal two faces of the Cartesian square identify an endpoint
+with the pullback of the other, in the slice over the source of the actual probe. -/
+theorem probeEndpointSlice_pullback {C : SSet.{v}} [C.Quasicategory]
+    (hC : IsCartesianFibration (arrowEndpoint C 1))
+    {U W : C _⦋0⦌} (f : Edge U W)
+    (V : (Δ[1] : SSet.{v}) ⟶ (ihom (Δ[1] : SSet.{v})).obj C)
+    (hCart : IsCartesianEdge (arrowEndpoint C 1) V)
+    (hV : V ≫ arrowEndpoint C 1 = SSet.yonedaEquiv.symm f.edge)
+    {g : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 0)}
+    (hg : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).IsAssociatedRight g) :
+    Nonempty (mk (arrowVertexInSliceOfEq (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ V))
+        (arrowSquare_target_faces f hV).1) ≅
+      mk ((typedSlicePullback f g).app (op ⦋0⦌)
+        (arrowVertexInSliceOfEq (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ V))
+          (arrowSquare_target_faces f hV).2))) := by
+  apply typedSlicePullback_iso_of_cartesianSquare hC f _ _ g hg hCart hV
+  · apply SSet.yonedaEquiv.injective
+    rw [← arrowVertexEdge_edge_eq, Equiv.apply_symm_apply]
+    rfl
+  · apply SSet.yonedaEquiv.injective
+    rw [← arrowVertexEdge_edge_eq, Equiv.apply_symm_apply]
+    rfl
+
+open LeanFormalizations.Quasicategories (leftCylinderEndpoint curry_arrowEndpoint)
+
+private theorem uncurry_arrowColumn {X : SSet.{v}}
+    (d : (Δ[1] : SSet.{v}) ⟶ (ihom (Δ[1] : SSet.{v})).obj X) (i : Fin 2) :
+    leftCylinderEndpoint i Δ[1] ≫ uncurry d = d ≫ arrowEndpoint X i := by
+  rw [← curry_arrowEndpoint, curry_uncurry]
+
+/-- Paste the original compact display with the product counit over the same probe.
+The prescribed terminal triangle extends to a prism. Its remaining face is a
+pullback with the two original domains as its columns. -/
+theorem exists_compactEndpointProbePrism
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    (F : Y _⦋0⦌) (r : Y ⟶ sliceOver F) (σ : Y ⟶ arrowPointComma F)
+    (hs : σ ≫ arrowPointCommaSlice F = r) (hb : σ ≫ arrowPointCommaBase F = 𝟙 Y)
+    (e : (Δ[1] : SSet.{v + 1}) ⟶ compactArrowPointComma Y F)
+    (he : IsCartesianEdge (compactArrowPointCommaBase Y F) e)
+    (ht : IsCartesianEdge (arrowEndpoint Y 1)
+      ((e ≫ compactArrowPointCommaBase Y F) ≫ σ ≫ arrowPointCommaEval F))
+    (τ : (Δ[2] : SSet.{v + 1}) ⟶ Y) :
+    let u₁ := e ≫ compactArrowPointCommaBase Y F
+    let O := uncurry (e ≫ compactArrowPointCommaEval Y F)
+    let R := uncurry (u₁ ≫ σ ≫ arrowPointCommaEval F)
+    stdSimplex.δ (0 : Fin 3) ≫ τ = SSet.ι₁ ≫ R →
+    stdSimplex.δ (1 : Fin 3) ≫ τ = SSet.ι₁ ≫ O →
+    ∃ P : (Δ[2] : SSet.{v + 1}) ⊗ Δ[1] ⟶ Y,
+      rightSquareInclusion ≫ P = R ∧ outerSquareInclusion ≫ P = O ∧
+      SSet.ι₁ ≫ P = τ ∧ IsPullbackSquare (leftSquareInclusion ≫ P) ∧
+      leftCylinderEndpoint 0 Δ[1] ≫ leftSquareInclusion ≫ P =
+        e ≫ compactArrowPointCommaSlice Y F ≫ sliceProj F ∧
+      leftCylinderEndpoint 1 Δ[1] ≫ leftSquareInclusion ≫ P = u₁ ≫ r ≫ sliceProj F ∧
+      SSet.ι₁ ≫ leftSquareInclusion ≫ P = stdSimplex.δ (2 : Fin 3) ≫ τ := by
+  intro u₁ O R hτ₀ hτ₁
+  have hO : IsPullbackSquare O :=
+    isPullbackSquare_compactArrowPointCommaEval_of_isCartesianEdge hY F he
+  have hR : IsPullbackSquare R :=
+    (isCartesianEdge_arrowTarget_iff_isPullbackSquare _).1 ht
+  have hbase : leftCylinderEndpoint 1 Δ[1] ≫ O = leftCylinderEndpoint 1 Δ[1] ≫ R := by
+    change leftCylinderEndpoint 1 Δ[1] ≫ uncurry (e ≫ compactArrowPointCommaEval Y F) =
+      leftCylinderEndpoint 1 Δ[1] ≫ uncurry (u₁ ≫ σ ≫ arrowPointCommaEval F)
+    rw [uncurry_arrowColumn, uncurry_arrowColumn]
+    simp only [Category.assoc]
+    change u₁ = u₁ ≫ σ ≫ arrowPointCommaBase F
+    rw [hb, Category.comp_id]
+  obtain ⟨P, hr, ho, hp, hpb⟩ := exists_pullbackPrism_of_triangle O R τ hR hbase hτ₀ hτ₁
+  refine ⟨P, hr, ho, hp, hpb.2 hO, ?_, ?_, ?_⟩
+  · rw [← Category.assoc, leftEdge_left_outer, Category.assoc, ho]
+    change leftCylinderEndpoint 0 Δ[1] ≫ uncurry (e ≫ compactArrowPointCommaEval Y F) = _
+    rw [uncurry_arrowColumn, Category.assoc, indexedArrowPointCommaEval_arrowEndpoint_zero]
+  · rw [← Category.assoc, sharedPrismColumn, Category.assoc, hr]
+    change leftCylinderEndpoint 0 Δ[1] ≫ uncurry (u₁ ≫ σ ≫ arrowPointCommaEval F) = _
+    rw [uncurry_arrowColumn]
+    simp only [Category.assoc]
+    have hq : arrowPointCommaEval F ≫ arrowEndpoint Y 0 =
+        arrowPointCommaSlice F ≫ sliceProj F := pullback.condition
+    rw [hq, ← Category.assoc σ, hs]
+  · rw [← Category.assoc, bottomEdge_left, Category.assoc, hp]
+
+/-- Lift the literal square along a right fibration with its two columns
+and terminal row prescribed. -/
+theorem exists_liftEndpointProbeSquare
+    {X Z : SSet.{v}} (p : X ⟶ Z) (hp : IsRightFibration p)
+    (P : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ Z)
+    (a b c : (Δ[1] : SSet.{v}) ⟶ X)
+    (hab : stdSimplex.δ (0 : Fin 2) ≫ a = stdSimplex.δ (1 : Fin 2) ≫ b)
+    (hbc : stdSimplex.δ (0 : Fin 2) ≫ b = stdSimplex.δ (0 : Fin 2) ≫ c)
+    (ha : a ≫ p = leftCylinderEndpoint 0 Δ[1] ≫ P)
+    (hb : b ≫ p = SSet.ι₁ ≫ P)
+    (hc : c ≫ p = leftCylinderEndpoint 1 Δ[1] ≫ P) :
+    ∃ Q : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ X,
+      Q ≫ p = P ∧ leftCylinderEndpoint 0 Δ[1] ≫ Q = a ∧
+        SSet.ι₁ ≫ Q = b ∧ leftCylinderEndpoint 1 Δ[1] ≫ Q = c := by
+  let : InnerFibration p := hp.innerFibration
+  obtain ⟨S, hS₂, hS₀, hSp⟩ := exists_triangle_of_innerFibration p hab (squareTriangle 0 ≫ P)
+    (by rw [← Category.assoc, squareTriangle_zero_first, ha])
+    (by rw [← Category.assoc, squareTriangle_zero_last, hb])
+  have hS₁ : (stdSimplex.δ (1 : Fin 3) ≫ S) ≫ p = stdSimplex.δ (1 : Fin 3) ≫ (squareTriangle 1 ≫ P) := by
+    rw [Category.assoc, hSp, ← Category.assoc, ← Category.assoc, triangle_diagonal, triangle_diagonal]
+  have hcorner : stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) =
+      stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) := by
+    apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro i
+    fin_cases i
+    rfl
+  have hSc : stdSimplex.δ (0 : Fin 2) ≫ (stdSimplex.δ (1 : Fin 3) ≫ S) =
+      stdSimplex.δ (0 : Fin 2) ≫ c := by
+    rw [← Category.assoc, hcorner, Category.assoc, hS₀, hbc]
+  have hpc := (isRightFibration_iff_isCartesianFibration_and_isCartesianEdge p).1 hp |>.2 c
+  obtain ⟨T, hT₀, hT₁, hTp⟩ := hpc.exists_triangle (stdSimplex.δ (1 : Fin 3) ≫ S) hSc
+    (squareTriangle 1 ≫ P) (by rw [← Category.assoc, squareTriangle_one_last, hc]) hS₁.symm
+  let Q := isPushout_squareTriangles.desc S T hT₁.symm
+  have hQ₀ : squareTriangle 0 ≫ Q = S := isPushout_squareTriangles.inl_desc _ _ _
+  have hQ₁ : squareTriangle 1 ≫ Q = T := isPushout_squareTriangles.inr_desc _ _ _
+  refine ⟨Q, ?_, ?_, ?_, ?_⟩
+  · apply isPushout_squareTriangles.hom_ext
+    · rw [← Category.assoc, hQ₀, hSp]
+    · rw [← Category.assoc, hQ₁, hTp]
+  · rw [← squareTriangle_zero_first, Category.assoc, hQ₀, hS₂]
+  · rw [← squareTriangle_zero_last, Category.assoc, hQ₀, hS₀]
+  · rw [← squareTriangle_one_last, Category.assoc, hQ₁, hT₀]
+
+/-- Transport a chosen endpoint map into the product target along the actual
+probe, retaining the displayed family, the product counit, and both maps in the
+fixed-target slice. -/
+theorem exists_compactEndpointProbeSliceSquare
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    (F : Y _⦋0⦌) (r : Y ⟶ sliceOver F) (σ : Y ⟶ arrowPointComma F)
+    (hs : σ ≫ arrowPointCommaSlice F = r) (hb : σ ≫ arrowPointCommaBase F = 𝟙 Y)
+    (e : (Δ[1] : SSet.{v + 1}) ⟶ compactArrowPointComma Y F)
+    (he : IsCartesianEdge (compactArrowPointCommaBase Y F) e)
+    (ht : IsCartesianEdge (arrowEndpoint Y 1)
+      ((e ≫ compactArrowPointCommaBase Y F) ≫ σ ≫ arrowPointCommaEval F))
+    (τ : (Δ[2] : SSet.{v + 1}) ⟶ Y) (w : (Δ[1] : SSet.{v + 1}) ⟶ sliceOver F) :
+    let u₁ := e ≫ compactArrowPointCommaBase Y F
+    let O := uncurry (e ≫ compactArrowPointCommaEval Y F)
+    let R := uncurry (u₁ ≫ σ ≫ arrowPointCommaEval F)
+    let a := e ≫ compactArrowPointCommaSlice Y F
+    let c := u₁ ≫ r
+    stdSimplex.δ (0 : Fin 3) ≫ τ = SSet.ι₁ ≫ R →
+    stdSimplex.δ (1 : Fin 3) ≫ τ = SSet.ι₁ ≫ O →
+    stdSimplex.δ (2 : Fin 3) ≫ τ = w ≫ sliceProj F →
+    stdSimplex.δ (1 : Fin 2) ≫ w = stdSimplex.δ (0 : Fin 2) ≫ a →
+    stdSimplex.δ (0 : Fin 2) ≫ w = stdSimplex.δ (0 : Fin 2) ≫ c →
+    ∃ (P : (Δ[2] : SSet.{v + 1}) ⊗ Δ[1] ⟶ Y)
+      (Q : (Δ[1] : SSet.{v + 1}) ⊗ Δ[1] ⟶ sliceOver F),
+      rightSquareInclusion ≫ P = R ∧ outerSquareInclusion ≫ P = O ∧
+      SSet.ι₁ ≫ P = τ ∧ Q ≫ sliceProj F = leftSquareInclusion ≫ P ∧
+      IsPullbackSquare Q ∧ leftCylinderEndpoint 0 Δ[1] ≫ Q = a ∧
+      leftCylinderEndpoint 1 Δ[1] ≫ Q = c ∧ SSet.ι₁ ≫ Q = w := by
+  intro u₁ O R a c hτ₀ hτ₁ hτ₂ hw₀ hw₁
+  obtain ⟨P, hr, ho, hp, hleft, ha, hc, hw⟩ :=
+    exists_compactEndpointProbePrism hY F r σ hs hb e he ht τ hτ₀ hτ₁
+  have hF : IsRightFibration (sliceProj F) := isRightFibration_simplicialOvercategoryProjection _
+  obtain ⟨Q, hQ, hQa, hQw, hQc⟩ :=
+    exists_liftEndpointProbeSquare (sliceProj F) hF (leftSquareInclusion ≫ P)
+      a w c hw₀.symm hw₁ ha.symm (hw.trans hτ₂).symm hc.symm
+  let : (sliceOver F).Quasicategory := quasicategory_simplicialOvercategory _
+  have hQpb : IsPullbackSquare Q :=
+    (SliceClassification.isPullbackSquare_iff_comp_rightFibration hF Q).2 (hQ.symm ▸ hleft)
+  exact ⟨P, Q, hr, ho, hp, hQ, hQpb, hQa, hQc, hQw⟩
 
 end
 
