@@ -16,6 +16,9 @@ public import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
 import all HigherToposTheory.Chapter7.IndexedArrowPointComma
 import HigherToposTheory.Chapter6.SlicePresentability
 import all HigherToposTheory.Chapter5.FactorizationLocalization
+import all HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
+import HigherToposTheory.Chapter5.AccessibleCompactRestriction
+import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
 import LeanFormalizations.Quasicategories.RightAnodyneCartesianProduct
 
 /-!
@@ -634,6 +637,221 @@ theorem exists_arrowPointCommaTargetChartEquivalence
     exact categoricalEquivalence_baseChangeMap_of_cartesianFibration_vertexFibers j q g hp' hq hc'
       fun U ↦ (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2 (hT U)
   exact inst p hj hp hCart hTest
+
+/-- Include the original compact class while keeping the display and its
+map to the fixed target. -/
+def compactArrowPointCommaInclusion {Y : SSet.{v + 1}} [Y.Quasicategory] (F : Y _⦋0⦌) :
+    compactArrowPointComma Y F ⟶ arrowPointComma F :=
+  pullback.lift (compactArrowPointCommaEval Y F) (compactArrowPointCommaSlice Y F)
+    (indexedArrowPointCommaEval_arrowEndpoint_zero _ _)
+
+@[reassoc]
+theorem compactArrowPointCommaInclusion_eval {Y : SSet.{v + 1}} [Y.Quasicategory] (F : Y _⦋0⦌) :
+    compactArrowPointCommaInclusion F ≫ arrowPointCommaEval F = compactArrowPointCommaEval Y F :=
+  pullback.lift_fst _ _ _
+
+theorem compactArrowPointCommaInclusion_base {Y : SSet.{v + 1}} [Y.Quasicategory] (F : Y _⦋0⦌) :
+    compactArrowPointCommaInclusion F ≫ arrowPointCommaBase F = compactArrowPointCommaBase Y F := by
+  exact compactArrowPointCommaInclusion_eval_assoc F (arrowEndpoint Y 1)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Over a fixed probe the inclusion of compact displays is fully faithful. -/
+theorem isFullyFaithful_compactArrowPointCommaInclusion_fiber
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (F U : Y _⦋0⦌) :
+    SimplicialMap.IsFullyFaithful (baseChangeMap (compactArrowPointCommaInclusion_base F)
+      (SSet.const (X := (Δ[0] : SSet.{v + 1})) U)) := by
+  let b := SSet.const (X := (Δ[0] : SSet.{v + 1})) U
+  let L := etaleLocallyConstantCompactArrows Y
+  let A := arrowClassFullSubcategory L
+  let a := arrowEndpoint Y 0
+  let c := compactArrowPointCommaArrow Y F
+  let i := compactArrowPointCommaInclusion F
+  let e := arrowPointCommaEval F
+  let E := pullback (arrowPointCommaBase F) b
+  let B := pullback.fst (arrowPointCommaBase F) b ≫ e
+  let m := baseChangeMap (compactArrowPointCommaInclusion_base F) b
+  have hs : i ≫ arrowPointCommaSlice F = compactArrowPointCommaSlice Y F := pullback.lift_snd _ _ _
+  have hP : IsPullback c i A.ι e := IsPullback.of_bot
+    (by rw [hs]; exact IsPullback.of_hasPullback (A.ι ≫ a) (sliceProj F))
+    (compactArrowPointCommaInclusion_eval F).symm (IsPullback.of_hasPullback a (sliceProj F))
+  have hb := (isPullback_baseChangeMap (compactArrowPointCommaInclusion_base F) b).flip.paste_vert
+    hP.flip
+  let C := A.preimage B
+  let k := A.preimageIsoPullback B
+  let j := hb.isoPullback ≪≫ k.symm
+  have h : j.hom ≫ C.ι = m := by
+    change (hb.isoPullback.hom ≫ k.inv) ≫ C.ι = m
+    rw [Category.assoc, ← Subcomplex.preimageIsoPullback_hom_fst, Iso.inv_hom_id_assoc,
+      IsPullback.isoPullback_hom_fst]
+  have hC : C = fullSubcategory E (fun x ↦ arrowVertexEquiv Y
+      (HomotopyCategory.objEquiv ((mapHomotopyCategory B).obj x)) ∈ L) := by
+    ext n z
+    change B.app n z ∈ (fullSubcategory _
+      (fun x ↦ arrowVertexEquiv Y (HomotopyCategory.objEquiv x) ∈ L)).obj n ↔ _
+    simp only [mem_fullSubcategory_obj, ← NatTrans.naturality_apply B]
+    rfl
+  let : InnerFibration (arrowPointCommaBase F) := ⟨((isCocartesianFibration_iff_shared _).1
+    (isCocartesianFibration_arrowPointCommaBase F)).1⟩
+  let : InnerFibration (pullback.snd (arrowPointCommaBase F) b) :=
+    (innerFibration_iff _).2 (innerFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
+      ((innerFibration_iff (arrowPointCommaBase F)).1 inferInstance))
+  let : E.Quasicategory := quasicategory_of_innerFibration (pullback.snd (arrowPointCommaBase F) b)
+  have hι : SimplicialMap.IsFullyFaithful C.ι := by
+    rw [hC]
+    exact isFullyFaithful_fullSubcategory_ι _
+  have hj : SimplicialMap.IsFullyFaithful j.hom :=
+    OrdinaryNerveAdjunction.isFullyFaithful_of_isIso j.hom
+  change SimplicialMap.IsFullyFaithful m
+  rw [← h]
+  exact AccessibleLocalization.isFullyFaithful_comp hj hι
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The same coherent chart restricts to compact families and is fully
+faithful on every strict probe fiber. -/
+theorem exists_compactArrowPointCommaTargetChart
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    (F : Y _⦋0⦌) (r : Y ⟶ sliceOver F)
+    (hr : IsQuasicategoryLeftAdjoint (sliceProj F) r) :
+    let p := compactArrowPointCommaBase Y F
+    let d := arrowEndpoint (sliceOver F) 1
+    let q := pullback.snd d r
+    ∃ (j : compactArrowPointComma Y F ⟶ pullback d r) (hj : j ≫ q = p),
+      j ≫ pullback.fst d r ≫ arrowEndpoint (sliceOver F) 0 = compactArrowPointCommaSlice Y F ∧
+      (∀ e : (Δ[1] : SSet.{v + 1}) ⟶ compactArrowPointComma Y F,
+        HigherToposTheory.IsCartesianEdge p e → HigherToposTheory.IsCartesianEdge q (e ≫ j)) ∧
+      ∀ U : Y _⦋0⦌, SimplicialMap.IsFullyFaithful
+        (baseChangeMap hj (SSet.const (X := Δ[0]) U)) := by
+  intro p d q
+  obtain ⟨_, _, _, j, hj, _, _, _, hsource, hCart, hjFib⟩ :=
+    exists_arrowPointCommaTargetChartEquivalence hY F r hr
+  let i := compactArrowPointCommaInclusion F
+  let k := i ≫ j
+  let hi := compactArrowPointCommaInclusion_base F
+  have hk : k ≫ q = p := (Category.assoc i j q).trans ((congrArg (i ≫ ·) hj).trans hi)
+  refine ⟨k, hk, ?_, ?_, fun U ↦ ?_⟩
+  · change (i ≫ j) ≫ pullback.fst d r ≫ arrowEndpoint (sliceOver F) 0 = _
+    rw [Category.assoc, hsource]
+    exact pullback.lift_snd _ _ _
+  · intro e he
+    have he' : HigherToposTheory.IsCartesianEdge (arrowPointCommaBase F) (e ≫ i) := by
+      apply isCartesianEdge_comp (arrowPointCommaEval F) (arrowEndpoint Y 1)
+      · exact ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge _).1
+          (isRightFibration_arrowPointCommaEval F)).2 _
+      · rw [Category.assoc, compactArrowPointCommaInclusion_eval]
+        exact (isCartesianEdge_arrowTarget_iff_isPullbackSquare _).2
+          (isPullbackSquare_compactArrowPointCommaEval_of_isCartesianEdge hY F he)
+    simpa only [k, Category.assoc] using hCart (e ≫ i) he'
+  · let b := SSet.const (X := (Δ[0] : SSet.{v + 1})) U
+    have heq : baseChangeMap hk b = baseChangeMap hi b ≫ baseChangeMap hj b := by
+      apply pullback.hom_ext
+      · rw [baseChangeMap_fst hk, Category.assoc, baseChangeMap_fst hj,
+          ← Category.assoc (baseChangeMap hi b), baseChangeMap_fst hi]
+        rfl
+      · rw [baseChangeMap_snd hk, Category.assoc, baseChangeMap_snd hj, baseChangeMap_snd hi]
+    have hJ : SimplicialMap.IsFullyFaithful (baseChangeMap hj b) :=
+      ((SimplicialMap.isGeometricEquivalence_iff _).1
+        ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2 (hjFib b))).1
+    rw [heq]
+    exact AccessibleLocalization.isFullyFaithful_comp (isFullyFaithful_compactArrowPointCommaInclusion_fiber F U) hJ
+
+set_option backward.isDefEq.respectTransparency false in
+/-- After forgetting to the underlying product targets, the chart of the
+actual source endpoint is the native slice pullback of the chart of the
+actual terminal endpoint. The probe map is the image under the target
+inverse image and slice projection. -/
+theorem compactEndpointChart_probePullback
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    (F : Y _⦋0⦌) (r : Y ⟶ sliceOver F) {B : SSet.{v + 1}} (p : B ⟶ Y)
+    (j : B ⟶ pullback (arrowEndpoint (sliceOver F) 1) r)
+    (hj : j ≫ pullback.snd (arrowEndpoint (sliceOver F) 1) r = p)
+    (e : (Δ[1] : SSet.{v + 1}) ⟶ B)
+    (he : HigherToposTheory.IsCartesianEdge (pullback.snd (arrowEndpoint (sliceOver F) 1) r) (e ≫ j)) :
+    let u₁ := e ≫ p ≫ r ≫ sliceProj F
+    let f := Edge.mk' (SSet.yonedaEquiv u₁)
+    let V := e ≫ j ≫ pullback.fst (arrowEndpoint (sliceOver F) 1) r ≫
+      (ihom (Δ[1] : SSet.{v + 1})).map (sliceProj F)
+    ∃ hV : V ≫ arrowEndpoint Y 1 = SSet.yonedaEquiv.symm f.edge,
+      ∀ {g : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 1) ⟶
+        simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 0)},
+        (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).IsAssociatedRight g →
+        Nonempty (SSet.HomotopyCategory.mk
+            (arrowVertexInSliceOfEq (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ V))
+              (arrowSquare_target_faces f hV).1) ≅
+          SSet.HomotopyCategory.mk ((typedSlicePullback f g).app (op ⦋0⦌)
+            (arrowVertexInSliceOfEq (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ V))
+              (arrowSquare_target_faces f hV).2))) := by
+  intro u₁ f V
+  let Z := sliceOver F
+  let L := sliceProj F
+  let d := arrowEndpoint Z 1
+  let Q := pullback.fst d r
+  let q := pullback.snd d r
+  let : Z.Quasicategory := quasicategory_simplicialOvercategory _
+  have hZ := EtaleSliceFibration.isCartesianFibration_targetEval (isInfinityTopos_simplicialOvercategory hY F)
+  have hV₀ : V ≫ arrowEndpoint Y 1 = SSet.yonedaEquiv.symm f.edge := by
+    change (e ≫ j ≫ Q ≫ (ihom (Δ[1] : SSet.{v + 1})).map L) ≫ arrowEndpoint Y 1 = _
+    simp only [Category.assoc, LeanFormalizations.Quasicategories.arrowEndpoint_postcomp]
+    rw [← Category.assoc Q, show Q ≫ d = q ≫ r from pullback.condition, Category.assoc,
+      ← Category.assoc j q (r ≫ L), hj]
+    exact (Equiv.symm_apply_apply _ _).symm
+  have hC := (hZ.isCartesianEdge_iff_of_isPullback (IsPullback.of_hasPullback d r) (e ≫ j)).1 he
+  have hL : IsRightFibration L := isRightFibration_simplicialOvercategoryProjection _
+  have hCV : HigherToposTheory.IsCartesianEdge (arrowEndpoint Y 1) V := by
+    have h := (SliceClassification.isPullbackSquare_iff_comp_rightFibration hL
+      (uncurry ((e ≫ j) ≫ Q))).1 ((isCartesianEdge_arrowTarget_iff_isPullbackSquare _).1 hC)
+    apply (isCartesianEdge_arrowTarget_iff_isPullbackSquare _).2
+    rw [show V = ((e ≫ j) ≫ Q) ≫ (ihom (Δ[1] : SSet.{v + 1})).map L by
+      simp only [V, Q, d, L, Z, Category.assoc], uncurry_natural_right]
+    exact h
+  exact ⟨hV₀, fun hg ↦ probeEndpointSlice_pullback
+    (EtaleSliceFibration.isCartesianFibration_targetEval hY) f V hCV hV₀ hg⟩
+
+/-- Transpose the actual target counit square. The arrow between its
+two product targets is the slice pullback of the probe along the
+terminal target projection. -/
+theorem targetCounitChart_probeBasePullback
+    {Y : SSet.{v + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{v, v + 1} Y)
+    (F : Y _⦋0⦌) (r : Y ⟶ sliceOver F) (σ : Y ⟶ arrowPointComma F)
+    (hs : σ ≫ arrowPointCommaSlice F = r) (hb : σ ≫ arrowPointCommaBase F = 𝟙 Y)
+    (u₁ : (Δ[1] : SSet.{v + 1}) ⟶ Y)
+    (hu₁ : HigherToposTheory.IsCartesianEdge (arrowEndpoint Y 1) (u₁ ≫ σ ≫ arrowPointCommaEval F)) :
+    let R := u₁ ≫ σ ≫ arrowPointCommaEval F
+    let V := arrowTranspose R
+    let f := arrowVertexEdge (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ R))
+    ∃ hV : V ≫ arrowEndpoint Y 1 = SSet.yonedaEquiv.symm f.edge,
+      arrowVertexEquiv Y (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ V)) = u₁ ∧
+      arrowVertexEquiv Y (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ V)) =
+        u₁ ≫ r ≫ sliceProj F ∧
+      ∀ {g : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 1) ⟶
+        simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 0)},
+        (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).IsAssociatedRight g →
+        Nonempty (SSet.HomotopyCategory.mk
+            (arrowVertexInSliceOfEq (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ V))
+              (arrowSquare_target_faces f hV).1) ≅
+          SSet.HomotopyCategory.mk ((typedSlicePullback f g).app (op ⦋0⦌)
+            (arrowVertexInSliceOfEq (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ V))
+              (arrowSquare_target_faces f hV).2))) := by
+  intro R V f
+  have ht : V ≫ arrowEndpoint Y 1 = SSet.yonedaEquiv.symm f.edge := by
+    change arrowTranspose R ≫ arrowEndpoint Y 1 =
+      SSet.yonedaEquiv.symm (arrowVertexEdge (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ R))).edge
+    rw [arrowTranspose_comp_arrowEndpoint_one, arrowVertexEdge_edge_eq, Equiv.symm_apply_apply]
+  refine ⟨ht, ?_, ?_, fun hg ↦ probeEndpointSlice_pullback
+    (EtaleSliceFibration.isCartesianFibration_targetEval hY) f V
+    ((isCartesianEdge_arrowTranspose_iff R).2 hu₁) ht hg⟩
+  · change arrowVertexEquiv Y (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ arrowTranspose R)) = u₁
+    rw [arrowVertexEquiv_δ_zero_arrowTranspose]
+    change (u₁ ≫ σ ≫ arrowPointCommaEval F) ≫ arrowEndpoint Y 1 = _
+    simp only [Category.assoc]
+    change u₁ ≫ σ ≫ arrowPointCommaBase F = _
+    rw [hb, Category.comp_id]
+  · change arrowVertexEquiv Y (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ arrowTranspose R)) = _
+    rw [arrowVertexEquiv_δ_one_arrowTranspose]
+    change (u₁ ≫ σ ≫ arrowPointCommaEval F) ≫ arrowEndpoint Y 0 = _
+    simp only [Category.assoc]
+    have hproj : arrowPointCommaEval F ≫ arrowEndpoint Y 0 =
+        arrowPointCommaSlice F ≫ sliceProj F := pullback.condition
+    rw [hproj, ← Category.assoc σ, hs]
 
 end
 
