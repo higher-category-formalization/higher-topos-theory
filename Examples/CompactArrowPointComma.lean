@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter4.CofinalKanComplex
 import HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.EtaleSliceFibration
 import HigherToposTheory.Chapter6.SlicePullbackSquares
+import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.ProductLeftExactInverse
@@ -28,7 +29,7 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory.ProperGeometricMorphisms
-open HigherToposTheory.SliceClassification (sliceOver sliceProj)
+open HigherToposTheory.SliceClassification (sliceOne sliceOver sliceProj)
 open HigherToposTheory.PointwiseKanExtension (strictSectionVertexEquiv)
 open LeanFormalizations.Quasicategories (arrowEndpoint sectionSpace)
 open SSet.HomotopyCategory (homMk)
@@ -248,6 +249,38 @@ theorem moving_fiber_point_colimits :
       HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex _))) := ha.iso_apex hc heq
   have haApex : a.app (op ⦋0⦌) (simplicialRightConeVertex _) = z := const_app_zero_vertex _ _
   exact IsEtaleLocallyConstantCompact.of_iso hIso (haApex.symm ▸ hMem k)
+
+/-- Both ends of the moving compact family are evaluated by actual Cartesian
+sections over the corresponding slice. Evaluation keeps the original total
+comma vertex, which includes its map to the three-point target. -/
+theorem moving_cartesian_slice_evaluation :
+    ∃ e : (Δ[1] : SSet.{1}) ⟶ compactArrowPointComma Y F,
+      e ≫ compactArrowPointCommaBase Y F = baseChange ∧
+      (compactArrowPointCommaSource Y F).app (op ⦋0⦌)
+        (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ e)) ≠ A ∧
+      stdSimplex.δ (0 : Fin 2) ≫ e ≫ compactArrowPointCommaSlice Y F =
+        SSet.const (overcategoryVertex testArrow) ∧
+      ∀ j : Fin 2,
+        let b := SSet.yonedaEquiv (stdSimplex.δ j ≫ baseChange)
+        let p := compactArrowPointCommaBase Y F
+        let q := pullback.snd p (sliceProj b)
+        let v := SSet.const (X := (Δ[0] : SSet.{1})) (sliceOne b)
+        ∃ x : (cartesianSections q : SSet.{1}) _⦋0⦌,
+          (cartesianSectionsEvaluation q (sliceOne b) ≫ pullback.fst q v ≫
+            pullback.fst p (sliceProj b)).app (op ⦋0⦌) x =
+              SSet.yonedaEquiv (stdSimplex.δ j ≫ e) := by
+  obtain ⟨e, hb, hSource, hSlice, h⟩ := moving_fiber_point_colimits
+  refine ⟨e, hb, hSource, hSlice, fun j ↦ ?_⟩
+  let b := SSet.yonedaEquiv (stdSimplex.δ j ≫ baseChange)
+  obtain ⟨d, hd, _⟩ := h j
+  obtain ⟨E, hE, hEval⟩ := exists_trivialKanFibration_compactCommaCartesianSliceEvaluation
+    isInfinityTopos_spaces b F
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations hE
+  let y₀ := SSet.yonedaEquiv d
+  refine ⟨s.app (op ⦋0⦌) y₀, ?_⟩
+  rw [← hEval]
+  change (s ≫ E ≫ pullback.fst _ _).app (op ⦋0⦌) y₀ = _
+  rw [← Category.assoc, hs, Category.id_comp, ← SSet.yonedaEquiv_comp, hd]
 
 end
 

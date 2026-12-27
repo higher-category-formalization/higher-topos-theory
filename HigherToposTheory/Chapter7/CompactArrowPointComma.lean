@@ -13,6 +13,8 @@ import HigherToposTheory.Chapter2.BifibrationOpposite
 import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter4.FiniteProductDiagrams
+import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
+import HigherToposTheory.Chapter5.PresentableRightLimitSections
 import HigherToposTheory.Chapter6.ToposSectionLimits
 import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
 import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
@@ -56,6 +58,9 @@ open CartesianMonoidalCategory
 open HigherToposTheory.SliceClassification (sliceOver sliceOne sliceProj)
 open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint leftJoinExtensionsProjection sectionSpace sectionSpaceHomEquiv
   functionSpaceDiagramPoint uncurry_functionSpaceDiagramPoint sectionSpacePostcompose)
+open HigherToposTheory.PointwiseKanExtension (strictSectionVertexEquiv strictSectionVertexEquiv_parameter
+  sectionSpaceParameterFamily sectionSpaceParameterFamily_eq)
+open LeanFormalizations.Quasicategories (sectionSpaceHomEquiv_comp_postcompose)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
 
@@ -1222,6 +1227,136 @@ theorem exists_compactCommaSectionComparison {Y B : SSet.{u + 1}} [Y.Quasicatego
         (adjust.hom ≫ r) ≫ pullback.fst I (sliceProj z)
     rw [Category.assoc, Category.assoc, hpb.isoPullback_inv_fst, hlI, hrI]
     simp [adjust, pullback.congrHom_hom]
+
+/-- Cartesian sections of a fibration above a prescribed base probe, using the
+original evaluation on every edge of the probe. -/
+def cartesianSectionsAlong {B X Y : SSet.{u}} (p : X ⟶ Y) (b : B ⟶ Y) :
+    (sectionSpace p b).Subcomplex :=
+  fullSubcategory _ fun x ↦ ∀ e : (Δ[1] : SSet.{u}) ⟶ B,
+    IsCartesianEdge p (e ≫ (strictSectionVertexEquiv p b (HomotopyCategory.objEquiv x)).val)
+
+private theorem strictSectionVertexEquiv_postcompose {B X X' Y : SSet.{u}}
+    (p : X ⟶ Y) (q : X' ⟶ Y) (f : X ⟶ X') (hf : f ≫ q = p) (b : B ⟶ Y)
+    (x : (sectionSpace p b) _⦋0⦌) :
+    (strictSectionVertexEquiv q b ((sectionSpacePostcompose p q f hf b).app (op ⦋0⦌) x)).val =
+      (strictSectionVertexEquiv p b x).val ≫ f := by
+  let k := sectionSpacePostcompose p q f hf b
+  have hFam : sectionSpaceParameterFamily q b k =
+      sectionSpaceParameterFamily p b (𝟙 _) ≫ f := by
+    rw [sectionSpaceParameterFamily_eq, sectionSpaceParameterFamily_eq, Category.assoc,
+      ← sectionSpaceHomEquiv_comp_postcompose p q f hf b (𝟙 (sectionSpace p b)), Category.id_comp]
+  change (strictSectionVertexEquiv q b (k.app (op ⦋0⦌) x)).val = _
+  rw [strictSectionVertexEquiv_parameter q b k x, hFam, ← Category.assoc]
+  exact congrArg (· ≫ f) (strictSectionVertexEquiv_parameter p b (𝟙 (sectionSpace p b)) x).symm
+
+/-- A section of the fixed-target comma is Cartesian exactly when its compact
+family is. In particular restricting the section comparison to Cartesian families
+uses the same index and the same projection to the compact families. -/
+theorem mem_cartesianSectionsAlong_compactComma_iff {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) (F : Y _⦋0⦌) (b : B ⟶ Y)
+    (x : (sectionSpace (compactArrowPointCommaBase Y F) b) _⦋0⦌) :
+    x ∈ (cartesianSectionsAlong (compactArrowPointCommaBase Y F) b).obj (op ⦋0⦌) ↔
+      (compactCommaSectionProjection F b).app (op ⦋0⦌) x ∈
+        (cartesianSectionsAlong (arrowClassTarget (etaleLocallyConstantCompactArrows Y)) b).obj (op ⦋0⦌) := by
+  rw [cartesianSectionsAlong, cartesianSectionsAlong, mem_fullSubcategory_obj_zero,
+    mem_fullSubcategory_obj_zero]
+  let p := compactArrowPointCommaBase Y F
+  let q := arrowClassTarget (etaleLocallyConstantCompactArrows Y)
+  let k := compactCommaSectionProjection F b
+  have hPost : (strictSectionVertexEquiv q b (k.app (op ⦋0⦌) x)).val =
+      (strictSectionVertexEquiv p b x).val ≫ compactArrowPointCommaArrow Y F := by
+    simpa only [k, compactCommaSectionProjection] using
+      strictSectionVertexEquiv_postcompose p q (compactArrowPointCommaArrow Y F) rfl b x
+  change (∀ e : (Δ[1] : SSet.{u + 1}) ⟶ B,
+      IsCartesianEdge p (e ≫ (strictSectionVertexEquiv p b x).val)) ↔
+    ∀ e : (Δ[1] : SSet.{u + 1}) ⟶ B,
+      IsCartesianEdge q (e ≫ (strictSectionVertexEquiv q b (k.app (op ⦋0⦌) x)).val)
+  simp only [hPost, ← Category.assoc]
+  exact forall_congr' fun e ↦ isCartesianEdge_indexedArrowPointCommaBase_iff_arrowClassTarget
+    (isPullbackStableArrowClass_etaleLocallyConstantCompactArrows hY)
+    (isCartesianFibration_arrowTarget_iff_cospanLimits.1
+      (EtaleSliceFibration.isCartesianFibration_targetEval hY)) F _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting to the Cartesian family sections gives a model of the internal
+fixed-target diagram over each base probe. The comparison remains over the
+Cartesian compact families. -/
+theorem exists_cartesianCompactCommaSectionComparison {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y)
+    (hFinal : ∀ U, IsFiberFinal (arrowPointCommaBase F) (σ.app (op ⦋0⦌) U)) :
+    let C := cartesianSectionsAlong (arrowClassTarget (etaleLocallyConstantCompactArrows Y)) b
+    let D := cartesianSectionsAlong (compactArrowPointCommaBase Y F) b
+    ∃ (M : SSet.{u + 1}) (l : M ⟶ D.toSSet)
+      (r : M ⟶ pullback C.ι (compactSectionsOverProductProjection F b σ hσ)),
+      trivialKanFibrations l ∧ trivialKanFibrations r ∧
+      l ≫ D.ι ≫ compactCommaSectionProjection F b =
+        r ≫ pullback.fst _ _ ≫ C.ι := by
+  intro C D
+  let p := compactCommaSectionProjection F b
+  let q := compactSectionsOverProductProjection F b σ hσ
+  let i := C.ι
+  have hEq : C.preimage p = D := by
+    ext n x
+    change p.app n x ∈ C.obj n ↔ x ∈ D.obj n
+    simp only [C, D, cartesianSectionsAlong, mem_fullSubcategory_obj]
+    apply forall_congr' _
+    intro v
+    rw [← NatTrans.naturality_apply p v.op x]
+    simpa only [cartesianSectionsAlong, mem_fullSubcategory_obj_zero] using
+      (mem_cartesianSectionsAlong_compactComma_iff hY F b
+        ((sectionSpace (compactArrowPointCommaBase Y F) b).map v.op x)).symm
+  let t := (C.preimageIsoPullback p).symm ≪≫ Subcomplex.eqToIso hEq
+  obtain ⟨M, l, r, hl, hr, h⟩ := exists_compactCommaSectionComparison F b σ hσ hFinal
+  obtain ⟨l', hl', hli⟩ := exists_trivialKanFibration_pullback_comp i l p hl
+  obtain ⟨r', hr', hri⟩ := exists_trivialKanFibration_pullback_comp i r q hr
+  let e := pullback.congrHom (f₁ := i) rfl h
+  refine ⟨_, l' ≫ (pullbackSymmetry i p).hom ≫ t.hom, e.hom ≫ r', ?_, ?_, ?_⟩
+  · exact trivialKanFibrations.comp_mem _ _ hl' (trivialKanFibrations.of_isIso _)
+  · exact trivialKanFibrations.comp_mem _ _ (trivialKanFibrations.of_isIso _) hr'
+  · -- Both composites back to the compact arrow category restrict the same family.
+    have hι {S : SSet.{u + 1}} {A B : S.Subcomplex} (h : A = B) :
+        (Subcomplex.eqToIso h).hom ≫ B.ι = A.ι := by
+      subst h
+      rfl
+    have ht : t.hom ≫ D.ι = pullback.fst p i := by
+      simp only [t, Iso.trans_hom, Iso.symm_hom, Category.assoc, hι]
+      rw [← C.preimageIsoPullback_hom_fst p, Iso.inv_hom_id_assoc]
+    have he : e.hom ≫ pullback.fst i (r ≫ q) = pullback.fst i (l ≫ p) := by
+      dsimp only [e]
+      rw [pullback.congrHom_hom, pullback.map, pullback.lift_fst, Category.comp_id]
+    rw [Category.assoc, Category.assoc, reassoc_of% ht, Category.assoc,
+      pullbackSymmetry_hom_comp_fst_assoc, ← pullback.condition, reassoc_of% hli,
+      reassoc_of% hri, ← Category.assoc e.hom, he]
+
+/-- Evaluating Cartesian sections over the slice at its final identity vertex
+recovers the actual fixed-target fiber, with its original map into the total
+compact comma. -/
+theorem exists_trivialKanFibration_compactCommaCartesianSliceEvaluation
+    {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
+    (U F : Y _⦋0⦌) :
+    let p := compactArrowPointCommaBase Y F
+    let b := sliceProj U
+    let a := SSet.const (X := (Δ[0] : SSet.{u + 1})) U
+    let q := pullback.snd p b
+    let v := SSet.const (X := (Δ[0] : SSet.{u + 1})) (sliceOne U)
+    ∃ e : (cartesianSections q : SSet.{u + 1}) ⟶ pullback p a,
+      trivialKanFibrations e ∧ e ≫ pullback.fst p a =
+        cartesianSectionsEvaluation q (sliceOne U) ≫ pullback.fst q v ≫ pullback.fst p b := by
+  intro p b a q v
+  have hCart : IsCartesianFibration q := isCartesianFibration_of_isPullback
+    (IsPullback.of_hasPullback p b) (isCartesianFibration_compactArrowPointCommaBase hY F)
+  have hv : v ≫ b = a := by
+    rw [SSet.const_comp, simplicialOvercategoryProjection_overcategoryVertex]
+  have hPb := ((IsPullback.of_hasPullback q v).flip.paste_vert (IsPullback.of_hasPullback p b).flip).flip
+  rw [hv] at hPb
+  let e := hPb.isoPullback.hom
+  let E := cartesianSectionsEvaluation q (sliceOne U)
+  have hE : trivialKanFibrations E :=
+    trivialKanFibrations_cartesianSectionsEvaluation_of_rightAnodyne q hCart (sliceOne U)
+      (isFinal_overcategoryVertex_id U).rightAnodyneExtensions_point
+  exact ⟨E ≫ e, trivialKanFibrations.comp_mem _ _ hE (trivialKanFibrations.of_isIso _),
+    (Category.assoc _ _ _).trans (congrArg (E ≫ ·) hPb.isoPullback_hom_fst)⟩
 
 /-! ### Extending a diagram with a compact slice colimit -/
 
