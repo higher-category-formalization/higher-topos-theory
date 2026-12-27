@@ -1,0 +1,407 @@
+module
+
+public import HigherToposTheory.Chapter7.CompactArrowCommaExponential
+public import HigherToposTheory.Chapter4.RepresentableRightFibrations
+public import HigherToposTheory.Chapter5.SiftedColimitProducts
+public import HigherToposTheory.Chapter6.ProductDiagramLegs
+public import HigherToposTheory.Chapter6.RelativeHomotopySlicePullback
+public import HigherToposTheory.Chapter6.UniversalArrows
+public import LeanFormalizations.Quasicategories.CylinderMappingFiberEquivalence
+public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
+import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
+import HigherToposTheory.Chapter5.IdempotentCompletionSlice
+import HigherToposTheory.Chapter6.EtaleSliceFibration
+import all HigherToposTheory.Chapter6.RelativeHomotopySlicePullback
+import all HigherToposTheory.Chapter7.CompactArrowPointComma
+import HigherToposTheory.Chapter7.ProductLeftExactInverse
+import LeanFormalizations.Quasicategories.CategoricalInverses
+import LeanFormalizations.Quasicategories.KanFiberEquivalence
+
+/-!
+# Fixed-endpoint spaces of the compact comma
+
+The fibre of the arrow core over a pair of compact comma objects is the
+cylinder mapping space. The identification preserves the arrow itself.
+-/
+
+public section
+
+open CategoryTheory Limits MonoidalCategory Opposite SSet
+open LeanFormalizations.Quasicategories
+open scoped Simplicial
+
+universe u v
+
+namespace HigherToposTheory
+
+noncomputable section
+
+private def coreIsoOfKan (X : SSet.{v}) [X.KanComplex] :
+    (equivalenceCore X : SSet.{v}) ≅ X where
+  hom := (equivalenceCore X).ι
+  inv := (equivalenceCoreLiftEquiv X X).symm (𝟙 X)
+  inv_hom_id := (equivalenceCoreLiftEquiv X X).apply_symm_apply _
+  hom_inv_id := by
+    apply (cancel_mono (equivalenceCore X).ι).1
+    rw [Category.assoc, show (equivalenceCoreLiftEquiv X X).symm (𝟙 X) ≫
+      (equivalenceCore X).ι = 𝟙 X from (equivalenceCoreLiftEquiv X X).apply_symm_apply _]
+    simp
+
+private abbrev endpointPoint {X : SSet.{v}} (x y : X _⦋0⦌) :
+    (Δ[0] : SSet.{v}) ⟶ X ⊗ X := SSet.const (x, y)
+
+private def endpointCorePoint {X : SSet.{v}} (x y : X _⦋0⦌) :
+    (Δ[0] : SSet.{v}) ⟶ (equivalenceCore (X ⊗ X) : SSet.{v}) :=
+  let : (Δ[0] : SSet.{v}).KanComplex := kanComplex_standardPoint
+  (equivalenceCoreLiftEquiv _ _).symm (endpointPoint x y)
+
+private theorem endpointCorePoint_ι {X : SSet.{v}} (x y : X _⦋0⦌) :
+    endpointCorePoint x y ≫ (equivalenceCore (X ⊗ X)).ι = endpointPoint x y :=
+  let : (Δ[0] : SSet.{v}).KanComplex := kanComplex_standardPoint
+  (equivalenceCoreLiftEquiv _ _).apply_symm_apply _
+
+private theorem coreEndpointPullback {X : SSet.{v}} [X.Quasicategory]
+    (x y : X _⦋0⦌) :
+    IsPullback
+      (equivalenceCoreMap (pullback.fst (arrowEndpoints X) (endpointPoint x y)))
+      (equivalenceCoreMap (pullback.snd (arrowEndpoints X) (endpointPoint x y)))
+      (equivalenceCoreMap (arrowEndpoints X))
+      (equivalenceCoreMap (endpointPoint x y)) := by
+  let : (Δ[0] : SSet.{v}).KanComplex := kanComplex_standardPoint
+  let : (X ⊗ X).Quasicategory := quasicategory_tensorSquare X
+  exact (isPullback_equivalenceCoreMap_of_quasicategoryIsofibrations
+    (IsPullback.of_hasPullback (arrowEndpoints X) (endpointPoint x y)).flip
+    (quasicategoryIsofibrations_arrowEndpoints X)).flip
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem fixedEndpointCorePullback {X : SSet.{v}} [X.Quasicategory]
+    (x y : X _⦋0⦌) :
+    let : (cylinderMappingFiber x y).KanComplex := cylinderMappingFiber_kanComplex x y
+    IsPullback
+      ((coreIsoOfKan (cylinderMappingFiber x y)).inv ≫
+        equivalenceCoreMap (pullback.fst (arrowEndpoints X) (endpointPoint x y)))
+      (pullback.snd (arrowEndpoints X) (endpointPoint x y))
+      (equivalenceCoreMap (arrowEndpoints X))
+      (endpointCorePoint x y) := by
+  let : (Δ[0] : SSet.{v}).KanComplex := kanComplex_standardPoint
+  let : (cylinderMappingFiber x y).KanComplex := cylinderMappingFiber_kanComplex x y
+  apply (coreEndpointPullback x y).of_iso
+    (coreIsoOfKan (cylinderMappingFiber x y)) (Iso.refl _)
+    (coreIsoOfKan (Δ[0] : SSet.{v})) (Iso.refl _)
+  · simp only [Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc]
+  · exact equivalenceCoreMap_ι _
+  · simp
+  · simp only [Iso.refl_hom, Category.comp_id]
+    rw [← cancel_mono (equivalenceCore (X ⊗ X)).ι, equivalenceCoreMap_ι,
+      Category.assoc, endpointCorePoint_ι]
+    rfl
+
+/-- The simultaneous endpoint fibre of the core of the arrow simplicial set
+of the strict compact comma at the parameter U. -/
+def compactCommaFixedEndpointCore {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (F U : Y _⦋0⦌)
+    (x y : (pullback (compactArrowPointCommaBase Y F)
+      (SSet.const (X := Δ[0]) U)) _⦋0⦌) : SSet.{u + 1} :=
+  pullback (equivalenceCoreMap (arrowEndpoints _)) (endpointCorePoint x y)
+
+/-- Forget the core condition and the endpoint witnesses, keeping the same
+arrow in the original strict compact comma. -/
+def compactCommaFixedEndpointArrow {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (F U : Y _⦋0⦌)
+    (x y : (pullback (compactArrowPointCommaBase Y F)
+      (SSet.const (X := Δ[0]) U)) _⦋0⦌) :
+    compactCommaFixedEndpointCore F U x y ⟶
+      (ihom (Δ[1] : SSet.{u + 1})).obj
+        (pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U)) := by
+  unfold compactCommaFixedEndpointCore
+  exact pullback.fst _ _ ≫ (equivalenceCore _).ι
+
+private theorem quasicategory_compactCommaAt {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) (F U : Y _⦋0⦌) :
+    (pullback (compactArrowPointCommaBase Y F)
+      (SSet.const (X := Δ[0]) U)).Quasicategory := by
+  let : (Δ[0] : SSet.{u + 1}).KanComplex := kanComplex_standardPoint
+  let p := compactArrowPointCommaBase Y F
+  let b : (Δ[0] : SSet.{u + 1}) ⟶ Y := SSet.const U
+  let : InnerFibration (pullback.snd p b) :=
+    (isCartesianFibration_of_isPullback (IsPullback.of_hasPullback p b)
+      (isCartesianFibration_compactArrowPointCommaBase hY F)).innerFibration
+  exact quasicategory_of_innerFibration (pullback.snd p b)
+
+/-- The mapping space between the original endpoints is the strict endpoint fibre
+of the actual arrow core. -/
+def compactCommaFixedEndpointIso {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) (F U : Y _⦋0⦌)
+    (x y : (pullback (compactArrowPointCommaBase Y F)
+      (SSet.const (X := Δ[0]) U)) _⦋0⦌) :
+    cylinderMappingFiber x y ≅ compactCommaFixedEndpointCore F U x y :=
+  let := quasicategory_compactCommaAt hY F U
+  (fixedEndpointCorePullback x y).isoPullback
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The identification takes the first projection to the same actual arrow. -/
+@[reassoc]
+theorem compactCommaFixedEndpointIso_hom_arrow {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) (F U : Y _⦋0⦌)
+    (x y : (pullback (compactArrowPointCommaBase Y F)
+      (SSet.const (X := Δ[0]) U)) _⦋0⦌) :
+    (compactCommaFixedEndpointIso hY F U x y).hom ≫ compactCommaFixedEndpointArrow F U x y =
+      pullback.fst (arrowEndpoints _)
+        (SSet.const (X := (Δ[0] : SSet.{u + 1})) (x, y)) := by
+  let := quasicategory_compactCommaAt hY F U
+  let : (cylinderMappingFiber x y).KanComplex := cylinderMappingFiber_kanComplex x y
+  let h := fixedEndpointCorePullback x y
+  let C := pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U)
+  let j := (equivalenceCore ((ihom (Δ[1] : SSet.{u + 1})).obj C)).ι
+  change h.isoPullback.hom ≫
+    (pullback.fst (equivalenceCoreMap (arrowEndpoints C)) (endpointCorePoint x y) ≫ j) = _
+  rw [← Category.assoc, h.isoPullback_hom_fst, Category.assoc]
+  dsimp only [j]
+  rw [equivalenceCoreMap_ι, ← Category.assoc]
+  exact (coreIsoOfKan (cylinderMappingFiber x y)).inv_hom_id_assoc _
+
+/-- Reindexing a fixed-endpoint cylinder carries its original arrow by the
+chosen functor between the strict comma fibres. -/
+theorem compactCommaFixedEndpointIso_reindex_arrow {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) (F U V : Y _⦋0⦌)
+    (m : pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U) ⟶
+      pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) V))
+    (x y : (pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U)) _⦋0⦌) :
+    let x' := m.app (op ⦋0⦌) x
+    let y' := m.app (op ⦋0⦌) y
+    cylinderMappingFiberMap m x y ≫ (compactCommaFixedEndpointIso hY F V x' y').hom ≫
+        compactCommaFixedEndpointArrow F V x' y' =
+      (compactCommaFixedEndpointIso hY F U x y).hom ≫
+        compactCommaFixedEndpointArrow F U x y ≫ (ihom (Δ[1] : SSet.{u + 1})).map m := by
+  intro x' y'
+  rw [compactCommaFixedEndpointIso_hom_arrow, compactCommaFixedEndpointIso_hom_arrow_assoc]
+  exact cylinderMappingFiberMap_comp_fst m x y
+
+open SliceClassification (sliceOver)
+
+attribute [local instance] quasicategory_simplicialOvercategory
+open RelativeHomotopyBoundary (typedSlicePullback)
+
+private theorem exists_adjoints_typedSlicePullback {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) {T W : Y _⦋0⦌} (p : Y.Edge T W)
+    {g : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm p.edge) 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm p.edge) 0)}
+    (hg : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm p.edge)).IsAssociatedRight g) :
+    ∃ (l : sliceOver T ⟶ sliceOver W) (r : sliceOver T ⟶ sliceOver W),
+      IsQuasicategoryLeftAdjoint l (typedSlicePullback p g) ∧
+      IsQuasicategoryLeftAdjoint (typedSlicePullback p g) r := by
+  let e := SSet.yonedaEquiv.symm p.edge
+  obtain ⟨l, hl, _, _⟩ := EtaleSliceFibration.exists_leftAdjoint_slicewiseEquivalence_slicePullback hY e hg
+  obtain ⟨φ, hφ, _⟩ := EtaleSliceFibration.exists_etaleGeometricMorphism_slicePullback hY e hg
+  have hr : IsQuasicategoryLeftAdjoint g φ.pushforward := hφ ▸ φ.adjunction
+  have h₀ : edgeEndpointPoint e 0 = SSet.const T := by
+    rw [edgeEndpointPoint_zero, p.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
+  have h₁ : edgeEndpointPoint e 1 = SSet.const W := by
+    rw [edgeEndpointPoint_one, p.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
+  have transport {t w : (Δ[0] : SSet.{u + 1}) ⟶ Y}
+      (ht : edgeEndpointPoint e 0 = t) (hw : edgeEndpointPoint e 1 = w) :
+      let k := eqToHom (congrArg simplicialOvercategory hw.symm) ≫ g ≫
+        eqToHom (congrArg simplicialOvercategory ht)
+      ∃ (a b : simplicialOvercategory t ⟶ simplicialOvercategory w),
+        IsQuasicategoryLeftAdjoint a k ∧ IsQuasicategoryLeftAdjoint k b := by
+    subst t
+    subst w
+    exact ⟨l, φ.pushforward, by simpa using hl, by simpa using hr⟩
+  unfold typedSlicePullback
+  exact transport h₀ h₁
+
+/-- The internal Hom from the actual arrow a into b in the slice over T,
+followed by dependent product along the target projection p. Its
+universal arrow represents the right fibration of tests into b on every
+simplicial probe in the slice over W. -/
+theorem exists_sliceRelativeHomRepresentative
+    {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
+    {A T W : Y _⦋0⦌} (a : Y.Edge A T) (p : Y.Edge T W) (b : (sliceOver T) _⦋0⦌)
+    {ga : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm a.edge) 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm a.edge) 0)}
+    (ha : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm a.edge)).IsAssociatedRight ga)
+    {gp : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm p.edge) 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm p.edge) 0)}
+    (hp : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm p.edge)).IsAssociatedRight gp) :
+    ∃ (postcomposeA dependentProductA : sliceOver A ⟶ sliceOver T)
+      (dependentProductP : sliceOver T ⟶ sliceOver W),
+      IsQuasicategoryLeftAdjoint postcomposeA (typedSlicePullback a ga) ∧
+      IsQuasicategoryLeftAdjoint (typedSlicePullback a ga) dependentProductA ∧
+      IsQuasicategoryLeftAdjoint (typedSlicePullback p gp) dependentProductP ∧
+      let test := typedSlicePullback p gp ≫ typedSlicePullback a ga ≫ postcomposeA
+      let relativeHom := (typedSlicePullback a ga ≫ dependentProductA ≫ dependentProductP).app
+        (op ⦋0⦌) b
+      let q := arrowsIntoProjection test b
+      ∃ (z : (arrowsInto test b) _⦋0⦌),
+        IsFinal (arrowsInto test b) z ∧ q.app (op ⦋0⦌) z = relativeHom ∧
+        let representative := rightFibrationSliceRepresentative q
+          (rightFibrations_arrowsIntoProjection test b) z
+        ∀ K : (Over (sliceOver W))ᵒᵖ, HasSimplicialHomotopyInverse
+          ((sectionSpacePostcomposeNatTrans _ _ representative.left representative.w).app K) := by
+  obtain ⟨l, ra, hl, hra⟩ := exists_adjoints_typedSlicePullback hY a ha
+  obtain ⟨_, rp, _, hrp⟩ := exists_adjoints_typedSlicePullback hY p hp
+  refine ⟨l, ra, rp, hl, hra, hrp, ?_⟩
+  intro test relativeHom q
+  have hHom := isQuasicategoryLeftAdjoint_comp _ _ _ _ hra hl
+  have hAdj : IsQuasicategoryLeftAdjoint test (typedSlicePullback a ga ≫ ra ≫ rp) := by
+    rw [← Category.assoc (typedSlicePullback a ga) ra rp]
+    exact isQuasicategoryLeftAdjoint_comp _ _ _ _ hrp hHom
+  obtain ⟨ε, hε⟩ := hAdj.exists_isUniversalArrowTo
+  let : (arrowsInto test b).Quasicategory := quasicategory_arrowsInto test b
+  let z : (arrowsInto test b) _⦋0⦌ := arrowsIntoVertex test (SliceClassification.homEdge ε b)
+  have hz : IsFinal (arrowsInto test b) z :=
+    (isUniversalArrowTo_iff_isFinal test _).1 (hε b)
+  refine ⟨z, hz, arrowsIntoVertex_projection test _, ?_⟩
+  let hq := rightFibrations_arrowsIntoProjection test b
+  let m := rightFibrationSliceRepresentative q hq z
+  have hm := (isFinal_iff_rightFibrationPointwiseEquivalence_sliceRepresentative q hq z).1 hz
+  have hSections := ((rightFibrationPointwiseEquivalence_tfae m
+    (rightFibrations_leftJoinExtensionsProjection _) hq).out 1 3).1 hm
+  exact fun K ↦ (hSections K.unop).2.2
+
+/-- Pull the same degree-zero point back along the two projections of its
+product. The projected edges in the original comma have pullback squares of
+compact arrows. -/
+theorem exists_compactCommaUniversalEndpointPullbacks
+    {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
+    (F : Y _⦋0⦌) (z : compactArrowCommaCore F _⦋0⦌) :
+    let q := compactArrowCommaCoreBase F
+    let R := q.app (op ⦋0⦌) z
+    ∃ c : simplicialLeftCone (binaryProductShape.{u + 1}) ⟶ Y,
+      IsLimitDiagram c ∧
+      simplicialLeftConeDiagram.app binaryProductShape ≫ c = SSet.const R ∧
+      ∀ i : Bool,
+        let k := SSet.yonedaEquiv (if i then coprod.inr else coprod.inl :
+          (Δ[0] : SSet.{u + 1}) ⟶ binaryProductShape)
+        let projection := SSet.yonedaEquiv.symm (limitConeLeg c k).edge
+        ∃ e : (Δ[1] : SSet.{u + 1}) ⟶ compactArrowCommaCore F,
+          stdSimplex.δ (0 : Fin 2) ≫ e = SSet.const z ∧
+          e ≫ q = projection ∧
+          IsPullbackSquare (MonoidalClosed.uncurry (e ≫
+            (cartesianEdgeSubcomplex (compactArrowPointCommaBase Y F)).ι ≫
+            compactArrowPointCommaEval Y F)) := by
+  intro q R
+  obtain ⟨c, hc, hcLim⟩ := exists_binaryProduct_of_admitsFiniteColimits_op hY.admitsFiniteColimits_op (SSet.const R)
+  refine ⟨c, hcLim, hc, ?_⟩
+  intro i k projection
+  have hR : ((simplicialLeftConeDiagram.app binaryProductShape) ≫ c).app (op ⦋0⦌) k = R := by
+    rw [hc]
+    exact const_app_zero_vertex _ _
+  have hLift : SSet.const z ≫ q = stdSimplex.δ (0 : Fin 2) ≫ projection := by
+    rw [SSet.const_comp, stdSimplex.δ_comp_yonedaEquiv_symm, Edge.tgt_eq,
+      SSet.yonedaEquiv_symm_zero]
+    exact congrArg (SSet.const (X := (Δ[0] : SSet.{u + 1}))) hR.symm
+  obtain ⟨e, hz, he, _⟩ :=
+    (isRightFibration_compactArrowCommaCoreBase hY F).isCartesianFibration.2
+      projection (SSet.const z) hLift
+  refine ⟨e, hz, he, ?_⟩
+  rw [← Category.assoc]
+  exact isPullbackSquare_compactArrowPointCommaEval_of_isCartesianEdge hY F
+    (isCartesianEdge_comp_cartesianEdgeSubcomplex_ι e)
+
+open SliceClassification (sliceProj)
+open scoped SSet.modelCategoryQuillen
+
+private theorem hasSimplicialHomotopyInverse_cylinderMap_of_fullyFaithful
+    {X Z : SSet.{v}} [X.Quasicategory] [Z.Quasicategory] (i : X ⟶ Z)
+    (hi : SimplicialMap.IsFullyFaithful i) (x y : X _⦋0⦌) :
+    HasSimplicialHomotopyInverse (cylinderMappingFiberMap i x y) := by
+  let x' := i.app (op ⦋0⦌) x
+  let y' := i.app (op ⦋0⦌) y
+  let : (cylinderMappingFiber x y).KanComplex := cylinderMappingFiber_kanComplex x y
+  let : (cylinderMappingFiber x' y').KanComplex := cylinderMappingFiber_kanComplex x' y'
+  let : (LeanFormalizations.Quasicategories.rightMappingSpace x y).KanComplex :=
+    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex x y
+  let : (LeanFormalizations.Quasicategories.rightMappingSpace x' y').KanComplex :=
+    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex x' y'
+  let K := toKanHomotopyCategory
+  let s := rightMappingSpaceToCylinderFiber x y
+  let t := rightMappingSpaceToCylinderFiber x' y'
+  let u := LeanFormalizations.Quasicategories.rightMappingSpaceMap i x y
+  let w := cylinderMappingFiberMap i x y
+  have hs : IsIso (K.map s) := (isIso_toKanHomotopyCategory_map_iff_of_kan s).2
+    (hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber x y)
+  have ht : IsIso (K.map t) := (isIso_toKanHomotopyCategory_map_iff_of_kan t).2
+    (hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber x' y')
+  have hu : IsIso (K.map u) := (isIso_toKanHomotopyCategory_map_iff_of_kan u).2
+    ((SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap
+      i).1 hi x y)
+  have hComp : IsIso (K.map s ≫ K.map w) := by
+    rw [← Functor.map_comp, rightMappingSpaceToCylinderFiber_naturality i x y,
+      Functor.map_comp]
+    infer_instance
+  exact (isIso_toKanHomotopyCategory_map_iff_of_kan w).1
+    (IsIso.of_isIso_comp_left (K.map s) (K.map w))
+
+/-- A single chart comparison at each parameter identifies the mapping
+spaces of all pairs of actual compact comma objects with maps in the slice
+over the pullback of the fixed target. -/
+theorem exists_compactCommaTargetSliceMappingComparison
+    {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
+    (U F : Y _⦋0⦌) (π : GeometricMorphism.{u, u + 1} (sliceOver U) Y)
+    (hπ : IsQuasicategoryLeftAdjoint (sliceProj U) π.inverseImage) :
+    let C := pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U)
+    let T := π.inverseImage.app (op ⦋0⦌) F
+    ∃ j : C ⟶ sliceOver T, SimplicialMap.IsFullyFaithful j ∧
+      ∀ x y : C _⦋0⦌, HasSimplicialHomotopyInverse (cylinderMappingFiberMap j x y) := by
+  intro C T
+  let S := compactSliceSubcategory U
+  let p := S.ι ≫ sliceProj U
+  let t := sliceProj T
+  let q := sliceProj F
+  let D := pullback p q
+  let : C.Quasicategory := quasicategory_compactCommaAt hY F U
+  let : (sliceOver U).Quasicategory := quasicategory_simplicialOvercategory _
+  let : (sliceOver T).Quasicategory := quasicategory_simplicialOvercategory _
+  let : S.toSSet.Quasicategory := by
+    unfold S compactSliceSubcategory
+    exact fullSubcategory_quasicategory _
+  let : InnerFibration t := (isRightFibration_simplicialOvercategoryProjection _).innerFibration
+  let : InnerFibration (pullback.fst p q) := by
+    apply (innerFibration_iff _).2
+    exact innerFibrations.of_isPullback (IsPullback.of_hasPullback p q).flip
+      (isRightFibration_simplicialOvercategoryProjection (SSet.const F)).innerFibration.1
+  let : D.Quasicategory := quasicategory_of_innerFibration (pullback.fst p q)
+  obtain ⟨m, hm⟩ := categoricalEquivalences_compactFiberChartComparison hY F U
+  obtain ⟨M, l, r, hl, hr, _⟩ := exists_compactSliceFiberRepresentingSpan U F π hπ
+  have hlR : (MorphismProperty.monomorphisms SSet.{u + 1}).rlp l := by
+    rw [SSet.rlp_monomorphisms]
+    exact hl
+  have hrR : (MorphismProperty.monomorphisms SSet.{u + 1}).rlp r := by
+    rw [SSet.rlp_monomorphisms]
+    exact hr
+  let : InnerFibration l :=
+    ⟨fun _ _ k hk ↦ hlR k (innerHornInclusions_le_monomorphisms _ hk)⟩
+  let : M.Quasicategory := quasicategory_of_innerFibration l
+  let : (pullback S.ι t).Quasicategory := by
+    let : InnerFibration (pullback.fst S.ι t) :=
+      (innerFibration_iff _).2
+        (innerFibrations.of_isPullback (IsPullback.of_hasPullback S.ι t).flip
+          ((innerFibration_iff t).1 inferInstance))
+    exact quasicategory_of_innerFibration (pullback.fst S.ι t)
+  have hml := categoricalEquivalences.comp_mem l m (categoricalEquivalence_of_rlp_monomorphisms hlR) hm
+  obtain ⟨k, hmk, hkm⟩ := (categoricalEquivalences_iff_exists_inverse _).1 hml
+  have hk : categoricalEquivalences k :=
+    (categoricalEquivalences_iff_exists_inverse _).2 ⟨l ≫ m, hkm, hmk⟩
+  have ff_of_equiv {P Q : SSet.{u + 1}} [P.Quasicategory] [Q.Quasicategory]
+      {f : P ⟶ Q} (hf : categoricalEquivalences f) : SimplicialMap.IsFullyFaithful f :=
+    ((SimplicialMap.isGeometricEquivalence_iff f).1
+      ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences f).2 hf)).1
+  let : (pullback t S.ι).Quasicategory := by
+    let : InnerFibration (pullback.snd t S.ι) :=
+      (innerFibration_iff _).2
+        (innerFibrations.of_isPullback (IsPullback.of_hasPullback t S.ι)
+          ((innerFibration_iff t).1 inferInstance))
+    exact quasicategory_of_innerFibration (pullback.snd t S.ι)
+  have hst : SimplicialMap.IsFullyFaithful (pullback.snd S.ι t) := by
+    rw [← pullbackSymmetry_hom_comp_fst]
+    exact (ff_of_equiv (categoricalEquivalences.of_isIso (pullbackSymmetry S.ι t).hom)).comp
+      (isFullyFaithful_pullback_fst_of_innerFibration t S.ι (isFullyFaithful_fullSubcategory_ι _))
+  let j := k ≫ r ≫ pullback.snd S.ι t
+  have hj : SimplicialMap.IsFullyFaithful j :=
+    (ff_of_equiv hk).comp ((ff_of_equiv (categoricalEquivalence_of_rlp_monomorphisms hrR)).comp hst)
+  exact ⟨j, hj, hasSimplicialHomotopyInverse_cylinderMap_of_fullyFaithful j hj⟩
+
+end
+
+end HigherToposTheory
