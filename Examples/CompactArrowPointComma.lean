@@ -3,13 +3,18 @@ module
 public import HigherToposTheory.Chapter7.CompactArrowPointComma
 
 import HigherToposTheory.Chapter1.DiscreteSpaces
+import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
+import HigherToposTheory.Chapter4.CofinalKanComplex
+import HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.EtaleSliceFibration
 import HigherToposTheory.Chapter6.SlicePullbackSquares
+import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import HigherToposTheory.Chapter7.InfinityToposPoints
+import HigherToposTheory.Chapter7.ProductLeftExactInverse
 import HigherToposTheory.Chapter7.ProperGeometricMorphisms
 import HigherToposTheory.Chapter7.SkyscraperSheaves
 
@@ -25,7 +30,7 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory.ProperGeometricMorphisms
-open HigherToposTheory.SliceClassification (sliceOver sliceProj)
+open HigherToposTheory.SliceClassification (sliceOne sliceOver sliceProj)
 open HigherToposTheory.PointwiseKanExtension (strictSectionVertexEquiv)
 open LeanFormalizations.Quasicategories (arrowEndpoint sectionSpace sectionSpacePostcompose)
 open SSet.HomotopyCategory (homMk)
@@ -189,6 +194,8 @@ theorem moving_section_comparison :
         (l.app (op ⦋0⦌) m)).val
       trivialKanFibrations l ∧ trivialKanFibrations r ∧
       IsCartesianEdge (compactArrowPointCommaBase Y F) e ∧
+      l.app (op ⦋0⦌) m ∈ (cartesianSectionsAlong (compactArrowPointCommaBase Y F) baseChange).obj
+        (op ⦋0⦌) ∧
       (compactArrowPointCommaSource Y F).app (op ⦋0⦌)
         (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ e)) ≠ A ∧
       stdSimplex.δ (0 : Fin 2) ≫ e ≫ compactArrowPointCommaSlice Y F =
@@ -214,6 +221,17 @@ theorem moving_section_comparison :
   refine ⟨σ, hσ', M, l, r, m, ?_⟩
   have hE : (E (l.app (op ⦋0⦌) m)).val = e := by
     rw [hm, show E w = ⟨e, hb⟩ from E.apply_symm_apply _]
+  have hCartesian :
+      l.app (op ⦋0⦌) m ∈ (cartesianSectionsAlong (compactArrowPointCommaBase Y F) baseChange).obj
+        (op ⦋0⦌) := by
+    rw [mem_cartesianSectionsAlong_obj_zero_iff]
+    intro g
+    change IsCartesianEdge (compactArrowPointCommaBase Y F) (g ≫ (E (l.app (op ⦋0⦌) m)).val)
+    rw [hE]
+    rcases stdSimplex_one_edge_eq_id_or_const g with rfl | ⟨i, rfl⟩
+    · simpa only [Category.id_comp] using he
+    · rw [SSet.const_comp]
+      exact (isCartesianFibration_compactArrowPointCommaBase isInfinityTopos_spaces F).isCartesianEdge_const _
   have hSliceFamily :
       l ≫ compactCommaSectionProjection F baseChange ≫ compactSectionInclusion baseChange =
         r ≫ compactSectionsOverProductToSlice F baseChange σ hσ' ≫
@@ -222,9 +240,89 @@ theorem moving_section_comparison :
   rw [compactCommaSectionProjection_eq_postcompose, compactSectionInclusion_eq_postcompose] at hSliceFamily
   dsimp only
   rw [hE]
-  exact ⟨hl, hr, he, hSource, hSlice, ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) m,
+  exact ⟨hl, hr, he, hCartesian, hSource, hSlice, ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) m,
     ConcreteCategory.congr_hom (congr_app hSliceFamily (op ⦋0⦌)) m,
     strictSectionVertexEquiv_compactProductSection F baseChange σ hσ'⟩
+
+/-- The two ends of the moving Cartesian transport give colimits of the point
+diagrams in their respective fixed-target fibers, with the original compact
+arrow and its transported arrow as the input diagrams. -/
+theorem moving_fiber_point_colimits :
+    ∃ e : (Δ[1] : SSet.{1}) ⟶ compactArrowPointComma Y F,
+      e ≫ compactArrowPointCommaBase Y F = baseChange ∧
+      (compactArrowPointCommaSource Y F).app (op ⦋0⦌)
+        (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ e)) ≠ A ∧
+      stdSimplex.δ (0 : Fin 2) ≫ e ≫ compactArrowPointCommaSlice Y F =
+        SSet.const (overcategoryVertex testArrow) ∧
+      ∀ j : Fin 2,
+        let b := SSet.yonedaEquiv (stdSimplex.δ j ≫ baseChange)
+        let p := compactArrowPointCommaBase Y F
+        let v := SSet.const (X := (Δ[0] : SSet.{1})) b
+        ∃ d : (Δ[0] : SSet.{1}) ⟶ pullback p v,
+          d ≫ pullback.fst p v = stdSimplex.δ j ≫ e ∧
+          ∃ c : simplicialRightCone (Δ[0] : SSet.{1}) ⟶ pullback p v,
+            simplicialRightConeDiagram.app _ ≫ c = d ∧ IsColimitDiagram c := by
+  obtain ⟨e, _, hb, _, _, hSource, hSlice⟩ := moving_cartesian_transport
+  refine ⟨e, hb, hSource, hSlice, fun j ↦ ?_⟩
+  let p := compactArrowPointCommaBase Y F
+  let b := SSet.yonedaEquiv (stdSimplex.δ j ≫ baseChange)
+  let v := SSet.const (X := (Δ[0] : SSet.{1})) b
+  let d : (Δ[0] : SSet.{1}) ⟶ pullback p v :=
+    pullback.lift (stdSimplex.δ j ≫ e) (𝟙 (Δ[0] : SSet.{1})) (by
+      change (stdSimplex.δ j ≫ e) ≫ p = 𝟙 (Δ[0] : SSet.{1}) ≫ SSet.const b
+      rw [Category.assoc, hb, Category.id_comp, ← SSet.yonedaEquiv_symm_zero]
+      exact (SSet.yonedaEquiv.symm_apply_apply (stdSimplex.δ j ≫ baseChange)).symm)
+  refine ⟨d, pullback.lift_fst _ _ _, ?_⟩
+  let : FunctorToTypes.Small.{0} (Δ[0] : SSet.{1}) := fun k ↦
+    small_of_injective (f := fun s : (Δ[0] : SSet.{1}).obj k ↦ stdSimplex.asOrderHom s)
+      fun _ _ h ↦ stdSimplex.ext _ _ fun i ↦ congrArg (fun φ ↦ φ i) h
+  refine exists_compactCommaFiberColimit_of_closed isInfinityTopos_spaces b F (fun c hc hMem ↦ ?_) d
+  let : (sliceOver b).Quasicategory := quasicategory_simplicialOvercategory (SSet.const b)
+  let k := SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{1}))
+  let z := (simplicialRightConeDiagram.app _ ≫ c).app (op ⦋0⦌) k
+  let a : simplicialRightCone (Δ[0] : SSet.{1}) ⟶ sliceOver b := SSet.const z
+  have ha : IsColimitDiagram a :=
+    isColimitDiagram_const_of_isWeaklyContractible (isWeaklyContractible_stdSimplex ⦋0⦌) z
+  have heq : simplicialRightConeDiagram.app _ ≫ a = simplicialRightConeDiagram.app _ ≫ c := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.comp_const, SSet.yonedaEquiv_const]
+    rfl
+  have hIso : Nonempty (HomotopyCategory.mk (a.app (op ⦋0⦌) (simplicialRightConeVertex _)) ≅
+      HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex _))) := ha.iso_apex hc heq
+  have haApex : a.app (op ⦋0⦌) (simplicialRightConeVertex _) = z := const_app_zero_vertex _ _
+  exact IsEtaleLocallyConstantCompact.of_iso hIso (haApex.symm ▸ hMem k)
+
+/-- Both ends of the moving compact family are evaluated by actual Cartesian
+sections over the corresponding slice. Evaluation keeps the original total
+comma vertex, which includes its map to the three-point target. -/
+theorem moving_cartesian_slice_evaluation :
+    ∃ e : (Δ[1] : SSet.{1}) ⟶ compactArrowPointComma Y F,
+      e ≫ compactArrowPointCommaBase Y F = baseChange ∧
+      (compactArrowPointCommaSource Y F).app (op ⦋0⦌)
+        (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ e)) ≠ A ∧
+      stdSimplex.δ (0 : Fin 2) ≫ e ≫ compactArrowPointCommaSlice Y F =
+        SSet.const (overcategoryVertex testArrow) ∧
+      ∀ j : Fin 2,
+        let b := SSet.yonedaEquiv (stdSimplex.δ j ≫ baseChange)
+        let p := compactArrowPointCommaBase Y F
+        let q := pullback.snd p (sliceProj b)
+        let v := SSet.const (X := (Δ[0] : SSet.{1})) (sliceOne b)
+        ∃ x : (cartesianSections q : SSet.{1}) _⦋0⦌,
+          (cartesianSectionsEvaluation q (sliceOne b) ≫ pullback.fst q v ≫
+            pullback.fst p (sliceProj b)).app (op ⦋0⦌) x =
+              SSet.yonedaEquiv (stdSimplex.δ j ≫ e) := by
+  obtain ⟨e, hb, hSource, hSlice, h⟩ := moving_fiber_point_colimits
+  refine ⟨e, hb, hSource, hSlice, fun j ↦ ?_⟩
+  let b := SSet.yonedaEquiv (stdSimplex.δ j ≫ baseChange)
+  obtain ⟨d, hd, _⟩ := h j
+  obtain ⟨E, hE, hEval⟩ := exists_trivialKanFibration_compactCommaCartesianSliceEvaluation
+    isInfinityTopos_spaces b F
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations hE
+  let y₀ := SSet.yonedaEquiv d
+  refine ⟨s.app (op ⦋0⦌) y₀, ?_⟩
+  rw [← hEval]
+  change (s ≫ E ≫ pullback.fst _ _).app (op ⦋0⦌) y₀ = _
+  rw [← Category.assoc, hs, Category.id_comp, ← SSet.yonedaEquiv_comp, hd]
 
 end
 
