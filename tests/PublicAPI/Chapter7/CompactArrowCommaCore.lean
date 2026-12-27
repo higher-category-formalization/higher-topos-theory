@@ -8,7 +8,7 @@ open scoped Simplicial
 
 universe u
 
-example {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
+noncomputable example {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
     (F U : Y _⦋0⦌) :
     pullback (compactArrowCommaCoreBase F) (SSet.const (X := Δ[0]) U) ≅
       (equivalenceCore (pullback (compactArrowPointCommaBase Y F)
