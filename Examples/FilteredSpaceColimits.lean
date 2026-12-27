@@ -187,6 +187,29 @@ example :
     (IsPullback.of_hasPullback pointedSpacesProjection b)
   exact ⟨hApex, hTotal, ⟨a, ha⟩, walkingValueChange_endpoints_ne⟩
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The same nonidentity classifier edge gives the value leg of the
+comparison triangle for the identity change of shape. -/
+example :
+    ∃ t : (Δ[2] : SSet.{1}) ⟶ functorSimplicialSet diagramSpace spaces.{0},
+      stdSimplex.δ (2 : Fin 3) ≫ t = walkingValueChange ≫
+        (ihom diagramSpace).map (spaceColimitFunctor (Δ[0] : SSet.{1})) ∧
+      stdSimplex.δ (1 : Fin 2) ≫ walkingValueChange ≠ terminalEndpoint ≫ walkingValueChange := by
+  let K := (Δ[0] : SSet.{1})
+  let V := functorSimplicialSet K spaces.{0}
+  let b := (functionSpaceVertexEquiv diagramSpace V).symm
+    (SSet.yonedaEquiv (terminalEndpoint ≫ walkingValueChange))
+  have hb : terminalEndpoint ≫ walkingValueChange = SSet.const
+      (functionSpaceVertexEquiv diagramSpace V (b ≫ (pre (𝟙 K)).app spaces.{0})) := by
+    rw [pre_id, NatTrans.id_app]
+    change _ = SSet.const (functionSpaceVertexEquiv diagramSpace V (b ≫ 𝟙 V))
+    rw [Category.comp_id]
+    change _ = SSet.const (functionSpaceVertexEquiv diagramSpace V
+      ((functionSpaceVertexEquiv diagramSpace V).symm _))
+    rw [Equiv.apply_symm_apply, ← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+  obtain ⟨_, t, _, _, ht, _⟩ := exists_spaceColimitFunctor_laxReindex (𝟙 K) b walkingValueChange hb
+  exact ⟨t, ht, walkingValueChange_endpoints_ne⟩
+
 /-- The walking-arrow colimit gives the constant presheaf with that colimit as
 its value. The very same universal cone evaluates on the moving empty-to-point
 diagram, whose two stages are distinct. -/
