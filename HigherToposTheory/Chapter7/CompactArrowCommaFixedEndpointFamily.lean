@@ -527,15 +527,17 @@ theorem exists_compactCommaDegreeOneEndpointPullback
     (h₀ : m ≫ pullback.fst _ _ = s.left) (h₁ : m ≫ pullback.snd _ _ = t.left)
     (hm : categoricalEquivalences m) :
     let p := compactArrowPointCommaBase Y F
+    let hp := isCartesianFibration_compactArrowPointCommaBase hY F
+    let i := compactArrowCommaDegreeZeroIso hY F
     let D := originalFixedEndpointFamily hY F W s.left t.left
     ∃ j : D.left ⟶ relativeDiagramCore p Δ[1], categoricalEquivalences j ∧
+      j ≫ relativeDiagramCoreRestrict hp (stdSimplex.δ (1 : Fin 2)) ≫ i.hom.left = D.hom ≫ s.left ∧
+      j ≫ relativeDiagramCoreRestrict hp (stdSimplex.δ (0 : Fin 2)) ≫ i.hom.left = D.hom ≫ t.left ∧
       j ≫ relativeDiagramCoreBase p Δ[1] = D.hom ≫ sliceProj W := by
-  intro p D
-  let hp := isCartesianFibration_compactArrowPointCommaBase hY F
+  intro p hp i D
   let q := compactArrowCommaCoreBase F
   let I := (Δ[1] : SSet.{u + 1})
   let L := (Δ[0] : SSet.{u + 1}) ⨿ Δ[0]
-  let i := compactArrowCommaDegreeZeroIso hY F
   let r := relativeDiagramCoreRestrict hp vertexPairInclusion
   obtain ⟨iP, hiP₀, hiP₁⟩ := exists_compactCommaPairCoreIso hY F
   let f : relativeDiagramCore p I ⟶ compactArrowCommaCore F :=
@@ -613,17 +615,20 @@ theorem exists_compactCommaDegreeOneEndpointPullback
     have hi : i.hom.left ≫ q = relativeDiagramCoreBase p Δ[0] := i.hom.w
     dsimp only [f]
     rw [Category.assoc, hi, relativeDiagramCoreRestrict_base]
-  refine ⟨pullback.fst u₀ u₁, ?_, ?_⟩
+  have w₀ : pullback.fst u₀ u₁ ≫ f = pullback.snd u₀ u₁ ≫ s.left := by
+    have h := congrArg (· ≫ fst (compactArrowCommaCore F) (compactArrowCommaCore F)) hpb₀.w
+    simpa only [Category.assoc, u₀, u₁, lift_fst] using h
+  have w₁ : pullback.fst u₀ u₁ ≫ g = pullback.snd u₀ u₁ ≫ t.left := by
+    have h := congrArg (· ≫ snd (compactArrowCommaCore F) (compactArrowCommaCore F)) hpb₀.w
+    simpa only [Category.assoc, u₀, u₁, lift_snd] using h
+  refine ⟨pullback.fst u₀ u₁, ?_, w₀, w₁, ?_⟩
   · have H := hRC.isCategoricalEquivalence_pullback_fst
       ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2 hr)
     exact hpb.isoPullback_hom_fst ▸ categoricalEquivalences.comp_mem _ _
       (categoricalEquivalences.of_isIso hpb.isoPullback.hom) H.categoricalEquivalences
-  · have w : pullback.fst u₀ u₁ ≫ f = pullback.snd u₀ u₁ ≫ s.left := by
-      have hp' := congrArg (· ≫ fst (compactArrowCommaCore F) (compactArrowCommaCore F)) hpb₀.w
-      simpa only [Category.assoc, u₀, u₁, lift_fst] using hp'
-    have hS : s.left ≫ q = sliceProj W := s.w
+  · have hS : s.left ≫ q = sliceProj W := s.w
     change pullback.fst u₀ u₁ ≫ relativeDiagramCoreBase p I = pullback.snd u₀ u₁ ≫ sliceProj W
-    rw [hs, ← Category.assoc, w, Category.assoc, hS]
+    rw [hs, ← Category.assoc, w₀, Category.assoc, hS]
 
 end Endpoints
 
