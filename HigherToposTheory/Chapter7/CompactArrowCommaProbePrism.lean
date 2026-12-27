@@ -17,6 +17,7 @@ import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 import all HigherToposTheory.Chapter5.DiagramSliceMateTransport
 import all HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
+public import HigherToposTheory.Chapter7.ProductLeftExactInverse
 
 /-!
 # The native probe prism of an endpoint family
@@ -437,6 +438,58 @@ theorem areHomotopic_probeChartOfTerminalCylinder
   have h := hBounds.comp_right m
   rwa [hja, hka] at h
 
+
+section
+
+local notation "I" => Δ[1]
+
+private def probeSquareUncurryShape (K : SSet.{v}) :
+    ((I : SSet.{v}) ⊗ I) ⊗ K ⟶ (K ⊗ I) ⊗ I :=
+  (β_ ((I : SSet.{v}) ⊗ I) K).hom ≫ (α_ K (I : SSet.{v}) I).inv
+
+private theorem probeSquareUncurryShape_at_probe {K : SSet.{v}} (x : K _⦋0⦌) :
+    lift (𝟙 ((I : SSet.{v}) ⊗ I)) (SSet.const x) ≫ probeSquareUncurryShape K =
+      probeSquareInclusion x := by
+  apply SSet.hom_ext
+  intro n
+  apply ConcreteCategory.hom_ext
+  intro a
+  rfl
+
+private theorem probeSquareUncurryShape_corners (K : SSet.{v}) :
+    lift (SSet.const (squareShapeVertex 0 0)) (𝟙 K) ≫ probeSquareUncurryShape K = SSet.ι₀ ≫ SSet.ι₀ ∧
+    lift (SSet.const (squareShapeVertex 1 0)) (𝟙 K) ≫ probeSquareUncurryShape K = SSet.ι₁ ≫ SSet.ι₀ ∧
+    lift (SSet.const (squareShapeVertex 0 1)) (𝟙 K) ≫ probeSquareUncurryShape K = SSet.ι₀ ≫ SSet.ι₁ := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    apply SSet.hom_ext <;> intro n <;> apply ConcreteCategory.hom_ext <;> intro a <;> rfl
+
+/-- A product square in every probe defines one coherent product of the
+literal corner families. -/
+theorem areHomotopic_productApex_of_probeSquares
+    {K Z : SSet.{v}} [Z.Quasicategory]
+    {b : Z ⊗ Z ⟶ (ihom (simplicialLeftCone binaryProductShape)).obj Z} (hb : IsBinaryProductFamily b)
+    (Q : (K ⊗ (I : SSet.{v})) ⊗ I ⟶ Z)
+    (hQ : ∀ x : K _⦋0⦌, IsLimitDiagram (productSpanOfSquare (probeSquareInclusion x ≫ Q))) :
+    AreHomotopic (lift (SSet.ι₁ ≫ SSet.ι₀ ≫ Q) (SSet.ι₀ ≫ SSet.ι₁ ≫ Q) ≫ productApex b)
+      (SSet.ι₀ ≫ SSet.ι₀ ≫ Q) := by
+  let S := curry (probeSquareUncurryShape K ≫ Q)
+  have hS (x : K _⦋0⦌) : IsLimitDiagram (productSpanOfSquare
+      (functorSimplicialSetVertexEquiv ((I : SSet.{v}) ⊗ I) Z (S.app (op ⦋0⦌) x))) := by
+    change IsLimitDiagram (productSpanOfSquare
+      (functorSimplicialSetVertexEquiv ((I : SSet.{v}) ⊗ I) Z
+        ((curry (probeSquareUncurryShape K ≫ Q)).app (op ⦋0⦌) x)))
+    rw [functorSimplicialSetVertexEquiv_curry_app, ← Category.assoc, probeSquareUncurryShape_at_probe]
+    exact hQ x
+  obtain ⟨h₀, h₁, h₂⟩ := probeSquareUncurryShape_corners K
+  have hFace (i j : Fin 2) : S ≫ evalAtVertex (squareShapeVertex i j) Z =
+      (lift (SSet.const (squareShapeVertex i j)) (𝟙 K) ≫ probeSquareUncurryShape K) ≫ Q := by
+    rw [comp_evalAtVertex, uncurry_curry, Category.assoc]
+  have h := areHomotopic_productApex_of_squareFamily hb S hS
+  rw [hFace 0 0, hFace 1 0, hFace 0 1, h₀, h₁, h₂] at h
+  simpa only [Category.assoc] using h
+
+
+end
 
 end
 end HigherToposTheory
