@@ -83,8 +83,6 @@ theorem moving_slice_relativeHom :
   exact ⟨ga, ha, gp, hp, l, rightFibrations_arrowsIntoProjection _ _, z, hz, hNat _⟩
 
 
-open SSet.HomotopyCategory (mk)
-
 /-- The native Hom attached to the transported compact comma point compares
 with its original fixed-endpoint core, and the identity probe recovers
 the same source in the actual target slice. -/
@@ -97,14 +95,13 @@ theorem moving_compact_comma_relativeHom_at_endpoint :
       HasSimplicialHomotopyInverse
         ((compactCommaFixedEndpointIso isInfinityTopos_spaces F V x x).inv ≫
           cylinderMappingFiberMap j x x) ∧
-      Nonempty (mk (test.app (op ⦋0⦌) (SliceClassification.sliceOne V)) ≅
-        mk (j.app (op ⦋0⦌) x)) := by
+      test.app (op ⦋0⦌) (SliceClassification.sliceOne V) = j.app (op ⦋0⦌) x := by
   intro C
   obtain ⟨z, hMove, _⟩ := moving_compact_comma_fixedEndpoint
   let x := SSet.yonedaEquiv z
-  obtain ⟨π, _, j, hj, g, _, P, _, _, _, _, _, hIdentity, _⟩ :=
+  obtain ⟨_, _, j, hj, _, _, _, _, _, _, _, _, test, _, hIdentity, _, _⟩ :=
     exists_compactCommaRelativeHomAt isInfinityTopos_spaces F V x x
-  exact ⟨x, _, j, typedSlicePullback _ g ≫ P,
+  exact ⟨x, _, j, test,
     by simpa only [SSet.yonedaEquiv_comp, x] using hMove, hj, hIdentity⟩
 
 end

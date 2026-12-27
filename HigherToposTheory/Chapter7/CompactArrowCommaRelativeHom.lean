@@ -11,7 +11,7 @@ public import HigherToposTheory.Chapter6.UniversalArrows
 public import LeanFormalizations.Quasicategories.CylinderMappingFiberEquivalence
 public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 import HigherToposTheory.Chapter5.IdempotentCompletionSlice
-import HigherToposTheory.Chapter6.EssentialImageClosure
+import all HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.EtaleSliceFibration
 import HigherToposTheory.Chapter6.RelativeHomotopyOriginalSlices
 import all HigherToposTheory.Chapter6.UniversalArrows
@@ -421,10 +421,34 @@ private theorem productWithFinal_iso {X : SSet.{v}} [X.Quasicategory]
   let j := (mapHomotopyCategory (sliceProj x)).mapIso (s.uniqueUpToIso s')
   exact ⟨i ≪≫ j ≪≫ eqToIso (congrArg mk (simplicialOvercategoryProjection_overcategoryVertex (Edge.id x)))⟩
 
+private theorem exists_test_normalized_at_vertex
+    {B X : SSet.{v}} [X.Quasicategory] (G : B ⟶ X) (q : B _⦋0⦌) (x : X _⦋0⦌)
+    (h : Nonempty (mk (G.app (op ⦋0⦌) q) ≅ mk x)) :
+    ∃ G' : B ⟶ X, AreHomotopic G G' ∧ G'.app (op ⦋0⦌) q = x := by
+  obtain ⟨i⟩ := h
+  obtain ⟨e, he⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom i.hom
+  let v : (Δ[0] : SSet.{v}) ⟶ B := SSet.const q
+  let : Mono v := stdSimplex.isTerminalObj₀.mono_from v
+  have hd : AreHomotopic (v ≫ G) (SSet.const x) := by
+    have h' := (areHomotopic_const_of_isIso e
+      (show IsIso (SSet.HomotopyCategory.homMk e) from he ▸ Iso.isIso_hom i)).comp_left
+        (stdSimplex.δ (0 : Fin 2))
+    rw [SSet.comp_const, stdSimplex.δ_comp_yonedaEquiv_symm, e.tgt_eq,
+      SSet.yonedaEquiv_symm_zero] at h'
+    change AreHomotopic ((SSet.const q : (Δ[0] : SSet.{v}) ⟶ B) ≫ G) (SSet.const x)
+    rw [SSet.const_comp]
+    exact h'
+  obtain ⟨G', hv, hG⟩ := exists_areHomotopic_extension_of_mono v G hd
+  have hv' : (SSet.const (X := (Δ[0] : SSet.{v})) q) ≫ G' = SSet.const x := hv
+  rw [SSet.const_comp] at hv'
+  have heval := congrArg (SSet.yonedaEquiv (X := X)) hv'
+  exact ⟨G', hG, by simpa only [SSet.yonedaEquiv_const] using heval⟩
+
 /-- For the two actual endpoints in the strict comma at W, build the Hom
 test over W using the actual slice projection of the pulled-back target.
 The comparison to the chart retains every endpoint mapping space, and at
-the identity probe the test has source isomorphic to the first endpoint. -/
+the identity probe the test has the first endpoint as its source, so its strict
+fibre models the original fixed-endpoint core. -/
 theorem exists_compactCommaRelativeHomAt
     {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
     (F W : Y _⦋0⦌)
@@ -447,11 +471,15 @@ theorem exists_compactCommaRelativeHomAt
           (pushforward : sliceOver T ⟶ sliceOver W),
           IsProductWithFunctor a P ∧ IsQuasicategoryLeftAdjoint P E ∧
           IsQuasicategoryLeftAdjoint (typedSlicePullback p g) pushforward ∧
-          let test := typedSlicePullback p g ≫ P
           let H := (E ≫ pushforward).app (op ⦋0⦌) b
-          Nonempty (mk (test.app (op ⦋0⦌) (SliceClassification.sliceOne W)) ≅ mk a) ∧
-          let q := arrowsIntoProjection test b
-          ∃ (z : (arrowsInto test b) _⦋0⦌),
+          ∃ test : sliceOver W ⟶ sliceOver T,
+            AreHomotopic (typedSlicePullback p g ≫ P) test ∧
+            test.app (op ⦋0⦌) (SliceClassification.sliceOne W) = a ∧
+            let q := arrowsIntoProjection test b
+            Nonempty (toKanHomotopyCategory.obj
+                (pullback q (SSet.const (X := Δ[0]) (SliceClassification.sliceOne W))) ≅
+              toKanHomotopyCategory.obj (compactCommaFixedEndpointCore F W x y)) ∧
+            ∃ (z : (arrowsInto test b) _⦋0⦌),
             IsFinal (arrowsInto test b) z ∧ q.app (op ⦋0⦌) z = H ∧
             RightFibrationSectionEquivalence
               (rightFibrationSliceRepresentative q (rightFibrations_arrowsIntoProjection test b) z) := by
@@ -480,8 +508,10 @@ theorem exists_compactCommaRelativeHomAt
   let : (compactCommaFixedEndpointCore F W x y).KanComplex := isFibrant_of_fibration i.inv
   have hm : HasSimplicialHomotopyInverse m :=
     hasSimplicialHomotopyInverse_cylinderMap_of_fullyFaithful j (hj₀.comp hk) x y
-  refine ⟨j, hasSimplicialHomotopyInverse_of_iso_square m (i.inv ≫ m) i.hom (𝟙 _)
-    (by simp only [Category.comp_id, Iso.hom_inv_id_assoc]) hm, ?_⟩
+  have hStrict : HasSimplicialHomotopyInverse (i.inv ≫ m) :=
+    hasSimplicialHomotopyInverse_of_iso_square m (i.inv ≫ m) i.hom (𝟙 _)
+      (by simp only [Category.comp_id, Iso.hom_inv_id_assoc]) hm
+  refine ⟨j, hStrict, ?_⟩
   intro a b
   obtain ⟨g, hg⟩ := exists_slicePullbackFunctor (EtaleSliceFibration.isCartesianFibration_targetEval hY)
     (SSet.yonedaEquiv.symm p.edge)
@@ -489,11 +519,27 @@ theorem exists_compactCommaRelativeHomAt
   obtain ⟨P, E, hP, hE⟩ :=
     (isCartesianClosed_of_isInfinityTopos (isInfinityTopos_simplicialOvercategory hY T)).2 a
   refine ⟨g, hg, P, E, pushforward, hP, hE, hRight, ?_⟩
-  intro test H
+  intro H
+  let q₀ := SliceClassification.sliceOne W
   have hFinal := hLeft.isFinal_map (isFinal_overcategoryVertex_id W)
-  refine ⟨productWithFinal_iso hP hFinal, ?_⟩
-  intro q
-  have hAdj := isQuasicategoryLeftAdjoint_comp _ _ _ _ hRight hE
+  obtain ⟨test, htest, htestId⟩ :=
+    exists_test_normalized_at_vertex (typedSlicePullback p g ≫ P) q₀ a (productWithFinal_iso hP hFinal)
+  refine ⟨test, htest, htestId, ?_, ?_⟩
+  · let K := toKanHomotopyCategory
+    let f := arrowsIntoFiberToMap test q₀ b
+    let : IsIso f := isIso_arrowsIntoFiberToMap test q₀ b
+    let e := asIso f ≪≫ eqToIso (congrArg
+      (fun x ↦ LeanFormalizations.Quasicategories.rightMappingSpace x b) htestId)
+    let : (LeanFormalizations.Quasicategories.rightMappingSpace a b).KanComplex :=
+      LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex a b
+    let r := rightMappingSpaceToCylinderFiber a b
+    let : IsIso (K.map r) := (isIso_toKanHomotopyCategory_map_iff_of_kan r).2
+      (hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber a b)
+    let : IsIso (K.map (i.inv ≫ m)) :=
+      (isIso_toKanHomotopyCategory_map_iff_of_kan _).2 hStrict
+    exact ⟨K.mapIso e ≪≫ asIso (K.map r) ≪≫ (asIso (K.map (i.inv ≫ m))).symm⟩
+  let q := arrowsIntoProjection test b
+  have hAdj := (isQuasicategoryLeftAdjoint_comp _ _ _ _ hRight hE).of_areHomotopic_left htest
   obtain ⟨ε, hε⟩ := hAdj.exists_isUniversalArrowTo
   let z : (arrowsInto test b) _⦋0⦌ :=
     arrowsIntoVertex test (SliceClassification.homEdge ε b)
