@@ -237,6 +237,42 @@ example :
     (IsPullback.of_hasPullback pointedSpacesProjection b)
   exact ⟨q, h₀, h₁, ht, ⟨a, ha⟩, walkingValueChange_endpoints_ne⟩
 
+private def twoStepDiagram : (Δ[2] : SSet.{1}) ⟶ spaces.{0} :=
+  SSet.yonedaEquiv.symm (discreteSpaces.app (op ⦋2⦌) (ComposableArrows.mk₂ emptyToUnit
+    (↾fun _ : PUnit ↦ true : (PUnit : Type 0) ⟶ Bool)))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Restrict the actual empty-to-point-to-two-point classifier along its
+long face and then along a degeneracy. The two restriction maps on pointed
+totals compose to the canonical map for the composite operator, and the
+same square restricts the original classified input total. -/
+example :
+    let L := (Δ[0] : SSet.{1})
+    let r : walking ⟶ L := stdSimplex.isTerminalObj₀.from walking
+    let b : (Δ[2] : SSet.{1}) ⟶ functorSimplicialSet L spaces.{0} := curry (snd L Δ[2] ≫ twoStepDiagram)
+    let i := stdSimplex.δ (1 : Fin 3)
+    let j := stdSimplex.σ (0 : Fin 2)
+    let b' := i ≫ b
+    let b'' := j ≫ b'
+    let h := Category.assoc j i b
+    let c := (β_ (Δ[2] : SSet.{1}) walking).hom ≫ uncurry (b ≫ (pre r).app spaces.{0})
+    let p := Limits.pullback.snd pointedSpacesProjection c
+    pointedSpaceColimitReindexingTotalMap r b (j ≫ i) h =
+      pointedSpaceColimitReindexingTotalMap r b' j rfl ≫ pointedSpaceColimitReindexingTotalMap r b i rfl ∧
+    ∃ (a : Limits.pullback pointedSpacesProjection c ⟶ pointedSpaceColimitReindexingTotal r b)
+      (a' : Limits.pullback p ((j ≫ i) ▷ walking) ⟶ pointedSpaceColimitReindexingTotal r b''),
+      a' ≫ pointedSpaceColimitReindexingTotalMap r b (j ≫ i) h =
+        Limits.pullback.fst p ((j ≫ i) ▷ walking) ≫ a ∧
+      IsPullback a' (Limits.pullback.snd p ((j ≫ i) ▷ walking))
+        (Limits.pullback.snd pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b'')))
+        ((Δ[2] : SSet.{1}) ◁ HigherToposTheory.simplicialJoinInl walking (Δ[1] : SSet.{1})) := by
+  intro L r b i j b' b'' h c p
+  obtain ⟨a, _, ha⟩ := exists_pointedSpaceColimitReindexingConeFamily_source r b p
+    (IsPullback.of_hasPullback pointedSpacesProjection c)
+  obtain ⟨a', hComp, hPull⟩ :=
+    exists_pointedSpaceColimitReindexingConeFamily_source_precompose r b (j ≫ i) h p a ha
+  exact ⟨pointedSpaceColimitReindexingTotalMap_comp r b i rfl j rfl, a, a', hComp, hPull⟩
+
 /-- The walking-arrow colimit gives the constant presheaf with that colimit as
 its value. The very same universal cone evaluates on the moving empty-to-point
 diagram, whose two stages are distinct. -/

@@ -20,5 +20,18 @@ example : List Lean.Name := [
   ``exists_pointedSpaceColimitConeFamily_reindex,
   ``exists_pointedSpaceColimitConeFamily_valueChange,
   ``exists_spaceColimitFunctor_laxReindex,
-  ``exists_pointedSpaceColimitConeFamily_shapeValueSquare
+  ``exists_pointedSpaceColimitConeFamily_shapeValueSquare,
+  ``spaceColimitReindexingConeFamily,
+  ``spaceColimitReindexingConeFamily_ends,
+  ``spaceColimitReindexingConeFamily_precompose,
+  ``spaceColimitReindexingConeFamily_apex_precompose,
+  ``pointedSpaceColimitReindexingTotal,
+  ``pointedSpaceColimitReindexingTotalMap,
+  ``pointedSpaceColimitReindexingTotalMap_fst,
+  ``pointedSpaceColimitReindexingTotalMap_snd,
+  ``isPullback_pointedSpaceColimitReindexingTotalMap,
+  ``pointedSpaceColimitReindexingTotalMap_id,
+  ``pointedSpaceColimitReindexingTotalMap_comp,
+  ``exists_pointedSpaceColimitReindexingConeFamily_source,
+  ``exists_pointedSpaceColimitReindexingConeFamily_source_precompose
 ]

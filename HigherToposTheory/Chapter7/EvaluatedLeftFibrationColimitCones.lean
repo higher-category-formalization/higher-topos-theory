@@ -262,6 +262,167 @@ theorem exists_spaceColimitConeFamily_reindex {K L D : SSet.{u + 1}}
     (isColimitDiagram_spaceColimitConeFamily_evalAtVertex _)
   exact exists_joinInterval_of_isColimitDiagram q₀ q₁ h₀ h₁ hcol
 
+/-- Choose the shape comparison on the universal diagram classifier and
+precompose with the supplied family. All parameter simplices then use the
+same comparison. -/
+noncomputable def spaceColimitReindexingConeFamily {K L D : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) :
+    simplicialJoin K (Δ[1] : SSet.{u + 1}) ⟶ functorSimplicialSet D spaces.{u} :=
+  (exists_spaceColimitConeFamily_reindex r (𝟙 (functorSimplicialSet L spaces.{u}))).choose ≫
+    (pre b).app spaces.{u}
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The universal choice restricts to the two given colimit cone families. -/
+theorem spaceColimitReindexingConeFamily_ends {K L D : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) :
+    joinIntervalConeInclusion K 0 ≫ spaceColimitReindexingConeFamily r b =
+      spaceColimitConeFamily (b ≫ (pre r).app spaces.{u}) ∧
+    joinIntervalConeInclusion K 1 ≫ spaceColimitReindexingConeFamily r b =
+      simplicialRightConeFunctor.map r ≫ spaceColimitConeFamily b := by
+  have h := (exists_spaceColimitConeFamily_reindex r (𝟙 (functorSimplicialSet L spaces.{u}))).choose_spec
+  constructor
+  · rw [spaceColimitReindexingConeFamily, ← Category.assoc, h.1,
+      ← spaceColimitConeFamily_precompose, Category.id_comp]
+  · rw [spaceColimitReindexingConeFamily, ← Category.assoc, h.2, Category.assoc,
+      ← spaceColimitConeFamily_precompose, Category.comp_id]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting the chosen shape comparison along any simplicial operator
+gives the chosen comparison on the restricted classifier. -/
+theorem spaceColimitReindexingConeFamily_precompose {K L D D' : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) (i : D' ⟶ D) :
+    spaceColimitReindexingConeFamily r (i ≫ b) = spaceColimitReindexingConeFamily r b ≫ (pre i).app spaces.{u} := by
+  simp only [spaceColimitReindexingConeFamily, pre_map, NatTrans.comp_app, Category.assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The colimit comparison at the apex restricts along every parameter
+map, including the face and degeneracy operators of a site simplex. -/
+theorem spaceColimitReindexingConeFamily_apex_precompose {K L D D' : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) (i : D' ⟶ D) :
+    uncurry (simplicialJoinInr K (Δ[1] : SSet.{u + 1}) ≫ spaceColimitReindexingConeFamily r (i ≫ b)) =
+      (i ▷ (Δ[1] : SSet.{u + 1})) ≫
+        uncurry (simplicialJoinInr K (Δ[1] : SSet.{u + 1}) ≫ spaceColimitReindexingConeFamily r b) := by
+  rw [spaceColimitReindexingConeFamily_precompose, ← Category.assoc, uncurry_pre_app]
+
+/-- The pointed total space of the chosen shape comparison. -/
+noncomputable abbrev pointedSpaceColimitReindexingTotal {K L D : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) : SSet.{u + 1} :=
+  pullback pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem uncurry_spaceColimitReindexingConeFamily_precompose {K L D D' : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) {b' : D' ⟶ functorSimplicialSet L spaces.{u}}
+    (i : D' ⟶ D) (hi : i ≫ b = b') :
+    (i ▷ simplicialJoin K (Δ[1] : SSet.{u + 1})) ≫ uncurry (spaceColimitReindexingConeFamily r b) =
+      uncurry (spaceColimitReindexingConeFamily r b') := by
+  rw [← uncurry_pre_app, ← spaceColimitReindexingConeFamily_precompose, hi]
+
+/-- The canonical map of pointed comparison totals along a restriction
+of the classifier parameter. -/
+noncomputable def pointedSpaceColimitReindexingTotalMap {K L D D' : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) {b' : D' ⟶ functorSimplicialSet L spaces.{u}}
+    (i : D' ⟶ D) (hi : i ≫ b = b') :
+    pointedSpaceColimitReindexingTotal r b' ⟶ pointedSpaceColimitReindexingTotal r b :=
+  pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ (i ▷ simplicialJoin K (Δ[1] : SSet.{u + 1})))
+    (by rw [Category.assoc, uncurry_spaceColimitReindexingConeFamily_precompose r b i hi];
+        exact pullback.condition)
+
+@[reassoc]
+theorem pointedSpaceColimitReindexingTotalMap_fst {K L D D' : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) {b' : D' ⟶ functorSimplicialSet L spaces.{u}}
+    (i : D' ⟶ D) (hi : i ≫ b = b') :
+    pointedSpaceColimitReindexingTotalMap r b i hi ≫ pullback.fst _ _ =
+      pullback.fst pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b')) :=
+  pullback.lift_fst _ _ _
+
+@[reassoc]
+theorem pointedSpaceColimitReindexingTotalMap_snd {K L D D' : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) {b' : D' ⟶ functorSimplicialSet L spaces.{u}}
+    (i : D' ⟶ D) (hi : i ≫ b = b') :
+    pointedSpaceColimitReindexingTotalMap r b i hi ≫ pullback.snd _ _ =
+      pullback.snd pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b')) ≫
+        (i ▷ simplicialJoin K (Δ[1] : SSet.{u + 1})) :=
+  pullback.lift_snd _ _ _
+
+/-- The comparison total is pulled back along the original restriction
+of the classifier parameter. -/
+theorem isPullback_pointedSpaceColimitReindexingTotalMap {K L D D' : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) {b' : D' ⟶ functorSimplicialSet L spaces.{u}}
+    (i : D' ⟶ D) (hi : i ≫ b = b') :
+    IsPullback (pointedSpaceColimitReindexingTotalMap r b i hi)
+      (pullback.snd pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b')))
+      (pullback.snd pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b)))
+      (i ▷ simplicialJoin K (Δ[1] : SSet.{u + 1})) := by
+  refine IsPullback.of_right ?_ (pointedSpaceColimitReindexingTotalMap_snd r b i hi)
+    (IsPullback.of_hasPullback pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b)))
+  rw [pointedSpaceColimitReindexingTotalMap_fst, uncurry_spaceColimitReindexingConeFamily_precompose r b i hi]
+  exact IsPullback.of_hasPullback _ _
+
+/-- The pointed total map on an identity parameter is the identity. -/
+theorem pointedSpaceColimitReindexingTotalMap_id {K L D : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) :
+    pointedSpaceColimitReindexingTotalMap r b (𝟙 D) (Category.id_comp b) = 𝟙 _ := by
+  apply pullback.hom_ext
+  · rw [pointedSpaceColimitReindexingTotalMap_fst, Category.id_comp]
+  · rw [pointedSpaceColimitReindexingTotalMap_snd, Category.id_comp, id_whiskerRight, Category.comp_id]
+
+/-- The pointed total map for successive parameter restrictions is their
+composite on the same chosen comparison. -/
+theorem pointedSpaceColimitReindexingTotalMap_comp {K L D D' D'' : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) {b' : D' ⟶ functorSimplicialSet L spaces.{u}}
+    {b'' : D'' ⟶ functorSimplicialSet L spaces.{u}}
+    (i : D' ⟶ D) (hi : i ≫ b = b') (j : D'' ⟶ D') (hj : j ≫ b' = b'') :
+    pointedSpaceColimitReindexingTotalMap r b (j ≫ i) ((Category.assoc _ _ _).trans
+      ((congrArg (j ≫ ·) hi).trans hj)) =
+      pointedSpaceColimitReindexingTotalMap r b' j hj ≫ pointedSpaceColimitReindexingTotalMap r b i hi := by
+  apply pullback.hom_ext
+  · simp only [Category.assoc, pointedSpaceColimitReindexingTotalMap_fst]
+  · simp only [Category.assoc, pointedSpaceColimitReindexingTotalMap_snd,
+      pointedSpaceColimitReindexingTotalMap_snd_assoc, comp_whiskerRight]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting the given input total and its comparison along a parameter
+map yields the corresponding square for the restricted chosen cone. The
+map of input totals commutes with the canonical map of comparison totals. -/
+theorem exists_pointedSpaceColimitReindexingConeFamily_source_precompose
+    {K L D D' E : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L]
+    (r : K ⟶ L) (b : D ⟶ functorSimplicialSet L spaces.{u}) {b' : D' ⟶ functorSimplicialSet L spaces.{u}}
+    (i : D' ⟶ D) (hi : i ≫ b = b') (p : E ⟶ D ⊗ K) (a : E ⟶ pointedSpaceColimitReindexingTotal r b)
+    (ha : IsPullback a p (pullback.snd pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b)))
+      (D ◁ simplicialJoinInl K (Δ[1] : SSet.{u + 1}))) :
+    ∃ a' : pullback p (i ▷ K) ⟶ pointedSpaceColimitReindexingTotal r b',
+      a' ≫ pointedSpaceColimitReindexingTotalMap r b i hi = pullback.fst p (i ▷ K) ≫ a ∧
+      IsPullback a' (pullback.snd p (i ▷ K))
+        (pullback.snd pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b')))
+        (D' ◁ simplicialJoinInl K (Δ[1] : SSet.{u + 1})) := by
+  let k := simplicialJoinInl K (Δ[1] : SSet.{u + 1})
+  have hl := IsPullback.of_hasPullback p (i ▷ K)
+  have hr := isPullback_pointedSpaceColimitReindexingTotalMap r b i hi
+  have hw : (pullback.fst p (i ▷ K) ≫ a) ≫
+      pullback.snd pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b)) =
+        (pullback.snd p (i ▷ K) ≫ (D' ◁ k)) ≫ (i ▷ simplicialJoin K (Δ[1] : SSet.{u + 1})) := by
+    rw [Category.assoc, ha.w, ← Category.assoc, hl.w, Category.assoc, ← whisker_exchange, Category.assoc]
+  let a' := hr.lift (pullback.fst p (i ▷ K) ≫ a) (pullback.snd p (i ▷ K) ≫ (D' ◁ k)) hw
+  have hF : a' ≫ pointedSpaceColimitReindexingTotalMap r b i hi = pullback.fst p (i ▷ K) ≫ a :=
+    hr.lift_fst _ _ _
+  have hS : a' ≫ pullback.snd pointedSpacesProjection (uncurry (spaceColimitReindexingConeFamily r b')) =
+      pullback.snd p (i ▷ K) ≫ (D' ◁ k) := hr.lift_snd _ _ _
+  refine ⟨a', hF, IsPullback.of_right ?_ hS hr⟩
+  rw [hF, whisker_exchange]
+  exact hl.paste_horiz ha
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem spaceColimitConeFamily_tip {K D : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
     (b : D ⟶ functorSimplicialSet K spaces.{u}) :
@@ -304,15 +465,48 @@ theorem exists_spaceColimitFunctor_reindex {K L D : SSet.{u + 1}}
         (functionSpaceVertexEquiv D spaces.{u} (b ≫ (pre r).app spaces.{u} ≫ spaceColimitFunctor K)) ∧
       stdSimplex.δ (0 : Fin 2) ≫ a = SSet.const
         (functionSpaceVertexEquiv D spaces.{u} (b ≫ spaceColimitFunctor L)) := by
-  obtain ⟨q, h₀, h₁⟩ := exists_spaceColimitConeFamily_reindex r b
+  let q := spaceColimitReindexingConeFamily r b
+  obtain ⟨h₀, h₁⟩ := spaceColimitReindexingConeFamily_ends r b
   have hEnd₀ : stdSimplex.δ (1 : Fin 2) ≫ simplicialJoinInr K Δ[1] =
       simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 0 := joinIntervalConeInclusion_tip K 0
   have hEnd₁ : stdSimplex.δ (0 : Fin 2) ≫ simplicialJoinInr K Δ[1] =
       simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 1 := joinIntervalConeInclusion_tip K 1
   refine ⟨simplicialJoinInr K Δ[1] ≫ q, ?_, ?_⟩
-  · rw [← Category.assoc, hEnd₀, Category.assoc, h₀, spaceColimitConeFamily_tip, Category.assoc]
-  · rw [← Category.assoc, hEnd₁, Category.assoc, h₁, ← Category.assoc, simplicialRightConePoint_map,
+  · rw [← Category.assoc, hEnd₀, Category.assoc, show joinIntervalConeInclusion K 0 ≫ q = _ from h₀,
+      spaceColimitConeFamily_tip, Category.assoc]
+  · rw [← Category.assoc, hEnd₁, Category.assoc, show joinIntervalConeInclusion K 1 ≫ q = _ from h₁,
+      ← Category.assoc, simplicialRightConePoint_map,
       spaceColimitConeFamily_tip]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The original pointed total is a pullback of the comparison chosen on
+the universal classifier. -/
+theorem exists_pointedSpaceColimitReindexingConeFamily_source {K L D E : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] [FunctorToTypes.Small.{u} L] (r : K ⟶ L)
+    (b : D ⟶ functorSimplicialSet L spaces.{u}) (p : E ⟶ D ⊗ K)
+    {g : E ⟶ simplicialUndercategory (onePointSpaceVertex.{u})}
+    (h : IsPullback g p pointedSpacesProjection ((β_ D K).hom ≫ uncurry (b ≫ (pre r).app spaces.{u}))) :
+    let q := spaceColimitReindexingConeFamily r b
+    ∃ a : E ⟶ pullback pointedSpacesProjection (uncurry q),
+      a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g ∧
+      IsPullback a p (pullback.snd pointedSpacesProjection (uncurry q))
+        (D ◁ simplicialJoinInl K (Δ[1] : SSet.{u + 1})) := by
+  intro q
+  have h₀ : joinIntervalConeInclusion K 0 ≫ q = spaceColimitConeFamily (b ≫ (pre r).app spaces.{u}) :=
+    (spaceColimitReindexingConeFamily_ends r b).1
+  let i := D ◁ simplicialJoinInl K (Δ[1] : SSet.{u + 1})
+  have hb : i ≫ uncurry q = (β_ D K).hom ≫ uncurry (b ≫ (pre r).app spaces.{u}) := by
+    change (D ◁ simplicialJoinInl K Δ[1]) ≫ uncurry q = _
+    rw [← uncurry_natural_left, ← joinIntervalConeInclusion_base K 0, Category.assoc, h₀]
+    exact uncurry_spaceColimitConeFamily_restriction _
+  let a := pullback.lift g (p ≫ i) (by rw [Category.assoc, hb]; exact h.w)
+  have ha : a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g := pullback.lift_fst _ _ _
+  have hApex : IsPullback (a ≫ pullback.fst pointedSpacesProjection (uncurry q)) p
+      pointedSpacesProjection (i ≫ uncurry q) := by
+    rw [ha, hb]
+    exact h
+  exact ⟨a, ha, IsPullback.of_right hApex (pullback.lift_snd _ _ _)
+    (IsPullback.of_hasPullback pointedSpacesProjection (uncurry q))⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The comparison across a change of shape retains the original total
@@ -330,20 +524,8 @@ theorem exists_pointedSpaceColimitConeFamily_reindex {K L D E : SSet.{u + 1}}
         a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g ∧
         IsPullback a p (pullback.snd pointedSpacesProjection (uncurry q))
           (D ◁ simplicialJoinInl K (Δ[1] : SSet.{u + 1})) := by
-  obtain ⟨q, h₀, h₁⟩ := exists_spaceColimitConeFamily_reindex r b
-  let i := D ◁ simplicialJoinInl K (Δ[1] : SSet.{u + 1})
-  have hb : i ≫ uncurry q = (β_ D K).hom ≫ uncurry (b ≫ (pre r).app spaces.{u}) := by
-    change (D ◁ simplicialJoinInl K Δ[1]) ≫ uncurry q = _
-    rw [← uncurry_natural_left, ← joinIntervalConeInclusion_base K 0, Category.assoc, h₀]
-    exact uncurry_spaceColimitConeFamily_restriction _
-  let a := pullback.lift g (p ≫ i) (by rw [Category.assoc, hb]; exact h.w)
-  have ha : a ≫ pullback.fst pointedSpacesProjection (uncurry q) = g := pullback.lift_fst _ _ _
-  have hApex : IsPullback (a ≫ pullback.fst pointedSpacesProjection (uncurry q)) p
-      pointedSpacesProjection (i ≫ uncurry q) := by
-    rw [ha, hb]
-    exact h
-  exact ⟨q, h₀, h₁, a, ha, IsPullback.of_right hApex (pullback.lift_snd _ _ _)
-    (IsPullback.of_hasPullback pointedSpacesProjection (uncurry q))⟩
+  obtain ⟨h₀, h₁⟩ := spaceColimitReindexingConeFamily_ends r b
+  exact ⟨spaceColimitReindexingConeFamily r b, h₀, h₁, exists_pointedSpaceColimitReindexingConeFamily_source r b p h⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A value change of diagrams over the whole parameter induces the actual
