@@ -1065,6 +1065,160 @@ theorem exists_compactCommaExternalToIndexedCoconeSpan {Y : SSet.{u + 1}} [Y.Qua
   rwa [indexedArrowPointCommaEval_arrowEndpoint_zero] at h
 
 
+/-! ### The fixed-target slice at a generalized base diagram -/
+
+private theorem isPullback_sectionPostcompose_fst {B X X' Y : SSet.{u}}
+    (p : X ⟶ Y) (q : X' ⟶ Y) (f : X ⟶ X') (hf : f ≫ q = p) (b : B ⟶ Y) :
+    IsPullback (pullback.fst ((ihom B).map p) (functionSpaceDiagramPoint b))
+      (sectionSpacePostcompose p q f hf b) ((ihom B).map f)
+      (pullback.fst ((ihom B).map q) (functionSpaceDiagramPoint b)) := by
+  apply IsPullback.of_bot
+  · rw [show sectionSpacePostcompose p q f hf b ≫ pullback.snd ((ihom B).map q)
+          (functionSpaceDiagramPoint b) = pullback.snd _ _ from pullback.lift_snd _ _ _,
+        ← Functor.map_comp, hf]
+    exact IsPullback.of_hasPullback _ _
+  · exact (pullback.lift_fst _ _ _).symm
+  · exact IsPullback.of_hasPullback _ _
+
+private theorem isPullback_sectionPostcompose {B W X X' Z S : SSet.{u}}
+    {e : W ⟶ X} {a : W ⟶ X'} {f : X ⟶ Z} {g : X' ⟶ Z}
+    (h : IsPullback e a f g) (p : Z ⟶ S) (b : B ⟶ S) :
+    let w := e ≫ f ≫ p
+    IsPullback (sectionSpacePostcompose w (f ≫ p) e rfl b)
+      (sectionSpacePostcompose w (g ≫ p) a
+        (by rw [← Category.assoc, ← h.w, Category.assoc]) b)
+      (sectionSpacePostcompose (f ≫ p) p f rfl b)
+      (sectionSpacePostcompose (g ≫ p) p g rfl b) := by
+  dsimp only
+  have ha : a ≫ g ≫ p = e ≫ f ≫ p := by rw [← Category.assoc, ← h.w, Category.assoc]
+  let w := e ≫ f ≫ p
+  let m := fun {V : SSet.{u}} (t : V ⟶ S) ↦
+    pullback.fst ((ihom B).map t) (functionSpaceDiagramPoint b)
+  let E := sectionSpacePostcompose w (f ≫ p) e rfl b
+  let A := sectionSpacePostcompose w (g ≫ p) a ha b
+  let F := sectionSpacePostcompose (f ≫ p) p f rfl b
+  let G := sectionSpacePostcompose (g ≫ p) p g rfl b
+  change IsPullback E A F G
+  have hE : IsPullback E (m w) (m (f ≫ p)) ((ihom B).map e) :=
+    (isPullback_sectionPostcompose_fst w _ e rfl b).flip
+  have hA : A ≫ m (g ≫ p) = m w ≫ (ihom B).map a := pullback.lift_fst _ _ _
+  have hF : F ≫ m p = m (f ≫ p) ≫ (ihom B).map f := pullback.lift_fst _ _ _
+  apply IsPullback.of_bot (by rw [hA, hF]; exact hE.paste_vert ((ihom B).map_isPullback h))
+  · apply pullback.hom_ext
+    · simp only [Category.assoc, F, G, A, E, sectionSpacePostcompose,
+        pullback.lift_fst, pullback.lift_fst_assoc, ← Functor.map_comp, h.w]
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  · exact (isPullback_sectionPostcompose_fst (g ≫ p) p g rfl b).flip
+
+/-- Forget the arrow to the fixed object, keeping the based compact family on the
+whole probe diagram. -/
+def compactCommaSectionProjection {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) : sectionSpace (compactArrowPointCommaBase Y F) b ⟶
+      sectionSpace (arrowClassTarget (etaleLocallyConstantCompactArrows Y)) b :=
+  sectionSpacePostcompose _ _ (compactArrowPointCommaArrow Y F) rfl b
+
+/-- The section category of the compact families, mapped into all families with the
+same target diagram. -/
+def compactSectionInclusion {Y B : SSet.{u + 1}} [Y.Quasicategory] (b : B ⟶ Y) :
+    sectionSpace (arrowClassTarget (etaleLocallyConstantCompactArrows Y)) b ⟶
+      sectionSpace (arrowEndpoint Y 1) b :=
+  sectionSpacePostcompose _ _ (arrowClassFullSubcategory (etaleLocallyConstantCompactArrows Y)).ι rfl b
+
+/-- The sectionwise slice of the compact families over the restriction of the chosen
+product section. Its right-fibration coordinate is the actual arrow to that section. -/
+def compactSectionsOverProduct {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y) : SSet.{u + 1} :=
+  let s := SSet.yonedaEquiv (sectionOverPoint (arrowEndpoint Y 1) b (b ≫ σ ≫ arrowPointCommaEval F)
+    (by rw [Category.assoc, Category.assoc σ, show arrowPointCommaEval F ≫ arrowEndpoint Y 1 =
+      arrowPointCommaBase F from rfl, hσ, Category.comp_id]))
+  pullback (compactSectionInclusion b) (sliceProj s)
+
+/-- The projection that retains the same compact family in the based slice. -/
+def compactSectionsOverProductProjection {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y) : compactSectionsOverProduct F b σ hσ ⟶
+      sectionSpace (arrowClassTarget (etaleLocallyConstantCompactArrows Y)) b := by
+  unfold compactSectionsOverProduct
+  exact pullback.fst _ _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Over any base probe, the literal fixed-target compact comma and the restriction
+of the slice over the chosen product section have a comparison over the compact
+families. The base probe and the fixed arrow to `F` are retained in the construction. -/
+theorem exists_compactCommaSectionComparison {Y B : SSet.{u + 1}} [Y.Quasicategory]
+    (F : Y _⦋0⦌) (b : B ⟶ Y) (σ : Y ⟶ arrowPointComma F)
+    (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y)
+    (hFinal : ∀ U, IsFiberFinal (arrowPointCommaBase F) (σ.app (op ⦋0⦌) U)) :
+    ∃ (M : SSet.{u + 1}) (l : M ⟶ sectionSpace (compactArrowPointCommaBase Y F) b)
+      (r : M ⟶ compactSectionsOverProduct F b σ hσ),
+      trivialKanFibrations l ∧ trivialKanFibrations r ∧
+      l ≫ compactCommaSectionProjection F b = r ≫ compactSectionsOverProductProjection F b σ hσ := by
+  let L := etaleLocallyConstantCompactArrows Y
+  let i := (arrowClassFullSubcategory L).ι
+  let d := arrowEndpoint Y 0
+  let t := arrowEndpoint Y 1
+  let p := arrowPointCommaBase F
+  let q := arrowPointCommaEval F
+  let e : compactArrowPointComma Y F ⟶ arrowPointComma F :=
+    pullback.lift (compactArrowPointCommaEval Y F) (compactArrowPointCommaSlice Y F)
+      (by simp only [indexedArrowPointCommaEval_arrowEndpoint_zero])
+  have heq : e ≫ q = compactArrowPointCommaEval Y F := pullback.lift_fst _ _ _
+  have hes : e ≫ arrowPointCommaSlice F = compactArrowPointCommaSlice Y F :=
+    pullback.lift_snd _ _ _
+  have hp : IsPullback (compactArrowPointCommaArrow Y F) e i q :=
+    IsPullback.of_bot (v₂₁ := arrowPointCommaSlice F) (v₂₂ := d)
+      (by rw [hes]; exact IsPullback.of_hasPullback (i ≫ d) (sliceProj F))
+      heq.symm (IsPullback.of_hasPullback d (sliceProj F))
+  let k := sectionSpacePostcompose p t q rfl b
+  let j := sectionSpacePostcompose (compactArrowPointCommaBase Y F) p e
+    (by change e ≫ q ≫ t = _; rw [← Category.assoc, heq]; rfl) b
+  let I := compactSectionInclusion b
+  have hpb : IsPullback (compactCommaSectionProjection F b) j I k :=
+    isPullback_sectionPostcompose hp t b
+  have hk : IsRightFibration k := (isRightFibration_iff_rightFibrations _).2
+    (LeanFormalizations.Quasicategories.rightFibrations.of_isPullback
+      (isPullback_sectionPostcompose_fst p t q rfl b)
+      (rightFibrations_ihom_map B ((isRightFibration_iff_rightFibrations _).1
+        (isRightFibration_arrowPointCommaEval F))))
+  let a := b ≫ σ
+  have ha : a ≫ p = b := by rw [Category.assoc, hσ, Category.comp_id]
+  let uPt := sectionOverPoint p b a ha
+  let w := SSet.yonedaEquiv uPt
+  have hw : IsFinal _ w := isFinal_sectionOverPoint (isCocartesianFibration_arrowPointCommaBase F)
+    b a ha (fun x ↦ hFinal (b.app (op ⦋0⦌) x))
+  let zPt := sectionOverPoint t b (b ≫ σ ≫ q) (by rw [Category.assoc, Category.assoc σ,
+    show q ≫ t = p from rfl, hσ, Category.comp_id])
+  let z := SSet.yonedaEquiv zPt
+  have hz : k.app (op ⦋0⦌) w = z := by
+    change SSet.yonedaEquiv (uPt ≫ k) = SSet.yonedaEquiv zPt
+    congr 1
+    apply pullback.hom_ext
+    · rw [Category.assoc, show k ≫ pullback.fst ((ihom B).map t) (functionSpaceDiagramPoint b) =
+          pullback.fst ((ihom B).map p) (functionSpaceDiagramPoint b) ≫ (ihom B).map q
+          from pullback.lift_fst _ _ _,
+        ← Category.assoc, show uPt ≫ pullback.fst ((ihom B).map p) (functionSpaceDiagramPoint b) =
+          functionSpaceDiagramPoint a from pullback.lift_fst _ _ _,
+        show zPt ≫ pullback.fst ((ihom B).map t) (functionSpaceDiagramPoint b) =
+          functionSpaceDiagramPoint (b ≫ σ ≫ q) from pullback.lift_fst _ _ _,
+        diagramPoint_postcomp, Category.assoc]
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  let l₀ := sliceProj w
+  let r₀ := RelativeHomotopyBoundary.pointSliceMapTo k hz
+  have hr₀ : r₀ ≫ sliceProj z = l₀ ≫ k := RelativeHomotopyBoundary.pointSliceMapTo_projection k hz
+  obtain ⟨l, hl, hlI⟩ := exists_trivialKanFibration_pullback_comp I l₀ k
+    ((isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection w).1 hw)
+  obtain ⟨r, hr, hrI⟩ := exists_trivialKanFibration_pullback_comp I r₀ (sliceProj z)
+    (RelativeHomotopyBoundary.pointSliceMapTo_trivialKanFibrations hk hz)
+  let adjust := pullback.congrHom (f₁ := I) rfl hr₀.symm
+  refine ⟨_, l ≫ hpb.isoPullback.inv, adjust.hom ≫ r, ?_, ?_, ?_⟩
+  · exact trivialKanFibrations.comp_mem _ _ hl (trivialKanFibrations.of_isIso _)
+  · exact trivialKanFibrations.comp_mem _ _ (trivialKanFibrations.of_isIso _) hr
+  · change (l ≫ hpb.isoPullback.inv) ≫ compactCommaSectionProjection F b =
+        (adjust.hom ≫ r) ≫ pullback.fst I (sliceProj z)
+    rw [Category.assoc, Category.assoc, hpb.isoPullback_inv_fst, hlI, hrI]
+    simp [adjust, pullback.congrHom_hom]
+
 /-! An internal compact presentation further requires internal smallness and
 internal filteredness of the compact diagram. The external colimit and the
 section comparison above establish the cocone comparison on the literal total

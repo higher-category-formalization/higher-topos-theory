@@ -46,5 +46,10 @@ example : List Lean.Name := [
   ``exists_coherentTargetTestSection,
   ``indexedArrowCoconeSpace,
   ``exists_externalToIndexedCoconeSpan,
-  ``exists_compactCommaExternalToIndexedCoconeSpan
+  ``exists_compactCommaExternalToIndexedCoconeSpan,
+  ``compactCommaSectionProjection,
+  ``compactSectionInclusion,
+  ``compactSectionsOverProduct,
+  ``compactSectionsOverProductProjection,
+  ``exists_compactCommaSectionComparison
 ]

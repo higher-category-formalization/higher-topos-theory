@@ -4,6 +4,8 @@ public import HigherToposTheory.Chapter7.CompactArrowPointComma
 
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter1.SpacesComponents
+import HigherToposTheory.Chapter2.CartesianFiberSequences
+import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
 import HigherToposTheory.Chapter6.EtaleSliceFibration
 import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
@@ -24,7 +26,8 @@ public section
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory.ProperGeometricMorphisms
 open HigherToposTheory.SliceClassification (sliceOver sliceProj)
-open LeanFormalizations.Quasicategories (arrowEndpoint)
+open HigherToposTheory.PointwiseKanExtension (strictSectionVertexEquiv)
+open LeanFormalizations.Quasicategories (arrowEndpoint sectionSpace)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
@@ -162,6 +165,38 @@ theorem moving_source_colimit :
   change SSet.yonedaEquiv (y ≫ (simplicialRightConeDiagram.app (compactArrowPointComma Y F) ≫ c)) = A
   rw [hd, ← Category.assoc, y_slice, SSet.const_comp,
     simplicialOvercategoryProjection_overcategoryVertex, SSet.yonedaEquiv_const]
+
+/-- The moving Cartesian arrow has a representative in the section comparison over
+its actual nonconstant base edge. The compact family is the same on both sides. -/
+theorem moving_section_comparison :
+    ∃ (σ : Y ⟶ arrowPointComma F) (hσ : σ ≫ arrowPointCommaBase F = 𝟙 Y)
+      (M : SSet.{1}) (l : M ⟶ sectionSpace (compactArrowPointCommaBase Y F) baseChange)
+      (r : M ⟶ compactSectionsOverProduct F baseChange σ hσ) (m : M _⦋0⦌),
+      let e := (strictSectionVertexEquiv (compactArrowPointCommaBase Y F) baseChange
+        (l.app (op ⦋0⦌) m)).val
+      IsCartesianEdge (compactArrowPointCommaBase Y F) e ∧
+      (compactArrowPointCommaSource Y F).app (op ⦋0⦌)
+        (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ e)) ≠ A ∧
+      stdSimplex.δ (0 : Fin 2) ≫ e ≫ compactArrowPointCommaSlice Y F =
+        SSet.const (overcategoryVertex testArrow) ∧
+      (l ≫ compactCommaSectionProjection F baseChange).app (op ⦋0⦌) m =
+        (r ≫ compactSectionsOverProductProjection F baseChange σ hσ).app (op ⦋0⦌) m := by
+  obtain ⟨e, _, hb, he, _, hSource, hSlice⟩ := moving_cartesian_transport
+  obtain ⟨σ, hf, hσ, _⟩ := exists_coherentTargetTestSection isInfinityTopos_spaces F
+  have hσ' : σ ≫ arrowPointCommaBase F = 𝟙 Y := (Category.assoc _ _ _).symm.trans hσ
+  obtain ⟨M, l, r, hl, _, h⟩ := exists_compactCommaSectionComparison F baseChange σ hσ' hf
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations hl
+  let E := strictSectionVertexEquiv (compactArrowPointCommaBase Y F) baseChange
+  let w := E.symm ⟨e, hb⟩
+  let m := s.app (op ⦋0⦌) w
+  have hm : l.app (op ⦋0⦌) m = w :=
+    ConcreteCategory.congr_hom (congr_app hs (op ⦋0⦌)) w
+  refine ⟨σ, hσ', M, l, r, m, ?_⟩
+  have hE : (E (l.app (op ⦋0⦌) m)).val = e := by
+    rw [hm, show E w = ⟨e, hb⟩ from E.apply_symm_apply _]
+  dsimp only
+  rw [hE]
+  exact ⟨he, hSource, hSlice, ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) m⟩
 
 end
 
