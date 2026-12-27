@@ -109,5 +109,78 @@ theorem relativeDiagramCoreDiagonalEvaluation_comp {E B : SSet.{u}} {q : E ⟶ B
   intro x
   exact relativeDiagramCoreDiagonalEvaluation_comp_app hq n.unop x
 
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_diagonalSimplex_of_grid {E B : SSet.{u}} {q : E ⟶ B}
+    (hq : IsCartesianFibration q) {n : ℕ} {b : Δ[n] ⟶ B}
+    (g : (Δ[n] : SSet.{u}) ⊗ Δ[n] ⟶ E) (hg : g ≫ q = snd _ _ ≫ b)
+    (hc : ∀ (a : (Δ[1] : SSet.{u}) ⟶ Δ[n]) (k : (Δ[n] : SSet.{u}) _⦋0⦌),
+      IsCartesianEdge q (lift (SSet.const k) a ≫ g)) :
+    ∃ x : (relativeDiagramCore q (Δ[n] : SSet.{u})) _⦋n⦌,
+      (relativeDiagramCoreDiagonalEvaluation hq).app (op ⦋n⦌) x =
+        SSet.yonedaEquiv (lift (𝟙 _) (𝟙 _) ≫ g) := by
+  let K : SSet.{u} := Δ[n]
+  have hp : curry g ≫ (ihom K).map q = b ≫ curry (snd K B) := by
+    apply uncurry_injective
+    rw [uncurry_natural_right, uncurry_curry, uncurry_natural_left, uncurry_curry,
+      whiskerLeft_snd]
+    exact hg
+  let l : K ⟶ leftFibrationCotensor q K := pullback.lift (curry g) b hp
+  have hl : l ≫ relativeDiagramForgetBase q K = curry g := pullback.lift_fst _ _ _
+  let a := SSet.yonedaEquiv l
+  have ha : a ∈ (cartesianEdgeSubcomplex (leftFibrationCotensorProjection q K)).obj (op ⦋n⦌) := by
+    apply (mem_cartesianEdgeSubcomplex_iff a).2
+    intro e
+    rw [Equiv.symm_apply_apply]
+    apply (isCartesianEdge_relativeDiagrams_iff hq K _).2
+    intro k
+    rw [Category.assoc, reassoc_of% hl, comp_evalAtVertex, uncurry_curry]
+    rw [← Category.assoc, comp_lift, SSet.comp_const, Category.comp_id]
+    exact hc e k
+  let x : (relativeDiagramCore q K) _⦋n⦌ := ⟨a, ha⟩
+  refine ⟨x, ?_⟩
+  let y : ((ihom K).obj E).obj (op ⦋n⦌) :=
+    ((relativeDiagramCoreToCotensor hq).app (op ⦋n⦌)).app (op ⦋n⦌) x
+  have hy : SSet.yonedaEquiv.symm y = curry g := by
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, ← hl, SSet.yonedaEquiv_comp]
+    rfl
+  let i := stdSimplex.objEquiv.symm (𝟙 ⦋n⦌)
+  change (uncurry (SSet.yonedaEquiv.symm y)).app (op ⦋n⦌) (i, i) = _
+  rw [hy, uncurry_curry]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- An edge over a constant base vertex is recovered by varying the diagram coordinate of
+the grid, with constant Cartesian edges in the base coordinate. -/
+theorem exists_diagonalEdge_of_verticalEdge {E B : SSet.{u}} {q : E ⟶ B}
+    (hq : IsCartesianFibration q) (e : Δ[1] ⟶ E) {b : B _⦋0⦌}
+    (he : e ≫ q = SSet.const b) :
+    ∃ x : (relativeDiagramCore q (Δ[1] : SSet.{u})) _⦋1⦌,
+      (relativeDiagramCoreDiagonalEvaluation hq).app (op ⦋1⦌) x = SSet.yonedaEquiv e := by
+  let K : SSet.{u} := Δ[1]
+  obtain ⟨x, hx⟩ := exists_diagonalSimplex_of_grid hq (b := SSet.const b) (fst K K ≫ e)
+    (by rw [Category.assoc, he, SSet.comp_const, SSet.comp_const]) (by
+      intro a k
+      rw [lift_fst_assoc, SSet.const_comp]
+      exact hq.isCartesianEdge_const _)
+  exact ⟨x, hx⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A Cartesian edge is recovered by varying the base coordinate of the grid, with constant
+diagrams along the diagram coordinate. -/
+theorem exists_diagonalEdge_of_cartesianEdge {E B : SSet.{u}} {q : E ⟶ B}
+    (hq : IsCartesianFibration q) (e : Δ[1] ⟶ E) (he : IsCartesianEdge q e) :
+    ∃ x : (relativeDiagramCore q (Δ[1] : SSet.{u})) _⦋1⦌,
+      (relativeDiagramCoreDiagonalEvaluation hq).app (op ⦋1⦌) x = SSet.yonedaEquiv e := by
+  let K : SSet.{u} := Δ[1]
+  obtain ⟨x, hx⟩ := exists_diagonalSimplex_of_grid hq (b := e ≫ q) (snd K K ≫ e)
+    (Category.assoc _ _ _) (by
+      intro a k
+      rw [lift_snd_assoc]
+      rcases stdSimplex_one_edge_cases a with ha | rfl
+      · exact hq.isCartesianEdge_comp_of_apply_eq a ha e
+      · simpa only [Category.id_comp] using he)
+  exact ⟨x, hx⟩
+
 end
 end HigherToposTheory
