@@ -4,6 +4,7 @@ import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter7.InternalLeftFibrationConstantProduct
 import HigherToposTheory.Chapter7.SheafLimits
+import HigherToposTheory.Chapter7.SkyscraperSheaves
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory Opposite SSet
 open HigherToposTheory HigherToposTheory.InternalLeftFibration
@@ -78,3 +79,78 @@ example :
     P.toSlice.app (op ⦋0⦌) (moving.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) at h
   rw [h]
   exact P.isPullbackSquare_comparison admitsFiniteColimits_op_spaces _ _
+
+private abbrev Shape := (simplexCategoryNerve.{1}).op
+private abbrev SmallWalking := (Δ[1] : SSet.{0})
+
+private noncomputable def simplexDiagram : Shape ⟶ spaces.{0} :=
+  (nerveOpIso (AsSmall.{1} SimplexCategory)).inv ≫
+    discreteSpacesDiagram (AsSmall.down.op ⋙ SmallWalking)
+
+private def degreeVertex (n : ℕ) : Shape _⦋0⦌ :=
+  SSet.opObjEquiv.symm (nerveVertex (AsSmall.up.obj ⦋n⦌))
+
+private theorem simplexDiagram_degree (n : ℕ) :
+    simplexDiagram.app (op ⦋0⦌) (degreeVertex n) =
+      spaces.ofKan (discreteKan (SmallWalking.obj (op ⦋n⦌))) := by
+  change (discreteSpacesDiagram (AsSmall.down.op ⋙ SmallWalking)).app (op ⦋0⦌)
+    ((nerveOpIso (AsSmall.{1} SimplexCategory)).inv.app (op ⦋0⦌) (degreeVertex n)) = _
+  refine (congrArg ((discreteSpacesDiagram (AsSmall.down.op ⋙ SmallWalking)).app (op ⦋0⦌))
+    (nerveOpIso_inv_app (AsSmall.{1} SimplexCategory) (n := 0) _)).trans ?_
+  have h : reverseNerveChain (AsSmall.{1} SimplexCategory) (nerveVertex (AsSmall.up.obj ⦋n⦌)) =
+      nerveVertex (op (AsSmall.up.obj ⦋n⦌)) := ComposableArrows.ext₀ rfl
+  rw [h, discreteSpacesDiagram_vertex]
+  rfl
+
+private theorem simplexDiagram_degrees_ne :
+    simplexDiagram.app (op ⦋0⦌) (degreeVertex 0) ≠ simplexDiagram.app (op ⦋0⦌) (degreeVertex 1) := by
+  rw [simplexDiagram_degree, simplexDiagram_degree]
+  intro h
+  have hTypes := congrArg (fun x : spaces.{0} _⦋0⦌ ↦ (spaces.vertexEquiv x).obj _⦋0⦌) h
+  change SmallWalking _⦋0⦌ = SmallWalking _⦋1⦌ at hTypes
+  let f : Fin 3 → SmallWalking _⦋1⦌ :=
+    ![stdSimplex.objEquiv.symm (SimplexCategory.const ⦋1⦌ ⦋1⦌ 0),
+      stdSimplex.objEquiv.symm (𝟙 ⦋1⦌),
+      stdSimplex.objEquiv.symm (SimplexCategory.const ⦋1⦌ ⦋1⦌ 1)]
+  have hf : Function.Injective f := by
+    intro i j hij
+    have h₀ := congrArg (fun z ↦ (stdSimplex.objEquiv z).toOrderHom 0) hij
+    have h₁ := congrArg (fun z ↦ (stdSimplex.objEquiv z).toOrderHom 1) hij
+    fin_cases i <;> fin_cases j <;> simp [f, Equiv.apply_symm_apply] at h₀ h₁ ⊢
+  let g : Fin 3 → Fin 2 := fun i ↦ stdSimplex.obj₀Equiv (cast hTypes.symm (f i))
+  have hg : Function.Injective g :=
+    stdSimplex.obj₀Equiv.injective.comp ((Equiv.cast hTypes.symm).injective.comp hf)
+  simpa using Fintype.card_le_of_injective g hg
+
+/-! On the simplicial object of discrete spaces associated with the walking arrow, the selected
+diagonal gives the actual products in degrees zero and one. Their second feet distinguish the
+two degrees, and the cone points are the evaluations of the same internal left fibration. -/
+example :
+    let I := functionSpaceVertexEquiv Shape spaces.{0} simplexDiagram
+    let x := spaces.ofKan (discreteKan (Fin 1))
+    let P := constantProductFamily admitsFiniteColimits_op_spaces I
+    let a := (constantProductDiagonal admitsFiniteColimits_op_spaces I).app (op ⦋0⦌) x
+    let q (n : ℕ) := P.degreeProduct x (degreeVertex n)
+    IsPullbackSquare (comparisonSquare I a.val (initialVertex 1)) ∧
+    (∀ n, IsLimitDiagram (q n) ∧
+      (q n).app (op ⦋0⦌) (simplicialLeftConeVertex binaryProductShape) =
+        (simplicialOvercategoryProjection (SSet.const I) ≫ evalAtVertex (degreeVertex n) spaces.{0}).app
+          (op ⦋0⦌) a.val ∧
+      (q n).app (op ⦋0⦌) (binaryProductFoot false) = x) ∧
+    (q 0).app (op ⦋0⦌) (binaryProductFoot true) ≠ (q 1).app (op ⦋0⦌) (binaryProductFoot true) := by
+  intro I x P a q
+  have h := congrArg (fun f ↦ f.app (op ⦋0⦌) x)
+    (constantProductDiagonal_ι admitsFiniteColimits_op_spaces I)
+  change a.val = P.toSlice.app (op ⦋0⦌) x at h
+  refine ⟨?_, ?_, ?_⟩
+  · rw [h]
+    exact P.isPullbackSquare_comparison admitsFiniteColimits_op_spaces x (initialVertex 1)
+  · intro n
+    rw [h]
+    exact ⟨P.isLimitDiagram_degreeProduct admitsFiniteColimits_op_spaces x _,
+      P.degreeProduct_apex x _, P.degreeProduct_first x _⟩
+  · dsimp only [q]
+    rw [P.degreeProduct_second, P.degreeProduct_second]
+    dsimp only [I]
+    rw [evalAtVertex_app_functionSpaceVertexEquiv, evalAtVertex_app_functionSpaceVertexEquiv]
+    exact simplexDiagram_degrees_ne
