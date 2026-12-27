@@ -5,8 +5,7 @@ import HigherToposTheory.Chapter4.Cofinality
 import HigherToposTheory.Chapter5.FilteredHFinal
 import HigherToposTheory.Chapter5.FilteredSpaceColimits
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
-import HigherToposTheory.Chapter7.InternalColimitPresheafComparison
-import all HigherToposTheory.Chapter5.FilteredSpaceColimits
+import HigherToposTheory.Chapter7.EvaluatedLeftFibrationColimitCones
 import all HigherToposTheory.Chapter7.FunctorFilteredColimits
 import HigherToposTheory.Chapter7.SheafLimits
 
@@ -75,34 +74,36 @@ example :
 private abbrev walking := (Δ[1] : SSet.{1})
 private abbrev diagramSpace := (ihom walking).obj spaces.{0}
 
-set_option backward.isDefEq.respectTransparency false in
-private def walkingFamily : FilteredSpaceColimitConeFamily (spaceColimitFunctor walking) where
-  shape := walking
-  small := inferInstance
-  filtered := isKappaFiltered_of_isHFinal Cardinal.isRegular_aleph0 _ isHFinal_stdSimplex_one
-  family := spaceColimitCone walking
-  pointwise_colimit := (isColimitDiagram_functorSpaces_iff _).1 (isColimitDiagram_spaceColimitCone _)
-  stage_leftExact := fun k ↦ by
-    have hb : simplicialRightConeDiagram.app walking ≫ spaceColimitCone walking =
-        transposeFamily (I := walking) (C := spaces.{0}) (𝟙 diagramSpace) := by
-      refine (spaceColimitCone_base walking).trans ?_
-      change curry ((β_ diagramSpace walking).hom ≫ (ihom.ev walking).app spaces.{0}) =
-        curry ((β_ diagramSpace walking).hom ≫ uncurry (𝟙 diagramSpace))
-      rw [uncurry_id_eq_ev]
-    have hEval : (functionSpaceVertexEquiv diagramSpace spaces.{0}).symm
-          ((transposeFamily (I := walking) (C := spaces.{0}) (𝟙 diagramSpace)).app (op ⦋0⦌) k) =
-        evalAtVertex k spaces.{0} := by
-      calc
-        _ = transposeFamily (transposeFamily (I := walking) (C := spaces.{0}) (𝟙 diagramSpace)) ≫
-              evalAtVertex k spaces.{0} := (transposeFamily_apply _ k).symm
-        _ = _ := by rw [transposeFamily_twice, Category.id_comp]
-    have hStage : (functionSpaceVertexEquiv diagramSpace spaces.{0}).symm
-        ((simplicialRightConeDiagram.app walking ≫ spaceColimitCone walking).app (op ⦋0⦌) k) =
-        evalAtVertex k spaces.{0} :=
-      (congrArg (fun (q : walking ⟶ functorSimplicialSet diagramSpace spaces.{0}) ↦
-        (functionSpaceVertexEquiv diagramSpace spaces.{0}).symm (q.app (op ⦋0⦌) k)) hb).trans hEval
-    exact hStage.symm ▸ presheaves.isLeftExact_value walking k
-  apex_comparison := AreHomotopic.refl _
+private def walkingFamily : FilteredSpaceColimitConeFamily (spaceColimitFunctor walking) :=
+  FilteredSpaceColimitConeFamily.of_evaluatedDiagrams
+    (isKappaFiltered_of_isHFinal Cardinal.isRegular_aleph0 _ isHFinal_stdSimplex_one)
+    (𝟙 diagramSpace)
+    (fun k ↦ (congrArg HigherToposTheory.IsLeftExact (Category.id_comp (evalAtVertex k spaces.{0}))).mpr
+      (presheaves.isLeftExact_value walking k))
+    ((congrArg (AreHomotopic (spaceColimitFunctor walking))
+      (Category.id_comp (spaceColimitFunctor walking))).mpr (AreHomotopic.refl _))
+
+private noncomputable abbrev walkerClassifier :=
+  (β_ diagramSpace walking).hom ≫ uncurry (𝟙 diagramSpace)
+
+private noncomputable abbrev walkerTotalProjection :=
+  Limits.pullback.snd pointedSpacesProjection walkerClassifier
+
+/-- The total pointed family of walking-arrow diagrams extends over the
+whole parameter. Its geometric comparison restricts at the actual moving
+empty-to-point diagram. -/
+example :
+    let q := spaceColimitConeFamily (𝟙 diagramSpace)
+    let p' := Limits.pullback.snd pointedSpacesProjection (uncurry q)
+    let d := functionSpaceVertexEquiv walking spaces.{0} emptyToPoint
+    ∃ a, IsPullback a walkerTotalProjection p'
+      (diagramSpace ◁ simplicialRightConeDiagram.app walking) ∧
+      simplicialGeometricWeakEquivalences (Limits.pullback.fst
+        (Limits.pullback.snd p' (parameterVertexInclusion (simplicialRightCone walking) d))
+        (simplicialRightConeDiagram.app walking)) := by
+  obtain ⟨a, ha, h⟩ := exists_pointedSpaceColimitConeFamily_extension (𝟙 diagramSpace)
+    walkerTotalProjection (IsPullback.of_hasPullback pointedSpacesProjection walkerClassifier)
+  exact ⟨a, ha, h _⟩
 
 /-- The walking-arrow colimit gives the constant presheaf with that colimit as
 its value. The very same universal cone evaluates on the moving empty-to-point
