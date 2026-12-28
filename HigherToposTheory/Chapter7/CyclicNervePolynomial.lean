@@ -19,7 +19,8 @@ namespace HigherToposTheory.WielandUnstableSquares
 
 open ClassifyingSteenrod SimplicialSteenrod
 
-private theorem reflectAdem {M : SquareAction} {N : UnstableModule}
+/-- An injective square-preserving map into an unstable module reflects the Adem relations. -/
+theorem reflectAdem {M : SquareAction} {N : UnstableModule}
     (f : M.Hom N.toSquareAction) (inj : ∀ n, Function.Injective (f.map n)) : M.Adem := by
   have comp (a b n d : ℕ) (h : n + b + a = d) (x : M.grade n) :
       f.map d (M.composite a b n d h x) = N.composite a b n d h (f.map n x) := by
