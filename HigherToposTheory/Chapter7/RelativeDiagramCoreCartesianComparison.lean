@@ -4,6 +4,9 @@ public import HigherToposTheory.Chapter7.CompactArrowCommaDegrees
 public import HigherToposTheory.Chapter3.EquivalentCartesianFibrations
 import all HigherToposTheory.Chapter7.CompactArrowCommaDegrees
 import HigherToposTheory.Chapter3.CartesianExponentials
+import all HigherToposTheory.Chapter3.CartesianFibrationEquivalenceCriteria
+public import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
+import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 
 /-! Postcomposition with a Cartesian map acts on the original relative diagram cores,
 and on strict fibres it acts by postcomposition on diagrams in the original fibres. -/
@@ -108,6 +111,47 @@ theorem relativeDiagramCoreFiberIso_postcompose [S.Quasicategory]
     ← Category.assoc (relativeDiagramCoreFiberIso hp K b).hom,
     relativeDiagramCoreFiberIso_hom_fst]
   simp only [Category.assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A Cartesian equivalence induces a pointwise equivalence on relative cores for every shape. -/
+theorem rightFibrationPointwiseEquivalence_relativeDiagramCorePostcompose [S.Quasicategory]
+    (hp : IsCartesianFibration p) (hq : IsCartesianFibration q)
+    (w : f ≫ q = p)
+    (hf : ∀ e : (Δ[1] : SSet.{u}) ⟶ E, IsCartesianEdge p e → IsCartesianEdge q (e ≫ f))
+    (he : SimplicialMap.IsCategoricalEquivalence f) (K : SSet.{u}) :
+    RightFibrationPointwiseEquivalence
+      (Over.homMk (relativeDiagramCorePostcompose hp hq w hf K)
+        (relativeDiagramCorePostcompose_base hp hq w hf K) :
+        Over.mk (relativeDiagramCoreBase p K) ⟶ Over.mk (relativeDiagramCoreBase q K)) := by
+  intro b
+  let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  let : InnerFibration p := hp.innerFibration
+  let : InnerFibration q := hq.innerFibration
+  let : (pullback p b).Quasicategory := quasicategory_of_innerFibration (pullback.snd p b)
+  let : (pullback q b).Quasicategory := quasicategory_of_innerFibration (pullback.snd q b)
+  let : ((ihom K).obj (pullback p b)).Quasicategory := quasicategory_ihom K _
+  let : ((ihom K).obj (pullback q b)).Quasicategory := quasicategory_ihom K _
+  let : (equivalenceCore ((ihom K).obj (pullback p b)) : SSet.{u}).KanComplex :=
+    kanComplex_equivalenceCore _
+  let : (equivalenceCore ((ihom K).obj (pullback q b)) : SSet.{u}).KanComplex :=
+    kanComplex_equivalenceCore _
+  let : (pullback (relativeDiagramCoreBase p K) b).KanComplex :=
+    kanComplex_pullback_of_rightFibrations _ ((isRightFibration_iff_rightFibrations _).1
+      (isRightFibration_relativeDiagramCoreBase hp K)) _
+  let : (pullback (relativeDiagramCoreBase q K) b).KanComplex :=
+    kanComplex_pullback_of_rightFibrations _ ((isRightFibration_iff_rightFibrations _).1
+      (isRightFibration_relativeDiagramCoreBase hq K)) _
+  have hb := categoricalEquivalences_baseChangeMap_of_categoricalFibrations
+    hp.categoricalFibrations_of_arbitrary_base hq.categoricalFibrations_of_arbitrary_base
+    w he.categoricalEquivalences b
+  let i := relativeDiagramCoreFiberIso hp K b
+  let j := relativeDiagramCoreFiberIso hq K b
+  change HasSimplicialHomotopyInverse (baseChangeMap (relativeDiagramCorePostcompose_base hp hq w hf K) b)
+  refine hasSimplicialHomotopyInverse_of_iso_square _ _ i.inv j.inv ?_
+    (hasSimplicialHomotopyInverse_equivalenceCoreMap_of_categoricalEquivalences (hb.ihom_map K))
+  apply (cancel_mono j.hom).1
+  rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc,
+    relativeDiagramCoreFiberIso_postcompose, Iso.inv_hom_id_assoc]
 
 end
 end HigherToposTheory

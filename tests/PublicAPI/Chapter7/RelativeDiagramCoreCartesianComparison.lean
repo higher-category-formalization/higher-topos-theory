@@ -7,5 +7,6 @@ open HigherToposTheory
 example : List Lean.Name := [
   ``relativeDiagramCorePostcompose,
   ``relativeDiagramCorePostcompose_base,
-  ``relativeDiagramCoreFiberIso_postcompose
+  ``relativeDiagramCoreFiberIso_postcompose,
+  ``rightFibrationPointwiseEquivalence_relativeDiagramCorePostcompose
 ]
