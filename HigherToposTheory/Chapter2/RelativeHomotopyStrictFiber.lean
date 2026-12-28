@@ -163,8 +163,9 @@ theorem fixedPoint_family {A B C : SSet.{u}} (i : A ⟶ B) (w : A ⟶ C)
     stdSimplex.isTerminalObj₀.hom_ext _ _
   simpa only [hconst, Category.id_comp] using uncurry_functionSpaceDiagramPoint f Δ[0]
 
--- The two elementary face equations use only public monoidal-closed API.
-private theorem uncurry_face_source {B C : SSet.{u}}
+/-- The source face of an uncurried edge of an internal Hom is the initial end of the
+cylinder. -/
+theorem uncurry_face_source {B C : SSet.{u}}
     (f : (Δ[1] : SSet.{u}) ⟶ (ihom B).obj C) :
     uncurry (stdSimplex.δ (1 : Fin 2) ≫ f) =
       fst B Δ[0] ≫ ι₀ ≫ uncurry f := by
@@ -174,7 +175,9 @@ private theorem uncurry_face_source {B C : SSet.{u}}
   · simp [Category.assoc]
   · simp [Category.assoc, stdSimplex.δ_one_eq_const]
 
-private theorem uncurry_face_target {B C : SSet.{u}}
+/-- The target face of an uncurried edge of an internal Hom is the final end of the
+cylinder. -/
+theorem uncurry_face_target {B C : SSet.{u}}
     (f : (Δ[1] : SSet.{u}) ⟶ (ihom B).obj C) :
     uncurry (stdSimplex.δ (0 : Fin 2) ≫ f) =
       fst B Δ[0] ≫ ι₁ ≫ uncurry f := by
@@ -184,7 +187,8 @@ private theorem uncurry_face_target {B C : SSet.{u}}
   · simp [Category.assoc]
   · simp [Category.assoc, stdSimplex.δ_zero_eq_const]
 
-private theorem cancelPoint {B C : SSet.{u}} {f g : B ⟶ C}
+/-- Projection away from the point is a split epimorphism, so it can be cancelled. -/
+theorem cancelPoint {B C : SSet.{u}} {f g : B ⟶ C}
     (h : fst B (Δ[0] : SSet.{u}) ≫ f = fst B Δ[0] ≫ g) : f = g := by
   let s : B ⟶ B ⊗ (Δ[0] : SSet.{u}) :=
     lift (𝟙 B) (SSet.const (stdSimplex.obj₀Equiv.symm 0))
@@ -272,7 +276,9 @@ theorem edge_iff_tracks {A B C : SSet.{u}} [C.Quasicategory]
     ((EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff H).trans
       (forall_congr' fun b => isIso_homMk_iff_nonempty_invStruct _))))
 
-private theorem points_iso_iff_edge {P : SSet.{u}} [P.Quasicategory]
+/-- Two vertices of a quasicategory are isomorphic in its homotopy category exactly when an
+edge between them represents an isomorphism. -/
+theorem points_iso_iff_edge {P : SSet.{u}} [P.Quasicategory]
     (x y : (Δ[0] : SSet.{u}) ⟶ P) :
     Nonempty (HomotopyCategory.mk (SSet.yonedaEquiv x) ≅
       HomotopyCategory.mk (SSet.yonedaEquiv y)) ↔
