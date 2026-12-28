@@ -8,9 +8,9 @@ import all HigherToposTheory.Chapter7.WielandSignedExpandA
 /-!
 # Unequal degrees in the alternating cup-one sum
 
-For degrees one and `p`, the contributing overlaps are the consecutive pairs
-of vertices of the identity simplex. Summing over both initial bits counts
-each pair once, so two pairs cancel in degree two and three give one in degree three.
+With degree one on the left and degree `p` on the right, only the two endpoints
+pass the face-size test. Their parities differ exactly when `p` is odd,
+so the sum vanishes for degree two and equals one for degree three.
 -/
 
 open CategoryTheory CategoryTheory.Limits SSet
