@@ -1,7 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.WielandSpecializeBase
-import HigherToposTheory.Chapter7.WielandBasisAdapted
+import HigherToposTheory.Chapter7.WielandSpecializeExtension
 
 /-!
 # The zero prescription on four-output operations
@@ -12,7 +11,7 @@ the prescription gives them all the same value.
 
 namespace HigherToposTheory.WielandTower.FourOp.Specialize
 
-open Permutation Exchange ShuffleBasis CategoryTheory CategoryTheory.Limits SSet
+open Permutation Primitive Exchange ShuffleBasis CategoryTheory CategoryTheory.Limits SSet
 
 private noncomputable def zeroPrescription : Prescription where
   D _ _ := 0
@@ -33,5 +32,16 @@ example (n : ℕ) (p : Fin (n + 1)) (g h : Exchange.S) (hne : g ≠ h) :
   have eq := proj g
   rw [e, proj, ite_eq_right hne.symm, ite_eq_left rfl] at eq
   exact zero_ne_one (congrArg (fun f : R ⟶ R => f (1 : ZMod 2)) eq : (0 : ZMod 2) = 1)
+
+/-- One equivariant extension vanishes on the prescribed shuffles, their
+permutation translates and the shuffles starting at any vertex. -/
+example : ∃ F : C ⟶ complex, (∀ g, N (L g) ≫ F = F ≫ rho g) ∧
+    (∀ n p, image n p ≫ F.f n = 0) ∧
+    (∀ n p g, (image n p ≫ (N (L g)).f n) ≫ F.f n = 0) ∧
+    ∀ n p v, (Walk.shuffle n p v ≫ (normalizedChainComplexMap inclusion R).f n) ≫ F.f n = 0 := by
+  obtain ⟨F, he, hv⟩ := extension zeroPrescription
+  refine ⟨F, he, hv, fun n p g => ?_, fun n p v => ?_⟩
+  · simpa only [zeroPrescription, zero_comp] using translated zeroPrescription he hv n p g
+  · simpa only [zeroPrescription, zero_comp] using shuffle_translate zeroPrescription he hv n p v
 
 end HigherToposTheory.WielandTower.FourOp.Specialize
