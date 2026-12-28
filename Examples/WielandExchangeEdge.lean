@@ -1,6 +1,8 @@
 module
 
-import HigherToposTheory.Chapter7.WielandExchangeBase
+import HigherToposTheory.Chapter7.WielandExchangeCompare
+import HigherToposTheory.Chapter7.WielandExchangeCycle
+import HigherToposTheory.Chapter7.WielandExchangeTranspose
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -77,6 +79,18 @@ private theorem vertical : image 1 0 = edge b := by
 private theorem distinct_images : ¬ orbitEq (image 1 1) (image 1 0) := by
   rw [horizontal, vertical]
   exact distinct
+
+-- The boundary term cannot be dropped, even after passing to translation orbits.
+private theorem moving :
+    ¬ orbitEq (image 1 1) (image 1 0) ∧
+      orbitEq (image 1 1)
+        ((image 1 1 ≫ (norm prism).hom 1 2 ≫ C.d 2 1) + image 1 0) := by
+  refine ⟨distinct_images, ?_⟩
+  have h := compare (image 1 1) (by
+    rw [show (ComplexShape.down ℕ).next 1 = 0 by simp]
+    exact image_cycle 0 1)
+  rw [image_swap 1 1 le_rfl] at h
+  exact h
 
 end
 end HigherToposTheory.WielandTower.Exchange
