@@ -28,4 +28,12 @@ theorem crossings_swap (X Y : Finset α) (h : Disjoint X Y) :
       · simp [hyx, hyx.not_gt]
     _ = _ := by simp
 
+/-- Swapping faces exchanges their exclusive blocks, leaving the overlap fixed. -/
+theorem faceSign_swap (E O : Finset α) :
+    faceSign O E = (-1 : ℤ) ^ ((E \ O).card * (O \ E).card) * faceSign E O := by
+  have h : Disjoint (E \ O) (O \ E) := Finset.sdiff_disjoint.mono_right Finset.sdiff_subset
+  unfold faceSign
+  rw [← crossings_swap _ _ h, add_comm, pow_add, mul_assoc, ← mul_pow]
+  simp
+
 end HigherToposTheory.WielandTower
