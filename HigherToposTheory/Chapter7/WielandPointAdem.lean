@@ -41,7 +41,7 @@ theorem universalAdem_iff_pointed (a b n : ℕ) :
     exact t
 
 /-- The tests left after identity, instability and the first positive relation. -/
-def RemainingAdem : Prop :=
+@[expose] def RemainingAdem : Prop :=
   ∀ a b n : ℕ, 0 < a → a < 2 * b → 2 ≤ b → b ≤ n → UniversalAdem a b n
 
 /-- Exactly these tests suffice for the free resolution argument on all sources. -/
