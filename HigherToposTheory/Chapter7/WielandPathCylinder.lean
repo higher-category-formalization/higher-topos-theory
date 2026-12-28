@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter7.WielandPathEndpoints
+public import HigherToposTheory.Chapter7.WielandFiberPoint
 
 /-!
 # From simplicial paths to homotopies in the Wieland tower
@@ -47,5 +47,11 @@ theorem ι₁_uncPath (p : Z ⟶ paths Y) :
 theorem uncPath_comp (a : W ⟶ Z) (p : Z ⟶ paths Y) :
     uncPath (a ≫ p) = a ▷ Δ[1] ≫ uncPath p := by
   rw [uncPath, uncPath, uncurry_natural_left, BraidedCategory.braiding_naturality_left_assoc]
+
+/-- The constant family at the constant path gives a stationary homotopy. -/
+@[simp]
+theorem uncPath_const (y : Y _⦋0⦌) :
+    uncPath (SSet.const (constantPath y) : Z ⟶ paths Y) = SSet.const y := by
+  rw [← curry_const, uncPath_curry]
 
 end HigherToposTheory.WielandTower
