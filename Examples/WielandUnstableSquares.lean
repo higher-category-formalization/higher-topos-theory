@@ -294,4 +294,28 @@ theorem adem_binomial (n a b : ℕ) (hab : a < 2 * b) :
     simp only [Finset.mem_range] at hq
     rw [ite_eq_right (by omega), mul_zero]
 
+-- Changing the output degree along an equality preserves the monomial coefficient.
+private lemma polynomial_composite (a b n d : ℕ) (e : n + b + a = d) (y : F) :
+    (polynomial.composite a b n d e y : F) =
+      (n.choose b : F) * ((n + b).choose a : F) * y := by
+  subst d
+  change ((n + b).choose a : F) * ((n.choose b : F) * y) = _
+  ring
+
+/-- The binomial action on the polynomial summand satisfies all Adem relations. -/
+theorem polynomial_adem : polynomial.Adem := by
+  intro a b hab n y
+  change F at y
+  change (polynomial.composite a b n (n + b + a) rfl y : F) =
+    ∑ j : Fin (a / 2 + 1), ((b - j.val - 1).choose (a - 2 * j.val) : F) •
+      (polynomial.composite (a + b - j.val) j.val n (n + b + a) (by omega) y : F)
+  rw [polynomial_composite, adem_binomial n a b hab, Finset.sum_range, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [polynomial_composite]
+  simp only [mul_assoc]
+  rfl
+
+/-- The target of the rank-one extension problem as an unstable module. -/
+def polynomialModule : UnstableModule := ⟨polynomial, polynomial_adem⟩
+
 end HigherToposTheory.WielandUnstableSquares
