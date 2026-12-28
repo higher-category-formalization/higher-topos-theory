@@ -1,0 +1,10 @@
+module
+
+import Examples.WielandFiniteExtension
+
+open HigherToposTheory.WielandUnstableSquares
+
+example : List Lean.Name :=
+  [``polynomialDouble, ``polynomialInl, ``polynomialFst, ``polynomialId,
+   ``polynomialInl_injective, ``polynomialInl_not_surjective,
+   ``polynomial_split_extension, ``incompatible_values]
