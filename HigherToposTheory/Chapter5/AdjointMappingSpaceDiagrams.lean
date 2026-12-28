@@ -94,6 +94,19 @@ private theorem map_evaluation_edge {P X : SSet.{u}} {a b : P ⟶ X} (h : SSet.H
   rw [← SSet.yonedaEquiv_comp]
   exact congrArg SSet.yonedaEquiv (curry_evaluation h.h p)
 
+private theorem homMk_comp_transport_of_edge_eq {X : SSet.{u}} {a b c a' b' c' : X _⦋0⦌}
+    (e₁ : Edge a b) (e₂ : Edge b c) (e₁' : Edge a' b') (e₂' : Edge b' c')
+    (h₁ : e₁.edge = e₁'.edge) (h₂ : e₂.edge = e₂'.edge) :
+    ∃ (ha : a = a') (hc : c = c'), homMk e₁ ≫ homMk e₂ =
+      eqToHom (congrArg HomotopyCategory.mk ha) ≫
+        (homMk e₁' ≫ homMk e₂') ≫ eqToHom (congrArg HomotopyCategory.mk hc.symm) := by
+  obtain rfl : a = a' := e₁.src_eq.symm.trans ((congrArg _ h₁).trans e₁'.src_eq)
+  obtain rfl : b = b' := e₁.tgt_eq.symm.trans ((congrArg _ h₁).trans e₁'.tgt_eq)
+  obtain rfl : c = c' := e₂.tgt_eq.symm.trans ((congrArg _ h₂).trans e₂'.tgt_eq)
+  obtain rfl := Edge.ext h₁
+  obtain rfl := Edge.ext h₂
+  exact ⟨rfl, rfl, by simp⟩
+
 private theorem isIso_homMk_comp_of_edge_eq {X : SSet.{u}} {a b c a' b' c' : X _⦋0⦌}
     (e₁ : Edge a b) (e₂ : Edge b c) (e₁' : Edge a' b') (e₂' : Edge b' c')
     (h₁ : e₁.edge = e₁'.edge) (h₂ : e₂.edge = e₂'.edge)
@@ -105,7 +118,7 @@ private theorem isIso_homMk_comp_of_edge_eq {X : SSet.{u}} {a b c a' b' c' : X _
   obtain rfl := Edge.ext h₂
   exact h
 
-private theorem areHomotopic_of_edges_comp {K : SSet.{u}} {X : SSet.{u + 1}} [X.Quasicategory]
+private theorem isIso_liftedHomotopies_comp {K : SSet.{u}} {X : SSet.{u + 1}} [X.Quasicategory]
     {a b c : (SSet.uliftFunctor.{u + 1, u}).obj K ⟶ X}
     (h₁ h₂ : (SSet.uliftFunctor.{u + 1, u}).obj (K ⊗ Δ[1]) ⟶ X)
     (h₁₀ : (SSet.uliftFunctor.{u + 1, u}).map (coherentCylinderEndpoint K 0) ≫ h₁ = a)
@@ -116,7 +129,8 @@ private theorem areHomotopic_of_edges_comp {K : SSet.{u}} {X : SSet.{u + 1}} [X.
       h₁.app (op ⦋1⦌) (ULift.up (SSet.yonedaEquiv (lift (SSet.const k) (𝟙 _)))) = e₁.edge ∧
       h₂.app (op ⦋1⦌) (ULift.up (SSet.yonedaEquiv (lift (SSet.const k) (𝟙 _)))) = e₂.edge ∧
       IsIso (homMk e₁ ≫ homMk e₂)) :
-    AreHomotopic a c := by
+    IsIso (homMk ((functorSimplicialSetEdgeEquiv a b).symm (liftedHomotopy h₁ h₁₀ h₁₁)) ≫
+      homMk ((functorSimplicialSetEdgeEquiv b c).symm (liftedHomotopy h₂ h₂₀ h₂₁))) := by
   let P := (SSet.uliftFunctor.{u + 1, u}).obj K
   let E₁ := (functorSimplicialSetEdgeEquiv a b).symm (liftedHomotopy h₁ h₁₀ h₁₁)
   let E₂ := (functorSimplicialSetEdgeEquiv b c).symm (liftedHomotopy h₂ h₂₀ h₂₁)
@@ -133,7 +147,7 @@ private theorem areHomotopic_of_edges_comp {K : SSet.{u}} {X : SSet.{u + 1}} [X.
       rfl
     · refine (map_evaluation_edge _ k).trans (Eq.trans ?_ he₂)
       rfl
-  exact ⟨asIso (homMk E₁ ≫ homMk E₂)⟩
+  exact ‹IsIso (homMk E₁ ≫ homMk E₂)›
 
 end Criterion
 
@@ -416,19 +430,35 @@ private theorem realizationSingularNerveUnit_vertex (x : A _⦋0⦌) :
       (coherentNerveVertexEquiv (RS A)).symm (printedYonedaObject x) :=
   (Equiv.eq_symm_apply _).2 (printedYonedaObject_unit x)
 
-/-- Let `f : C ⟶ D` be left adjoint to `g : D ⟶ C`. For all maps `a : K ⟶ Cᵒᵖ` and `b : K ⟶ D`,
-the diagrams of spaces `Map_D(f (a -), b -)` and `Map_C(a -, g (b -))` are homotopic. -/
-theorem AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram {C D : SSet.{u}}
-    [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
-    (η : AdjunctionUnitTransformation f g) (hη : η.IsUnit) (a : K ⟶ C.op) (b : K ⟶ D) :
-    AreHomotopic (mappingSpaceDiagram (a ≫ opFunctor.map f) b)
-      (mappingSpaceDiagram a (b ≫ g)) := by
-  let h₁ := nerveHomTransformation (realizationSingularFunctor g)
+/-- The first cylinder applies the original right adjoint to the mapping spaces. -/
+def adjunctionMappingSpaceActionCylinder {C D : SSet.{u}} (f : C ⟶ D) (g : D ⟶ C)
+    (a : K ⟶ C.op) (b : K ⟶ D) :
+    (SSet.uliftFunctor.{u + 1, u}).obj (K ⊗ Δ[1]) ⟶ spaces.{u} :=
+  nerveHomTransformation (realizationSingularFunctor g)
     (realizationSingularCategory_kanComplex D) (realizationSingularCategory_kanComplex C)
     ((a ≫ opFunctor.map f) ≫ oppositeNerveUnit D) (b ≫ realizationSingularNerveUnit D)
-  let h₂ := mappingSpaceDiagram (a ▷ _ ≫ oppositeReversedCylinder η.h) (fst K Δ[1] ≫ b ≫ g)
-  refine areHomotopic_of_edges_comp (b := mappingSpaceDiagram (a ≫ opFunctor.map (f ≫ g)) (b ≫ g))
-    h₁ h₂ ?_ ?_ ?_ ?_ fun k ↦ ?_
+
+/-- The second cylinder precomposes with the original adjunction unit. -/
+def AdjunctionUnitTransformation.mappingSpacePrecompositionCylinder {C D : SSet.{u}}
+    {f : C ⟶ D} {g : D ⟶ C} (η : AdjunctionUnitTransformation f g) (a : K ⟶ C.op) (b : K ⟶ D) :
+    (SSet.uliftFunctor.{u + 1, u}).obj (K ⊗ Δ[1]) ⟶ spaces.{u} :=
+  mappingSpaceDiagram (a ▷ _ ≫ oppositeReversedCylinder η.h) (fst K Δ[1] ≫ b ≫ g)
+
+/-- The two literal cylinders have the same intermediate diagram. -/
+theorem AdjunctionUnitTransformation.mappingSpaceCylinders_endpoints {C D : SSet.{u}}
+    {f : C ⟶ D} {g : D ⟶ C} (η : AdjunctionUnitTransformation f g)
+    (a : K ⟶ C.op) (b : K ⟶ D) :
+    let L := SSet.uliftFunctor.{u + 1, u}
+    let h₁ := adjunctionMappingSpaceActionCylinder f g a b
+    let h₂ := η.mappingSpacePrecompositionCylinder a b
+    L.map (coherentCylinderEndpoint K 0) ≫ h₁ = mappingSpaceDiagram (a ≫ opFunctor.map f) b ∧
+    L.map (coherentCylinderEndpoint K 1) ≫ h₁ =
+      mappingSpaceDiagram (a ≫ opFunctor.map (f ≫ g)) (b ≫ g) ∧
+    L.map (coherentCylinderEndpoint K 0) ≫ h₂ =
+      mappingSpaceDiagram (a ≫ opFunctor.map (f ≫ g)) (b ≫ g) ∧
+    L.map (coherentCylinderEndpoint K 1) ≫ h₂ = mappingSpaceDiagram a (b ≫ g) := by
+  dsimp only [adjunctionMappingSpaceActionCylinder, AdjunctionUnitTransformation.mappingSpacePrecompositionCylinder]
+  refine ⟨?_, ?_, ?_, ?_⟩
   · exact nerveHomTransformation_source _ _ _ _ _
   · refine (nerveHomTransformation_target _ _ _ _ _).trans ?_
     rw [mappingSpaceDiagram, Category.assoc, Category.assoc, ← oppositeNerveUnit_naturality,
@@ -445,7 +475,14 @@ theorem AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram {C D : SSe
       CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp]
     exact congrArg (mappingSpaceDiagram · _)
       ((congrArg (a ≫ ·) (opFunctor.map_id C)).trans (Category.comp_id a))
-  · let x : C _⦋0⦌ := SSet.opObjEquiv (a.app (op ⦋0⦌) k)
+
+set_option maxHeartbeats 500000 in
+/-- At each parameter vertex the comparison cylinders are the Kan maps given
+by the right adjoint and by precomposition with the original unit edge. -/
+theorem AdjunctionUnitTransformation.mappingSpaceCylinders_at {C D : SSet.{u}}
+    {f : C ⟶ D} {g : D ⟶ C} (η : AdjunctionUnitTransformation f g)
+    (a : K ⟶ C.op) (b : K ⟶ D) (k : K _⦋0⦌) :
+    let x : C _⦋0⦌ := SSet.opObjEquiv (a.app (op ⦋0⦌) k)
     let y : D _⦋0⦌ := b.app (op ⦋0⦌) k
     let X : KanCat.{u} := ⟨printedYonedaObject (f.app (op ⦋0⦌) x) ⟶[SSet.{u}] printedYonedaObject y,
       realizationSingularCategory_kanComplex D _ _⟩
@@ -457,35 +494,142 @@ theorem AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram {C D : SSe
       (realizationSingularFunctor_obj g _) (realizationSingularFunctor_obj g y))
     let m₂ : Y ⟶ Z := ObjectProperty.homMk
       (precomposeVertex (singularEdgePoint (η.component x)) _)
-    refine ⟨_, _, _, spacesEdgeOfHom m₁, spacesEdgeOfHom m₂, ?_, ?_, ?_⟩
-    · refine (nerveHomTransformation_edge _ _ _ _ _ k (printedYonedaObject (f.app (op ⦋0⦌) x))
-        (printedYonedaObject y) ?_ ?_).trans (spacesEdgeOfHom_homMap _ _ _ _ _)
-      · exact oppositeNerveUnit_vertex (f.app (op ⦋0⦌) x)
-      · exact realizationSingularNerveUnit_vertex y
-    · let r : (Δ[1] : SSet.{u}) ⟶ K ⊗ Δ[1] := lift (SSet.const k) (𝟙 _)
-      let e := realizationSingularNerveEdge (η.component x)
-      have hr : r ≫ a ▷ _ ≫ oppositeReversedCylinder η.h =
-          opEdgeMap (SSet.yonedaEquiv.symm (η.component x).edge) := by
-        rw [η.component_yoneda, ← oppositeReversedCylinder_edge, ← Category.assoc,
-          CartesianMonoidalCategory.lift_whiskerRight, SSet.const_comp]
-        rfl
-      have hr' : (r ≫ a ▷ _ ≫ oppositeReversedCylinder η.h) ≫ oppositeNerveUnit C = e.op.val := by
-        rw [hr, oppositeNerveUnit, ← Category.assoc, ← opEdgeMap_comp]
-        rfl
-      have hs : (r ≫ fst K Δ[1] ≫ b ≫ g) ≫ realizationSingularNerveUnit C =
-          SSet.const ((coherentNerveVertexEquiv (RS C)).symm
-            (printedYonedaObject (g.app (op ⦋0⦌) y))) := by
-        rw [CartesianMonoidalCategory.lift_fst_assoc, SSet.const_comp, SSet.const_comp]
-        exact congrArg SSet.const (realizationSingularNerveUnit_vertex (g.app (op ⦋0⦌) y))
-      have h := (map_mappingSpaceDiagram r (a ▷ _ ≫ oppositeReversedCylinder η.h)
-        (fst K Δ[1] ≫ b ≫ g)).trans (congrArg₂ (nerveHomDiagram _) hr' hs)
-      refine (congrArg (fun m ↦ m.app (op ⦋1⦌) (ULift.up (SSet.yonedaEquiv (𝟙 _)))) h).trans ?_
-      exact nerveHomDiagram_edge_precompose _ _ e.op (singularEdgePoint (η.component x))
-        ((coherentNerveEdgeEquiv_op e).trans
-          (coherentNerveEdgeEquiv_realizationSingularNerveEdge (η.component x)))
-    · rw [← homMk_spacesEdgeOfHom_comp]
-      exact isIso_homMk_spacesEdgeOfHom _
-        (hasHomotopyInverse_of_isIso_map _ (isIso_unitMappingSpaceMap η hη x y))
+    (adjunctionMappingSpaceActionCylinder f g a b).app (op ⦋1⦌)
+        (ULift.up (SSet.yonedaEquiv (lift (SSet.const k) (𝟙 _)))) = (spacesEdgeOfHom m₁).edge ∧
+      (η.mappingSpacePrecompositionCylinder a b).app (op ⦋1⦌)
+        (ULift.up (SSet.yonedaEquiv (lift (SSet.const k) (𝟙 _)))) = (spacesEdgeOfHom m₂).edge := by
+  let x : C _⦋0⦌ := SSet.opObjEquiv (a.app (op ⦋0⦌) k)
+  let y : D _⦋0⦌ := b.app (op ⦋0⦌) k
+  dsimp only [adjunctionMappingSpaceActionCylinder, AdjunctionUnitTransformation.mappingSpacePrecompositionCylinder]
+  constructor
+  · refine (nerveHomTransformation_edge _ _ _ _ _ k (printedYonedaObject (f.app (op ⦋0⦌) x))
+      (printedYonedaObject y) ?_ ?_).trans (spacesEdgeOfHom_homMap _ _ _ _ _)
+    · exact oppositeNerveUnit_vertex (f.app (op ⦋0⦌) x)
+    · exact realizationSingularNerveUnit_vertex y
+  · let r : (Δ[1] : SSet.{u}) ⟶ K ⊗ Δ[1] := lift (SSet.const k) (𝟙 _)
+    let e := realizationSingularNerveEdge (η.component x)
+    have hr : r ≫ a ▷ _ ≫ oppositeReversedCylinder η.h =
+        opEdgeMap (SSet.yonedaEquiv.symm (η.component x).edge) := by
+      rw [η.component_yoneda, ← oppositeReversedCylinder_edge, ← Category.assoc,
+        CartesianMonoidalCategory.lift_whiskerRight, SSet.const_comp]
+      rfl
+    have hr' : (r ≫ a ▷ _ ≫ oppositeReversedCylinder η.h) ≫ oppositeNerveUnit C = e.op.val := by
+      rw [hr, oppositeNerveUnit, ← Category.assoc, ← opEdgeMap_comp]
+      rfl
+    have hs : (r ≫ fst K Δ[1] ≫ b ≫ g) ≫ realizationSingularNerveUnit C =
+        SSet.const ((coherentNerveVertexEquiv (RS C)).symm
+          (printedYonedaObject (g.app (op ⦋0⦌) y))) := by
+      rw [CartesianMonoidalCategory.lift_fst_assoc, SSet.const_comp, SSet.const_comp]
+      exact congrArg SSet.const (realizationSingularNerveUnit_vertex (g.app (op ⦋0⦌) y))
+    have h := (map_mappingSpaceDiagram r (a ▷ _ ≫ oppositeReversedCylinder η.h)
+      (fst K Δ[1] ≫ b ≫ g)).trans (congrArg₂ (nerveHomDiagram _) hr' hs)
+    refine (congrArg (fun m ↦ m.app (op ⦋1⦌) (ULift.up (SSet.yonedaEquiv (𝟙 _)))) h).trans ?_
+    exact nerveHomDiagram_edge_precompose _ _ e.op (singularEdgePoint (η.component x))
+      ((coherentNerveEdgeEquiv_op e).trans
+        (coherentNerveEdgeEquiv_realizationSingularNerveEdge (η.component x)))
+
+/-- The composite of the two literal cylinders as a morphism of space
+diagrams, before using the unit condition to invert it. -/
+def AdjunctionUnitTransformation.mappingSpaceCylinderClass {C D : SSet.{u}}
+    {f : C ⟶ D} {g : D ⟶ C} (η : AdjunctionUnitTransformation f g) (a : K ⟶ C.op) (b : K ⟶ D) :
+    let V := functorSimplicialSetVertexEquiv ((SSet.uliftFunctor.{u + 1, u}).obj K) spaces.{u}
+    HomotopyCategory.mk (V.symm (mappingSpaceDiagram (a ≫ opFunctor.map f) b)) ⟶
+      HomotopyCategory.mk (V.symm (mappingSpaceDiagram a (b ≫ g))) :=
+  let h := η.mappingSpaceCylinders_endpoints a b
+  let E₁ := (functorSimplicialSetEdgeEquiv _ _).symm (liftedHomotopy _ h.1 h.2.1)
+  let E₂ := (functorSimplicialSetEdgeEquiv _ _).symm (liftedHomotopy _ h.2.2.1 h.2.2.2)
+  homMk E₁ ≫ homMk E₂
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 650000 in
+/-- The evaluated class of the two cylinders is the class of the literal
+unit mapping-space map, with the vertex identifications of the original
+singular mapping-space models. -/
+theorem AdjunctionUnitTransformation.mappingSpaceCylinderClass_at {C D : SSet.{u}}
+    {f : C ⟶ D} {g : D ⟶ C} (η : AdjunctionUnitTransformation f g)
+    (a : K ⟶ C.op) (b : K ⟶ D) (k : K _⦋0⦌) :
+    let P := (SSet.uliftFunctor.{u + 1, u}).obj K
+    let V := functorSimplicialSetVertexEquiv P spaces.{u}
+    let E := PointwiseIsomorphisms.evaluation P spaces.{u} (ULift.up k)
+    let x := SSet.opObjEquiv (a.app (op ⦋0⦌) k)
+    let y := b.app (op ⦋0⦌) k
+    let X : KanCat.{u} := ⟨printedYonedaObject (f.app (op ⦋0⦌) x) ⟶[SSet.{u}] printedYonedaObject y,
+      realizationSingularCategory_kanComplex D _ _⟩
+    let Z : KanCat.{u} := ⟨printedYonedaObject x ⟶[SSet.{u}]
+      printedYonedaObject (g.app (op ⦋0⦌) y), realizationSingularCategory_kanComplex C _ _⟩
+    let m : X ⟶ Z := ObjectProperty.homMk (unitMappingSpaceMap η x y)
+    ∃ (hs : E.app (op ⦋0⦌) (V.symm (mappingSpaceDiagram (a ≫ opFunctor.map f) b)) = spaces.ofKan X)
+      (ht : E.app (op ⦋0⦌) (V.symm (mappingSpaceDiagram a (b ≫ g))) = spaces.ofKan Z),
+      (mapHomotopyCategory E).map (η.mappingSpaceCylinderClass a b) =
+        eqToHom (congrArg HomotopyCategory.mk hs) ≫ homMk (spacesEdgeOfHom m) ≫
+          eqToHom (congrArg HomotopyCategory.mk ht.symm) := by
+  let P := (SSet.uliftFunctor.{u + 1, u}).obj K
+  let E := PointwiseIsomorphisms.evaluation P spaces.{u} (ULift.up k)
+  let h := η.mappingSpaceCylinders_endpoints a b
+  let E₁ := (functorSimplicialSetEdgeEquiv _ _).symm (liftedHomotopy _ h.1 h.2.1)
+  let E₂ := (functorSimplicialSetEdgeEquiv _ _).symm (liftedHomotopy _ h.2.2.1 h.2.2.2)
+  let x : C _⦋0⦌ := SSet.opObjEquiv (a.app (op ⦋0⦌) k)
+  let y : D _⦋0⦌ := b.app (op ⦋0⦌) k
+  let X : KanCat.{u} := ⟨printedYonedaObject (f.app (op ⦋0⦌) x) ⟶[SSet.{u}] printedYonedaObject y,
+    realizationSingularCategory_kanComplex D _ _⟩
+  let Y : KanCat.{u} := ⟨printedYonedaObject (g.app (op ⦋0⦌) (f.app (op ⦋0⦌) x)) ⟶[SSet.{u}]
+    printedYonedaObject (g.app (op ⦋0⦌) y), realizationSingularCategory_kanComplex C _ _⟩
+  let Z : KanCat.{u} := ⟨printedYonedaObject x ⟶[SSet.{u}]
+    printedYonedaObject (g.app (op ⦋0⦌) y), realizationSingularCategory_kanComplex C _ _⟩
+  let m₁ : X ⟶ Y := ObjectProperty.homMk (homMap (realizationSingularFunctor g)
+    (realizationSingularFunctor_obj g _) (realizationSingularFunctor_obj g y))
+  let m₂ : Y ⟶ Z := ObjectProperty.homMk
+    (precomposeVertex (singularEdgePoint (η.component x)) _)
+  obtain ⟨he₁, he₂⟩ := η.mappingSpaceCylinders_at a b k
+  have h₁ : (E₁.map E).edge = (spacesEdgeOfHom m₁).edge :=
+    (map_evaluation_edge _ _).trans (Eq.trans rfl he₁)
+  have h₂ : (E₂.map E).edge = (spacesEdgeOfHom m₂).edge :=
+    (map_evaluation_edge _ _).trans (Eq.trans rfl he₂)
+  obtain ⟨hs, ht, hc⟩ := homMk_comp_transport_of_edge_eq _ _ _ _ h₁ h₂
+  refine ⟨hs, ht, ?_⟩
+  change (mapHomotopyCategory E).map (homMk E₁ ≫ homMk E₂) = _
+  rw [Functor.map_comp, mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk, hc,
+    ← homMk_spacesEdgeOfHom_comp]
+  rfl
+
+/-- When the given transformation is a unit, the existing comparison is
+invertible, with its class specified by the original cylinders. -/
+theorem AdjunctionUnitTransformation.mappingSpaceCylinderClass_isIso {C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
+    (η : AdjunctionUnitTransformation f g) (hη : η.IsUnit) (a : K ⟶ C.op) (b : K ⟶ D) :
+    IsIso (η.mappingSpaceCylinderClass a b) := by
+  unfold AdjunctionUnitTransformation.mappingSpaceCylinderClass
+  let h := η.mappingSpaceCylinders_endpoints a b
+  refine isIso_liftedHomotopies_comp (adjunctionMappingSpaceActionCylinder f g a b)
+    (η.mappingSpacePrecompositionCylinder a b) h.1 h.2.1 h.2.2.1 h.2.2.2 ?_
+  intro k
+  let x : C _⦋0⦌ := SSet.opObjEquiv (a.app (op ⦋0⦌) k)
+  let y : D _⦋0⦌ := b.app (op ⦋0⦌) k
+  let X : KanCat.{u} := ⟨printedYonedaObject (f.app (op ⦋0⦌) x) ⟶[SSet.{u}] printedYonedaObject y,
+    realizationSingularCategory_kanComplex D _ _⟩
+  let Y : KanCat.{u} := ⟨printedYonedaObject (g.app (op ⦋0⦌) (f.app (op ⦋0⦌) x)) ⟶[SSet.{u}]
+    printedYonedaObject (g.app (op ⦋0⦌) y), realizationSingularCategory_kanComplex C _ _⟩
+  let Z : KanCat.{u} := ⟨printedYonedaObject x ⟶[SSet.{u}]
+    printedYonedaObject (g.app (op ⦋0⦌) y), realizationSingularCategory_kanComplex C _ _⟩
+  let m₁ : X ⟶ Y := ObjectProperty.homMk (homMap (realizationSingularFunctor g)
+    (realizationSingularFunctor_obj g _) (realizationSingularFunctor_obj g y))
+  let m₂ : Y ⟶ Z := ObjectProperty.homMk
+    (precomposeVertex (singularEdgePoint (η.component x)) _)
+  obtain ⟨he₁, he₂⟩ := η.mappingSpaceCylinders_at a b k
+  refine ⟨_, _, _, spacesEdgeOfHom m₁, spacesEdgeOfHom m₂, he₁, he₂, ?_⟩
+  rw [← homMk_spacesEdgeOfHom_comp]
+  exact isIso_homMk_spacesEdgeOfHom _
+    (hasHomotopyInverse_of_isIso_map _ (isIso_unitMappingSpaceMap η hη x y))
+
+/-- Let `f : C ⟶ D` be left adjoint to `g : D ⟶ C`. For all maps `a : K ⟶ Cᵒᵖ` and `b : K ⟶ D`,
+the diagrams of spaces `Map_D(f (a -), b -)` and `Map_C(a -, g (b -))` are homotopic. -/
+theorem AdjunctionUnitTransformation.areHomotopic_mappingSpaceDiagram {C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
+    (η : AdjunctionUnitTransformation f g) (hη : η.IsUnit) (a : K ⟶ C.op) (b : K ⟶ D) :
+    AreHomotopic (mappingSpaceDiagram (a ≫ opFunctor.map f) b)
+      (mappingSpaceDiagram a (b ≫ g)) := by
+  let : IsIso (η.mappingSpaceCylinderClass a b) := η.mappingSpaceCylinderClass_isIso hη a b
+  exact ⟨asIso (η.mappingSpaceCylinderClass a b)⟩
 
 end Diagrams
 
