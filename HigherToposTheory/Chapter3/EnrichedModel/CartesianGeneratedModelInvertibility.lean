@@ -148,6 +148,99 @@ theorem exists_enrichedModel_imageModelStructure_of_cartesian
       hC.enrichedModel_enrichedInvertibility f
   exact ⟨hMonoidal, M, hProper, hEnrCof, hWeak, hInv⟩
 
+set_option maxHeartbeats 1000000 in
+set_option synthInstance.maxHeartbeats 100000 in
+/-- The two target A2 laws complete the compatible excellent enlargement of
+the source. The A4 tensor law makes initial inclusions monic, so the target
+monomorphism law also gives the cofibrancy required by A.3.2.4. -/
+theorem exists_compatibleModelEnlargement_imageModelStructure_of_cartesian
+    (hC : IsExcellentModelCategory C) :
+    letI : IsLocallyPresentable.{w} C := ⟨⟨κ, inferInstance, inferInstance⟩⟩
+    letI : Fact (Cardinal.lift.{max (w + 1) v} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+    letI := isCardinalLocallyPresentable_continuousPresheaves.{w, v} C κ
+    letI := (sharedSmallCore.{w, v} C κ).imageModelStructure ρ hρ G hG hleft hright hI hJ
+    let D := (isContinuous.{w, max (w + 1) v} C κ).FullSubcategory
+    let F : C ⥤ D := toContinuousPresheaves.{w, max (w + 1) v} C κ
+    letI : BraidedCategory D := .ofCartesianMonoidalCategory
+    letI : SymmetricCategory D := CartesianMonoidalCategory.toSymmetricCategory
+    IsLeftQuillenBifunctor (curriedTensor D) →
+      monomorphisms D ≤ cofibrations D →
+      (∀ K : Type (max (w + 1) v), (cofibrations D).IsStableUnderProductsOfShape K) →
+      ∃ hD : IsExcellentModelCategory D,
+        Nonempty (CompatibleModelEnlargement.{w, max (w + 1) v} hC hD F) := by
+  let : IsLocallyPresentable.{w} C := ⟨⟨κ, inferInstance, inferInstance⟩⟩
+  let : Fact (Cardinal.lift.{max (w + 1) v} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+  let := isCardinalLocallyPresentable_continuousPresheaves.{w, v} C κ
+  let H := sharedSmallCore.{w, v} C κ
+  let D := (isContinuous.{w, max (w + 1) v} C κ).FullSubcategory
+  let F := toContinuousPresheaves.{w, max (w + 1) v} C κ
+  let : BraidedCategory D := .ofCartesianMonoidalCategory
+  let : SymmetricCategory D := CartesianMonoidalCategory.toSymmetricCategory
+  let := H.imageModelStructure ρ hρ G hG hleft hright hI hJ
+  change IsLeftQuillenBifunctor (curriedTensor D) → _
+  intro hA4 hMono hProd
+  let hLeft (X : D) : PreservesColimit (Functor.empty.{0} D) (tensorLeft X) := by
+    let := hA4.1 X
+    let : PreservesColimitsOfSize.{0, 0} (tensorLeft X) := preservesSmallestColimits_of_preservesColimits _
+    infer_instance
+  let hRight (X : D) : PreservesColimit (Functor.empty.{0} D) (tensorRight X) := by
+    let := hA4.2.1 X
+    let : PreservesColimitsOfSize.{0, 0} (tensorRight X) := preservesSmallestColimits_of_preservesColimits _
+    infer_instance
+  let : ∀ X : D, PreservesColimit (Functor.empty.{0} D) (tensorLeft X) := hLeft
+  let : ∀ X : D, PreservesColimit (Functor.empty.{0} D) (tensorRight X) := hRight
+  have hAll (X : D) : IsCofibrant X := by
+    refine (isCofibrant_iff X).2 ((cofibration_iff _).2 (hMono _ ?_))
+    constructor
+    intro Y a b _
+    let s : Y ⟶ (⊥_ D) ⊗ Y := lift a (𝟙 Y)
+    have hs : s ≫ snd (⊥_ D) Y = 𝟙 Y := lift_snd ..
+    let hInitial : IsInitial ((⊥_ D) ⊗ Y) := initialIsInitial.isInitialObj (tensorRight Y) _
+    have he : snd (⊥_ D) Y ≫ a = snd (⊥_ D) Y ≫ b := hInitial.hom_ext _ _
+    simpa only [← Category.assoc, hs, Category.id_comp] using congrArg (s ≫ ·) he
+  obtain ⟨hMonoidal, M, _, hMCof, hMWeak, hInv⟩ :=
+    exists_enrichedModel_imageModelStructure_of_cartesian C κ ρ hρ G hG hleft hright hI hJ hC hA4 hAll
+  let := hMonoidal
+  let := M
+  obtain ⟨hLP, hSmall, hCof, hTriv⟩ := H.imageModelStructure_generators ρ hρ G hG hleft hright hI hJ
+  let I' := SharedSmallCore.imageGenerators.{w, max (w + 1) v} F (G true)
+  let J' := SharedSmallCore.imageGenerators.{w, max (w + 1) v} F (G false)
+  have hISmall : IsSmall.{max (w + 1) v} I' := by
+    let := hSmall true
+    exact ⟨small_max_of_small.{w, max (w + 1) v}⟩
+  have hJSmall : IsSmall.{max (w + 1) v} J' := by
+    let := hSmall false
+    exact ⟨small_max_of_small.{w, max (w + 1) v}⟩
+  have hCofSource : cofibrations C = weakSaturation.{w} (G true) := by
+    let : IsSmall.{w} (G true) := ⟨hG true⟩
+    rw [weakSaturation_eq_llp_rlp_of_isLocallyPresentable, hI, trivialFibrations_llp]
+  have hTrivSource : trivialCofibrations C = weakSaturation.{w} (G false) := by
+    let : IsSmall.{w} (G false) := ⟨hG false⟩
+    rw [weakSaturation_eq_llp_rlp_of_isLocallyPresentable, hJ, fibrations_llp]
+  let hD : IsExcellentModelCategory D :=
+    { isLocallyPresentable := hLP
+      exists_cofibrationGenerators := ⟨I', hISmall, hCof⟩
+      exists_trivialCofibrationGenerators := ⟨J', hJSmall, hTriv⟩
+      monomorphisms_le_cofibrations := hMono
+      cofibrations_isStableUnderProducts := hProd
+      weakEquivalences_isStableUnderFilteredColimits :=
+        H.imageModelStructure_weakEquivalences_filtered ρ hρ G hG hleft hright hI hJ
+          hC.weakEquivalences_isStableUnderFilteredColimits
+      isLeftQuillenBifunctor_tensor := hA4
+      allCofibrant := hAll
+      invertibility := ⟨hMonoidal, hLeft, hRight,
+        (enrichedInvertibility_iff_invertibilityHypothesis hMCof hMWeak).1 hInv⟩ }
+  refine ⟨hD, ⟨?_⟩⟩
+  exact { core := H
+          I₀ := G true
+          I₀_small := ⟨hG true⟩
+          J₀ := G false
+          J₀_small := ⟨hG false⟩
+          cofibrations_source := hCofSource
+          cofibrations_target := hCof
+          trivialCofibrations_source := hTrivSource
+          trivialCofibrations_target := hTriv }
+
 end
 
 end HigherToposTheory.PresentableUniverseCore
