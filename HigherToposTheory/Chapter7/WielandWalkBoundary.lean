@@ -44,3 +44,9 @@ theorem boundary_split (x : Fin (n+2) → V) :
   rfl
 
 end HigherToposTheory.WielandTower.Walk
+
+namespace HigherToposTheory.WielandTower
+
+export Walk (boundary boundary_split)
+
+end HigherToposTheory.WielandTower
