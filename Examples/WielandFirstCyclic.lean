@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory
+import HigherToposTheory.Chapter7.WielandCyclicSquare
 
 /-! First-index Adem relations below the top degree on the cyclic nerve.
 The intermediate squares evaluate to one on the alternating simplex in both cases. -/
