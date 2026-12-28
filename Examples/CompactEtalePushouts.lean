@@ -3,9 +3,11 @@ module
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter7.CompactArrowPointComma
 import HigherToposTheory.Chapter7.CompactEtalePushouts
+import Examples.EtaleLocallyConstantMaps
 
 open CategoryTheory Limits Opposite SSet
 open HigherToposTheory.SliceClassification (sliceOver)
+open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
 namespace HigherToposTheory.Examples.CompactEtalePushouts
@@ -25,28 +27,28 @@ private def span : K ⟶ spaces.{0} :=
     (SSet.yonedaEquiv.symm (Edge.id two).edge)
     (collapse.δ_one_yonedaEquiv_symm.trans (Edge.id two).δ_one_yonedaEquiv_symm.symm)
 
-private theorem edgeMap_zero {a b : spaces.{0} _⦋0⦌} (f : spaces.{0}.Edge a b) :
+private theorem edgeMap_zero {X : SSet.{1}} {a b : X _⦋0⦌} (f : X.Edge a b) :
     (SSet.yonedaEquiv.symm f.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = a := by
   have h := congrArg SSet.yonedaEquiv f.δ_one_yonedaEquiv_symm
   simpa only [SSet.yonedaEquiv_comp, stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_const, Equiv.apply_symm_apply] using h
 
-private theorem edgeMap_one {a b : spaces.{0} _⦋0⦌} (f : spaces.{0}.Edge a b) :
+private theorem edgeMap_one {X : SSet.{1}} {a b : X _⦋0⦌} (f : X.Edge a b) :
     (SSet.yonedaEquiv.symm f.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = b := by
   have h := congrArg SSet.yonedaEquiv f.δ_zero_yonedaEquiv_symm
   simpa only [SSet.yonedaEquiv_comp, stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_const, Equiv.apply_symm_apply] using h
 
-private theorem compact_edgeMap {a b : spaces.{0} _⦋0⦌} (f : spaces.{0}.Edge a b)
-    (ha : IsCompactObject.{1, 0} a) (hb : IsCompactObject.{1, 0} b)
+private theorem vertexProperty_edgeMap {X : SSet.{1}} {a b : X _⦋0⦌} (f : X.Edge a b)
+    (P : X _⦋0⦌ → Prop) (ha : P a) (hb : P b)
     (z : (Δ[1] : SSet.{1}) _⦋0⦌) :
-    IsCompactObject.{1, 0} ((SSet.yonedaEquiv.symm f.edge).app (op ⦋0⦌) z) := by
+    P ((SSet.yonedaEquiv.symm f.edge).app (op ⦋0⦌) z) := by
   rw [← Equiv.symm_apply_apply stdSimplex.obj₀Equiv z]
   generalize stdSimplex.obj₀Equiv z = i
   fin_cases i
-  · change IsCompactObject.{1, 0}
+  · change P
       ((SSet.yonedaEquiv.symm f.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))
     rw [edgeMap_zero]
     exact ha
-  · change IsCompactObject.{1, 0}
+  · change P
       ((SSet.yonedaEquiv.symm f.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))
     rw [edgeMap_one]
     exact hb
@@ -87,10 +89,10 @@ theorem exists_compact_pushout_moving_span :
     obtain (⟨z, rfl⟩ | ⟨z, rfl⟩) := Types.eq_or_eq_of_isPushout (horn₂₀.isPushout.map ev) k
     · change IsCompactObject.{1, 0} ((horn₂₀.ι₀₁ ≫ span).app (op ⦋0⦌) z)
       rw [h₀]
-      exact compact_edgeMap collapse htwo hpoint z
+      exact vertexProperty_edgeMap collapse IsCompactObject htwo hpoint z
     · change IsCompactObject.{1, 0} ((horn₂₀.ι₀₂ ≫ span).app (op ⦋0⦌) z)
       rw [h₁]
-      exact compact_edgeMap (Edge.id two) htwo htwo z
+      exact vertexProperty_edgeMap (Edge.id two) IsCompactObject htwo htwo z
   let c := b ≫ q.inverseImage
   have hcol := q.adjunction.isColimitDiagram_comp b hc
   have hbase : simplicialRightConeDiagram.app K ≫ c = span ≫ q.inverseImage := by
@@ -103,6 +105,47 @@ theorem exists_compact_pushout_moving_span :
     exact point_ne_two
   · rw [hbase]
     exact ⟨Iso.refl _⟩
+
+/-- The compact closure theorem applies when one actual span leg varies across the two
+components of the base and cannot come from any globally constant map of spaces. -/
+theorem exists_compact_pushout_of_nonconstant_leg :
+    let Y := sliceOver two
+    letI : Y.Quasicategory := quasicategory_simplicialOvercategory (SSet.const two)
+    ∃ (q : GeometricMorphism.{0, 1} Y spaces.{0})
+      (f : Edge (q.inverseImage.app (op ⦋0⦌) two) (q.inverseImage.app (op ⦋0⦌) two))
+      (c : simplicialRightCone K ⟶ Y),
+      (∀ a : spaces.{0}.Edge two two,
+        homMk f ≠ (mapHomotopyCategory q.inverseImage).map (homMk a)) ∧
+      horn₂₀.ι₀₁ ≫ simplicialRightConeDiagram.app K ≫ c = SSet.yonedaEquiv.symm f.edge ∧
+      horn₂₀.ι₀₂ ≫ simplicialRightConeDiagram.app K ≫ c =
+        SSet.yonedaEquiv.symm (collapse.map q.inverseImage).edge ∧
+      IsColimitDiagram c ∧ IsEtaleLocallyConstantCompact (colimitConeApex c) := by
+  let Y := sliceOver two
+  obtain ⟨q, htwo, _, f, hf, _⟩ :=
+    HigherToposTheory.Examples.EtaleLocallyConstantMaps.exists_moving_twoPoint_constant_map
+  let : Y.Quasicategory := q.sourceTopos.quasicategory_ambient
+  let g := collapse.map q.inverseImage
+  let d := horn₂₀.isPushout.desc (SSet.yonedaEquiv.symm f.edge) (SSet.yonedaEquiv.symm g.edge)
+    (f.δ_one_yonedaEquiv_symm.trans g.δ_one_yonedaEquiv_symm.symm)
+  have h₀ : horn₂₀.ι₀₁ ≫ d = SSet.yonedaEquiv.symm f.edge := horn₂₀.isPushout.inl_desc _ _ _
+  have h₁ : horn₂₀.ι₀₂ ≫ d = SSet.yonedaEquiv.symm g.edge := horn₂₀.isPushout.inr_desc _ _ _
+  let : FunctorToTypes.Small.{0} K := fun o ↦
+    small_of_injective (f := (horn 2 (0 : Fin 3)).ι.app o) Subtype.val_injective
+  obtain ⟨c, hc, hcol⟩ := q.sourceTopos.admitsSmallColimits d
+  refine ⟨q, f, c, hf, by rw [hc]; exact h₀, by rw [hc]; exact h₁, hcol, ?_⟩
+  refine hcol.isEtaleLocallyConstantCompact_pushout q.sourceTopos fun z ↦ ?_
+  rw [hc]
+  have htwo' := IsEtaleLocallyConstantCompact.of_constant q htwo
+  have hpoint' := IsEtaleLocallyConstantCompact.of_constant q
+    (isCompactObject_of_finite_discreteKan (Fin 1))
+  let ev := (evaluation SimplexCategoryᵒᵖ (Type 1)).obj (op ⦋0⦌)
+  obtain (⟨w, rfl⟩ | ⟨w, rfl⟩) := Types.eq_or_eq_of_isPushout (horn₂₀.isPushout.map ev) z
+  · change IsEtaleLocallyConstantCompact ((horn₂₀.ι₀₁ ≫ d).app (op ⦋0⦌) w)
+    rw [h₀]
+    exact vertexProperty_edgeMap f IsEtaleLocallyConstantCompact htwo' htwo' w
+  · change IsEtaleLocallyConstantCompact ((horn₂₀.ι₀₂ ≫ d).app (op ⦋0⦌) w)
+    rw [h₁]
+    exact vertexProperty_edgeMap g IsEtaleLocallyConstantCompact htwo' hpoint' w
 
 end
 

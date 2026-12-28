@@ -1,6 +1,13 @@
+module
+
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter4.Cofinality
+import HigherToposTheory.Chapter5.FilteredHFinal
 import HigherToposTheory.Chapter5.FilteredSpaceColimits
+import all HigherToposTheory.Chapter6.SubterminalPresheaves
+import HigherToposTheory.Chapter7.EvaluatedLeftFibrationColimitCones
+import all HigherToposTheory.Chapter7.FunctorFilteredColimits
+import HigherToposTheory.Chapter7.SheafLimits
 
 /-!
 The cofinal map selecting the terminal endpoint of the walking arrow
@@ -9,7 +16,8 @@ restrictions differ, and the comparison of colimit functors uses the
 terminal endpoint on the full parameter simplicial set.
 -/
 
-open CategoryTheory HigherToposTheory MonoidalClosed Opposite SSet
+open CategoryTheory HigherToposTheory MonoidalCategory MonoidalClosed Opposite SSet
+open CartesianMonoidalCategory LeanFormalizations.Quasicategories
 open scoped Simplicial
 
 namespace FilteredSpaceColimitsExamples
@@ -43,7 +51,8 @@ private theorem initialEndpoint_value :
   exact ((discreteSpaces.naturality_apply (SimplexCategory.δ (1 : Fin 2)).op _).symm).trans
     ((congrArg (fun a ↦ discreteSpaces.app (op ⦋0⦌) a) h).trans (discreteSpaces_vertex PEmpty))
 
-example : terminalEndpoint ≫ emptyToPoint ≠ stdSimplex.δ (1 : Fin 2) ≫ emptyToPoint := by
+private theorem walkingStagesDistinct :
+    terminalEndpoint ≫ emptyToPoint ≠ stdSimplex.δ (1 : Fin 2) ≫ emptyToPoint := by
   intro h
   have hv := terminalEndpoint_value.symm.trans
     ((congrArg SSet.yonedaEquiv h).trans initialEndpoint_value)
@@ -61,6 +70,63 @@ example :
   rw [SSet.functionSpaceVertexEquiv_pre]
   apply congrArg (SSet.functionSpaceVertexEquiv _ _)
   exact SSet.yonedaEquiv.injective (terminalEndpoint_value.trans (SSet.yonedaEquiv_const _).symm)
+
+private abbrev walking := (Δ[1] : SSet.{1})
+private abbrev diagramSpace := (ihom walking).obj spaces.{0}
+
+private def walkingFamily : FilteredSpaceColimitConeFamily (spaceColimitFunctor walking) :=
+  FilteredSpaceColimitConeFamily.of_evaluatedDiagrams
+    (isKappaFiltered_of_isHFinal Cardinal.isRegular_aleph0 _ isHFinal_stdSimplex_one)
+    (𝟙 diagramSpace)
+    (fun k ↦ (congrArg HigherToposTheory.IsLeftExact (Category.id_comp (evalAtVertex k spaces.{0}))).mpr
+      (presheaves.isLeftExact_value walking k))
+    ((congrArg (AreHomotopic (spaceColimitFunctor walking))
+      (Category.id_comp (spaceColimitFunctor walking))).mpr (AreHomotopic.refl _))
+
+private noncomputable abbrev walkerClassifier :=
+  (β_ diagramSpace walking).hom ≫ uncurry (𝟙 diagramSpace)
+
+private noncomputable abbrev walkerTotalProjection :=
+  Limits.pullback.snd pointedSpacesProjection walkerClassifier
+
+/-- The total pointed family of walking-arrow diagrams extends over the
+whole parameter. Its geometric comparison restricts at the actual moving
+empty-to-point diagram. -/
+example :
+    let q := spaceColimitConeFamily (𝟙 diagramSpace)
+    let p' := Limits.pullback.snd pointedSpacesProjection (uncurry q)
+    let d := functionSpaceVertexEquiv walking spaces.{0} emptyToPoint
+    ∃ a, IsPullback a walkerTotalProjection p'
+      (diagramSpace ◁ simplicialRightConeDiagram.app walking) ∧
+      simplicialGeometricWeakEquivalences (Limits.pullback.fst
+        (Limits.pullback.snd p' (parameterVertexInclusion (simplicialRightCone walking) d))
+        (simplicialRightConeDiagram.app walking)) := by
+  obtain ⟨a, ha, h⟩ := exists_pointedSpaceColimitConeFamily_extension (𝟙 diagramSpace)
+    walkerTotalProjection (IsPullback.of_hasPullback pointedSpacesProjection walkerClassifier)
+  exact ⟨a, ha, h _⟩
+
+/-- The walking-arrow colimit gives the constant presheaf with that colimit as
+its value. The very same universal cone evaluates on the moving empty-to-point
+diagram, whose two stages are distinct. -/
+example :
+    HigherToposTheory.IsLeftExact (spaceColimitFunctor walking ≫
+      (curry (snd walking spaces.{0}) : spaces.{0} ⟶ functorSimplicialSet walking spaces.{0})) ∧
+    terminalEndpoint ≫ emptyToPoint ≠ stdSimplex.δ (1 : Fin 2) ≫ emptyToPoint := by
+  let : diagramSpace.Quasicategory := functorSimplicialSet_quasicategory _ _
+  constructor
+  · refine isLeftExact_presheaf_of_filteredSpaceColimitConeFamilies
+      (FunctorFilteredColimits.admitsFiniteLimits_functor walking spaces.{0}
+        admitsFiniteColimits_op_spaces) _ fun s ↦ ?_
+    have h : (curry (snd walking spaces.{0}) : spaces.{0} ⟶
+        functorSimplicialSet walking spaces.{0}) ≫ evalAtVertex s spaces.{0} = 𝟙 _ := by
+      rw [← Category.id_comp (curry (snd walking spaces.{0})), comp_evalAtVertex,
+        Category.id_comp, uncurry_curry, lift_snd]
+    have heq := (Category.assoc (spaceColimitFunctor walking) (curry (snd walking spaces.{0}))
+        (evalAtVertex s spaces.{0})).trans
+      ((congrArg (spaceColimitFunctor walking ≫ ·) h).trans
+        (Category.comp_id (spaceColimitFunctor walking)))
+    exact heq.symm ▸ walkingFamily
+  · exact walkingStagesDistinct
 
 end
 

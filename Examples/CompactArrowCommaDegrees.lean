@@ -2,6 +2,7 @@ module
 
 public import Examples.CompactArrowPointComma
 public import HigherToposTheory.Chapter7.CompactArrowCommaDegrees
+public import HigherToposTheory.Chapter7.CompactArrowCommaYoneda
 import HigherToposTheory.Chapter7.CompactArrowCommaSegalRepresentation
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
@@ -166,6 +167,38 @@ theorem moving_compact_comma_segal_gluing :
       ← D.map_comp, ← op_comp]
   · rw [Category.assoc, Category.assoc, h.isoPullback_hom_snd, ← Category.assoc, hs,
       ← D.map_comp, ← op_comp]
+
+/-- The actual degree-two compact comma over spaces uses the same represented
+degree-zero and degree-one input as the rest of the simplex degrees. Its probe
+comparison is the strict gluing over the original empty-to-point edge. -/
+theorem moving_compact_comma_degree_two_representation
+    (h₀ : HasPrintedYonedaRepresentative ((compactArrowCommaDegrees isInfinityTopos_spaces F ⋙
+      overOpFunctor Y).obj (op ⦋0⦌)))
+    (h₁ : HasPrintedYonedaRepresentative ((compactArrowCommaDegrees isInfinityTopos_spaces F ⋙
+      overOpFunctor Y).obj (op ⦋1⦌))) :
+    let D := relativeDiagramCores (isCartesianFibration_compactArrowPointCommaBase
+      isInfinityTopos_spaces F) ⋙ sectionSpaceInSlice baseChange
+    HasPrintedYonedaRepresentative ((compactArrowCommaDegrees isInfinityTopos_spaces F ⋙
+      overOpFunctor Y).obj (op ⦋2⦌)) ∧
+      IsPullback (D.map (necklaceHead 1 [1]).op) (D.map (necklaceTail 1 [1]).op)
+        (D.map (SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last 1)) : Δ[0] ⟶ Δ[1]).op)
+        (D.map (SSet.const (necklaceSubcomplexSrc [1]) :
+          Δ[0] ⟶ (necklaceSubcomplex [1] : SSet.{1})).op) :=
+  ⟨hasPrintedYonedaRepresentative_compactArrowCommaDegrees isInfinityTopos_spaces F h₀ h₁ 2,
+    moving_compact_comma_spine_sections⟩
+
+/-- The represented degree-zero family admits the restriction of a moving
+degree-one section along either original endpoint. -/
+theorem moving_compact_comma_degree_zero_representation :
+    let D := compactArrowCommaDegrees isInfinityTopos_spaces F
+    HasPrintedYonedaRepresentative ((D ⋙ overOpFunctor Y).obj (op ⦋0⦌)) ∧
+      ∃ φ : Over.mk baseChange ⟶ D.obj (op ⦋1⦌), ∀ j : Fin 2,
+        (φ ≫ D.map (SimplexCategory.δ j).op ≫
+          (compactArrowCommaDegreeZeroIso isInfinityTopos_spaces F).hom).left ≫
+          compactArrowCommaCoreBase F = baseChange := by
+  obtain ⟨_, φ, _, _, _, hEndpoints⟩ := moving_compact_comma_degree_one
+  exact ⟨hasPrintedYonedaRepresentative_compactArrowCommaDegreeZero isInfinityTopos_spaces F,
+    φ, hEndpoints⟩
 
 /-- The walking arrow, which is genuinely noninvertible, still appears as a
 degree-one point after keeping only equivalences between the arrows. -/

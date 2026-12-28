@@ -520,13 +520,12 @@ theorem exists_colimitDiagram_compactArrowPointComma_source {Y : SSet.{u + 1}} [
 /-! ### Strict fibers and their representing objects -/
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Pullback pasting identifies the strict fiber of the total comma with the restriction
-of the represented right fibration to the fixed-target arrow class. -/
-def indexedArrowPointCommaFiberIso {Y : SSet.{u + 1}}
+private def indexedArrowPointCommaFiberIsoData {Y : SSet.{u + 1}}
     (L : Set ((Δ[1] : SSet.{u + 1}) ⟶ Y)) (F U : Y _⦋0⦌) :
-    pullback (indexedArrowPointCommaBase L F) (SSet.const (X := Δ[0]) U) ≅
+    {e : pullback (indexedArrowPointCommaBase L F) (SSet.const (X := Δ[0]) U) ≅
       pullback ((arrowClassFixedTargetSlice L (SSet.const U)).ι ≫
-        pullback.fst (arrowEndpoint Y 1) (SSet.const U) ≫ arrowEndpoint Y 0) (sliceProj F) := by
+        pullback.fst (arrowEndpoint Y 1) (SSet.const U) ≫ arrowEndpoint Y 0) (sliceProj F) //
+      e.hom ≫ pullback.snd _ _ = pullback.fst _ _ ≫ indexedArrowPointCommaSlice L F} := by
   let b : (Δ[0] : SSet.{u + 1}) ⟶ Y := SSet.const U
   let d := (arrowClassFullSubcategory L).ι ≫ arrowEndpoint Y 0
   let p := arrowClassTarget L
@@ -561,15 +560,27 @@ def indexedArrowPointCommaFiberIso {Y : SSet.{u + 1}}
       (by rw [show t ≫ pullback.snd p b = pullback.snd (A ≫ p) b from pullback.lift_snd _ _ _]
           exact IsPullback.of_hasPullback (A ≫ p) b)
       (pullback.lift_fst _ _ _).symm (IsPullback.of_hasPullback p b)
+  let hBase := (ht.paste_horiz (IsPullback.of_hasPullback d (sliceProj F)).flip).flip
+  let hE := (IsPullback.of_hasPullback (pullback.fst p b ≫ d) (sliceProj F)).of_iso
+    (fst' := pullback.fst _ _ ≫ e.hom) (snd' := pullback.snd _ _) (f' := s) (g' := sliceProj F)
+    (Iso.refl _) e (Iso.refl _) (Iso.refl _)
+    (by simp) (by simp) (by simpa using he.symm) (by simp)
   let base : pullback (indexedArrowPointCommaBase L F) b ≅
-      pullback (pullback.fst p b ≫ d) (sliceProj F) :=
-    (ht.paste_horiz (IsPullback.of_hasPullback d (sliceProj F)).flip).flip.isoPullback
-  let e' : pullback (pullback.fst p b ≫ d) (sliceProj F) ≅ pullback s (sliceProj F) :=
-    (IsPullback.of_hasPullback (pullback.fst p b ≫ d) (sliceProj F)).of_iso
-      (fst' := pullback.fst _ _ ≫ e.hom) (snd' := pullback.snd _ _)
-      (Iso.refl _) e (Iso.refl _) (Iso.refl _)
-      (by simp) (by simp) (by simpa using he.symm) (by simp) |>.isoPullback
-  exact base ≪≫ e'
+      pullback (pullback.fst p b ≫ d) (sliceProj F) := hBase.isoPullback
+  let e' : pullback (pullback.fst p b ≫ d) (sliceProj F) ≅ pullback s (sliceProj F) := hE.isoPullback
+  refine ⟨base ≪≫ e', ?_⟩
+  change (base.hom ≫ e'.hom) ≫ pullback.snd _ _ = _
+  rw [Category.assoc, hE.isoPullback_hom_snd]
+  exact hBase.isoPullback_hom_snd
+
+/-- Pullback pasting identifies the strict fiber of the total comma with the restriction
+of the represented right fibration to the fixed-target arrow class. -/
+def indexedArrowPointCommaFiberIso {Y : SSet.{u + 1}}
+    (L : Set ((Δ[1] : SSet.{u + 1}) ⟶ Y)) (F U : Y _⦋0⦌) :
+    pullback (indexedArrowPointCommaBase L F) (SSet.const (X := Δ[0]) U) ≅
+      pullback ((arrowClassFixedTargetSlice L (SSet.const U)).ι ≫
+        pullback.fst (arrowEndpoint Y 1) (SSet.const U) ≫ arrowEndpoint Y 0) (sliceProj F) :=
+  (indexedArrowPointCommaFiberIsoData L F U).val
 
 /-- Compact-valued étale-locally-constant objects in the original join-model slice. -/
 def compactSliceSubcategory {Y : SSet.{u + 1}} [Y.Quasicategory] (U : Y _⦋0⦌) :
@@ -593,12 +604,14 @@ instance compactSliceSubcategory_quasicategory {Y : SSet.{u + 1}} [Y.Quasicatego
     (U : Y _⦋0⦌) : (compactSliceSubcategory U).toSSet.Quasicategory :=
   fullSubcategory_quasicategory _
 
-/-- Restricting comparison of the two slice models compares the two compact comma fibers. -/
-theorem categoricalEquivalences_compactFiberChartComparison {Y : SSet.{u + 1}} [Y.Quasicategory]
-    (hY : IsInfinityTopos.{u, u + 1} Y) (F U : Y _⦋0⦌) :
+/-- The compact comma comparison of the two slice models retains the original map to the
+fixed slice over `F`. -/
+theorem categoricalEquivalences_compactFiberChartComparison_over_fixedTarget
+    {Y : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y) (F U : Y _⦋0⦌) :
     ∃ m : pullback ((compactSliceSubcategory U).ι ≫ sliceProj U) (sliceProj F) ⟶
         pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U),
-      categoricalEquivalences m := by
+      categoricalEquivalences m ∧
+        m ≫ pullback.fst _ _ ≫ compactArrowPointCommaSlice Y F = pullback.snd _ _ := by
   let b : (Δ[0] : SSet.{u + 1}) ⟶ Y := SSet.const U
   let c := overcategoryToFixedTargetArrowFiber b
   let hFib := EtaleSliceFibration.isInfinityTopos_targetEvalFiber hY U
@@ -660,7 +673,19 @@ theorem categoricalEquivalences_compactFiberChartComparison {Y : SSet.{u + 1}} [
     (categoricalEquivalences.id_mem Y) (categoricalEquivalences.id_mem (sliceOver F))
     (pullback.lift_fst _ _ _) ((pullback.lift_snd _ _ _).trans (Category.comp_id _).symm)
   let a := indexedArrowPointCommaFiberIso (etaleLocallyConstantCompactArrows Y) F U
-  exact ⟨m ≫ a.inv, categoricalEquivalences.comp_mem _ _ hm (categoricalEquivalences.of_isIso _)⟩
+  have ha : a.hom ≫ pullback.snd _ _ = pullback.fst _ _ ≫ compactArrowPointCommaSlice Y F :=
+    (indexedArrowPointCommaFiberIsoData (etaleLocallyConstantCompactArrows Y) F U).property
+  refine ⟨m ≫ a.inv, categoricalEquivalences.comp_mem _ _ hm (categoricalEquivalences.of_isIso _), ?_⟩
+  rw [Category.assoc, ← ha, Iso.inv_hom_id_assoc, pullback.lift_snd]
+
+/-- Restricting comparison of the two slice models compares the two compact comma fibers. -/
+theorem categoricalEquivalences_compactFiberChartComparison {Y : SSet.{u + 1}} [Y.Quasicategory]
+    (hY : IsInfinityTopos.{u, u + 1} Y) (F U : Y _⦋0⦌) :
+    ∃ m : pullback ((compactSliceSubcategory U).ι ≫ sliceProj U) (sliceProj F) ⟶
+        pullback (compactArrowPointCommaBase Y F) (SSet.const (X := Δ[0]) U),
+      categoricalEquivalences m := by
+  obtain ⟨m, hm, _⟩ := categoricalEquivalences_compactFiberChartComparison_over_fixedTarget hY F U
+  exact ⟨m, hm⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The counit component at `F` gives a final vertex of the literal pullback over
