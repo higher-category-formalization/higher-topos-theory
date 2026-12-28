@@ -36,18 +36,18 @@ local notation "F" => (fun i => e i - t)
 local notation "y" => gemPoint D
 
 /-- Choose a first matrix and a comparison lifting strictly through its fiber.
-The comparison and lift are both surjective on pointed cohomology. -/
-theorem exists_initial_comparison (hz : (pointedSquares z).Adem) (hy : (pointedSquares y).Adem)
+Retain the universal evaluation whose restriction reads the first matrix. -/
+theorem exists_initial_evaluation (hz : (pointedSquares z).Adem) (hy : (pointedSquares y).Adem)
     (L : M.Hom (shiftedModule (pointedSquares z) t hz))
     (hL : ∀ k, Function.Surjective (L.map k)) :
     ∃ (q : gem D ⟶ gem F) (hq : MatrixAction d e t (kernelVectors M 0) q)
       (j : PMap z y) (b : PMap z (fiberPoint q y (gemPoint F) hq.point)),
       ReadsPoint z d t j.map (by simpa using j.map_eq_of_mem z (Subcomplex.mem_ofSimplex_obj z))
         (BrownGitler.precomp (coverMap M) L) ∧
-      (∃ G : (syzygy M 1).Hom (shiftedModule (pointedSquares y) t hy),
+      (∃ A : PointEvaluation y d t, ReadsPoint y d t (𝟙 _) rfl A ∧
         ∀ i : Σ k, (syzygy M 1).grade k, ∀ h : t ≤ i.1,
           pointRep y (q ≫ gemProjection F i) (congrArg ((gemProjection F i).app _) hq.point) =
-            G.map i.1 i.2 h) ∧
+            A.map i.1 (kernelVectors M 0 i) h) ∧
       RelCylinder (.ofSimplex z) (j.map ≫ q) (SSet.const (gemPoint F)) ∧
       b.map ≫ fiberProj q (gemPoint F) (pathStart _) (pathEnd _) = j.map ∧
       (∀ n, Function.Surjective (pointPullLinear j n)) ∧
@@ -72,6 +72,27 @@ theorem exists_initial_comparison (hz : (pointedSquares z).Adem) (hy : (pointedS
   obtain ⟨b, hb, hsur⟩ := NextComparison.lift_target (gemLift F q) y (gemPoint F)
     action.point z J hn
   refine ⟨_, action, J, b, he, ?_, hn, hb, hs, fun n => hsur n (hs n)⟩
-  exact ⟨BrownGitler.precomp (kerIn (coverMap M)) A, fun i h => (hq i).value h⟩
+  exact ⟨A, ha, fun i h => (hq i).value h⟩
+
+/-- Choose a first matrix and a comparison lifting strictly through its fiber.
+The comparison and lift are both surjective on pointed cohomology. -/
+theorem exists_initial_comparison (hz : (pointedSquares z).Adem) (hy : (pointedSquares y).Adem)
+    (L : M.Hom (shiftedModule (pointedSquares z) t hz))
+    (hL : ∀ k, Function.Surjective (L.map k)) :
+    ∃ (q : gem D ⟶ gem F) (hq : MatrixAction d e t (kernelVectors M 0) q)
+      (j : PMap z y) (b : PMap z (fiberPoint q y (gemPoint F) hq.point)),
+      ReadsPoint z d t j.map (by simpa using j.map_eq_of_mem z (Subcomplex.mem_ofSimplex_obj z))
+        (BrownGitler.precomp (coverMap M) L) ∧
+      (∃ G : (syzygy M 1).Hom (shiftedModule (pointedSquares y) t hy),
+        ∀ i : Σ k, (syzygy M 1).grade k, ∀ h : t ≤ i.1,
+          pointRep y (q ≫ gemProjection F i) (congrArg ((gemProjection F i).app _) hq.point) =
+            G.map i.1 i.2 h) ∧
+      RelCylinder (.ofSimplex z) (j.map ≫ q) (SSet.const (gemPoint F)) ∧
+      b.map ≫ fiberProj q (gemPoint F) (pathStart _) (pathEnd _) = j.map ∧
+      (∀ n, Function.Surjective (pointPullLinear j n)) ∧
+      ∀ n, Function.Surjective (pointPullLinear b n) := by
+  obtain ⟨q, hq, j, b, hj, ⟨A, _, hA⟩, hn, hb, hs, ht⟩ :=
+    exists_initial_evaluation z M t hz hy L hL
+  exact ⟨q, hq, j, b, hj, ⟨BrownGitler.precomp (kerIn (coverMap M)) A, hA⟩, hn, hb, hs, ht⟩
 
 end HigherToposTheory.WielandTower

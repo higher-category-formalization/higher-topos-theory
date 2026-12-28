@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter7.WielandJointCoordinates
 public import HigherToposTheory.Chapter7.WielandKernelStep
 public import HigherToposTheory.Chapter7.WielandFiberKernel
+import HigherToposTheory.Chapter7.WielandFiberCoordinateZero
 import HigherToposTheory.Chapter7.WielandJointCylinder
 import HigherToposTheory.Chapter7.WielandComparisonHomotopy
 
@@ -34,14 +35,7 @@ coordinate fixed at the pointed vertex. This includes classes in degree zero. -/
 theorem joint_restriction (n : ℕ) (a : PointH (X := X ⊗ Y) (⟨x, y⟩ : (X ⊗ Y) _⦋0⦌) n) :
     pointPullLinear q n (pointPullLinear (Y := X ⊗ Y) (jointMap π f hf) n a) =
       pointPullLinear q n (pointPullLinear π n (pointPullLinear (Y := X ⊗ Y) (jointZero x y) n a)) := by
-  have hnull : RelCylinder (.ofSimplex w) ((q).map ≫ f) (SSet.const y) := by
-    obtain ⟨H, h₀, h₁, ha⟩ :=
-      (rel_iff_exists_fiberLift f v y hf (q).map w (fiberProj_fiberPoint f v y hf)).mpr
-        ⟨𝟙 _, by simp, by simp⟩
-    refine ⟨H, h₀, h₁, ?_⟩
-    change _ = _ ≫ _ ≫ fiberProj f y (pathStart Y) (pathEnd Y) ≫ f
-    rw [ha, Subcomplex.ofSimplex_ι, comp_const, ← Category.assoc (SSet.const w) _ f,
-      const_comp, fiberProj_fiberPoint, const_comp, hf]
+  have hnull := fiber_projection_null f v y hf
   have he := pointPullLinear_of_rel ((q).comp (jointMap π f hf) (by simp only [comp_const]))
     (((q).comp π (by simp only [comp_const]) : PMap w x).comp (jointZero x y) (by simp only [comp_const])) (by
       rw [comp_jointMap_map, comp_jointZero_map]
