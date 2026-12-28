@@ -26,4 +26,17 @@ variable {Z : SSet.{0}} {z : Z _⦋0⦌} {E : Evaluated z}
   ∀ p q (a : PointH z p) (b : PointH z q),
     D.value (p + q) (product a b) = product (D.value p a) (D.value q b)
 
+/-- The section preserves cup products exactly when its image is closed under them. -/
+theorem multiplicative_iff (D : Split E) : Multiplicative D ↔ CupClosed D.Image := by
+  rw [product_closed_iff]
+  constructor
+  · intro h p q a b ha hb
+    rw [D.image_value_iff, pull_product, h p q,
+      (D.image_value_iff p a).mp ha, (D.image_value_iff q b).mp hb]
+  · intro h p q a b
+    have him (k : ℕ) (x : PointH z k) : D.Image k (D.value k x) := by
+      rw [D.image_value_iff, D.left_value]
+    have hprod := h p q _ _ (him p a) (him q b)
+    simpa only [D.image_value_iff, pull_product, D.left_value] using hprod
+
 end HigherToposTheory.WielandTower.SeedCup
