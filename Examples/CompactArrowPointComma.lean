@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter7.CompactArrowPointComma
+public import HigherToposTheory.Chapter7.CartesianSectionsBaseChange
 
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter1.IntervalEndomorphisms
@@ -323,6 +323,32 @@ theorem moving_cartesian_slice_evaluation :
   rw [← hEval]
   change (s ≫ E ≫ pullback.fst _ _).app (op ⦋0⦌) y₀ = _
   rw [← Category.assoc, hs, Category.id_comp, ← SSet.yonedaEquiv_comp, hd]
+
+/-- The Cartesian section over the empty-to-point map changes its domain. -/
+theorem moving_cartesian_section_baseChange :
+    let p := compactArrowPointCommaBase Y F
+    ∃ x : (cartesianSectionsAlong p baseChange).toSSet _⦋0⦌,
+      let e := (strictSectionVertexEquiv p baseChange x.val).val
+      let domain := fun j : Fin 2 ↦ (compactArrowPointCommaSource Y F).app (op ⦋0⦌)
+        (SSet.yonedaEquiv (stdSimplex.δ j ≫ e))
+      domain 1 ≠ domain 0 ∧ domain 0 = A ∧
+        ∃ y : (cartesianSections (pullback.snd p baseChange)).toSSet _⦋0⦌,
+          y.val = (sectionSpaceBaseChangeIso p baseChange).hom.app (op ⦋0⦌) x.val := by
+  obtain ⟨_, _, _, l, _, m, _, _, _, hx, hs, ht, _⟩ := moving_section_comparison
+  refine ⟨⟨l.app (op ⦋0⦌) m, hx⟩, ?_⟩
+  intro e domain
+  have h : domain 0 = A := by
+    change (simplicialOvercategoryProjection (SSet.const F)).app (op ⦋0⦌)
+      (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ e ≫ compactArrowPointCommaSlice Y F)) = A
+    rw [ht, SSet.yonedaEquiv_const, simplicialOvercategoryProjection_overcategoryVertex]
+  obtain ⟨i, hi⟩ := exists_cartesianSectionsAlong_baseChangeIso
+    (compactArrowPointCommaBase Y F) baseChange
+    (isCartesianFibration_compactArrowPointCommaBase isInfinityTopos_spaces F)
+  let x := (⟨l.app (op ⦋0⦌) m, hx⟩ : (cartesianSectionsAlong
+    (compactArrowPointCommaBase Y F) baseChange).toSSet _⦋0⦌)
+  have hxy := ConcreteCategory.congr_hom (congr_app hi (op ⦋0⦌)) x
+  exact ⟨fun he ↦ hs (he.trans h), h, i.hom.app (op ⦋0⦌) x,
+    hxy⟩
 
 end
 
