@@ -1147,19 +1147,15 @@ theorem isInfinityTopos_targetEvalFiber (hX : IsInfinityTopos.{u, u + 1} X) (U :
 
 /-! #### Pullback transitions along every morphism `α : U ⟶ V` are étale geometric morphisms -/
 
-/-- For any morphism `α : Δ[1] ⟶ X` in an ∞-topos `X`, every Cartesian pullback functor
-`α^* : X_{/V} ⟶ X_{/U}` has a left adjoint `α_! : X_{/U} ⟶ X_{/V}` which is a slicewise
-equivalence and commutes with the slice projections to `X` up to homotopy. -/
-theorem exists_leftAdjoint_slicewiseEquivalence_slicePullback [X.Quasicategory]
+private theorem slicePullbackPostcomposeLeftAdjoint [X.Quasicategory]
     (hX : IsInfinityTopos.{u, u + 1} X) (α : (Δ[1] : SSet.{u + 1}) ⟶ X)
     {g : simplicialOvercategory (edgeEndpointPoint α 1) ⟶
       simplicialOvercategory (edgeEndpointPoint α 0)}
-    (hg : (slicePullbackCorrespondence α).IsAssociatedRight g) :
-    ∃ f : simplicialOvercategory (edgeEndpointPoint α 0) ⟶
-        simplicialOvercategory (edgeEndpointPoint α 1),
-      IsQuasicategoryLeftAdjoint f g ∧ IsSlicewiseEquivalence f ∧
-        AreHomotopic (f ≫ simplicialOvercategoryProjection (edgeEndpointPoint α 1))
-          (simplicialOvercategoryProjection (edgeEndpointPoint α 0)) := by
+    (hg : (slicePullbackCorrespondence α).IsAssociatedRight g)
+    (s : simplicialOvercategory (edgeEndpointPoint α 0) ⟶ simplicialOvercategory α)
+    (h₁ : AreHomotopic (overEdgeToSource α ≫ s) (𝟙 _))
+    (h₂ : AreHomotopic (s ≫ overEdgeToSource α) (𝟙 _)) :
+    IsQuasicategoryLeftAdjoint (s ≫ overEdgeToTarget α) g := by
   have hC := isCartesianFibration_targetEval hX
   let M := slicePullbackCorrespondence α
   have hp : IsCartesianFibration M.projection :=
@@ -1169,11 +1165,6 @@ theorem exists_leftAdjoint_slicewiseEquivalence_slicePullback [X.Quasicategory]
       (isCocartesianFibration_arrowEndpoint_one X)
   let a := overEdgeToSource α
   let f₀ := overEdgeToTarget α
-  let p₀ := simplicialOvercategoryProjection (edgeEndpointPoint α 0)
-  let p₁ := simplicialOvercategoryProjection (edgeEndpointPoint α 1)
-  have hap : a ≫ p₀ = f₀ ≫ p₁ :=
-    (simplicialOvercategoryRestrict_projection _ _).trans
-      (simplicialOvercategoryRestrict_projection _ _).symm
   have ha : categoricalEquivalences a := categoricalEquivalences_overEdgeToSource α
   have hb : categoricalEquivalences (𝟙 (simplicialOvercategory (edgeEndpointPoint α 1))) :=
     categoricalEquivalences.id_mem _
@@ -1194,10 +1185,56 @@ theorem exists_leftAdjoint_slicewiseEquivalence_slicePullback [X.Quasicategory]
   have hrg : AreHomotopic (r ≫ a) g := by
     have h := M.areHomotopic_rechart_right hp ha hb hg hr
     rwa [Category.id_comp] at h
+  exact (isQuasicategoryLeftAdjoint_comp s f₀ a r
+    (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁) hfr).of_areHomotopic_right hrg
+
+/-- Postcomposition along the original edge is left adjoint to slice pullback.
+Any section of source restriction can supply the triangles for postcomposition. -/
+theorem isQuasicategoryLeftAdjoint_slicePullbackPostcompose [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) (α : (Δ[1] : SSet.{u + 1}) ⟶ X)
+    {g : simplicialOvercategory (edgeEndpointPoint α 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint α 0)}
+    (hg : (slicePullbackCorrespondence α).IsAssociatedRight g)
+    (s : simplicialOvercategory (edgeEndpointPoint α 0) ⟶ simplicialOvercategory α)
+    (hs : s ≫ overEdgeToSource α = 𝟙 _) :
+    IsQuasicategoryLeftAdjoint (s ≫ overEdgeToTarget α) g := by
+  let a := overEdgeToSource α
+  change s ≫ a = 𝟙 _ at hs
+  have ha : categoricalEquivalences a := categoricalEquivalences_overEdgeToSource α
+  have := quasicategory_simplicialOvercategory α
+  have := quasicategory_simplicialOvercategory (edgeEndpointPoint α 0)
+  obtain ⟨s₀, _, h₁, _⟩ := exists_homotopyInverse' ha
+  have hss : AreHomotopic s s₀ := by
+    simpa only [← Category.assoc, hs, Category.id_comp, Category.comp_id] using
+      (h₁.comp_left s).symm
+  exact slicePullbackPostcomposeLeftAdjoint hX α hg s ((hss.comp_left a).trans h₁) (hs ▸ .refl _)
+
+/-- For any morphism `α : Δ[1] ⟶ X` in an ∞-topos `X`, every Cartesian pullback functor
+`α^* : X_{/V} ⟶ X_{/U}` has a left adjoint `α_! : X_{/U} ⟶ X_{/V}` which is a slicewise
+equivalence and commutes with the slice projections to `X` up to homotopy. -/
+theorem exists_leftAdjoint_slicewiseEquivalence_slicePullback [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) (α : (Δ[1] : SSet.{u + 1}) ⟶ X)
+    {g : simplicialOvercategory (edgeEndpointPoint α 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint α 0)}
+    (hg : (slicePullbackCorrespondence α).IsAssociatedRight g) :
+    ∃ f : simplicialOvercategory (edgeEndpointPoint α 0) ⟶
+        simplicialOvercategory (edgeEndpointPoint α 1),
+      IsQuasicategoryLeftAdjoint f g ∧ IsSlicewiseEquivalence f ∧
+        AreHomotopic (f ≫ simplicialOvercategoryProjection (edgeEndpointPoint α 1))
+          (simplicialOvercategoryProjection (edgeEndpointPoint α 0)) := by
+  let a := overEdgeToSource α
+  let f₀ := overEdgeToTarget α
+  let p₀ := simplicialOvercategoryProjection (edgeEndpointPoint α 0)
+  let p₁ := simplicialOvercategoryProjection (edgeEndpointPoint α 1)
+  have hap : a ≫ p₀ = f₀ ≫ p₁ :=
+    (simplicialOvercategoryRestrict_projection _ _).trans
+      (simplicialOvercategoryRestrict_projection _ _).symm
+  have ha : categoricalEquivalences a := categoricalEquivalences_overEdgeToSource α
+  have := quasicategory_simplicialOvercategory α
+  have := quasicategory_simplicialOvercategory (edgeEndpointPoint α 0)
   obtain ⟨s, hs, h₁, h₂⟩ := exists_homotopyInverse' ha
   have hadj : IsQuasicategoryLeftAdjoint (s ≫ f₀) g :=
-    (isQuasicategoryLeftAdjoint_comp s f₀ a r
-      (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₂ h₁) hfr).of_areHomotopic_right hrg
+    slicePullbackPostcomposeLeftAdjoint hX α hg s h₁ h₂
   have hf₀_sw : IsSlicewiseEquivalence f₀ :=
     (isSlicewiseEquivalence_simplicialOvercategoryProjection _).comp_iff.1
       (hap ▸ (IsSlicewiseEquivalence.of_categoricalEquivalences ha).comp
