@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.WielandGlobalBoundary
+import HigherToposTheory.Chapter7.WielandGlobalAdem
 import HigherToposTheory.Chapter7.CyclicNerveCohomology
 
 /-!
@@ -60,5 +60,19 @@ example : ∃ p : EM 3 ⟶ cochains (ZMod 2) 6,
   refine ⟨p, ?_⟩
   simpa only [cobdry_zmod2_apply, Pi.add_apply, Category.comp_id, restrictFace] using
     congrFun (hp barInput) (𝟙 ⦋7⦌)
+
+-- On degree-three cocycles the two composites represent the same class.
+example {X : SSet.{0}} (f : X ⟶ EM 3) :
+    Quotient.mk (cocycleSetoid X 7) (f ≫ steenrodSq 2 3 ≫ steenrodSq 2 5) =
+    Quotient.mk (cocycleSetoid X 7) (f ≫ steenrodSq 1 3 ≫ steenrodSq 3 4) := by
+  have h := (universalAdem_iff 2 2 3).mp (universal_two 2 3 le_rfl (by decide) le_rfl)
+    X (Quotient.mk (cocycleSetoid X 3) f)
+  unfold WielandUnstableSquares.SquareAction.AdemAt at h
+  rw [Fin.sum_univ_two] at h
+  simp only [Fin.val_zero, Fin.val_one, Nat.reduceMul, Nat.reduceSub,
+    Nat.choose_zero_right, Nat.choose_eq_zero_of_lt (show 1 < 2 by decide),
+    Nat.cast_zero, Nat.cast_one, zero_smul, one_smul, zero_add] at h
+  rw [← Category.assoc, ← Category.assoc]
+  exact h
 
 end HigherToposTheory.WielandTower.FourOp.Specialize
