@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.WielandSixTransfer
+import HigherToposTheory.Chapter7.WielandSixExtension
 
 /-!
 # Concrete values of the weighted nested cuts
@@ -43,7 +43,8 @@ private theorem edge (n : ℕ) :
 -- The vertical edge has just the outer degree-one cut.
 example : evalOne 1 (prescribed fourNested 1 0) ⦋1⦌ 1 (leaf (𝟙 ⦋1⦌)) =
     fourCut 1 0 0 rfl 0 0 0 (𝟙 ⦋1⦌) := by
-  rw [edge, fourNested, evalCut, fourFamily_leaf]
+  rw [edge]
+  exact nested_eval 1 0 0 rfl 0 0 0 (𝟙 ⦋1⦌)
 
 -- A detector for the vertex can be tensored with itself twice.
 private theorem detectPair {X : FourOp.Target} (u : X.X 0)
@@ -88,7 +89,19 @@ private theorem vertex : prescribed fourNested 0 0 ≠ 0 := by
   rw [map_zero] at e
   exact one_ne_zero (hg.symm.trans e)
 
-#print axioms vertex
-#print axioms edge
+-- The same map realizes a reflected (1,1)-shuffle and reverses the
+-- outer orientation on the vertically translated edge.
+example : ∃ F : C ⟶ complex, (∀ g, N (L g) ≫ F = F ≫ rho g) ∧
+    image 0 0 ≫ F.f 0 ≠ 0 ∧
+    (image 2 1 ≫ (N (L t)).f 2) ≫ F.f 2 = prescribed fourNested 2 1 ≫ (rho t).f 2 ∧
+    evalOne 1 ((image 1 0 ≫ (N (L b)).f 1) ≫ F.f 1) ⦋1⦌ 1 (leaf (𝟙 ⦋1⦌)) =
+      fourCut 1 0 0 rfl 1 0 0 (𝟙 ⦋1⦌) := by
+  obtain ⟨F, he, hv, ht, _⟩ := nested_extension
+  refine ⟨F, he, ?_, ht 2 1 t, ?_⟩
+  · rw [hv]
+    exact vertex
+  · rw [ht, edge, nested_onCuts.flip, zero_add (1 : ZMod 2)]
+    exact nested_eval 1 0 0 rfl 1 0 0 (𝟙 ⦋1⦌)
+
 end
 end HigherToposTheory.WielandTower.FourOp.Specialize
