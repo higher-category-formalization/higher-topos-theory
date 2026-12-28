@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.WielandGlobalPrimitive
+import HigherToposTheory.Chapter7.WielandGlobalBoundary
 import HigherToposTheory.Chapter7.CyclicNerveCohomology
 
 /-!
@@ -50,5 +50,15 @@ example (z : Obj 6) (i : Fin 8) :
     ((emPrism z 3 6).app _ (face i)).1 (𝟙 ⦋6⦌) =
       prismForm z (emForm barInput) 6 (leaf (SimplexCategory.δ i)) := by
   rw [restrictFace, emPrism_apply]
+
+-- The same primitive accounts for both orders of the cuts on all eight faces.
+example : ∃ p : EM 3 ⟶ cochains (ZMod 2) 6,
+    (∑ i : Fin 8, (p.app _ (face i)).1 (𝟙 ⦋6⦌)) =
+      FourFace.fullRow (b := 2) (j := 1) (l := 4) rfl barInput.1.1 (𝟙 ⦋7⦌) +
+      FourFace.fullRow (b := 2) (j := 4) (l := 1) rfl barInput.1.1 (𝟙 ⦋7⦌) := by
+  obtain ⟨p, hp⟩ := fullBoundary 2 3 1 4 rfl
+  refine ⟨p, ?_⟩
+  simpa only [cobdry_zmod2_apply, Pi.add_apply, Category.comp_id, restrictFace] using
+    congrFun (hp barInput) (𝟙 ⦋7⦌)
 
 end HigherToposTheory.WielandTower.FourOp.Specialize
