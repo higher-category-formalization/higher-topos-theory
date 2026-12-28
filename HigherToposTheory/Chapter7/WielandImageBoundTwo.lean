@@ -1,5 +1,7 @@
 module
 
+import all HigherToposTheory.Chapter7.WielandImageBoundCount
+public import HigherToposTheory.Chapter7.WielandImageBoundCount
 public import HigherToposTheory.Chapter7.WielandPointNatural
 
 /-!
@@ -41,5 +43,22 @@ theorem finite_single (i : Σ k, PointH z k) (hi : i.2 ≠ 0)
       exact hk (congrArg Sigma.fst (hu ⟨k, a⟩ ha))
     have : Subsingleton (PointH z k) := ⟨fun a b => (hz a).trans (hz b).symm⟩
     infer_instance
+
+/-- Vanishing away from the unique supporting degree and a two-value bound
+in that degree suffice for the image bound in every degree. -/
+theorem small_single (i : Σ k, PointH z k) (hi : i.2 ≠ 0)
+    (hu : ∀ j : Σ k, PointH z k, j.2 ≠ 0 → j = i) (q : PMap w v)
+    (hz : ∀ n, n ≠ i.1 → ∀ a, pointPullLinear q n a = 0)
+    (ht : Nonempty (Set.range (pointPullLinear q i.1) ↪ Bool)) :
+    ∀ n, Small (pointPullLinear q n) (PointH z n) := by
+  intro n
+  by_cases hn : n = i.1
+  · subst n
+    obtain ⟨e⟩ := single_equiv i hi hu
+    obtain ⟨t⟩ := ht
+    exact ⟨t.trans e.toEmbedding⟩
+  · refine ⟨⟨fun _ => 0, ?_⟩⟩
+    rintro ⟨_, a, rfl⟩ ⟨_, b, rfl⟩ _
+    exact Subtype.ext ((hz n hn a).trans (hz n hn b).symm)
 
 end HigherToposTheory.WielandTower.ImageBound
