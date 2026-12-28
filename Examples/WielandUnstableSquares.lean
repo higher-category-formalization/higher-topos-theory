@@ -3,6 +3,11 @@ module
 public import HigherToposTheory.Chapter7.WielandUnstableSquares
 public import Mathlib.LinearAlgebra.Prod
 
+import Mathlib.Data.Nat.Choose.Lucas
+import Mathlib.Algebra.Polynomial.Coeff
+import Mathlib.Algebra.CharP.Lemmas
+import Mathlib.Tactic.Ring
+
 /-!
 # Testing the unstable hypotheses for the rank-one extension problem
 
@@ -10,6 +15,11 @@ This formalizes [Yonoha's example](https://github.com/higher-category-formalizat
 for the Sullivan input to HTT Warning 7.2.2.31. Only graded vector spaces and
 their squares enter the extension problem. In the polynomial part we record a
 homogeneous polynomial by its coefficient in the basis `tⁿ`.
+
+The Bullett–MacDonald argument below adapts Émillie de Chanterive (windshower)'s
+[exploratory calculation](https://github.com/windshower/higher-topos-theory/blob/29051becda9a93a5f753cb6021046f37f846d779/verification/WielandHandoff/exploratory/ClassifyingSteenrodAction.lean#L2546-L2788)
+from the [Wieland handoff](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3905#issuecomment-8123983310).
+We use only the binomial calculation, independently of any cohomological realization.
 -/
 
 @[expose] public section
@@ -149,5 +159,71 @@ def repaired : UnstableModule := ⟨singleArrow, singleArrow_adem⟩
 
 theorem repaired_sq_one_ne_zero : repaired.sq 1 1 (1 : F) ≠ 0 :=
   (one_ne_zero (α := F))
+
+open Polynomial
+
+-- Lucas' theorem removes every off-diagonal term in the first specialization.
+private lemma choose_zmod2_lucas (n i : ℕ) :
+    (n.choose i : F) = ((n % 2).choose (i % 2) : F) * ((n / 2).choose (i / 2) : F) := by
+  rw [← Nat.cast_mul, ZMod.natCast_eq_natCast_iff]
+  exact Choose.choose_modEq_choose_mod_mul_choose_div_nat
+
+private lemma complement_choose {L m : ℕ} (hm : 1 ≤ m) (hlt : m < 2 ^ L) :
+    ((2 ^ L - 1 - m).choose m : F) = 0 := by
+  induction L generalizing m with
+  | zero => omega
+  | succ L ih =>
+    rw [choose_zmod2_lucas, pow_succ]
+    rw [pow_succ] at hlt
+    by_cases odd : m % 2 = 1
+    · rw [show (2 ^ L * 2 - 1 - m) % 2 = 0 by omega, odd, Nat.choose_zero_succ,
+        Nat.cast_zero, zero_mul]
+    · rw [show (2 ^ L * 2 - 1 - m) / 2 = 2 ^ L - 1 - m / 2 by omega,
+        ih (by omega) (by omega), mul_zero]
+
+private lemma coeff_linear_pow (A : Polynomial F) (n k : ℕ) :
+    ((1 + X * C A) ^ n).coeff k = C (n.choose k : F) * A ^ k := by
+  rw [add_comm, add_pow, finsetSum_coeff]
+  simp only [one_pow, mul_one, mul_pow, ← map_pow, coeff_mul_natCast,
+    coeff_mul_C, coeff_X_pow, ite_mul, zero_mul, Finset.sum_ite_eq]
+  split
+  · simp [mul_comm]
+  · rename_i h
+    simp only [Finset.mem_range] at h
+    simp [Nat.choose_eq_zero_of_lt (show n < k by omega)]
+
+-- Extract the homogeneous part of total degree d in the two square indices.
+private lemma square_expansion (A B : Polynomial F) (n d : ℕ) :
+    ((1 + X * C A + X * C B + X ^ 3 * C (A ^ 2 * B)) ^ n).coeff d =
+      ∑ q ∈ Finset.range (d + 1),
+        ((n.choose q : F) * ((n + q).choose (d - q) : F)) • (A ^ (d - q) * B ^ q) := by
+  have factor : 1 + X * C A + X * C B + X ^ 3 * C (A ^ 2 * B) =
+      X * C B * (1 + X * C A) ^ 2 + (1 + X * C A) := by
+    rw [add_pow_char _ _ 2, map_mul, map_pow]
+    ring
+  rw [factor, add_pow, finsetSum_coeff]
+  let term (q : ℕ) := ((n.choose q : F) * ((n + q).choose (d - q) : F)) •
+    (A ^ (d - q) * B ^ q)
+  trans ∑ q ∈ Finset.range (n + 1), if q ≤ d then term q else 0
+  · refine Finset.sum_congr rfl fun q hq => ?_
+    have := Finset.mem_range.mp hq
+    rw [coeff_mul_natCast, mul_pow, mul_pow, ← map_pow, ← pow_mul, mul_assoc, ← pow_add,
+      show 2 * q + (n - q) = n + q by omega,
+      mul_assoc, coeff_X_pow_mul']
+    split
+    · rw [coeff_C_mul, coeff_linear_pow]
+      unfold term
+      rw [Polynomial.smul_eq_C_mul, map_mul, map_natCast, map_natCast]
+      ring
+    · rw [zero_mul]
+  · trans ∑ q ∈ Finset.range (max n d + 1), if q ≤ d then term q else 0
+    · refine Finset.sum_subset (Finset.range_mono (by omega)) fun q _ hq => ?_
+      simp only [Finset.mem_range] at hq
+      simp [term, Nat.choose_eq_zero_of_lt (show n < q by omega)]
+    · rw [← Finset.sum_subset (Finset.range_mono (show d + 1 ≤ max n d + 1 by omega))]
+      · exact Finset.sum_congr rfl fun q hq => ite_eq_left (Nat.le_of_lt_succ (Finset.mem_range.mp hq))
+      · intro q _ hq
+        simp only [Finset.mem_range] at hq
+        exact ite_eq_right (by omega)
 
 end HigherToposTheory.WielandUnstableSquares
