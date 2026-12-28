@@ -4,6 +4,8 @@ public import HigherToposTheory.Chapter7.WielandFiniteExtension
 public import HigherToposTheory.Chapter7.WielandPolynomialSquares
 public import Mathlib.Algebra.Module.Pi
 
+import HigherToposTheory.Chapter7.WielandFiniteDuality
+
 /-!
 # Linear obstructions to polynomial extension
 
@@ -47,5 +49,22 @@ theorem Constraint.holds_iff_polynomial_eq (c : Constraint M N) (i : M.Hom N)
   cases c with
   | restrict => rfl
   | add | smul | sq => exact sub_eq_zero.symm
+
+/-- A map to the polynomial action extends exactly when no finite binary combination
+of the constraints cancels on every assignment but has right hand side one.
+This applies in particular to maps of unstable modules into `polynomialModule`. -/
+theorem polynomial_extension_iff_no_obstruction (i : M.Hom N) (f : M.Hom polynomial) :
+    (∃ g : N.Hom polynomial, ∀ n x, g.map n (i.map n x) = f.map n x) ↔
+      ¬ ∃ (t : Finset (Constraint M N)) (w : ↥t → F),
+        (∀ v : ∀ n, N.grade n → F, ∑ c, w c * c.val.polynomialLhs i v = 0) ∧
+          ∑ c, w c * c.val.polynomialRhs f = 1 := by
+  let : ∀ n, Finite (polynomial.grade n) := fun _ => inferInstanceAs (Finite F)
+  rw [← finitelySolvable_iff_exists_extension, not_exists]
+  refine forall_congr' fun t => ?_
+  rw [← finite_system_iff_no_obstruction (C := ↥t)
+    (fun c => c.val.polynomialLhs i) (fun c => c.val.polynomialRhs f)]
+  refine exists_congr fun v => ?_
+  rw [Subtype.forall]
+  exact forall_congr' fun c => forall_congr' fun _ => c.holds_iff_polynomial_eq i f v
 
 end HigherToposTheory.WielandUnstableSquares
