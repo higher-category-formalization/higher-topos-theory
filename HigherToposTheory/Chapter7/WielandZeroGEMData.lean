@@ -28,4 +28,23 @@ open SimplicialEilenbergMacLane
   ∃ g : gem (deg0 ι) ⟶ EM 0, ∃ h : g.app _ (gemPoint (deg0 ι)) = zeroVertex (ZMod 2) 0,
     Hull (Coord (deg0 ι)) 0 (pointRep (gemPoint (deg0 ι)) g h) ∧ emEval g = f
 
+variable (ι : Type)
+
+theorem real_zero : Real ι 0 :=
+  ⟨emZero 0, rfl, Hull.zero 0, rfl⟩
+
+theorem real_base (f : (gem (deg0 ι)) _⦋0⦌ → ZMod 2) :
+    Real ι f → f (gemPoint (deg0 ι)) = 0 := by
+  rintro ⟨g, h, _, rfl⟩
+  unfold emEval
+  rw [h]
+  rfl
+
+theorem real_add (f g : (gem (deg0 ι)) _⦋0⦌ → ZMod 2) :
+    Real ι f → Real ι g → Real ι (f + g) := by
+  rintro ⟨a, ha, hA, rfl⟩ ⟨b, hb, hB, rfl⟩
+  refine ⟨emAdd a b, emAdd_point ha hb, ?_, rfl⟩
+  rw [pointRep_add _ _ ha _ hb]
+  exact Hull.add hA hB
+
 end HigherToposTheory.WielandTower.ZeroGEM
