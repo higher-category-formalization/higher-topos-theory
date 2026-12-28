@@ -1,9 +1,9 @@
 module
 
 public import HigherToposTheory.Chapter7.WielandUnstableSquares
+public import Mathlib.Algebra.Polynomial.Coeff
 
 import Mathlib.Data.Nat.Choose.Lucas
-import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Tactic.Ring
 
@@ -109,8 +109,8 @@ private lemma square_expansion (A B : Polynomial F) (n d : ℕ) :
         simp only [Finset.mem_range] at hq
         exact ite_eq_right (by omega)
 
--- Multiplication by (1 + X)^(2^(a+1) - a - 1) isolates the index b on the left.
-private lemma left_weight (a b q : ℕ) (hq : q ≤ a + b) :
+/-- In the first Bullett–MacDonald substitution the weighted coefficient selects index `b`. -/
+lemma left_weight (a b q : ℕ) (hq : q ≤ a + b) :
     ((X * (1 + X) : Polynomial F) ^ (a + b - q) * 1 ^ q *
       (1 + X) ^ (2 ^ (a + 1) - a - 1)).coeff a = if q = b then 1 else 0 := by
   have hN := Nat.lt_two_pow_self (n := a + 1)
@@ -126,8 +126,8 @@ private lemma left_weight (a b q : ℕ) (hq : q ≤ a + b) :
     exact complement_choose (by omega) (by omega)
   · rfl
 
--- On the right the same weight gives the Adem coefficient below the cutoff.
-private lemma right_weight (a b q : ℕ) (hab : a < 2 * b) :
+/-- In the second substitution the same weight gives the Adem coefficient below the cutoff. -/
+lemma right_weight (a b q : ℕ) (hab : a < 2 * b) :
     ((1 + X : Polynomial F) ^ (a + b - q) * (X ^ 2) ^ q *
       (1 + X) ^ (2 ^ (a + 1) - a - 1)).coeff a =
       if 2 * q ≤ a then ((b - q - 1).choose (a - 2 * q) : F) else 0 := by
