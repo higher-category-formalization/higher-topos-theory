@@ -2,10 +2,11 @@ module
 
 public import HigherToposTheory.Chapter7.WielandFiniteExtension
 public import Examples.WielandUnstableSquares
+
 import Mathlib.Algebra.BigOperators.Pi
 
 /-!
-# Polynomial extension along a split inclusion
+# Finite solvability for polynomial extensions
 
 For the Sullivan approach to HTT Warning 7.2.2.31, compare a genuine direct sum
 with the weak action adjoining a generator in degree two.
@@ -14,6 +15,15 @@ with the weak action adjoining a generator in degree two.
 @[expose] public section
 
 namespace HigherToposTheory.WielandUnstableSquares
+
+/-- The extension problem for the genuine polynomial module along an arbitrary
+degreewise inclusion. The compactness argument itself works for any map. -/
+theorem polynomial_extension_criterion {M N : UnstableModule} (i : M.Hom N)
+    (_hi : ∀ n, Function.Injective (i.map n)) (f : M.Hom polynomialModule) :
+    FinitelySolvable i f ↔
+      ∃ g : N.Hom polynomialModule, ∀ n y, g.map n (i.map n y) = f.map n y := by
+  let : ∀ n, Finite (polynomialModule.grade n) := fun _ => inferInstanceAs (Finite (ZMod 2))
+  exact finitelySolvable_iff_exists_extension i f
 
 abbrev polynomialDoubleAction : SquareAction where
   grade n := polynomial.grade n × polynomial.grade n
@@ -67,6 +77,11 @@ theorem polynomial_split_extension :
     (∀ n y, polynomialFst.map n (polynomialInl.map n y) = polynomialId.map n y) ∧
     ∀ n, polynomialFst.map n (polynomialInl.map n (monomial n)) ≠ 0 :=
   ⟨fun _ _ => rfl, fun _ => one_ne_zero (α := ZMod 2)⟩
+
+/-- Projection provides solutions to every finite subsystem on the direct sum. -/
+theorem polynomial_split_finitelySolvable : FinitelySolvable polynomialInl polynomialId :=
+  (polynomial_extension_criterion polynomialInl polynomialInl_injective polynomialId).mpr
+    ⟨polynomialFst, polynomial_split_extension.1⟩
 
 /-- Even nonlinear assignments fail these two equations on the weak action. -/
 private theorem incompatible_values (v : ∀ n, enlarged.grade n → polynomial.grade n)
