@@ -31,4 +31,12 @@ theorem eq_on_span {V W : Type} [AddCommGroup V] [Module (ZMod 2) V]
     · rwa [zero_smul]
     · rwa [one_smul]
 
+/-- Agreement on a spanning family determines an additive function everywhere. -/
+theorem eq_of_span {V W : Type} [AddCommGroup V] [Module (ZMod 2) V]
+    [AddCommGroup W] [Module (ZMod 2) W] (s : Set V) (f g : V → W)
+    (hf : ∀ a b, f (a + b) = f a + f b) (hg : ∀ a b, g (a + b) = g a + g b)
+    (ht : Submodule.span (ZMod 2) s = ⊤) (h : ∀ a ∈ s, f a = g a) :
+    ∀ a, f a = g a :=
+  fun a => eq_on_span s f g hf hg h a (Submodule.eq_top_iff'.mp ht a)
+
 end HigherToposTheory.WielandTower.SeedBasis
