@@ -41,4 +41,30 @@ def Split.Image (D : Split E) (k : ℕ)
     (a : PointH (fiberPoint E.R.stage.f E.R.stage.x _ E.R.stage.point) k) : Prop :=
   ∃ u, (D.S.map k u) (Nat.zero_le k) = a
 
+/-- The section carries zero to zero in every degree. -/
+theorem Split.Image.zero (D : Split E) (k : ℕ) : D.Image k 0 := by
+  refine ⟨0, ?_⟩
+  rw [map_zero]
+  rfl
+
+variable {D : Split E} {k : ℕ}
+  {a b : PointH (fiberPoint E.R.stage.f E.R.stage.x _ E.R.stage.point) k}
+
+/-- The section image is closed under addition. -/
+theorem Split.Image.add (ha : D.Image k a) (hb : D.Image k b) : D.Image k (a + b) := by
+  obtain ⟨u, rfl⟩ := ha
+  obtain ⟨v, rfl⟩ := hb
+  refine ⟨u + v, ?_⟩
+  rw [map_add]
+  rfl
+
+/-- The section image is closed under pointed Steenrod squares. -/
+theorem Split.Image.square (ha : D.Image k a) (i : ℕ) :
+    D.Image (k + i) (pointSqLinear _ i k a) := by
+  obtain ⟨u, rfl⟩ := ha
+  refine ⟨(input z 0).sq i k u, ?_⟩
+  rw [D.S.comm_sq]
+  exact shiftedAction_sq (pointedSquares (fiberPoint E.R.stage.f E.R.stage.x _ E.R.stage.point))
+    0 i k (D.S.map k u) (Nat.zero_le k) (Nat.zero_le (k + i))
+
 end HigherToposTheory.WielandTower.SeedCup
