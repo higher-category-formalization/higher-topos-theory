@@ -281,6 +281,19 @@ private theorem exists_small_corepresentableCocone {F : spaces.{u} ⟶ spaces.{u
     (functionSpaceVertexEquiv _ _ F) (hIso.symm ≪≫ eqToIso (congrArg HomotopyCategory.mk hGv))
   exact ⟨K, d, s, hK, hsb.trans hqbase, hs, hst⟩
 
+/-- The mapping functor of an original pro-space is the colimit of the covariant
+corepresentables of a small cofiltered space diagram. -/
+theorem exists_filteredCorepresentableCocone {F : spaces.{u} ⟶ spaces.{u}} (hF : IsProSpace F) :
+    ∃ (K : SSet.{u}) (d : (SSet.uliftFunctor.{u + 1, u}).obj K ⟶ spaces.{u}.op)
+      (q : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj K) ⟶ (ihom spaces.{u}).obj spaces.{u}),
+      IsKappaFiltered K Cardinal.aleph0.{u} ∧
+      simplicialRightConeDiagram.app ((SSet.uliftFunctor.{u + 1, u}).obj K) ≫ q = d ≫ spacesCorepresentableFamily.{u} ∧
+      IsColimitDiagram q ∧ colimitConeApex q = functionSpaceVertexEquiv _ _ F := by
+  obtain ⟨κ, hκF, hκ⟩ := exists_finiteLimitCompactRank hF.isAccessible
+  obtain ⟨A, hA, e, he, hfin, hex⟩ := finiteLimitCompactStage hκ
+  let : A.Quasicategory := hA
+  exact exists_small_corepresentableCocone hF hκF hfin e he hex
+
 /-- A presentation of a Book pro-space by a small cofiltered diagram of actual spaces.
 The diagram of pro-spaces is induced by the coherent representable embedding. -/
 structure CofilteredProSpacePresentation (x : proSpaces.{u} _⦋0⦌) where
@@ -307,10 +320,7 @@ construction preceding HTT Remark 7.1.6.15. -/
 theorem exists_cofilteredProSpacePresentation (x : proSpaces.{u} _⦋0⦌) :
     Nonempty (CofilteredProSpacePresentation x) := by
   obtain ⟨F, hF, rfl⟩ := exists_eq_proVertex x
-  obtain ⟨κ, hκF, hκ⟩ := exists_finiteLimitCompactRank hF.isAccessible
-  obtain ⟨A, hA, e, he, hfin, hex⟩ := finiteLimitCompactStage hκ
-  let : A.Quasicategory := hA
-  obtain ⟨K, d, q, hK, hq, hcol, htip⟩ := exists_small_corepresentableCocone hF hκF hfin e he hex
+  obtain ⟨K, d, q, hK, hq, hcol, htip⟩ := exists_filteredCorepresentableCocone hF
   obtain ⟨c, hc, hlim, hcpt⟩ := exists_limitDiagram_of_corepresentableCocone d q hq hcol hF htip
   exact ⟨⟨K.op, (isKappaFiltered_iff_of_iso (opFunctorCompOpFunctorIso.app K) _).2 hK,
     opFunctor.map d ≫ (opFunctorCompOpFunctorIso.app spaces.{u}).hom, c, hc, hcpt, hlim⟩⟩
