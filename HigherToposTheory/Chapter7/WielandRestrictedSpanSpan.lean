@@ -44,4 +44,12 @@ inductive Span (π : PMap v x) (f : V ⟶ Y) (hf : f.app _ v = y) : ∀ n, Point
       Span π f hf r (pointRep v k hk) →
       Span π f hf (p + r) (pointRep v (cupKCocycles g k) hc)
 
+/-- Joint generation suffices for generation modulo the restriction kernel. -/
+theorem span_of_joint {π : PMap v x} {f : V ⟶ Y} {hf : f.app _ v = y}
+    (h : ∀ n, Function.Surjective (pointPullLinear (Y := X ⊗ Y) (jointMap π f hf) n)) :
+    ∀ n a, Span π f hf n a := by
+  intro n a
+  obtain ⟨b, rfl⟩ := h n a
+  exact Span.joint b
+
 end HigherToposTheory.WielandTower.RestrictedSpan
