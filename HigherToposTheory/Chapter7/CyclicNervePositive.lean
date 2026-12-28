@@ -40,16 +40,7 @@ def positiveNerve : UnstableModule where
   adem := by
     let incl : positiveAction.Hom nerveModule.toSquareAction :=
       ⟨fun n => (positiveGrade n).subtype, fun _ _ _ => rfl⟩
-    have inj (n : ℕ) : Function.Injective (incl.map n) := (positiveGrade n).subtype_injective
-    have comp (a b n d : ℕ) (h : n + b + a = d) (x : positiveAction.grade n) :
-        incl.map d (positiveAction.composite a b n d h x) =
-          nerveModule.composite a b n d h (incl.map n x) := by
-      subst d
-      rfl
-    intro a b h n x
-    apply inj
-    simp only [incl.comm_sq, map_sum, map_smul, comp]
-    exact nerveModule.adem a b h n (incl.map n x)
+    exact reflectAdem (N := nerveModule) incl (fun n => (positiveGrade n).subtype_injective)
 
 /-- Include the positive cohomology classes. -/
 def positiveInclusion : positiveNerve.Hom nerveModule where
