@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.WielandLiftBase
+import HigherToposTheory.Chapter7.WielandLiftExtension
 
 /-!
 # A nonzero shuffle prescription in degree zero
@@ -46,6 +46,15 @@ private theorem vertex_ne_zero : trivialData.D 0 0 ≠ 0 := by
   change 𝟙 R ≠ 0
   intro h
   exact one_ne_zero (congrArg (fun f : R ⟶ R => f (1 : ZMod 2)) h : (1 : ZMod 2) = 0)
+
+/-- The shuffle at the identity detects the resulting map. -/
+example : ∃ F : C ⟶ T, (∀ g, N (L g) ≫ F = F) ∧ F ≠ 0 := by
+  obtain ⟨F, hF, h⟩ := extension trivialData
+  refine ⟨F, fun g => ?_, ?_⟩
+  · simpa only [trivialData, Category.comp_id] using hF g
+  · intro hf
+    apply vertex_ne_zero
+    rw [← h 0 0, hf, HomologicalComplex.zero_f_apply, comp_zero]
 
 end
 
