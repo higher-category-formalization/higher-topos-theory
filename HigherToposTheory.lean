@@ -2009,6 +2009,7 @@ public import HigherToposTheory.Appendix.ProjectiveYonedaSharedUniverse
 public import HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 public import HigherToposTheory.Appendix.ProjectiveYonedaUniverseTransport
 public import HigherToposTheory.Appendix.SimplicialPointwiseReverseMateObstruction
+public import HigherToposTheory.Appendix.SimplicialQuillenChainsAcrossUniverses
 public import HigherToposTheory.Chapter1.CWSpacesModelEquivalence
 public import HigherToposTheory.Chapter1.CardinalFilteredLiftingClasses
 public import HigherToposTheory.Chapter1.CatColimitUniverseLift
@@ -2071,6 +2072,7 @@ public import HigherToposTheory.Chapter1.SingularPointedHomotopyComparison
 public import HigherToposTheory.Chapter1.SmallObjectPresentableIteration
 public import HigherToposTheory.Chapter1.SmallObjectPresentableStep
 public import HigherToposTheory.Chapter1.SmallObjectSquareIndices
+public import HigherToposTheory.Chapter1.SpacesEssentialSmallness
 public import HigherToposTheory.Chapter1.SphereClassExtension
 public import HigherToposTheory.Chapter1.StrictArrowFiber
 public import HigherToposTheory.Chapter1.StrictCompositeObstruction
@@ -2092,6 +2094,7 @@ public import HigherToposTheory.Chapter1.WalkingCellPresentationBook
 public import HigherToposTheory.Chapter1.WeakExponentialInvariance
 public import HigherToposTheory.Chapter1.WeakExponentialMappingPullback
 public import HigherToposTheory.Chapter1.WeakExponentials
+public import HigherToposTheory.Chapter2.CofiberedGroupoidSections
 public import HigherToposTheory.Chapter2.CoherentNerveMappingVertices
 public import HigherToposTheory.Chapter2.DiagramSliceAdjunction
 public import HigherToposTheory.Chapter2.InftyCorrespondences
@@ -2099,8 +2102,10 @@ public import HigherToposTheory.Chapter2.InftyCorrespondences.BimoduleCollage
 public import HigherToposTheory.Chapter2.InnerAnodyneSaturation
 public import HigherToposTheory.Chapter2.JoyalOriginalModelStructure
 public import HigherToposTheory.Chapter2.NCategoryConditionIndependence
+public import HigherToposTheory.Chapter2.NerveCocartesianFibrations
 public import HigherToposTheory.Chapter2.OvercategoryTargetLimits
 public import HigherToposTheory.Chapter2.PrismEdgeAndAttachment
+public import HigherToposTheory.Chapter2.RelativeHomotopyFiber
 public import HigherToposTheory.Chapter2.RelativeHomotopyStrictFiber
 public import HigherToposTheory.Chapter2.RepresentedCorrespondenceVariance
 public import HigherToposTheory.Chapter2.SimplexReduction
@@ -2261,6 +2266,7 @@ public import HigherToposTheory.Chapter4.CoherentNerveAdjunctLift
 public import HigherToposTheory.Chapter4.CoherentNerveEdgeInvertibility
 public import HigherToposTheory.Chapter4.CombinatorialModelNerveLimits
 public import HigherToposTheory.Chapter4.ConeRepresentablePresheaves
+public import HigherToposTheory.Chapter4.CoproductMappingSpaces
 public import HigherToposTheory.Chapter4.DerivedConeMappingTests
 public import HigherToposTheory.Chapter4.DiagramDecompositionCellVertices
 public import HigherToposTheory.Chapter4.DiagramExistenceTransport
@@ -2278,6 +2284,7 @@ public import HigherToposTheory.Chapter4.EnrichedChunkInclusion
 public import HigherToposTheory.Chapter4.EnrichedChunkLocalizedClasses
 public import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 public import HigherToposTheory.Chapter4.EnrichedChunkReplacement
+public import HigherToposTheory.Chapter4.FatUndercategoryPostcomp
 public import HigherToposTheory.Chapter4.FiniteDominationCancellation
 public import HigherToposTheory.Chapter4.FiniteProductDiagrams
 public import HigherToposTheory.Chapter4.FullSubcategoryLimitDetection
@@ -2309,6 +2316,7 @@ public import HigherToposTheory.Chapter4.NativeInjectiveLimit
 public import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 public import HigherToposTheory.Chapter4.OrdinaryCofibrantStrictification
 public import HigherToposTheory.Chapter4.OrdinaryEnrichedCoconeRecognition
+public import HigherToposTheory.Chapter4.OrdinaryIdempotentCompleteness
 public import HigherToposTheory.Chapter4.OrdinaryNerveCones
 public import HigherToposTheory.Chapter4.OrdinaryNerveJoinCones
 public import HigherToposTheory.Chapter4.OrdinaryReedyFibrantReplacement
@@ -2567,6 +2575,7 @@ public import HigherToposTheory.Chapter5.CoherentNerveHomFibers
 public import HigherToposTheory.Chapter5.CoherentNervePostcomposition
 public import HigherToposTheory.Chapter5.CoherentNerveTriangles
 public import HigherToposTheory.Chapter5.CokernelTriple
+public import HigherToposTheory.Chapter5.ColimitDiagramTrivialFibration
 public import HigherToposTheory.Chapter5.ColimitPreservingBifunctors
 public import HigherToposTheory.Chapter5.ColimitPreservingFunctorPresentability
 public import HigherToposTheory.Chapter5.ColimitPreservingSubcategoryCriteria
@@ -3027,6 +3036,7 @@ public import HigherToposTheory.Chapter6.DeligneCompletenessFailure
 public import HigherToposTheory.Chapter6.DiscreteEssentialImageLevelShift
 public import HigherToposTheory.Chapter6.DiscreteRepresentableDensity
 public import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
+public import HigherToposTheory.Chapter6.EffectiveEpimorphismTruncation
 public import HigherToposTheory.Chapter6.EffectiveEquivalenceRelationsComplete
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter6.EnoughPointsHypercompleteness
