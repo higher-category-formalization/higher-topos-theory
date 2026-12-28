@@ -7,7 +7,8 @@ public import HigherToposTheory.Chapter7.WielandEMAdd
 # An integral lift of the first Steenrod square
 
 Lift the values of a mod-two cocycle to bits and divide their coboundary by two.
-This gives an integral cocycle naturally in the simplex.
+Reduction recovers the simplicial square strictly, so the comparison persists
+after precomposition by any simplicial map.
 -/
 
 @[expose] public section
@@ -19,7 +20,7 @@ open scoped Simplicial
 
 namespace HigherToposTheory.WielandTower
 
-open SimplicialEilenbergMacLane
+open SimplicialEilenbergMacLane SimplicialSteenrod
 
 /-- Reduction of integral cocycles modulo two. -/
 def integralReduction (n : ℕ) :
@@ -65,5 +66,13 @@ theorem sqOneIntegral_point (n : ℕ) :
 theorem emZero_comp_sqOneIntegral {X : SSet.{0}} (n : ℕ) :
     emZero (X := X) n ≫ sqOneIntegral n = SSet.const (zeroVertex ℤ (n + 1)) := by
   rw [emZero, SSet.const_comp, sqOneIntegral_point]
+
+/-- Reduction recovers the cup formula strictly as a map of simplicial sets. -/
+theorem sqOneIntegral_comp_integralReduction (n : ℕ) :
+    sqOneIntegral n ≫ integralReduction (n + 1) = steenrodSq 1 n := by
+  refine NatTrans.ext (funext fun m => ConcreteCategory.hom_ext _ _ fun c => ?_)
+  apply Subtype.ext
+  apply Subtype.ext
+  exact (sqOne_bit n c.1.1 c.2).symm
 
 end HigherToposTheory.WielandTower
