@@ -65,4 +65,17 @@ theorem Presented.successor
     exact ⟨fun k a b => by rw [he, he, he]; exact map_add _ a b,
       fun i k a => by rw [he, he]; exact L.comm_sq i k a⟩
 
+/-- The same lower map passes every test at the next stage. The shift changes
+by one, and the next differential starts at the target of the lower map. -/
+theorem Presented.null_successor
+    {r : gem (D (s + (t + 1))) ⟶ gem (E (s + (t + 1)))}
+    (hr : Presented M s (t + 1) r)
+    {w : gem (E (s + 1 + t)) ⟶ gem (generatorDegree M (s + 3) (s + 1 + t))}
+    (hw : Tests M (s + 1) t w) :
+    let r' : gem (D (s + 1 + t)) ⟶ gem (E (s + 1 + t)) :=
+      (show s + (t + 1) = s + 1 + t from (Nat.succ_add s t).symm) ▸ r
+    RelCylinder (.ofSimplex (gemPoint _)) (r' ≫ w) (SSet.const (gemPoint _)) := by
+  obtain ⟨hp, hc⟩ := hr.successor M s t
+  exact (hw _ _ hp).mpr hc
+
 end HigherToposTheory.WielandTower.UniformStage
