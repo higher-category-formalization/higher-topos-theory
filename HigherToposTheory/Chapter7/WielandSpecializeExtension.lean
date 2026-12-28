@@ -1,10 +1,10 @@
 module
 
-public import HigherToposTheory.Chapter7.WielandSpecializeBase
-public import HigherToposTheory.Chapter7.WielandExchangeTranslation
+public import HigherToposTheory.Chapter7.WielandSpecializeData
+import HigherToposTheory.Chapter7.WielandLiftExtension
 
 /-!
-# Values of natural four-output operations on translated shuffles
+# Extending shuffle prescriptions to natural four-output operations
 
 Equivariance determines the value on every permutation translate from
 the prescription at the identity, in particular for every starting vertex
@@ -17,6 +17,13 @@ open CategoryTheory SSet
 
 namespace HigherToposTheory.WielandTower.FourOp.Specialize
 open Permutation Exchange
+
+/-- A compatible prescription extends equivariantly to all permutation chains.
+The natural operation complex supplies both the vertex and positive-degree fillings. -/
+theorem extension (P : Prescription) :
+    ∃ F : C ⟶ complex, (∀ g, N (L g) ≫ F = F ≫ rho g) ∧
+      ∀ n p, image n p ≫ F.f n = P.D n p :=
+  ShuffleLift.extension P.data
 
 variable (P : Prescription) {F : C ⟶ complex}
   (he : ∀ g, N (L g) ≫ F = F ≫ rho g)
