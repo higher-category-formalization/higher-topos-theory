@@ -5,5 +5,6 @@ import HigherToposTheory
 open HigherToposTheory
 
 example : List Lean.Name := [
-  ``cartesianFibrationsEquivalent_oppositeSiteDegreeCore
+  ``cartesianFibrationsEquivalent_oppositeSiteDegreeCore,
+  ``compactCommaSiteDegreeZigzag
 ]

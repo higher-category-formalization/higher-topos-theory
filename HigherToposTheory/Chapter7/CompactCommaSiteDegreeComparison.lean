@@ -10,6 +10,8 @@ import HigherToposTheory.Chapter3.RightFibrationEquivalenceTests
 import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter3.MarkedInternalHom
 import HigherToposTheory.Chapter2.SliceEquivalences
+import HigherToposTheory.Chapter2.CovariantSimplicialModel
+import HigherToposTheory.Chapter5.CorepresentableDiagramComparison
 import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
 import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter3.CartesianCategoricalEquivalenceBaseChange
@@ -235,6 +237,55 @@ theorem cartesianFibrationsEquivalent_oppositeSiteDegreeCore
   have h := (oppositeClassifierTest a C).trans (classifierTest_equivalent hq' _ e)
   exact (h.symm htest (coreCartesian hq.2.1 _)).trans
     (classifierTest_equivalent hp' C (uliftStdIso ⦋n⦌))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The degree comparison required by `exists_compactCommaRepresentedSiteFamily`.
+The original compact comma is pulled back first to the site, then along its
+double-opposite isomorphism. The opposite of this composite is the precise
+coefficient restriction used by the family construction. -/
+theorem compactCommaSiteDegreeZigzag
+    {Y T J : SSet.{u + 1}} [Y.Quasicategory] (hY : IsInfinityTopos.{u, u + 1} Y)
+    (F : Y _⦋0⦌) (i : T ⟶ Y) {q : J ⟶ T.op} {χ : T.op ⟶ catInfinity.{u}}
+    (hp : ClassifiesLargeCartesianFibration (pullback.snd (compactArrowPointCommaBase Y F) i)
+      (oppositeOfClassifier χ)) (hq : ClassifiesLargeCocartesianFibration q χ)
+    (d : (AsSmall.{u + 1} SimplexCategory)ᵒᵖ) :
+    LeftFibrationCovariantZigzag ((relativeDiagramDegreeCoresOverOpposite hq.2.1).obj d)
+      ((Over.pullback ((opFunctorCompOpFunctorIso.app T.op).hom ≫ opFunctor.map i)).obj
+        ((relativeDiagramDegreeCoresOverOpposite
+          (isCartesianFibration_compactArrowPointCommaBase hY F)).obj d)) := by
+  let r := compactArrowPointCommaBase Y F
+  let p := pullback.snd r i
+  let j := (opFunctorCompOpFunctorIso.app T).hom
+  let p' := pullback.snd p j
+  have hr := isCartesianFibration_compactArrowPointCommaBase hY F
+  have hpb : IsPullback (pullback.fst p j ≫ pullback.fst r i) p' r (j ≫ i) :=
+    ((IsPullback.of_hasPullback p j).flip.paste_vert (IsPullback.of_hasPullback r i).flip).flip
+  have hp' := isCartesianFibration_of_isPullback hpb hr
+  let K : SSet.{u + 1} := stdSimplex.obj (AsSmall.down.obj d.unop)
+  let P := (relativeDiagramDegreeCoresOverOpposite hp').obj d
+  let Q := (relativeDiagramDegreeCoresOverOpposite hq.2.1).obj d
+  obtain ⟨f, w, -, he⟩ := cartesianFibrationsEquivalent_oppositeSiteDegreeCore hp hq
+    (AsSmall.down.obj d.unop).len
+  let m : Q ⟶ P := Over.homMk (opFunctor.map f) (by
+    change opFunctor.map f ≫ opFunctor.map (relativeDiagramCoreBase p' K) =
+      opFunctor.map (relativeDiagramCoreBase (opFunctor.map q) K)
+    rw [← Functor.map_comp]
+    exact congrArg opFunctor.map w)
+  have hP : leftFibrations P.hom :=
+    (rightFibrations_iff_op_leftFibrations _).1 ((isRightFibration_iff_rightFibrations _).1
+      (isRightFibration_relativeDiagramCoreBase hp' K))
+  have hQ : leftFibrations Q.hom :=
+    (rightFibrations_iff_op_leftFibrations _).1 ((isRightFibration_iff_rightFibrations _).1
+      (isRightFibration_relativeDiagramCoreBase hq.2.1 K))
+  have hQP : LeftFibrationCovariantZigzag Q P := Relation.EqvGen.rel _ _
+    ⟨hQ, hP, m, covariantHEquivalences_of_sliceUnderlyingCategoricalEquivalence m
+      ((categoricalEquivalences_op_iff f).2 he.categoricalEquivalences)⟩
+  let e := (relativeDiagramDegreeCoresOverOppositeBaseChangeIso hpb hr).app d
+  -- Opposition of the double-opposite counit is the counit at the opposite site.
+  change LeftFibrationCovariantZigzag Q ((Over.pullback (opFunctor.map (j ≫ i))).obj
+    ((relativeDiagramDegreeCoresOverOpposite hr).obj d))
+  exact Relation.EqvGen.trans _ _ _ hQP
+    (Relation.EqvGen.symm _ _ (LeftFibrationCovariantZigzag.of_iso e.symm hP))
 
 end
 end HigherToposTheory
