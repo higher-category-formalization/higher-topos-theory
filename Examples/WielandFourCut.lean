@@ -1,7 +1,7 @@
 module
-import HigherToposTheory.Chapter7.WielandFourCutBase
+import HigherToposTheory.Chapter7.WielandFourCutOuterZero
 
-/-! The nested degree-zero cut on a point. -/
+/-! Nested cuts on the point and on elementary degeneracies. -/
 
 open CategoryTheory CategoryTheory.Limits SSet MonoidalCategory
 open scoped Simplicial
@@ -29,5 +29,12 @@ example (z x y : ZMod 2) :
       let w := joinCut (X := K.obj ⦋0⦌) (p := 0) (q := 0) rfl v v
       joinCut (X := K.obj ⦋0⦌ ⊗ K.obj ⦋0⦌) (p := 0) (q := 0) rfl w w := by
   simp only [fourCut, cuts_point, innerCut, ite_self]
+
+example {n d : ℕ} (k s t : ℕ) (hn : k + (s + t) = n) (z x y : ZMod 2)
+    (i : Fin (d + 1)) :
+    fourCut k s t hn z x y (SimplexCategory.σ i) = 0 := by
+  apply four_zero
+  intro h
+  exact Nat.not_succ_le_self d (SimplexCategory.len_le_of_mono (SimplexCategory.σ i))
 
 end HigherToposTheory.WielandTower.FourOp.Specialize
