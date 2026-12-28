@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter7.WielandGEMBasisData
-import HigherToposTheory.Chapter7.WielandGEMBasisRange
+import HigherToposTheory.Chapter7.WielandSupportedImage
 import HigherToposTheory.Chapter7.WielandGEMBasisLift
 import HigherToposTheory.Chapter7.WielandGEMBasisSpan
 
@@ -45,6 +45,6 @@ theorem restriction_image :
     ∀ k, LinearMap.range (pointPullLinear (projection E.R.stage) k) =
       LinearMap.range (pointPullLinear (restrict E S) k) := by
   obtain ⟨g, hg⟩ := restriction_factor E S hs
-  exact range_of_factor (projection E.R.stage) (restrict E S) (gemRestrict d (keep S)) rfl g hg
+  exact supported_image (projection E.R.stage) (restrict E S) (gemRestrict d (keep S)) g rfl hg
 
 end HigherToposTheory.WielandTower.GEMBasis
