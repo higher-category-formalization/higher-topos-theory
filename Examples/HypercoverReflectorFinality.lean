@@ -546,4 +546,156 @@ private theorem properOpenSliceRestrictedMappingReadback :
     m, hm, jU, jB, i, mY, hjU, hjB, hi, hmY.1, hmY.2,
     jV, n, nY, hjV, hn, hnY.1, hx, hy, hxy⟩
 
+private abbrev overlap : Opens (Fin 3) := ⊥
+
+private def patch (b : Bool) := singletonOpen (if b then 1 else 0)
+
+private def patchLeg (b : Bool) : patch b ⟶ twoPoints := homOfLE (by
+  change ({if b then 1 else 0} : Set (Fin 3)) ⊆ {0, 1}
+  cases b <;> simp)
+
+local notation "OverlapJ" => GrothendieckTopology.over J₃ overlap
+local notation "OverlapShv" => SSet.Subcomplex.toSSet (SiteSheaves.sheavesOnSite (nerveTopology OverlapJ))
+local notation "OverlapHyp" => SSet.Subcomplex.toSSet (hypercompletion OverlapShv)
+
+private noncomputable abbrev overlapInclusion :
+    OverlapHyp ⟶ presheaves (nerve (Over overlap)) :=
+  (hypercompletion OverlapShv).ι ≫
+    (SiteSheaves.sheavesOnSite (nerveTopology OverlapJ)).ι
+
+set_option maxHeartbeats 1200000 in
+/-- Both Čech legs from the intersection of the two distinct patches give the
+direct mate after transporting the twice restricted coefficient and the named unit. -/
+private theorem properOpenSliceMateComposition :
+    patch false ≠ patch true ∧ patch false ⊓ patch true = overlap ∧
+    ∃ (W : (Opens (Fin 3))ᵒᵖ ⥤ SSet.{0}) (p : W ⟶ representableSSet twoPoints)
+      (a : presheaves (nerve (Over twoPoints)) ⟶ SliceShv) (L : SliceShv ⟶ SliceHyp)
+      (aZ : presheaves (nerve (Over overlap)) ⟶ OverlapShv) (LZ : OverlapShv ⟶ OverlapHyp)
+      (η : AdjunctionUnitTransformation (a ≫ L) sliceInclusion)
+      (θ : AdjunctionUnitTransformation (aZ ≫ LZ) overlapInclusion),
+      η.IsUnit ∧ θ.IsUnit ∧ IsSplitHypercover J₃ p ∧
+      let R := pullback (Functor.whiskerLeft (Over.forget twoPoints).op p)
+        (representableSliceSection twoPoints)
+      IsEmpty (representableSSet (Over.mk (𝟙 twoPoints)) ⟶ R) ∧
+      let F := a ≫ L
+      let HZ := aZ ≫ LZ
+      let K := presheaves.const (nerve (Over twoPoints)) (discreteKan Bool)
+      let U := completedHypercoverPresheaf R
+      let B := completedHypercoverPresheaf (representableSSet (Over.mk (𝟙 twoPoints)))
+      let BZ := completedHypercoverPresheaf (representableSSet (Over.mk (𝟙 overlap)))
+      let z := F.app (op ⦋0⦌) K
+      ∀ b : Bool,
+        let f := patchLeg b
+        let g : overlap ⟶ patch b := homOfLE bot_le
+        let ρ := presheaves.restrict (nerveMap (Over.map (g ≫ f)))
+        let T := sliceInclusion ≫ ρ ≫ HZ
+        let β := (representableSliceReflectorUnitComparison J₃ (g ≫ f) aZ LZ η).toSimplicialObjectHomotopy
+        let KZ := ρ.app (op ⦋0⦌) K
+        let KI := (presheaves.restrict (nerveMap (Over.map g))).app (op ⦋0⦌)
+          ((presheaves.restrict (nerveMap (Over.map f))).app (op ⦋0⦌) K)
+        let h := representableSliceCoefficient_comp g f K
+        let zI := HZ.app (op ⦋0⦌) KI
+        let input := fun k ↦ (vertex _ (ρ.app (op ⦋0⦌) U) ⟶[H]
+          vertex (presheaves (nerve (Over overlap))) k)
+        let output := fun k ↦ (vertex _ (HZ.app (op ⦋0⦌) BZ) ⟶[H] vertex _ (HZ.app (op ⦋0⦌) k))
+        let zZ := HZ.app (op ⦋0⦌) KZ
+        let zT := T.app (op ⦋0⦌) z
+        let q := representableBaseChangeAugmentation (g ≫ f) p
+        let t := representableBaseChangeAugmentation g (representableBaseChangeAugmentation f p)
+        let V := completedHypercoverPresheaf
+          (pullback (Functor.whiskerLeft (Over.forget overlap).op q) (representableSliceSection overlap))
+        let A := completedHypercoverPresheaf
+          (pullback (Functor.whiskerLeft (Over.forget overlap).op t) (representableSliceSection overlap))
+        ∃ (j : Edge A (ρ.app (op ⦋0⦌) U)) (i : Edge V (ρ.app (op ⦋0⦌) U))
+          (k : Edge BZ (ρ.app (op ⦋0⦌) B))
+          (c : (vertex _ (HZ.app (op ⦋0⦌) BZ) ⟶[H] vertex _ zZ) ≅
+            (vertex _ (HZ.app (op ⦋0⦌) BZ) ⟶[H] vertex _ zT))
+          (m : (vertex _ A ⟶[H] vertex _ KI) ⟶ output KI)
+          (n : (vertex _ V ⟶[H] vertex _ KZ) ⟶ (vertex _ (HZ.app (op ⦋0⦌) BZ) ⟶[H] vertex _ zZ))
+          (u : (vertex _ U ⟶[H] vertex _ K) ⟶ (vertex _ (F.app (op ⦋0⦌) B) ⟶[H] vertex _ z)),
+          let G := mapHomotopyCategory (presheaves.restrict (nerveMap (Over.map g)))
+          let jf := G.map (completedRepresentableSliceRestrictionSourceIso f p).hom
+          let kf := G.map (completedRepresentableSliceRestrictionTargetIso f).hom
+          homMk j = (completedRepresentableSliceRestrictionSourceIso g
+              (representableBaseChangeAugmentation f p)).hom ≫
+            jf ≫
+            (completedRepresentableSliceRestrictionCompIso g f R).hom ∧
+          homMk i = (completedRepresentableSliceRestrictionSourceIso (g ≫ f) p).hom ∧
+          homMk k = (completedRepresentableSliceRestrictionTargetIso g).hom ≫
+            kf ≫
+            (completedRepresentableSliceRestrictionCompIso g f (representableSSet (Over.mk (𝟙 twoPoints)))).hom ∧
+          c.hom = homotopyHomPostcompose (vertex _ (HZ.app (op ⦋0⦌) BZ))
+            (homotopyEnrichmentEdge (Edge.ofSimplicialObjectHomotopy β K)) ∧
+          u ≫ homotopyHomPrecompose (homotopyEnrichmentEdge
+            ((completedHypercoverAugmentation (representableSliceAugmentation p)).map F)) (vertex _ z) =
+            homotopyHomMap F (x := U) (y := K) rfl rfl ∧
+          n ≫ homotopyHomPrecompose (homotopyEnrichmentEdge
+            ((completedHypercoverAugmentation (representableSliceAugmentation q)).map HZ)) (vertex _ zZ) =
+            homotopyHomMap HZ (x := V) (y := KZ) rfl rfl ∧
+          (θ.component KI).ofEq h
+              (congrArg (fun k ↦ overlapInclusion.app (op ⦋0⦌) (HZ.app (op ⦋0⦌) k)) h) =
+            θ.component KZ ∧
+          m ≫ homotopyHomPrecompose (homotopyEnrichmentEdge
+            ((completedHypercoverAugmentation (representableSliceAugmentation t)).map HZ)) (vertex _ zI) =
+            homotopyHomMap HZ (x := A) (y := KI) rfl rfl ∧
+          m ≫ θ.geometricHomMap BZ zI ≫ homotopyHomPrecompose (homotopyEnrichmentEdge
+              (completedHypercoverAugmentation (representableSliceAugmentation t)))
+              (vertex _ (overlapInclusion.app (op ⦋0⦌) zI)) =
+            homotopyHomPostcompose (vertex _ A) (homotopyEnrichmentEdge (θ.component KI)) ∧
+          homotopyHomPrecompose (homotopyEnrichmentEdge j) (vertex _ KI) ≫
+              m ≫ eqToHom (congrArg output h) =
+            eqToHom (congrArg input h) ≫ homotopyHomPrecompose (homotopyEnrichmentEdge i) (vertex _ KZ) ≫ n ∧
+          homotopyHomMap ρ (x := U) (y := K) rfl rfl ≫
+              (eqToIso (congrArg input h)).inv ≫
+              homotopyHomPrecompose (homotopyEnrichmentEdge j) (vertex _ KI) ≫
+              m ≫ eqToHom (congrArg output h) =
+            u ≫ homotopyHomMap T (x := F.app (op ⦋0⦌) B) (y := z) rfl rfl ≫
+              homotopyHomPrecompose (homotopyEnrichmentEdge (Edge.ofSimplicialObjectHomotopy β B))
+                (vertex _ zT) ≫
+              homotopyHomPrecompose (homotopyEnrichmentEdge (k.map HZ)) (vertex _ zT) ≫ c.inv := by
+  obtain ⟨_, W, p, _, _, hp, hNoSection, _⟩ := properOpenSliceAugmentation
+  obtain ⟨a, ha, _⟩ := exists_topologicalLocalization_sheavesOnSite (nerveTopology SliceJ)
+  obtain ⟨aZ, haZ, _⟩ := exists_topologicalLocalization_sheavesOnSite (nerveTopology OverlapJ)
+  let : (SliceShv : SSet.{1}).Quasicategory := fullSubcategory_quasicategory _
+  let : (SliceHyp : SSet.{1}).Quasicategory := fullSubcategory_quasicategory _
+  obtain ⟨L, hL⟩ := (isInfinityTopos_sheavesOnSite
+    (nerveTopology SliceJ)).exists_accessibleLeftExactLocalization_hypercompletion
+  let : (OverlapShv : SSet.{1}).Quasicategory := fullSubcategory_quasicategory _
+  let : (OverlapHyp : SSet.{1}).Quasicategory := fullSubcategory_quasicategory _
+  obtain ⟨LZ, hLZ⟩ := (isInfinityTopos_sheavesOnSite
+    (nerveTopology OverlapJ)).exists_accessibleLeftExactLocalization_hypercompletion
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation
+    (a ≫ L) sliceInclusion).1 (isQuasicategoryLeftAdjoint_comp _ _ _ _ ha.adjunction hL.adjunction)
+  obtain ⟨θ, hθ⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation
+    (aZ ≫ LZ) overlapInclusion).1
+    (isQuasicategoryLeftAdjoint_comp _ _ _ _ haZ.adjunction hLZ.adjunction)
+  refine ⟨?_, ?_, W, p, a, L, aZ, LZ, η, θ, hη, hθ, hp, hNoSection, ?_⟩
+  · intro h
+    have hz : (0 : Fin 3) ∈ patch true := h ▸ (show (0 : Fin 3) ∈ patch false by simp [patch, singletonOpen])
+    simp [patch, singletonOpen] at hz
+  · ext x
+    simp [patch, overlap, singletonOpen]
+  · intro F HZ K U B BZ z b
+    let f := patchLeg b
+    let g : overlap ⟶ patch b := homOfLE bot_le
+    obtain ⟨i, k, c, hi, hk, hc, _, _, u, ⟨hu, n, hn, _⟩, _⟩ :=
+      representableSliceMappingTest_restrict_mate J₃ (g ≫ f) hp.1
+        ha.adjunction hL.adjunction haZ.adjunction hLZ.adjunction
+        ha.leftExact hL.leftExact haZ.leftExact hLZ.leftExact η hη K
+    obtain ⟨_, j, hj, m, ⟨hm, hread, hcomp⟩, _⟩ :=
+      representableSliceMappingTest_restrict_comp_coefficient J₃ g f hp.1
+        haZ.adjunction hLZ.adjunction haZ.leftExact hLZ.leftExact θ hθ K
+    have he := hcomp i n hi hn.1
+    refine ⟨j, i, k, c, m, n, u, hj, hi,
+      hk.trans (completedRepresentableSliceRestrictionTargetIso_comp g f), hc, hu, hn.1,
+      representableSliceUnit_comp J₃ g f θ K, hm, hread, he, ?_⟩
+    let ρ := presheaves.restrict (nerveMap (Over.map (g ≫ f)))
+    let input := fun k ↦ (vertex _ (ρ.app (op ⦋0⦌) U) ⟶[H]
+      vertex (presheaves (nerve (Over overlap))) k)
+    let e := eqToIso (congrArg input (representableSliceCoefficient_comp g f K))
+    have htransport := e.inv_comp_eq.mpr he
+    exact (congrArg (homotopyHomMap (presheaves.restrict (nerveMap (Over.map (g ≫ f))))
+      (x := completedHypercoverPresheaf (pullback (Functor.whiskerLeft (Over.forget twoPoints).op p)
+        (representableSliceSection twoPoints))) (y := K) rfl rfl ≫ ·) htransport).trans hn.2
+
 end HigherToposTheory.HypercoverReflectorFinalityExample

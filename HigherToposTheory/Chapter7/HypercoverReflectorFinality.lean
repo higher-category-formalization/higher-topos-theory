@@ -17,6 +17,7 @@ import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
 import all HigherToposTheory.Chapter5.SmallSetLocalityTransfer
 import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
+import all HigherToposTheory.Chapter6.SheafPlusUnit
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
 import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 import all HigherToposTheory.Chapter6.LocalModelStructure.SieveComparison
@@ -1900,6 +1901,292 @@ theorem representableSliceMappingTest_restrict_refinement
   change pre (eEdge b) (eVertex _ KY) ≫ m = n at hmn
   rw [← Category.assoc, hmap, Category.assoc, ← Category.assoc _ _ m, hpre,
     Category.assoc, hmn]
+
+variable {X Y Z : C}
+
+private def completedRestrictionChart {D : Type u} [SmallCategory D] (g : D ⥤ C)
+    (R : Cᵒᵖ ⥤ SSet.{u}) :
+    completedPresheafFunctor.obj (g.op ⋙ R) ≅
+      (mapHomotopyCategory (presheaves.restrict (nerveMap g))).obj (completedPresheafFunctor.obj R) :=
+  completedRestrictionIso g R
+
+private theorem completedRestrictionIso_naturality {D : Type u} [SmallCategory D] (g : D ⥤ C)
+    {A B : Cᵒᵖ ⥤ SSet.{u}} (k : A ⟶ B) :
+    (mapHomotopyCategory (presheaves.restrict (nerveMap g))).map (completedPresheafFunctor.map k) ≫
+        (completedRestrictionChart g B).inv =
+      (completedRestrictionChart g A).inv ≫ completedPresheafFunctor.map (Functor.whiskerLeft g.op k) := by
+  have h := LeanFormalizations.Quasicategories.homMk_ofEq
+    ((completedPresheafEdge k).map (presheaves.restrict (nerveMap g)))
+    (completedHypercoverPresheaf_restrict g A) (completedHypercoverPresheaf_restrict g B)
+  rw [completedPresheafEdge_restrict] at h
+  exact h.symm
+
+/-- Compare two actual coherent restrictions of a completed diagram with the
+single restriction via the completion of the canonical `Over.mapComp` chart. -/
+def completedRepresentableSliceRestrictionCompIso (g : Z ⟶ Y) (f : Y ⟶ X)
+    (R : (Over X)ᵒᵖ ⥤ SSet.{u}) :
+    (mapHomotopyCategory (res g)).obj
+        ((mapHomotopyCategory (res f)).obj (completedPresheafFunctor.obj R)) ≅
+      (mapHomotopyCategory (res (g ≫ f))).obj (completedPresheafFunctor.obj R) := by
+  let F := mapHomotopyCategory (res g)
+  let T := completedPresheafFunctor (C := Over Z)
+  let i := F.mapIso (completedRestrictionChart (Over.map f) R)
+  let j := completedRestrictionChart (Over.map g) ((Over.map f).op ⋙ R)
+  let k := T.mapIso (representableSliceRestrictionCompIso g f R)
+  let l := completedRestrictionChart (Over.map (g ≫ f)) R
+  exact i.symm ≪≫ j.symm ≪≫ k ≪≫ l
+
+private theorem completedRestrictionPaste {D E : Type*} [Category D] [Category E]
+    (F : D ⥤ E) {x y z : D} {a b c d e : E} (j : x ⟶ y) (i : y ≅ z)
+    (k : a ⟶ b) (u : b ≅ F.obj x) (v : c ≅ F.obj y) (w : c ≅ d) (l : d ≅ e)
+    (r : b ⟶ c) (h : F.map j ≫ v.inv = u.inv ≫ r) :
+    (k ≫ u.hom) ≫ F.map (j ≫ i.hom) ≫ ((F.mapIso i).symm ≪≫ v.symm ≪≫ w ≪≫ l).hom =
+      (k ≫ r ≫ w.hom) ≫ l.hom := by
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv, Functor.map_comp,
+    Category.assoc, Iso.hom_inv_id_map_assoc]
+  rw [← Category.assoc _ v.inv, h]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+
+set_option maxHeartbeats 250000 in
+/-- The completed source comparisons paste along the canonical comparison
+from the twice pulled back augmentation to the direct pullback. -/
+theorem completedRepresentableSliceRestrictionSourceIso_comp (g : Z ⟶ Y) (f : Y ⟶ X)
+    {P : Cᵒᵖ ⥤ SSet.{u}} (p : P ⟶ representableSSet X) :
+    let R := pullback (Functor.whiskerLeft (Over.forget X).op p) (representableSliceSection X)
+    let r := representableSliceAugmentationMap (representableBaseChangeAugmentationCompIso g f p).hom
+      (representableBaseChangeAugmentationCompIso_hom_snd g f p)
+    let jf := (mapHomotopyCategory (res g)).map (completedRepresentableSliceRestrictionSourceIso f p).hom
+    homMk (completedPresheafEdge r) ≫ (completedRepresentableSliceRestrictionSourceIso (g ≫ f) p).hom =
+      (completedRepresentableSliceRestrictionSourceIso g (representableBaseChangeAugmentation f p)).hom ≫
+        jf ≫ (completedRepresentableSliceRestrictionCompIso g f R).hom := by
+  let T := completedPresheafFunctor (C := Over Z)
+  let R : (Over X)ᵒᵖ ⥤ SSet.{u} :=
+    pullback (Functor.whiskerLeft (Over.forget X).op p) (representableSliceSection X)
+  let j := (representableSliceRestrictionIso f p).hom
+  let k := (representableSliceRestrictionIso g (representableBaseChangeAugmentation f p)).hom
+  let jHom := completedPresheafFunctor.map j
+  let chartF := completedRestrictionChart (Over.map f) R
+  let kHom := T.map k
+  let A : (Over Y)ᵒᵖ ⥤ SSet.{u} := pullback
+    (Functor.whiskerLeft (Over.forget Y).op (representableBaseChangeAugmentation f p)) (representableSliceSection Y)
+  let chartG := completedRestrictionChart (Over.map g) A
+  let chartGF := completedRestrictionChart (Over.map g) ((Over.map f).op ⋙ R)
+  let compIso := T.mapIso (representableSliceRestrictionCompIso g f R)
+  let chartComp := completedRestrictionChart (Over.map (g ≫ f)) R
+  let restrictedHom := T.map (Functor.whiskerLeft (Over.map g).op j)
+  let naturality := completedRestrictionIso_naturality (Over.map g) j
+  have h := completedRestrictionPaste (mapHomotopyCategory (res g)) jHom chartF kHom
+    chartG chartGF compIso chartComp restrictedHom naturality
+  have he := congrArg T.map (representableSliceRestrictionIso_comp g f p)
+  simp only [Functor.map_comp] at he
+  have hh := congrArg (· ≫ (completedRestrictionChart (Over.map (g ≫ f)) R).hom) he
+  rw [Category.assoc] at hh
+  exact hh.trans h.symm
+
+set_option maxHeartbeats 250000 in
+/-- The completed terminal representable comparison uses the same composition chart. -/
+theorem completedRepresentableSliceRestrictionTargetIso_comp (g : Z ⟶ Y) (f : Y ⟶ X) :
+    let jf := (mapHomotopyCategory (res g)).map (completedRepresentableSliceRestrictionTargetIso f).hom
+    (completedRepresentableSliceRestrictionTargetIso (g ≫ f)).hom =
+      (completedRepresentableSliceRestrictionTargetIso g).hom ≫
+        jf ≫ (completedRepresentableSliceRestrictionCompIso g f (representableSSet (Over.mk (𝟙 X)))).hom := by
+  let T := completedPresheafFunctor (C := Over Z)
+  let R : (Over X)ᵒᵖ ⥤ SSet.{u} := representableSSet (Over.mk (𝟙 X))
+  let j := (representableSliceRestrictionTargetIso f).hom
+  let k := (representableSliceRestrictionTargetIso g).hom
+  let jHom := completedPresheafFunctor.map j
+  let chartF := completedRestrictionChart (Over.map f) R
+  let kHom := T.map k
+  let A : (Over Y)ᵒᵖ ⥤ SSet.{u} := representableSSet (Over.mk (𝟙 Y))
+  let chartG := completedRestrictionChart (Over.map g) A
+  let chartGF := completedRestrictionChart (Over.map g) ((Over.map f).op ⋙ R)
+  let compIso := T.mapIso (representableSliceRestrictionCompIso g f R)
+  let chartComp := completedRestrictionChart (Over.map (g ≫ f)) R
+  let restrictedHom := T.map (Functor.whiskerLeft (Over.map g).op j)
+  let naturality := completedRestrictionIso_naturality (Over.map g) j
+  have h := completedRestrictionPaste (mapHomotopyCategory (res g)) jHom chartF kHom
+    chartG chartGF compIso chartComp restrictedHom naturality
+  have he := congrArg T.map (representableSliceRestrictionTargetIso_comp g f)
+  simp only [Functor.map_comp] at he
+  have hh := congrArg (· ≫ (completedRestrictionChart (Over.map (g ≫ f)) R).hom) he
+  exact hh.trans h.symm
+
+set_option maxHeartbeats 800000 in
+/-- The twice pulled back stage reads back through the named bottom unit.
+After transport along the two completed source comparisons and `Over.mapComp`,
+its mate agrees with the direct mate on the restricted coefficient. -/
+theorem representableSliceMappingTest_restrict_comp (J : GrothendieckTopology C)
+    (g : Z ⟶ Y) (f : Y ⟶ X) {P : Cᵒᵖ ⥤ SSet.{u}} {p : P ⟶ representableSSet X}
+    (hp : IsHypercover J p)
+    {a : (PSh Z) ⟶ (Shv (J.over Z))} {L : (Shv (J.over Z)) ⟶ (Hyp (J.over Z))}
+    (ha : IsQuasicategoryLeftAdjoint a (SiteSheaves.sheavesOnSite (nerveTopology (J.over Z))).ι)
+    (hL : IsQuasicategoryLeftAdjoint L (hypercompletion (Shv (J.over Z))).ι)
+    (haLex : IsLeftExact a) (hLLex : IsLeftExact L)
+    (θ : AdjunctionUnitTransformation (a ≫ L) (incl (J.over Z))) (hθ : θ.IsUnit)
+    (K : (PSh X) _⦋0⦌) :
+    let ρ := res (g ≫ f)
+    let F := a ≫ L
+    let R := pullback (Functor.whiskerLeft (Over.forget X).op p) (representableSliceSection X)
+    let U := completedHypercoverPresheaf R
+    let q := representableBaseChangeAugmentation (g ≫ f) p
+    let t := representableBaseChangeAugmentation g (representableBaseChangeAugmentation f p)
+    let V := completedHypercoverPresheaf
+      (pullback (Functor.whiskerLeft (Over.forget Z).op q) (representableSliceSection Z))
+    let W := completedHypercoverPresheaf
+      (pullback (Functor.whiskerLeft (Over.forget Z).op t) (representableSliceSection Z))
+    let B := completedHypercoverPresheaf (representableSSet (Over.mk (𝟙 Z)))
+    let d := completedHypercoverAugmentation (representableSliceAugmentation q)
+    let e := completedHypercoverAugmentation (representableSliceAugmentation t)
+    let KZ := ρ.app (op ⦋0⦌) K
+    let z := F.app (op ⦋0⦌) KZ
+    let jf := (mapHomotopyCategory (res g)).map (completedRepresentableSliceRestrictionSourceIso f p).hom
+    IsIso (θ.geometricHomMap B z) ∧
+    ∃ j : Edge W (ρ.app (op ⦋0⦌) U),
+      homMk j =
+        (completedRepresentableSliceRestrictionSourceIso g (representableBaseChangeAugmentation f p)).hom ≫
+          jf ≫
+          (completedRepresentableSliceRestrictionCompIso g f R).hom ∧
+      ∃! m : (vertex _ W ⟶[H] vertex _ KZ) ⟶ (vertex _ (F.app (op ⦋0⦌) B) ⟶[H] vertex _ z),
+        m ≫ homotopyHomPrecompose (homotopyEnrichmentEdge (e.map F)) (vertex _ z) =
+          homotopyHomMap F (x := W) (y := KZ) rfl rfl ∧
+        m ≫ θ.geometricHomMap B z ≫ homotopyHomPrecompose (homotopyEnrichmentEdge e)
+            (vertex _ ((incl (J.over Z)).app (op ⦋0⦌) z)) =
+          homotopyHomPostcompose (vertex _ W) (homotopyEnrichmentEdge (θ.component KZ)) ∧
+        ∀ (i : Edge V (ρ.app (op ⦋0⦌) U))
+          (n : (vertex _ V ⟶[H] vertex _ KZ) ⟶ (vertex _ (F.app (op ⦋0⦌) B) ⟶[H] vertex _ z)),
+          homMk i = (completedRepresentableSliceRestrictionSourceIso (g ≫ f) p).hom →
+          n ≫ homotopyHomPrecompose (homotopyEnrichmentEdge (d.map F)) (vertex _ z) =
+            homotopyHomMap F (x := V) (y := KZ) rfl rfl →
+          homotopyHomPrecompose (homotopyEnrichmentEdge j) (vertex _ KZ) ≫ m =
+            homotopyHomPrecompose (homotopyEnrichmentEdge i) (vertex _ KZ) ≫ n := by
+  intro ρ F R U q t V W B d e KZ z jf
+  let : (Shv (J.over Z)).Quasicategory := fullSubcategory_quasicategory _
+  let : (Hyp (J.over Z)).Quasicategory := fullSubcategory_quasicategory _
+  have ht := strictLocalAcyclic_representableSliceAugmentation J
+    (strictLocalAcyclic_representableBaseChangeAugmentation J g
+      (strictLocalAcyclic_representableBaseChangeAugmentation J f hp.1))
+  obtain ⟨hs, hb⟩ := isFinal_completedHypercoverPresheaf' (J.over Z) Over.mkIdTerminal
+    ht.isLocalEquivalence ha hL haLex hLLex
+  let : IsIso (eEdge (e.map F)) := (isIso_eEdge_iff _).2 (isIso_of_final_endpoints _ hs hb)
+  let test := pre (eEdge (e.map F)) (eVertex _ z)
+  let : IsIso test := isIso_preHom _ _
+  let m := mapHom F W KZ ≫ inv test
+  have hm : m ≫ test = mapHom F W KZ := by simp [m]
+  let r := (representableBaseChangeAugmentationCompIso g f p).hom
+  have hr := representableBaseChangeAugmentationCompIso_hom_snd g f p
+  let b := completedPresheafEdge (representableSliceAugmentationMap r hr)
+  obtain ⟨j, hj⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom
+    (homMk b ≫ (completedRepresentableSliceRestrictionSourceIso (g ≫ f) p).hom)
+  refine ⟨θ.isIso_geometricHomMap hθ B z, j, hj.trans
+    (completedRepresentableSliceRestrictionSourceIso_comp g f p), m, ⟨hm, ?_, ?_⟩, ?_⟩
+  · change m ≫ θ.geometricHomMap B z ≫ pre (eEdge e) (eVertex _ _) = _
+    rw [← SmallSetLocality.unitHom_precomp θ e z, ← Category.assoc, hm]
+    exact (postHom_component θ _ KZ).symm
+  · intro i n hi hn
+    have h : homMk b ≫ homMk i = homMk j := (congrArg (homMk b ≫ ·) hi).trans hj.symm
+    have hpre := congrArg (fun k ↦ pre (homEnrichedEquiv _ _ k) (eVertex _ KZ)) h
+    simp only [homEnrichedEquiv_comp, homEnrichedEquiv_homMk, eHomWhiskerRight_comp] at hpre
+    have hmn := representableSliceMappingTest_refinement r hr F KZ
+      (inferInstanceAs (IsIso test)) m n hm hn
+    change pre (eEdge b) (eVertex _ KZ) ≫ m = n at hmn
+    change pre (eEdge j) (eVertex _ KZ) ≫ m = pre (eEdge i) (eVertex _ KZ) ≫ n
+    rw [← hpre, Category.assoc, hmn]
+  · intro m' h
+    exact (cancel_mono test).1 (h.1.trans hm.symm)
+
+/-- The equality underlying `Over.mapComp` acts on the entire presheaf restriction. -/
+theorem representableSliceRestriction_comp (g : Z ⟶ Y) (f : Y ⟶ X) :
+    (res f) ≫ (res g) = res (g ≫ f) := by
+  rw [Over.mapComp_eq]
+  exact (CoveringSievePlus.restrict_comp (nerveMap (Over.map g)) (nerveMap (Over.map f))).symm
+
+/-- The actual coefficient of the iterated restriction identifies with the
+coefficient of the direct restriction, before any localization. -/
+theorem representableSliceCoefficient_comp (g : Z ⟶ Y) (f : Y ⟶ X) (K : (PSh X) _⦋0⦌) :
+    (res g).app (op ⦋0⦌) ((res f).app (op ⦋0⦌) K) = (res (g ≫ f)).app (op ⦋0⦌) K := by
+  rw [← representableSliceRestriction_comp]
+  rfl
+
+/-- Transport of the bottom unit at the twice restricted coefficient. -/
+theorem representableSliceUnit_comp (J : GrothendieckTopology C) (g : Z ⟶ Y) (f : Y ⟶ X)
+    {a : (PSh Z) ⟶ (Shv (J.over Z))} {L : (Shv (J.over Z)) ⟶ (Hyp (J.over Z))}
+    (θ : AdjunctionUnitTransformation (a ≫ L) (incl (J.over Z))) (K : (PSh X) _⦋0⦌) :
+    let KI := (res g).app (op ⦋0⦌) ((res f).app (op ⦋0⦌) K)
+    let KD := (res (g ≫ f)).app (op ⦋0⦌) K
+    let h := representableSliceCoefficient_comp g f K
+    (θ.component KI).ofEq h
+        (congrArg (fun k ↦ (incl (J.over Z)).app (op ⦋0⦌) ((a ≫ L).app (op ⦋0⦌) k)) h) =
+      θ.component KD := by
+  intro KI KD h
+  suffices ∀ (k : (PSh Z) _⦋0⦌) (e : k = KD), (θ.component k).ofEq e
+      (congrArg (fun x ↦ (incl (J.over Z)).app (op ⦋0⦌) ((a ≫ L).app (op ⦋0⦌) x)) e) =
+        θ.component KD from this KI h
+  rintro _ rfl
+  rfl
+
+set_option maxHeartbeats 600000 in
+/-- Compare the stage at the twice restricted coefficient to the direct stage.
+The source comparison is the completed paste. The input and reflected output
+mapping spaces are transported by the coefficient equality from `Over.mapComp`. -/
+theorem representableSliceMappingTest_restrict_comp_coefficient (J : GrothendieckTopology C)
+    (g : Z ⟶ Y) (f : Y ⟶ X) {P : Cᵒᵖ ⥤ SSet.{u}} {p : P ⟶ representableSSet X}
+    (hp : IsHypercover J p)
+    {a : (PSh Z) ⟶ (Shv (J.over Z))} {L : (Shv (J.over Z)) ⟶ (Hyp (J.over Z))}
+    (ha : IsQuasicategoryLeftAdjoint a (SiteSheaves.sheavesOnSite (nerveTopology (J.over Z))).ι)
+    (hL : IsQuasicategoryLeftAdjoint L (hypercompletion (Shv (J.over Z))).ι)
+    (haLex : IsLeftExact a) (hLLex : IsLeftExact L)
+    (θ : AdjunctionUnitTransformation (a ≫ L) (incl (J.over Z))) (hθ : θ.IsUnit)
+    (K : (PSh X) _⦋0⦌) :
+    let ρ := res (g ≫ f)
+    let F := a ≫ L
+    let R := pullback (Functor.whiskerLeft (Over.forget X).op p) (representableSliceSection X)
+    let U := completedHypercoverPresheaf R
+    let q := representableBaseChangeAugmentation (g ≫ f) p
+    let t := representableBaseChangeAugmentation g (representableBaseChangeAugmentation f p)
+    let V := completedHypercoverPresheaf
+      (pullback (Functor.whiskerLeft (Over.forget Z).op q) (representableSliceSection Z))
+    let W := completedHypercoverPresheaf
+      (pullback (Functor.whiskerLeft (Over.forget Z).op t) (representableSliceSection Z))
+    let B := completedHypercoverPresheaf (representableSSet (Over.mk (𝟙 Z)))
+    let d := completedHypercoverAugmentation (representableSliceAugmentation q)
+    let e := completedHypercoverAugmentation (representableSliceAugmentation t)
+    let KZ := ρ.app (op ⦋0⦌) K
+    let z := F.app (op ⦋0⦌) KZ
+    let jf := (mapHomotopyCategory (res g)).map (completedRepresentableSliceRestrictionSourceIso f p).hom
+    let comparison := fun (KI : (PSh Z) _⦋0⦌) (h : KI = KZ) ↦
+      let zI := F.app (op ⦋0⦌) KI
+      let input := fun k ↦ (vertex _ (ρ.app (op ⦋0⦌) U) ⟶[H] vertex (PSh Z) k)
+      let output := fun k ↦ (vertex _ (F.app (op ⦋0⦌) B) ⟶[H] vertex _ (F.app (op ⦋0⦌) k))
+      IsIso (θ.geometricHomMap B zI) ∧
+      ∃ j : Edge W (ρ.app (op ⦋0⦌) U),
+        homMk j =
+          (completedRepresentableSliceRestrictionSourceIso g (representableBaseChangeAugmentation f p)).hom ≫
+            jf ≫
+            (completedRepresentableSliceRestrictionCompIso g f R).hom ∧
+        ∃! m : (vertex _ W ⟶[H] vertex _ KI) ⟶ (vertex _ (F.app (op ⦋0⦌) B) ⟶[H] vertex _ zI),
+          m ≫ homotopyHomPrecompose (homotopyEnrichmentEdge (e.map F)) (vertex _ zI) =
+            homotopyHomMap F (x := W) (y := KI) rfl rfl ∧
+          m ≫ θ.geometricHomMap B zI ≫ homotopyHomPrecompose (homotopyEnrichmentEdge e)
+              (vertex _ ((incl (J.over Z)).app (op ⦋0⦌) zI)) =
+            homotopyHomPostcompose (vertex _ W) (homotopyEnrichmentEdge (θ.component KI)) ∧
+          ∀ (i : Edge V (ρ.app (op ⦋0⦌) U))
+            (n : (vertex _ V ⟶[H] vertex _ KZ) ⟶ (vertex _ (F.app (op ⦋0⦌) B) ⟶[H] vertex _ z)),
+            homMk i = (completedRepresentableSliceRestrictionSourceIso (g ≫ f) p).hom →
+            n ≫ homotopyHomPrecompose (homotopyEnrichmentEdge (d.map F)) (vertex _ z) =
+              homotopyHomMap F (x := V) (y := KZ) rfl rfl →
+            homotopyHomPrecompose (homotopyEnrichmentEdge j) (vertex _ KI) ≫
+                m ≫ eqToHom (congrArg output h) =
+              eqToHom (congrArg input h) ≫
+                homotopyHomPrecompose (homotopyEnrichmentEdge i) (vertex _ KZ) ≫ n
+    comparison ((res g).app (op ⦋0⦌) ((res f).app (op ⦋0⦌) K))
+      (representableSliceCoefficient_comp g f K) := by
+  intro ρ F R U q t V W B d e KZ z jf comparison
+  suffices ∀ (k : (PSh Z) _⦋0⦌) (h : k = KZ), comparison k h from
+    this _ (representableSliceCoefficient_comp g f K)
+  intro k h
+  subst k
+  simp only [comparison, eqToHom_refl, Category.comp_id, Category.id_comp]
+  exact representableSliceMappingTest_restrict_comp J g f hp ha hL haLex hLLex θ hθ K
 
 end RestrictionMapping
 
