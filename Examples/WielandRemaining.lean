@@ -1,4 +1,6 @@
 module
+
+import HigherToposTheory.Chapter7.WielandRemainingAll
 import HigherToposTheory.Chapter7.WielandPointAction
 import HigherToposTheory.Chapter7.CyclicNerveSquares
 
@@ -14,14 +16,12 @@ private theorem four_three {M : SquareAction} (h : M.Adem) (n : ℕ) (u : M.grad
   rw [Fin.sum_univ_three] at e
   simpa [Nat.choose, SquareAction.composite] using e
 
-example (ordinarySquares_adem : ∀ X : SSet.{0}, (ordinarySquares X).Adem)
-    (X : SSet.{0}) (n : ℕ) (u : Mod2Cohomology X n) :
+example (X : SSet.{0}) (n : ℕ) (u : Mod2Cohomology X n) :
     (ordinarySquares X).sq 4 (n + 3) ((ordinarySquares X).sq 3 n u) =
       (ordinarySquares X).sq 5 (n + 2) ((ordinarySquares X).sq 2 n u) :=
   four_three (ordinarySquares_adem X) n u
 
-example (pointedSquares_adem : ∀ {X : SSet.{0}} (x : X _⦋0⦌), (pointedSquares x).Adem)
-    {X : SSet.{0}} (x : X _⦋0⦌) (n : ℕ) (u : PointH x n) :
+example {X : SSet.{0}} (x : X _⦋0⦌) (n : ℕ) (u : PointH x n) :
     (pointedSquares x).sq 4 (n + 3) ((pointedSquares x).sq 3 n u) =
       (pointedSquares x).sq 5 (n + 2) ((pointedSquares x).sq 2 n u) :=
   four_three (pointedSquares_adem x) n u
