@@ -30,4 +30,24 @@ theorem Evaluated.kernel_iff : E.R.Kernel ↔ E.Generated :=
     E.R.j E.R.b (fun _ => Function.bijective_id) E.R.reads E.R.over
     E.A E.reads E.coordinates).2.2
 
+/-- Restriction along the strict lift has a degreewise injective section
+whose values on the free cover are the projected evaluations. -/
+theorem Evaluated.exists_injective_section :
+    ∃ S : (input z 0).Hom (input (fiberPoint E.R.stage.f E.R.stage.x _ E.R.stage.point) 0),
+      (∀ k a, S.map k ((coverMap (input z 0)).map k a) =
+        (shiftedPullback (projection E.R.stage) 0 (pointedSquares_adem _)
+          (pointedSquares_adem _)).map k (E.A.map k a)) ∧
+      (∀ k u, (shiftedPullback E.R.b 0 (pointedSquares_adem _)
+        (pointedSquares_adem _)).map k (S.map k u) = u) ∧
+      ∀ k, Function.Injective (S.map k) := by
+  obtain ⟨S, hs, hr⟩ :=
+    (initial_kernel z (input z 0) 0 (pointedSquares_adem z) (pointedSquares_adem _)
+      ⟨fun _ => LinearMap.id, fun _ _ _ => rfl⟩ E.R.q E.R.hq (pointedSquares_adem _)
+      E.R.j E.R.b (fun _ => Function.bijective_id) E.R.reads E.R.over
+      E.A E.reads E.coordinates).2.1
+  refine ⟨S, hs, hr, fun k => ?_⟩
+  exact Function.LeftInverse.injective (f := S.map k)
+    (g := (shiftedPullback E.R.b 0 (pointedSquares_adem _) (pointedSquares_adem _)).map k)
+    (hr k)
+
 end HigherToposTheory.WielandTower.SeedKernel
