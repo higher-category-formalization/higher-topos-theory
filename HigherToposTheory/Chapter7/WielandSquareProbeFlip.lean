@@ -32,4 +32,24 @@ XXYY, XYXY, XYYX, YXXY, YXYX, YYXX. -/
   | 3, 4 => (3, 3)
   | _, _ => i
 
+theorem involutive : Function.Involutive flip := by
+  exact show ∀ i, flip (flip i) = i by decide
+
+open CategoryTheory SSet Simplicial MonoidalCategory
+
+private theorem faces (i : Fin 6 × Fin 5) :
+    SimplexCategory.δ (flip i).2 ≫ L (flip i).1 = SimplexCategory.δ i.2 ≫ L i.1 ∧
+    SimplexCategory.δ (flip i).2 ≫ R (flip i).1 = SimplexCategory.δ i.2 ≫ R i.1 := by
+  revert i
+  decide
+
+/-- The paired faces coincide for arbitrary input simplices. -/
+theorem same {X Y : SSet.{0}} (u : X _⦋2⦌) (v : Y _⦋2⦌) (i : Fin 6 × Fin 5) :
+    (X ⊗ Y).δ (flip i).2 (shuffle u v (flip i).1) = (X ⊗ Y).δ i.2 (shuffle u v i.1) := by
+  apply Prod.ext
+  · simpa only [op_comp, Functor.map_comp_apply] using!
+      congrArg (fun p : ⦋3⦌ ⟶ ⦋2⦌ => X.map p.op u) (faces i).1
+  · simpa only [op_comp, Functor.map_comp_apply] using!
+      congrArg (fun p : ⦋3⦌ ⟶ ⦋2⦌ => Y.map p.op v) (faces i).2
+
 end HigherToposTheory.WielandTower.SquareProbe
