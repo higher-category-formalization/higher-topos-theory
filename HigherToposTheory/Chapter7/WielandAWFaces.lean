@@ -34,4 +34,16 @@ def awLeftIndex (p q : ℕ) (i : Fin (p + 1)) : Fin (p + q + 2) :=
 def awRightIndex (p q : ℕ) (j : Fin (q + 1)) : Fin (p + q + 2) :=
   ⟨p + 1 + j.val, by omega⟩
 
+lemma awFront_eq (p q : ℕ) :
+    awFront p q = frontFace (p + 1) q ≫ eqToHom (by congr 1; omega) := by
+  apply SimplexCategory.Hom.ext
+  rw [SimplexCategory.comp_toOrderHom, SimplexCategory.eqToHom_toOrderHom]
+  rfl
+
+lemma awBack_eq (p q : ℕ) :
+    awBack p q = backFace (p + 1) q ≫ eqToHom (by congr 1; omega) := by
+  apply SimplexCategory.Hom.ext
+  rw [SimplexCategory.comp_toOrderHom, SimplexCategory.eqToHom_toOrderHom]
+  rfl
+
 end HigherToposTheory.WielandTower
