@@ -9,4 +9,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.WielandTower.MixPair.j,
     ``HigherToposTheory.WielandTower.MixPair.k,
     ``HigherToposTheory.WielandTower.MixPair.balance,
-    ``HigherToposTheory.WielandTower.mixPairValue]
+    ``HigherToposTheory.WielandTower.mixPairValue,
+    ``HigherToposTheory.WielandTower.mixPairCorrection,
+    ``HigherToposTheory.WielandTower.mixPairCorrection_cobdry]
