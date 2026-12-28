@@ -17,6 +17,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.EnrichedModel.SharedSmallCore.mem_essImage_mapArrow_of_isCardinalPresentable
   , ``HigherToposTheory.EnrichedModel.SharedSmallCore.small_hom_of_mem_essImage
   , ``HigherToposTheory.EnrichedModel.SharedSmallCore.mem_essImage_smallObject_Z
+  , ``HigherToposTheory.EnrichedModel.SharedSmallCore.mem_essImage_smallObject_Z_of_epi
   , ``HigherToposTheory.EnrichedModel.fullyFaithful_changeBaseLift
   , ``HigherToposTheory.EnrichedModel.changeBaseLift_pointIso
   , ``HigherToposTheory.EnrichedModel.changeBaseLift_emptyIso
