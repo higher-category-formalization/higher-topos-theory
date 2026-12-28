@@ -21,8 +21,27 @@ example :
   intro T
   refine ⟨?_, ?_, by decide, by decide⟩
   · intro s hs
-    simp [T, show ¬ (s ≤ 2 ∨ s = 5) by omega]
+    apply ite_eq_right
+    omega
   · intro j hj
     interval_cases j <;> decide
+
+-- Changing only T 2 preserves the comparisons at 0 and 1, but loses the
+-- comparison at 2 and the resulting left-two relation.
+example :
+    let T : ℕ → ZMod 2 := fun s => if s < 2 ∨ s = 5 then 1 else 0
+    (∀ s, 5 < s → T s = 0) ∧
+    (∀ j < 2, triSum T j = triSum T (10 - j)) ∧
+    ¬ TriSymmetry T 5 2 ∧
+    T 2 ≠ T 4 + ((3 - 1).choose 2 : ZMod 2) • T 5 := by
+  intro T
+  refine ⟨?_, ?_, ?_, by decide⟩
+  · intro s hs
+    apply ite_eq_right
+    omega
+  · intro j hj
+    interval_cases j <;> decide
+  · intro h
+    exact (by decide : triSum T 2 ≠ triSum T 8) (h 2 le_rfl)
 
 end HigherToposTheory.WielandTower
