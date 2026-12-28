@@ -24,9 +24,13 @@ private def vertexNumber : NC Δ[1] 0 :=
 
 private def edge : (Δ[1] : SSet.{0}) _⦋1⦌ := stdSimplex.objEquiv.symm (𝟙 ⦋1⦌)
 
+private lemma vertexNumber_endpoints :
+    vertexNumber.val (Δ[1].δ 1 edge) = 0 ∧ vertexNumber.val (Δ[1].δ 0 edge) = 1 :=
+  ⟨rfl, rfl⟩
+
 private lemma boundary_value : (ncDelta vertexNumber).val edge = 1 := by
-  rw [ncDelta_apply, Fin.sum_univ_two]
-  rfl
+  rw [ncDelta_apply, Fin.sum_univ_two, vertexNumber_endpoints.2,
+    vertexNumber_endpoints.1, add_zero]
 
 private abbrev degreeOne : Unit → ℕ := fun _ ↦ 1
 
@@ -46,7 +50,8 @@ private theorem boundary_contracts :
     exact zero_ne_one (α := ZMod 2) he
   · apply (relCylinder_gem_boundary_iff _ _ _).2
     intro i
-    refine ⟨vertexNumber, (nc_vanishes_ofSimplex_zero_iff _ _).2 rfl, fun x ↦ ?_⟩
+    refine ⟨vertexNumber, (nc_vanishes_ofSimplex_zero_iff _ _).2 vertexNumber_endpoints.1,
+      fun x ↦ ?_⟩
     change _ = emEval (boundaryMap ≫ gemProjection degreeOne i) x + emEval (emZero 1) x
     rw [eval, emEval_emZero, add_zero]
 
