@@ -6,9 +6,10 @@ public import HigherToposTheory.Chapter7.BrownGitlerDetection
 /-!
 # Maps on the polynomial tensor
 
-For the tensor sequence in the proof of Strom's Theorem 19, a morphism acts
-on the coefficient of each monomial. It commutes with each block of the
-Cartan square and preserves the kernel of the constant coefficient.
+For our dimension-shifting argument toward the hypothesis of Strom's
+Theorem 19, we tensor a short exact sequence in the coefficient variable.
+A morphism acts on each monomial's coefficient, commutes with each block
+of the Cartan square and preserves the kernel of the constant coefficient.
 -/
 
 @[expose] public noncomputable section
