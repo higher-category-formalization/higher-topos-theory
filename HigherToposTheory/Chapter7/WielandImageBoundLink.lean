@@ -2,6 +2,9 @@ module
 
 public import HigherToposTheory.Chapter7.WielandImageBoundCount
 public import HigherToposTheory.Chapter7.WielandRestrictedSpanIteration
+import HigherToposTheory.Chapter7.WielandImageBoundCriterion
+import HigherToposTheory.Chapter7.WielandJointTowerIso
+import all HigherToposTheory.Chapter7.WielandRestrictedSpanStep
 
 /-!
 # Bounding the image of restriction at a Wieland tower link
@@ -30,5 +33,25 @@ def Bounded (U : Compared M t z s) : Prop :=
       (b.comp (projection B) (by simp) : PMap z B.x).map ≫ L.e.iso.hom = U.j.map ∧
       (∀ n, Function.Surjective (pointPullLinear (b.comp (projection B) (by simp)) n)) ∧
       ∀ n, Small (pointPullLinear (projection B) n) (PointH z n)
+
+/-- With finite pointed cohomology in each degree, the image bound is equivalent
+to generation modulo the kernel of restriction for the same lift. -/
+theorem bounded_iff {U : Compared M t z s} (hfin : ∀ n, Finite (PointH z n)) :
+    Bounded U ↔ Step U := by
+  unfold Bounded Step
+  refine exists_congr fun B => exists_congr fun L => and_congr_right fun _ =>
+    exists_congr fun b => and_congr_right fun he => and_congr_right fun hs => ?_
+  let π := RelativeMorphism.ofSimplex₀ L.p B.x U.A.x L.point
+  have hover : (b.comp (projection B) (by simp) : PMap z B.x).comp π (by simp) = U.base := by
+    apply RelativeMorphism.ext
+    change (b.comp (projection B) (by simp) : PMap z B.x).map ≫ L.p = U.base.map
+    rw [← L.e.over, ← Category.assoc, he]
+    rfl
+  unfold projection at hover
+  refine small_iff_span π B.f B.point b hfin hs ?_ ?_
+  · rw [hover]
+    exact fun n => (U.ker n).trans (projection_ker L n)
+  · rw [hover]
+    exact U.surj
 
 end HigherToposTheory.WielandTower.ImageBound
