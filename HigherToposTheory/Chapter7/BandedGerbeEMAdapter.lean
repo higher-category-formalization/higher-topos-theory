@@ -2872,13 +2872,13 @@ private def pureProp72212InputOfNatural
     hNat_P'
   simpa only [Category.assoc, eqToHom_trans_assoc] using hTail
 
-/-- **Unconditional adapter for `n = 1` (`𝒢 = Grp(Disc(X))`):** constructs `PureProp72212GrpInput`
-directly from `IsInfinityTopos.exists_homotopyGroupFunctor_grp_natural`
-(HTT Proposition 7.2.2.12(2)). -/
-theorem nonempty_pureProp72212GrpInput (hX : IsInfinityTopos.{u, u + 1} X)
+/-- The degree-one sphere classifier with its comparison to the loop group functor.
+Keeping this homotopy identifies the fibre at the chosen inverse image of a group. -/
+theorem exists_pureProp72212GrpInput_areHomotopic (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
     [CartesianMonoidalCategory (discreteObjectsCategory X)] :
-    Nonempty (PureProp72212GrpInput hX) := by
+    ∃ em : PureProp72212GrpInput hX,
+      AreHomotopic em.F (eilenbergMacLaneOneToGrp hX.connectivityAmbient) := by
   let : PreservesFiniteProducts (discreteObjectsInclusion X) :=
     preservesFiniteProducts_discreteObjectsInclusion hX.connectivityAmbient.admitsFiniteColimits_op
   let : (discreteObjectsInclusion X).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
@@ -2893,25 +2893,36 @@ theorem nonempty_pureProp72212GrpInput (hX : IsInfinityTopos.{u, u + 1} X)
     (SSet.const g : (∂Δ[2] : SSet.{u + 1}) ⟶ (ihom Z).obj X) fun z ↦
     hX.connectivityAmbient.exists_isLimitDiagram (∂Δ[2] : SSet.{u + 1})
       (SSet.const g ≫ evalAtVertex z X)
-  obtain ⟨τ, L, D, F, hLb, -, hD, hFD, -, hEquiv, hPt⟩ :=
+  obtain ⟨τ, L, D, F, hLb, -, hD, hFD, hF, hEquiv, hPt⟩ :=
     hX.exists_homotopyGroupFunctor_grp_natural hb P hq hlim
   have hD_eq : functionSpaceVertexEquiv Z X (D ≫ (truncatedObjects 0 X).ι) =
       (simplicialOvercategoryProjection _).app (op ⦋0⦌) (P.functor.app (op ⦋0⦌) t) := by
     rw [hD, ← (P.arrow b).tgt_eq, ← hLb, (basePointEdge L).tgt_eq]
   exact ⟨pureProp72212InputOfNatural hX 0 (Grp (discreteObjectsCategory X))
     (Grp.forget (discreteObjectsCategory X)) (𝟭 _) rfl P hq hlim_pt τ D F hFD hD_eq hEquiv
-    fun z _ hq' hlim' ↦ by
+    (fun z _ hq' hlim' ↦ by
       obtain ⟨hloc, G, hG, -, -, hFz, hMon⟩ := hPt z hq' hlim'
-      exact ⟨hloc, G, hG, hFz, hMon⟩⟩
+      exact ⟨hloc, G, hG, hFz, hMon⟩), hF⟩
 
-/-- **Unconditional adapter for `n = m + 2 ≥ 2` (`𝒢 = CommGrp(Disc(X))`):** constructs
-`PureProp72212CommGrpInput` directly from `IsInfinityTopos.exists_homotopyGroupFunctor_commGrp_natural`
-(HTT Proposition 7.2.2.12(3)). -/
-theorem nonempty_pureProp72212CommGrpInput (hX : IsInfinityTopos.{u, u + 1} X)
+/-- **Unconditional adapter for `n = 1` (`𝒢 = Grp(Disc(X))`):** constructs `PureProp72212GrpInput`
+directly from `IsInfinityTopos.exists_homotopyGroupFunctor_grp_natural`
+(HTT Proposition 7.2.2.12(2)). -/
+theorem nonempty_pureProp72212GrpInput (hX : IsInfinityTopos.{u, u + 1} X)
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory X)] :
+    Nonempty (PureProp72212GrpInput hX) := by
+  obtain ⟨em, _⟩ := exists_pureProp72212GrpInput_areHomotopic hX
+  exact ⟨em⟩
+
+/-- In degrees `m + 2`, the adapter for HTT Proposition 7.2.2.12(3) can be chosen with its
+comparison to the iterated-loop classification. -/
+theorem exists_pureProp72212CommGrpInput_areHomotopic (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
     [CartesianMonoidalCategory (discreteObjectsCategory X)]
     [BraidedCategory (discreteObjectsCategory X)] (m : ℕ) :
-    Nonempty (PureProp72212CommGrpInput hX m) := by
+    ∃ em : PureProp72212CommGrpInput hX m,
+      AreHomotopic em.F (eilenbergMacLaneToCommGrp hX.connectivityAmbient
+        (SiteSheafUniversalProperty.giraud hX).2.2.2 m) := by
   let : PreservesFiniteProducts (discreteObjectsInclusion X) :=
     preservesFiniteProducts_discreteObjectsInclusion hX.connectivityAmbient.admitsFiniteColimits_op
   let : (discreteObjectsInclusion X).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
@@ -2926,7 +2937,7 @@ theorem nonempty_pureProp72212CommGrpInput (hX : IsInfinityTopos.{u, u + 1} X)
     (SSet.const g : (∂Δ[m + 3] : SSet.{u + 1}) ⟶ (ihom Z).obj X) fun z ↦
     hX.connectivityAmbient.exists_isLimitDiagram (∂Δ[m + 3] : SSet.{u + 1})
       (SSet.const g ≫ evalAtVertex z X)
-  obtain ⟨τ, L, D, F, hLb, -, hD, hFD, -, hEquiv, hPt⟩ :=
+  obtain ⟨τ, L, D, F, hLb, -, hD, hFD, hF, hEquiv, hPt⟩ :=
     hX.exists_homotopyGroupFunctor_commGrp_natural hb P hq hlim
   have hD_eq : functionSpaceVertexEquiv Z X (D ≫ (truncatedObjects 0 X).ι) =
       (simplicialOvercategoryProjection _).app (op ⦋0⦌) (P.functor.app (op ⦋0⦌) t) := by
@@ -2934,9 +2945,18 @@ theorem nonempty_pureProp72212CommGrpInput (hX : IsInfinityTopos.{u, u + 1} X)
   exact ⟨pureProp72212InputOfNatural hX (m + 1) (CommGrp (discreteObjectsCategory X))
     (CommGrp.forget (discreteObjectsCategory X)) (CommGrp.forget₂Grp (discreteObjectsCategory X))
     rfl P hq hlim_pt τ D F hFD hD_eq hEquiv
-    fun z _ hq' hlim' ↦ by
+    (fun z _ hq' hlim' ↦ by
       obtain ⟨hloc, G, hG, -, -, hFz, hMon⟩ := hPt z hq' hlim'
-      exact ⟨hloc, G, hG, hFz, hMon⟩⟩
+      exact ⟨hloc, G, hG, hFz, hMon⟩), hF⟩
+
+/-- The unconditional group-compatible adapter for HTT Proposition 7.2.2.12(3). -/
+theorem nonempty_pureProp72212CommGrpInput (hX : IsInfinityTopos.{u, u + 1} X)
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory X)]
+    [BraidedCategory (discreteObjectsCategory X)] (m : ℕ) :
+    Nonempty (PureProp72212CommGrpInput hX m) := by
+  obtain ⟨em, _⟩ := exists_pureProp72212CommGrpInput_areHomotopic hX m
+  exact ⟨em⟩
 
 private theorem inducedSliceEndOfBanding_castGrpObj
     (hX : IsInfinityTopos.{u, u + 1} X)
