@@ -1,0 +1,9 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.actualSliceOppositeRepresentableCoefficientMap
+#check HigherToposTheory.ToposShape.lTopInverseImageCoefficientInclusion
+#check HigherToposTheory.ToposShape.HasActualSliceOppositeInverseImageCoefficientTransport
+#check HigherToposTheory.ToposShape.exists_actualSliceOppositeInverseImageCoefficient_transport
+#check HigherToposTheory.ToposShape.exists_actualSliceOppositeInverseImageCoefficientSection

@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.isUniversalArrowTo_strictSource_of_cartesian_toFinal
+#check HigherToposTheory.ToposShape.exists_universalArrow_actualSliceCoefficient
+#check HigherToposTheory.ToposShape.exists_actualSliceFixedPair_mappingFiber_equivalence

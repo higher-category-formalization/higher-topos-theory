@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.actualSliceArrowCounit
+#check HigherToposTheory.ToposShape.exists_coherentActualSliceCoefficientSection
+#check HigherToposTheory.ToposShape.exists_classifiedActualSliceCoefficient

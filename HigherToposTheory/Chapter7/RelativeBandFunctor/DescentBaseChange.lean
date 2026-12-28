@@ -36,6 +36,7 @@ import all LeanFormalizations.Quasicategories.CylinderMappingComponents
 
 import all HigherToposTheory.Chapter7.RelativeBandFunctor
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.DiscretePullbackHoms
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
 
 /-! # Comparisons for band descent under base change
@@ -90,77 +91,11 @@ private theorem GerbeBandDescentData.bijective_map_r {X : SSet.{u + 1}} [X.Quasi
     Function.Bijective (fun u : HomotopyCategory.mk A ⟶ HomotopyCategory.mk B ↦
       (SSet.mapHomotopyCategory D.r).map u) := by
   let S := (unbandedGerbesTarget X (m + 2)).app (op ⦋0⦌) f_u
-  let XS := sliceAt X S
-  let : XS.Quasicategory := quasicategory_simplicialOvercategory _
-  let XSf := sliceAt XS (unbandedGerbeSliceVertex f_u)
-  let : XSf.Quasicategory := quasicategory_simplicialOvercategory _
-  let r0 := truncatedObjectsMap D.r 0 (isTruncatedObject_sliceRightAdjoint D.r D.hrAdj 0)
-  let : (SSet.mapHomotopyCategory r0).IsEquivalence := D.hR_equiv
-  let R := SSet.mapHomotopyCategory r0
-  let aDisc : (truncatedObjects 0 XS : SSet.{u + 1}) _⦋0⦌ :=
-    ⟨A, (mem_fullSubcategory_obj_zero _ _).2 hA⟩
-  let bDisc : (truncatedObjects 0 XS : SSet.{u + 1}) _⦋0⦌ :=
-    ⟨B, (mem_fullSubcategory_obj_zero _ _).2 hB⟩
-  have hCommR : r0 ≫ (truncatedObjects 0 XSf).ι = (truncatedObjects 0 XS).ι ≫ D.r :=
-    truncatedObjectsMap_ι D.r 0 (isTruncatedObject_sliceRightAdjoint D.r D.hrAdj 0)
-  have h1 : Function.Bijective
-      (fun w : (HomotopyCategory.mk aDisc : discreteObjectsCategory XS) ⟶ HomotopyCategory.mk bDisc ↦
-        (discreteObjectsInclusion XS).map w) := bijective_discreteHomVal
-  have h2 : Function.Bijective
-      (fun w : (HomotopyCategory.mk aDisc : discreteObjectsCategory XS) ⟶ HomotopyCategory.mk bDisc ↦
-        R.map w) := R.asEquivalence.fullyFaithfulFunctor.homEquiv.bijective
-  have h3 : Function.Bijective
-      (fun w : R.obj (HomotopyCategory.mk aDisc) ⟶ R.obj (HomotopyCategory.mk bDisc) ↦
-        (discreteObjectsInclusion XSf).map w) := bijective_discreteHomVal
-  have hObjEq (z : (truncatedObjects 0 XS : SSet.{u + 1}) _⦋0⦌) :
-      ((discreteObjectsInclusion XSf).obj (R.obj (HomotopyCategory.mk z))) =
-        (SSet.mapHomotopyCategory D.r).obj ((discreteObjectsInclusion XS).obj (HomotopyCategory.mk z)) := by
-    change HomotopyCategory.mk ((r0 ≫ (truncatedObjects 0 XSf).ι).app (op ⦋0⦌) z) =
-      HomotopyCategory.mk (((truncatedObjects 0 XS).ι ≫ D.r).app (op ⦋0⦌) z)
-    rw [hCommR]
-  have hNat (w : (HomotopyCategory.mk aDisc : discreteObjectsCategory XS) ⟶ HomotopyCategory.mk bDisc) :
-      (SSet.mapHomotopyCategory D.r).map ((discreteObjectsInclusion XS).map w) =
-        eqToHom (hObjEq aDisc).symm ≫ (discreteObjectsInclusion XSf).map (R.map w) ≫
-          eqToHom (hObjEq bDisc) := by
-    obtain ⟨ew, rfl⟩ := exists_edge_of_homotopyCategory_hom w
-    have hEdge : (((ew.map r0).map (truncatedObjects 0 XSf).ι)).edge =
-        ((ew.map (truncatedObjects 0 XS).ι).map D.r).edge := by
-      change ((r0 ≫ (truncatedObjects 0 XSf).ι).app (op ⦋1⦌)) ew.edge =
-        (((truncatedObjects 0 XS).ι ≫ D.r).app (op ⦋1⦌)) ew.edge
-      rw [hCommR]
-    have hKey {x₁ x₂ y₁ y₂ : XSf _⦋0⦌} (hx : x₁ = x₂) (hy : y₁ = y₂)
-        (e₁ : Edge x₁ y₁) (e₂ : Edge x₂ y₂) (he : e₁.edge = e₂.edge) :
-        homMk e₂ = eqToHom (congrArg HomotopyCategory.mk hx.symm) ≫ homMk e₁ ≫
-          eqToHom (congrArg HomotopyCategory.mk hy) := by
-      subst hx hy
-      simp only [eqToHom_refl, Category.id_comp, Category.comp_id, Edge.ext he]
-    exact hKey
-      (show ((r0 ≫ (truncatedObjects 0 XSf).ι).app (op ⦋0⦌) aDisc) =
-        ((truncatedObjects 0 XS).ι ≫ D.r).app (op ⦋0⦌) aDisc by rw [hCommR])
-      (show ((r0 ≫ (truncatedObjects 0 XSf).ι).app (op ⦋0⦌) bDisc) =
-        ((truncatedObjects 0 XS).ι ≫ D.r).app (op ⦋0⦌) bDisc by rw [hCommR])
-      ((ew.map r0).map (truncatedObjects 0 XSf).ι)
-      ((ew.map (truncatedObjects 0 XS).ι).map D.r) hEdge
-  constructor
-  · intro u v h
-    obtain ⟨u', rfl⟩ := h1.2 u
-    obtain ⟨v', rfl⟩ := h1.2 v
-    congr 1
-    apply h2.1; apply h3.1
-    exact (cancel_mono (eqToHom (hObjEq bDisc))).1
-      ((cancel_epi (eqToHom (hObjEq aDisc).symm)).1 ((hNat u').symm.trans (h.trans (hNat v'))))
-  · intro w
-    obtain ⟨w', hw'⟩ := h3.2 (eqToHom (hObjEq aDisc) ≫ w ≫ eqToHom (hObjEq bDisc).symm)
-    obtain ⟨v, hv⟩ := h2.2 w'
-    refine ⟨(discreteObjectsInclusion XS).map v, ?_⟩
-    change (SSet.mapHomotopyCategory D.r).map ((discreteObjectsInclusion XS).map v) = w
-    change R.map v = w' at hv
-    change (discreteObjectsInclusion XSf).map w' = _ at hw'
-    rw [hNat, hv, hw']
-    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-    let e := eqToIso (hObjEq bDisc)
-    exact (Category.assoc w e.inv e.hom).trans
-      ((congrArg (w ≫ ·) e.inv_hom_id).trans (Category.comp_id w))
+  have hconn := (isGerbe_unbandedGerbeSliceVertex hX f_u).isNConnectiveObject.mono
+    (show ((1 : WithTop ℕ) : WithBot (WithTop ℕ)) ≤ (((m + 2 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) by
+      exact WithBot.coe_le_coe.2 (WithTop.coe_le_coe.2 (show (1 : ℕ) ≤ m + 2 by omega)))
+  exact bijective_map_discrete_sliceRightAdjoint_of_oneConnective
+    (isInfinityTopos_simplicialOvercategory hX S) hconn D.r D.hrAdj hA hB
 
 set_option maxHeartbeats 1600000 in
 set_option backward.isDefEq.respectTransparency false in

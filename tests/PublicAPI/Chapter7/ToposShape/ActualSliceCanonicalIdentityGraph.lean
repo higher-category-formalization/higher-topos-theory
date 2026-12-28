@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.actualSliceCanonicalUnitEdge
+#check HigherToposTheory.ToposShape.exists_actualSliceIdentityGraph_comparesCanonicalUnit
+#check HigherToposTheory.ToposShape.exists_actualSliceMarkedGraphIdentity_compatibleWithCanonicalUnit

@@ -1,0 +1,6 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.exists_actualSliceIdentityContraction
+#check HigherToposTheory.ToposShape.exists_actualSliceMarkedGraphDiagonalTransport

@@ -1,0 +1,8 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.actualSliceCoefficientBaseEdge_endpoint
+#check HigherToposTheory.ToposShape.actualSliceCoefficientFiberFunctor_zero_fst
+#check HigherToposTheory.ToposShape.isInverseImageFunctor_actualSliceCoefficientFiberFunctor
+#check HigherToposTheory.ToposShape.isQuasicategoryLeftAdjoint_actualSliceCoefficientFiberFunctor

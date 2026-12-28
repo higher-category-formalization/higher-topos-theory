@@ -1,0 +1,6 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.homotopicOver_actualSliceOppositeSpacesCoefficient_chosen
+#check HigherToposTheory.ToposShape.exists_actualSliceOppositeCoefficientFamily_markedCylinder

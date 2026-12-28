@@ -1,0 +1,8 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.exists_actualSlicePointwiseCanonicalSectionComparison
+#check HigherToposTheory.ToposShape.lTopSliceSectionPairArrow
+#check HigherToposTheory.ToposShape.lTopSliceSectionComparison_comp_arrow
+#check HigherToposTheory.ToposShape.homotopicOver_canonicalPointedEval_baseChange

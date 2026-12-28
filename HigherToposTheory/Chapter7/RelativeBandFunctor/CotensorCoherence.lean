@@ -4,7 +4,7 @@ import HigherToposTheory.Chapter6.TruncatedArrowSubcategories
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter7.BandedGerbeSliceDescent
 import HigherToposTheory.Chapter7.ConnectiveSliceTruncatedDescent
-import HigherToposTheory.Chapter7.GerbeCohomologyClassification
+public import HigherToposTheory.Chapter7.GerbeCohomologyClassification
 import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
 
 import HigherToposTheory.Chapter2.CartesianMorphisms
@@ -18,7 +18,7 @@ import HigherToposTheory.Chapter6.SliceConnectivity
 import HigherToposTheory.Chapter6.SliceProjectionAdjoint
 import HigherToposTheory.Chapter6.SphereEvaluationFunctors
 import HigherToposTheory.Chapter6.ToposSectionProperties
-import HigherToposTheory.Chapter7.ArrowsOverEdge
+public import HigherToposTheory.Chapter7.ArrowsOverEdge
 import HigherToposTheory.Chapter7.BandedGerbeCompatibility
 import HigherToposTheory.Chapter7.BandedGerbeEMAdapter
 import HigherToposTheory.Chapter7.BandedGerbeMappingSpaces
@@ -35,6 +35,7 @@ import all HigherToposTheory.Chapter7.GerbeCohomologyClassification
 import all LeanFormalizations.Quasicategories.CylinderMappingComponents
 
 import all HigherToposTheory.Chapter7.RelativeBandFunctor
+public import HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
 
 /-! # Coherence of relative sphere cotensors
@@ -351,7 +352,7 @@ private def gerbeEdgeToArrowsOver {X : SSet.{u + 1}} [X.Quasicategory] {n : ℕ}
 
 /-- The induced slice morphism `f_slice ⟶ P.functor g_slice` for an edge `s : Edge f_u g_u` in
 `Gerb_n(X)` and a slice pullback `P` along its target edge `e`. -/
-private def gerbeEdgeSliceMap {X : SSet.{u + 1}} [X.Quasicategory] {n : ℕ}
+public def gerbeEdgeSliceMap {X : SSet.{u + 1}} [X.Quasicategory] {n : ℕ}
     {f_u g_u : (unbandedGerbes X n : SSet.{u + 1}) _⦋0⦌} (s : Edge f_u g_u)
     (P : SlicePullback
       (SSet.const ((unbandedGerbesTarget X n).app (op ⦋0⦌) f_u))
@@ -363,7 +364,7 @@ private def gerbeEdgeSliceMap {X : SSet.{u + 1}} [X.Quasicategory] {n : ℕ}
 
 /-- Because every edge of `Gerb_n(X)` is a pullback square, `gerbeEdgeSliceMap s P` is an
 isomorphism in `h(X_{/S})`. -/
-private theorem isIso_gerbeEdgeSliceMap {X : SSet.{u + 1}} [X.Quasicategory]
+public theorem isIso_gerbeEdgeSliceMap {X : SSet.{u + 1}} [X.Quasicategory]
     (hX : IsInfinityTopos.{u, u + 1} X) {n : ℕ}
     {f_u g_u : (unbandedGerbes X n : SSet.{u + 1}) _⦋0⦌} (s : Edge f_u g_u)
     (P : SlicePullback

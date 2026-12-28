@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.chosenSliceOppositeSpacesCoefficient
+#check HigherToposTheory.ToposShape.chosenSliceOppositeSpacesCoefficient_eval
+#check HigherToposTheory.ToposShape.rightFibrationZigzag_chosenSliceOppositeCoefficientFixedSlice

@@ -1,0 +1,31 @@
+module
+
+import HigherToposTheory
+
+-- RelativeHomotopyActionReconciliation (HTT Remark 6.5.1.5 source group reconciliation & transported action)
+example : List Lean.Name := [
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.overcategoryVertex_sphereTruncation_eq_cotensorEvaluation,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.preservesFiniteProducts_mapHomotopyCategory_sphereSliceProjection,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.preservesFiniteProducts_mapHomotopyCategory_typedSlicePullback,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.preservesFiniteProducts_mapHomotopyCategory_spherePullback,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.sphereTruncationEvalGrpObj,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.existsUnique_grpObj_sphereTruncation,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.originalSourceEvalGrpObj,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.existsUnique_originalSourceGrpObj,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.originalSourceGrpObj_unit_eq,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.IsCartesianSourceComparison,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.exists_originalTriangleBoundary_isCartesianSourceComparison,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.isCartesianSourceComparison_homMk_eq,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.canonicalPullObjGrpObj,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.canonicalTrianglePullGrpObj,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.canonicalTrianglePullGrpObjInDisc,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.originalSourceGrpObj,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.originalSourceGrpObjInDisc,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.originalSphereUnit_isMonHom,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.exists_canonicalTriangleGroupAction,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.ReconciledOriginalGroupAction,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.ReconciledOriginalGroupActionInDisc,
+  ``HigherToposTheory.RelativeHomotopyBoundary.OriginalTriangleBoundary.exists_reconcile_sourceGroup_and_δMap,
+  ``HigherToposTheory.RelativeHomotopyBoundary.OriginalTriangleBoundary.exists_reconciled_degreeZeroGroupAction_with_incident,
+  ``HigherToposTheory.RelativeHomotopyBoundary.OriginalTriangleBoundary.exists_reconciled_degreeZeroGroupAction,
+  ``HigherToposTheory.IsInfinityTopos.exists_originalTriangleBoundary_reconciledGroupAction]
