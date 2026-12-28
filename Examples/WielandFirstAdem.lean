@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter7.WielandCyclicSquare
+import HigherToposTheory.Chapter7.WielandFirstAdem
 
 open CategoryTheory
 
@@ -16,5 +17,12 @@ private lemma firstSquare_eval : evalAlt (barCocycle2 1 ≫ steenrodSq 1 1) = 1 
 example : ¬ Nonempty (SSet.Homotopy (barCocycle2 1 ≫ steenrodSq 1 1) (emZero 2)) := by
   rintro ⟨H⟩
   exact one_ne_zero (firstSquare_eval.symm.trans (evalAlt_eq_of_homotopy H))
+
+-- The second application contracts while fixing the unique vertex of B2.
+example : RelCylinder (.ofSimplex b2)
+    (barCocycle2 1 ≫ steenrodSq 1 1 ≫ steenrodSq 1 2) (emZero 3) := by
+  apply sqOne_sqOne_relative
+  rw [SSet.Subcomplex.ofSimplex_ι, SSet.const_comp]
+  rfl
 
 end HigherToposTheory.WielandTower
