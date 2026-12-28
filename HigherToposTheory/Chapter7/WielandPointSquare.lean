@@ -1,7 +1,8 @@
 module
 
-public import HigherToposTheory.Chapter7.WielandForgetPoint
+public import HigherToposTheory.Chapter7.WielandPointAddition
 public import HigherToposTheory.Chapter7.WielandCyclicSquare
+import HigherToposTheory.Chapter7.WielandFirstAdem
 
 /-!
 # Steenrod squares on pointed cocycle classes
@@ -32,5 +33,17 @@ theorem forgetPoint_sq (i n : ℕ) (a : PointH x n) :
   obtain ⟨f, rfl⟩ := a.eq_homotopyClass
   rw [pointSq, pushClass_mk, forgetPoint_mk, forgetPoint_mk]
   rfl
+
+/-- The double first square vanishes by a contraction fixed at the basepoint. -/
+theorem pointSq_sqOne (n : ℕ) (a : PointH x n) :
+    pointSq x 1 (n + 1) (pointSq x 1 n a) = pointZero x (n + 2) := by
+  obtain ⟨f, rfl⟩ := a.eq_homotopyClass
+  rw [pointSq, pointSq, pushClass_mk, pushClass_mk, pointZero]
+  apply Quot.sound
+  apply (RelCylinder.iff_homotopy _ _).mp
+  change RelCylinder (.ofSimplex x) ((f.map ≫ steenrodSq 1 n) ≫ steenrodSq 1 (n + 1))
+    (emZero (n + 2))
+  rw [Category.assoc]
+  exact sqOne_sqOne_relative _ f.map f.comm
 
 end HigherToposTheory.WielandTower
