@@ -30,9 +30,11 @@ universe u
 
 namespace HigherToposTheory.RelativeBandFunctor
 
-/-- **HTT Corollary 7.2.2.27.** For every degree `m + 2`, the cohomology set
+/-- Towards HTT Corollary 7.2.2.27. For every degree `m + 2`, the cohomology set
 in degree `m + 3` classifies banded gerbes over the final object. The bijection
-is uniquely characterized by its value on every component of the displayed span. -/
+is uniquely characterized by its value on every component of the displayed span.
+This fixes the marked vertex for the comparison. Identifying its marking
+with the connecting isomorphism in 7.2.2.26 is a separate obligation. -/
 theorem exists_bandedGerbeClassification
     {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
