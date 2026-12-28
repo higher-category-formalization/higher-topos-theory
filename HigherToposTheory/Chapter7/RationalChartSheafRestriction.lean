@@ -220,7 +220,8 @@ noncomputable def rationalWideningTraceReadbackEquiv [CompactSpace X]
     (restrictedWideNeighborhoodReadbackEquiv (nativeMap (D.pointMap hTop)) U _ hU hle F)
 
 omit [PseudoMetricSpace A] [IsTopologicalRing A] in
-private theorem rational_open_basis_in_chart (U : Opens (TopCat.of X)) :
+/-- Rational domains contained in the chart give a basis on the chart itself. -/
+theorem rational_open_basis_in_chart (U : Opens (TopCat.of X)) :
     Opens.IsBasis {V : Opens ↑((Opens.toTopCat (TopCat.of X)).obj U) |
       ∃ d bs, ∃ ha : Admits d bs, rationalOpen (v := v) hTop d bs ha ≤ U ∧
         (Opens.map U.inclusion').obj (rationalOpen (v := v) hTop d bs ha) = V} := by

@@ -9,6 +9,7 @@ import HigherToposTheory.Chapter7.CoherentSpaceProperGlobalSections
 import HigherToposTheory.Chapter7.LocallyCompactProductToposPullback
 import HigherToposTheory.Chapter7.ProperGeometricMorphismComposition
 import HigherToposTheory.Chapter7.ProperTopologicalMaps
+import HigherToposTheory.Chapter7.SpectralValuativeCellLike
 
 /-!
 # Proper direct images from coherent spaces
@@ -97,15 +98,9 @@ variable {A K X : Type u} {G : X → Type u}
 geometric direct image on sheaves of spaces. -/
 theorem isProperGeometricMorphism_pointMap
     (hTop : ‹TopologicalSpace X› = RationalValuationTopology.rationalTopology v) :
-    IsProperGeometricMorphism (sheafGeometricMorphism.{u} (uliftContinuousMap.{u, u + 1} (D.pointMap hTop))) := by
-  have : CompactSpace (ULift.{u + 1} X) := Homeomorph.ulift.symm.compactSpace
-  have : QuasiSeparatedSpace (ULift.{u + 1} X) := Homeomorph.ulift.isOpenEmbedding.quasiSeparatedSpace
-  have : PrespectralSpace (ULift.{u + 1} X) := Homeomorph.ulift.isOpenEmbedding.prespectralSpace
-  have : CompactSpace (ULift.{u + 1} (Points i (fun c ↦ (rk c : ℝ)) N)) :=
-    Homeomorph.ulift.symm.compactSpace
-  have : T2Space (ULift.{u + 1} (Points i (fun c ↦ (rk c : ℝ)) N)) :=
-    Homeomorph.ulift.symm.t2Space
-  exact isProperGeometricMorphism_coherent_to_locallyCompactHausdorff _
+    IsProperGeometricMorphism (sheafGeometricMorphism.{u} (uliftContinuousMap.{u, u + 1} (D.pointMap hTop))) :=
+  SpectralValuativeCellLike.isProperGeometricMorphism_of_coherent_to_locallyCompact_t2
+    (D.pointMap hTop)
 
 end CalibratedValuativeQuotient.CalibrationData
 end HigherToposTheory

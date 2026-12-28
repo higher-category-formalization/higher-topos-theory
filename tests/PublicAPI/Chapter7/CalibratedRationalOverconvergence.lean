@@ -9,6 +9,7 @@ example : List Lean.Name := [
   ``rankOneSection_specializes,
   ``rationalOpen,
   ``rationalDomains_isBasis,
+  ``rationalDomains_inf_mem,
   ``image_rationalDomain,
   ``rationalWidening,
   ``isWideNeighborhood_rationalWidening,
