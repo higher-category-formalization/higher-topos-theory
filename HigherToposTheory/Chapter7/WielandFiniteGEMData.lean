@@ -37,4 +37,11 @@ variable {ι : Type} (e : ι → ℕ)
 @[expose] def Binary (i : ι) : Prop :=
   ∀ k a, Hull (Factors e i) k a
 
+theorem coord_cls (i : ι) : Coord e (e i) (cls e i) :=
+  ⟨i, rfl, rfl⟩
+
+/-- Coordinate generation is precisely membership of every class in the coordinate hull. -/
+theorem generates_iff : Generates e ↔ ∀ k a, Hull (Coord e) k a :=
+  Iff.rfl
+
 end HigherToposTheory.WielandTower.FiniteGEM
