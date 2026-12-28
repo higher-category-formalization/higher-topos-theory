@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter7.WielandSeedBasisTest
+public import HigherToposTheory.Chapter7.WielandSeedCupApplication
 
 /-!
 # The initial kernel with at most one nonzero homogeneous class
@@ -33,5 +34,14 @@ theorem multiplicative_of_single (D : Split E) (i : Σ k, PointH z k)
   apply (multiplicative_iff_mixed D (fun _ => {a | a ≠ 0}) (span_nonzero z)).mpr
   intro p q a ha b hb hne
   exact (hne ((hu ⟨p, a⟩ ha).trans (hu ⟨q, b⟩ hb).symm)).elim
+
+/-- Under hull generation, a single possible nonzero homogeneous class
+suffices for the initial comparison kernel. -/
+theorem kernel_of_single (E : Evaluated z) (hg : ∀ k a, Hull (Free E) k a)
+    (i : Σ k, PointH z k) (hu : ∀ j : Σ k, PointH z k, j.2 ≠ 0 → j = i) :
+    E.R.Kernel := by
+  obtain ⟨D⟩ := exists_split E
+  exact (SeedCup.kernel_iff_exists_multiplicative E hg).mpr
+    ⟨D, multiplicative_of_single D i hu⟩
 
 end HigherToposTheory.WielandTower.SeedBasis
