@@ -1,7 +1,6 @@
 module
 
 public import HigherToposTheory.Chapter7.WielandGridPartitionData
-import all HigherToposTheory.Chapter7.WielandGridPartitionData
 import HigherToposTheory.Chapter7.WielandGridPartitionPin
 import HigherToposTheory.Chapter7.WielandGridPathBounds
 
