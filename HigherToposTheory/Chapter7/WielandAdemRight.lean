@@ -1,6 +1,8 @@
 module
 
 public import HigherToposTheory.Chapter7.WielandAdemAt
+public import HigherToposTheory.Chapter7.WielandNormalTwo
+import Mathlib.Algebra.Module.Submodule.Basic
 
 /-!
 # The right side of the Adem relation
@@ -19,5 +21,12 @@ open WielandUnstableSquares
   ∑ j : Fin (a / 2 + 1),
     ((b - j.val - 1).choose (a - 2 * j.val) : ZMod 2) •
       M.composite (a + b - j.val) j.val n (n + b + a) (by omega) x
+
+/-- Every pair on the right is in normal order when the left pair is inadmissible. -/
+public theorem ademRight_mem (M : SquareAction) {a b n : ℕ} (hab : a < 2 * b)
+    (x : M.grade n) : ademRight M a b n x ∈ rawSpan M n (n + b + a) x := by
+  unfold ademRight
+  refine Submodule.sum_smul_mem _ _ fun j _ => ?_
+  exact normal_two M _ (by omega) (by omega) x
 
 end HigherToposTheory.WielandTower
