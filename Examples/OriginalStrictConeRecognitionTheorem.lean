@@ -122,17 +122,16 @@ private theorem movingShape_hKan (x y : Shape) : (x ⟶[SSet.{0}] y).KanComplex 
   cases y
   exact kanComplex_const PUnit
 
-/-- Neither moving leg exhibits the fixed apex as the colimit of the
-original one-object diagram. The native test has a single source component
-and the two legs pick different target components. -/
-private theorem movingLeg_doesNotExhibitNerveColimit (b : Bool) :
-    ¬ IsColimitDiagram (movingCocone b).nerve := by
-  intro h
-  have hNative := ((movingCocone b).isColimitDiagram_nerve_iff_exhibitsHomotopyColimit
-    movingTarget_hKan movingShape_hKan).1 h
+private theorem movingLeg_mate_not_weakEquivalence (b : Bool)
+    (R : InjectivePresheafReplacement (homConeTarget (F := diagram) apex)) :
+    ¬ simplicialGeometricWeakEquivalences ((movingCocone b).conicalReplacementMate apex R) := by
+  intro hMate
+  have hEvaluated :=
+    ((movingCocone b).conicalReplacementMate_weakEquivalence_iff_of_replacements
+      apex R movingEvaluatedHomReplacement).1 hMate
   have hGeo : simplicialGeometricWeakEquivalences (movingHomTest b) :=
-    (exhibitsHomotopyColimit_iff_evaluatedOriginalHomReplacement (movingCocone b)
-      movingReplacement.i movingReplacement.hi movingReplacement_fibrant).1 hNative apex
+    ((movingCocone b).conicalReplacementMate_weakEquivalence_iff apex
+      movingEvaluatedHomReplacement).1 hEvaluated
   have hSurj : Function.Surjective (mapπ₀ (movingHomTest b)) :=
     ((isIso_iff_bijective (π₀Functor.map (movingHomTest b))).1
       (simplicialGeometricWeakEquivalences_invertedBy_components _ hGeo)).surjective
@@ -146,3 +145,15 @@ private theorem movingLeg_doesNotExhibitNerveColimit (b : Bool) :
       obtain ⟨d, rfl⟩ := hSurj d
       exact congrArg (mapπ₀ (movingHomTest b)) (Subsingleton.elim a d)⟩
   exact movingHomTests_distinctOnComponents (funext fun _ ↦ Subsingleton.elim _ _)
+
+/-- The two Boolean legs fail the nerve-colimit test even when each probe uses
+its own native replacement. At the apex, transport to the evaluated replacement
+detects the two distinct target components. -/
+private theorem movingLeg_doesNotExhibitNerveColimit (b : Bool) :
+    ¬ IsColimitDiagram (movingCocone b).nerve := by
+  let replacements (W : Target) : InjectivePresheafReplacement (homConeTarget (F := diagram) W) :=
+    Classical.choice (exists_nativeInjectivePresheafReplacement _)
+  intro h
+  have hMates := ((movingCocone b).isColimitDiagram_nerve_iff_conicalReplacementMate
+    movingTarget_hKan movingShape_hKan replacements).1 h
+  exact movingLeg_mate_not_weakEquivalence b (replacements apex) (hMates apex)

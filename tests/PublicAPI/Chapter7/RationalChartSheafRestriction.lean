@@ -22,4 +22,5 @@ open HigherToposTheory.CalibratedValuativeQuotient.CalibrationData in
 example : List Lean.Name := [
   ``rationalWideningTraceReadback,
   ``rationalWideningTraceReadbackEquiv,
+  ``rational_open_basis_in_chart,
   ``rationalChartTraceReadback_iff]

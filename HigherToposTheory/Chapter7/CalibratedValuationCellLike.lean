@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter7.CellLikeProperMorphisms
 public import HigherToposTheory.Chapter7.CoherentSpaceProperMaps
 
-import HigherToposTheory.Chapter7.IrreducibleSheafShapeComparison
+import HigherToposTheory.Chapter7.SpectralValuativeCellLike
 import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 
@@ -48,16 +48,19 @@ variable {A K X : Type u} {G : X → Type u}
 
 include L realize
 
+private theorem pointMap_separates (a b : X) (h : D.pointMap hTop a = D.pointMap hTop b) :
+    proj (genericExists_of_quasiSober (X := X)) L a =
+      proj (genericExists_of_quasiSober (X := X)) L b := by
+  change D.point a = D.point b at h
+  apply (D.comparison (genericExists_of_quasiSober (X := X)) L hTop realize).injective
+  simpa only [D.comparison_proj] using h
+
 /-- Under rank-one realization, each literal point fiber of the calibrated map
 has a unique generic point. -/
 theorem pointMap_fiber_generic (q : Points i (fun c ↦ (rk c : ℝ)) N) :
     ∃! a : (D.pointMap hTop ⁻¹' {q} : Set X), ∀ b, a ⤳ b := by
-  let H := genericExists_of_quasiSober (X := X)
-  refine actualFiber_generic H L (D.pointMap hTop) (fun a b h ↦ ?_) q
-    (D.point_surjective_of_realization realize q)
-  change D.point a = D.point b at h
-  apply (D.comparison H L hTop realize).injective
-  simpa only [D.comparison_proj H L hTop realize] using h
+  exact actualFiber_generic (genericExists_of_quasiSober (X := X)) L (D.pointMap hTop)
+    (pointMap_separates D hTop L realize) q (D.point_surjective_of_realization realize q)
 
 /-- The actual constant sheaf and global sections adjunction on the literal fiber
 has trivial shape. -/
@@ -65,9 +68,7 @@ theorem hasTrivialSheafShape_pointMap_fiber (q : Points i (fun c ↦ (rk c : ℝ
     HasTrivialSheafShape (ULift.{u + 1} (D.pointMap hTop ⁻¹' {q} : Set X)) := by
   obtain ⟨a, ha, _⟩ := D.pointMap_fiber_generic hTop L realize q
   have : IrreducibleSpace (D.pointMap hTop ⁻¹' {q} : Set X) := irred_of_generic a ha
-  have : IrreducibleSpace (ULift.{u + 1} (D.pointMap hTop ⁻¹' {q} : Set X)) :=
-    Homeomorph.ulift.irreducibleSpace_iff.2 inferInstance
-  exact IrreducibleSpaceShape.hasTrivialSheafShape_of_irreducible
+  exact SpectralValuativeCellLike.hasTrivialSheafShape_ulift_of_irreducible _
 
 /-- The calibrated valuation map of a spectral family with rank-one realization
 and a finite-dimensional pointwise target induces a cell-like morphism. -/
@@ -75,8 +76,8 @@ theorem isToposCellLike_pointMap {n : ℕ}
     (hDim : HasCoveringDimLE (Points i (fun c ↦ (rk c : ℝ)) N) n) :
     IsToposCellLike IsProperGeometricMorphism
       (sheafGeometricMorphism (uliftContinuousMap.{u, u + 1} (D.pointMap hTop))) :=
-  (CellLikeProperMorphisms.isToposCellLike_iff_hasFiberwiseTrivialShape (p := D.pointMap hTop) hDim
-    (D.isProperGeometricMorphism_pointMap hTop)).2 (D.hasTrivialSheafShape_pointMap_fiber hTop L realize)
+  SpectralValuativeCellLike.isToposCellLike_of_separating_surjective_t2 L (D.pointMap hTop)
+    (D.point_surjective_of_realization realize) (pointMap_separates D hTop L realize) hDim
 
 /-- The chosen space-valued inverse image of the calibrated map is fully faithful. -/
 theorem isFullyFaithful_sheafPullback_pointMap {n : ℕ}
