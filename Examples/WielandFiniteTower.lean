@@ -52,4 +52,19 @@ example : includeZero.app _ oneVertex ≠ includeZero.app _ (zeroVertex (ZMod 2)
 example (k : SimplexCategoryᵒᵖ) : Finite ((gemFiber includeZero).obj k) :=
   finite_gemFiber locallyFinite_id includeZero (finite_cocycles (ZMod 2) 0) k
 
+open MonoidalCategory MonoidalClosed in
+example : Nonempty ((gemFiber includeZero) _⦋0⦌) := by
+  let z := zeroVertex (ZMod 2) 0
+  let H : K₀ ⊗ Δ[1] ⟶ gem (@id ℕ) := SSet.const (gemPoint id)
+  let p := curry ((β_ _ _).hom ≫ H)
+  refine ⟨⟨(z, p.app _ z), ?_, ?_⟩⟩
+  · have h := curry_pathStart H
+    simp only [H, SSet.comp_const] at h
+    exact (ConcreteCategory.congr_hom (congr_app h _) z).trans (by
+      funext i
+      cases i <;> rfl)
+  · have h := curry_pathEnd H
+    simp only [H, SSet.comp_const] at h
+    exact ConcreteCategory.congr_hom (congr_app h _) z
+
 end HigherToposTheory.WielandTower
