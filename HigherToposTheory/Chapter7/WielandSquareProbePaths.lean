@@ -32,6 +32,10 @@ namespace HigherToposTheory.WielandTower.SquareProbe
        ![0, 1, 1, 1, 2], ![0, 1, 1, 2, 2], ![0, 1, 2, 2, 2]] i,
      by fin_cases i <;> decide⟩
 
+/-- Exchanging X and Y reverses the order of the six paths. -/
+theorem R_eq (i : Fin 6) : R i = L (Fin.rev i) := by
+  fin_cases i <;> rfl
+
 variable {X Y : SSet.{0}}
 
 /-- Pull the two simplices back along the projections of the chosen path. -/
