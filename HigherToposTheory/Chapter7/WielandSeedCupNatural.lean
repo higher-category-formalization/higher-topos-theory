@@ -37,4 +37,20 @@ theorem pull_product (c : PMap w v) {p q : ℕ} (a : PointH v p) (b : PointH v q
   exact congrArg RelativeMorphism.homotopyClass
     (RelativeMorphism.ext (precomp_cup c.map f.map g.map))
 
+/-- Closure on pointed representatives is equivalent to closure on classes. -/
+theorem product_closed_iff (P : ∀ k, PointH v k → Prop) :
+    CupClosed P ↔ ∀ p q (a : PointH v p) (b : PointH v q),
+      P p a → P q b → P (p + q) (product a b) := by
+  constructor
+  · intro h p q a b ha hb
+    obtain ⟨f, rfl⟩ := a.eq_homotopyClass
+    obtain ⟨g, rfl⟩ := b.eq_homotopyClass
+    have hf := (pointedMapEquiv v _ f).property
+    have hg := (pointedMapEquiv v _ g).property
+    have hc := cup_point v f.map g.map hf hg
+    exact (product_rep v f.map g.map hf hg hc).symm ▸ h f.map g.map hf hg hc ha hb
+  · intro h p q f g hf hg hc ha hb
+    rw [← product_rep v f g hf hg hc]
+    exact h p q _ _ ha hb
+
 end HigherToposTheory.WielandTower.SeedCup
