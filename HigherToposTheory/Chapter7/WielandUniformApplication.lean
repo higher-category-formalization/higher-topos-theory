@@ -2,6 +2,8 @@ module
 
 public import HigherToposTheory.Chapter7.WielandUniformPair
 public import HigherToposTheory.Chapter7.WielandUniformCriterion
+import all HigherToposTheory.Chapter7.WielandResolutionTower
+import all HigherToposTheory.Chapter7.WielandStageCoordinates
 
 /-!
 # Uniform pointed tests for the Wieland tower
@@ -31,5 +33,36 @@ theorem exists_uniform_pair (M : UnstableModule) (s t : ℕ) :
       Tests M s t q ∧ Tests M s (t + 1) r := by
   obtain ⟨q, r, hq, hr, hd, pq, pr⟩ := exists_pair M s t
   exact ⟨q, r, hq, hr, hd, pq, pr, pq.tests M s t, pr.tests M s (t + 1)⟩
+
+variable (M : UnstableModule) (s t : ℕ)
+
+local notation "D" u => generatorDegree M (s + 1) u
+local notation "E" u => generatorDegree M (s + 2) u
+
+/-- At the successor shift the lower representative is itself a compatible input. -/
+theorem Presented.successor
+    {r : gem (D (s + (t + 1))) ⟶ gem (E (s + (t + 1)))}
+    (hr : Presented M s (t + 1) r) :
+    let r' : gem (D (s + 1 + t)) ⟶ gem (E (s + 1 + t)) :=
+      (show s + (t + 1) = s + 1 + t from (Nat.succ_add s t).symm) ▸ r
+    ∃ hp : r'.app _ (gemPoint _) = gemPoint _,
+      StageCompatible M (s + 1) t (gemPoint _) r' hp := by
+  cases hr with
+  | mk rep hc =>
+    clear rep
+    unfold Compatible at hc
+    -- Transport the degree families together with their point and Adem proofs.
+    revert r
+    generalize_proofs adem hp h
+    revert adem hp h
+    rw [show s + (t + 1) = s + 1 + t from (Nat.succ_add s t).symm]
+    intro adem _ h r hc
+    obtain ⟨hp, L, hL⟩ := hc
+    refine ⟨hp, ?_⟩
+    have he (k) (a : (syzygy M (s + 2)).grade k) :
+        stageCoord M (s + 1) t (gemPoint _) r hp k a = L.map k a :=
+      funext (hL ⟨k, a⟩)
+    exact ⟨fun k a b => by rw [he, he, he]; exact map_add _ a b,
+      fun i k a => by rw [he, he]; exact L.comm_sq i k a⟩
 
 end HigherToposTheory.WielandTower.UniformStage
