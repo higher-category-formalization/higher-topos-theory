@@ -13,7 +13,27 @@ open CategoryTheory SSet Simplicial
 
 namespace HigherToposTheory.WielandTower.NextComparison
 
-open SimplicialEilenbergMacLane
+open SimplicialEilenbergMacLane WielandUnstableSquares WielandUnstableSquares.TensorResolution
+
+/-- For the zero attachment the lift is a pointed section and pulls back onto
+every pointed cohomology group, including degree zero. -/
+theorem zero_attachment_section :
+    let z := zeroVertex (ZMod 2) 0
+    let f : EM 0 ⟶ EM 0 := emZero 0
+    ∃ b : PMap z (fiberPoint f z z rfl),
+      b.map ≫ fiberProj f z (pathStart _) (pathEnd _) = 𝟙 (EM 0) ∧
+      ∀ n, Function.Surjective (pointPullLinear b n) := by
+  intro z f
+  let j : PMap z z := RelativeMorphism.ofSimplex₀ (𝟙 (EM 0)) z z rfl
+  obtain ⟨b, hb, onto⟩ := lift_target f z z rfl z j (by
+    change RelCylinder _ (𝟙 (EM 0) ≫ f) _
+    rw [Category.id_comp]
+    exact .refl _ _)
+  refine ⟨b, hb, fun n => onto n ?_⟩
+  intro a
+  obtain ⟨g, rfl⟩ := a.eq_homotopyClass
+  exact ⟨g.homotopyClass, congrArg RelativeMorphism.homotopyClass
+    (RelativeMorphism.ext (Category.id_comp g.map))⟩
 
 /-- The identity attachment admits no pointed lift of the identity comparison. -/
 theorem identity_no_section :
