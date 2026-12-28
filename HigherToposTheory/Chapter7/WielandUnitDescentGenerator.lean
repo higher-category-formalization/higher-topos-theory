@@ -46,16 +46,25 @@ private theorem descent_projection {ι : Type} (D E : ι → ℕ) (he : E = fun 
   rw [shiftLoopUnit, loopUnit_eval, eqToHom_refl, Category.comp_id]
   exact descent_coordinate _ _ hi _
 
-/-- A generator descends to its projection at the next shift when its upper
-degree is positive, including when its lower degree is zero. -/
+/-- A generator already in degree zero descends to the constant map. -/
+theorem unitDescent_gen_low {ι : Type} (d : ι → ℕ) (t : ℕ) (i : ι) (h : d i ≤ t) :
+    UnitDescent d t (d i) (gemProjection (fun j => d j - t) i) (emZero _) :=
+  descent_truncated _ (Nat.sub_eq_zero_of_le h) (Nat.sub_sub (d i) t 1).symm _
+
+/-- A positive-degree generator descends to the next projection, even when
+that projection has degree zero. -/
+theorem unitDescent_gen_high {ι : Type} (d : ι → ℕ) (t : ℕ) (i : ι) (h : t < d i) :
+    UnitDescent d t (d i) (gemProjection (fun j => d j - t) i)
+      (gemProjection (fun j => d j - (t + 1)) i) :=
+  descent_projection (fun j => d j - t) _ (unitShiftDegrees d t) i (Nat.sub_pos_of_lt h)
+
+/-- Every generator has a representative at the next shift satisfying unit descent. -/
 theorem unitDescent_gen {ι : Type} (d : ι → ℕ) (t : ℕ) (i : ι) :
     ∃ r, Realizes d (t + 1) (d i) (freeGen d i) r ∧
       UnitDescent d t (d i) (gemProjection (fun j => d j - t) i) r := by
   by_cases h : d i ≤ t
-  · refine ⟨_, realizes_low d (t + 1) (d i) (freeGen d i) (Nat.lt_succ_of_le h), ?_⟩
-    exact descent_truncated _ (Nat.sub_eq_zero_of_le h) (Nat.sub_sub (d i) t 1).symm _
-  · refine ⟨_, realizes_gen d (t + 1) i, ?_⟩
-    exact descent_projection (fun j => d j - t) _ (unitShiftDegrees d t) i
-      (Nat.sub_pos_of_lt (lt_of_not_ge h))
+  · exact ⟨_, realizes_low d (t + 1) (d i) (freeGen d i) (Nat.lt_succ_of_le h),
+      unitDescent_gen_low d t i h⟩
+  · exact ⟨_, realizes_gen d (t + 1) i, unitDescent_gen_high d t i (lt_of_not_ge h)⟩
 
 end HigherToposTheory.WielandTower
