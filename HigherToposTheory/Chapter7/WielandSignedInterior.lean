@@ -22,13 +22,7 @@ open SimplicialSteenrod
 variable {n k N : ℕ} (hN : n + n = N + (k + 1)) (hle : k + 1 ≤ n)
   {m : SimplexCategory} (a : (⦋n⦌ ⟶ m) → ℤ) (β : ⦋N + 1⦌ ⟶ m)
 
-variable (bad : ∀ E O : Finset (Fin (N + 2)),
-  ¬(E.card = n + 1 ∧ O.card = n + 1 ∧ E ∪ O = Finset.univ) →
-  (∑ I, ∑ v, if v ∈ I then
-    (if ((evenFaceSet I).erase v, oddFaceSet I) = (E, O) then signedA hN a β I v else 0) +
-    (if (evenFaceSet I, (oddFaceSet I).erase v) = (E, O) then signedB hN a β I v else 0)
-    else 0) = 0)
-variable (valid : ∀ E O : Finset (Fin (N + 2)),
+variable (valid : k + 1 ≤ n → ∀ E O : Finset (Fin (N + 2)),
   ∀ h : E.card = n + 1 ∧ O.card = n + 1 ∧ E ∪ O = Finset.univ,
   (∑ I, ∑ v, if v ∈ I then
     (if ((evenFaceSet I).erase v, oddFaceSet I) = (E, O) then signedA hN a β I v else 0) +
@@ -41,7 +35,7 @@ variable (valid : ∀ E O : Finset (Fin (N + 2)),
     ((-1 : ℤ) ^ (n - (k + 1)) * faceSign E O *
       (a (faceOfFinset E h.1 ≫ β) * a (faceOfFinset O h.2.1 ≫ β))))
 
-include bad valid in
+include hle valid in
 /-- The overlap deletions give the difference of the two parity sums. -/
 theorem signed_interior_of_fibers :
     (∑ I, ∑ v, if v ∈ I then signedA hN a β I v + signedB hN a β I v else 0) =
@@ -64,10 +58,10 @@ theorem signed_interior_of_fibers :
   refine Finset.sum_congr rfl ?_
   rintro ⟨E, O⟩ _
   by_cases h : E.card = n + 1 ∧ O.card = n + 1 ∧ E ∪ O = Finset.univ
-  · rw [valid E O h]
+  · rw [valid hle E O h]
     simp only [h, true_and, sub_mul, mul_sub, mul_assoc]
-    congr 1 <;> split_ifs <;> simp_all only [one_mul, zero_mul, mul_zero]
-  · rw [bad E O h]
+    congr 1 <;> split_ifs <;> simp only [one_mul, zero_mul, mul_zero]
+  · rw [signed_fiber_bad hN a β E O h]
     simp only [h, false_and, ↓reduceDIte, sub_self, mul_zero]
 
 end HigherToposTheory.WielandTower
