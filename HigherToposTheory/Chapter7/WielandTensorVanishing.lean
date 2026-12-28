@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter7.WielandUnstableSquares
+public import HigherToposTheory.Chapter7.WielandTensorLeading
 
 /-!
 # Bounded sources and positive squares
@@ -30,5 +30,12 @@ theorem map_eq_zero_of_positive_squares {M N : UnstableModule} {B : ℕ}
     apply hsq
     rw [← f.comm_sq]
     exact ih (B + 1 - (d + i)) (by omega) (d + i) _ rfl
+
+/-- Every morphism from a bounded unstable module to the tensor with the
+positive polynomial module vanishes, with no finiteness condition on the grades. -/
+theorem map_positivePolynomialTensor_eq_zero {M T : UnstableModule} {B : ℕ}
+    (hM : ∀ k, B < k → Subsingleton (M.grade k))
+    (f : M.Hom (positivePolynomialTensor T)) (d : ℕ) (x : M.grade d) : f.map d x = 0 :=
+  map_eq_zero_of_positive_squares hM (exists_positive_square T) f d x
 
 end HigherToposTheory.WielandUnstableSquares.TensorResolution
