@@ -107,4 +107,47 @@ theorem enlarged_not_adem : ¬ enlarged.Adem := by
   rw [sq_one_sq_one_x, ← map_zero (inclusion.map 4)] at e
   exact (one_ne_zero (α := F)) (inclusion_injective 4 e)
 
+/-- Keep a line in every degree and let the only nonzero positive square
+carry the degree-one basis vector to the degree-two basis vector. -/
+def singleArrow : SquareAction where
+  grade _ := F
+  sq i n := if i = 0 ∨ i = 1 ∧ n = 1 then LinearMap.id else 0
+  sq_zero := by intros; simp
+  unstable := by
+    intro i n h y
+    rw [ite_eq_right (by omega)]
+    rfl
+
+private theorem singleArrow_vanish (a b n : ℕ) (h : 2 ≤ a + b) (y : singleArrow.grade n) :
+    singleArrow.sq a (n + b) (singleArrow.sq b n y) = 0 := by
+  by_cases ha : a = 0 ∨ a = 1 ∧ n + b = 1
+  · have hb : ¬ (b = 0 ∨ b = 1 ∧ n = 1) := by omega
+    simp [singleArrow, hb, ha]; rfl
+  · simp [singleArrow, ha]; rfl
+
+/-- Every composite of total degree at least two vanishes on both sides.
+When the left index is zero, the relation reduces to the identity law. -/
+theorem singleArrow_adem : singleArrow.Adem := by
+  intro a b hab n y
+  by_cases ha : a = 0
+  · subst a
+    simp [SquareAction.sq_zero]
+    unfold SquareAction.composite
+    simp [SquareAction.sq_zero]
+  rw [singleArrow_vanish a b n (by omega)]
+  symm
+  apply Finset.sum_eq_zero
+  intro j _
+  have hz : ∀ d (e : n + j.val + (a + b - j.val) = d),
+      singleArrow.composite (a + b - j.val) j.val n d e y = 0 := by
+    intro d e
+    subst d
+    exact singleArrow_vanish _ _ _ (by omega) _
+  rw [hz, smul_zero]
+
+def repaired : UnstableModule := ⟨singleArrow, singleArrow_adem⟩
+
+theorem repaired_sq_one_ne_zero : repaired.sq 1 1 (1 : F) ≠ 0 :=
+  (one_ne_zero (α := F))
+
 end HigherToposTheory.WielandUnstableSquares
