@@ -1,6 +1,8 @@
 module
 
-import HigherToposTheory.Chapter7.WielandModelBase
+import HigherToposTheory.Chapter7.WielandModelNormalize
+import HigherToposTheory.Chapter7.WielandModelPositive
+import HigherToposTheory.Chapter7.WielandModelSupport
 
 /-!
 # Filling the boundary of the standard triangle
@@ -11,6 +13,7 @@ Counting nondegenerate edges modulo two detects it after normalization.
 
 open CategoryTheory CategoryTheory.Limits SSet MonoidalCategory
 open scoped Simplicial
+
 namespace HigherToposTheory.WielandTower.FourOp
 noncomputable section
 
@@ -47,6 +50,13 @@ private theorem rim_ne_zero : rim ≠ 0 := by
   intro hz
   rw [hz, zero_comp] at h
   exact zero_ne_one (congrArg (fun f : Exchange.R ⟶ Exchange.R => f.hom 1) h)
+
+private theorem nonzero_filler :
+    ∃ y : Exchange.R ⟶ (K.obj ⦋2⦌).X 2, y ≠ 0 ∧ y ≫ (K.obj ⦋2⦌).d 2 1 = rim := by
+  obtain ⟨y, hy⟩ := fill_supported (contraction ⦋2⦌) (collapse_supported ⦋2⦌) 0 rim rim_cycle
+  refine ⟨y, ?_, hy⟩
+  rintro rfl
+  exact rim_ne_zero (hy.symm.trans zero_comp)
 
 end
 end HigherToposTheory.WielandTower.FourOp
