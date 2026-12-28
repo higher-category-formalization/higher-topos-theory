@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter7.WielandEMAdd
 public import HigherToposTheory.Chapter7.WielandCochainPath
+import HigherToposTheory.Chapter7.WielandAWCast
 import all HigherToposTheory.Chapter7.SimplicialSteenrodSquares
 
 /-!
@@ -46,5 +47,20 @@ theorem cupOnePath_zero (A : X.Subcomplex) (a : X ⟶ EM p) (b : X ⟶ EM (q + 1
   ext m x
   apply Subtype.ext
   exact cupKFun_zero_left (p := p) (q := q + 1) (k := 1) rfl _
+
+/-- The coboundary of cup-one measures the failure of strict commutativity. -/
+theorem cupOnePath_coboundary (a : X ⟶ EM p) (b : X ⟶ EM (q + 1)) :
+    cupOnePath a b ≫ coboundaryToCocycles (ZMod 2) (p + q) =
+      emAdd (cupKCocycles a b)
+        (cupKCocycles b a ≫ eqToHom (congrArg EM (Nat.add_comm (q + 1) p))) := by
+  ext m x
+  apply Subtype.ext
+  apply Subtype.ext
+  change cobdry (cupKFun (p := p) (q := q + 1) (k := 1) (N := p + q) rfl
+    (a.app m x).1.1 (b.app m x).1.1) = _
+  rw [cobdry_cupKFun_succ (k := 0) (N := p + q), (a.app m x).2, (b.app m x).2, cupKFun_zero_left,
+    cupKFun_zero_right, zero_add, zero_add]
+  exact congrArg (((cupKCocycles a b).app m x).1.1 + ·)
+    (cupCast_eval (Nat.add_comm (q + 1) p) b a x).symm
 
 end HigherToposTheory.WielandTower
