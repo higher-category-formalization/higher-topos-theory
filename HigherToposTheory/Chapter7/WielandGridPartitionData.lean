@@ -29,7 +29,7 @@ variable {p q : ℕ}
   ∀ j, j ≠ t.2 → t.1.R j ≠ t.1.R t.2
 
 /-- Flip the path at the marked vertex and retain the mark. -/
-public noncomputable def changeCorner (t : Flag p q) : Flag p q :=
+@[expose] public noncomputable def changeCorner (t : Flag p q) : Flag p q :=
   (GridPath.flip t.1 t.2, t.2)
 
 /-- The pairing of marked paths is involutive. -/
