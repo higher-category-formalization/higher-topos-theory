@@ -1768,6 +1768,139 @@ theorem representableSliceReflectorUnitComparison_unit_square (J : GrothendieckT
     _ = _ := congrArg (fun edge ↦ homMk (θ.component ((res f).app (op ⦋0⦌) K)) ≫
       homMk (edge.map (incl (J.over Y)))) hβ.symm
 
+set_option maxHeartbeats 600000 in
+/-- Completion carries the strict refinement square to the actual coherent restriction,
+with the same source comparisons used in the cross-slice mapping test. -/
+theorem completedRepresentableSliceRestrictionSourceIso_naturality
+    {X Y : C} (f : Y ⟶ X) {P Q : Cᵒᵖ ⥤ SSet.{u}}
+    {p : P ⟶ representableSSet X} {q : Q ⟶ representableSSet X} (r : P ⟶ Q) (hr : r ≫ q = p) :
+    let rX := representableSliceAugmentationMap r hr
+    let rY := representableSliceAugmentationMap (representableBaseChangeAugmentationMap f r hr)
+      (representableBaseChangeAugmentationMap_snd f r hr)
+    (completedRepresentableSliceRestrictionSourceIso f p).hom ≫
+        homMk ((completedPresheafEdge rX).map (res f)) =
+      homMk (completedPresheafEdge rY) ≫ (completedRepresentableSliceRestrictionSourceIso f q).hom := by
+  let rX := representableSliceAugmentationMap r hr
+  let rY := representableSliceAugmentationMap (representableBaseChangeAugmentationMap f r hr)
+    (representableBaseChangeAugmentationMap_snd f r hr)
+  let g : Over Y ⥤ Over X := Over.map f
+  let T := completedPresheafFunctor (C := Over Y)
+  have h := congrArg T.map (representableSliceRestrictionIso_naturality f r hr).symm
+  simp only [Functor.map_comp] at h
+  refine transportCompletedSquare ((completedPresheafEdge rX).map (res f))
+    (completedHypercoverPresheaf_restrict g _) (completedHypercoverPresheaf_restrict g _)
+    (completedPresheafEdge rY) (T.mapIso (representableSliceRestrictionIso f p)).hom
+    (T.mapIso (representableSliceRestrictionIso f q)).hom ?_
+  rw [completedPresheafEdge_restrict]
+  exact h
+
+private theorem stageFactor_refinement {A D : SSet.{u}} (F : A ⟶ D)
+    {U V B : A _⦋0⦌} (r : Edge U V) (p : Edge U B) (q : Edge V B)
+    (hr : homMk r ≫ homMk q = homMk p) (K : A _⦋0⦌)
+    (m : (vertex _ U ⟶[H] vertex _ K) ⟶
+      (vertex _ (F.app (op ⦋0⦌) B) ⟶[H] vertex _ (F.app (op ⦋0⦌) K)))
+    (n : (vertex _ V ⟶[H] vertex _ K) ⟶
+      (vertex _ (F.app (op ⦋0⦌) B) ⟶[H] vertex _ (F.app (op ⦋0⦌) K)))
+    (hi : IsIso (pre (eEdge (p.map F)) (eVertex _ (F.app (op ⦋0⦌) K))))
+    (hm : m ≫ pre (eEdge (p.map F)) (eVertex _ (F.app (op ⦋0⦌) K)) = mapHom F U K)
+    (hn : n ≫ pre (eEdge (q.map F)) (eVertex _ (F.app (op ⦋0⦌) K)) = mapHom F V K) :
+    pre (eEdge r) (eVertex _ K) ≫ m = n := by
+  let z := F.app (op ⦋0⦌) K
+  have h := congrArg (mapHomotopyCategory F).map hr
+  simp only [Functor.map_comp, mapHomotopyCategory_map_homMk] at h
+  have hpre := congrArg (fun k ↦ pre (homEnrichedEquiv _ _ k) (eVertex _ z)) h
+  simp only [homEnrichedEquiv_comp, homEnrichedEquiv_homMk, eHomWhiskerRight_comp] at hpre
+  apply (cancel_mono (pre (eEdge (p.map F)) (eVertex _ z))).1
+  rw [Category.assoc, hm, ← hpre, ← Category.assoc, hn]
+  exact preHom_map F r K
+
+/-- The unique stage factors commute with strict refinement. This uses only the
+augmentation test at the finer stage, so it also applies on the lower slice
+where the base-changed augmentation is known to be strictly locally acyclic. -/
+theorem representableSliceMappingTest_refinement {X : C} {P Q : Cᵒᵖ ⥤ SSet.{u}}
+    {p : P ⟶ representableSSet X} {q : Q ⟶ representableSSet X} (r : P ⟶ Q) (hr : r ≫ q = p)
+    {D : SSet.{u + 1}} (F : (PSh X) ⟶ D) (K : (PSh X) _⦋0⦌) :
+    let U := completedHypercoverPresheaf
+      (pullback (Functor.whiskerLeft (Over.forget X).op p) (representableSliceSection X))
+    let V := completedHypercoverPresheaf
+      (pullback (Functor.whiskerLeft (Over.forget X).op q) (representableSliceSection X))
+    let B := completedHypercoverPresheaf (representableSSet (Over.mk (𝟙 X)))
+    let z := F.app (op ⦋0⦌) K
+    let e := completedHypercoverAugmentation (representableSliceAugmentation p)
+    let d := completedHypercoverAugmentation (representableSliceAugmentation q)
+    let a := completedPresheafEdge (representableSliceAugmentationMap r hr)
+    let t := homotopyHomPrecompose (homotopyEnrichmentEdge (e.map F)) (vertex _ z)
+    IsIso t →
+    ∀ (m : (vertex _ U ⟶[H] vertex _ K) ⟶ (vertex _ (F.app (op ⦋0⦌) B) ⟶[H] vertex _ z))
+      (n : (vertex _ V ⟶[H] vertex _ K) ⟶ (vertex _ (F.app (op ⦋0⦌) B) ⟶[H] vertex _ z)),
+      m ≫ t = homotopyHomMap F (x := U) (y := K) rfl rfl →
+      n ≫ homotopyHomPrecompose (homotopyEnrichmentEdge (d.map F)) (vertex _ z) =
+        homotopyHomMap F (x := V) (y := K) rfl rfl →
+      homotopyHomPrecompose (homotopyEnrichmentEdge a) (vertex _ K) ≫ m = n := by
+  intro U V B z e d a t hi m n hm hn
+  have h := congrArg (completedPresheafFunctor (C := Over X)).map
+    (representableSliceAugmentationMap_snd r hr)
+  rw [Functor.map_comp] at h
+  exact stageFactor_refinement F a e d h K m n hi hm hn
+
+set_option maxHeartbeats 600000 in
+/-- The lower mates, transported to the upper mapping spaces along the actual
+completed comparisons, commute with the same upper refinement. The hypotheses
+on the factors and the representatives are precisely the projections of
+`representableSliceMappingTest_restrict_mate` at the two stages. -/
+theorem representableSliceMappingTest_restrict_refinement
+    {X Y : C} (f : Y ⟶ X) {P Q : Cᵒᵖ ⥤ SSet.{u}}
+    {p : P ⟶ representableSSet X} {q : Q ⟶ representableSSet X} (r : P ⟶ Q) (hr : r ≫ q = p)
+    {D : SSet.{u + 1}} (L : (PSh Y) ⟶ D) (K : (PSh X) _⦋0⦌) :
+    let ρ := res f
+    let KY := ρ.app (op ⦋0⦌) K
+    let U := completedHypercoverPresheaf
+      (pullback (Functor.whiskerLeft (Over.forget X).op p) (representableSliceSection X))
+    let V := completedHypercoverPresheaf
+      (pullback (Functor.whiskerLeft (Over.forget X).op q) (representableSliceSection X))
+    let pY := representableBaseChangeAugmentation f p
+    let qY := representableBaseChangeAugmentation f q
+    let UY := completedHypercoverPresheaf
+      (pullback (Functor.whiskerLeft (Over.forget Y).op pY) (representableSliceSection Y))
+    let VY := completedHypercoverPresheaf
+      (pullback (Functor.whiskerLeft (Over.forget Y).op qY) (representableSliceSection Y))
+    let B := completedHypercoverPresheaf (representableSSet (Over.mk (𝟙 Y)))
+    let z := L.app (op ⦋0⦌) KY
+    let e := completedHypercoverAugmentation (representableSliceAugmentation pY)
+    let d := completedHypercoverAugmentation (representableSliceAugmentation qY)
+    let a := completedPresheafEdge (representableSliceAugmentationMap r hr)
+    let t := homotopyHomPrecompose (homotopyEnrichmentEdge (e.map L)) (vertex _ z)
+    IsIso t →
+    ∀ (jU : Edge UY (ρ.app (op ⦋0⦌) U)) (jV : Edge VY (ρ.app (op ⦋0⦌) V))
+      (m : (vertex _ UY ⟶[H] vertex _ KY) ⟶ (vertex _ (L.app (op ⦋0⦌) B) ⟶[H] vertex _ z))
+      (n : (vertex _ VY ⟶[H] vertex _ KY) ⟶ (vertex _ (L.app (op ⦋0⦌) B) ⟶[H] vertex _ z)),
+      homMk jU = (completedRepresentableSliceRestrictionSourceIso f p).hom →
+      homMk jV = (completedRepresentableSliceRestrictionSourceIso f q).hom →
+      m ≫ t = homotopyHomMap L (x := UY) (y := KY) rfl rfl →
+      n ≫ homotopyHomPrecompose (homotopyEnrichmentEdge (d.map L)) (vertex _ z) =
+        homotopyHomMap L (x := VY) (y := KY) rfl rfl →
+      homotopyHomPrecompose (homotopyEnrichmentEdge a) (vertex _ K) ≫
+          homotopyHomMap ρ (x := U) (y := K) rfl rfl ≫
+          homotopyHomPrecompose (homotopyEnrichmentEdge jU) (vertex _ KY) ≫ m =
+        homotopyHomMap ρ (x := V) (y := K) rfl rfl ≫
+          homotopyHomPrecompose (homotopyEnrichmentEdge jV) (vertex _ KY) ≫ n := by
+  intro ρ KY U V pY qY UY VY B z e d a t hi jU jV m n hjU hjV hm hn
+  let s := representableBaseChangeAugmentationMap f r hr
+  have hs := representableBaseChangeAugmentationMap_snd f r hr
+  let b := completedPresheafEdge (representableSliceAugmentationMap s hs)
+  have hmn := representableSliceMappingTest_refinement s hs L KY hi m n hm hn
+  have h := completedRepresentableSliceRestrictionSourceIso_naturality f r hr
+  rw [← hjU, ← hjV] at h
+  change homMk jU ≫ homMk (a.map ρ) = homMk b ≫ homMk jV at h
+  have hpre := congrArg (fun k ↦ pre (homEnrichedEquiv _ _ k) (eVertex _ KY)) h
+  simp only [homEnrichedEquiv_comp, homEnrichedEquiv_homMk, eHomWhiskerRight_comp] at hpre
+  have hmap := preHom_map ρ a K
+  change pre (eEdge a) (eVertex _ K) ≫ mapHom ρ U K ≫ pre (eEdge jU) (eVertex _ KY) ≫ m =
+    mapHom ρ V K ≫ pre (eEdge jV) (eVertex _ KY) ≫ n
+  change pre (eEdge b) (eVertex _ KY) ≫ m = n at hmn
+  rw [← Category.assoc, hmap, Category.assoc, ← Category.assoc _ _ m, hpre,
+    Category.assoc, hmn]
+
 end RestrictionMapping
 
 end

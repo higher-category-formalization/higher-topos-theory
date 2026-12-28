@@ -13,6 +13,8 @@ example : List Lean.Name :=
     ``completedHypercoverPresheaf_restrict, ``completedPresheafEdge_restrict,
     ``completedRepresentableSliceRestriction_coherent, ``completedRepresentableSliceRestrictionSourceIso,
     ``completedRepresentableSliceRestrictionTargetIso, ``representableSliceMappingTest_restrict_mate,
+    ``completedRepresentableSliceRestrictionSourceIso_naturality,
+    ``representableSliceMappingTest_refinement, ``representableSliceMappingTest_restrict_refinement,
     ``completedHypercoverPresheaf, ``completedHypercoverAugmentation,
     ``isFinal_completedHypercoverPresheaf, ``isIso_completedHypercoverAugmentation,
     ``projectedHypercoversAreFinal, ``representableSliceSection, ``representableSliceSection_app,
