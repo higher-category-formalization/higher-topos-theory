@@ -144,6 +144,33 @@ theorem injectiveFibrations_whiskerLeft_of_adjunction {D : Type u} [Category.{v}
   apply ((adj.whiskerLeft A).hasLiftingProperty_iff f p).1
   exact hp (Functor.whiskerLeft R f) ⟨fun j ↦ hf.1 (R.obj j), fun j ↦ hf.2 (R.obj j)⟩
 
+/-- Reindexing a supplied homotopy limit cone along an equivalence preserves
+its apex and restricts its original legs. -/
+theorem IsHomotopyLimit.whiskerEquivalence {D : Type*} [Category* D]
+    [HasLimitsOfShape J A] [HasLimitsOfShape D A] {F : J ⥤ A} {c : Cone F}
+    (h : IsHomotopyLimit c) (e : D ≌ J) : IsHomotopyLimit (c.whisker e.functor) := by
+  obtain ⟨R, hR⟩ := h
+  let : e.functor.IsEquivalence := e.isEquivalence_functor
+  let T : InjectiveFibrantReplacement (e.functor ⋙ F) :=
+    { diagram := e.functor ⋙ R.diagram
+      hom := Functor.whiskerLeft e.functor R.hom
+      weakEquivalence := fun d ↦ R.weakEquivalence (e.functor.obj d)
+      fibrant := by
+        change injectiveFibrations D A (Functor.whiskerLeft e.functor
+          ((Functor.isTerminalConst J terminalIsTerminal).from R.diagram))
+        exact injectiveFibrations_whiskerLeft_of_adjunction e.toAdjunction R.fibrant }
+  have hc : T.comparison (c.whisker e.functor) =
+      R.comparison c ≫ limit.pre R.diagram e.functor := by
+    apply limit.hom_ext
+    intro d
+    simp only [InjectiveFibrantReplacement.comparison, limit.lift_π, Category.assoc]
+    change c.π.app (e.functor.obj d) ≫ R.hom.app (e.functor.obj d) =
+      limit.lift R.diagram ((Cone.postcompose R.hom).obj c) ≫
+        limit.pre R.diagram e.functor ≫ limit.π (e.functor ⋙ R.diagram) d
+    rw [limit.pre_π, limit.lift_π]
+    rfl
+  exact ⟨T, by rw [hc]; infer_instance⟩
+
 /-- Restrict an injectively fibrant replacement along a left adjoint on the
 indexing categories. Its map is the literal restriction of the original map. -/
 @[expose] def InjectiveFibrantReplacement.whisker {D : Type u} [Category.{v} D]
