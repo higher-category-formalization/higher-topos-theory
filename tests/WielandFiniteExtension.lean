@@ -7,4 +7,5 @@ open HigherToposTheory.WielandUnstableSquares
 example : List Lean.Name :=
   [``polynomialDouble, ``polynomialInl, ``polynomialFst, ``polynomialId,
    ``polynomialInl_injective, ``polynomialInl_not_surjective,
-   ``polynomial_split_extension, ``incompatible_values]
+   ``polynomial_split_extension, ``weakObstruction, ``weakObstruction_unsatisfiable,
+   ``weak_extension_failure]

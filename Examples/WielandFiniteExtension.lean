@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter7.WielandFiniteExtension
 public import Examples.WielandUnstableSquares
 import Mathlib.Algebra.BigOperators.Pi
 
@@ -68,12 +69,33 @@ theorem polynomial_split_extension :
   ⟨fun _ _ => rfl, fun _ => one_ne_zero (α := ZMod 2)⟩
 
 /-- Even nonlinear assignments fail these two equations on the weak action. -/
-theorem incompatible_values (v : ∀ n, enlarged.grade n → polynomial.grade n)
+private theorem incompatible_values (v : ∀ n, enlarged.grade n → polynomial.grade n)
     (hr : v 3 (inclusion.map 3 (monomial 3)) = monomial 3)
     (hs : v 3 (enlarged.sq 1 2 x) = polynomial.sq 1 2 (v 2 x)) : False := by
   rw [sq_one_x, hr] at hs
   change (1 : ZMod 2) = (↑(Nat.choose 2 1) : ZMod 2) • (v 2 x : ZMod 2) at hs
   rw [show (↑(Nat.choose 2 1) : ZMod 2) = 0 by decide, zero_smul] at hs
   exact (one_ne_zero (α := ZMod 2)) hs
+
+open scoped Classical in
+/-- Restriction at t³ and preservation of Sq¹ on the extra generator. -/
+noncomputable def weakObstruction : Finset (Constraint polynomial enlarged) :=
+  {.restrict 3 (monomial 3), .sq 1 2 x}
+
+/-- The two equations alone are inconsistent, without any linearity constraints. -/
+theorem weakObstruction_unsatisfiable :
+    ¬ ∃ v : Assignment enlarged polynomial,
+      ∀ c ∈ weakObstruction, c.Holds inclusion polynomialId v := by
+  classical
+  rintro ⟨v, hv⟩
+  exact incompatible_values v
+    (hv (.restrict 3 (monomial 3)) (by simp [weakObstruction]))
+    (hv (.sq 1 2 x) (by simp [weakObstruction]))
+
+/-- The inclusion is injective but the enlarged action violates Adem. -/
+theorem weak_extension_failure :
+    (∀ n, Function.Injective (inclusion.map n)) ∧ ¬ enlarged.Adem ∧
+      ¬ FinitelySolvable inclusion polynomialId :=
+  ⟨inclusion_injective, enlarged_not_adem, fun h => weakObstruction_unsatisfiable (h weakObstruction)⟩
 
 end HigherToposTheory.WielandUnstableSquares
