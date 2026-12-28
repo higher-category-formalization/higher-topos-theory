@@ -44,4 +44,8 @@ inductive Hull (P : ∀ k, PointH x k → Prop) : ∀ k, PointH x k → Prop
       Hull P p (pointRep x f hf) → Hull P q (pointRep x g hg) →
         Hull P (p + q) (pointRep x (cupKCocycles f g) hc)
 
+/-- The hull is closed under cup products, including products across degrees. -/
+theorem Hull.cupClosed (P : ∀ k, PointH x k → Prop) : CupClosed (Hull P) :=
+  fun f g hf hg hc => Hull.cup f g hf hg hc
+
 end HigherToposTheory.WielandTower.SeedCup
