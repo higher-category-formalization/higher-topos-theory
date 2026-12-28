@@ -86,4 +86,28 @@ private theorem noRelativeHomotopy :
   simp only [loopEval, emEval_emZero, add_zero] at hb
   exact edge_nonboundary hb
 
+-- In degree zero the constant one cocycle on a point is already a nonboundary.
+private def oneCochain : NC Δ[0] 0 :=
+  ⟨fun _ => 1, by
+    intro k y α hα
+    apply (hα ?_).elim
+    rw [SimplexCategory.mono_iff_injective]
+    exact fun a b _ => Subsingleton.elim (α := Fin 1) a b⟩
+
+private def oneCycle : NCycle Δ[0] 0 :=
+  ⟨oneCochain, by
+    intro x
+    rw [ncDelta_apply, Fin.sum_univ_two]
+    change (1 : ZMod 2) + 1 = 0
+    decide⟩
+
+private theorem noDegreeZeroCylinder :
+    let d := fun _ : Unit => 0
+    ¬ RelCylinder ∂Δ[0] ((gemCycleEquiv d Δ[0]).symm fun _ => oneCycle)
+      (gemLift d fun _ => emZero 0) := by
+  intro d H
+  have hb := (relCylinder_gem_boundary_iff _ _ _).mp H ()
+  simp only [← gemCycleEquiv_apply, Equiv.apply_symm_apply] at hb
+  exact one_ne_zero (α := ZMod 2) (hb (stdSimplex.objEquiv.symm (𝟙 ⦋0⦌)))
+
 end HigherToposTheory.WielandTower
