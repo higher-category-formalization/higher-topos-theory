@@ -40,4 +40,10 @@ local notation "d" => (fun j : Σ k, (input z 0).grade k => Sigma.fst j)
 @[expose] noncomputable def cls {ι : Type} (e : ι → ℕ) (i : ι) : PointH (gemPoint e) (e i) :=
   pointRep (gemPoint e) (gemProjection e i) rfl
 
+/-- Restriction preserves the pullback of each retained coordinate class. -/
+theorem pull_cls (E : Evaluated z) (S : ∀ k, Set (PointH z k)) (i : Subtype (keep S)) :
+    pointPullLinear (restrict E S) (deg S i) (cls (deg S) i) =
+      pointPullLinear (projection E.R.stage) i.val.1 (cls d i.val) := by
+  rfl
+
 end HigherToposTheory.WielandTower.GEMBasis
