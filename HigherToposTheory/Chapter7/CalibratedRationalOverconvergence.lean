@@ -76,6 +76,56 @@ open scoped Pointwise
 
 omit [PseudoMetricSpace A] [IsTopologicalRing A] in
 include hTop in
+/-- The intersection of two admitted rational opens is again an admitted rational open. -/
+theorem rationalDomains_inf_mem :
+    ∀ U ∈ {W | ∃ d bs ha, rationalOpen (v := v) hTop d bs ha = W},
+      ∀ V ∈ {W | ∃ d bs ha, rationalOpen (v := v) hTop d bs ha = W},
+        U ⊓ V ∈ {W | ∃ d bs ha, rationalOpen (v := v) hTop d bs ha = W} := by
+  rintro _ ⟨d, bs, hd, rfl⟩ _ ⟨e, cs, he, rfl⟩
+  let ns := (d :: bs).flatMap fun a ↦ (e :: cs).map (a * ·)
+  have hp : {a | a ∈ ns} = {a | a ∈ d :: bs} * {a | a ∈ e :: cs} := by
+    ext a
+    simp only [mem_ofPred_eq, Set.mem_mul, ns, List.mem_flatMap, List.mem_map]
+  have ha : Admits (d * e) ns := by
+    apply top_le_iff.mp
+    calc
+      (⊤ : Ideal A) = Ideal.span {a | a ∈ ns} := by rw [hp, ← Ideal.span_mul_span, hd, he, ← Ideal.one_eq_top, mul_one]
+      _ ≤ _ := Ideal.span_mono fun a ha ↦ List.mem_cons_of_mem _ ha
+  refine ⟨d * e, ns, ha, ?_⟩
+  ext x
+  change x ∈ domain v (d * e) ns ↔ x ∈ domain v d bs ∩ domain v e cs
+  simp only [domain, mem_ofPred_eq, AddValuation.map_mul, mem_inter_iff]
+  constructor
+  · rintro ⟨hn, hb⟩
+    have hd' : v x d ≠ ⊤ := fun h ↦ hn (by rw [h, WithTop.top_add])
+    have he' : v x e ≠ ⊤ := fun h ↦ hn (by rw [h, WithTop.add_top])
+    refine ⟨⟨hd', fun b hb' ↦ ?_⟩, ⟨he', fun c hc' ↦ ?_⟩⟩
+    · apply (WithTop.add_le_add_iff_right he').1
+      have h := hb (b * e) (List.mem_flatMap.2 ⟨b, List.mem_cons_of_mem _ hb',
+        List.mem_map.2 ⟨e, List.mem_cons_self, rfl⟩⟩)
+      simpa only [AddValuation.map_mul] using h
+    · apply (WithTop.add_le_add_iff_left hd').1
+      have h := hb (d * c) (List.mem_flatMap.2 ⟨d, List.mem_cons_self,
+        List.mem_map.2 ⟨c, List.mem_cons_of_mem _ hc', rfl⟩⟩)
+      simpa only [AddValuation.map_mul] using h
+  · rintro ⟨⟨hd', hb⟩, ⟨he', hc⟩⟩
+    refine ⟨WithTop.add_ne_top.2 ⟨hd', he'⟩, ?_⟩
+    intro a ha'
+    obtain ⟨b, hb', hm⟩ := List.mem_flatMap.1 ha'
+    obtain ⟨c, hc', rfl⟩ := List.mem_map.1 hm
+    rw [(v x).map_mul]
+    have hdb : v x d ≤ v x b := by
+      rcases List.mem_cons.1 hb' with rfl | h
+      · exact le_rfl
+      · exact hb b h
+    have hec : v x e ≤ v x c := by
+      rcases List.mem_cons.1 hc' with rfl | h
+      · exact le_rfl
+      · exact hc c h
+    exact add_le_add hdb hec
+
+omit [PseudoMetricSpace A] [IsTopologicalRing A] in
+include hTop in
 /-- The admitted rational domains are a basis of the given raw chart topology. -/
 theorem rationalDomains_isBasis :
     Opens.IsBasis {U | ∃ d bs ha, rationalOpen (v := v) hTop d bs ha = U} := by
@@ -94,46 +144,10 @@ theorem rationalDomains_isBasis :
     ext x
     simp [domain]
   · rintro _ ⟨d, bs, hd, rfl⟩ _ ⟨e, cs, he, rfl⟩
-    let ns := (d :: bs).flatMap fun a ↦ (e :: cs).map (a * ·)
-    have hp : {a | a ∈ ns} = {a | a ∈ d :: bs} * {a | a ∈ e :: cs} := by
-      ext a
-      simp only [mem_ofPred_eq, Set.mem_mul, ns, List.mem_flatMap, List.mem_map]
-    have ha : Admits (d * e) ns := by
-      apply top_le_iff.mp
-      calc
-        (⊤ : Ideal A) = Ideal.span {a | a ∈ ns} := by rw [hp, ← Ideal.span_mul_span, hd, he, ← Ideal.one_eq_top, mul_one]
-        _ ≤ _ := Ideal.span_mono fun a ha ↦ List.mem_cons_of_mem _ ha
-    refine ⟨d * e, ns, ha, ?_⟩
-    ext x
-    simp only [domain, mem_ofPred_eq, AddValuation.map_mul, mem_inter_iff]
-    constructor
-    · rintro ⟨hn, hb⟩
-      have hd' : v x d ≠ ⊤ := fun h ↦ hn (by rw [h, WithTop.top_add])
-      have he' : v x e ≠ ⊤ := fun h ↦ hn (by rw [h, WithTop.add_top])
-      refine ⟨⟨hd', fun b hb' ↦ ?_⟩, ⟨he', fun c hc' ↦ ?_⟩⟩
-      · apply (WithTop.add_le_add_iff_right he').1
-        have h := hb (b * e) (List.mem_flatMap.2 ⟨b, List.mem_cons_of_mem _ hb',
-          List.mem_map.2 ⟨e, List.mem_cons_self, rfl⟩⟩)
-        simpa only [AddValuation.map_mul] using h
-      · apply (WithTop.add_le_add_iff_left hd').1
-        have h := hb (d * c) (List.mem_flatMap.2 ⟨d, List.mem_cons_self,
-          List.mem_map.2 ⟨c, List.mem_cons_of_mem _ hc', rfl⟩⟩)
-        simpa only [AddValuation.map_mul] using h
-    · rintro ⟨⟨hd', hb⟩, ⟨he', hc⟩⟩
-      refine ⟨WithTop.add_ne_top.2 ⟨hd', he'⟩, ?_⟩
-      intro a ha'
-      obtain ⟨b, hb', hm⟩ := List.mem_flatMap.1 ha'
-      obtain ⟨c, hc', rfl⟩ := List.mem_map.1 hm
-      rw [(v x).map_mul]
-      have hdb : v x d ≤ v x b := by
-        rcases List.mem_cons.1 hb' with rfl | h
-        · exact le_rfl
-        · exact hb b h
-      have hec : v x e ≤ v x c := by
-        rcases List.mem_cons.1 hc' with rfl | h
-        · exact le_rfl
-        · exact hc c h
-      exact add_le_add hdb hec
+    obtain ⟨f, ns, hf, h⟩ := rationalDomains_inf_mem (v := v) hTop
+      (rationalOpen hTop d bs hd) ⟨d, bs, hd, rfl⟩
+      (rationalOpen hTop e cs he) ⟨e, cs, he, rfl⟩
+    exact ⟨f, ns, hf, congrArg (fun W : Opens X ↦ (W : Set X)) h⟩
 
 end RationalBasis
 

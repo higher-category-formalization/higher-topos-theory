@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter1.EnrichedDiagramHomGraded
 public import HigherToposTheory.Chapter4.StrictEnrichedConeNerve
 public import HigherToposTheory.Chapter4.OriginalThinConeFibrantLimit
 public import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
+public import HigherToposTheory.Chapter4.CanonicalConicalNativeLimitComparison
 import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
 import all HigherToposTheory.Chapter4.OriginalThinYonedaCylinderComparison
 import all HigherToposTheory.Chapter4.StrictEnrichedConeNerve
@@ -1926,6 +1927,17 @@ private theorem homLimitComparison_iff_of_replacements [HasTerminal (Presheaves 
     exact h.trans (weakEquivalence_iff _)
   exact (compare R).symm.trans (compare S)
 
+/-- The canonical mate of the original cocone has the same weak-equivalence test
+for any two native injective replacements of its represented Hom presheaf. -/
+public theorem conicalReplacementMate_weakEquivalence_iff_of_replacements
+    [HasTerminal (Presheaves B)]
+    (W : C) (R S : InjectivePresheafReplacement (homConeTarget (F := F) W)) :
+    simplicialGeometricWeakEquivalences (c.conicalReplacementMate W R) ↔
+      simplicialGeometricWeakEquivalences (c.conicalReplacementMate W S) :=
+  (c.conicalReplacementMate_weakEquivalence_iff W R).trans
+    ((c.homLimitComparison_iff_of_replacements W R S).trans
+      (c.conicalReplacementMate_weakEquivalence_iff W S).symm)
+
 /-- The native homotopy-colimit test may use the actual common replacement
 evaluated at each test object. -/
 private theorem exhibitsHomotopyColimit_iff_evaluatedOriginalHomReplacement
@@ -1984,6 +1996,27 @@ public theorem isColimitDiagram_nerve_iff_exhibitsHomotopyColimit
     (isFibrant_iff_of_isTerminal d.p terminalIsTerminal).2 ((fibration_iff _).2 d.hp)
   have hCylinder : OriginalThinCylinderEquality c hK := c.originalEvaluatedRepresentableEdge_eq_thinConeArrow hK
   exact isColimitDiagram_nerve_iff_exhibitsHomotopyColimit_of_replacement hK c d.i d.hi hd hc hw hI hCylinder
+
+open SimplicialPresheaf in
+include hK in
+/-- The nerve of the original strict cocone is a colimit exactly when the point-evaluated
+canonical mates are weak equivalences for a supplied family of native injective replacements. -/
+public theorem isColimitDiagram_nerve_iff_conicalReplacementMate
+    (hI : ∀ x y : I, (x ⟶[SSet.{u}] y).KanComplex) :
+    letI : HasTerminal (Presheaves (EnrichedCat.of SSet.{u} I)) := hasTerminal_nativePresheaves _
+    ∀ R : (W : C) → InjectivePresheafReplacement (homConeTarget (F := F) W),
+      IsColimitDiagram c.nerve ↔
+        ∀ W, simplicialGeometricWeakEquivalences (c.conicalReplacementMate W (R W)) := by
+  let : HasTerminal (Presheaves (EnrichedCat.of SSet.{u} I)) := hasTerminal_nativePresheaves _
+  intro R
+  rw [c.isColimitDiagram_nerve_iff_exhibitsHomotopyColimit hK hI]
+  constructor
+  · intro h W
+    obtain ⟨S, hS⟩ := h W
+    exact (c.conicalReplacementMate_weakEquivalence_iff_of_replacements W S (R W)).1
+      ((c.conicalReplacementMate_weakEquivalence_iff W S).2 hS)
+  · intro h W
+    exact ⟨R W, (c.conicalReplacementMate_weakEquivalence_iff W (R W)).1 (h W)⟩
 
 end HigherToposTheory.StrictEnrichedCocone
 

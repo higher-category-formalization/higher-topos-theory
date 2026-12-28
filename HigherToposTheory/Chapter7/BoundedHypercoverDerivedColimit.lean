@@ -2,12 +2,15 @@ module
 
 public import HigherToposTheory.Chapter7.BoundedHypercoverColimitPrism
 public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
+public import HigherToposTheory.Chapter5.PointwiseUnitCriterion
 import all HigherToposTheory.Chapter7.BoundedHypercoverColimitPrism
 import all HigherToposTheory.Chapter7.BoundedHypercoverStrictCocone
 import all HigherToposTheory.Chapter7.CompletedHypercoverColimit
 import all HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
 import HigherToposTheory.Chapter5.AdjointEquivalenceCriterion
+import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
+import all HigherToposTheory.Chapter7.ParacompactBasisUniversalArrow
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.PresheafToposProducts
 
@@ -158,6 +161,54 @@ private def boundedColimitUnit : BoundedColimitUnit J X where
   universal x K :=
     universal_of_strictCone_edge X (strictConeAt J X x) (isColimitDiagram_strictConeAt J X x)
       (homEdge (boundedCompletedColimitHomotopy J X) x) (boundedStrictCoconeReadback J X x) K
+
+/-- The original completed colimit leg induces the mapping-space comparison
+of a unit for the coherent constant presheaf functor. -/
+public theorem boundedCompletedLeg_isPointwiseUnit
+    (x : ((SSet.uliftFunctor.{u + 1, u}).obj (SmallBoundedIndex splitHypercoverClass)) _⦋0⦌) :
+    IsPointwiseUnit (testPresheaf C) (homEdge (boundedCompletedColimitHomotopy J X) x) := by
+  let P := presheaves (nerve C)
+  let F := presheafColimit C
+  let G := testPresheaf C
+  let A := (smallInclusion splitHypercoverClass ≫ completedPresheafProjection).app (op ⦋0⦌) x
+  let B := (boundedToSpaces J X).app (op ⦋0⦌) x
+  let leg : Edge A (G.app (op ⦋0⦌) B) := homEdge (boundedCompletedColimitHomotopy J X) x
+  let : P.op.Quasicategory := quasicategory_op
+  let : spaces.{u}.op.Quasicategory := quasicategory_op
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation F G).1
+    (presheafColimit_adjunction C)
+  obtain ⟨m, hm⟩ := (η.bijective_component_comp hη A B).2 (HomotopyCategory.homMk leg)
+  obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom m
+  have hfac : HomotopyCategory.homMk (η.component A) ≫
+      (mapHomotopyCategory G).map (HomotopyCategory.homMk e) = HomotopyCategory.homMk leg := by
+    rw [he]
+    exact hm
+  have hi := isIso_of_comparison_triangle η hη A B leg ((boundedColimitUnit J X).universal x) e hfac
+  let g := e.map G
+  have hg : IsIso (HomotopyCategory.homMk g) := by
+    let := hi
+    exact (mapHomotopyCategory G).map_isIso (HomotopyCategory.homMk e)
+  obtain ⟨τ⟩ := ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hfac
+  intro K
+  let z := opObjEquiv.symm (G.app (op ⦋0⦌) K)
+  let r := LeanFormalizations.Quasicategories.rightMappingSpaceMap (opFunctor.map G)
+    (opObjEquiv.symm K) (opObjEquiv.symm B)
+  let Q := toKanHomotopyCategory.{u + 1}
+  have hp : IsIso (Q.map (rightMappingSpacePostcompose z (opEdge g))) :=
+    isIso_rightMappingSpacePostcompose_opEdge_of_isIso g hg z
+  have htri : Edge.CompStruct (η.component A) g leg := τ
+  have ht := rightMappingSpacePostcompose_comp_in_homotopyCategory z (opCompStruct htri)
+  change IsIso (Q.map (r ≫ rightMappingSpacePostcompose z (opEdge leg)))
+  rw [Functor.map_comp, ← ht, ← Category.assoc]
+  have hn := rightMappingSpacePostcompose_naturality_in_homotopyCategory
+    (opFunctor.map G) (opObjEquiv.symm K) (opEdge e)
+  have hmap : (opEdge e).map (opFunctor.map G) = opEdge g := Edge.ext rfl
+  rw [hmap] at hn
+  change Q.map r ≫ Q.map (rightMappingSpacePostcompose z (opEdge g)) = _ at hn
+  rw [hn, Category.assoc, ← Functor.map_comp]
+  exact IsIso.comp_isIso' (isIso_rightMappingSpacePostcompose_opEdge_of_isIso e hi
+    (opObjEquiv.symm K)) (hη A K)
+
 
 /-- The mate of the actual bounded completed colimit cocone under the
 native adjunction is invertible at every vertex of the bounded diagram. -/
