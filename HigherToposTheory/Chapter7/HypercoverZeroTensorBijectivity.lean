@@ -1,11 +1,14 @@
 module
 
 public import HigherToposTheory.Chapter7.HypercoverZeroTensorColimit
-import HigherToposTheory.Chapter7.VerdierRelativeLifting
+public import HigherToposTheory.Chapter7.LocalHornLifting
+public import HigherToposTheory.Chapter7.VerdierRelativeLifting
 import HigherToposTheory.Chapter6.LocalModelStructure.DiagonalFibration
 import HigherToposTheory.Chapter1.SimplicialModelMappingComponents
 import HigherToposTheory.Chapter1.KanModelStructure
+import HigherToposTheory.Chapter7.VerdierLocalHornRefinement
 import all HigherToposTheory.Chapter7.HypercoverZeroTensor
+import all HigherToposTheory.Chapter7.HypercoverZeroTensorColimit
 import all HigherToposTheory.Chapter7.CoveringNerveSheafCriterion
 import all HigherToposTheory.Chapter6.LocalModelStructure.SimplicialEnrichment
 import Mathlib.CategoryTheory.Limits.Types.Colimits
@@ -16,11 +19,12 @@ import LeanFormalizations.Quasicategories.HomotopyGroupoidCriterion
 /-!
 # Bijectivity of the original unpointed zero-tensor comparison
 
-For a Kan coefficient the two finite probes of DHI Proposition 5.6 establish
+The empty boundary gives preimages, and the two labelled ends of the interval
+give equality after refinement. Both stage arguments use strict local boundary
+lifts for the actual mapping-path target projection. The interval argument
+takes a cylinder as input. The chosen model-fibrant replacement yields that
+cylinder from equality of components, as in
 [DHI Theorem 8.6(b)](https://doi.org/10.1017/S0305004103007175) at the point.
-The empty boundary gives preimages. The two labelled ends of the interval
-give equality after refinement. Both use the original fibrant replacement
-unit, and the refinements can be taken in the fixed bounded split family.
 -/
 
 public section
@@ -103,11 +107,10 @@ private theorem replacement_pointwiseKan
   exact pointwise_kanComplex_of_bifibrantFor I hIcof hIw
     (bifibrantFor_injective_of_local J M I hMcof hMw hIcof hIw ⟨hCof, hG⟩) T
 
-/-- The empty-boundary probe gives a preimage on a bounded split refinement of
-the original stage. -/
-theorem exists_bounded_zeroTensor_preimage (a : Index A) (η : F ⟶ G)
-    (hη : IsLocalEquivalence J η)
-    (hF : ∀ T, (F.obj T).KanComplex) (hG : ∀ T, (G.obj T).KanComplex)
+/-- The empty-boundary probe gives a preimage on a bounded split refinement
+using strict local lifts for the actual mapping-path target. -/
+theorem exists_bounded_zeroTensor_preimage_of_strictPathTarget (a : Index A) (η : F ⟶ G)
+    (hη : StrictLocalAcyclic J (pathTarget η))
     (g : presheafTensor a.obj.left Δ[0] ⟶ G) :
     ∃ (j : BoundedSplitHypercover.Index J X) (r : decode A j ⟶ a)
       (f : presheafTensor (decode A j).obj.left Δ[0] ⟶ F),
@@ -124,8 +127,8 @@ theorem exists_bounded_zeroTensor_preimage (a : Index A) (η : F ⟶ G)
   let hInit : IsInitial (presheafTensor a.obj.left B) :=
     hB.isInitialObj (T.tensor.obj a.obj.left)
   obtain ⟨W, q, r, f, H, hq, hr, _, h₀, h₁, _⟩ :=
-    exists_split_refinement_relativeLift J a.obj.hom (A.isHypercover _ a.property).1
-      η hη hF hG i (hInit.to F) g (hInit.hom_ext _ _)
+    exists_split_refinement_relativeLift_of_strictPathTarget J a.obj.hom
+      (A.isHypercover _ a.property).1 η hη i (hInit.to F) g (hInit.hom_ext _ _)
   let w := ofAugmentation A q (A.ofSplit _ hq)
   let r' : w ⟶ a := ObjectProperty.homMk (Over.homMk r hr)
   let ins : (Δ[1] : SSet.{u}) ⟶ Δ[0] ⊗ Δ[1] :=
@@ -159,6 +162,18 @@ theorem exists_bounded_zeroTensor_preimage (a : Index A) (η : F ⟶ G)
   rw [Category.assoc, D.map_comp, Category.assoc]
   exact hs
 
+/-- The empty-boundary probe for a local equivalence of pointwise Kan coefficients. -/
+theorem exists_bounded_zeroTensor_preimage (a : Index A) (η : F ⟶ G)
+    (hη : IsLocalEquivalence J η)
+    (hF : ∀ T, (F.obj T).KanComplex) (hG : ∀ T, (G.obj T).KanComplex)
+    (g : presheafTensor a.obj.left Δ[0] ⟶ G) :
+    ∃ (j : BoundedSplitHypercover.Index J X) (r : decode A j ⟶ a)
+      (f : presheafTensor (decode A j).obj.left Δ[0] ⟶ F),
+      zeroTensorClass (f ≫ η) =
+        zeroTensorClass (presheafTensorMapLeft r.hom.left Δ[0] ≫ g) :=
+  exists_bounded_zeroTensor_preimage_of_strictPathTarget a η
+    (strictLocalAcyclic_pathTarget J η hF hG hη) g
+
 private theorem family_postcomp {L : SSet.{u}}
     (a : L ⟶ simplicialPresheafMappingSpace P F) (η : F ⟶ G) :
     family P G L (a ≫ simplicialPresheafMappingPostcomp P η) = family P F L a ≫ η := by
@@ -182,23 +197,40 @@ private theorem edge_of_class_eq [(simplicialPresheafMappingSpace P G).KanComple
   obtain ⟨e, _⟩ := exists_edge_of_homotopyCategory_hom hIso.some.hom
   exact ⟨e⟩
 
-/-- The interval-boundary probe makes the two original classes equal after
-one bounded split refinement. -/
-theorem exists_bounded_zeroTensor_equalizer (a : Index A) (η : F ⟶ G)
-    (hη : IsLocalEquivalence J η)
-    (hF : ∀ T, (F.obj T).KanComplex) (hG : ∀ T, (G.obj T).KanComplex)
-    [(simplicialPresheafMappingSpace a.obj.left G).KanComplex]
+private theorem cylinder_of_class_eq [(simplicialPresheafMappingSpace P G).KanComplex]
+    {f g : presheafTensor P Δ[0] ⟶ G} (h : zeroTensorClass f = zeroTensorClass g) :
+    ∃ H : presheafTensor P Δ[1] ⟶ G,
+      presheafTensorMapRight P (stdSimplex.δ (1 : Fin 2)) ≫ H = f ∧
+      presheafTensorMapRight P (stdSimplex.δ (0 : Fin 2)) ≫ H = g := by
+  obtain ⟨e⟩ := edge_of_class_eq h
+  let b : (Δ[1] : SSet.{u}) ⟶ simplicialPresheafMappingSpace P G := SSet.yonedaEquiv.symm e.edge
+  have end_eq (k : Fin 2) (m : presheafTensor P Δ[0] ⟶ G)
+      (hm : stdSimplex.δ k ≫ b = SSet.yonedaEquiv.symm m) :
+      presheafTensorMapRight P (stdSimplex.δ k) ≫ family P G Δ[1] b = m := by
+    rw [← simplicialPresheafMappingHomEquiv_parameter, hm, family_point]
+  exact ⟨family P G Δ[1] b, end_eq 1 f e.δ_one_yonedaEquiv_symm,
+    end_eq 0 g e.δ_zero_yonedaEquiv_symm⟩
+
+/-- A supplied cylinder lifts on a bounded split refinement with both original
+endpoints, using strict local lifts for the actual mapping-path target. -/
+theorem exists_bounded_zeroTensor_cylinder_of_strictPathTarget (a : Index A) (η : F ⟶ G)
+    (hη : StrictLocalAcyclic J (pathTarget η))
     {f g : presheafTensor a.obj.left Δ[0] ⟶ F}
-    (h : zeroTensorClass (f ≫ η) = zeroTensorClass (g ≫ η)) :
-    ∃ (j : BoundedSplitHypercover.Index J X) (r : decode A j ⟶ a),
-      restrict r.hom.left F (zeroTensorClass f) = restrict r.hom.left F (zeroTensorClass g) := by
+    (H : presheafTensor a.obj.left Δ[1] ⟶ G)
+    (h₀ : presheafTensorMapRight a.obj.left (stdSimplex.δ (1 : Fin 2)) ≫ H = f ≫ η)
+    (h₁ : presheafTensorMapRight a.obj.left (stdSimplex.δ (0 : Fin 2)) ≫ H = g ≫ η) :
+    ∃ (j : BoundedSplitHypercover.Index J X) (r : decode A j ⟶ a)
+      (E : presheafTensor (decode A j).obj.left Δ[1] ⟶ F),
+      presheafTensorMapRight (decode A j).obj.left (stdSimplex.δ (1 : Fin 2)) ≫ E =
+        presheafTensorMapLeft r.hom.left Δ[0] ≫ f ∧
+      presheafTensorMapRight (decode A j).obj.left (stdSimplex.δ (0 : Fin 2)) ≫ E =
+        presheafTensorMapLeft r.hom.left Δ[0] ≫ g := by
   let P := a.obj.left
   let i := (boundary.{u} 1).ι
   let pointMap {Z : Cᵒᵖ ⥤ SSet.{u}} (k : presheafTensor P Δ[0] ⟶ Z) :
       (Δ[0] : SSet.{u}) ⟶ simplicialPresheafMappingSpace P Z :=
     SSet.yonedaEquiv.symm k
-  obtain ⟨e⟩ := edge_of_class_eq h
-  let b := SSet.yonedaEquiv.symm e.edge
+  let b := (family P G Δ[1]).symm H
   let t := boundaryOneOfVertices (SSet.yonedaEquiv (pointMap f)) (SSet.yonedaEquiv (pointMap g))
   have face₀ : boundary.ι (1 : Fin 2) ≫ t = pointMap f := by
     rw [boundaryOneOfVertices_face]
@@ -207,11 +239,13 @@ theorem exists_bounded_zeroTensor_equalizer (a : Index A) (η : F ⟶ G)
     rw [boundaryOneOfVertices_face]
     rfl
   have end₀ : stdSimplex.δ (1 : Fin 2) ≫ b = pointMap (f ≫ η) := by
-    simp only [b, pointMap, stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq]
-    rfl
+    apply (family P G Δ[0]).injective
+    rw [simplicialPresheafMappingHomEquiv_parameter, Equiv.apply_symm_apply, family_point]
+    exact h₀
   have end₁ : stdSimplex.δ (0 : Fin 2) ≫ b = pointMap (g ≫ η) := by
-    simp only [b, pointMap, stdSimplex.δ_comp_yonedaEquiv_symm, e.tgt_eq]
-    rfl
+    apply (family P G Δ[0]).injective
+    rw [simplicialPresheafMappingHomEquiv_parameter, Equiv.apply_symm_apply, family_point]
+    exact h₁
   have post (k : presheafTensor P Δ[0] ⟶ F) :
       pointMap k ≫ simplicialPresheafMappingPostcomp P η = pointMap (k ≫ η) := by
     apply (family P G Δ[0]).injective
@@ -228,8 +262,9 @@ theorem exists_bounded_zeroTensor_equalizer (a : Index A) (η : F ⟶ G)
     · change (boundary.ι (1 : Fin 2) ≫ t) ≫ _ = stdSimplex.δ (1 : Fin 2) ≫ b
       rw [face₀, end₀, post]
   obtain ⟨W, q, r, E, _, hq, hr, hE, _, _, _⟩ :=
-    exists_split_refinement_relativeLift J a.obj.hom (A.isHypercover _ a.property).1
-      η hη hF hG i (family P F (∂Δ[1]) t) (family P G Δ[1] b) square
+    exists_split_refinement_relativeLift_of_strictPathTarget J a.obj.hom
+      (A.isHypercover _ a.property).1 η hη i (family P F (∂Δ[1]) t) H
+      (by simpa only [b, Equiv.apply_symm_apply] using square)
   let T := (diagramTensorBifunctor Cᵒᵖ).obj W
   have hEnd (k : Fin 2) (m : presheafTensor P Δ[0] ⟶ F)
       (hm : boundary.ι k ≫ t = pointMap m) :
@@ -243,44 +278,116 @@ theorem exists_bounded_zeroTensor_equalizer (a : Index A) (η : F ⟶ G)
     change presheafTensorMapLeft r Δ[0] ≫
       (presheafTensorMapRight P (boundary.ι k) ≫ family P F (∂Δ[1]) t) = _
     rw [← simplicialPresheafMappingHomEquiv_parameter, hm, family_point]
-  have he := class_eq_of_cylinder E (hEnd 1 f face₀) (hEnd 0 g face₁)
   let w := ofAugmentation A q (A.ofSplit _ hq)
   let r' : w ⟶ a := ObjectProperty.homMk (Over.homMk r hr)
   obtain ⟨j, ⟨s⟩⟩ := exists_bounded_refinement w
-  refine ⟨j, s ≫ r', ?_⟩
-  change restrict (s.hom.left ≫ r) F (zeroTensorClass f) = restrict (s.hom.left ≫ r) F (zeroTensorClass g)
-  simp only [restrict, simplicialPresheafMappingPrecomp_comp, mapπ₀_comp_apply]
-  exact congrArg (restrict s.hom.left F) (by simpa only [restrict_zeroTensorClass] using he)
+  let V := (decode A j).obj.left
+  let t' : V ⟶ W := s.hom.left
+  let D := (diagramTensorBifunctor Cᵒᵖ).flip.obj (Δ[0] : SSet.{u})
+  have end_restrict (k : Fin 2) (m : presheafTensor P Δ[0] ⟶ F)
+      (hm : boundary.ι k ≫ t = pointMap m) :
+      presheafTensorMapRight V (stdSimplex.δ k) ≫
+        (presheafTensorMapLeft t' Δ[1] ≫ E) = D.map (t' ≫ r) ≫ m := by
+    rw [← Category.assoc]
+    rw [((diagramTensorBifunctor Cᵒᵖ).map t').naturality (stdSimplex.δ k)]
+    rw [Category.assoc, hEnd k m hm, D.map_comp, Category.assoc]
+    rfl
+  exact ⟨j, s ≫ r', presheafTensorMapLeft s.hom.left Δ[1] ≫ E,
+    end_restrict 1 f face₀, end_restrict 0 g face₁⟩
+
+/-- Equality of target classes yields an interval-boundary problem via the Kan
+mapping space, and the lifted cylinder equalizes the original classes. -/
+theorem exists_bounded_zeroTensor_equalizer (a : Index A) (η : F ⟶ G)
+    (hη : IsLocalEquivalence J η)
+    (hF : ∀ T, (F.obj T).KanComplex) (hG : ∀ T, (G.obj T).KanComplex)
+    [(simplicialPresheafMappingSpace a.obj.left G).KanComplex]
+    {f g : presheafTensor a.obj.left Δ[0] ⟶ F}
+    (h : zeroTensorClass (f ≫ η) = zeroTensorClass (g ≫ η)) :
+    ∃ (j : BoundedSplitHypercover.Index J X) (r : decode A j ⟶ a),
+      restrict r.hom.left F (zeroTensorClass f) = restrict r.hom.left F (zeroTensorClass g) := by
+  obtain ⟨H, hstart, hend⟩ := cylinder_of_class_eq h
+  obtain ⟨j, r, E, h₀, h₁⟩ := exists_bounded_zeroTensor_cylinder_of_strictPathTarget a η
+    (strictLocalAcyclic_pathTarget J η hF hG hη) H hstart hend
+  exact ⟨j, r, by simpa only [restrict_zeroTensorClass] using class_eq_of_cylinder E h₀ h₁⟩
 
 variable (M : ModelCategory (Cᵒᵖ ⥤ SSet.{u}))
   (hMcof : let := M; cofibrations (Cᵒᵖ ⥤ SSet.{u}) = injectiveCofibrations Cᵒᵖ SSet.{u})
   (hMw : let := M; weakEquivalences (Cᵒᵖ ⥤ SSet.{u}) = localEquivalences J)
   (dM : let := M; FunctorialFactorizationData (trivialCofibrations (Cᵒᵖ ⥤ SSet.{u}))
-    (fibrations (Cᵒᵖ ⥤ SSet.{u}))) (K : SSet.{u}) [K.KanComplex]
+    (fibrations (Cᵒᵖ ⥤ SSet.{u})))
 
+include hMcof hMw in
+/-- Mapping into the chosen model-fibrant replacement is Kan at the original
+hypercover stage. Its cofibrancy follows from the injective cofibration class. -/
+theorem coefficientReplacement_mappingKan (a : Index A) (F : Cᵒᵖ ⥤ SSet.{u}) :
+    (simplicialPresheafMappingSpace a.obj.left (coefficientReplacement M dM F)).KanComplex := by
+  let := M
+  let : IsCofibrant a.obj.left := isCofibrant_of_injectiveCofibrations Cᵒᵖ hMcof _
+  let := coefficientReplacement_fibrant M dM F
+  exact (diagramSimplicialTensorCotensor Cᵒᵖ).mappingKanComplex
+    (isModelCompatible_local J M hMcof hMw) a.obj.left (coefficientReplacement M dM F)
+
+include hMcof hMw in
+/-- Equality of classes after the chosen replacement yields an actual cylinder
+there on the original stage, with the two postcomposed maps in the prescribed order. -/
+theorem coefficientReplacement_cylinder_of_class_eq (a : Index A)
+    {f g : presheafTensor a.obj.left Δ[0] ⟶ F}
+    (h : zeroTensorClass (f ≫ coefficientUnit M dM F) =
+      zeroTensorClass (g ≫ coefficientUnit M dM F)) :
+    ∃ H : presheafTensor a.obj.left Δ[1] ⟶ coefficientReplacement M dM F,
+      presheafTensorMapRight a.obj.left (stdSimplex.δ (1 : Fin 2)) ≫ H =
+        f ≫ coefficientUnit M dM F ∧
+      presheafTensorMapRight a.obj.left (stdSimplex.δ (0 : Fin 2)) ≫ H =
+        g ≫ coefficientUnit M dM F := by
+  let := coefficientReplacement_mappingKan M hMcof hMw dM a F
+  exact cylinder_of_class_eq h
+
+private theorem localHornLifts_of_pointwiseKan (hF : ∀ T, (F.obj T).KanComplex) :
+    LocalHornLifts J (terminal.from F) := by
+  intro n k
+  rw [locallyLift_iff_exists]
+  intro T a _ _
+  refine ⟨⊤, J.top_mem T, ?_⟩
+  intro V g _
+  let := hF (op V)
+  obtain ⟨l, hl⟩ := SSet.KanComplex.hornFilling (i := k) (a ≫ F.map g.op)
+  let hterm := IsTerminal.isTerminalObj ((evaluation Cᵒᵖ SSet.{u}).obj (op V)) _
+    (terminalIsTerminal (C := Cᵒᵖ ⥤ SSet.{u}))
+  exact ⟨l, hl.symm, hterm.hom_ext _ _⟩
+
+variable (F : Cᵒᵖ ⥤ SSet.{u}) (hF : LocalHornLifts J (terminal.from F))
+
+include hMcof hMw hF in
+private theorem coefficientUnit_strictPathTarget :
+    StrictLocalAcyclic J (pathTarget (coefficientUnit M dM F)) :=
+  strictLocalAcyclic_pathTarget_of_locallyFibrant J (coefficientUnit M dM F) hF
+    (localHornLifts_of_pointwiseKan
+      (replacement_pointwiseKan M hMcof hMw (coefficientReplacement_fibrant M dM F)))
+    (coefficientUnit_isLocalEquivalence M dM hMw F)
+
+include hF in
 /-- Every localized morphism has a preimage on the original zero tensor of a
 bounded split hypercover. -/
-theorem originalZeroComparison_surjective (A : ObjectClass J X) :
-    Function.Surjective (originalZeroComparison M hMcof hMw dM K A) := by
+theorem coefficientZeroComparison_surjective (A : ObjectClass J X) :
+    Function.Surjective (coefficientZeroComparison M hMcof hMw dM F A) := by
   intro y
   let Y := representableSSet X
-  let R := originalReplacement M dM K
-  let E := targetChart M hMcof hMw dM K Y
+  let R := coefficientReplacement M dM F
+  let E := coefficientTargetChart M hMcof hMw dM F Y
   obtain ⟨g, hg⟩ := zeroTensorClass_surjective Y R (E.symm y)
   obtain ⟨k, _, _⟩ := BoundedSplitHypercover.exists_representative_refinement J X
     (𝟙 Y) StrictLocalAcyclic.id
   let a := decode A k
-  obtain ⟨j, r, f, hf⟩ := exists_bounded_zeroTensor_preimage a (originalUnit M dM K)
-    (originalUnit_isLocalEquivalence M dM hMw K) (fun _ => ‹K.KanComplex›)
-    (replacement_pointwiseKan M hMcof hMw (originalReplacement_fibrant M dM K))
+  obtain ⟨j, r, f, hf⟩ := exists_bounded_zeroTensor_preimage_of_strictPathTarget a
+    (coefficientUnit M dM F) (coefficientUnit_strictPathTarget M hMcof hMw dM F hF)
     (presheafTensorMapLeft a.obj.hom Δ[0] ≫ g)
   let w := decode A j
-  refine ⟨colimit.ι (zeroDiagram A (originalCoefficient K)) (op (of.{u} w)) (zeroTensorClass f), ?_⟩
+  refine ⟨colimit.ι (zeroDiagram A F) (op (of.{u} w)) (zeroTensorClass f), ?_⟩
   apply E.symm.injective
   apply (restrict_bijective M hMcof hMw (A.isHypercover _ w.property)
-    (originalReplacement_fibrant M dM K)).1
-  rw [originalZeroComparison_readback M hMcof hMw dM K w f]
-  change zeroTensorClass (f ≫ originalUnit M dM K) = restrict w.obj.hom R (E.symm y)
+    (coefficientReplacement_fibrant M dM F)).1
+  rw [coefficientZeroComparison_readback M hMcof hMw dM F w f]
+  change zeroTensorClass (f ≫ coefficientUnit M dM F) = restrict w.obj.hom R (E.symm y)
   rw [← hg, restrict_zeroTensorClass, hf]
   apply congrArg zeroTensorClass
   let D := (diagramTensorBifunctor Cᵒᵖ).flip.obj (Δ[0] : SSet.{u})
@@ -295,15 +402,15 @@ private theorem colimit_refine (F : Cᵒᵖ ⥤ SSet.{u}) {a b : Index A} (r : b
   rw [← restrict_zeroTensorClass, ← zeroDiagram_map_refinement]
   exact ConcreteCategory.congr_hom (colimit.w (zeroDiagram A F) (componentRefinement r).op) _
 
+include hF in
 /-- Equality in the original localized Hom is detected by the two-endpoint probe
 after a common bounded split refinement of the original stages. -/
-theorem originalZeroComparison_injective (A : ObjectClass J X) :
-    Function.Injective (originalZeroComparison M hMcof hMw dM K A) := by
-  let F := originalCoefficient (C := C) K
-  let R := originalReplacement M dM K
-  let η := originalUnit M dM K
+theorem coefficientZeroComparison_injective (A : ObjectClass J X) :
+    Function.Injective (coefficientZeroComparison M hMcof hMw dM F A) := by
+  let R := coefficientReplacement M dM F
+  let η := coefficientUnit M dM F
   let D := zeroDiagram A F
-  let cmp := originalZeroComparison M hMcof hMw dM K A
+  let cmp := coefficientZeroComparison M hMcof hMw dM F A
   intro x y hxy
   obtain ⟨i, xi, rfl⟩ := Types.jointly_surjective_of_isColimit (colimit.isColimit D) x
   obtain ⟨j, yj, rfl⟩ := Types.jointly_surjective_of_isColimit (colimit.isColimit D) y
@@ -324,26 +431,41 @@ theorem originalZeroComparison_injective (A : ObjectClass J X) :
   have hw : cmp (colimit.ι D (op (of.{u} w)) (zeroTensorClass f')) =
       cmp (colimit.ι D (op (of.{u} w)) (zeroTensorClass g')) :=
     (congrArg cmp hf).trans (hxy.trans (congrArg cmp hg).symm)
-  let E := targetChart M hMcof hMw dM K (representableSSet X)
+  let E := coefficientTargetChart M hMcof hMw dM F (representableSSet X)
   have hfg := congrArg (restrict w.obj.hom R ∘ E.symm) hw
   change restrict w.obj.hom R (E.symm (cmp (colimit.ι D (op (of.{u} w)) (zeroTensorClass f')))) =
     restrict w.obj.hom R (E.symm (cmp (colimit.ι D (op (of.{u} w)) (zeroTensorClass g')))) at hfg
-  rw [originalZeroComparison_readback M hMcof hMw dM K w f',
-    originalZeroComparison_readback M hMcof hMw dM K w g'] at hfg
-  let := M
-  let : IsCofibrant w.obj.left := isCofibrant_of_injectiveCofibrations Cᵒᵖ hMcof _
-  let : IsFibrant R := originalReplacement_fibrant M dM K
-  let : (simplicialPresheafMappingSpace w.obj.left R).KanComplex :=
-    (diagramSimplicialTensorCotensor Cᵒᵖ).mappingKanComplex
-      (isModelCompatible_local J M hMcof hMw) w.obj.left R
-  obtain ⟨l, s, hs⟩ := exists_bounded_zeroTensor_equalizer w η
-    (originalUnit_isLocalEquivalence M dM hMw K) (fun _ => ‹K.KanComplex›)
-    (replacement_pointwiseKan M hMcof hMw (originalReplacement_fibrant M dM K)) hfg
-  have hcol := congrArg (colimit.ι (zeroDiagram A F) (op (of.{u} (decode A l)))) hs
-  rw [restrict_zeroTensorClass, restrict_zeroTensorClass, colimit_refine F s f',
-    colimit_refine F s g'] at hcol
+  rw [coefficientZeroComparison_readback M hMcof hMw dM F w f',
+    coefficientZeroComparison_readback M hMcof hMw dM F w g'] at hfg
+  obtain ⟨H, hstart, hend⟩ := coefficientReplacement_cylinder_of_class_eq M hMcof hMw dM w hfg
+  obtain ⟨l, s, E', e₀, e₁⟩ := exists_bounded_zeroTensor_cylinder_of_strictPathTarget w η
+    (coefficientUnit_strictPathTarget M hMcof hMw dM F hF) H hstart hend
+  have hcol := congrArg (colimit.ι (zeroDiagram A F) (op (of.{u} (decode A l))))
+    (class_eq_of_cylinder E' e₀ e₁)
+  rw [colimit_refine F s f', colimit_refine F s g'] at hcol
   exact hf.symm.trans (hcol.trans hg)
 
+include hF in
+/-- DHI Theorem 8.6(b) at the point for a locally fibrant coefficient. The colimit
+uses the original zero tensors and the local Hom uses the chosen replacement chart. -/
+theorem coefficientZeroComparison_bijective (A : ObjectClass J X) :
+    Function.Bijective (coefficientZeroComparison M hMcof hMw dM F A) :=
+  ⟨coefficientZeroComparison_injective M hMcof hMw dM F hF A,
+    coefficientZeroComparison_surjective M hMcof hMw dM F hF A⟩
+
+variable (K : SSet.{u}) [K.KanComplex]
+
+/-- Every localized morphism has a preimage for the original constant Kan coefficient. -/
+theorem originalZeroComparison_surjective (A : ObjectClass J X) :
+    Function.Surjective (originalZeroComparison M hMcof hMw dM K A) :=
+  coefficientZeroComparison_surjective M hMcof hMw dM (originalCoefficient K)
+    (localHornLifts_of_pointwiseKan (fun _ => ‹K.KanComplex›)) A
+
+/-- The comparison for the original constant Kan coefficient is injective. -/
+theorem originalZeroComparison_injective (A : ObjectClass J X) :
+    Function.Injective (originalZeroComparison M hMcof hMw dM K A) :=
+  coefficientZeroComparison_injective M hMcof hMw dM (originalCoefficient K)
+    (localHornLifts_of_pointwiseKan (fun _ => ‹K.KanComplex›)) A
 
 /-- The existing DHI zero-tensor comparison is bijective for a Kan coefficient. -/
 theorem originalZeroComparison_bijective (A : ObjectClass J X) :

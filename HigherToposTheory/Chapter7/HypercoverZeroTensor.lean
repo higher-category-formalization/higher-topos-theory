@@ -42,32 +42,49 @@ variable (M : ModelCategory (Cᵒᵖ ⥤ SSet.{u}))
   (dM : letI := M; FunctorialFactorizationData (trivialCofibrations (Cᵒᵖ ⥤ SSet.{u}))
     (fibrations (Cᵒᵖ ⥤ SSet.{u})))
 
-/-- The intermediate object of the supplied factorization of the original terminal map. -/
-def originalReplacement (K : SSet.{u}) : Cᵒᵖ ⥤ SSet.{u} :=
+/-- The intermediate object of the supplied factorization of the coefficient's terminal map. -/
+def coefficientReplacement (F : Cᵒᵖ ⥤ SSet.{u}) : Cᵒᵖ ⥤ SSet.{u} :=
   letI := M
-  dM.Z.obj (Arrow.mk (terminal.from (originalCoefficient K)))
+  dM.Z.obj (Arrow.mk (terminal.from F))
 
-/-- The original map into the chosen local fibrant replacement. -/
-def originalUnit (K : SSet.{u}) : originalCoefficient K ⟶ originalReplacement M dM K :=
+/-- The coefficient map into the chosen replacement. -/
+def coefficientUnit (F : Cᵒᵖ ⥤ SSet.{u}) : F ⟶ coefficientReplacement M dM F :=
   letI := M
-  dM.i.app (Arrow.mk (terminal.from (originalCoefficient K)))
+  dM.i.app (Arrow.mk (terminal.from F))
 
-theorem originalReplacement_fibrant (K : SSet.{u}) :
-    let := M; IsFibrant (originalReplacement M dM K) := by
+theorem coefficientReplacement_fibrant (F : Cᵒᵖ ⥤ SSet.{u}) :
+    let := M; IsFibrant (coefficientReplacement M dM F) := by
   let := M
-  let a := Arrow.mk (terminal.from (originalCoefficient (C := C) K))
-  have h : terminal.from (originalReplacement M dM K) = dM.p.app a :=
+  let a := Arrow.mk (terminal.from F)
+  have h : terminal.from (coefficientReplacement M dM F) = dM.p.app a :=
     terminal.hom_ext _ _
   rw [isFibrant_iff, fibration_iff, h]
   exact dM.hp a
 
+theorem coefficientUnit_isLocalEquivalence {J : GrothendieckTopology C}
+    (hMw : letI := M; weakEquivalences (Cᵒᵖ ⥤ SSet.{u}) = localEquivalences J)
+    (F : Cᵒᵖ ⥤ SSet.{u}) : IsLocalEquivalence J (coefficientUnit M dM F) := by
+  let := M
+  change localEquivalences J (coefficientUnit M dM F)
+  rw [← hMw]
+  exact (dM.hi (Arrow.mk (terminal.from F))).2
+
+/-- The chosen replacement of the original constant coefficient. -/
+def originalReplacement (K : SSet.{u}) : Cᵒᵖ ⥤ SSet.{u} :=
+  coefficientReplacement M dM (originalCoefficient K)
+
+/-- The original map into the chosen local fibrant replacement. -/
+def originalUnit (K : SSet.{u}) : originalCoefficient K ⟶ originalReplacement M dM K :=
+  coefficientUnit M dM (originalCoefficient K)
+
+theorem originalReplacement_fibrant (K : SSet.{u}) :
+    let := M; IsFibrant (originalReplacement M dM K) :=
+  coefficientReplacement_fibrant M dM (originalCoefficient K)
+
 theorem originalUnit_isLocalEquivalence {J : GrothendieckTopology C}
     (hMw : letI := M; weakEquivalences (Cᵒᵖ ⥤ SSet.{u}) = localEquivalences J) (K : SSet.{u}) :
-    IsLocalEquivalence J (originalUnit M dM K) := by
-  let := M
-  change localEquivalences J (originalUnit M dM K)
-  rw [← hMw]
-  exact (dM.hi (Arrow.mk (terminal.from (originalCoefficient (C := C) K)))).2
+    IsLocalEquivalence J (originalUnit M dM K) :=
+  coefficientUnit_isLocalEquivalence M dM hMw (originalCoefficient K)
 
 end Replacement
 

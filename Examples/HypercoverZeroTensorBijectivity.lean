@@ -84,15 +84,22 @@ private theorem moving_zeroTensor_injectivity
   let w := decode (splitIndex X) j
   let : walk.{u}.KanComplex := coherentIso_kanComplex
   refine ⟨j, r, originalZeroComparison_injective M hMcof hMw dM walk (splitIndex X) ?_⟩
-  erw [originalZeroComparison_stage M hMcof hMw dM walk a (zeroTensorClass (firstLabel X)),
-    originalZeroComparison_stage M hMcof hMw dM walk w
-      (zeroTensorClass (presheafTensorMapLeft r.hom.left Δ[0] ≫ otherVertex X))]
-  erw [← restrict_zeroTensorClass r.hom.left (otherVertex X)]
   have ha := (splitIndex X).isHypercover _ a.property
   have hw := (splitIndex X).isHypercover _ w.property
-  erw [originalZeroStage_refinement M hMcof hMw dM walk ha hw r.hom.left (Over.w r.hom)]
-  exact congrArg (originalZeroStage M hMcof hMw dM walk ha)
-    (class_eq_of_cylinder (bottomFamily X) rfl rfl)
+  calc
+    _ = originalZeroStage M hMcof hMw dM walk ha (zeroTensorClass (firstLabel X)) :=
+      originalZeroComparison_stage M hMcof hMw dM walk a _
+    _ = originalZeroStage M hMcof hMw dM walk ha (zeroTensorClass (otherVertex X)) :=
+      congrArg (originalZeroStage M hMcof hMw dM walk ha)
+        (class_eq_of_cylinder (bottomFamily X) rfl rfl)
+    _ = originalZeroStage M hMcof hMw dM walk hw
+        (restrict r.hom.left G (zeroTensorClass (otherVertex X))) :=
+      (originalZeroStage_refinement M hMcof hMw dM walk ha hw r.hom.left (Over.w r.hom) _).symm
+    _ = originalZeroStage M hMcof hMw dM walk hw
+        (zeroTensorClass (presheafTensorMapLeft r.hom.left Δ[0] ≫ otherVertex X)) :=
+      congrArg (originalZeroStage M hMcof hMw dM walk hw)
+        (restrict_zeroTensorClass r.hom.left (otherVertex X))
+    _ = _ := (originalZeroComparison_stage M hMcof hMw dM walk w _).symm
 
 
 /-- The inverse comparison recovers the first labelled representative from the
