@@ -226,4 +226,72 @@ private lemma square_expansion (A B : Polynomial F) (n d : ℕ) :
         simp only [Finset.mem_range] at hq
         exact ite_eq_right (by omega)
 
+-- Multiplication by (1 + X)^(2^(a+1) - a - 1) isolates the index b on the left.
+private lemma left_weight (a b q : ℕ) (hq : q ≤ a + b) :
+    ((X * (1 + X) : Polynomial F) ^ (a + b - q) * 1 ^ q *
+      (1 + X) ^ (2 ^ (a + 1) - a - 1)).coeff a = if q = b then 1 else 0 := by
+  have hN := Nat.lt_two_pow_self (n := a + 1)
+  rw [one_pow, mul_one, mul_pow, mul_assoc, ← pow_add, coeff_X_pow_mul']
+  by_cases h : q = b
+  · subst q
+    simp [coeff_one_add_X_pow]
+  rw [ite_eq_right h]
+  split
+  · rw [coeff_one_add_X_pow,
+      show a + b - q + (2 ^ (a + 1) - a - 1) =
+        2 ^ (a + 1) - 1 - (a - (a + b - q)) by omega]
+    exact complement_choose (by omega) (by omega)
+  · rfl
+
+-- On the right the same weight gives the Adem coefficient below the cutoff.
+private lemma right_weight (a b q : ℕ) (hab : a < 2 * b) :
+    ((1 + X : Polynomial F) ^ (a + b - q) * (X ^ 2) ^ q *
+      (1 + X) ^ (2 ^ (a + 1) - a - 1)).coeff a =
+      if 2 * q ≤ a then ((b - q - 1).choose (a - 2 * q) : F) else 0 := by
+  have hN := Nat.lt_two_pow_self (n := a + 1)
+  rw [← pow_mul, mul_comm _ (X ^ (2 * q)), mul_assoc, ← pow_add, coeff_X_pow_mul']
+  split
+  · rw [show a + b - q + (2 ^ (a + 1) - a - 1) = b - q - 1 + 2 ^ (a + 1) by omega,
+      pow_add, add_pow_char_pow _ _ 2, one_pow, mul_add, mul_one, coeff_add,
+      mul_comm _ (X ^ (2 ^ (a + 1))), coeff_X_pow_mul', ite_eq_right (by omega),
+      add_zero, coeff_one_add_X_pow]
+  · rfl
+
+/-- The rank-one mod-two Adem identity, including the identity square at a = 0. -/
+theorem adem_binomial (n a b : ℕ) (hab : a < 2 * b) :
+    (n.choose b : F) * ((n + b).choose a : F) =
+      ∑ q ∈ Finset.range (a / 2 + 1),
+        ((b - q - 1).choose (a - 2 * q) : F) * (n.choose q : F) *
+          ((n + q).choose (a + b - q) : F) := by
+  let t : Polynomial F := X
+  -- Both pairs (A,B) have the same A+B and A²B.
+  have symm :
+      (1 + X * C (t * (1 + t)) + X * C (1 : Polynomial F) +
+        X ^ 3 * C ((t * (1 + t)) ^ 2 * 1)) ^ n =
+      (1 + X * C (1 + t) + X * C (t ^ 2) + X ^ 3 * C ((1 + t) ^ 2 * t ^ 2)) ^ n := by
+    simp only [map_one, map_mul, map_add, map_pow]
+    ring
+  have h := congrArg (fun P : Polynomial (Polynomial F) => P.coeff (a + b)) symm
+  rw [square_expansion, square_expansion] at h
+  have hw := congrArg (fun P : Polynomial F =>
+    (P * (1 + X) ^ (2 ^ (a + 1) - a - 1)).coeff a) h
+  simp only [t, Finset.sum_mul, finsetSum_coeff, smul_mul_assoc] at hw
+  simp only [Polynomial.smul_eq_C_mul, coeff_C_mul, right_weight a b _ hab] at hw
+  rw [← Finset.sum_subset (Finset.range_mono (show a / 2 + 1 ≤ a + b + 1 by omega))
+    (f := fun q => (n.choose q : F) * ((n + q).choose (a + b - q) : F) *
+      (if 2 * q ≤ a then ((b - q - 1).choose (a - 2 * q) : F) else 0))] at hw
+  · rw [Finset.sum_eq_single b] at hw
+    · rw [left_weight a b b (by omega), ite_eq_left rfl, mul_one, Nat.add_sub_cancel] at hw
+      refine hw.trans (Finset.sum_congr rfl fun q hq => ?_)
+      have := Finset.mem_range.mp hq
+      rw [ite_eq_left (by omega)]
+      ring
+    · intro q hq hne
+      rw [left_weight a b q (Nat.le_of_lt_succ (Finset.mem_range.mp hq)),
+        ite_eq_right hne, mul_zero]
+    · simp
+  · intro q _ hq
+    simp only [Finset.mem_range] at hq
+    rw [ite_eq_right (by omega), mul_zero]
+
 end HigherToposTheory.WielandUnstableSquares
