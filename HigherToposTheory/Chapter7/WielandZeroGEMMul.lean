@@ -18,7 +18,8 @@ namespace HigherToposTheory.WielandTower.ZeroGEM
 open WielandUnstableSquares WielandUnstableSquares.TensorResolution
 open SeedCup SimplicialSteenrod
 
-private lemma emEval_cup_zero {X : SSet.{0}} (f g : X ⟶ EM 0) (x : X _⦋0⦌) :
+/-- The degree-zero cup product evaluates by multiplication at every vertex. -/
+lemma emEval_cup_zero {X : SSet.{0}} (f g : X ⟶ EM 0) (x : X _⦋0⦌) :
     emEval (cupKCocycles f g) x = emEval f x * emEval g x := by
   refine (cupKFun_zero_eq_awCup (f.app _ x).1.1 (g.app _ x).1.1 (𝟙 _)).trans ?_
   have h (α : ⦋0⦌ ⟶ ⦋0⦌) : α = 𝟙 _ := Subsingleton.elim _ _
