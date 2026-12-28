@@ -1,6 +1,6 @@
 module
 
-import Examples.WielandUnstableSquares
+import HigherToposTheory.Chapter7.WielandPolynomialSquares
 
 open HigherToposTheory.WielandUnstableSquares
 
