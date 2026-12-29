@@ -10,15 +10,20 @@ public import HigherToposTheory.Chapter7.RelativeBandFunctor.UniversalGerbe
 public import HigherToposTheory.Chapter7.AbelianSheafCohomology
 public import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.ClassificationWithBand
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.Connecting.BandComparison
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.Connecting.ClassificationByBoundary
+
 /-!
 # Banded gerbes and cohomology
 
-Restrict the representing span of Theorem 7.2.2.26 to a final object.
-Both projections induce bijections on components. The right projection
-is postcomposition with the banded projection, fixing the direction of
-the classification even when the cohomology set has automorphisms.
+Use the connecting map of Remark 6.5.1.5 on the Eilenberg–Mac Lane arrow
+as in the proof of Theorem 7.2.2.26. Restriction over a final object
+gives the two projections of the representing span. The zero test uses
+the inverse of the bijection induced by these same projections.
 -/
 
+open SSet.HomotopyCategory (homMk)
 public section
 
 open CategoryTheory Limits Opposite SSet
@@ -30,11 +35,57 @@ universe u
 
 namespace HigherToposTheory.RelativeBandFunctor
 
-/-- Towards HTT Corollary 7.2.2.27. For every degree `m + 2`, the cohomology set
-in degree `m + 3` classifies banded gerbes over the final object. The bijection
-is uniquely characterized by its value on every component of the displayed span.
-This fixes the marked vertex for the comparison. Identifying its marking
-with the connecting isomorphism in 7.2.2.26 is a separate obligation. -/
+set_option maxHeartbeats 1200000 in
+/-- The correspondence of HTT 7.2.2.27 with its projected edge and section
+criterion. The coefficient identification uses the fixed Eilenberg–Mac Lane
+counit. Uniqueness refers to the displayed span. -/
+theorem sectionClassificationOfBoundary
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory X)]
+    [BraidedCategory (discreteObjectsCategory X)]
+    {t : X _⦋0⦌} (ht : IsFinal X t) (m : ℕ) (A : CommGrp (discreteObjectsCategory X)) :
+    letI := abelianCohomologyAddCommGroup hX t (m + 3) A
+    let χ := relativeBandFunctor hX m
+    let φ := fixedBandForget hX ht A
+    let p := bandedGerbesTarget (m + 2) χ φ
+    let i := bandedGerbesIncl (m + 2) χ φ
+    let E := bandedGerbes hX ht A m
+    let K := abelianEMTarget hX (m + 3) A
+    ∃ v : E _⦋0⦌, IsFinal E v ∧ i.app (op ⦋0⦌) v = (abelianEMObject hX (m + 3) A).val ∧
+      let a := (SSet.const v : (Δ[0] : SSet.{u + 1}) ⟶ E)
+      let b := (SSet.const K : (Δ[0] : SSet.{u + 1}) ⟶ X)
+      let P := simplicialOvercategoryProjection a
+      let Q := simplicialOvercategoryProjection b
+      let j := (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶ X)
+      let M := pullback (P ≫ p) j
+      ∃ (hv : p.app (op ⦋0⦌) v = K) (h : a ≫ p = b) (l : M ⟶ pullback p j) (r : M ⟶ rightMappingSpace t K),
+        trivialKanFibrations l ∧ trivialKanFibrations r ∧
+        l ≫ pullback.fst p j = pullback.fst (P ≫ p) j ≫ P ∧
+        r ≫ pullback.fst Q j = pullback.fst (P ≫ p) j ≫
+          simplicialOvercategoryPostcomp a p ≫ eqToHom (congrArg simplicialOvercategory h) ∧
+        ∃ e : abelianCohomologySet hX t (m + 3) A ≃ π₀ (pullback p j),
+          (∀ x : π₀ M, e (mapπ₀ r x) = mapπ₀ l x) ∧
+          (∀ e' : abelianCohomologySet hX t (m + 3) A ≃ π₀ (pullback p j),
+            (∀ x : π₀ M, e' (mapπ₀ r x) = mapπ₀ l x) → e' = e) ∧
+          ∀ a₀ : (pullback p j) _⦋0⦌,
+          let z := (pullback.fst p j).app (op ⦋0⦌) a₀
+          (∃ (hz : p.app (op ⦋0⦌) z = t) (d : Edge z v),
+            abelianCohomologySetEquivHom hX t (m + 3) A (e.symm (π₀.mk a₀)) =
+              homMk ((d.map p).ofEq hz hv)) ∧
+          (Nonempty (HomotopyCategory.mk t ⟶
+            HomotopyCategory.mk ((arrowEndpoint X 0).app (op ⦋0⦌) (i.app (op ⦋0⦌) z))) ↔
+            (Additive.ofMul (e.symm (π₀.mk a₀)) :
+              Additive (abelianCohomologySet hX t (m + 3) A)) = 0) := by
+  obtain ⟨g, σ, τ, P, υ, F, hF, W, B, k, he, _, _, G, T, h, J, hJ, _, _, paired⟩ :=
+    RelativeHomotopyActionReconciliation.Degree.pinnedClassification hX ht m A
+  obtain ⟨D, marked, _⟩ := paired
+  obtain ⟨v, _, _, hv⟩ := marked
+  exact ⟨v, hv⟩
+
+set_option maxHeartbeats 1200000 in
+/-- HTT Corollary 7.2.2.27 for gerbes in degree `m + 2`. The comparison
+is characterized by its action on the components of the representing span. -/
 theorem exists_bandedGerbeClassification
     {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
@@ -63,24 +114,9 @@ theorem exists_bandedGerbeClassification
           (∀ x : π₀ M, e (mapπ₀ r x) = mapπ₀ l x) ∧
           ∀ e' : abelianCohomologySet hX t (m + 3) A ≃ π₀ (pullback p j),
             (∀ x : π₀ M, e' (mapπ₀ r x) = mapπ₀ l x) → e' = e := by
-  intro χ φ p E K j
-  obtain ⟨v, hv, hi, hf, _⟩ := representable_bandedGerbesTarget hX ht m A
-  let a := (SSet.const v : (Δ[0] : SSet.{u + 1}) ⟶ E)
-  let b := (SSet.const K : (Δ[0] : SSet.{u + 1}) ⟶ X)
-  have h : a ≫ p = b := (SSet.const_comp v p).trans (congrArg (fun k ↦ SSet.const k) hv)
-  obtain ⟨l, r, hl, hr, h₁, _, h₂, _⟩ :=
-    canonicalFibreSpan (isRightFibration_bandedGerbes hX ht A m) hf t b h
-  let L := Equiv.ofBijective (mapπ₀ l) (bijective_mapπ₀_of_hasSimplicialHomotopyInverse
-    (hasSimplicialHomotopyInverse_of_trivialKanFibrations hl))
-  let R := Equiv.ofBijective (mapπ₀ r) (bijective_mapπ₀_of_hasSimplicialHomotopyInverse
-    (hasSimplicialHomotopyInverse_of_trivialKanFibrations hr))
-  have acts (x) : (R.symm.trans L) (R x) = L x := congrArg L (R.symm_apply_apply x)
-  refine ⟨R.symm.trans L, v, hf, hi, h, l, r, hl, hr, h₁, h₂, acts, ?_⟩
-  intro e' he
-  apply Equiv.ext
-  intro y
-  obtain ⟨x, rfl⟩ := R.surjective y
-  exact (he x).trans (acts x).symm
+  obtain ⟨v, hf, hi, _, h, l, r, hl, hr, h₁, h₂, e, acts, unique, _⟩ :=
+    sectionClassificationOfBoundary hX ht m A
+  exact ⟨e, v, hf, hi, h, l, r, hl, hr, h₁, h₂, acts, unique⟩
 
 /-- The fibre is a Kan complex, so a single edge in the fibre witnesses
 equivalence of two banded gerbes. Equality of classes is exactly this relation. -/

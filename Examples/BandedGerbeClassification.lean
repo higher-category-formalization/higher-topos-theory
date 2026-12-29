@@ -57,18 +57,29 @@ example :
 
 /- Along a family of banded gerbes parametrized by the walking arrow,
 the two endpoints determine the same cohomology class. Conversely,
-equal classes admit a comparison inside the fixed-band fibre. -/
+equal classes admit a comparison inside the fixed-band fibre. The zero
+class of this same comparison detects the existence of a section. -/
 example {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
     [CartesianMonoidalCategory (discreteObjectsCategory X)]
     [BraidedCategory (discreteObjectsCategory X)]
     {t : X _⦋0⦌} (ht : IsFinal X t) (m : ℕ) (A : CommGrp (discreteObjectsCategory X)) :
-    let p := bandedGerbesTarget (m + 2) (relativeBandFunctor hX m) (fixedBandForget hX ht A)
-    let F := pullback p (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶ X)
+    letI := abelianCohomologyAddCommGroup hX t (m + 3) A
+    let χ := relativeBandFunctor hX m
+    let φ := fixedBandForget hX ht A
+    let p := bandedGerbesTarget (m + 2) χ φ
+    let j := (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶ X)
+    let F := pullback p j
     ∃ c : π₀ F ≃ abelianCohomologySet hX t (m + 3) A,
-      ∀ x y : F _⦋0⦌, c (π₀.mk x) = c (π₀.mk y) ↔ Nonempty (F.Edge x y) := by
-  intro p F
-  obtain ⟨e, _⟩ := exists_bandedGerbeClassification hX ht m A
-  refine ⟨e.symm, fun x y ↦ ?_⟩
+      (∀ x y : F _⦋0⦌, c (π₀.mk x) = c (π₀.mk y) ↔ Nonempty (F.Edge x y)) ∧
+      ∀ x : F _⦋0⦌,
+        let z := (pullback.fst p j).app (op ⦋0⦌) x
+        let f := (bandedGerbesIncl (m + 2) χ φ).app (op ⦋0⦌) z
+        Nonempty (HomotopyCategory.mk t ⟶ HomotopyCategory.mk ((arrowEndpoint X 0).app (op ⦋0⦌) f)) ↔
+          (Additive.ofMul (c (π₀.mk x)) : Additive (abelianCohomologySet hX t (m + 3) A)) = 0 := by
+  intro χ φ p j F
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, e, _, _, criterion⟩ :=
+    sectionClassificationOfBoundary hX ht m A
+  refine ⟨e.symm, fun x y ↦ ?_, fun x ↦ (criterion x).2⟩
   rw [e.symm.injective.eq_iff]
   exact (bandedGerbeClass_eq_iff hX ht m A).2 x y
