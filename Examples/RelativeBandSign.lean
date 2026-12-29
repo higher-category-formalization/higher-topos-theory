@@ -3,7 +3,7 @@ module
 import HigherToposTheory.Chapter7.RelativeBandFunctor
 import HigherToposTheory.Chapter7.RelativeBandFunctor.Sign.Obstruction
 
-/-! The second projection in HTT 7.2.2.22 cannot be a Grothendieck fibration,
+/-! The second projection in HTT Remark 7.2.2.23 cannot be a Grothendieck fibration,
 even for the ∞-topos of spaces. The first projection has a different source. -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.RelativeBandFunctor

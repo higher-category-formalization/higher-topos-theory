@@ -19,7 +19,7 @@ import all HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Foundations.GroupObjectDescent
 
 /-!
-# Failure of the second ordinary fibration in HTT 7.2.2.22
+# Failure of the second ordinary fibration in HTT Remark 7.2.2.23
 
 [HTT, April 2017, pp. 731–732](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=749)
 asserts that both forgetful functors from fixed bands through bands to the
@@ -377,7 +377,7 @@ open SignObstruction
 namespace HigherToposTheory.RelativeBandFunctor
 
 /-- Under the homotopy-category convention in the Book, the second projection
-following HTT Notation 7.2.2.22 fails even the ordinary prefibration condition. -/
+in HTT Remark 7.2.2.23 fails even the ordinary prefibration condition. -/
 public theorem not_isPreFibered_relativeBandToBase_spaces :
     ¬ (relativeBandToBase isInfinityTopos_spaces.{0}).IsPreFibered := by
   let hX := isInfinityTopos_spaces.{0}
