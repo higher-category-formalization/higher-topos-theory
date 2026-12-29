@@ -43,6 +43,10 @@ the sense of Definition 1.1.5.14
 later module `HigherToposTheory.Chapter4.RightMappingComparisonConsequences`).
 The converse is proved in `HigherToposTheory.Chapter4.CategoricalEquivalenceConverse`
 as part of `SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences`.
+So the variants agree with the printed classes
+(`covariantHEquivalences_eq_covariantEquivalences` and
+`covariantHFibrations_eq_covariantFibrations`, in the later module
+`HigherToposTheory.Chapter2.CovariantPerfectness`).
 
 [HTT Lemma 2.1.4.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=87)
 (printed p. 69) says that left anodyne maps over `S` are covariant
@@ -57,8 +61,9 @@ equivalences in both senses: for Definition 1.1.5.14 this is HTT Lemma 2.2.5.2
 
 [HTT Proposition 2.1.4.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=88)
 (printed pp. 70–71) is phrased in terms of the covariant model structure. We state it for the
-classes that the model structure claimed by HTT Proposition 2.1.4.7 (not formalized) would have
-as its trivial cofibrations, fibrations and fibrant objects; that claim is not used.
+classes that the model structure of HTT Proposition 2.1.4.7 has as its trivial cofibrations,
+fibrations and fibrant objects. That model structure is constructed later
+(`exists_covariantModelCategory`) and is not used here.
 
 * Left anodyne maps are monomorphisms, so with Lemma 2.1.4.6 they lie in both (C) and (W)
   (`covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne`).

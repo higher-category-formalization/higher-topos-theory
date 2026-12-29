@@ -2103,6 +2103,8 @@ public import HigherToposTheory.Chapter2.InnerAnodyneSaturation
 public import HigherToposTheory.Chapter2.JoyalOriginalModelStructure
 public import HigherToposTheory.Chapter2.NCategoryConditionIndependence
 public import HigherToposTheory.Chapter2.NerveCocartesianFibrations
+public import HigherToposTheory.Chapter2.OrdinaryCorrespondenceComposition
+public import HigherToposTheory.Chapter2.OrdinaryCorrespondencePushout
 public import HigherToposTheory.Chapter2.OvercategoryTargetLimits
 public import HigherToposTheory.Chapter2.PrismEdgeAndAttachment
 public import HigherToposTheory.Chapter2.RelativeHomotopyFiber
@@ -2420,6 +2422,7 @@ public import HigherToposTheory.Chapter4.StrictificationRelativeSmallObject
 public import HigherToposTheory.Chapter4.StrictificationThinGroupoids
 public import HigherToposTheory.Chapter4.StrictificationTransfiniteLifts
 public import HigherToposTheory.Chapter4.StructuredArrowPullback
+public import HigherToposTheory.Chapter4.SubcomplexNatFiltration
 public import HigherToposTheory.Chapter4.UndercategoryVertexChange
 public import HigherToposTheory.Chapter4.WeakExponentialLimit
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.BifibrantCartesianProduct
@@ -3076,6 +3079,7 @@ public import HigherToposTheory.Chapter6.DiscreteRepresentableDensity
 public import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismTruncation
 public import HigherToposTheory.Chapter6.EffectiveEquivalenceRelationsComplete
+public import HigherToposTheory.Chapter6.EffectiveEquivalenceRelationsKernelPair
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter6.EnoughPointsHypercompleteness
 public import HigherToposTheory.Chapter6.EnrichedSiteLocalModel
@@ -3175,6 +3179,7 @@ public import HigherToposTheory.Chapter6.LTopProducts
 public import HigherToposTheory.Chapter6.LTopPullbackTopoi
 public import HigherToposTheory.Chapter6.LTopPushouts
 public import HigherToposTheory.Chapter6.LTopRTopDuality
+public import HigherToposTheory.Chapter6.LTopRepresentableSheaves
 public import HigherToposTheory.Chapter6.LTopSliceFunctor
 public import HigherToposTheory.Chapter6.LTopSliceMappingSpaces
 public import HigherToposTheory.Chapter6.LTopSlicePushouts
@@ -3248,6 +3253,8 @@ public import HigherToposTheory.Chapter6.NToposTopologicalLocalizations
 public import HigherToposTheory.Chapter6.NToposUniversalColimits
 public import HigherToposTheory.Chapter6.NToposValueTruncation
 public import HigherToposTheory.Chapter6.NativeRealizationArrow
+public import HigherToposTheory.Chapter6.NonTopologicalLocalizations
+public import HigherToposTheory.Chapter6.NonTopologicalPresheafLocalizations
 public import HigherToposTheory.Chapter6.ObjectClassifierToposCharacterization
 public import HigherToposTheory.Chapter6.OneToposClassifier
 public import HigherToposTheory.Chapter6.OrdinaryPresheafDensityCone
@@ -3765,6 +3772,7 @@ public import HigherToposTheory.Chapter7.EventualCubeExtension
 public import HigherToposTheory.Chapter7.EventualSingularCubeExtension
 public import HigherToposTheory.Chapter7.ExhaustionSheafColimit
 public import HigherToposTheory.Chapter7.ExtComparisonAcyclic
+public import HigherToposTheory.Chapter7.FilteredBaseChangeRightSquare
 public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChangeComplete
 public import HigherToposTheory.Chapter7.FilteredEvaluationFibers
@@ -3779,6 +3787,7 @@ public import HigherToposTheory.Chapter7.FlasqueInjectives
 public import HigherToposTheory.Chapter7.FlasqueResolutionMap
 public import HigherToposTheory.Chapter7.FormulaLoci
 public import HigherToposTheory.Chapter7.FrameSubterminalTopos
+public import HigherToposTheory.Chapter7.FunctorToposLimitProduct
 public import HigherToposTheory.Chapter7.GaussInfinityValuationErratum
 public import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
@@ -3888,6 +3897,7 @@ public import HigherToposTheory.Chapter7.OpenCoverSheafTower
 public import HigherToposTheory.Chapter7.OpenExtensionByZero
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroBoundary
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroUniversal
+public import HigherToposTheory.Chapter7.OpenOrbitAtomicSheaves
 public import HigherToposTheory.Chapter7.OpenOrbitPresheaf
 public import HigherToposTheory.Chapter7.OrderComparisonFrontiers
 public import HigherToposTheory.Chapter7.OrderComparisonProjection
@@ -3971,6 +3981,7 @@ public import HigherToposTheory.Chapter7.QuotientSeminormSpectrum
 public import HigherToposTheory.Chapter7.RTopMappingSpaces
 public import HigherToposTheory.Chapter7.RTopMembership
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
+public import HigherToposTheory.Chapter7.RTopProductConeSquare
 public import HigherToposTheory.Chapter7.RankOneAdditiveValuation
 public import HigherToposTheory.Chapter7.RankOneRationalTopology
 public import HigherToposTheory.Chapter7.RationalChartCounitGluing

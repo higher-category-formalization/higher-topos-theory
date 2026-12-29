@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter2.MinimalInnerFibrations
 public import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 import HigherToposTheory.Chapter2.MinimalModels
 import HigherToposTheory.Chapter2.NCategoryCharacterizations
+import HigherToposTheory.Chapter2.SimplicialSetInduction
 
 /-!
 # Gluing across skeletal cells
@@ -38,10 +39,7 @@ private def nondegenerateCell {X : SSet.{u}} {d : ℕ} (x : X.nonDegenerate d) :
 
 private def absoluteSkeletonIso (X : SSet.{u}) (d : ℕ) :
     (skeletonOfMono (emptyInclusion X) d : SSet.{u}) ≅ X.skeleton d :=
-  Subcomplex.eqToIso (by
-    have hr : Subcomplex.range (emptyInclusion X) = ⊥ := Subfunctor.range_ι _
-    change Subcomplex.range (emptyInclusion X) ⊔ X.skeleton d = _
-    rw [hr, bot_sup_eq])
+  Subcomplex.eqToIso (skeletonOfMono_bot_ι X d)
 
 private theorem absoluteSkeletonIso_hom_ι (X : SSet.{u}) (d : ℕ) :
     (absoluteSkeletonIso X d).hom ≫ (X.skeleton d).ι =
