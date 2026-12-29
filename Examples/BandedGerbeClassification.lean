@@ -70,6 +70,7 @@ example {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
     let p := bandedGerbesTarget (m + 2) χ φ
     let j := (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶ X)
     let F := pullback p j
+    ∃ v : (bandedGerbes hX ht A m) _⦋0⦌, IsBoundaryMarked hX ht m A v ∧
     ∃ c : π₀ F ≃ abelianCohomologySet hX t (m + 3) A,
       (∀ x y : F _⦋0⦌, c (π₀.mk x) = c (π₀.mk y) ↔ Nonempty (F.Edge x y)) ∧
       ∀ x : F _⦋0⦌,
@@ -78,8 +79,8 @@ example {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
         Nonempty (HomotopyCategory.mk t ⟶ HomotopyCategory.mk ((arrowEndpoint X 0).app (op ⦋0⦌) f)) ↔
           (Additive.ofMul (c (π₀.mk x)) : Additive (abelianCohomologySet hX t (m + 3) A)) = 0 := by
   intro χ φ p j F
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, e, _, _, criterion⟩ :=
+  obtain ⟨v, hmark, _, _, _, _, _, _, _, _, _, _, e, _, _, criterion⟩ :=
     sectionClassificationOfBoundary hX ht m A
-  refine ⟨e.symm, fun x y ↦ ?_, fun x ↦ (criterion x).2⟩
+  refine ⟨v, hmark, e.symm, fun x y ↦ ?_, fun x ↦ (criterion x).2⟩
   rw [e.symm.injective.eq_iff]
   exact (bandedGerbeClass_eq_iff hX ht m A).2 x y

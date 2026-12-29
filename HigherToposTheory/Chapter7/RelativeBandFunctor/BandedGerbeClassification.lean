@@ -35,6 +35,19 @@ universe u
 
 namespace HigherToposTheory.RelativeBandFunctor
 
+/-- The vertex is marked by the boundary of Remark 6.5.1.5 for the
+Eilenberg–Mac Lane arrow. Use the fixed natural sphere comparison and
+coefficient counit, and retain the identifying equation on the band. -/
+def IsBoundaryMarked
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory X)]
+    [BraidedCategory (discreteObjectsCategory X)]
+    {t : X _⦋0⦌} (ht : IsFinal X t) (m : ℕ) (A : CommGrp (discreteObjectsCategory X))
+    (v : (bandedGerbes hX ht A m) _⦋0⦌) : Prop :=
+  RelativeHomotopyActionReconciliation.Degree.pinnedClassificationData hX ht m A
+    (fun D ↦ MarksBand hX ht m A D v ∧ determinesMark hX ht m A D v)
+
 set_option maxHeartbeats 1200000 in
 /-- The correspondence of HTT 7.2.2.27 with its projected edge and section
 criterion. The coefficient identification uses the fixed Eilenberg–Mac Lane
@@ -52,7 +65,7 @@ theorem sectionClassificationOfBoundary
     let i := bandedGerbesIncl (m + 2) χ φ
     let E := bandedGerbes hX ht A m
     let K := abelianEMTarget hX (m + 3) A
-    ∃ v : E _⦋0⦌, IsFinal E v ∧ i.app (op ⦋0⦌) v = (abelianEMObject hX (m + 3) A).val ∧
+    ∃ v : E _⦋0⦌, IsBoundaryMarked hX ht m A v ∧ IsFinal E v ∧ i.app (op ⦋0⦌) v = (abelianEMObject hX (m + 3) A).val ∧
       let a := (SSet.const v : (Δ[0] : SSet.{u + 1}) ⟶ E)
       let b := (SSet.const K : (Δ[0] : SSet.{u + 1}) ⟶ X)
       let P := simplicialOvercategoryProjection a
@@ -77,11 +90,12 @@ theorem sectionClassificationOfBoundary
             HomotopyCategory.mk ((arrowEndpoint X 0).app (op ⦋0⦌) (i.app (op ⦋0⦌) z))) ↔
             (Additive.ofMul (e.symm (π₀.mk a₀)) :
               Additive (abelianCohomologySet hX t (m + 3) A)) = 0) := by
-  obtain ⟨g, σ, τ, P, υ, F, hF, W, B, k, he, _, _, G, T, h, J, hJ, _, _, paired⟩ :=
+  obtain ⟨g, σ, τ, P, υ, F, hF, W, B, k, he, hc, hk, G, T, h, J, hJ, hj, hm, paired⟩ :=
     RelativeHomotopyActionReconciliation.Degree.pinnedClassification hX ht m A
-  obtain ⟨D, marked, _⟩ := paired
-  obtain ⟨v, _, _, hv⟩ := marked
-  exact ⟨v, hv⟩
+  obtain ⟨D, marked, hD⟩ := paired
+  obtain ⟨v, h₁, h₂, hv⟩ := marked
+  refine ⟨v, ?_, hv⟩
+  exact ⟨g, σ, τ, P, υ, F, hF, W, B, k, he, hc, hk, G, T, h, J, hJ, hj, hm, D, ⟨h₁, h₂⟩, hD⟩
 
 set_option maxHeartbeats 1200000 in
 /-- HTT Corollary 7.2.2.27 for gerbes in degree `m + 2`. The comparison
@@ -99,7 +113,7 @@ theorem exists_bandedGerbeClassification
     let K := abelianEMTarget hX (m + 3) A
     let j := (SSet.const t : (Δ[0] : SSet.{u + 1}) ⟶ X)
     ∃ e : abelianCohomologySet hX t (m + 3) A ≃ π₀ (pullback p j),
-      ∃ v : E _⦋0⦌, IsFinal E v ∧
+      ∃ v : E _⦋0⦌, IsBoundaryMarked hX ht m A v ∧ IsFinal E v ∧
         (bandedGerbesIncl (m + 2) χ φ).app (op ⦋0⦌) v = (abelianEMObject hX (m + 3) A).val ∧
         let a := (SSet.const v : (Δ[0] : SSet.{u + 1}) ⟶ E)
         let b := (SSet.const K : (Δ[0] : SSet.{u + 1}) ⟶ X)
@@ -114,9 +128,9 @@ theorem exists_bandedGerbeClassification
           (∀ x : π₀ M, e (mapπ₀ r x) = mapπ₀ l x) ∧
           ∀ e' : abelianCohomologySet hX t (m + 3) A ≃ π₀ (pullback p j),
             (∀ x : π₀ M, e' (mapπ₀ r x) = mapπ₀ l x) → e' = e := by
-  obtain ⟨v, hf, hi, _, h, l, r, hl, hr, h₁, h₂, e, acts, unique, _⟩ :=
+  obtain ⟨v, hmark, hf, hi, _, h, l, r, hl, hr, h₁, h₂, e, acts, unique, _⟩ :=
     sectionClassificationOfBoundary hX ht m A
-  exact ⟨e, v, hf, hi, h, l, r, hl, hr, h₁, h₂, acts, unique⟩
+  exact ⟨e, v, hmark, hf, hi, h, l, r, hl, hr, h₁, h₂, acts, unique⟩
 
 /-- The fibre is a Kan complex, so a single edge in the fibre witnesses
 equivalence of two banded gerbes. Equality of classes is exactly this relation. -/

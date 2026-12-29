@@ -88,7 +88,8 @@ def pinnedClassificationData {C : SSet.{u + 1}} [C.Quasicategory] (hX : IsInfini
     [CartesianMonoidalCategory (discreteObjectsCategory C)]
     [BraidedCategory (discreteObjectsCategory C)]
     [CartesianMonoidalCategory C.HomotopyCategory]
-    {z : C _⦋0⦌} (hz : IsFinal C z) (m₀ : ℕ) (A₀ : CommGrp (discreteObjectsCategory C)) : Prop :=
+    {z : C _⦋0⦌} (hz : IsFinal C z) (m₀ : ℕ) (A₀ : CommGrp (discreteObjectsCategory C))
+    (Q : RelativeBandFunctor.EMBand hX hz m₀ A₀ → Prop) : Prop :=
     letI : PreservesFiniteProducts (discreteObjectsInclusion C) :=
       preservesFiniteProducts_discreteObjectsInclusion hX.connectivityAmbient.admitsFiniteColimits_op
     letI : (discreteObjectsInclusion C).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
@@ -132,7 +133,7 @@ def pinnedClassificationData {C : SSet.{u + 1}} [C.Quasicategory] (hX : IsInfini
         let he' := (arrowVertexEdge_edge_eq p).trans (ArrowHomotopyComparison.evaluatedEdge_edge_uncurry p).symm
         let hg := emGerbe hX m₀ p (isEilenbergMacLaneObject_abelianEMObject hX (m₀+3) A₀)
         pairedBand hX hx σ m₀ τ υ F hF A T A₀ he' W.originalSphereUnit_isLocalization h J hI hz hg
-          (RelativeBandFunctor.markedResult hX hz m₀ A₀)
+          Q
 end Degree
 end RelativeHomotopyActionReconciliation
 end
@@ -228,7 +229,7 @@ theorem pinnedClassification {C : SSet.{u + 1}} [hC : C.Quasicategory]
     [hDiscBraid : BraidedCategory (discreteObjectsCategory C)]
     [hCCart : CartesianMonoidalCategory C.HomotopyCategory]
     {z : C _⦋0⦌} (hz : IsFinal C z) (m₀ : ℕ) (A₀ : CommGrp (discreteObjectsCategory C)) :
-    pinnedClassificationData hX hz m₀ A₀ := by
+    pinnedClassificationData hX hz m₀ A₀ (RelativeBandFunctor.markedResult hX hz m₀ A₀) := by
   unfold pinnedClassificationData
   intro p x y f hp n
   let hSliceCart : CartesianMonoidalCategory (RelativeHomotopyBoundary.pointSlice C x).HomotopyCategory :=
