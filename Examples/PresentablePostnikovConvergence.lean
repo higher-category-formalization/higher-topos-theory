@@ -12,7 +12,7 @@ import all HigherToposTheory.Chapter7.PostnikovTowerConvergence
 import HigherToposTheory.Chapter7.PostnikovTowerExtension
 
 /-!
-# Examples for HTT Remark 5.5.6.25 and Proposition 5.5.6.26
+# Examples for HTT Remark 5.5.6.25, Proposition 5.5.6.26, and Lemma 7.2.1.11
 
 This file exercises `HigherToposTheory.Chapter5.PresentablePostnikovConvergence` on three
 concrete presentable ∞-categories:
@@ -342,6 +342,21 @@ example :
      IsPresentableQuasicategory.isLimitTower_of_hasConvergentPostnikovTowers.{0, 0}
       isPresentableQuasicategory_spaces.{0} hConv hF,
    IsPresentableQuasicategory.hasConvergentPostnikovTowers_iff_postnikovCriterion.{0, 0}
+      isPresentableQuasicategory_spaces.{0}⟩
+
+/-- In `spaces.{0}`, HTT Lemma 7.2.1.11 gives a trivial Kan fibration and categorical
+equivalence at `∞`, and every vertex extends to a Postnikov tower. -/
+example :
+    trivialKanFibrations (postnikovEvalTop spaces.{0}) ∧
+    SSet.categoricalEquivalences (postnikovEvalTop spaces.{0}) ∧
+    (∀ x : spaces.{0} _⦋0⦌,
+      ∃ F : postnikovIndex.{1} ⟶ spaces.{0},
+        IsPostnikovTower F ∧ F.app (op ⦋0⦌) postnikovTopVertex.{1} = x) :=
+  ⟨IsPresentableQuasicategory.trivialKanFibrations_postnikovEvalTop.{0, 0}
+      isPresentableQuasicategory_spaces.{0},
+   IsPresentableQuasicategory.isCategoricalEquivalence_postnikovEvalTop.{0, 0}
+      isPresentableQuasicategory_spaces.{0},
+   IsPresentableQuasicategory.exists_postnikovTower_of_vertex.{0, 0}
       isPresentableQuasicategory_spaces.{0}⟩
 
 /-! ### 3. `presheaves (Δ[1] : SSet.{0})`: Remark 5.5.6.25 and Proposition 5.5.6.26 -/
