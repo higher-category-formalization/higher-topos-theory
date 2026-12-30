@@ -17,8 +17,13 @@ section
 #check @HigherToposTheory.ShapeFunctorRemark.toposShape_overSpacesMorphism_toposVertex
 #check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTopObjIso
 #check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTopObjIso_trans_shapeIso
+#check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTopObjIsoIntrinsic
+#check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTopObjIsoIntrinsic_trans_intrinsicShapeIso
 #check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTop_map_geometricMorphismRTopEdge_comp_objIso
 #check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTop_map_geometricMorphismRTopEdge
+#check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTop_map_geometricMorphismRTopEdge_comp_objIso_intrinsic
+#check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTop_map_geometricMorphismRTopEdge_eq_intrinsicShapeMap
+#check @HigherToposTheory.ShapeFunctorRemark.intrinsicShapeMap_eq_shapeFunctorRTop_map
 #check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTop_map_geometricMorphismRTopEdge_eq_unit
 #check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTop_map_geometricMorphismRTopEdge_identityMorphism
 #check @HigherToposTheory.ShapeFunctorRemark.shapeFunctorRTop_map_geometricMorphismRTopEdge_comp
@@ -31,7 +36,9 @@ section
 #check @HigherToposTheory.ShapeFunctorRemark.isRTopShapeEquivalence_iff_forall_isShapeEquivalence
 #check @HigherToposTheory.ShapeFunctorRemark.isRTopShapeEquivalence_iff_exists_isShapeEquivalence
 #check @HigherToposTheory.ShapeFunctorRemark.isRTopShapeEquivalence_iff_forall_isIso_shapeMap
+#check @HigherToposTheory.ShapeFunctorRemark.isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence
 #check @HigherToposTheory.ShapeFunctorRemark.isRTopShapeEquivalence_tfae
+#check @HigherToposTheory.ShapeFunctorRemark.isRTopShapeEquivalence_tfae_six
 #check @HigherToposTheory.ShapeFunctorRemark.isIso_shapeFunctorRTop_map_homMk_iff_isRTopShapeEquivalence
 #check @HigherToposTheory.ShapeFunctorRemark.isRTopShapeEquivalence_identityMorphism
 #check @HigherToposTheory.ShapeFunctorRemark.IsRTopShapeEquivalence.comp
@@ -169,5 +176,46 @@ example {Y X : SSet.{u + 1}} (p : GeometricMorphism.{u, u + 1} Y X)
       (identityMorphism isInfinityTopos_spaces.{v}) qT).1 hqT
   exact isEmpty_contravariant_degeneratePoint_toposShape_hom.{v}.false
     (inv (shapeMap qT (identityMorphism isInfinityTopos_spaces.{v}) qT) ≫ f)
+
+/-- Exact backwards-compatibility check: `isRTopShapeEquivalence_tfae` preserves the original
+five-entry `List.TFAE` result type. -/
+example {Y X : SSet.{u + 1}} (p : GeometricMorphism.{u, u + 1} Y X) :
+    [IsRTopShapeEquivalence p,
+      IsIso (ToposShape.shapeFunctorRTop.map
+        (HomotopyCategory.homMk (geometricMorphismRTopEdge p))),
+      ∀ q : GeometricMorphism.{u, u + 1} X spaces.{u}, ToposShape.IsShapeEquivalence p q,
+      ∃ q : GeometricMorphism.{u, u + 1} X spaces.{u}, ToposShape.IsShapeEquivalence p q,
+      ∀ (qX : GeometricMorphism.{u, u + 1} X spaces.{u})
+        (qY : GeometricMorphism.{u, u + 1} Y spaces.{u}),
+        IsIso (ToposShape.shapeMap p qX qY)].TFAE :=
+  isRTopShapeEquivalence_tfae p
+
+/-- **Ordinary-import consolidation regression in symbolic universe `u` (Hub `#4489` / `#4659`)**:
+exercises the named comparison `isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence`, six-entry
+TFAE projection (`isRTopShapeEquivalence_tfae_six`), morphism-level `intrinsicShapeMap`
+identification and coherence with `intrinsicShapeIso`, and 2-out-of-3 transfer onto
+`ToposShape.IsIntrinsicShapeEquivalence` using only a plain
+`import HigherToposTheory.Chapter7.ShapeFunctorRemark`. -/
+example {Z Y X : SSet.{u + 1}}
+    (p' : GeometricMorphism.{u, u + 1} Z Y)
+    (p : GeometricMorphism.{u, u + 1} Y X)
+    (qX : GeometricMorphism.{u, u + 1} X spaces.{u})
+    (hp : ToposShape.IsIntrinsicShapeEquivalence p) :
+    (IsRTopShapeEquivalence p ↔ ToposShape.IsIntrinsicShapeEquivalence p) ∧
+    (shapeFunctorRTopObjIsoIntrinsic qX.sourceTopos ≪≫ qX.sourceTopos.intrinsicShapeIso qX =
+      shapeFunctorRTopObjIso qX) ∧
+    (ToposShape.intrinsicShapeMap p.sourceTopos p.targetTopos p =
+      (shapeFunctorRTopObjIsoIntrinsic p.sourceTopos).inv ≫
+        shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p)) ≫
+        (shapeFunctorRTopObjIsoIntrinsic p.targetTopos).hom) ∧
+    (ToposShape.IsIntrinsicShapeEquivalence (p'.comp p) ↔
+      ToposShape.IsIntrinsicShapeEquivalence p') := by
+  refine ⟨(isRTopShapeEquivalence_tfae_six p).out 1 6,
+    shapeFunctorRTopObjIsoIntrinsic_trans_intrinsicShapeIso qX,
+    intrinsicShapeMap_eq_shapeFunctorRTop_map p, ?_⟩
+  rw [← isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence (p'.comp p),
+    ← isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence p']
+  exact isRTopShapeEquivalence_comp_iff_of_right p'
+    ((isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence p).2 hp)
 
 end NarrowImportDerivations

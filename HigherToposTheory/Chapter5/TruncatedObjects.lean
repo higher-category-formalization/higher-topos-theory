@@ -2067,21 +2067,6 @@ private theorem simplicialOvercategoryFiberRestrict_id
     simplicialOvercategoryFiberHomEquiv_restrict,
     ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
-private theorem simplicialOvercategoryFiberRestrict_comp
-    {A B D C : SSet.{u}} {pD : D ⟶ C} {pB : B ⟶ C} {pA : A ⟶ C}
-    (i : A ⟶ B) (j : B ⟶ D) (hj : j ≫ pD = pB) (hi : i ≫ pB = pA)
-    (x : (Δ[0] : SSet.{u}) ⟶ C) :
-    simplicialOvercategoryFiberRestrict j hj x ≫ simplicialOvercategoryFiberRestrict i hi x =
-      simplicialOvercategoryFiberRestrict (i ≫ j) (by rw [Category.assoc, hj, hi]) x := by
-  apply (simplicialOvercategoryFiberHomEquiv pA x _).injective
-  apply Subtype.ext
-  rw [simplicialOvercategoryFiberHomEquiv_restrict,
-    ← Category.id_comp (simplicialOvercategoryFiberRestrict j hj x),
-    simplicialOvercategoryFiberHomEquiv_restrict,
-    ← Category.id_comp (simplicialOvercategoryFiberRestrict (i ≫ j) _ x),
-    simplicialOvercategoryFiberHomEquiv_restrict, ← Category.assoc,
-    ← CategoryTheory.Functor.map_comp, prod_comp, Category.id_comp]
-
 /-- The contravariant diagram of strict overcategory fibers induced by a cocone of diagram shapes. -/
 private def simplicialOvercategoryFiberDiagram {J : Type v} [Category.{w} J]
     (D : J ⥤ SSet.{u}) (c : Cocone D) {C : SSet.{u}} (p : c.pt ⟶ C) (d : C _⦋0⦌) :

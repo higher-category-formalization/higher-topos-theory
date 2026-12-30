@@ -920,31 +920,6 @@ private theorem map_yonedaEquiv_eq {X : SSet.{u}} {m n : SimplexCategoryᵒᵖ}
   apply SSet.yonedaEquiv.symm.injective
   rw [yonedaEquiv_symm_map_eq, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
 
-/-- Right anodyne maps are stable under left whiskering `T ◁ -`. -/
-private theorem rightAnodyneExtensions_whiskerLeft (T : SSet.{u}) {C D : SSet.{u}}
-    {j : C ⟶ D} (hj : rightAnodyneExtensions j) : rightAnodyneExtensions (T ◁ j) := by
-  let E := ((⊥ : T.Subcomplex) : SSet.{u})
-  let i : E ⟶ T := (⊥ : T.Subcomplex).ι
-  have hi : Mono i := inferInstance
-  let sq : (curriedTensor SSet.{u}).PushoutObjObj i j :=
-    Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) i j
-  have hPush : rightAnodyneExtensions sq.ι := rightAnodyneExtensions_cartesianPushoutProduct hj sq
-  have hInit (X : SSet.{u}) : IsInitial (E ⊗ X) :=
-    IsInitial.ofUniqueHom
-      (fun Z ↦ { app n := TypeCat.ofHom fun x ↦ False.elim x.1.2
-                 naturality _ _ _ := by ext x; exact False.elim x.1.2 })
-      (fun Z f ↦ SSet.hom_ext fun n ↦ ConcreteCategory.hom_ext _ _ fun x ↦ False.elim x.1.2)
-  let ePt : sq.pt ≅ T ⊗ C :=
-    { hom := sq.isPushout.desc (𝟙 (T ⊗ C)) ((hInit D).to (T ⊗ C)) ((hInit C).hom_ext _ _)
-      inv := sq.inl
-      hom_inv_id := sq.isPushout.hom_ext (by simp) ((hInit D).hom_ext _ _)
-      inv_hom_id := by simp }
-  have hArrow : Arrow.mk sq.ι ≅ Arrow.mk (T ◁ j) :=
-    Arrow.isoMk ePt (Iso.refl (T ⊗ D)) (sq.isPushout.hom_ext
-      (by simp [ePt, sq.inl_ι]) ((hInit D).hom_ext _ _))
-  intro X Y q hq
-  exact (HasLiftingProperty.iff_of_arrow_iso_left hArrow q).1 (hPush q hq)
-
 /-- Right anodyne maps are stable under right whiskering `- ▷ T`. -/
 private theorem rightAnodyneExtensions_whiskerRight {C D : SSet.{u}}
     {j : C ⟶ D} (hj : rightAnodyneExtensions j) (T : SSet.{u}) :

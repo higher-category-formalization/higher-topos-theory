@@ -1,0 +1,6 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.coefficientCylinderReindex
+#check HigherToposTheory.ToposShape.exists_actualSliceBivariateUniversalOvercategory_matchedSpan

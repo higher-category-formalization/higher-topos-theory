@@ -1,0 +1,50 @@
+module
+
+import HigherToposTheory
+
+open HigherToposTheory
+
+-- InductiveDimensionSeparation
+example : List Lean.Name :=
+  [``HasPrintedLargeInductiveDimLE,
+    ``hasPrintedLargeInductiveDimLE_zero_iff,
+    ``HasLargeInductiveDimLE.hasPrintedLargeInductiveDimLE,
+    ``HasSmallInductiveDimLE.hasPrintedLargeInductiveDimLE_succ,
+    ``hasPrintedLargeInductiveDimLE_iff_hasLargeInductiveDimLE,
+    ``hasClassicalDimLE_tfae_separable_metrizable,
+    ``DeletedCompactPlank,
+    ``hasCoveringDimLE_zero_onePoint_prod_nat,
+    ``locallyCompactSpace_deletedCompactPlank,
+    ``hasSmallInductiveDimLE_zero_deletedCompactPlank,
+    ``smallInductiveDim_deletedCompactPlank,
+    ``not_hasLargeInductiveDimLE_zero_deletedCompactPlank,
+    ``not_hasFiniteCoveringDimLE_zero_deletedCompactPlank,
+    ``not_hasCoveringDimLE_zero_deletedCompactPlank,
+    ``hasLargeInductiveDimLE_one_deletedCompactPlank,
+    ``largeInductiveDim_deletedCompactPlank,
+    ``hasCoveringDimLE_one_deletedCompactPlank,
+    ``coveringDim_deletedCompactPlank,
+    ``hasSmallInductiveDimLE_zero_deletedCompactPlank_prod,
+    ``hasPrintedLargeInductiveDimLE_one_deletedCompactPlank_prod,
+    ``not_hasLargeInductiveDimLE_one_deletedCompactPlank_prod,
+    ``exists_locallyCompactT2_printedLarge_ne_large,
+    ``OmegaOne,
+    ``DowkerSubset,
+    ``DowkerSpace,
+    ``t2Space_dowkerSpace,
+    ``hasSmallInductiveDimLE_zero_dowkerSpace,
+    ``smallInductiveDim_dowkerSpace,
+    ``normalSpace_dowkerSpace,
+    ``not_hasLargeInductiveDimLE_zero_dowkerSpace,
+    ``not_hasFiniteCoveringDimLE_zero_dowkerSpace,
+    ``not_hasCoveringDimLE_zero_dowkerSpace,
+    ``hasLargeInductiveDimLE_one_dowkerSpace,
+    ``largeInductiveDim_dowkerSpace,
+    ``hasFiniteCoveringDimLE_one_dowkerSpace,
+    ``coveringDim_stoneCech_dowkerSpace,
+    ``not_hasSmallInductiveDimLE_zero_stoneCech_dowkerSpace,
+    ``smallInductiveDim_dowkerSpace_lt_stoneCech,
+    ``smallInductiveDim_unitInterval,
+    ``largeInductiveDim_unitInterval,
+    ``smallInductiveDim_real,
+    ``largeInductiveDim_real]

@@ -6,6 +6,7 @@ public import Mathlib.CategoryTheory.MorphismProperty.IsSmall
 import all HigherToposTheory.Chapter1.SimplicialModelCriterion
 import all HigherToposTheory.Chapter1.SimplicialQuillenAdjunctionCriterion
 import all HigherToposTheory.Chapter1.LocalEquivalenceMappingFibrations
+import HigherToposTheory.Chapter2.SimplicialSetInduction
 import Mathlib.AlgebraicTopology.ModelCategory.FundamentalLemma
 
 /-!
@@ -82,7 +83,6 @@ private theorem tensorSimplex_trivial
     (weakEquivalence_of_postcomp_of_fac
       (α.naturality (stdSimplex.isTerminalObj₀.from (Δ[n] : SSet.{s}))).symm)
 
-open SSet.relativeCellComplexOfMono in
 omit A in
 private theorem tensorSkeleton_trivial
     (B : ModelCategory C) {X Y : C} (i : X ⟶ Y) (hc : letI : ModelCategory C := B; T.PushoutProductCofibration)
@@ -91,32 +91,19 @@ private theorem tensorSkeleton_trivial
     triv[B] ((T.tensor.map i).app (skeletonOfMono (⊥ : K.Subcomplex).ι d)) := by
   letI := B
   let : Cofibration i := (cofibration_iff _).2 hi.1
-  induction d generalizing K with
-  | zero =>
-    have he : skeletonOfMono (⊥ : K.Subcomplex).ι 0 = ⊥ :=
-      (skeletonOfMono_zero _).trans (Subfunctor.range_ι _)
-    have hX := (Subcomplex.isInitialBot (X := K)).isInitialObj (T.tensor.obj X) _
-    have hY' := (Subcomplex.isInitialBot (X := K)).isInitialObj (T.tensor.obj Y) _
-    let : IsIso ((T.tensor.map i).app ((⊥ : K.Subcomplex) : SSet.{s})) :=
-      isIso_of_isInitial hX hY' _
-    exact T.trivialCofibration_tensorIso i (Subcomplex.eqToIso he.symm)
-      ((trivialCofibrations C).of_isIso _)
-  | succ d ih =>
-    let j := (⊥ : K.Subcomplex).ι
-    let D : SSet.{s} := ∂Δ[d]
-    have htop : skeletonOfMono (⊥ : D.Subcomplex).ι d = ⊤ := by
-      apply (Subcomplex.eq_top_iff_of_hasDimensionLT _ d).2
-      intro r hr x _
-      rw [skeletonOfMono_obj_eq_top _ hr]
-      exact Set.mem_univ _
-    have hD : trivialCofibrations C ((T.tensor.map i).app D) :=
-      T.trivialCofibration_tensorIso i
-        (Subcomplex.eqToIso htop ≪≫ Subcomplex.topIso D) (ih D)
-    apply T.trivialCofibration_attach hc i (isPushout j d).flip
-    · exact T.trivialCofibration_tensorCoproduct i (fun _ : Cell j d ↦ D) (fun _ ↦ hD)
-    · exact T.trivialCofibration_tensorCoproduct i (fun _ : Cell j d ↦ Δ[d])
+  refine simplicialSet_induction_skeletonOfMono
+    (fun K ↦ trivialCofibrations C ((T.tensor.map i).app K))
+    (fun e hK ↦ T.trivialCofibration_tensorIso i e hK) (fun {K} hK ↦ ?_)
+    (fun d ι _ _ _ _ _ sq hD hL ↦ ?_) d K
+  · have hX' := hK.isInitialObj (T.tensor.obj X) _
+    have hY' := hK.isInitialObj (T.tensor.obj Y) _
+    let : IsIso ((T.tensor.map i).app K) := isIso_of_isInitial hX' hY' _
+    exact (trivialCofibrations C).of_isIso _
+  · apply T.trivialCofibration_attach hc i sq.flip
+    · exact T.trivialCofibration_tensorCoproduct i _ (fun _ ↦ hD)
+    · exact T.trivialCofibration_tensorCoproduct i _
         (fun _ ↦ T.tensorSimplex_trivial B i hc hi hX hY d)
-    · exact ih K
+    · exact hL
 
 open SSet.relativeCellComplexOfMono in
 private theorem precomp_rlp_of_localized_trivialCofibration
@@ -145,14 +132,8 @@ private theorem precomp_rlp_of_localized_trivialCofibration
   rw [SSet.rlp_monomorphisms]
   rintro _ _ _ ⟨n⟩
   let K : SSet.{s} := ∂Δ[n]
-  have htop : skeletonOfMono (⊥ : K.Subcomplex).ι n = ⊤ := by
-    apply (Subcomplex.eq_top_iff_of_hasDimensionLT _ n).2
-    intro r hr x _
-    rw [skeletonOfMono_obj_eq_top _ hr]
-    exact Set.mem_univ _
   have hK : trivialCofibrations C ((T.tensor.map i).app K) :=
-    T.trivialCofibration_tensorIso i
-      (Subcomplex.eqToIso htop ≪≫ Subcomplex.topIso K)
+    T.trivialCofibration_tensorIso i (skeletonOfMonoIsoOfHasDimensionLT (⊥ : K.Subcomplex).ι n)
       (T.tensorSkeleton_trivial B i hc hi (hproj U hX) (hproj V hY) n K)
   let j := (boundary.{s} n).ι
   let P := PushoutObjObj.ofHasPushout T.tensor i j

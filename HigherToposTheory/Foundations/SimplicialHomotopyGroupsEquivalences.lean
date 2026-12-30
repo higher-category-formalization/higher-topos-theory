@@ -49,6 +49,15 @@ theorem map_bijective_of_trivialKanFibrations {f : X ⟶ Y} (hf : trivialKanFibr
   congr 1
   exact sq.fac_right
 
+/-- Evaluating a Kan path space at an endpoint is a trivial Kan fibration. -/
+theorem intervalEvaluation_trivialKanFibration (T : SSet.{u}) [T.KanComplex]
+    (k : (Δ[1] : SSet.{u}) _⦋0⦌) : trivialKanFibrations (evalAtVertex k T) := by
+  rw [trivialKanFibrations_eq_rlp_monomorphisms, ← pre_const_comp_pointCotensor]
+  exact (MorphismProperty.cancel_right_of_respectsIso
+    (P := (MorphismProperty.monomorphisms SSet.{u}).rlp) _ _).2
+    (anodyneExtensions.rlp_pre (anodyneExtensions_vertex_of_isWeaklyContractible _
+      (isWeaklyContractible_stdSimplex _)))
+
 omit [X.KanComplex] in
 /-- Two homotopic maps of Kan complexes are bijective on the homotopy groups at a vertex of the
 source at the same time. The homotopy need not preserve the vertex. -/
@@ -62,12 +71,6 @@ theorem map_bijective_iff_of_homotopy {a b : X ⟶ Z} (H : SSet.Homotopy a b) (z
       lift (𝟙 X) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ H.h := by
     rw [comp_evalAtVertex, uncurry_curry, ← Category.assoc]
     congr 1
-  have hev (i : Fin 2) : trivialKanFibrations
-      (evalAtVertex (stdSimplex.obj₀Equiv.symm i : (Δ[1] : SSet.{u}) _⦋0⦌) Z) := by
-    rw [trivialKanFibrations_eq_rlp_monomorphisms, ← pre_const_comp_pointCotensor]
-    exact (MorphismProperty.cancel_right_of_respectsIso
-      (P := (MorphismProperty.monomorphisms SSet.{u}).rlp) _ _).2 (anodyneExtensions.rlp_pre
-        (anodyneExtensions_vertex_of_isWeaklyContractible _ (isWeaklyContractible_stdSimplex _)))
   have key (i : Fin 2) {c : X ⟶ Z}
       (hc : γ ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm i) Z = c) (w : Z _⦋0⦌)
       (hw : c.app (op ⦋0⦌) x = w) : Function.Bijective (map (n := n + 1) c w hw) ↔
@@ -77,7 +80,8 @@ theorem map_bijective_iff_of_homotopy {a b : X ⟶ Z} (H : SSet.Homotopy a b) (z
         map (evalAtVertex (stdSimplex.obj₀Equiv.symm i) Z) w hw ∘ map γ _ rfl :=
       funext fun c ↦ map_comp _ _ _ _ _ _ c
     rw [h]
-    exact Function.Bijective.of_comp_iff' (map_bijective_of_trivialKanFibrations (hev i) _ _) _
+    exact Function.Bijective.of_comp_iff' (map_bijective_of_trivialKanFibrations
+      (intervalEvaluation_trivialKanFibration Z (stdSimplex.obj₀Equiv.symm i)) _ _) _
   exact (key 0 ((hγ 0).trans H.h₀) z ha).trans (key 1 ((hγ 1).trans H.h₁) z' hb).symm
 
 /-- A map of Kan complexes with a simplicial homotopy inverse is bijective on homotopy groups of

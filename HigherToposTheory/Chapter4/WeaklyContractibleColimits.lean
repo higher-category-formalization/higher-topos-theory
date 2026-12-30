@@ -17,6 +17,7 @@ import HigherToposTheory.Chapter4.CofinalUndercategories
 import HigherToposTheory.Chapter4.ConcreteJoin
 import HigherToposTheory.Chapter4.InfinityColimitComparison
 import HigherToposTheory.Chapter4.QuillenTheoremA
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 import LeanFormalizations.Quasicategories.CofinalRestriction
 import LeanFormalizations.Quasicategories.EquivalenceCoreKan
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
@@ -958,43 +959,6 @@ theorem exists_coherentIsoHomotopy_const_of_isWeaklyContractible {K Z : SSet.{u}
     rw [← Category.assoc, hnat, Category.assoc, ← Category.assoc (coherentEndpoint _ _), hHW₁,
       Category.id_comp, hpW]
 
-/-- Effect of `simplicialUndercategoryChange` on a vertex under `simplicialUndercategoryVertexEquiv`. -/
-private theorem simplicialUndercategoryVertexEquiv_change {A K C D : SSet.{u}}
-    {r : A ⟶ D} (p : K ⟶ C) (i : A ⟶ K) (q : C ⟶ D) (h : i ≫ p ≫ q = r)
-    (c : (simplicialUndercategory p) _⦋0⦌) :
-    (simplicialUndercategoryVertexEquiv r
-      ((simplicialUndercategoryChange (r := r) p i q h).app (op ⦋0⦌) c)).val =
-    simplicialJoinBifunctor.map (i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-      (simplicialUndercategoryVertexEquiv p c).val ≫ q := by
-  let f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C := (simplicialUndercategoryVertexEquiv p c).val
-  have hf : simplicialJoinInl K (Δ[0] : SSet.{u}) ≫ f = p :=
-    (simplicialUndercategoryVertexEquiv p c).property
-  have hc : c = (simplicialUndercategoryVertexEquiv p).symm ⟨f, hf⟩ :=
-    (Equiv.symm_apply_apply (simplicialUndercategoryVertexEquiv p) c).symm
-  have hmem : simplicialJoinInl A (Δ[0] : SSet.{u}) ≫
-      (simplicialJoinBifunctor.map (i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ f ≫ q) = r := by
-    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc, ← Category.assoc _ f,
-      hf, h]
-  have hch : (simplicialUndercategoryChange (r := r) p i q h).app (op ⦋0⦌) c =
-      (simplicialUndercategoryVertexEquiv r).symm
-        ⟨simplicialJoinBifunctor.map (i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ f ≫ q, hmem⟩ := by
-    rw [simplicialUndercategoryVertexEquiv_symm_apply]
-    apply SSet.yonedaEquiv.symm.injective
-    rw [Equiv.symm_apply_apply]
-    apply (simplicialUndercategoryHomEquiv r Δ[0]).injective
-    rw [Equiv.apply_symm_apply]
-    apply Subtype.ext
-    have hcomp : SSet.yonedaEquiv.symm ((simplicialUndercategoryChange (r := r) p i q h).app (op ⦋0⦌) c) =
-        SSet.yonedaEquiv.symm c ≫ simplicialUndercategoryChange (r := r) p i q h := by
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-    rw [hcomp, simplicialUndercategoryHomEquiv_change]
-    have hval : (simplicialUndercategoryHomEquiv p Δ[0] (SSet.yonedaEquiv.symm c)).val = f := by
-      rw [hc, simplicialUndercategoryVertexEquiv_symm_apply, Equiv.symm_apply_apply,
-        Equiv.apply_symm_apply]
-    rw [hval]
-  rw [hch, Equiv.apply_symm_apply]
-
 /-! ### Core construction: a colimit diagram factoring through `equivalenceCore C` -/
 
 private theorem exists_colimit_in_equivalenceCore {K C : SSet.{u}} [C.Quasicategory]
@@ -1073,7 +1037,7 @@ private theorem exists_colimit_in_equivalenceCore {K C : SSet.{u}} [C.Quasicateg
     rw [simplicialUndercategoryVertexEquiv_postcomp]
     have hrest_val : simplicialJoinBifunctor.map (ι₀ ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
         (simplicialUndercategoryVertexEquiv H' cH).val = SSet.const z₀ := by
-      have h1 := simplicialUndercategoryVertexEquiv_change (r := ι₀ ≫ H') H' ι₀ (𝟙 Z)
+      have h1 := simplicialUndercategoryVertexEquiv_change (p := H') (r := ι₀ ≫ H') ι₀ (𝟙 Z)
         (by rw [Category.comp_id]) cH
       rw [hch_eq, Category.comp_id] at h1
       have h3 : (simplicialUndercategoryVertexEquiv (ι₀ ≫ H') c₀).val = SSet.const z₀ := by

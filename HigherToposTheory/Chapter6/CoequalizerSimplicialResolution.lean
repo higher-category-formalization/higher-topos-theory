@@ -156,14 +156,16 @@ private def pairIndexIso : Cat.of (WithTerminal PositiveIndex.{u}) ≅ Cat.of Pa
   nerveCoconeDiagram coequalizerCocone
 
 
-private def positiveDegree (a : PositiveIndex.{u}) : SimplexCategory := by
+/-- The underlying simplex degree of an object in the positive index. -/
+@[expose] def positiveDegree (a : PositiveIndex.{u}) : SimplexCategory := by
   obtain ⟨⟨⟨a⟩⟩, h⟩ := a
   cases a
   · exact (h rfl).elim
   · exact ⦋0⦌
   · exact ⦋1⦌
 
-private def positiveToSimplex : PositiveIndex.{u} ⥤ (AsSmall.{u} SimplexCategory)ᵒᵖ where
+/-- The two-endpoint inclusion into the opposite simplex category. -/
+@[expose] def positiveToSimplex : PositiveIndex.{u} ⥤ (AsSmall.{u} SimplexCategory)ᵒᵖ where
   obj a := op ⟨positiveDegree a⟩
   map {a b} f := by
     obtain ⟨⟨⟨a⟩⟩, ha⟩ := a
@@ -209,11 +211,20 @@ private theorem positiveToSimplex_square :
       · exact (hb rfl).elim
       all_goals rfl
 
-private def positiveIndexMap :
+/-- The inclusion of the two-endpoint nerve in the simplicial object index. -/
+def positiveIndexMap :
     nerve PositiveIndex.{u} ⟶ (simplexCategoryNerve.{u}).op :=
   nerveMap positiveToSimplex ≫ (nerveOpIso (AsSmall.{u} SimplexCategory)).hom
 
-private theorem positiveIndexMap_square :
+/-- The positive index map is the ordinary inclusion followed by the nerve-opposite isomorphism. -/
+theorem positiveIndexMap_eq : positiveIndexMap.{u} =
+    nerveMap positiveToSimplex.{u} ≫ (nerveOpIso (AsSmall.{u} SimplexCategory)).hom := by
+  unfold positiveIndexMap
+  rfl
+
+/-- Restricting the augmented nerve inclusion to the positive index gives the two-endpoint
+inclusion followed by simplex augmentation. -/
+theorem positiveIndexMap_square :
     nerveMap positiveInclusion.{u} ≫ indexInclusion =
       positiveIndexMap ≫ simplicialObjectAugmentationInclusion := by
   change nerveMap positiveInclusion ≫ nerveMap oppositeInclusion =

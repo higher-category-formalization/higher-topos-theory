@@ -3,8 +3,9 @@ module
 public import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.FiniteMatchingComparison.NestedCone
 public import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.FiniteMatchingComparison.SpanLeg
 public import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.FiniteMatchingComparison.UnitComparison
-import all HigherToposTheory.Chapter4.FiniteColimits
+import HigherToposTheory.Chapter4.FiniteColimits
 import all HigherToposTheory.Chapter4.FatOvercategory
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 
 /-!
 # The two edges of a span comparison
@@ -202,7 +203,6 @@ theorem HasUnderEdge.restrict {A L C : SSet.{u}} {p : L ⟶ C} {qa qb : simplici
     apply Subtype.ext
     rw [simplicialUndercategoryVertexEquiv_change, coconeVertex, coconeVertex,
       Equiv.apply_symm_apply, Equiv.apply_symm_apply, Category.comp_id]
-    rfl
   refine ⟨(E.map c).ofEq (hv qa ha) (hv qb hb), ?_⟩
   change ((c ≫ simplicialUndercategoryProjection (i ≫ p)).app (op ⦋1⦌) E.edge) = s
   rw [simplicialUndercategoryChange_projection, Category.comp_id]

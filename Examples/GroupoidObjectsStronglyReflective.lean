@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
 import HigherToposTheory.Chapter6.GroupoidObjectsStronglyReflective
 import Examples.GroupoidObjectsLocality
 
@@ -16,6 +17,8 @@ import Examples.GroupoidObjectsLocality
   the strongly saturated closure of `W`.
 * By the converse direction of HTT §5.5.4, the groupoid objects of `𝒮` are the local objects of a
   small set of edges obtained from strong reflectivity alone.
+* After lifting spaces to ambient universe `2`, the same moving monoid nerve has a reflector
+  unit in the strongly saturated closure of a set small in universe `0`.
 -/
 
 open CategoryTheory Limits Opposite SSet
@@ -112,6 +115,49 @@ example :
     hL, hGoodNc, (groupoidObjectProperty_mk_symm U_good).2 hGood, (hLocIff U_good).2 hGood,
     hBadNc, fun h ↦ hBad ((groupoidObjectProperty_mk_symm U_bad).1 h),
     fun h ↦ hBad ((hLocIff U_bad).1 h), η, hη, hηW _⟩
+
+private abbrev wideSpaces := (SSet.uliftFunctor.{2, 1}).obj spaces.{0}
+
+private local instance : wideSpaces.Quasicategory :=
+  (LeanFormalizations.Quasicategories.quasicategory_ulift_iff spaces.{0}).2 inferInstance
+
+private def liftSimplicialSpace (U : SimplicialObjectIn spaces.{0}) :
+    SimplicialObjectIn wideSpaces :=
+  (SSet.opFunctor.mapIso simplexCategoryNerveULiftIso.{1}).inv ≫
+    (SSet.uliftFunctor.{2, 1}).map U
+
+private theorem liftSimplicialSpace_degree (U : SimplicialObjectIn spaces.{0}) (n : ℕ) :
+    SSet.yonedaEquiv ((liftSimplicialSpace U).degree n) = ULift.up (SSet.yonedaEquiv (U.degree n)) := by
+  rw [SimplicialObjectIn.yonedaEquiv_degree, SimplicialObjectIn.yonedaEquiv_degree]
+  rfl
+
+/-- At smallness universe `0` in ambient universe `2`, reflect the moving monoid nerve in the
+original simplicial-object category of lifted spaces. Its unit belongs to the specified small
+localization. -/
+example :
+    letI : (simplicialObjectCategory wideSpaces).Quasicategory := functorSimplicialSet_quasicategory _ _
+    IsStronglyReflectiveSubcategory.{0, 2} (groupoidObjectProperty wideSpaces) ∧
+    ∃ (U : SimplicialObjectIn wideSpaces)
+      (W : Set ((Δ[1] : SSet.{2}) ⟶ simplicialObjectCategory wideSpaces))
+      (L : simplicialObjectCategory wideSpaces ⟶ (groupoidObjects wideSpaces : SSet.{2})),
+      (¬ Nonempty (HomotopyCategory.mk (yonedaEquiv (U.degree 0)) ≅
+        HomotopyCategory.mk (yonedaEquiv (U.degree 1)))) ∧
+      Small.{0} W ∧ IsQuasicategoryLeftAdjoint L (groupoidObjects wideSpaces).ι ∧
+      ∃ η : AdjunctionUnitTransformation L (groupoidObjects wideSpaces).ι,
+        η.IsUnit ∧ yonedaEquiv.symm (η.component
+          ((simplicialObjectVertexEquiv wideSpaces).symm U)).edge ∈
+            stronglySaturatedClosure.{2, 0} W := by
+  have hC : IsPresentableQuasicategory.{0, 2} wideSpaces :=
+    (IsPresentableQuasicategory.ulift_iff.{0, 1} spaces.{0}).2 isPresentableQuasicategory_spaces
+  obtain ⟨-, -, -, W, hW, -, L, hL, ⟨η, hη, hηW⟩, -, -⟩ :=
+    groupoidObjects_stronglyReflective_of_isPresentableInAmbient.{0, 2} hC
+  obtain ⟨-, U, -, -, hMove, -⟩ :=
+    GroupoidObjectsLocalityExamples.exists_nonconstant_groupoid_and_nonGroupoid_spaces
+  refine ⟨isStronglyReflectiveSubcategory_groupoidObjectPropertyInAmbient.{0, 2} hC,
+    liftSimplicialSpace U, W, L, ?_, hW, hL, η, hη, hηW _⟩
+  rw [liftSimplicialSpace_degree, liftSimplicialSpace_degree]
+  rintro ⟨e⟩
+  exact hMove ⟨(homotopyCategoryULiftDown.{2} spaces.{0}).mapIso e⟩
 
 end
 

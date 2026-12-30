@@ -4,6 +4,8 @@ public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.CategoryTheory.Presentable.Finite
 public import Mathlib.GroupTheory.FinitelyPresentedGroup
 
+import HigherToposTheory.Chapter5.FiniteNormalKernel
+
 /-!
 # Compact groups
 
@@ -236,37 +238,13 @@ private noncomputable def isColimit_relatorQuotientCocone {A : Type u} [Group A]
 
 private theorem finitelyPresented_of_retract {H G : GrpCat.{u}} [Group.IsFinitelyPresented H]
     (s : G ⟶ H) (r : H ⟶ G) (h : s ≫ r = 𝟙 G) : Group.IsFinitelyPresented G := by
-  classical
-  obtain ⟨n, p, hp, _⟩ := Group.IsFinitelyPresented.out (G := H)
-  have hr (x : G) : r (s x) = x := ConcreteCategory.congr_hom h x
-  let w (a : Fin n) : H := p (FreeGroup.of a) / s (r (p (FreeGroup.of a)))
-  let W := Set.range w
-  let N := Subgroup.normalClosure W
-  let q := QuotientGroup.mk' N
-  -- After imposing the generator relations, the retraction endomorphism becomes the identity.
-  have hq : q = q.comp (s.hom.comp r.hom) := by
-    apply (MonoidHom.cancel_right hp).mp
-    apply FreeGroup.ext_hom
-    intro a
-    apply div_eq_one.mp
-    change q (p (FreeGroup.of a)) / q (s (r (p (FreeGroup.of a)))) = 1
-    rw [← map_div]
-    exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.subset_normalClosure ⟨a, rfl⟩)
-  have hN : N = r.hom.ker := by
-    apply le_antisymm
-    · apply Subgroup.normalClosure_le_normal
-      rintro _ ⟨a, rfl⟩
-      change r.hom (w a) = 1
-      rw [show w a = p (FreeGroup.of a) / s (r (p (FreeGroup.of a))) from rfl, map_div]
-      exact div_eq_one.mpr (hr _).symm
-    · intro x hx
-      apply (QuotientGroup.eq_one_iff x).mp
-      have e : q x = q (s (r x)) := DFunLike.congr_fun hq x
-      have hxr : r x = 1 := MonoidHom.mem_ker.mp hx
-      rw [hxr] at e
-      exact e.trans (by change q (s.hom 1) = 1; rw [map_one, map_one])
-  exact Group.IsFinitelyPresented.of_surjective r.hom (fun x ↦ ⟨s x, hr x⟩)
-    ⟨W, Set.finite_range w, hN⟩
+  obtain ⟨_, p, hp, _⟩ := Group.IsFinitelyPresented.out (G := H)
+  let : Group.FG H := Group.fg_of_surjective hp
+  have hr : r.hom.comp s.hom = MonoidHom.id G :=
+    MonoidHom.ext (ConcreteCategory.congr_hom h)
+  exact Group.IsFinitelyPresented.of_surjective r.hom
+    (fun x ↦ ⟨s x, DFunLike.congr_fun hr x⟩)
+    (ker_isFinitelyNormallyGenerated_of_splitEpi r.hom s.hom hr)
 
 /-- Compactness in the ordinary category of groups forces a finite group presentation. -/
 theorem finitelyPresentedGroup_of_isFinitelyPresentable {G : GrpCat.{u}}

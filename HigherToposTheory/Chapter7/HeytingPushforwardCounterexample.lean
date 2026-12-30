@@ -61,7 +61,7 @@ open TopologicalSpace Topology
 open LeanFormalizations.Quasicategories
 open scoped Simplicial SSet.modelCategoryQuillen
 
-universe u
+universe u v w
 
 namespace HigherToposTheory
 
@@ -774,24 +774,11 @@ structure TailSection (U : Opens CounterexampleSource.{u}) (k : ℤ) where
   /-- Prescribed augmentation `k` at every point of `U`. -/
   aug_eq : ∀ x : U, aug (toFun x) = k
 
-private theorem finite_range_of_locallyConstant_rawIio {D : Type u}
-    (f : Set.Iio (Ordinal.omega.{u} 1) → D)
-    (hf : ∀ x : Set.Iio (Ordinal.omega.{u} 1), ∃ V : Set (Set.Iio (Ordinal.omega.{u} 1)),
-      IsOpen V ∧ x ∈ V ∧ ∀ y ∈ V, f y = f x) :
+private theorem finite_range_of_continuous_Iio_omega_one {D : Type v}
+    [TopologicalSpace D] [DiscreteTopology D] (f : Set.Iio (Ordinal.omega.{u} 1) → D)
+    (hf : Continuous f) :
     (Set.range f).Finite := by
   classical
-  let : TopologicalSpace D := ⊥
-  have : DiscreteTopology D := ⟨rfl⟩
-  have hCont : Continuous f := by
-    rw [continuous_def]
-    intro O _
-    rw [isOpen_iff_forall_mem_open]
-    intro x hx
-    obtain ⟨V, hVo, hxV, hEq⟩ := hf x
-    refine ⟨V, fun y hy ↦ ?_, hVo, hxV⟩
-    change f y ∈ O
-    rw [hEq y hy]
-    exact hx
   by_contra hInf
   let e := Set.Infinite.natEmbedding (Set.range f) hInf
   choose x hx using fun n : ℕ ↦ (e n).property
@@ -808,7 +795,7 @@ private theorem finite_range_of_locallyConstant_rawIio {D : Type u}
       exact ⟨⟨o, lt_of_le_of_lt h1 hμ⟩, ⟨h0, h1⟩, rfl⟩
   have hKc : IsCompact K :=
     Topology.IsInducing.subtypeVal.isCompact_iff.2 (hKImg ▸ isCompact_Icc)
-  have hFin : (f '' K).Finite := isCompact_iff_finite.mp (hKc.image hCont)
+  have hFin : (f '' K).Finite := (hKc.image hf).finite_of_discrete
   have hInj : Function.Injective (f ∘ x) := fun n m hnm ↦
     e.injective (Subtype.ext ((hx n).symm.trans (hnm.trans (hx m))))
   have hSub : Set.range (f ∘ x) ⊆ f '' K := by
@@ -833,13 +820,19 @@ theorem isEmpty_global_tailSection_one : IsEmpty (TailSection badPreimageOpen.{u
       continuous_subtype_val.subtype_mk _
     exact ((omegaOneHomeo.continuous.comp hSub).prodMk continuous_const).subtype_mk _
   let f : Set.Iio (Ordinal.omega.{u} 1) → CoeffGroup.{u} := s.toFun ∘ g
-  have hfLoc : ∀ o : Set.Iio (Ordinal.omega.{u} 1),
-      ∃ V : Set (Set.Iio (Ordinal.omega.{u} 1)),
-        IsOpen V ∧ o ∈ V ∧ ∀ o' ∈ V, f o' = f o := by
-    intro o
+  let : TopologicalSpace CoeffGroup.{u} := ⊥
+  have : DiscreteTopology CoeffGroup.{u} := ⟨rfl⟩
+  have hf : Continuous f := by
+    rw [continuous_def]
+    intro O _
+    rw [isOpen_iff_forall_mem_open]
+    intro o ho
     obtain ⟨V, hVo, hgV, hEq⟩ := s.isLocallyConstant (g o)
-    exact ⟨g ⁻¹' V, hVo.preimage hgCont, hgV, fun o' ho' ↦ hEq (g o') ho'⟩
-  have hFin := finite_range_of_locallyConstant_rawIio f hfLoc
+    refine ⟨g ⁻¹' V, fun o' ho' ↦ ?_, hVo.preimage hgCont, hgV⟩
+    change s.toFun (g o') ∈ O
+    rw [hEq (g o') ho']
+    exact ho
+  have hFin := finite_range_of_continuous_Iio_omega_one f hf
   classical
   let S : Finset OmegaOneIndex.{u} := hFin.toFinset.biUnion Finsupp.support
   obtain ⟨β, hβ⟩ := escapesFinite_omegaOneIndex S
@@ -3812,6 +3805,44 @@ theorem isStronglyConnective_pushforward_counterexampleStack_neg_one :
 end CounterexampleInstantiation
 
 end HeytingPushforwardCounterexample
+
+open HeytingPushforwardCounterexample in
+/-- The space `[0, ω₁)` with the ordinal subspace topology admits no closed embedding into a
+dependent product of discrete spaces. This is the topological obstruction used toward
+[HTT Remark 7.1.6.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=734).
+Every coordinate has finite image, and closedness of the range makes the range compact by
+Tychonoff's theorem.
+
+The argument is due to Yonoha in
+[Hub #4069](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4069#issuecomment-8024519043),
+with the ordinal specialization discussed in
+[a follow-up](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4069#issuecomment-8038101907). -/
+theorem not_isClosedEmbedding_Iio_omega_one_discrete_product
+    {ι : Type v} {D : ι → Type w} [∀ i, TopologicalSpace (D i)] [∀ i, DiscreteTopology (D i)]
+    (f : Set.Iio (Ordinal.omega.{u} 1) → ∀ i, D i) : ¬ IsClosedEmbedding f := by
+  intro hf
+  have hRange : IsCompact (Set.range f) := by
+    refine (Pi.isCompact_iff_of_isClosed hf.isClosed_range).2 fun i ↦ ?_
+    rw [← Set.range_comp]
+    exact (finite_range_of_continuous_Iio_omega_one _
+      ((continuous_apply i).comp hf.continuous)).isCompact
+  have hUniv : IsCompact (Set.univ : Set (Set.Iio (Ordinal.omega.{u} 1))) :=
+    hf.isEmbedding.isCompact_iff.2 (by simpa only [Set.image_univ] using hRange)
+  let g : Set.Iio (Ordinal.omega.{u} 1) → OmegaOneInterval.{u} :=
+    omegaOneHomeo ∘ Set.inclusion Set.Iio_subset_Iic_self
+  have hg : Continuous g := omegaOneHomeo.continuous.comp (continuous_inclusion _)
+  have hgRange : Set.range g = countableOrdinalsSet.{u} := by
+    ext b
+    constructor
+    · rintro ⟨a, rfl⟩
+      change (omegaOneHomeo.symm (omegaOneHomeo _)).1 < Ordinal.omega.{u} 1
+      rw [Homeomorph.symm_apply_apply]
+      exact a.2
+    · intro hb
+      refine ⟨⟨(omegaOneHomeo.symm b).1, hb⟩, ?_⟩
+      exact omegaOneHomeo.apply_symm_apply b
+  exact not_isCompact_countableOrdinalsSet (by
+    simpa only [Set.image_univ, hgRange] using hUniv.image hg)
 
 /-- **HTT Corollary `7.2.4.15` (refutation of the printed non-spectral statement; Hub `#3856`).**
 Dropping `IsSpectralMap π` to `Continuous π` in `pushforwardSheaf_isStronglyConnective` makes the

@@ -5,7 +5,7 @@ public import HigherToposTheory.Chapter4.DiagramDecompositionSubcomplexLifts
 public import HigherToposTheory.Chapter4.KappaSmallColimits
 public import HigherToposTheory.Chapter4.NatSpineCofinality
 public import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
-import all HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.CoproductColimits
 import all HigherToposTheory.Chapter4.FiniteColimits
 import LeanFormalizations.Quasicategories.CardinalSmallness
 

@@ -18,6 +18,7 @@ import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter4.PointwiseKanExtensionEquivalences
 import HigherToposTheory.Chapter4.RelativeColimitInvariance
+import HigherToposTheory.Chapter4.RelativeColimits
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 
@@ -101,8 +102,8 @@ private def liftPointSliceIso (x : C _⦋0⦌) :
   (SSet.uliftFunctor.{w, u + 1}).mapIso (simplicialUndercategoryIsoShared (SSet.const x)) ≪≫
     uliftJoinExtensionsIso (SSet.const x) ≪≫
     (simplicialUndercategoryIsoShared ((SSet.uliftFunctor.{w, u + 1}).map (SSet.const x))).symm ≪≫
-    (simplicialUndercategoryIsoOfIso (uliftStdIso.{u + 1, w} ⦋0⦌).symm
-      ((SSet.uliftFunctor.{w, u + 1}).map (SSet.const x))).symm ≪≫
+    (simplicialUndercategoryReindexIso (uliftStdIso.{u + 1, w} ⦋0⦌).symm
+      (p := (SSet.uliftFunctor.{w, u + 1}).map (SSet.const x)) rfl) ≪≫
     eqToIso (congrArg simplicialUndercategory (show (uliftStdIso.{u + 1, w} ⦋0⦌).symm.hom ≫
       (SSet.uliftFunctor.{w, u + 1}).map (SSet.const x) = SSet.const (ULift.up x) from by
         apply SSet.yonedaEquiv.injective
@@ -120,8 +121,8 @@ private theorem liftPointSliceIso_projection (x : C _⦋0⦌) :
       (h : f = g) :
       eqToHom (congrArg simplicialUndercategory h) ≫ simplicialUndercategoryProjection g =
         simplicialUndercategoryProjection f := by subst g; simp
-  have hk : (simplicialUndercategoryIsoOfIso (uliftStdIso.{u + 1, w} ⦋0⦌).symm
-      ((SSet.uliftFunctor.{w, u + 1}).map (SSet.const x))).inv ≫
+  have hk : (simplicialUndercategoryReindexIso (uliftStdIso.{u + 1, w} ⦋0⦌).symm
+      (p := (SSet.uliftFunctor.{w, u + 1}).map (SSet.const x)) rfl).hom ≫
         simplicialUndercategoryProjection ((uliftStdIso.{u + 1, w} ⦋0⦌).inv ≫
           (SSet.uliftFunctor.{w, u + 1}).map (SSet.const x)) =
       simplicialUndercategoryProjection ((SSet.uliftFunctor.{w, u + 1}).map (SSet.const x)) :=

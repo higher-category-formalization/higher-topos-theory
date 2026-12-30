@@ -74,6 +74,15 @@ private theorem exists_covariantHEquivalences_of_isInitial {S : SSet.{u}} {P Q :
     (h ▸ covariantHEquivalences_of_isLeftAnodyne b'
       ((isLeftAnodyne_iff_leftAnodyneExtensions _).2 hb))⟩
 
+/-- Initial vertices over the same base point determine a covariant equivalence
+from the first total space to the second left fibration. -/
+theorem exists_covariantHEquivalences_of_initialVertices {S : SSet.{u}} {P Q : Over S}
+    (hq : leftFibrations Q.hom) {i : P.left _⦋0⦌} {w : Q.left _⦋0⦌}
+    (h : P.hom.app (op ⦋0⦌) i = Q.hom.app (op ⦋0⦌) w)
+    (hi : IsInitial P.left i) (hw : IsInitial Q.left w) :
+    ∃ v : P ⟶ Q, covariantHEquivalences S v :=
+  exists_covariantHEquivalences_of_isInitial hq h hi hw
+
 /-- A functor `F : S ⟶ spaces` whose left fibration is equivalent to the undercategory of `s` is
 equivalent to the classifying diagram of the undercategory of `s`. -/
 private theorem areHomotopic_undercategoryDiagram {S : SSet.{u}} [S.Quasicategory] (s : S _⦋0⦌)

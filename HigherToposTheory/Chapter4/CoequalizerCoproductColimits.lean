@@ -7,7 +7,7 @@ import HigherToposTheory.Chapter4.KappaSmallColimitPreservation
 import HigherToposTheory.Chapter4.PushoutPasting
 import Mathlib.CategoryTheory.Limits.Types.Coproducts
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
-import all HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.CoproductColimits
 import all HigherToposTheory.Chapter4.InjectiveSimplexNerve
 
 /-!

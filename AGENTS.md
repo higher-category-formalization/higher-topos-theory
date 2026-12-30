@@ -1,5 +1,13 @@
 # HTT Book agent instructions
 
+Before planning or claiming, check [scope exceptions](docs/scope-decisions.csv) and live Hub decisions.
+Leave ordinary items unmarked. Record only maintainer decisions, one row per
+edition, `ref` from `docs/ledger.csv` and affected clause (`aspect`).
+Use `deferred` for postponement, `external` for an outside premise or
+`excluded` for omission. Give the reason and link the Hub decision.
+Update or remove a row when superseded. Preserve proof status and unaffected clauses.
+Follow the Hub [Book stack handoff](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/staging.md#book-stack-handoff) for dependent drafts.
+
 When adding, renaming or deleting modules, follow the [generated root workflow](README.md#generated-book-root).
 Workers build with a locally generated root and leave it out of their commits.
 Only serial integration commits the regenerated root before landing on main.

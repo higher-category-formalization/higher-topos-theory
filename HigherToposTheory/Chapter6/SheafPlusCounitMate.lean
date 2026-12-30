@@ -1327,79 +1327,94 @@ private theorem sharedLinkFiberIso_join {A B : SSet.{u}} (i : A ⟶ B) (b : B _�
       pullback.fst _ _)).right = _
   rw [sharedLinkFiberIso_fst, ← Category.assoc, simplicialOvercategoryIsoShared_homEquiv]
 
+private abbrev canonicalCommaOver {A B : SSet.{u}} (δ : A ⟶ B) (b : B _⦋0⦌) :
+    Over.mk (linkProjection (HigherToposTheory.s δ)
+      (SSet.const ((HigherToposTheory.t δ).app (op ⦋0⦌) b) : Δ[0] ⟶ _)) ⟶
+      Over.mk (linkProjection δ (SSet.const b : Δ[0] ⟶ B)) :=
+  Over.homMk (canonicalCommaToOriginal δ b) (canonicalCommaToOriginal_projection δ b)
+
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 1200000 in
-private theorem canonicalCommaToOriginal_categoricalEquivalence
-    {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] (δ : A ⟶ B) (a₀ : A _⦋0⦌) :
-    categoricalEquivalences (canonicalCommaToOriginal δ (δ.app (op ⦋0⦌) a₀)) := by
-  let b := δ.app (op ⦋0⦌) a₀
+private theorem canonicalCommaOver_pointwise
+    {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] (δ : A ⟶ B) (b : B _⦋0⦌) :
+    RightFibrationPointwiseEquivalence (canonicalCommaOver δ b) := by
   let c := (HigherToposTheory.t δ).app (op ⦋0⦌) b
   let p := linkProjection (HigherToposTheory.s δ) (SSet.const c : Δ[0] ⟶ _)
   let q := linkProjection δ (SSet.const b : Δ[0] ⟶ _)
   let f := canonicalCommaToOriginal δ b
   let hf := canonicalCommaToOriginal_projection δ b
-  let m : Over.mk p ⟶ Over.mk q := Over.homMk f hf
   have hp : rightFibrations p := rightFibrations_linkProjection _ _
   have hq : rightFibrations q := rightFibrations_linkProjection _ _
-  have hm : RightFibrationPointwiseEquivalence m := by
-    intro v
-    obtain ⟨a, rfl⟩ : ∃ a : A _⦋0⦌, SSet.const a = v := ⟨_, const_eq v⟩
-    let v : (Δ[0] : SSet.{u}) ⟶ A := SSet.const a
-    let a' := (HigherToposTheory.s δ).app (op ⦋0⦌) a
-    let s := comparisonTargetMap δ
-    have hs : s.app (op ⦋0⦌) a' = δ.app (op ⦋0⦌) a :=
-      vertex_congr (source_comp_r δ) a
-    have ht : s.app (op ⦋0⦌) c = b := vertex_congr (comparison_targetCoordinate δ) b
-    let e := sharedLinkFiberIso (HigherToposTheory.s δ) (SSet.const c : Δ[0] ⟶ _) v
-      (SSet.const_comp a (HigherToposTheory.s δ))
-    let e' := sharedLinkFiberIso δ (SSet.const b : Δ[0] ⟶ _) v (SSet.const_comp a δ)
-    let n := vertexFiberMap p q f hf v
-    let k := rightMappingSpaceMapTo s a' c hs ht
-    have hcomp : n ≫ e'.hom = e.hom ≫ k := by
-      apply (LeanFormalizations.Quasicategories.rightMappingSpaceHomEquiv
-        (pullback p v) (δ.app (op ⦋0⦌) a) b).injective
-      apply Subtype.ext
-      have h₁ := LeanFormalizations.Quasicategories.rightMappingSpaceHomEquiv_naturality
-        (δ.app (op ⦋0⦌) a) b n e'.hom
-      have h₂ := rightMappingSpaceMapTo_homEquiv s a' c hs ht e.hom
-      change _ = (LeanFormalizations.Quasicategories.rightMappingSpaceHomEquiv
-        (pullback p v) (δ.app (op ⦋0⦌) a) b (e.hom ≫ rightMappingSpaceMapTo s a' c hs ht)).val
-      refine h₁.trans (Eq.trans ?_ h₂.symm)
-      dsimp only [e, e']
-      rw [sharedLinkFiberIso_join, sharedLinkFiberIso_join]
-      change simplicialJoinBifunctor.map (n ×ₘ 𝟙 _) ≫
-        simplicialJoinBifunctor.map (pullback.fst q v ×ₘ 𝟙 _) ≫
-          linkEvaluation δ (SSet.const b) = _
-      rw [← Category.assoc, ← map_join_point_comp, show n ≫ pullback.fst q v = pullback.fst p v ≫ f from pullback.lift_fst _ _ _,
-        map_join_point_comp, Category.assoc]
-      dsimp only [f, canonicalCommaToOriginal]
-      rw [linkPostcomp_evaluation, Category.assoc]
-    have hk : IsIso (toKanHomotopyCategory.map k) := by
-      change IsIso (toKanHomotopyCategory.map
-        (LeanFormalizations.Quasicategories.rightMappingSpaceMap s a' c ≫
-          eqToHom (congrArg₂ RightMap hs ht)))
-      rw [Functor.map_comp]
-      exact IsIso.comp_isIso' (isIso_H_map_rightMappingSpace_r_mixed δ a a₀) inferInstance
-    have hn : IsIso (toKanHomotopyCategory.map n) := by
-      have he := congrArg toKanHomotopyCategory.map hcomp
-      simp only [Functor.map_comp] at he
-      have : IsIso (toKanHomotopyCategory.map n ≫ toKanHomotopyCategory.map e'.hom) :=
-        he.symm ▸ inferInstance
-      exact IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map e'.hom)
-    let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
-    let : (pullback p v).KanComplex := kanComplex_pullback_of_rightFibrations _ hp _
-    let : (pullback q v).KanComplex := kanComplex_pullback_of_rightFibrations _ hq _
-    exact (isIso_toKanHomotopyCategory_map_iff_of_kan n).1 hn
+  intro v
+  obtain ⟨a, rfl⟩ : ∃ a : A _⦋0⦌, SSet.const a = v := ⟨_, const_eq v⟩
+  let v : (Δ[0] : SSet.{u}) ⟶ A := SSet.const a
+  let a' := (HigherToposTheory.s δ).app (op ⦋0⦌) a
+  let s := comparisonTargetMap δ
+  have hs : s.app (op ⦋0⦌) a' = δ.app (op ⦋0⦌) a :=
+    vertex_congr (source_comp_r δ) a
+  have ht : s.app (op ⦋0⦌) c = b := vertex_congr (comparison_targetCoordinate δ) b
+  let e := sharedLinkFiberIso (HigherToposTheory.s δ) (SSet.const c : Δ[0] ⟶ _) v
+    (SSet.const_comp a (HigherToposTheory.s δ))
+  let e' := sharedLinkFiberIso δ (SSet.const b : Δ[0] ⟶ _) v (SSet.const_comp a δ)
+  let n := vertexFiberMap p q f hf v
+  let k := rightMappingSpaceMapTo s a' c hs ht
+  have hcomp : n ≫ e'.hom = e.hom ≫ k := by
+    apply (LeanFormalizations.Quasicategories.rightMappingSpaceHomEquiv
+      (pullback p v) (δ.app (op ⦋0⦌) a) b).injective
+    apply Subtype.ext
+    have h₁ := LeanFormalizations.Quasicategories.rightMappingSpaceHomEquiv_naturality
+      (δ.app (op ⦋0⦌) a) b n e'.hom
+    have h₂ := rightMappingSpaceMapTo_homEquiv s a' c hs ht e.hom
+    change _ = (LeanFormalizations.Quasicategories.rightMappingSpaceHomEquiv
+      (pullback p v) (δ.app (op ⦋0⦌) a) b (e.hom ≫ rightMappingSpaceMapTo s a' c hs ht)).val
+    refine h₁.trans (Eq.trans ?_ h₂.symm)
+    dsimp only [e, e']
+    rw [sharedLinkFiberIso_join, sharedLinkFiberIso_join]
+    change simplicialJoinBifunctor.map (n ×ₘ 𝟙 _) ≫
+      simplicialJoinBifunctor.map (pullback.fst q v ×ₘ 𝟙 _) ≫
+        linkEvaluation δ (SSet.const b) = _
+    rw [← Category.assoc, ← map_join_point_comp, show n ≫ pullback.fst q v = pullback.fst p v ≫ f from pullback.lift_fst _ _ _,
+      map_join_point_comp, Category.assoc]
+    dsimp only [f, canonicalCommaToOriginal]
+    rw [linkPostcomp_evaluation, Category.assoc]
+  have hk : IsIso (toKanHomotopyCategory.map k) := by
+    change IsIso (toKanHomotopyCategory.map
+      (LeanFormalizations.Quasicategories.rightMappingSpaceMap s a' c ≫
+        eqToHom (congrArg₂ RightMap hs ht)))
+    rw [Functor.map_comp]
+    exact IsIso.comp_isIso' (isIso_H_map_rightMappingSpace_r_mixed δ a b) inferInstance
+  have hn : IsIso (toKanHomotopyCategory.map n) := by
+    have he := congrArg toKanHomotopyCategory.map hcomp
+    simp only [Functor.map_comp] at he
+    have : IsIso (toKanHomotopyCategory.map n ≫ toKanHomotopyCategory.map e'.hom) :=
+      he.symm ▸ inferInstance
+    exact IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map e'.hom)
+  let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  let : (pullback p v).KanComplex := kanComplex_pullback_of_rightFibrations _ hp _
+  let : (pullback q v).KanComplex := kanComplex_pullback_of_rightFibrations _ hq _
+  exact (isIso_toKanHomotopyCategory_map_iff_of_kan n).1 hn
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem canonicalCommaToOriginal_categoricalEquivalence
+    {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] (δ : A ⟶ B) (b : B _⦋0⦌) :
+    categoricalEquivalences (canonicalCommaToOriginal δ b) := by
+  let p := linkProjection (HigherToposTheory.s δ)
+    (SSet.const ((HigherToposTheory.t δ).app (op ⦋0⦌) b) : Δ[0] ⟶ _)
+  let q := linkProjection δ (SSet.const b : Δ[0] ⟶ B)
+  let m : Over.mk p ⟶ Over.mk q := canonicalCommaOver δ b
+  have hp : rightFibrations p := rightFibrations_linkProjection _ _
+  have hq : rightFibrations q := rightFibrations_linkProjection _ _
   let c₀ := constantOver m
   let s₀ := mapToSource m
   let t₀ := mapToTarget m
   have hs₀ := categoricalEquivalence_of_rlp_monomorphisms (pathToSource_rlp_monos m hq)
-  have ht₀ := categoricalEquivalence_of_rlp_monomorphisms (pathToTarget_rlp_monos m hp hq hm)
-  have hcs : c₀.left ≫ s₀.left = 𝟙 _ := congrArg (fun g : Over.mk p ⟶ Over.mk p ↦ g.left) (constantOver_comp_toSource m)
-  have hct : c₀.left ≫ t₀.left = f := congrArg (fun g : Over.mk p ⟶ Over.mk q ↦ g.left) (constantOver_comp_toTarget m)
+  have ht₀ := categoricalEquivalence_of_rlp_monomorphisms (pathToTarget_rlp_monos m hp hq (canonicalCommaOver_pointwise δ b))
+  have hcs : c₀.left ≫ s₀.left = 𝟙 _ :=
+    congrArg (fun g : Over.mk p ⟶ Over.mk p ↦ g.left) (constantOver_comp_toSource m)
+  have hct : c₀.left ≫ t₀.left = canonicalCommaToOriginal δ b :=
+    congrArg (fun g : Over.mk p ⟶ Over.mk q ↦ g.left) (constantOver_comp_toTarget m)
   have hc₀ : categoricalEquivalences c₀.left :=
     categoricalEquivalences.of_postcomp _ _ hs₀ (hcs.symm ▸ categoricalEquivalences.id_mem _)
-  change categoricalEquivalences f
   rw [← hct]
   exact categoricalEquivalences.comp_mem _ _ hc₀ ht₀
 
@@ -1422,7 +1437,7 @@ private theorem canonicalIdentityPoint_isCofinal {C : SSet.{u}} [C.Quasicategory
   have hm : categoricalEquivalences m := by
     change categoricalEquivalences (canonicalCommaToOriginal (δπ J) (maximalOpaqueVertex J x))
     rw [← projectionIndex_identityVertex]
-    exact canonicalCommaToOriginal_categoricalEquivalence δ (originalIdentityVertex J x)
+    exact canonicalCommaToOriginal_categoricalEquivalence δ (δ.app (op ⦋0⦌) (originalIdentityVertex J x))
   apply (isCofinal_comp_iff_of_isCategoricalEquivalence (canonicalIdentityPoint J x)
     ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences m).2 hm)).1
   rw [canonicalIdentityPoint_toOriginal]

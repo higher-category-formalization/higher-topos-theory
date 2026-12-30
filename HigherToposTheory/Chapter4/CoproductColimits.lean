@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter4.Idempotents
 
 import HigherToposTheory.Chapter1.SimplicialJoinAssociativity
 import HigherToposTheory.Chapter2.StrongInitiality
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import LeanFormalizations.Quasicategories.FibrationDuality
 import LeanFormalizations.Quasicategories.OvercategoryOpposite
 
@@ -65,6 +66,12 @@ namespace HigherToposTheory
 
 noncomputable section
 
+/-- Every vertex of the target of a trivial Kan fibration has a preimage. -/
+theorem trivialKanFibrations_surjective_zero {X Y : SSet.{u}} {f : X ⟶ Y}
+    (hf : trivialKanFibrations f) (y : Y _⦋0⦌) :
+    ∃ x : X _⦋0⦌, f.app (op ⦋0⦌) x = y :=
+  trivialKanFibrations_surjective_app hf (op ⦋0⦌) y
+
 /-! ### Private undercategory, initiality, and opposite-duality infrastructure -/
 
 private theorem trivialKanFibrations_arrow_iso {X₁ Y₁ X₂ Y₂ : SSet.{u}}
@@ -79,19 +86,6 @@ private theorem trivialKanFibrations_arrow_iso {X₁ Y₁ X₂ Y₂ : SSet.{u}}
   have h2 : trivialKanFibrations eY.hom :=
     MorphismProperty.of_isIso (P := trivialKanFibrations) eY.hom
   exact trivialKanFibrations.comp_mem _ _ h1 (trivialKanFibrations.comp_mem _ _ hf h2)
-
-private theorem trivialKanFibrations_surjective_zero {X Y : SSet.{u}} {f : X ⟶ Y}
-    (hf : trivialKanFibrations f) (y : Y _⦋0⦌) :
-    ∃ x : X _⦋0⦌, f.app (op ⦋0⦌) x = y := by
-  have : HasLiftingProperty (boundary 0).ι f := (trivialKanFibrations_iff f).1 hf 0
-  let iBot : CategoryTheory.Limits.IsInitial
-      ((boundary 0 : SSet.Subcomplex (Δ[0] : SSet.{u})) : SSet.{u}) :=
-    Subcomplex.isInitialBot.ofIso (Subcomplex.eqToIso boundary_zero.symm)
-  let top : (boundary 0 : SSet.{u}) ⟶ X := iBot.to X
-  let bot : (Δ[0] : SSet.{u}) ⟶ Y := SSet.yonedaEquiv.symm y
-  have hsq : CommSq top (boundary 0).ι f bot := ⟨iBot.hom_ext _ _⟩
-  refine ⟨SSet.yonedaEquiv hsq.lift, ?_⟩
-  rw [← SSet.yonedaEquiv_comp, hsq.fac_right, Equiv.apply_symm_apply]
 
 private theorem isInitial_iff_of_trivialKanFibrations_aux {X Y : SSet.{u}} {f : X ⟶ Y}
     (hf : trivialKanFibrations f) (x : X _⦋0⦌) :

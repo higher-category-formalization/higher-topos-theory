@@ -2,8 +2,10 @@ module
 
 public import HigherToposTheory.Chapter5.AccessibleFunctorSmallGeneration
 public import HigherToposTheory.Chapter5.AccessibleCoproducts
+public import HigherToposTheory.Chapter5.AccessiblePresheafLocalization
 public import HigherToposTheory.Chapter6.SlicePresentability
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
+import HigherToposTheory.Chapter5.AccessibleQuasicategoryComparison
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter6.AccessibleDiagramCategories
 import HigherToposTheory.Chapter6.CompactObjectsEssentiallySmall
@@ -26,9 +28,10 @@ the functor quasicategory `Fun(K, C)` is accessible.
 [HTT Proposition 5.5.3.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=485)
 (printed p. 467): if moreover `C` is presentable, then so is `Fun(K, C)`.
 
-Accessibility and presentability are the Book's notions `IsKappaAccessibleQuasicategory`,
-`IsAccessibleQuasicategory` and `IsPresentableQuasicategory` (HTT Definition 5.5.0.1) at
-smallness universe `u`, for quasicategories in `SSet.{u + 1}`.
+The explicit-rank accessibility proof works at smallness universe `u` for quasicategories in
+`SSet.{u + 1}`. Presentability holds in `SSet.{max (u + 1) w}` at the same smallness universe
+`u`, by ambient accessibility and pointwise colimits. The Ind-presentation form uses
+`IsIndPresentableQuasicategory` (HTT Definitions 5.4.2.1 and 5.5.0.1).
 
 The proof follows HTT. Choose a regular cardinal `τ` sharply above the rank `κ` of `C` such
 that `K` is `τ`-small. Then `C` is `τ`-accessible (HTT Proposition 5.4.2.9). The full
@@ -41,7 +44,9 @@ of the `τ`-filtered comma `Fun(K, C^τ)_{/F}` (HTT Lemma 5.4.4.2, applied in
 
 * `IsKappaAccessibleQuasicategory.exists_functorQuasicategory`
 * `IsAccessibleQuasicategory.functorQuasicategory`
-* `IsPresentableQuasicategory.functorQuasicategory`
+* `IsPresentableQuasicategory.functorQuasicategoryInAmbient` and its one-step specialization
+  `IsPresentableQuasicategory.functorQuasicategory`
+* `IsIndPresentableQuasicategory.functorQuasicategory`
 * `IsIndAccessible.functorQuasicategory` and `IsIndAccessible.functorQuasicategory_admitsSmallColimits`:
   the same statements for the literal `Ind_κ`-presentation form of HTT Definition 5.4.2.1.
 -/
@@ -53,7 +58,7 @@ open LeanFormalizations.Quasicategories (functionSpaceDiagramPoint IsKappaSmall
   exists_edge_of_homotopyCategory_hom)
 open scoped Simplicial
 
-universe u
+universe u w
 
 namespace HigherToposTheory
 
@@ -216,14 +221,32 @@ theorem _root_.HigherToposTheory.IsAccessibleQuasicategory.functorQuasicategory
 
 /-- **HTT Proposition 5.5.3.6.** If `C` is a presentable quasicategory and `K` is a small
 simplicial set, then the functor quasicategory `Fun(K, C)` is presentable. -/
+theorem _root_.HigherToposTheory.IsPresentableQuasicategory.functorQuasicategoryInAmbient
+    {K C : SSet.{max (u + 1) w}} [FunctorToTypes.Small.{u} K]
+    (hC : IsPresentableQuasicategory.{u, max (u + 1) w} C) :
+    IsPresentableQuasicategory.{u, max (u + 1) w} ((ihom K).obj C) := by
+  obtain ⟨-, κ, hκ⟩ := hC.1
+  let : C.Quasicategory := hκ.1.quasicategory
+  exact ⟨isAccessibleQuasicategory_ihom.{u, w} hC.1, fun p ↦
+    exists_colimitDiagram_functorSimplicialSet p fun s ↦ hC.2 (p ≫ evalAtVertex s C)⟩
+
+/-- **HTT Proposition 5.5.3.6** in the ambient universe `u + 1`. -/
 theorem _root_.HigherToposTheory.IsPresentableQuasicategory.functorQuasicategory
     {K C : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
     (hC : IsPresentableQuasicategory.{u, u + 1} C) :
-    IsPresentableQuasicategory.{u, u + 1} ((ihom K).obj C) := by
-  obtain ⟨-, κ, hκ⟩ := hC.1
-  let : C.Quasicategory := hκ.1.quasicategory
-  exact ⟨hC.1.functorQuasicategory, fun {_} _ p ↦
-    exists_colimitDiagram_functorSimplicialSet p fun s ↦ hC.2 (p ≫ evalAtVertex s C)⟩
+    IsPresentableQuasicategory.{u, u + 1} ((ihom K).obj C) :=
+  hC.functorQuasicategoryInAmbient.{u, u}
+
+/-- **HTT Proposition 5.5.3.6** in the Ind-presentation form of presentability, with the same
+smallness bound `u` for the original shape `K` and for presentability. -/
+theorem _root_.HigherToposTheory.IsIndPresentableQuasicategory.functorQuasicategory
+    {K C : SSet.{max (u + 1) w}} [FunctorToTypes.Small.{u} K] [C.Quasicategory]
+    (hC : IsIndPresentableQuasicategory.{u, w} C) :
+    IsIndPresentableQuasicategory.{u, w} ((ihom K).obj C) := by
+  let : ((ihom K).obj C).Quasicategory := functorSimplicialSet_quasicategory K C
+  have h := (isPresentableQuasicategory_iff_isIndPresentableQuasicategory.{u, w} C).2 hC
+  exact (isPresentableQuasicategory_iff_isIndPresentableQuasicategory.{u, w} _).1
+    (h.functorQuasicategoryInAmbient.{u, w})
 
 /-- **HTT Proposition 5.4.4.3** for accessibility in the literal sense of HTT Definition 5.4.2.1:
 if `C ≃ Ind_κ(C₀)` for a small quasicategory `C₀` and `K` is small, then `Fun(K, C)` is again

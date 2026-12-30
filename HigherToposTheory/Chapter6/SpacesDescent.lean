@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter6.SpacesUniversalColimits
 public import HigherToposTheory.Chapter6.SpacesArrowPushouts
+public import HigherToposTheory.Chapter6.SpacesDescent.StrictTriangleOverEdge
 
 /-!
 # Descent for spaces
