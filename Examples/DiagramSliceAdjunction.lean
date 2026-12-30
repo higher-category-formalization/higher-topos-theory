@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter5.DiagramSliceAdjunctionResult
 import HigherToposTheory.Chapter5.DiagramSliceConeComparison
+import HigherToposTheory.Chapter5.FatDiagramSliceAdjunction
 import all HigherToposTheory.Chapter1.OppositeEdgeHomotopies
 import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
 import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
@@ -353,6 +354,21 @@ example : ∃ (d : MixedDiagram identityUnit supplied) (t : Postcomposition supp
   obtain ⟨B, hB⟩ := (chosenLimits d.mate).exists_pullbackAlong pullbacks_walkIso
   refine ⟨d, t, B, ?_, d.isAssociatedLeft_postcomposition t, d.isAssociatedRight_pullback B pullbacks_walkIso⟩
   rw [hB]
+  exact chosenLimits_apex_nonconstant d.mate
+
+/-- The adjunction on fat slices for the same nonconstant diagrams. The pullback
+is computed at the nonconstant apex edge of the specified limiting cones. -/
+example : ∃ (d : MixedDiagram identityUnit supplied) (t : FatPostcomposition supplied)
+    (B : FatPullbackAlong d.mate.transformation),
+    label 0 ≫ B.thin.limits.apexEdge ≠ label 1 ≫ B.thin.limits.apexEdge ∧
+    IsQuasicategoryLeftAdjoint (fatOvercategoryPostcomp firstDiagram (𝟙 W) ≫ t.functor)
+      (fatOvercategoryPostcomp secondDiagram (𝟙 W) ≫ B.functor) := by
+  obtain ⟨d⟩ := exists_mixedDiagram identityUnit identityUnit_isUnit supplied
+  obtain ⟨t⟩ := exists_fatPostcomposition supplied
+  obtain ⟨B', hB'⟩ := (chosenLimits d.mate).exists_pullbackAlong pullbacks_walkIso
+  obtain ⟨B, rfl⟩ := B'.exists_fatPullbackAlong
+  refine ⟨d, t, B, ?_, d.isLeftAdjoint_fatPostcomposition t B pullbacks_walkIso⟩
+  rw [hB']
   exact chosenLimits_apex_nonconstant d.mate
 
 /-- Fat cone restriction along the original shape and the apex gives
