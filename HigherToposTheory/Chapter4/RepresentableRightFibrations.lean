@@ -158,6 +158,150 @@ def rightFibrationSliceComparison [X.Quasicategory] [C.Quasicategory]
     (rightFibrationSlicePostcompFiberMap p x d)) ≫
     KanHomotopyCategory.classOf (rightFibrationSliceFiberMap p x d)
 
+private theorem projection_transport_cone {X : SSet.{u}} {a b : (Δ[0] : SSet.{u}) ⟶ X}
+    (h : a = b) :
+    eqToHom (congrArg leftJoinExtensions h) ≫ leftJoinExtensionsProjection b =
+      leftJoinExtensionsProjection a := by
+  subst b
+  simp
+
+private theorem postcompose_transport_cone {X Y : SSet.{u}} {a b : (Δ[0] : SSet.{u}) ⟶ X}
+    (h : a = b) (p : X ⟶ Y) :
+    eqToHom (congrArg leftJoinExtensions h) ≫ leftJoinExtensionsPostcomp b p =
+      leftJoinExtensionsPostcomp a p ≫
+        eqToHom (congrArg leftJoinExtensions (congrArg (· ≫ p) h)) := by
+  subst b
+  simp
+
+private theorem postcompose_cone_equal_base {X B : SSet.{u}} (a : (Δ[0] : SSet.{u}) ⟶ X)
+    {p q : X ⟶ B} (h : p = q) {b : (Δ[0] : SSet.{u}) ⟶ B} (w : a ≫ p = b) :
+    leftJoinExtensionsPostcomp a q ≫
+        eqToHom (congrArg leftJoinExtensions ((congrArg (a ≫ ·) h.symm).trans w)) =
+      leftJoinExtensionsPostcomp a p ≫ eqToHom (congrArg leftJoinExtensions w) := by
+  subst q
+  rfl
+
+private theorem vertexFiberMap_congr_cone {X Y B : SSet.{u}} {p : X ⟶ B} {q : Y ⟶ B}
+    {f g : X ⟶ Y} (hf : f ≫ q = p) (hg : g ≫ q = p) (h : f = g)
+    (probe : (Δ[0] : SSet.{u}) ⟶ B) :
+    vertexFiberMap p q f hf probe = vertexFiberMap p q g hg probe := by
+  subst g
+  rfl
+
+private abbrev basePointFiberToKan {B : SSet.{u}} [B.Quasicategory]
+    (d : B _⦋0⦌) (a : (Δ[0] : SSet.{u}) ⟶ B) : KanHomotopyCategory.{u} :=
+  let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  ⟨pullback (leftJoinExtensionsProjection a) (SSet.const d : (Δ[0] : SSet.{u}) ⟶ B),
+    kanComplex_pullback_of_rightFibrations _ (rightFibrations_leftJoinExtensionsProjection _) _⟩
+
+private theorem classOf_transport_cone_fibre {B : SSet.{u}} [B.Quasicategory]
+    {a b : (Δ[0] : SSet.{u}) ⟶ B} (h : a = b) (d : B _⦋0⦌) :
+    KanHomotopyCategory.classOf (X := basePointFiberToKan d a) (Y := basePointFiberToKan d b)
+      (vertexFiberMap _ _ (eqToHom (congrArg leftJoinExtensions h)) (projection_transport_cone h)
+        (SSet.const d)) = eqToHom (congrArg (basePointFiberToKan d) h) := by
+  subst b
+  simpa only [eqToHom_refl, vertexFiberMap_id] using
+    (KanHomotopyCategory.classOf_id (basePointFiberToKan d a))
+
+/-- Compare the strict base mapping spaces when the two chosen vertices
+have the same image as point maps. -/
+def rightFibrationBaseSliceToKanIsoOfEq {X Y B : SSet.{u}} [B.Quasicategory]
+    (p : X ⟶ B) (q : Y ⟶ B) (x : X _⦋0⦌) (y : Y _⦋0⦌) (d : B _⦋0⦌)
+    (h : (SSet.const (X := Δ[0]) x) ≫ p = (SSet.const (X := Δ[0]) y) ≫ q) :
+    rightFibrationBaseSliceToKan p x d ≅ rightFibrationBaseSliceToKan q y d :=
+  eqToIso (congrArg (basePointFiberToKan d) h)
+
+set_option maxHeartbeats 650000 in
+/-- The actual Kan comparison from base maps to values commutes with a map
+of right fibrations over the same base. Its base isomorphism is induced by
+the equality of the image points. -/
+theorem rightFibrationSliceComparison_naturality
+    {X Y B : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] [B.Quasicategory]
+    (p : X ⟶ B) (q : Y ⟶ B) (hp : rightFibrations p) (hq : rightFibrations q)
+    (f : X ⟶ Y) (hf : f ≫ q = p) (x : X _⦋0⦌) (d : B _⦋0⦌) :
+    let y := f.app (op ⦋0⦌) x
+    let a : (Δ[0] : SSet.{u}) ⟶ X := SSet.const x
+    let b : (Δ[0] : SSet.{u}) ⟶ Y := SSet.const y
+    let h : a ≫ p = b ≫ q :=
+      (congrArg (a ≫ ·) hf.symm).trans
+        ((Category.assoc a f q).symm.trans (congrArg (· ≫ q) (SSet.const_comp x f)))
+    rightFibrationSliceComparison p hp x d ≫
+        KanHomotopyCategory.classOf (X := rightFibrationFiberToKan p hp d)
+          (Y := rightFibrationFiberToKan q hq d) (vertexFiberMap p q f hf (SSet.const d)) =
+      (rightFibrationBaseSliceToKanIsoOfEq p q x y d h).hom ≫ rightFibrationSliceComparison q hq y d := by
+  intro y a b h
+  let hF : a ≫ f = b := SSet.const_comp x f
+  let M := leftJoinExtensionsPostcomp a f ≫ eqToHom (congrArg leftJoinExtensions hF)
+  let px := leftJoinExtensionsProjection a
+  let qy := leftJoinExtensionsProjection b
+  have hM : M ≫ qy = px ≫ f := by
+    change (leftJoinExtensionsPostcomp a f ≫ eqToHom (congrArg leftJoinExtensions hF)) ≫
+      leftJoinExtensionsProjection b = leftJoinExtensionsProjection a ≫ f
+    rw [Category.assoc, projection_transport_cone hF]
+    exact leftJoinExtensionsPostcomp_projection _ _
+  have hMB : M ≫ (qy ≫ q) = px ≫ p := by
+    rw [← Category.assoc, hM, Category.assoc, hf]
+  let i := eqToHom (congrArg leftJoinExtensions h)
+  let probe : (Δ[0] : SSet.{u}) ⟶ B := SSet.const d
+  let m := vertexFiberMap (px ≫ p) (qy ≫ q) M hMB probe
+  let n := vertexFiberMap p q f hf probe
+  let j := vertexFiberMap _ _ i (projection_transport_cone h) probe
+  let A := rightFibrationSliceToKan p hp x d
+  let D := rightFibrationSliceToKan q hq y d
+  let l := rightFibrationSlicePostcompFiberMap p x d
+  let r := rightFibrationSliceFiberMap p x d
+  let l' := rightFibrationSlicePostcompFiberMap q y d
+  let r' := rightFibrationSliceFiberMap q y d
+  have hLeft : leftJoinExtensionsPostcomp a p ≫ i = M ≫ leftJoinExtensionsPostcomp b q := by
+    dsimp only [M, i]
+    rw [Category.assoc, postcompose_transport_cone hF q, ← Category.assoc]
+    have he : leftJoinExtensionsPostcomp a f ≫ leftJoinExtensionsPostcomp (a ≫ f) q =
+        leftJoinExtensionsPostcomp a (f ≫ q) := rfl
+    rw [he]
+    exact postcompose_cone_equal_base a hf
+      ((Category.assoc a f q).symm.trans (congrArg (· ≫ q) hF))
+  have hl : l ≫ j = m ≫ l' := by
+    change vertexFiberMap (px ≫ p) _ (leftJoinExtensionsPostcomp a p)
+        (leftJoinExtensionsPostcomp_projection _ _) probe ≫
+      vertexFiberMap _ _ i (projection_transport_cone h) probe =
+      vertexFiberMap (px ≫ p) (qy ≫ q) M hMB probe ≫
+        vertexFiberMap (qy ≫ q) _ (leftJoinExtensionsPostcomp b q)
+          (leftJoinExtensionsPostcomp_projection _ _) probe
+    rw [vertexFiberMap_comp, vertexFiberMap_comp]
+    exact vertexFiberMap_congr_cone _ _ hLeft probe
+  have hr : r ≫ n = m ≫ r' := by
+    change vertexFiberMap (px ≫ p) p px rfl probe ≫ vertexFiberMap p q f hf probe =
+      vertexFiberMap (px ≫ p) (qy ≫ q) M hMB probe ≫ vertexFiberMap (qy ≫ q) q qy rfl probe
+    rw [vertexFiberMap_comp, vertexFiberMap_comp]
+    exact vertexFiberMap_congr_cone _ _ hM.symm probe
+  let kl := KanHomotopyCategory.classOf (X := A) (Y := rightFibrationBaseSliceToKan p x d) l
+  let kl' := KanHomotopyCategory.classOf (X := D) (Y := rightFibrationBaseSliceToKan q y d) l'
+  let kr := KanHomotopyCategory.classOf (X := A) (Y := rightFibrationFiberToKan p hp d) r
+  let kr' := KanHomotopyCategory.classOf (X := D) (Y := rightFibrationFiberToKan q hq d) r'
+  let km := KanHomotopyCategory.classOf (X := A) (Y := D) m
+  let kn := KanHomotopyCategory.classOf (X := rightFibrationFiberToKan p hp d)
+    (Y := rightFibrationFiberToKan q hq d) n
+  let kj := KanHomotopyCategory.classOf (X := rightFibrationBaseSliceToKan p x d)
+    (Y := rightFibrationBaseSliceToKan q y d) j
+  have hkl : kl ≫ kj = km ≫ kl' :=
+    congrArg (fun z ↦ KanHomotopyCategory.classOf (X := A)
+      (Y := rightFibrationBaseSliceToKan q y d) z) hl
+  have hkr : kr ≫ kn = km ≫ kr' :=
+    congrArg (fun z ↦ KanHomotopyCategory.classOf (X := A)
+      (Y := rightFibrationFiberToKan q hq d) z) hr
+  let : IsIso kl := isIso_rightFibrationSlicePostcompFiberClass p hp x d
+  let : IsIso kl' := isIso_rightFibrationSlicePostcompFiberClass q hq y d
+  let E := rightFibrationBaseSliceToKanIsoOfEq p q x y d h
+  have hE : E.hom = kj := (classOf_transport_cone_fibre h d).symm
+  change (inv kl ≫ kr) ≫ kn = E.hom ≫ inv kl' ≫ kr'
+  rw [hE]
+  apply (cancel_epi kl).1
+  calc
+    kl ≫ (inv kl ≫ kr) ≫ kn = kr ≫ kn := by simp
+    _ = km ≫ kr' := hkr
+    _ = kl ≫ kj ≫ inv kl' ≫ kr' := by rw [← Category.assoc kl, hkl]; simp
+
+
 /-- The comparison on the actual Kan fibers is invertible everywhere exactly
 when the original vertex is final. -/
 theorem isFinal_iff_isIso_rightFibrationSliceComparison [X.Quasicategory] [C.Quasicategory]
