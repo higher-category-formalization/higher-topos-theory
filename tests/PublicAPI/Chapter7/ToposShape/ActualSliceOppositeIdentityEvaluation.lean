@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.classifierCoefficientOppositeMap_identity
+#check HigherToposTheory.ToposShape.actualSliceClassifierFactor_rawIdentity
+#check HigherToposTheory.ToposShape.categoricalEquivalences_actualSliceClassifierFactor_identity_evaluations

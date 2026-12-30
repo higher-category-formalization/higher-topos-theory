@@ -6,6 +6,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Dimension
 public import Mathlib.SetTheory.Cardinal.HasCardinalLT
 import HigherToposTheory.Chapter3.CountableKanGenerators
 import HigherToposTheory.Chapter4.Necklaces
+import HigherToposTheory.Chapter4.SubcomplexNatFiltration
 import Mathlib.AlgebraicTopology.SimplicialSet.NerveNondegenerate
 
 /-!
@@ -220,25 +221,9 @@ private theorem innerAnodyneExtensions_natFiltration_succ (n : ℕ) :
 /-! ### The spine inclusion -/
 
 /-- The inclusion of the spine `L ⊆ N(ℤ≥0)` is inner anodyne. -/
-theorem innerAnodyneExtensions_natSpine_ι : innerAnodyneExtensions natSpine.{u}.ι := by
-  let U := natFiltration.{u}
-  let tc : innerAnodyneExtensions.TransfiniteCompositionOfShape ℕ
-      (Subcomplex.homOfLE (le_iSup U 0)) :=
-    { F := U.monotone.functor ⋙ Subcomplex.toSSetFunctor
-      isoBot := Iso.refl _
-      incl := _
-      isColimit := isColimitOfPreserves Subcomplex.toSSetFunctor
-        (CompleteLattice.colimitCocone U.monotone.functor).isColimit
-      map_mem n _ := innerAnodyneExtensions_natFiltration_succ n }
-  have key (S S' : (nerve (ULift.{u} ℕ)).Subcomplex) (h : S ≤ S') (hS : S = natSpine)
-      (hS' : S' = ⊤) (hW : innerAnodyneExtensions (Subcomplex.homOfLE h)) :
-      innerAnodyneExtensions natSpine.{u}.ι := by
-    subst hS hS'
-    rw [← Subcomplex.homOfLE_ι h]
-    have : IsIso (⊤ : (nerve (ULift.{u} ℕ)).Subcomplex).ι := (Subcomplex.topIso _).isIso_hom
-    exact MorphismProperty.comp_mem _ _ _ hW (MorphismProperty.of_isIso _ _)
-  exact key _ _ _ natFiltration_zero iSup_natFiltration
-    (innerAnodyneExtensions.transfiniteCompositionsOfShape_le ℕ _ tc.mem)
+theorem innerAnodyneExtensions_natSpine_ι : innerAnodyneExtensions natSpine.{u}.ι :=
+  Subcomplex.ι_mem_of_iSup_eq_top innerAnodyneExtensions natFiltration.{u}
+    innerAnodyneExtensions_natFiltration_succ natFiltration_zero iSup_natFiltration
 
 /-- The inclusion of the spine `L ⊆ N(ℤ≥0)` is a categorical equivalence. -/
 theorem isCategoricalEquivalence_natSpine_ι :

@@ -11,7 +11,8 @@ import HigherToposTheory.Chapter4.NatSpineCofinality
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import all HigherToposTheory.Chapter4.KappaSmallColimits
 import all HigherToposTheory.Chapter4.FiniteColimits
-import all HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 import all HigherToposTheory.Chapter4.DiagramDecompositionExtension
 import HigherToposTheory.Chapter4.DiagramDecompositionRetraction
 import all HigherToposTheory.Chapter6.ColimitTransformations
@@ -547,7 +548,8 @@ private theorem descendsAt_discreteNerve {X : SSet.{u}} [X.Quasicategory]
       ((isInitial_iff_of_trivialKanFibrations htrivP cQ).1 hcQInit)
   have hpBarEq : pBar = simplicialJoinBifunctor.map
       (DiagramDecomposition.prefixInclusion (spanDiagram hpo) ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ qBar := by
-    dsimp only [pBar, cP]; rw [simplicialUndercategoryVertexEquiv_change, Category.comp_id]; rfl
+    dsimp only [pBar, cP]
+    rw [simplicialUndercategoryVertexEquiv_change, Category.comp_id]
   have hsBarEq : sBar = simplicialJoinBifunctor.map
       (spanHornInclusion hpo ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ qBar := by
     have h1 := congrArg (fun v ↦ (simplicialUndercategoryVertexEquiv _ v).val) hcQ
@@ -743,7 +745,8 @@ private theorem descendsAt_of_isPushout {X : SSet.{u}} [X.Quasicategory]
   let qBar := (simplicialUndercategoryVertexEquiv q cQ).val
   have hpBarEq : pBar = simplicialJoinBifunctor.map
       (DiagramDecomposition.prefixInclusion F ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ qBar := by
-    dsimp only [pBar, cP]; rw [simplicialUndercategoryVertexEquiv_change, Category.comp_id]; rfl
+    dsimp only [pBar, cP]
+    rw [simplicialUndercategoryVertexEquiv_change, Category.comp_id]
   have hsBarEq : sBar = simplicialJoinBifunctor.map
       (spanHornInclusion h ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ qBar := by
     have h1 := congrArg (fun v ↦ (simplicialUndercategoryVertexEquiv _ v).val) hcQ
@@ -873,7 +876,6 @@ private theorem descendsAt_sigma {X : SSet.{u}} [X.Quasicategory]
         ((coproductColimitLeftMap P qBar hq).app (op ⦋0⦌) cBar)).val =
         simplicialJoinBifunctor.map (inl ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ v := by
       rw [coproductColimitLeftMap, simplicialUndercategoryVertexEquiv_change, Category.comp_id]
-      rfl
     rw [hcBar, Equiv.apply_symm_apply] at h1
     exact h1.symm
   let ψ : simplicialRightCone (nerve (Discrete A)) ⟶ E :=
@@ -1170,7 +1172,7 @@ private theorem descendsAt_of_small {X : SSet.{u}} [X.Quasicategory]
       (DiagramDecomposition.prefixInclusion F ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ qBar := by
     dsimp only [pBar, b]
     rw [DiagramDecomposition.prefixUndercategoryRestriction,
-      simplicialUndercategoryVertexEquiv_change, Category.comp_id]; rfl
+      simplicialUndercategoryVertexEquiv_change, Category.comp_id]
   have hcBarEq : cBar = simplicialJoinBifunctor.map
       ((natSpine.ι ≫ DiagramDecomposition.nerveInclusion F) ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ qBar := by
     have h1 := congrArg (fun u ↦ (simplicialUndercategoryVertexEquiv (natSpine.ι ≫ s) u).val) hdSpine

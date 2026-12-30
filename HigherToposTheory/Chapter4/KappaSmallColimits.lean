@@ -3,8 +3,8 @@ module
 public import HigherToposTheory.Chapter4.CoproductColimits
 public import HigherToposTheory.Chapter4.FiniteColimits
 public import HigherToposTheory.Chapter5.KappaClosed
-import all HigherToposTheory.Chapter4.CoproductColimits
-import all HigherToposTheory.Chapter4.FiniteColimits
+import HigherToposTheory.Chapter4.RelativeColimits
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 import LeanFormalizations.Quasicategories.CardinalSmallness
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 

@@ -1,0 +1,67 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name :=
+  [ ``HigherToposTheory.EtaleBaseChangeComparison.maxInterval
+  , ``HigherToposTheory.EtaleBaseChangeComparison.minInterval
+  , ``HigherToposTheory.EtaleBaseChangeComparison.constArrowFunctor
+  , ``HigherToposTheory.EtaleBaseChangeComparison.arrowTargetDeformation
+  , ``HigherToposTheory.EtaleBaseChangeComparison.arrowSourceDeformation
+  , ``HigherToposTheory.EtaleBaseChangeComparison.arrowSubcategory
+  , ``HigherToposTheory.EtaleBaseChangeComparison.sourceEval
+  , ``HigherToposTheory.EtaleBaseChangeComparison.targetEval
+  , ``HigherToposTheory.EtaleBaseChangeComparison.ContainsIdentities
+  , ``HigherToposTheory.EtaleBaseChangeComparison.identityArrowEmbedding
+  , ``HigherToposTheory.EtaleBaseChangeComparison.restrictedTargetDeformation
+  , ``HigherToposTheory.EtaleBaseChangeComparison.restrictedSourceDeformation
+  , ``HigherToposTheory.EtaleBaseChangeComparison.targetDeformationUnit
+  , ``HigherToposTheory.EtaleBaseChangeComparison.sourceDeformationCounit
+  , ``HigherToposTheory.EtaleBaseChangeComparison.targetDeformationUnit_component_source
+  , ``HigherToposTheory.EtaleBaseChangeComparison.targetDeformationUnit_component_target
+  , ``HigherToposTheory.EtaleBaseChangeComparison.printedSourceComparisonEdge
+  , ``HigherToposTheory.EtaleBaseChangeComparison.printedSourceComparisonEdge_source
+  , ``HigherToposTheory.EtaleBaseChangeComparison.printedSourceComparisonEdge_target
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isUnit_targetDeformationUnit
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isQuasicategoryLeftAdjoint_targetEval
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isFullyFaithful_identityArrowEmbedding
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isLocalizationFunctor_targetEval
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isQuasicategoryLeftAdjoint_sourceEval_op
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isQuasicategoryLeftAdjoint_identityArrowEmbedding_sourceEval
+  , ``HigherToposTheory.EtaleBaseChangeComparison.triangleToCommonTargetSquare
+  , ``HigherToposTheory.EtaleBaseChangeComparison.commonTargetTriangleEdge
+  , ``HigherToposTheory.EtaleBaseChangeComparison.commonTargetTriangleEdge_target
+  , ``HigherToposTheory.EtaleBaseChangeComparison.InvertsCommonTargetTriangles
+  , ``HigherToposTheory.EtaleBaseChangeComparison.InvertsTargetEquivalences
+  , ``HigherToposTheory.EtaleBaseChangeComparison.InvertsTargetUnitComponents
+  , ``HigherToposTheory.EtaleBaseChangeComparison.InvertsPrintedSourceComparison
+  , ``HigherToposTheory.EtaleBaseChangeComparison.identityArrowImage
+  , ``HigherToposTheory.EtaleBaseChangeComparison.invertsCommonTargetTriangles_of_invertsTargetEquivalences
+  , ``HigherToposTheory.EtaleBaseChangeComparison.invertsTargetUnitComponents_of_invertsCommonTargetTriangles
+  , ``HigherToposTheory.EtaleBaseChangeComparison.invertsTargetEquivalences_of_invertsTargetUnitComponents
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isPointwiseRightKan_targetEval_comp
+  , ``HigherToposTheory.EtaleBaseChangeComparison.corrected_conditions_tfae
+  , ``HigherToposTheory.EtaleBaseChangeComparison.invertsTargetUnitComponents_iff_mem_essImage
+  , ``HigherToposTheory.EtaleBaseChangeComparison.invertsPrintedSourceComparison_iff_isPointwiseLeftKan
+  , ``HigherToposTheory.EtaleBaseChangeComparison.functorRestrictionUnit
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isUnit_functorRestrictionUnit
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isQuasicategoryLeftAdjoint_identityRestriction
+  , ``HigherToposTheory.EtaleBaseChangeComparison.targetInvertingFunctors
+  , ``HigherToposTheory.EtaleBaseChangeComparison.targetPrecomposition
+  , ``HigherToposTheory.EtaleBaseChangeComparison.identityRestrictionOnInverting
+  , ``HigherToposTheory.EtaleBaseChangeComparison.targetPrecomposition_comp_identityRestrictionOnInverting
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isCategoricalEquivalence_targetPrecomposition
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isCategoricalEquivalence_identityRestrictionOnInverting
+  , ``HigherToposTheory.EtaleBaseChangeComparison.sheafTargetInvertingFunctors
+  , ``HigherToposTheory.EtaleBaseChangeComparison.sheafTargetPrecomposition
+  , ``HigherToposTheory.EtaleBaseChangeComparison.sheafIdentityRestriction
+  , ``HigherToposTheory.EtaleBaseChangeComparison.sheafTargetPrecomposition_ι
+  , ``HigherToposTheory.EtaleBaseChangeComparison.sheafIdentityRestriction_ι
+  , ``HigherToposTheory.EtaleBaseChangeComparison.sheafTargetPrecomposition_comp_sheafIdentityRestriction
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isCategoricalEquivalence_sheafTargetPrecomposition
+  , ``HigherToposTheory.EtaleBaseChangeComparison.isCategoricalEquivalence_sheafIdentityRestriction
+  , ``HigherToposTheory.EtaleBaseChangeComparison.walkingArrowNonIdVertex
+  , ``HigherToposTheory.EtaleBaseChangeComparison.refute_printed_b_implies_c_arrow
+  , ``HigherToposTheory.EtaleBaseChangeComparison.refute_printed_b_implies_leftKan_arrow
+  , ``HigherToposTheory.EtaleBaseChangeComparison.nondegenerate_spacesProd_printed_c_failure
+  ]

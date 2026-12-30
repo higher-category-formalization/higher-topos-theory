@@ -7,6 +7,8 @@ example : List Lean.Name := [
   ``SieveFactorization.limit_restrict_iff,
   ``SieveFactorization.liftedConeMap,
   ``SieveFactorization.liftedConeMap_comp,
+  ``SieveFactorization.liftedConeMap_limit_iff,
+
   ``SieveFactorization.lifted_limit_restrict_iff,
   ``SieveFactorization.lifted_inclusion_limit_iff,
   ``SieveFactorization.lifted_probeDiagram,

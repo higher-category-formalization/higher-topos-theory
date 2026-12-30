@@ -1,0 +1,34 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name :=
+  [``HigherToposTheory.GeometricCompactGlobalSections.projectiveCofibrantReplacement,
+   ``HigherToposTheory.GeometricCompactGlobalSections.projectiveCofibrantReplacementTo,
+   ``HigherToposTheory.GeometricCompactGlobalSections.isCofibrant_projectiveCofibrantReplacement,
+   ``HigherToposTheory.GeometricCompactGlobalSections.trivialFibrations_projectiveCofibrantReplacementTo,
+   ``HigherToposTheory.GeometricCompactGlobalSections.simplicialGeometricWeakEquivalences_projectiveCofibrantReplacementTo,
+   ``HigherToposTheory.GeometricCompactGlobalSections.kanComplex_projectiveCofibrantReplacement,
+   ``HigherToposTheory.GeometricCompactGlobalSections.diagBarAug,
+   ``HigherToposTheory.GeometricCompactGlobalSections.diagBarAug_naturality,
+   ``HigherToposTheory.GeometricCompactGlobalSections.simplicialGeometricWeakEquivalences_diagBarAug,
+   ``HigherToposTheory.GeometricCompactGlobalSections.presheafDiagBar,
+   ``HigherToposTheory.GeometricCompactGlobalSections.presheafDiagBarAug,
+   ``HigherToposTheory.GeometricCompactGlobalSections.presheafDiagBarAug_app_apply,
+   ``HigherToposTheory.GeometricCompactGlobalSections.weakEquivalence_presheafDiagBarAug,
+   ``HigherToposTheory.GeometricCompactGlobalSections.isCofibrant_presheafDiagBar,
+   ``HigherToposTheory.GeometricCompactGlobalSections.relativeRealizationPresheafDiagBarHom,
+   ``HigherToposTheory.GeometricCompactGlobalSections.relativeRealizationPresheafDiagBarHom_ι,
+   ``HigherToposTheory.GeometricCompactGlobalSections.relativeRealizationPresheafDiagBarInv,
+   ``HigherToposTheory.GeometricCompactGlobalSections.relativeRealizationPresheafDiagBarIso,
+   ``HigherToposTheory.GeometricCompactGlobalSections.thinBarCollapse,
+   ``HigherToposTheory.GeometricCompactGlobalSections.relativeRealizationPresheafDiagBarHom_comp_collapse,
+   ``HigherToposTheory.GeometricCompactGlobalSections.relativeSectionCocone,
+   ``HigherToposTheory.GeometricCompactGlobalSections.barComparison_comp_collapse,
+   ``HigherToposTheory.GeometricCompactGlobalSections.isColimitDiagram_sheafGlobalSections_of_ordinaryFiltered,
+   ``HigherToposTheory.GeometricCompactGlobalSections.isSmallKappaContinuous_sheafGlobalSections_geometric_ulift,
+   ``HigherToposTheory.GeometricCompactGlobalSections.isSmallKappaContinuous_sheafGlobalSections_geometric,
+   ``HigherToposTheory.GeometricCompactGlobalSections.isCompact_of_isSmallKappaContinuous_sheafEvaluation,
+   ``HigherToposTheory.GeometricCompactGlobalSections.compactSpace_of_isSmallKappaContinuous_sheafGlobalSections,
+   ``HigherToposTheory.GeometricCompactGlobalSections.isSmallKappaContinuous_sheafGlobalSections_iff_compactSpace,
+   ``HigherToposTheory.GeometricCompactGlobalSections.isSmallKappaContinuous_sheafGlobalSections_ulift_iff_compactSpace]

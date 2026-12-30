@@ -112,6 +112,24 @@ theorem uliftLeftConeIso_diagram (K : SSet.{u}) :
   apply (Iso.comp_inv_eq _).2
   exact (LeanFormalizations.Quasicategories.uliftStdJoinIso_inr.{u, v} ⦋0⦌ K).symm
 
+/-- The cone comparison takes the lifted apex inclusion to the actual apex. -/
+theorem uliftLeftConeIso_point (K : SSet.{u}) :
+    simplicialLeftConePoint.app ((SSet.uliftFunctor.{v, u}).obj K) ≫
+        (uliftLeftConeIso.{u, v} K).inv =
+      (LeanFormalizations.Quasicategories.uliftStdIso.{u, v} ⦋0⦌).inv ≫
+        (SSet.uliftFunctor.{v, u}).map (simplicialLeftConePoint.app K) := by
+  apply (Iso.comp_inv_eq _).2
+  rw [Category.assoc]
+  change LeanFormalizations.Quasicategories.simplicialJoinInl Δ[0]
+      ((SSet.uliftFunctor.{v, u}).obj K) = _
+  rw [show (SSet.uliftFunctor.{v, u}).map (simplicialLeftConePoint.app K) ≫
+        (uliftLeftConeIso.{u, v} K).hom =
+      (LeanFormalizations.Quasicategories.uliftStdIso.{u, v} ⦋0⦌).hom ≫
+        simplicialLeftConePoint.app ((SSet.uliftFunctor.{v, u}).obj K) from
+      LeanFormalizations.Quasicategories.uliftStdJoinIso_inl.{u, v} ⦋0⦌ K,
+    Iso.inv_hom_id_assoc]
+  rfl
+
 /-- The lift of a right cone is the right cone on the lifted simplicial set. -/
 def uliftRightConeIso (K : SSet.{u}) :
     (SSet.uliftFunctor.{v, u}).obj (simplicialRightCone K) ≅

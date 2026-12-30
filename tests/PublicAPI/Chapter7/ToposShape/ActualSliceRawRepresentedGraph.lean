@@ -1,0 +1,6 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.actualSliceMarkedGraphTranspose
+#check HigherToposTheory.ToposShape.exists_actualSliceMarkedGraph_homotopicOver_rawClassifierEvaluation

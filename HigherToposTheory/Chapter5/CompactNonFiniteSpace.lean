@@ -1862,25 +1862,15 @@ private lemma domChainProjMoore_domSphereChain (i : Fin 2) :
   rfl
 
 /-- Evaluation of `coverNormalizedChainComplex_degreeEquiv` on a nondegenerate basis element. -/
-private lemma coverNormalizedChainComplex_degreeEquiv_ι {S : SSet.{0}} (α : S ⟶ BG C23) (n : ℕ)
+private lemma coverNormalizedChainComplex_degreeEquiv_liftedSimplex {S : SSet.{0}} (α : S ⟶ BG C23) (n : ℕ)
     (p : (simplicialCover α).nonDegenerate n) (a : ℤ) :
     coverNormalizedChainComplex_degreeEquiv α n
       (show (coverNormalizedChainComplex α).X n from
         ((simplicialCover α).ιNormalizedChainComplex (R := coeffInt.{0}) p.1) (ULift.up a)) =
       Finsupp.single ⟨p.1.1, (simplicialCover.mem_nonDegenerate_iff α p.1).1 p.2⟩
         (MonoidAlgebra.single p.1.2 a) := by
-  classical
-  let E := simplicialCover α
-  have hfac := (E.isColimitCofanNormalizedChainComplex coeffInt.{0} n).fac
-    (Cofan.mk (AddCommGrpCat.of (S.nonDegenerate n →₀ C23Ring)) fun q ↦
-      AddCommGrpCat.ofHom
-        { toFun := fun z ↦ Finsupp.single
-            ⟨q.1.1, (simplicialCover.mem_nonDegenerate_iff α q.1).1 q.2⟩
-            (MonoidAlgebra.single q.1.2 z.down)
-          map_zero' := by simp
-          map_add' := fun u v ↦ by
-            simp [← MonoidAlgebra.single_add, ← Finsupp.single_add] }) ⟨p⟩
-  exact congrArg (fun f : coeffInt.{0} ⟶ _ ↦ f (ULift.up a)) hfac
+  exact coverNormalizedChainComplex_degreeEquiv_ι α n
+    ⟨p.1.1, (simplicialCover.mem_nonDegenerate_iff α p.1).1 p.2⟩ p.1.2 a
 
 /-- `C23Ring`-linear extraction of the two sphere coordinates from
 `(coverNormalizedChainComplex wallDominatorAlpha).X 2`. -/
@@ -1899,7 +1889,7 @@ private lemma domExtractSpheres_domSphereChain (i j : Fin 2) :
   let p : E.nonDegenerate 2 :=
     ⟨(SSet.yonedaEquiv (domSpherePt i).map, (1 : C23)),
       (simplicialCover.mem_nonDegenerate_iff _ _).2 (domSphere_nonDegenerate i)⟩
-  have heval := coverNormalizedChainComplex_degreeEquiv_ι wallDominatorAlpha 2 p 1
+  have heval := coverNormalizedChainComplex_degreeEquiv_liftedSimplex wallDominatorAlpha 2 p 1
   change (coverNormalizedChainComplex_degreeEquiv wallDominatorAlpha 2
     (show (coverNormalizedChainComplex wallDominatorAlpha).X 2 from
       (E.ιNormalizedChainComplex (R := coeffInt.{0}) p.1) (ULift.up 1)))
@@ -1939,7 +1929,7 @@ private lemma domExtractSpheres_domChainInclMoore (x : (coverNormalizedChainComp
           (domInclMoore.app (op ⦋2⦌) τ, g)) (ULift.up a) from hnat]
     by_cases hndY : (domInclMoore.app (op ⦋2⦌) τ, g) ∈ E_Y.nonDegenerate 2
     · let p : E_Y.nonDegenerate 2 := ⟨(domInclMoore.app (op ⦋2⦌) τ, g), hndY⟩
-      have heval := coverNormalizedChainComplex_degreeEquiv_ι wallDominatorAlpha 2 p a
+      have heval := coverNormalizedChainComplex_degreeEquiv_liftedSimplex wallDominatorAlpha 2 p a
       funext i
       change (coverNormalizedChainComplex_degreeEquiv wallDominatorAlpha 2
         (show (coverNormalizedChainComplex wallDominatorAlpha).X 2 from

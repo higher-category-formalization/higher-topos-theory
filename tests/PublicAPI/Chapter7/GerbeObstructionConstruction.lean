@@ -1,0 +1,15 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.IsInfinityTopos.gerbeObstructionClasses,
+  ``HigherToposTheory.IsInfinityTopos.hasTruncatedConnectiveGlobalSections_of_subsingleton_unconditional,
+  ``HigherToposTheory.IsInfinityTopos.hasTruncatedConnectiveGlobalSections_of_hasCohomologicalDimensionLE_unconditional,
+  ``HigherToposTheory.IsInfinityTopos.hasTruncatedConnectiveGlobalSections_of_hasEilenbergMacLaneCohomologicalDimLE_unconditional,
+  ``HigherToposTheory.IsInfinityTopos.hasCohomologicalDimensionLE_iff_hasTruncatedConnectiveGlobalSections_unconditional,
+  ``HigherToposTheory.IsInfinityTopos.hasHomotopyDimensionLE_iff_hasEilenbergMacLaneCohomologicalDimLE_unconditional,
+  ``HigherToposTheory.GerbeObstructionConstruction.BandedRelativeGerbe,
+  ``HigherToposTheory.GerbeObstructionConstruction.BandedRelativeGerbe.twoGerbe_section_comparison,
+  ``HigherToposTheory.GerbeObstructionConstruction.exists_bandedRelativeGerbe_of_isGerbe,
+  ``HigherToposTheory.GerbeObstructionConstruction.exists_eilenbergMacLane_bandedRelativeGerbe]

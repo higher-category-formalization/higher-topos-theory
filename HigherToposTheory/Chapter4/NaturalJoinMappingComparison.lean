@@ -4,6 +4,8 @@ public import HigherToposTheory.Chapter4.JoinParameterComparison
 public import HigherToposTheory.Chapter4.ColimitSectionCriterion
 public import HigherToposTheory.Chapter4.Cofinality
 import all HigherToposTheory.Chapter4.ColimitSectionCriterion
+public import HigherToposTheory.Chapter4.SectionSpaceGluing
+public import HigherToposTheory.Chapter2.RelativeUndercategories
 import LeanFormalizations.Quasicategories.CofinalComposition
 
 /-!
@@ -72,6 +74,14 @@ private theorem joinLeftMappingChange_probe {T : SSet.{u}} (t : T ⟶ joinLeftMa
     congr 1
   rw [reassoc_of% h₁, reassoc_of% h₂]
 
+/-- Read change of shape and postcomposition on the extensions represented by the
+left-parameter mapping object. -/
+theorem joinLeftMappingHomEquiv_change {T : SSet.{u}} (t : T ⟶ joinLeftMapping p q) :
+    (joinLeftMappingHomEquiv _ _ T (t ≫ joinLeftMappingChange p q a b c hp hq)).val =
+      simplicialJoinBifunctor.map ((𝟙 T ⊗ₘ a) ×ₘ b) ≫
+        (joinLeftMappingHomEquiv p q T t).val ≫ c :=
+  joinLeftMappingChange_probe p q a b c hp hq t
+
 /-- Change both diagram shapes by restriction and the target by postcomposition. -/
 def joinRightMappingChange : joinRightMapping p q ⟶ joinRightMapping p' q' := by
   let T := joinRightMapping p q
@@ -100,6 +110,49 @@ private theorem joinRightMappingChange_probe {T : SSet.{u}} (t : T ⟶ joinRight
     rw [← Functor.map_comp]
     congr 1
   rw [reassoc_of% h₁, reassoc_of% h₂]
+
+/-- Right-parameter join restriction is actual restriction of sections. -/
+theorem joinRightMappingChange_eq_sectionSpaceRestrictTo (i : L' ⟶ L)
+    {q' : L' ⟶ C} (h : i ≫ q = q') :
+    joinRightMappingChange p q (𝟙 K) i (𝟙 C)
+      ((Category.id_comp _).trans (Category.comp_id _)) ((Category.comp_id _).trans h) =
+      sectionSpaceRestrictTo (simplicialUndercategoryProjection p) i h := by
+  let T := joinRightMapping p q
+  apply (joinRightMappingHomEquiv p q' T).injective
+  apply Subtype.ext
+  rw [← Category.id_comp (joinRightMappingChange p q _ _ _ _ _),
+    joinRightMappingChange_probe, Category.comp_id, joinRightMappingHomEquiv_sectionFamily,
+    ← Category.id_comp (sectionSpaceRestrictTo _ _ _),
+    joinRightMappingHomEquiv_sectionFamily, sectionSpaceHomEquiv_restrictTo,
+    simplicialUndercategoryHomEquiv_naturality]
+  simp only [← Category.assoc, ← Functor.map_comp, prod_comp, Category.comp_id, id_tensorHom]
+  rw [BraidedCategory.braiding_naturality_right]
+
+/-- Ambient postcomposition acts on the underlying representable section families
+by the actual map of undercategories. -/
+theorem joinRightMappingChange_comp_sectionFamily {D : SSet.{u}} (F : C ⟶ D)
+    {p' : K ⟶ D} {q' : L ⟶ D}
+    (hp : p ≫ F = p') (hq : q ≫ F = q') {T : SSet.{u}}
+    (f : T ⟶ joinRightMapping p q) :
+    (sectionSpaceHomEquiv (simplicialUndercategoryProjection p') q' T
+      (f ≫ joinRightMappingChange p q (𝟙 K) (𝟙 L) F
+        ((Category.id_comp _).trans hp) ((Category.id_comp _).trans hq))).val =
+      (sectionSpaceHomEquiv (simplicialUndercategoryProjection p) q T f).val ≫
+        simplicialUndercategoryChange p (𝟙 K) F ((Category.id_comp _).trans hp) := by
+  apply (simplicialUndercategoryHomEquiv p' (L ⊗ T)).injective
+  apply Subtype.ext
+  let j := simplicialJoinBifunctor.map (𝟙 K ×ₘ (β_ T L).hom)
+  let : IsIso j := (simplicialJoinBifunctor.mapIso ((Iso.refl K).prod (β_ T L))).isIso_hom
+  apply (cancel_epi j).1
+  change j ≫ (simplicialUndercategoryHomEquiv p' _ _).val = _
+  rw [← joinRightMappingHomEquiv_sectionFamily, joinRightMappingChange_probe,
+    simplicialUndercategoryHomEquiv_change, joinRightMappingHomEquiv_sectionFamily]
+  dsimp only [j]
+  have hL : simplicialJoinBifunctor.map (𝟙 K ×ₘ 𝟙 (T ⊗ L)) = 𝟙 _ :=
+    simplicialJoinBifunctor.map_id (K, T ⊗ L)
+  have hR : simplicialJoinBifunctor.map (𝟙 K ×ₘ 𝟙 (L ⊗ T)) = 𝟙 _ :=
+    simplicialJoinBifunctor.map_id (K, L ⊗ T)
+  rw [tensorHom_id, id_whiskerRight, hL, Category.id_comp, hR, Category.id_comp, Category.assoc]
 
 /-- Change both diagram shapes by restriction and the target by postcomposition. -/
 def joinMappingComparisonTargetChange : joinMappingComparisonTarget p q ⟶ joinMappingComparisonTarget p' q' := by

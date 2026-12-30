@@ -662,6 +662,20 @@ def joinRightMappingHomEquiv (T : SSet.{u}) :
       simplicialJoinInr K (T ⊗ L) ≫ f = snd T L ≫ q} :=
   (joinRightMappingHomEquiv_native p q T).trans (rightProbeBraiding p q T)
 
+/-- The right-join probe reads back the underlying section family with its
+parameter factors braided into join order. -/
+theorem joinRightMappingHomEquiv_sectionFamily {T : SSet.{u}} (f : T ⟶ joinRightMapping p q) :
+    (joinRightMappingHomEquiv p q T f).val =
+      simplicialJoinBifunctor.map (𝟙 K ×ₘ (β_ T L).hom) ≫
+        (simplicialUndercategoryHomEquiv p (L ⊗ T)
+          (sectionSpaceHomEquiv (simplicialUndercategoryProjection p) q T f).val).val := by
+  rw [joinRightMappingHomEquiv]
+  dsimp only [Equiv.trans_apply, rightProbeBraiding, Equiv.subtypeEquiv_apply,
+    joinRightMappingHomEquiv_native, Equiv.coe_fn_mk]
+  change ((rightProbeJoin K L T).hom ≫ _) ≫ 𝟙 C = _
+  rw [Category.comp_id, rightProbeJoin_hom]
+  rfl
+
 theorem joinRightMappingHomEquiv_naturality {T U : SSet.{u}} (a : T ⟶ U)
     (f : U ⟶ joinRightMapping p q) :
     (joinRightMappingHomEquiv p q T (a ≫ f)).val =

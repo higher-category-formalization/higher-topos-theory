@@ -118,4 +118,5 @@ example : List Lean.Name := [
   ``HigherToposTheory.HeytingPushforwardCounterexample.isEmpty_hom_trivial_tailTorsor,
   ``HigherToposTheory.HeytingPushforwardCounterexample.not_isStronglyConnective_pushforward_counterexampleStack,
   ``HigherToposTheory.HeytingPushforwardCounterexample.isStronglyConnective_pushforward_counterexampleStack_neg_one,
-  ``HigherToposTheory.not_forall_pushforwardSheaf_isStronglyConnective_of_continuous]
+  ``HigherToposTheory.not_forall_pushforwardSheaf_isStronglyConnective_of_continuous,
+  ``HigherToposTheory.not_isClosedEmbedding_Iio_omega_one_discrete_product]

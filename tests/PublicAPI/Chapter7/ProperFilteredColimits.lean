@@ -1,0 +1,16 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.ProperFilteredColimits.isPullbackSquare_iff_of_homotopic_productLegs,
+  ``HigherToposTheory.ProperFilteredColimits.evalAtVertex_naturality,
+  ``HigherToposTheory.ProperFilteredColimits.isPullbackSquare_presheafToposProduct_spaces,
+  ``HigherToposTheory.ProperFilteredColimits.isPullbackSquare_rightSquare_of_admitsFiniteColimits,
+  ``HigherToposTheory.ProperFilteredColimits.exists_cartesianFilteredBaseChangeRectangle_of_admitsFiniteColimits,
+  ``HigherToposTheory.ProperFilteredColimits.admitsFiniteColimits_nerve_finset,
+  ``HigherToposTheory.ProperFilteredColimits.isPullbackSquare_rightSquare_finset,
+  ``HigherToposTheory.ProperFilteredColimits.exists_cartesianFilteredBaseChangeRectangle_finset,
+  ``HigherToposTheory.ProperFilteredColimits.isKappaContinuousOfSize_of_isProperGeometricMorphism,
+  ``HigherToposTheory.ProperFilteredColimits.preservesColimitsOfShape_of_isProperGeometricMorphism,
+  ``HigherToposTheory.ProperFilteredColimits.exists_leftAdjointableFilteredBaseChangeRectangle_of_isProper]

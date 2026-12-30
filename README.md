@@ -20,6 +20,15 @@ reviewing their subsections. The repository uses original notes and Lean
 code with references by number and page. Keep copies of the book, its prose,
 and screenshots out of the repository.
 
+## Findings and proof deviations
+
+The [HTT findings guide](https://github.com/higher-category-formalization/.github/blob/main/profile/finding/htt.md)
+tracks reports about the source text. The [proof deviations guide](docs/proof-deviations.md)
+explains how the Lean development handles corrections, alternative proofs and
+steps left to the reader. Browse the [register](docs/proof-deviations.csv) by
+item number or see the [provisional comparisons](docs/proof-deviations-provisional.md)
+awaiting review. The [source ledger](docs/ledger.csv) records proof status.
+
 ## Review and integration
 
 For a stacked PR, list its parents and the exact Book base. Record the

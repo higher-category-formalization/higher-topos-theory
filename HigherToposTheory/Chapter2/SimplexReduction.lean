@@ -4,6 +4,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 public import Mathlib.AlgebraicTopology.SimplicialSet.Finite
 public import Mathlib.CategoryTheory.Filtered.Basic
 
+import HigherToposTheory.Chapter2.SimplicialSetInduction
 import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 import Mathlib.AlgebraicTopology.SimplicialSet.NonDegenerateSimplices
 import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexEvaluation
@@ -96,10 +97,7 @@ private theorem mem_of_single_cell (U : SSet.{u} → Prop)
     refine hA (N.mk y.1 y.2) fun h ↦ ?_
     have : n = d := congrArg (fun y : X.N ↦ y.dim) h
     omega
-  have hd1 : skeletonOfMono i (d + 1) = ⊤ := by
-    refine (Subcomplex.eq_top_iff_of_hasDimensionLT _ (d + 1)).2 fun k hk a _ ↦ ?_
-    rw [skeletonOfMono_obj_eq_top _ hk]
-    exact Set.mem_univ a
+  have hd1 : skeletonOfMono i (d + 1) = ⊤ := skeletonOfMono_eq_top_of_hasDimensionLT i (d + 1)
   let e₁ : sigmaBoundary i d ≅ (∂Δ[d] : SSet.{u}) := coproductUniqueIso _
   let e₂ : sigmaStdSimplex i d ≅ Δ[d] := coproductUniqueIso _
   have sq : IsPushout (e₁.inv ≫ t i d) (∂Δ[d]).ι (r i d) (e₂.inv ≫ b i d) := by

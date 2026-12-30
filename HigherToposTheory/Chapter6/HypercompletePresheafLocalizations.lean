@@ -13,6 +13,7 @@ import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import HigherToposTheory.Chapter5.RightExactInvariance
 import HigherToposTheory.Chapter6.LeftExactLocalizations
 import HigherToposTheory.Chapter6.LTopLimits
+import HigherToposTheory.Chapter6.NonTopologicalLocalizations
 import HigherToposTheory.Chapter6.SheafPushforwardCriterion
 import all HigherToposTheory.Chapter6.HypercompletionLocalization
 import all HigherToposTheory.Chapter6.InfinityToposSmallSetLocalization
@@ -365,45 +366,8 @@ theorem isAccessibleLeftExactLocalization_of_hypercompletion_eq_top
       rintro S M rfl hM
       exact hQ.isAccessibleLeftExactLocalization_hypercompleteObjects hM
     exact key L₂ hEq hL₂
-  -- Compose `L₁`, `L₂`, and `nestedIso hle` to obtain an accessible left adjoint `L'` of `ι_P`.
-  obtain ⟨κ₁, hκ₁⟩ := hL₁.accessible
-  obtain ⟨κ₂, hκ₂⟩ := hL₂_acc.accessible
-  have hκ : (max κ₁ κ₂).IsRegular := by
-    rcases max_choice κ₁ κ₂ with h | h <;> rw [h]
-    exacts [hκ₁.isRegular, hκ₂.isRegular]
-  let e := nestedIso hle
-  let L' : X ⟶ (fullSubcategory X P : SSet.{u + 1}) := L₁ ≫ L₂ ≫ e.hom
-  have hAdj_e : IsQuasicategoryLeftAdjoint e.hom e.inv := isQuasicategoryLeftAdjoint_of_iso e
-  have hAdj_L₂e : IsQuasicategoryLeftAdjoint (L₂ ≫ e.hom)
-      (e.inv ≫ (fullSubcategory X' R_P).ι) :=
-    isQuasicategoryLeftAdjoint_comp L₂ e.hom (fullSubcategory X' R_P).ι e.inv hL₂ hAdj_e
-  have hι : (e.inv ≫ (fullSubcategory X' R_P).ι) ≫ (fullSubcategory X Q).ι =
-      (fullSubcategory X P).ι := by
-    rw [Category.assoc, ← nestedIso_hom_ι hle, Iso.inv_hom_id_assoc]
-  have hAdj' : IsQuasicategoryLeftAdjoint L' (fullSubcategory X P).ι := by
-    rw [← hι]
-    exact isQuasicategoryLeftAdjoint_comp L₁ (L₂ ≫ e.hom) (fullSubcategory X Q).ι
-      (e.inv ≫ (fullSubcategory X' R_P).ι) hL₁.adjunction hAdj_L₂e
-  -- `L` and `L'` are both left adjoint to `(fullSubcategory X P).ι`, hence homotopic.
-  have hHom : AreHomotopic (L ≫ (fullSubcategory X P).ι) (L' ≫ (fullSubcategory X P).ι) :=
-    (hAdj.areHomotopic_leftAdjoint hAdj').comp_right (fullSubcategory X P).ι
-  refine ⟨hAdj, hLex, max κ₁ κ₂, inferInstance, inferInstance, hκ,
-    fun hK d ↦ hκ₁.exists_colimit (hK.of_le hκ₁.isRegular (le_max_left _ _)) d,
-    fun hK c hc ↦ ?_⟩
-  have hK₁ := hK.of_le hκ₁.isRegular (le_max_left _ _)
-  have hK₂ := hK.of_le hκ₂.isRegular (le_max_right _ _)
-  have hcol' : IsColimitDiagram (c ≫ L' ≫ (fullSubcategory X P).ι) := by
-    have heq : c ≫ L' ≫ (fullSubcategory X P).ι =
-        ((c ≫ L₁) ≫ L₂ ≫ (fullSubcategory X' R_P).ι) ≫ (fullSubcategory X Q).ι := by
-      dsimp only [L', e]
-      rw [Category.assoc, Category.assoc, Category.assoc, nestedIso_hom_ι hle]
-      simp only [Category.assoc]
-      rfl
-    exact (congrArg IsColimitDiagram heq).mpr
-      (hL₁.adjunction.isColimitDiagram_comp_right (isFullyFaithful_fullSubcategory_ι Q)
-        (hκ₁.exists_colimit hK₁) (hκ₁.preserves_colimit hK₁) _
-        (hκ₂.preserves_colimit hK₂ _ (hL₁.adjunction.isColimitDiagram_comp c hc)))
-  exact (isColimitDiagram_iff_of_areHomotopic (hHom.comp_left c)).2 hcol'
+  -- Accessible left exact localizations compose.
+  exact hL₁.of_restrict hL₂_acc hle hAdj hLex
 
 /-- **HTT Remark 6.1.0.5 (general localization of an ∞-topos).** Let `X` be an ∞-topos and let
 `L : X ⟶ Y` be any left exact localization (with fully faithful right adjoint `R : Y ⟶ X`, and

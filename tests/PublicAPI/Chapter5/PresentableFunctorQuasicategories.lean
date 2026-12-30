@@ -10,5 +10,7 @@ example : List Lean.Name := [
   ``IsKappaAccessibleQuasicategory.exists_functorQuasicategory,
   ``IsAccessibleQuasicategory.functorQuasicategory,
   ``IsPresentableQuasicategory.functorQuasicategory,
+  ``IsPresentableQuasicategory.functorQuasicategoryInAmbient,
+  ``IsIndPresentableQuasicategory.functorQuasicategory,
   ``IsIndAccessible.functorQuasicategory,
   ``IsIndAccessible.functorQuasicategory_admitsSmallColimits]

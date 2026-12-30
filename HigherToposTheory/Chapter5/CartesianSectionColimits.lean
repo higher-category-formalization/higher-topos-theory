@@ -9,8 +9,9 @@ import all HigherToposTheory.Chapter2.FiberInitialSections
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
 import HigherToposTheory.Chapter4.CofinalUndercategories
-import all HigherToposTheory.Chapter4.FiniteColimits
+import HigherToposTheory.Chapter4.FiniteColimits
 import HigherToposTheory.Chapter4.InfinityColimitComparison
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 import all HigherToposTheory.Chapter4.ParametrizedFatUndercategoryFiberNaturality
 import HigherToposTheory.Chapter4.ParametrizedFatUndercategoryProjection
 import all HigherToposTheory.Chapter4.ParametrizedFatUndercategorySections
@@ -519,7 +520,6 @@ private theorem sectionColimits_restrict {L : SSet.{u}} (hq : IsCartesianFibrati
   have heq : (simplicialUndercategoryVertexEquiv (i ≫ p) c).val =
       simplicialJoinBifunctor.map (i ×ₘ 𝟙 point) ≫ (simplicialUndercategoryVertexEquiv p v).val := by
     rw [← hv, simplicialUndercategoryVertexEquiv_change, Category.comp_id]
-    rfl
   have hcv : IsInfinityColimit p v ↔ IsInfinityColimit (i ≫ p) c := by
     simpa only [IsInfinityColimit, hv] using isInitial_iff_of_trivialKanFibrations ht v
   rw [← hcv, hIff v]

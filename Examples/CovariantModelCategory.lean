@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter2.CovariantPerfectness
 import HigherToposTheory.Chapter2.CovariantSimplicialModel
 
 open CategoryTheory HomotopicalAlgebra MorphismProperty Opposite SSet HigherToposTheory
@@ -47,6 +48,21 @@ example : ∃ M : ModelCategory (Over interval.{u}), letI := M
     have hp := (fibration_iff _).1 hf
     rw [hF] at hp
     exact firstHorn_no_self_lift ((covariantHFibrations_iff _).1 hp _ hHorn.1 hHorn.2)
+
+/-- The covariant model structure also has the shared-test variants as its weak
+equivalences and fibrations. Over the identity interval the first horn is not a
+fibration in that variant either. -/
+example : ∃ M : ModelCategory (Over interval.{u}), letI := M
+    weakEquivalences (Over interval.{u}) = covariantEquivalences interval.{u} ∧
+      fibrations (Over interval.{u}) = covariantFibrations interval.{u} ∧
+        ¬ covariantFibrations interval.{u} firstHorn.{u} := by
+  obtain ⟨M, _, _, -, hW, hF, -, -⟩ := exists_covariantModelCategory interval.{u}
+  refine ⟨M, hW.trans (covariantHEquivalences_eq_covariantEquivalences _),
+    hF.trans (covariantHFibrations_eq_covariantFibrations _), fun hp ↦ ?_⟩
+  rw [← covariantHFibrations_eq_covariantFibrations] at hp
+  have hHorn := covariantCofibrations_inf_covariantHEquivalences_of_isLeftAnodyne firstHorn.{u}
+    (fun _ _ _ q ↦ q 0 0 (by decide))
+  exact firstHorn_no_self_lift ((covariantHFibrations_iff _).1 hp _ hHorn.1 hHorn.2)
 
 /-- Over the identity interval, one trivial pushout-product uses the horn
 inclusion in the slice and the boundary inclusion as parameter. The other

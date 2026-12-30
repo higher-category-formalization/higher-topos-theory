@@ -17,6 +17,7 @@ import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter4.FixedTargetSliceComparison
 import HigherToposTheory.Chapter4.SmallSubcomplexColimitAssembly
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 import HigherToposTheory.Chapter6.ColimitTransformations
 import HigherToposTheory.Chapter6.SmallUniversalColimits

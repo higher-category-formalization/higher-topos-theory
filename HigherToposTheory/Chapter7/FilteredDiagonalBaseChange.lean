@@ -255,7 +255,7 @@ theorem isLeftExact_diagonalFunctor (J C : SSet.{u}) [C.Quasicategory]
 
 /-- The opposite of a functor simplicial set is canonically isomorphic to the functor simplicial
 set of the opposites. -/
-private def functorOpIso (K X : SSet.{u}) :
+def functorOpIso (K X : SSet.{u}) :
     ((ihom K).obj X).op ≅ (ihom K.op).obj X.op := by
   let : opFunctor.{u}.IsEquivalence := opEquivalence.{u}.isEquivalence_functor
   let : MonoidalClosedFunctor opFunctor.{u} :=
@@ -264,7 +264,8 @@ private def functorOpIso (K X : SSet.{u}) :
   exact asIso ((expComparison opFunctor.{u} K).app X)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem functorOpIso_naturality (K : SSet.{u}) {X Y : SSet.{u}} (p : X ⟶ Y) :
+/-- The opposite functor-category comparison commutes with postcomposition. -/
+theorem functorOpIso_naturality (K : SSet.{u}) {X Y : SSet.{u}} (p : X ⟶ Y) :
     opFunctor.map ((ihom K).map p) ≫ (functorOpIso K Y).hom =
       (functorOpIso K X).hom ≫ (ihom K.op).map (opFunctor.map p) := by
   let : opFunctor.{u}.IsEquivalence := opEquivalence.{u}.isEquivalence_functor
@@ -299,7 +300,9 @@ private theorem functorOpIso_evalAtVertex (K X : SSet.{u}) (k : K _⦋0⦌) :
     exact (opFunctor.map_id _).symm
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem functorOpIso_diagonalFunctor (K X : SSet.{u}) :
+/-- Under the opposite functor-category comparison, the opposite of the diagonal functor is
+the diagonal on the opposite indexing shape. -/
+theorem functorOpIso_diagonalFunctor (K X : SSet.{u}) :
     opFunctor.map (diagonalFunctor K X) ≫ (functorOpIso K X).hom =
       diagonalFunctor K.op X.op := by
   let : opFunctor.{u}.IsEquivalence := opEquivalence.{u}.isEquivalence_functor

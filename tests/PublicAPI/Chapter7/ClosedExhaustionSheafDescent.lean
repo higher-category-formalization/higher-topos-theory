@@ -1,0 +1,40 @@
+module
+
+import HigherToposTheory
+
+/-!
+# Public API check for `HigherToposTheory.Chapter7.ClosedExhaustionSheafDescent`
+-/
+
+example : List Lean.Name :=
+  [ ``HigherToposTheory.ClosedExhaustionSheafDescent.isSequentialDirectLimit_restrict_open
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isClosed_restrict_open
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.exists_paracompactOpenBasis_preimage_eq
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.exists_paracompactOpenBasis_shrink_step
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isOpen_iUnion_compatible_stageOpens
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.exists_vertex_limit_of_compatible_π₀
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.exists_vertex_of_isLimitDiagram_natTower_spaces
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isIso_homMk_counit_sheafPullback_closed
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.ClosedTowerCounitDatum
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.ClosedTowerCounitDatum.isIso_leg_pullback
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isIso_homMk_of_isNConnective_top_of_locallyFiniteCoveringDim
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.hypercompletion_sheavesOfSpace_eq_top_of_locallyFiniteCoveringDim
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.strictClosedExhaustionLTopCone
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.strictClosedExhaustionRTopCocone
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isColimitDiagram_strictClosedExhaustionRTopCocone_iff
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.strictClosedExhaustionTower
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.strictClosedExhaustionStageEquiv
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.categoricalEquivalences_strictClosedExhaustionStageEquiv
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.quasicategory_strictClosedExhaustionTower_obj
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.categoricalFibrations_strictClosedExhaustionTower_step
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.quasicategory_limit_strictClosedExhaustionTower
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isInfinityTopos_limit_strictClosedExhaustionTower
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isLTopMorphism_limit_π_strictClosedExhaustionTower
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.exists_closedExhaustionComparison_geometricMorphism
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.exists_closedExhaustion_postnikovPretowers_equivalence
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isLimitDiagram_and_isColimitDiagram_closedExhaustion_of_hypercomplete
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isLimitDiagram_and_isColimitDiagram_closedExhaustion_of_locallyFiniteCoveringDim
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isLimitDiagram_and_isColimitDiagram_closedExhaustion_of_hasCoveringDimLE
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.exists_closedExhaustionComparison_of_sequential_retract_filtration
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isLimitDiagram_and_isColimitDiagram_of_sequential_retract_filtration_locallyFiniteCoveringDim
+  , ``HigherToposTheory.ClosedExhaustionSheafDescent.isLimitDiagram_and_isColimitDiagram_of_sequential_retract_filtration_hasCoveringDimLE ]

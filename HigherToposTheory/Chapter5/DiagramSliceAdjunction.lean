@@ -181,14 +181,25 @@ def Postcomposition.functor {K C : SSet.{u}} {p q : K ⟶ C} {h : SSet.Homotopy 
     (t : Postcomposition h) : simplicialOvercategory p ⟶ simplicialOvercategory q :=
   t.sectionMap ≫ simplicialOvercategoryRestrict (intervalFace K 1) h.h₁
 
+theorem Postcomposition.functor_eq {K C : SSet.{u}} {p q : K ⟶ C}
+    {h : SSet.Homotopy p q} (t : Postcomposition h) :
+    t.functor = t.sectionMap ≫ simplicialOvercategoryRestrict (intervalFace K 1) h.h₁ := by
+  unfold Postcomposition.functor
+  rfl
+
+theorem Postcomposition.sectionMap_projection {K C : SSet.{u}} {p q : K ⟶ C}
+    {h : SSet.Homotopy p q} (t : Postcomposition h) :
+    t.sectionMap ≫ simplicialOvercategoryProjection h.h = simplicialOvercategoryProjection p := by
+  have hs := congrArg (· ≫ simplicialOvercategoryProjection p) t.section_source
+  rw [Category.assoc, simplicialOvercategoryRestrict_projection, Category.id_comp] at hs
+  exact hs
+
 /-- Postcomposition changes the fixed diagram and preserves the cone's apex. -/
 @[reassoc]
 theorem Postcomposition.functor_projection {K C : SSet.{u}} {p q : K ⟶ C}
     {h : SSet.Homotopy p q} (t : Postcomposition h) :
     t.functor ≫ simplicialOvercategoryProjection q = simplicialOvercategoryProjection p := by
-  have hs := congrArg (· ≫ simplicialOvercategoryProjection p) t.section_source
-  rw [Category.assoc, simplicialOvercategoryRestrict_projection, Category.id_comp] at hs
-  rw [Postcomposition.functor, Category.assoc, simplicialOvercategoryRestrict_projection, hs]
+  rw [t.functor_eq, Category.assoc, simplicialOvercategoryRestrict_projection, t.sectionMap_projection]
 
 /-- There is a postcomposition functor for every actual diagram homotopy. -/
 theorem exists_postcomposition {K C : SSet.{u}} [C.Quasicategory]

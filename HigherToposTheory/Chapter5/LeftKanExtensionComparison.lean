@@ -7,7 +7,7 @@ import all HigherToposTheory.Chapter4.FullInclusionKanExtension
 import HigherToposTheory.Chapter4.FullInclusionKanExtensionFunctor
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
-import all HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter4.PointwiseKanExtensionAdjunction
 import all HigherToposTheory.Chapter5.PrintedPresheafDensityColimit
 import all HigherToposTheory.Chapter6.CoequalizerSelfPullback

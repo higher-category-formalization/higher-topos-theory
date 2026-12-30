@@ -566,18 +566,63 @@ private theorem simplicialJoinInl_stdSimplexZero_iso :
   fin_cases i
   rfl
 
-private def simplicialUndercategoryIsoOfIso {L L' C : SSet.{u}} (e : L ≅ L') (p : L' ⟶ C) :
-    simplicialUndercategory (e.hom ≫ p) ≅ simplicialUndercategory p where
-  hom := simplicialUndercategoryChange (e.hom ≫ p) e.inv (𝟙 C) (by simp)
-  inv := simplicialUndercategoryChange p e.hom (𝟙 C) (by simp)
+/-- Reindexing an undercategory along an isomorphism of diagram shapes. -/
+@[expose] def simplicialUndercategoryReindexIso {K K' C : SSet.{u}} (e : K' ≅ K)
+    {p : K ⟶ C} {r : K' ⟶ C} (hr : e.hom ≫ p = r) :
+    simplicialUndercategory p ≅ simplicialUndercategory r where
+  hom := simplicialUndercategoryChange p e.hom (𝟙 C) (by rw [Category.comp_id, hr])
+  inv := simplicialUndercategoryChange r e.inv (𝟙 C) (by rw [Category.comp_id, ← hr]; simp)
   hom_inv_id := by
     rw [undercategoryChange_comp]
-    rw [simplicialUndercategoryChange_eq (e.hom ≫ p) _ (𝟙 L) _ (𝟙 C) e.hom_inv_id (Category.comp_id _)]
-    exact simplicialUndercategoryChange_id (e.hom ≫ p)
+    rw [simplicialUndercategoryChange_eq p _ (𝟙 K) _ (𝟙 C) e.inv_hom_id (Category.comp_id _)]
+    exact simplicialUndercategoryChange_id p
   inv_hom_id := by
     rw [undercategoryChange_comp]
-    rw [simplicialUndercategoryChange_eq p _ (𝟙 L') _ (𝟙 C) e.inv_hom_id (Category.comp_id _)]
-    exact simplicialUndercategoryChange_id p
+    rw [simplicialUndercategoryChange_eq r _ (𝟙 K') _ (𝟙 C) e.hom_inv_id (Category.comp_id _)]
+    exact simplicialUndercategoryChange_id r
+
+/-- Reindexing a right-cone diagram along an isomorphism `K' ≅ K` preserves `IsColimitDiagram`. -/
+theorem isColimitDiagram_iff_of_iso {K K' C : SSet.{u}} (e : K' ≅ K)
+    (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) :
+    IsColimitDiagram f ↔
+      IsColimitDiagram (simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ f) := by
+  let kIso : simplicialJoin K' (Δ[0] : SSet.{u}) ≅ simplicialJoin K (Δ[0] : SSet.{u}) :=
+    simplicialJoinBifunctor.mapIso (e.prod (Iso.refl (Δ[0] : SSet.{u})))
+  let g := kIso.hom ≫ f
+  have hcomp : simplicialJoinInl K' (Δ[0] : SSet.{u}) ≫ g = e.hom ≫ simplicialJoinInl K Δ[0] ≫ f := by
+    dsimp only [g, kIso, Functor.mapIso_hom]
+    change simplicialJoinInl K' Δ[0] ≫ simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 Δ[0]) ≫ f = _
+    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc]
+  rw [isColimitDiagram_iff_trivialKanFibrations_restrict,
+    isColimitDiagram_iff_trivialKanFibrations_restrict]
+  let aIso := simplicialUndercategoryReindexIso kIso (r := g) rfl
+  let bIso := simplicialUndercategoryReindexIso e (r := simplicialJoinInl K' Δ[0] ≫ g) hcomp.symm
+  let sqIso : Arrow.mk (simplicialUndercategoryChange (r := simplicialJoinInl K Δ[0] ≫ f) f
+      (simplicialJoinInl K Δ[0]) (𝟙 C) (by simp)) ≅
+      Arrow.mk (simplicialUndercategoryChange (r := simplicialJoinInl K' Δ[0] ≫ g) g
+      (simplicialJoinInl K' Δ[0]) (𝟙 C) (by simp)) :=
+    Arrow.isoMk aIso bIso (by
+      apply Yoneda.fullyFaithful.map_injective; ext T x
+      change (x ≫ aIso.hom) ≫ _ = (x ≫ _) ≫ bIso.hom
+      apply (simplicialUndercategoryHomEquiv (simplicialJoinInl K' Δ[0] ≫ g) T.unop).injective
+      apply Subtype.ext
+      simp only [aIso, bIso, kIso, simplicialUndercategoryReindexIso, Arrow.mk_hom,
+        simplicialUndercategoryHomEquiv_change, Category.comp_id, Functor.mapIso_hom]
+      have hL : simplicialJoinBifunctor.map (simplicialJoinInl K' Δ[0] ×ₘ 𝟙 T.unop) ≫
+          simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 Δ[0]) ×ₘ 𝟙 T.unop) =
+          simplicialJoinBifunctor.map ((simplicialJoinInl K' Δ[0] ≫
+            simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 Δ[0])) ×ₘ 𝟙 T.unop) := by
+        rw [simplicialJoin_map_comp_map, Category.id_comp]
+      have hR : simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 T.unop) ≫
+          simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 T.unop) =
+          simplicialJoinBifunctor.map ((e.hom ≫ simplicialJoinInl K Δ[0]) ×ₘ 𝟙 T.unop) := by
+        rw [simplicialJoin_map_comp_map, Category.id_comp]
+      change simplicialJoinBifunctor.map (simplicialJoinInl K' Δ[0] ×ₘ 𝟙 T.unop) ≫
+          simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 Δ[0]) ×ₘ 𝟙 T.unop) ≫ _ =
+        simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 T.unop) ≫
+          simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 T.unop) ≫ _
+      rw [← Category.assoc, hL, ← Category.assoc, hR, simplicialJoinInl_naturality])
+  exact trivialKanFibrations.arrow_mk_iso_iff sqIso
 
 private def simplicialUndercategoryRelativeComparisonIsoOfIso {K L L' C D : SSet.{u}}
     (e : L ≅ L') (k : K ⟶ L) (k' : K ⟶ L') (hk : k ≫ e.hom = k')
@@ -585,12 +630,12 @@ private def simplicialUndercategoryRelativeComparisonIsoOfIso {K L L' C D : SSet
     Arrow.mk (simplicialUndercategoryRelativeComparison k (e.hom ≫ p) f) ≅
       Arrow.mk (simplicialUndercategoryRelativeComparison k' p f) := by
   subst hk
-  let eL := simplicialUndercategoryIsoOfIso e p
+  let eL := (simplicialUndercategoryReindexIso e (p := p) rfl).symm
   let eP : simplicialUndercategory (k ≫ e.hom ≫ p) ≅ simplicialUndercategory ((k ≫ e.hom) ≫ p) :=
     eqToIso (congrArg simplicialUndercategory (Category.assoc k e.hom p).symm)
   let eQ : simplicialUndercategory ((e.hom ≫ p) ≫ f) ≅ simplicialUndercategory (p ≫ f) :=
     eqToIso (congrArg simplicialUndercategory (Category.assoc e.hom p f)) ≪≫
-      simplicialUndercategoryIsoOfIso e (p ≫ f)
+      (simplicialUndercategoryReindexIso e (p := p ≫ f) rfl).symm
   let hB : k ≫ (e.hom ≫ p) ≫ f = (k ≫ e.hom) ≫ p ≫ f := by simp only [Category.assoc]
   let eB : simplicialUndercategory (k ≫ (e.hom ≫ p) ≫ f) ≅
       simplicialUndercategory ((k ≫ e.hom) ≫ p ≫ f) :=

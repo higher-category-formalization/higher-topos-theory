@@ -1,0 +1,48 @@
+module
+
+import HigherToposTheory
+
+-- Exact criterion, saturated/cofibrant repairs, orbit-cardinality criterion, and Cat presentability
+-- for HTT Corollary A.3.4.14 (Hub #3400)
+example : List Lean.Name :=
+  [``HigherToposTheory.EnrichedModel.EvaluationMap.isCofibrant_point_of_isExcellent,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.HasChunkDiagramRepresentatives,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.compChunkEvaluation_surjective_of_hasChunkDiagramRepresentatives_of_isCofibrant,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.bijective_compChunkEvaluation_of_hasChunkDiagramRepresentatives,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.hasChunkDiagramRepresentatives_of_surjective_point,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.bijective_compChunkEvaluation_tfae,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.bijective_compChunkEvaluation_iff_hasChunkDiagramRepresentatives,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.IsHomotopySaturated,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.hasChunkDiagramRepresentatives_of_isHomotopySaturated,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.bijective_compChunkEvaluation_of_isHomotopySaturated,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.isHomotopySaturated_diagramsIn,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.isChunk_of_isHomotopySaturated,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.isDiagramChunk_of_isHomotopySaturated,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.BifibrantHomSupportedIn,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.precomp_mem_bifibrantHomSupportedIn,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.bijective_compEvaluation_of_isHomotopySaturated,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.hasChunkDiagramRepresentatives_of_isCofibrant_via_enlargement,
+    ``HigherToposTheory.EnrichedModel.EvaluationMap.bijective_compChunkEvaluation_of_isCofibrant,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.OrbitCardInvariant,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.NormalizedLabels,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.normalizedLabelEquiv,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.normalizedLabelAct,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.normalizedLabelAct_one,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.normalizedLabelAct_mul,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.liftedAction,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.liftedAction_fst,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.strictLift_iff_orbitCardInvariant,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.ThinGroupoidFiber,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.strictActionFunctor,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.strictActionFunctor_obj_i,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.strictActionFunctor_one,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.strictActionFunctor_mul,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.canonicalComparison,
+    ``HigherToposTheory.EnrichedModel.ChunkStrictActions.enlargement_orbit_card_le,
+    ``HigherToposTheory.EnrichedModel.isLocallyPresentable_of_equivalence,
+    ``HigherToposTheory.EnrichedModel.CatAsEnriched,
+    ``HigherToposTheory.EnrichedModel.EnrichedAsCat,
+    ``HigherToposTheory.EnrichedModel.catToEnrichedCatType,
+    ``HigherToposTheory.EnrichedModel.enrichedCatTypeToCat,
+    ``HigherToposTheory.EnrichedModel.catEquivEnrichedCatType,
+    ``HigherToposTheory.EnrichedModel.isLocallyPresentable_cat]

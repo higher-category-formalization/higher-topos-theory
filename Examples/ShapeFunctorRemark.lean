@@ -36,6 +36,11 @@ the Hub `#3657` `Pro(𝒮)` variance guard on four concrete ∞-topos families:
 4. **Variance guard witness (`Δ[0] ⟶ spaces`, Hub `#3657`)**:
    Instantiates both `Nonempty (Sh(Δ[0]) ⟶ Sh(spaces))` and `IsEmpty (Sh(spaces) ⟶ Sh(Δ[0]))` for
    `toposShape` and `shapeFunctorRTop`.
+5. **Consolidated intrinsic-shape comparisons (Hub `#4489` / `#4659`)**:
+   Exercises `isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence` and
+   `shapeFunctorRTop_map_geometricMorphismRTopEdge_eq_intrinsicShapeMap` on concrete positive
+   (`arrowEvalTopMorphism`, `arrowTopStalkMorphism`) and negative (`powerMorphism Two`,
+   `degeneratePointMorphism`) witnesses.
 -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
@@ -470,6 +475,46 @@ theorem isEmpty_contravariant_degeneratePoint_shapeFunctorRTop_zero :
       shapeFunctorRTop.{0}.obj
         (HomotopyCategory.mk (toposVertex degeneratePointMorphism.{0}.sourceTopos))) :=
   isEmpty_contravariant_degeneratePoint_shapeFunctorRTop_hom.{0}
+
+/-! ### 5. Consolidated intrinsic-shape comparisons (`IsIntrinsicShapeEquivalence` & `intrinsicShapeMap`) -/
+
+/-- `arrowEvalTopMorphism` satisfies `ToposShape.IsIntrinsicShapeEquivalence` directly via the
+consolidated comparison `isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence`. -/
+theorem isIntrinsicShapeEquivalence_arrowEvalTopMorphism :
+    IsIntrinsicShapeEquivalence arrowEvalTopMorphism :=
+  (isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence arrowEvalTopMorphism).1
+    isRTopShapeEquivalence_arrowEvalTopMorphism
+
+/-- 2-out-of-3 transfer onto `ToposShape.IsIntrinsicShapeEquivalence`: `arrowTopStalkMorphism` is
+an intrinsic shape equivalence without computing its right adjoint or unit. -/
+theorem isIntrinsicShapeEquivalence_arrowTopStalkMorphism :
+    IsIntrinsicShapeEquivalence arrowTopStalkMorphism :=
+  (isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence arrowTopStalkMorphism).1
+    isRTopShapeEquivalence_arrowTopStalkMorphism
+
+/-- Morphism-level comparison on `arrowEvalTopMorphism` identifying `shapeFunctorRTop.map` with
+`ToposShape.intrinsicShapeMap` up to `shapeFunctorRTopObjIsoIntrinsic`. -/
+theorem shapeFunctorRTop_arrowEvalTopMorphism_eq_intrinsicShapeMap :
+    shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge arrowEvalTopMorphism)) =
+      (shapeFunctorRTopObjIsoIntrinsic arrowEvalTopMorphism.sourceTopos).hom ≫
+        intrinsicShapeMap arrowEvalTopMorphism.sourceTopos arrowEvalTopMorphism.targetTopos
+          arrowEvalTopMorphism ≫
+        (shapeFunctorRTopObjIsoIntrinsic arrowEvalTopMorphism.targetTopos).inv :=
+  shapeFunctorRTop_map_geometricMorphismRTopEdge_eq_intrinsicShapeMap arrowEvalTopMorphism
+
+/-- Negative intrinsic-shape control: `powerMorphism Two : 𝒮 × 𝒮 ⟶ 𝒮` fails
+`ToposShape.IsIntrinsicShapeEquivalence`. -/
+theorem not_isIntrinsicShapeEquivalence_powerMorphism_two :
+    ¬ IsIntrinsicShapeEquivalence (powerMorphism Two) :=
+  (isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence (powerMorphism Two)).not.1
+    not_isRTopShapeEquivalence_powerMorphism_two
+
+/-- Negative intrinsic-shape control: `degeneratePointMorphism.{0} : Δ[0] ⟶ 𝒮` fails
+`ToposShape.IsIntrinsicShapeEquivalence`. -/
+theorem not_isIntrinsicShapeEquivalence_degeneratePointMorphism :
+    ¬ IsIntrinsicShapeEquivalence degeneratePointMorphism.{0} :=
+  (isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence degeneratePointMorphism.{0}).not.1
+    not_isRTopShapeEquivalence_degeneratePointMorphism.{0}
 
 end
 

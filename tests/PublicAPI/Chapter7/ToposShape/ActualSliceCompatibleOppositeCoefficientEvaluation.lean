@@ -1,0 +1,5 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.exists_compatible_oppositeClassifierCoefficientEvaluation

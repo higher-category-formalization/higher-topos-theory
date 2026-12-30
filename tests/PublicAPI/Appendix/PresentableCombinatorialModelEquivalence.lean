@@ -1,0 +1,15 @@
+module
+
+import HigherToposTheory
+
+-- PresentableCombinatorialModelEquivalence
+example : List Lean.Name :=
+  [ ``HigherToposTheory.CombinatorialModelPresentability.strictPresheafModel_isProjectiveModel,
+    ``HigherToposTheory.CombinatorialModelPresentability.strictPresheafModel_isCombinatorial_leftProper_simplicial,
+    ``HigherToposTheory.CombinatorialModelPresentability.strictPresheafBifibrantNerveIso,
+    ``HigherToposTheory.CombinatorialModelPresentability.exists_categoricalEquivalence_strictPresheafBifibrantNerve_printedPresheaves,
+    ``HigherToposTheory.CombinatorialModelPresentability.exists_bousfieldModel_of_presentable_presheafModel,
+    ``HigherToposTheory.CombinatorialModelPresentability.exists_leftProperCombinatorialSimplicialModel_of_isPresentable,
+    ``HigherToposTheory.CombinatorialModelPresentability.exists_combinatorialSimplicialModel_of_isPresentable,
+    ``HigherToposTheory.CombinatorialModelPresentability.isPresentable_iff_exists_combinatorialSimplicialModel,
+    ``HigherToposTheory.CombinatorialModelPresentability.isPresentableQuasicategory_iff_exists_combinatorialSimplicialModel ]

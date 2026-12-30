@@ -4,8 +4,9 @@ public import HigherToposTheory.Chapter4.FullKappaSmallColimits
 public import HigherToposTheory.Chapter4.KappaSmallColimitPreservation
 import HigherToposTheory.Chapter4.InfinityColimitComparison
 import HigherToposTheory.Chapter5.KappaContinuity
-import all HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.CoproductColimits
 import all HigherToposTheory.Chapter4.FiniteColimits
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 import LeanFormalizations.Quasicategories.CardinalSmallness
 
 /-!

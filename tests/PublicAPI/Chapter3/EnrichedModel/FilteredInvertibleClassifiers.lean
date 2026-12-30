@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.EnrichedModel.exists_isoWitness_at_stage_with_forward
+#check HigherToposTheory.EnrichedModel.exists_localizedClassifierIso_at_stage
+#check HigherToposTheory.EnrichedModel.exists_invertibleClassifier_at_stage

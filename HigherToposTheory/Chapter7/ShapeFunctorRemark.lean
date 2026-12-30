@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter7.IntrinsicToposShape
 public import HigherToposTheory.Chapter7.ToposShape.ShapeFunctorRTop
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
@@ -24,32 +25,47 @@ finality of `spaces` in `rTop` (`HigherToposTheory.Chapter6.FinalInfinityTopos`,
      `homMk_geometricMorphismRTopEdge_eq_iff_inverseImage`), identity law
      (`homMk_geometricMorphismRTopEdge_identityMorphism`), and composition law
      (`homMk_geometricMorphismRTopEdge_comp`).
-   * `canonicalToSpaces hX` and `shapeFunctorRTopObjIso q`: canonical comparison isomorphism
+   * `canonicalToSpaces hX` (a chosen witness matching `shapeFunctorRTop`'s internal
+     `overSpacesMorphism` choice on the nose via `toposShape_overSpacesMorphism_toposVertex`),
+     `shapeFunctorRTopObjIso q`, and `shapeFunctorRTopObjIsoIntrinsic hX`: comparison isomorphisms
      `shapeFunctorRTop.obj (HomotopyCategory.mk (toposVertex q.sourceTopos)) ≅
-     HomotopyCategory.mk (toposShape q)` compatible with `ToposShape.shapeIso`
-     (`shapeFunctorRTopObjIso_trans_shapeIso`), identifying
+     HomotopyCategory.mk (toposShape q)` and
+     `shapeFunctorRTop.obj (HomotopyCategory.mk (toposVertex hX)) ≅
+     HomotopyCategory.mk hX.intrinsicShape` compatible with `ToposShape.shapeIso`
+     (`shapeFunctorRTopObjIso_trans_shapeIso`) and `IsInfinityTopos.intrinsicShapeIso`
+     (`shapeFunctorRTopObjIsoIntrinsic_trans_intrinsicShapeIso`), identifying
      `shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p))` with
-     `ToposShape.shapeMap p qX qY` (`shapeFunctorRTop_map_geometricMorphismRTopEdge`) and with the
-     adjunction-unit transformation `q_* q^* ⟶ q_* p_* p^* q^*` when `qY = p.comp qX`
+     `ToposShape.shapeMap p qX qY` (`shapeFunctorRTop_map_geometricMorphismRTopEdge`), with
+     `ToposShape.intrinsicShapeMap p.sourceTopos p.targetTopos p`
+     (`shapeFunctorRTop_map_geometricMorphismRTopEdge_comp_objIso_intrinsic`,
+     `shapeFunctorRTop_map_geometricMorphismRTopEdge_eq_intrinsicShapeMap`,
+     `intrinsicShapeMap_eq_shapeFunctorRTop_map`), and with the adjunction-unit transformation
+     `q_* q^* ⟶ q_* p_* p^* q^*` when `qY = p.comp qX`
      (`shapeFunctorRTop_map_geometricMorphismRTopEdge_eq_unit`).
 
-2. **Choice-free shape equivalences (`IsRTopShapeEquivalence`)**:
+2. **Shape equivalences independent of an auxiliary morphism to `spaces` (`IsRTopShapeEquivalence`)**:
    * `IsRTopShapeEquivalence p`: invertibility of
      `shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p))` in `hPro(𝒮)`,
-     with no auxiliary morphism to `spaces` in its signature.
-   * `isRTopShapeEquivalence_tfae` and companion `iff`s: equivalence with universal and existential
+     with no auxiliary morphism to `spaces` in its signature, proved equivalent to the existing
+     intrinsic predicate `ToposShape.IsIntrinsicShapeEquivalence p`
+     (`isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence`).
+   * `isRTopShapeEquivalence_tfae`, `isRTopShapeEquivalence_tfae_six`, and companion `iff`s:
+     equivalence with `ToposShape.IsIntrinsicShapeEquivalence p`, with universal and existential
      `ToposShape.IsShapeEquivalence p q`, with universal invertibility of `ToposShape.shapeMap`,
      and with edge invertibility under `shapeFunctorRTop`
      (`isIso_shapeFunctorRTop_map_homMk_iff_isRTopShapeEquivalence`).
-   * Closure and invariance: identity (`isRTopShapeEquivalence_identityMorphism`), composition
-     (`IsRTopShapeEquivalence.comp`), full 2-out-of-3 (`isRTopShapeEquivalence_comp_iff_of_left`,
-     `isRTopShapeEquivalence_comp_iff_of_right`), homotopy invariance
-     (`isRTopShapeEquivalence_congr`, `isRTopShapeEquivalence_congr_inverseImage`), fully faithful
-     inverse images (`isRTopShapeEquivalence_of_isFullyFaithful`), categorical equivalences
+   * Closure and invariance: compatibility wrappers derived from the existing
+     `ToposShape.IsShapeEquivalence` and `ToposShape.IsIntrinsicShapeEquivalence` APIs for identity
+     (`isRTopShapeEquivalence_identityMorphism`), composition (`IsRTopShapeEquivalence.comp`),
+     homotopy invariance (`isRTopShapeEquivalence_congr`,
+     `isRTopShapeEquivalence_congr_inverseImage`), fully faithful inverse images
+     (`isRTopShapeEquivalence_of_isFullyFaithful`), categorical equivalences
      (`isRTopShapeEquivalence_of_categoricalEquivalences`,
      `isRTopShapeEquivalence_of_categoricalEquivalences_inverseImage`), and trivial-shape
      characterization (`isRTopShapeEquivalence_to_spaces_iff_hasTrivialShape`,
-     `isRTopShapeEquivalence_hasTrivialShape_iff`).
+     `isRTopShapeEquivalence_hasTrivialShape_iff`), together with left/right 2-out-of-3
+     cancellation (`isRTopShapeEquivalence_comp_iff_of_left`,
+     `isRTopShapeEquivalence_comp_iff_of_right`).
 
 3. **`Pro(𝒮)` variance guard (Hub `#3657`)**:
    * Because `Pro(𝒮)` is a full subcategory of `Fun(𝒮, 𝒮)ᵒᵖ` (HTT Definition 7.1.6.1), the
@@ -449,8 +465,13 @@ theorem isIso_homMk_geometricMorphismRTopEdge_iff {Y X : SSet.{u + 1}}
 
 /-! ### Section 2: Unconditional action of `shapeFunctorRTop` on geometric morphisms -/
 
-/-- The canonical choice-free geometric morphism `X ⟶ spaces.{u}` associated to any ∞-topos `X`
-by `ToposShape.overSpacesMorphism (toposVertex hX)`. -/
+/-- A geometric morphism `X ⟶ spaces.{u}` obtained by transporting
+`ToposShape.overSpacesMorphism (toposVertex hX)` along `vertexCarrier_toposVertex_eq hX`.
+Like `IsInfinityTopos.toSpacesGeometricMorphism`, this uses an internal choice (via
+`overSpacesMorphism` / `Exists.choose`); its purpose is to match `ToposShape.shapeFunctorRTop`'s
+internal choice on the nose (`toposShape_overSpacesMorphism_toposVertex`), while the resulting
+shape-equivalence predicate `IsRTopShapeEquivalence` is independent of any choice of morphism to
+`spaces.{u}`. -/
 def canonicalToSpaces {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) :
     GeometricMorphism.{u, u + 1} X spaces.{u} :=
@@ -511,6 +532,22 @@ theorem shapeFunctorRTopObjIso_trans_shapeIso {X : SSet.{u + 1}}
     rw [Category.comp_id]
     exact .refl _
   rw [ToposShape.shapeMap_congr _ _ _ hid]
+
+/-- Canonical comparison isomorphism in `hPro(𝒮)` between
+`shapeFunctorRTop.obj (HomotopyCategory.mk (toposVertex hX))` and
+`HomotopyCategory.mk hX.intrinsicShape`. -/
+@[expose] def shapeFunctorRTopObjIsoIntrinsic {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    ToposShape.shapeFunctorRTop.obj (HomotopyCategory.mk (toposVertex hX)) ≅
+      HomotopyCategory.mk hX.intrinsicShape :=
+  shapeFunctorRTopObjIso hX.toSpacesGeometricMorphism
+
+/-- Coherence of `shapeFunctorRTopObjIsoIntrinsic` with `IsInfinityTopos.intrinsicShapeIso`. -/
+theorem shapeFunctorRTopObjIsoIntrinsic_trans_intrinsicShapeIso
+    {X : SSet.{u + 1}} (q : GeometricMorphism.{u, u + 1} X spaces.{u}) :
+    shapeFunctorRTopObjIsoIntrinsic q.sourceTopos ≪≫ q.sourceTopos.intrinsicShapeIso q =
+      shapeFunctorRTopObjIso q :=
+  shapeFunctorRTopObjIso_trans_shapeIso q.sourceTopos.toSpacesGeometricMorphism q
 
 private theorem geometricMorphism_ext {Y X : SSet.{u + 1}}
     {p₁ p₂ : GeometricMorphism.{u, u + 1} Y X}
@@ -620,6 +657,44 @@ theorem shapeFunctorRTop_map_geometricMorphismRTopEdge {Y X : SSet.{u + 1}}
           ToposShape.shapeMap p qX qY ≫ (shapeFunctorRTopObjIso qX).inv :=
         Category.assoc _ _ _
 
+/-- Naturality comparing `shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p))`
+with `ToposShape.intrinsicShapeMap p.sourceTopos p.targetTopos p` via the endpoint isomorphisms
+`shapeFunctorRTopObjIsoIntrinsic`. -/
+theorem shapeFunctorRTop_map_geometricMorphismRTopEdge_comp_objIso_intrinsic
+    {Y X : SSet.{u + 1}} (p : GeometricMorphism.{u, u + 1} Y X) :
+    ToposShape.shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p)) ≫
+        (shapeFunctorRTopObjIsoIntrinsic p.targetTopos).hom =
+      (shapeFunctorRTopObjIsoIntrinsic p.sourceTopos).hom ≫
+        ToposShape.intrinsicShapeMap p.sourceTopos p.targetTopos p :=
+  shapeFunctorRTop_map_geometricMorphismRTopEdge_comp_objIso p
+    p.targetTopos.toSpacesGeometricMorphism p.sourceTopos.toSpacesGeometricMorphism
+
+/-- Explicit identification of
+`shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p))` with
+`ToposShape.intrinsicShapeMap p.sourceTopos p.targetTopos p` conjugated by
+`shapeFunctorRTopObjIsoIntrinsic`. -/
+theorem shapeFunctorRTop_map_geometricMorphismRTopEdge_eq_intrinsicShapeMap
+    {Y X : SSet.{u + 1}} (p : GeometricMorphism.{u, u + 1} Y X) :
+    ToposShape.shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p)) =
+      (shapeFunctorRTopObjIsoIntrinsic p.sourceTopos).hom ≫
+        ToposShape.intrinsicShapeMap p.sourceTopos p.targetTopos p ≫
+        (shapeFunctorRTopObjIsoIntrinsic p.targetTopos).inv :=
+  shapeFunctorRTop_map_geometricMorphismRTopEdge p
+    p.targetTopos.toSpacesGeometricMorphism p.sourceTopos.toSpacesGeometricMorphism
+
+/-- Inverse comparison expressing `ToposShape.intrinsicShapeMap p.sourceTopos p.targetTopos p`
+as `shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p))` conjugated by
+`shapeFunctorRTopObjIsoIntrinsic`. -/
+theorem intrinsicShapeMap_eq_shapeFunctorRTop_map
+    {Y X : SSet.{u + 1}} (p : GeometricMorphism.{u, u + 1} Y X) :
+    ToposShape.intrinsicShapeMap p.sourceTopos p.targetTopos p =
+      (shapeFunctorRTopObjIsoIntrinsic p.sourceTopos).inv ≫
+        ToposShape.shapeFunctorRTop.map
+          (HomotopyCategory.homMk (geometricMorphismRTopEdge p)) ≫
+        (shapeFunctorRTopObjIsoIntrinsic p.targetTopos).hom := by
+  rw [shapeFunctorRTop_map_geometricMorphismRTopEdge_comp_objIso_intrinsic p,
+    Iso.inv_hom_id_assoc]
+
 /-- **HTT Remark 7.1.6.5 (unit presentation of the unconditional shape functor).**
 Conjugating `shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p))` by
 `shapeFunctorRTopObjIso (p.comp qX)` and `shapeFunctorRTopObjIso qX` recovers the morphism in
@@ -681,9 +756,11 @@ theorem shapeFunctorRTop_map_geometricMorphismRTopEdge_congr_inverseImage {Y X :
 
 /-! ### Section 3: Choice-free unconditional shape equivalences -/
 
-/-- **Choice-free shape equivalence (HTT Remark 7.1.6.5).** Choice-free shape-equivalence
-predicate for `p : Y ⟶ X`: the unconditional homotopy functor `shapeFunctorRTop` maps `p` to an
-isomorphism `Sh(Y) ⟶ Sh(X)` in `hPro(𝒮)`. -/
+/-- **Shape equivalence via `shapeFunctorRTop` (HTT Remark 7.1.6.5).** Predicate on a geometric
+morphism `p : Y ⟶ X` independent of any auxiliary choice of geometric morphism to `spaces.{u}`:
+the homotopy functor `shapeFunctorRTop` maps `p` to an isomorphism `Sh(Y) ⟶ Sh(X)` in `hPro(𝒮)`.
+Equivalent to the existing intrinsic predicate `ToposShape.IsIntrinsicShapeEquivalence p` via
+`isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence`. -/
 @[expose] def IsRTopShapeEquivalence {Y X : SSet.{u + 1}}
     (p : GeometricMorphism.{u, u + 1} Y X) : Prop :=
   IsIso (ToposShape.shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p)))
@@ -752,6 +829,35 @@ theorem isRTopShapeEquivalence_iff_forall_isIso_shapeMap {Y X : SSet.{u + 1}}
    fun h ↦ (isRTopShapeEquivalence_iff_isIso_shapeMap p
      (canonicalToSpaces p.targetTopos) (canonicalToSpaces p.sourceTopos)).2 (h _ _)⟩
 
+/-- `p` is an `IsRTopShapeEquivalence` if and only if it satisfies the existing intrinsic
+shape-equivalence predicate `ToposShape.IsIntrinsicShapeEquivalence p` (both predicates are
+independent of any auxiliary choice of geometric morphism to `spaces.{u}`). -/
+theorem isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence {Y X : SSet.{u + 1}}
+    (p : GeometricMorphism.{u, u + 1} Y X) :
+    IsRTopShapeEquivalence p ↔ ToposShape.IsIntrinsicShapeEquivalence p :=
+  (isRTopShapeEquivalence_iff_isShapeEquivalence p (canonicalToSpaces p.targetTopos)).trans
+    (ToposShape.isShapeEquivalence_iff_isIntrinsicShapeEquivalence p _)
+
+/-- Six-way equivalence of all intrinsic, `shapeFunctorRTop`, and parameterized shape-equivalence
+formulations. -/
+theorem isRTopShapeEquivalence_tfae_six {Y X : SSet.{u + 1}}
+    (p : GeometricMorphism.{u, u + 1} Y X) :
+    [IsRTopShapeEquivalence p,
+      IsIso (ToposShape.shapeFunctorRTop.map
+        (HomotopyCategory.homMk (geometricMorphismRTopEdge p))),
+      ∀ q : GeometricMorphism.{u, u + 1} X spaces.{u}, ToposShape.IsShapeEquivalence p q,
+      ∃ q : GeometricMorphism.{u, u + 1} X spaces.{u}, ToposShape.IsShapeEquivalence p q,
+      ∀ (qX : GeometricMorphism.{u, u + 1} X spaces.{u})
+        (qY : GeometricMorphism.{u, u + 1} Y spaces.{u}),
+        IsIso (ToposShape.shapeMap p qX qY),
+      ToposShape.IsIntrinsicShapeEquivalence p].TFAE := by
+  tfae_have 1 ↔ 2 := isRTopShapeEquivalence_iff_isIso_shapeFunctorRTop_map p
+  tfae_have 1 ↔ 3 := isRTopShapeEquivalence_iff_forall_isShapeEquivalence p
+  tfae_have 1 ↔ 4 := isRTopShapeEquivalence_iff_exists_isShapeEquivalence p
+  tfae_have 1 ↔ 5 := isRTopShapeEquivalence_iff_forall_isIso_shapeMap p
+  tfae_have 1 ↔ 6 := isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence p
+  tfae_finish
+
 /-- Multi-way equivalence of all choice-free and parameterized shape-equivalence formulations. -/
 theorem isRTopShapeEquivalence_tfae {Y X : SSet.{u + 1}}
     (p : GeometricMorphism.{u, u + 1} Y X) :
@@ -762,12 +868,9 @@ theorem isRTopShapeEquivalence_tfae {Y X : SSet.{u + 1}}
       ∃ q : GeometricMorphism.{u, u + 1} X spaces.{u}, ToposShape.IsShapeEquivalence p q,
       ∀ (qX : GeometricMorphism.{u, u + 1} X spaces.{u})
         (qY : GeometricMorphism.{u, u + 1} Y spaces.{u}),
-        IsIso (ToposShape.shapeMap p qX qY)].TFAE := by
-  tfae_have 1 ↔ 2 := isRTopShapeEquivalence_iff_isIso_shapeFunctorRTop_map p
-  tfae_have 1 ↔ 3 := isRTopShapeEquivalence_iff_forall_isShapeEquivalence p
-  tfae_have 1 ↔ 4 := isRTopShapeEquivalence_iff_exists_isShapeEquivalence p
-  tfae_have 1 ↔ 5 := isRTopShapeEquivalence_iff_forall_isIso_shapeMap p
-  tfae_finish
+        IsIso (ToposShape.shapeMap p qX qY)].TFAE :=
+  (isRTopShapeEquivalence_tfae_six p).subset
+    (List.subset_append_left _ [ToposShape.IsIntrinsicShapeEquivalence p])
 
 /-- An arbitrary edge `e : Edge x y` of `rTop.{u}` maps to an isomorphism under `shapeFunctorRTop`
 if and only if any geometric morphism `p` whose pushforward is homotopic to `edgePushforward e`
@@ -782,24 +885,25 @@ theorem isIso_shapeFunctorRTop_map_homMk_iff_isRTopShapeEquivalence
   (ToposShape.isIso_shapeFunctorRTop_map_homMk_iff e p hp (ToposShape.overSpacesMorphism y)).trans
     (isRTopShapeEquivalence_iff_isShapeEquivalence p (ToposShape.overSpacesMorphism y)).symm
 
-/-- Every identity geometric morphism is a choice-free shape equivalence. -/
+/-- Every identity geometric morphism is an `IsRTopShapeEquivalence` (compatibility wrapper derived
+from `ToposShape.intrinsicShapeMap_identityMorphism`). -/
 theorem isRTopShapeEquivalence_identityMorphism {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) :
     IsRTopShapeEquivalence (ToposShape.identityMorphism hX) := by
-  rw [IsRTopShapeEquivalence, shapeFunctorRTop_map_geometricMorphismRTopEdge_identityMorphism]
+  rw [isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence,
+    ToposShape.IsIntrinsicShapeEquivalence, ToposShape.intrinsicShapeMap_identityMorphism]
   infer_instance
 
-/-- Composites of choice-free shape equivalences are choice-free shape equivalences. -/
+/-- Composites of shape equivalences are shape equivalences (compatibility wrapper derived from
+`ToposShape.IsShapeEquivalence.comp`). -/
 theorem IsRTopShapeEquivalence.comp {Z Y X : SSet.{u + 1}}
     {p' : GeometricMorphism.{u, u + 1} Z Y} {p : GeometricMorphism.{u, u + 1} Y X}
     (hp' : IsRTopShapeEquivalence p') (hp : IsRTopShapeEquivalence p) :
-    IsRTopShapeEquivalence (p'.comp p) := by
-  rw [IsRTopShapeEquivalence, shapeFunctorRTop_map_geometricMorphismRTopEdge_comp]
-  have : IsIso (ToposShape.shapeFunctorRTop.map
-      (HomotopyCategory.homMk (geometricMorphismRTopEdge p'))) := hp'
-  have : IsIso (ToposShape.shapeFunctorRTop.map
-      (HomotopyCategory.homMk (geometricMorphismRTopEdge p))) := hp
-  infer_instance
+    IsRTopShapeEquivalence (p'.comp p) :=
+  let q := canonicalToSpaces p.targetTopos
+  (isRTopShapeEquivalence_iff_isShapeEquivalence (p'.comp p) q).2
+    (((isRTopShapeEquivalence_iff_isShapeEquivalence p' (p.comp q)).1 hp').comp
+      ((isRTopShapeEquivalence_iff_isShapeEquivalence p q).1 hp))
 
 /-- **2-out-of-3 (left cancellation) for `IsRTopShapeEquivalence`.** When `p' : Z ⟶ Y` satisfies
 `IsRTopShapeEquivalence`, a composite `p'.comp p : Z ⟶ X` satisfies `IsRTopShapeEquivalence`
@@ -829,23 +933,30 @@ theorem isRTopShapeEquivalence_comp_iff_of_right {Z Y X : SSet.{u + 1}}
   exact IsIso.of_isIso_comp_right _
     (ToposShape.shapeFunctorRTop.map (HomotopyCategory.homMk (geometricMorphismRTopEdge p)))
 
-/-- Homotopic pushforwards preserve `IsRTopShapeEquivalence`. -/
+/-- Homotopic pushforwards preserve `IsRTopShapeEquivalence` (compatibility wrapper derived from
+`ToposShape.intrinsicShapeMap_congr_pushforward`). -/
 theorem isRTopShapeEquivalence_congr {Y X : SSet.{u + 1}}
     {p₁ p₂ : GeometricMorphism.{u, u + 1} Y X}
     (h : AreHomotopic p₁.pushforward p₂.pushforward) :
     IsRTopShapeEquivalence p₁ ↔ IsRTopShapeEquivalence p₂ := by
-  rw [IsRTopShapeEquivalence, IsRTopShapeEquivalence,
-    shapeFunctorRTop_map_geometricMorphismRTopEdge_congr_pushforward h]
+  rw [isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence,
+    isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence,
+    ToposShape.IsIntrinsicShapeEquivalence, ToposShape.IsIntrinsicShapeEquivalence,
+    ToposShape.intrinsicShapeMap_congr_pushforward p₁.sourceTopos p₁.targetTopos h]
 
-/-- Homotopic inverse images preserve `IsRTopShapeEquivalence`. -/
+/-- Homotopic inverse images preserve `IsRTopShapeEquivalence` (compatibility wrapper derived from
+`ToposShape.intrinsicShapeMap_congr`). -/
 theorem isRTopShapeEquivalence_congr_inverseImage {Y X : SSet.{u + 1}}
     {p₁ p₂ : GeometricMorphism.{u, u + 1} Y X}
     (h : AreHomotopic p₁.inverseImage p₂.inverseImage) :
     IsRTopShapeEquivalence p₁ ↔ IsRTopShapeEquivalence p₂ := by
-  rw [IsRTopShapeEquivalence, IsRTopShapeEquivalence,
-    shapeFunctorRTop_map_geometricMorphismRTopEdge_congr_inverseImage h]
+  rw [isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence,
+    isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence,
+    ToposShape.IsIntrinsicShapeEquivalence, ToposShape.IsIntrinsicShapeEquivalence,
+    ToposShape.intrinsicShapeMap_congr p₁.sourceTopos p₁.targetTopos h]
 
-/-- A geometric morphism with fully faithful inverse image is a choice-free shape equivalence. -/
+/-- A geometric morphism with fully faithful inverse image is a shape equivalence (compatibility
+wrapper derived from `ToposShape.isShapeEquivalence_of_isFullyFaithful`). -/
 theorem isRTopShapeEquivalence_of_isFullyFaithful {Y X : SSet.{u + 1}}
     {p : GeometricMorphism.{u, u + 1} Y X}
     (hp : SimplicialMap.IsFullyFaithful p.inverseImage) :
@@ -853,19 +964,19 @@ theorem isRTopShapeEquivalence_of_isFullyFaithful {Y X : SSet.{u + 1}}
   (isRTopShapeEquivalence_iff_isShapeEquivalence p (canonicalToSpaces p.targetTopos)).2
     (ToposShape.isShapeEquivalence_of_isFullyFaithful p _ hp)
 
-/-- Every categorical equivalence of ∞-topoi (tested on `p.pushforward`) is a choice-free shape
-equivalence. -/
+/-- Every categorical equivalence of ∞-topoi (tested on `p.pushforward`) is a shape equivalence
+(compatibility wrapper derived from
+`ToposShape.isIso_intrinsicShapeMap_of_categoricalEquivalences_pushforward`). -/
 theorem isRTopShapeEquivalence_of_categoricalEquivalences {Y X : SSet.{u + 1}}
     {p : GeometricMorphism.{u, u + 1} Y X}
     (hp : SSet.categoricalEquivalences p.pushforward) :
-    IsRTopShapeEquivalence p := by
-  have : IsIso (HomotopyCategory.homMk (geometricMorphismRTopEdge p)) :=
-    (isIso_homMk_geometricMorphismRTopEdge_iff p).2 hp
-  exact Functor.map_isIso ToposShape.shapeFunctorRTop
-    (HomotopyCategory.homMk (geometricMorphismRTopEdge p))
+    IsRTopShapeEquivalence p :=
+  (isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence p).2
+    (ToposShape.isIso_intrinsicShapeMap_of_categoricalEquivalences_pushforward
+      p.sourceTopos p.targetTopos p hp)
 
-/-- Every categorical equivalence of ∞-topoi (tested on `p.inverseImage`) is a choice-free shape
-equivalence. -/
+/-- Every categorical equivalence of ∞-topoi (tested on `p.inverseImage`) is a shape equivalence
+(compatibility wrapper derived from `ToposShape.isShapeEquivalence_of_categoricalEquivalences`). -/
 theorem isRTopShapeEquivalence_of_categoricalEquivalences_inverseImage {Y X : SSet.{u + 1}}
     {p : GeometricMorphism.{u, u + 1} Y X}
     (hp : SSet.categoricalEquivalences p.inverseImage) :

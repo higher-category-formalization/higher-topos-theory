@@ -1,0 +1,8 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.areHomotopic_oppositeCoefficientVertexFunctor_pre_of_homotopicOver
+#check HigherToposTheory.ToposShape.classifierCoefficientOppositeMap
+#check HigherToposTheory.ToposShape.rightFibrationPointwiseEquivalence_classifierCoefficientOppositeMap
+#check HigherToposTheory.ToposShape.classifierCoefficientOppositeMap_vertex

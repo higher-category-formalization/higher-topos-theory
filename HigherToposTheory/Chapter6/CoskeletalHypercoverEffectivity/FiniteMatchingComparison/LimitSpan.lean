@@ -2,8 +2,8 @@ module
 
 public import HigherToposTheory.Chapter4.FiniteColimits
 public import HigherToposTheory.Chapter4.OppositeLimitDiagrams
-import all HigherToposTheory.Chapter4.FiniteColimits
-import all HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 
 /-!
 # The limit comparison for an attachment
@@ -77,7 +77,6 @@ theorem exists_spanComparison_of_suppliedColimit
         ((simplicialUndercategoryChange (r := q) r v (𝟙 C) hq).app (op ⦋0⦌) d)).val =
           restrictRightCone v ≫ cone := by
     rw [simplicialUndercategoryVertexEquiv_change, Category.comp_id]
-    rfl
   have hCone : restrictRightCone pre ≫ cone = total := by
     calc
       _ = (simplicialUndercategoryVertexEquiv p (prefixRestriction.app (op ⦋0⦌) d)).val :=
