@@ -132,9 +132,13 @@ structure SlicePullback {C : SSet.{u}} (p₀ p₁ : (Δ[0] : SSet.{u}) ⟶ C)
   recorded. -/
   exists_leftAdjoint : ∃ f, IsQuasicategoryLeftAdjoint f functor
 
-private theorem nonempty_slicePullback_edgeEndpointPoint {C : SSet.{u}} [C.Quasicategory]
-    (hC : IsCartesianFibration (arrowEndpoint C 1)) (e : (Δ[1] : SSet.{u}) ⟶ C) :
-    Nonempty (SlicePullback (edgeEndpointPoint e 0) (edgeEndpointPoint e 1) e) := by
+/-- Retain the given right adjoint and the squares of its chosen Cartesian cylinder. -/
+theorem fixedSquarePullback {C : SSet.{u}} [C.Quasicategory]
+    (hC : IsCartesianFibration (arrowEndpoint C 1)) (e : (Δ[1] : SSet.{u}) ⟶ C)
+    (g : simplicialOvercategory (edgeEndpointPoint e 1) ⟶ simplicialOvercategory (edgeEndpointPoint e 0))
+    (hg : (slicePullbackCorrespondence e).IsAssociatedRight g) :
+    ∃ P : SlicePullback (edgeEndpointPoint e 0) (edgeEndpointPoint e 1) e, P.functor = g ∧
+      P.square = (Exists.choose hg).hom ≫ pullback.fst (arrowEndpoint C 1) e := by
   let M := slicePullbackCorrespondence e
   let : (simplicialOvercategory (edgeEndpointPoint e 0)).Quasicategory :=
     quasicategory_simplicialOvercategory _
@@ -145,9 +149,9 @@ private theorem nonempty_slicePullback_edgeEndpointPoint {C : SSet.{u}} [C.Quasi
   have hcocart : IsCocartesianFibration M.projection :=
     (hC.isCocartesianFibration_iff_forall_isCocartesianFibration_pullback).1
       (isCocartesianFibration_arrowEndpoint_one C) e
-  obtain ⟨g, hg⟩ := exists_slicePullbackFunctor hC e
   obtain ⟨f, hf⟩ := M.exists_isAssociatedLeft hcocart
-  obtain ⟨G, hG⟩ := id hg
+  let G := Exists.choose hg
+  have hG := Exists.choose_spec hg
   let H : simplicialOvercategory (edgeEndpointPoint e 1) ⊗ (Δ[1] : SSet.{u}) ⟶
     pullback (arrowEndpoint C 1) e := G.hom
   have hsnd : H ≫ pullback.snd (arrowEndpoint C 1) e = snd _ _ := G.over
@@ -165,7 +169,7 @@ private theorem nonempty_slicePullback_edgeEndpointPoint {C : SSet.{u}} [C.Quasi
       (SimplicialCorrespondence.edgeEndpointFiberIso (arrowEndpoint C 1) e 1).inv ≫
         pullback.fst _ _ := G.atTarget.trans (Category.assoc _ _ _)
   refine ⟨⟨g, H ≫ pullback.fst _ _, ?_, ?_, ?_, fun x ↦ ?_, f, ⟨M, inferInstance, inferInstance,
-    hcart, hcocart⟩, hf, hg⟩⟩
+    hcart, hcocart⟩, hf, hg⟩, rfl, rfl⟩
   · rw [Category.assoc, pullback.condition, ← Category.assoc, hsnd]
   · change IntervalCorrespondence.intervalFace _ 0 ≫ _ = _
     rw [← Category.assoc, h₀, Category.assoc, harrow]
@@ -173,6 +177,13 @@ private theorem nonempty_slicePullback_edgeEndpointPoint {C : SSet.{u}} [C.Quasi
     rw [← Category.assoc, h₁, harrow]
   · rw [← Category.assoc]
     exact (hC.isCartesianEdge_iff_of_isPullback pb _).1 (hG x)
+
+private theorem nonempty_slicePullback_edgeEndpointPoint {C : SSet.{u}} [C.Quasicategory]
+    (hC : IsCartesianFibration (arrowEndpoint C 1)) (e : (Δ[1] : SSet.{u}) ⟶ C) :
+    Nonempty (SlicePullback (edgeEndpointPoint e 0) (edgeEndpointPoint e 1) e) := by
+  obtain ⟨g, hg⟩ := exists_slicePullbackFunctor hC e
+  obtain ⟨P, _, _⟩ := fixedSquarePullback hC e g hg
+  exact ⟨P⟩
 
 /-- **Pullback functors on slices.** In a quasicategory with pullbacks, every edge `e : t ⟶ z` has a
 pullback functor `C_{/z} ⟶ C_{/t}` with its natural family of pullback squares. -/

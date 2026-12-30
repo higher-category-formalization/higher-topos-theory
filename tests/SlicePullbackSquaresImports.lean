@@ -14,6 +14,7 @@ open scoped Simplicial
 universe u
 
 example : List Lean.Name := [
+  ``fixedSquarePullback,
   ``nonempty_slicePullback,
   ``SlicePullback.isPullbackSquare_morphismSquare,
   ``SlicePullback.isPullbackSquare_objectSquare,
