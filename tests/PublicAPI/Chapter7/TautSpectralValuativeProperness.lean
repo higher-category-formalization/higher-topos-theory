@@ -1,0 +1,36 @@
+module
+
+import HigherToposTheory
+
+-- TautSpectralValuativeProperness (toward HTT Remark 7.3.6.13, Hub #5382, Refs #4087)
+example : List Lean.Name :=
+  [``HigherToposTheory.TautSpectralValuativeProperness.exists_isPullbackSquare_rTop_subterminalSlice,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isLeftAdjointableToposSquare_of_isPullbackSquare_subterminalSlice,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_of_subterminalSliceCover,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_slice_openSubterminal_iff,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_restrictPreimage_of_isOpen_small,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_restrictPreimage_of_isOpen,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_sheafGeometricMorphism_of_openCover_small,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_sheafGeometricMorphism_of_openCover,
+    ``HigherToposTheory.TautSpectralValuativeProperness.prespectralSpace_of_isClosed,
+    ``HigherToposTheory.TautSpectralValuativeProperness.quasiSeparatedSpace_of_isClosed_prespectral,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_of_locallyCoherent_to_locallyCompact_t2,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_of_locallyCoherent_to_locallyCompact_t2_of_isUniversallyClosed,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_of_locallyCoherent_to_locallyCompact_t2_of_isClosedMap_compact_fibers,
+    ``HigherToposTheory.TautSpectralValuativeProperness.IsTautSpace,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isCompact_preimage_singleton_of_isTaut,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isClosedMap_projMap_of_isTaut,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperMap_projMap_of_isTaut,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isUniversallyClosed_projMap_of_isTaut,
+    ``HigherToposTheory.TautSpectralValuativeProperness.t2Space_space_of_isTaut,
+    ``HigherToposTheory.TautSpectralValuativeProperness.locallyCompactSpace_space_of_isTaut,
+    ``HigherToposTheory.TautSpectralValuativeProperness.homeomorphOfSeparatingQuotient,
+    ``HigherToposTheory.TautSpectralValuativeProperness.homeomorphOfSeparatingClosedSurjective,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_tautSpectralValuativeQuotient,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isProperGeometricMorphism_tautSpectralValuative_of_separating_quotient,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isToposCellLike_of_locallyCoherent_to_locallyCompact_t2_of_isFullyFaithful,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isToposCellLike_of_locallyCoherent_to_locallyCompact_t2_genericSection,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isToposCellLike_tautSpectralValuativeQuotient,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isToposCellLike_tautSpectralValuative_of_separating_quotient,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isToposCellLike_tautSpectralValuative_of_separating_closed_surjective,
+    ``HigherToposTheory.TautSpectralValuativeProperness.isToposCellLike_tautLocallySpectralValuative_of_open_spectral_cover]
