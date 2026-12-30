@@ -20,6 +20,7 @@ ref,reason
 7.1.4.1,ledger status is refuted: only a corrected statement is proved
 7.2.1.16,ledger status is refuted: only corrected statements are proved
 7.2.2.10,ledger status is refuted: only a corrected statement with an added hypothesis is proved
+7.2.2.23,the gerbe projection is a right fibration but the separate ordinary band projection fails for the sign local system (Hub #3855)
 A.2.9.19,ledger status is refuted: only a corrected statement is proved
 A.3.1.9,proves the reversed comparison map only; the printed direction is under erratum review
 A.3.2.20,"ledger status is refuted: the corrected lemma assumes in addition that every object of the target is cofibrant, which (A1)-(A4) do not give"
