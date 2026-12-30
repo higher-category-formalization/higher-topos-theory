@@ -25,6 +25,10 @@ This module completes:
   convergent if and only if for every tower `F : N(ℤ_{≥ 0}^∞)^op ⟶ C`, `F` is a Postnikov tower
   if and only if `F` is a limit diagram whose restriction to `N(ℤ_{≥ 0})^op` is a Postnikov
   pretower (`PostnikovCriterion C`).
+* [HTT Lemma 7.2.1.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=739)
+  (April 9, 2017, printed pp. 721–722): in any presentable ∞-category `C`, evaluation at `∞`
+  on the ∞-category of Postnikov towers is a trivial Kan fibration. In particular it is a
+  categorical equivalence, and every object of `C` extends to a Postnikov tower.
 
 For the `"only if"` direction of Proposition 5.5.6.26, suppose Postnikov towers in `X` converge,
 each `τ≤n X` is reflective, and every pretower `N(ℤ_{≥ 0})^op ⟶ X` admits a limit. Then
@@ -41,6 +45,10 @@ a Postnikov tower by isomorphism invariance (`PostnikovTowers.isPostnikovTower_i
 
 * `IsPresentableQuasicategory.isReflectiveSubcategory_truncated`: for any presentable ∞-category
   `C` and `k ≥ -2`, `τ≤k C ⊆ C` is reflective (from HTT Proposition 5.5.6.18).
+* `IsPresentableQuasicategory.trivialKanFibrations_postnikovEvalTop`,
+  `IsPresentableQuasicategory.isCategoricalEquivalence_postnikovEvalTop`, and
+  `IsPresentableQuasicategory.exists_postnikovTower_of_vertex`: full unconditional HTT Lemma
+  7.2.1.11 for presentable ∞-categories.
 * `IsPresentableQuasicategory.isLimitDiagram_of_hasConvergentPostnikovTowers` and
   `IsPresentableQuasicategory.isLimitTower_of_hasConvergentPostnikovTowers`: full unconditional
   HTT Remark 5.5.6.25 for presentable ∞-categories.
@@ -118,6 +126,36 @@ theorem IsPresentableQuasicategory.isLimitTower_of_hasConvergentPostnikovTowers
     IsLimitTower F := by
   unfold IsLimitTower towerCone
   exact hC.isLimitDiagram_of_hasConvergentPostnikovTowers hConv hF
+
+/-! ### Unconditional HTT Lemma 7.2.1.11 for presentable ∞-categories -/
+
+/-- **HTT Lemma 7.2.1.11** for any presentable ∞-category `C`: evaluation at `∞` on the
+∞-category of Postnikov towers is a trivial Kan fibration of simplicial sets. -/
+theorem IsPresentableQuasicategory.trivialKanFibrations_postnikovEvalTop
+    {C : SSet.{max (u + 1) w}} [C.Quasicategory]
+    (hC : IsPresentableQuasicategory.{u, max (u + 1) w} C) :
+    trivialKanFibrations (postnikovEvalTop C) :=
+  HigherToposTheory.trivialKanFibrations_postnikovEvalTop
+    (fun n => hC.isReflectiveSubcategory_truncated (by omega))
+
+/-- **HTT Lemma 7.2.1.11** for any presentable ∞-category `C`: evaluation at `∞` on the
+∞-category of Postnikov towers is a categorical equivalence. -/
+theorem IsPresentableQuasicategory.isCategoricalEquivalence_postnikovEvalTop
+    {C : SSet.{max (u + 1) w}} [C.Quasicategory]
+    (hC : IsPresentableQuasicategory.{u, max (u + 1) w} C) :
+    SSet.categoricalEquivalences (postnikovEvalTop C) :=
+  HigherToposTheory.isCategoricalEquivalence_postnikovEvalTop
+    (fun n => hC.isReflectiveSubcategory_truncated (by omega))
+
+/-- **HTT Lemma 7.2.1.11 ("In particular")** for any presentable ∞-category `C`: every object
+`x` of `C` extends to a Postnikov tower `F : N(ℤ_{≥ 0}^∞)^op ⟶ C` with `F(∞) = x`. -/
+theorem IsPresentableQuasicategory.exists_postnikovTower_of_vertex
+    {C : SSet.{max (u + 1) w}} [C.Quasicategory]
+    (hC : IsPresentableQuasicategory.{u, max (u + 1) w} C) (x : C _⦋0⦌) :
+    ∃ F : postnikovIndex.{max (u + 1) w} ⟶ C,
+      IsPostnikovTower F ∧ F.app (op ⦋0⦌) postnikovTopVertex.{max (u + 1) w} = x :=
+  HigherToposTheory.exists_postnikovTower_of_vertex
+    (fun n => hC.isReflectiveSubcategory_truncated (by omega)) x
 
 /-! ### Pretower limits in presentable ∞-categories -/
 
