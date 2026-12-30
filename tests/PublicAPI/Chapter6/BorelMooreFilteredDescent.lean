@@ -1,0 +1,88 @@
+module
+
+import HigherToposTheory
+
+/-!
+# Root-import public API check for `HigherToposTheory.Chapter6.BorelMooreFilteredDescent`
+-/
+
+namespace BorelMooreFilteredDescentPublicAPITest
+
+#check @HigherToposTheory.BorelMooreFilteredDescent.exists_filtered_upper_bound
+#check @HigherToposTheory.BorelMooreFilteredDescent.exists_filtered_common_hom
+#check @HigherToposTheory.BorelMooreFilteredDescent.exists_germ_lift_of_isFilteredColimit
+#check @HigherToposTheory.BorelMooreFilteredDescent.exists_germ_eq_of_isFilteredColimit
+#check @HigherToposTheory.BorelMooreFilteredDescent.exists_compact_eq_of_isFilteredColimit
+#check @HigherToposTheory.BorelMooreFilteredDescent.exists_closed_lift_of_isFilteredColimit
+#check @HigherToposTheory.BorelMooreFilteredDescent.abelianGlobalSections
+#check @HigherToposTheory.BorelMooreFilteredDescent.preservesColimitsOfShape_abelianGlobalSections
+#check @HigherToposTheory.BorelMooreFilteredDescent.abelianGlobalSectionsColimitIso
+#check @HigherToposTheory.BorelMooreFilteredDescent.ringModuleGlobalSections
+#check @HigherToposTheory.BorelMooreFilteredDescent.preservesColimitsOfShape_ringModuleGlobalSections
+#check @HigherToposTheory.BorelMooreFilteredDescent.preservesColimitsOfShape_moduleGlobalSections
+#check @HigherToposTheory.BorelMooreFilteredDescent.moduleGlobalSectionsColimitIso
+#check @HigherToposTheory.BorelMooreFilteredDescent.isSoft_of_isFilteredColimit
+#check @HigherToposTheory.BorelMooreFilteredDescent.isSoft_of_isFilteredColimit_flasque
+#check @HigherToposTheory.BorelMooreFilteredDescent.isSoft_forgotten_of_isFilteredColimit_flasque
+#check @HigherToposTheory.BorelMooreFilteredDescent.isSoft_of_isZero
+#check @HigherToposTheory.BorelMooreFilteredDescent.isSoft_of_iso
+#check @HigherToposTheory.BorelMooreFilteredDescent.isSoft_biprod
+#check @HigherToposTheory.BorelMooreFilteredDescent.subsingleton_moduleH_of_forgottenIsSoft
+#check @HigherToposTheory.BorelMooreFilteredDescent.exactAt_globalSections_of_isSoft
+#check @HigherToposTheory.BorelMooreFilteredDescent.quasiIso_iff_exactAt_mappingCone
+#check @HigherToposTheory.BorelMooreFilteredDescent.quasiIso_globalSections_of_isSoft
+#check @HigherToposTheory.BorelMooreFilteredDescent.quasiIso_globalSections_of_isSoft_nat
+#check @HigherToposTheory.BorelMooreFilteredDescent.quasiIso_ringModuleGlobalSections_of_forgottenIsSoft_nat
+#check @HigherToposTheory.BorelMooreFilteredDescent.openExtensionStalkIso_mem
+#check @HigherToposTheory.BorelMooreFilteredDescent.openExtensionStalkIso_mem_hom_germ
+#check @HigherToposTheory.BorelMooreFilteredDescent.subsingleton_openExtensionStalk_notMem
+#check @HigherToposTheory.BorelMooreFilteredDescent.openExtensionCocone
+#check @HigherToposTheory.BorelMooreFilteredDescent.isColimit_openExtensionCocone
+#check @HigherToposTheory.BorelMooreFilteredDescent.filteredGodementComplex
+#check @HigherToposTheory.BorelMooreFilteredDescent.isSoft_forgotten_filteredGodementComplex
+#check @HigherToposTheory.BorelMooreFilteredDescent.subsingleton_moduleH_filteredGodementComplex
+#check @HigherToposTheory.BorelMooreFilteredDescent.filteredGodementComparison
+#check @HigherToposTheory.BorelMooreFilteredDescent.quasiIso_colimMap_of_hasExactColimitsOfShape
+#check @HigherToposTheory.BorelMooreFilteredDescent.quasiIso_filteredGodementComparison
+#check @HigherToposTheory.BorelMooreFilteredDescent.borelMooreCochainCocone
+#check @HigherToposTheory.BorelMooreFilteredDescent.quasiIso_borelMooreCochainCocone_desc
+#check @HigherToposTheory.BorelMooreFilteredDescent.borelMooreCochainHomologyColimitIso
+#check @HigherToposTheory.BorelMooreFilteredDescent.borelMooreCone
+#check @HigherToposTheory.BorelMooreFilteredDescent.exists_homotopyEquiv_of_quasiIso
+#check @HigherToposTheory.BorelMooreFilteredDescent.weakEquivalence_mappingSimplicialSetPrecomp_of_quasiIso
+#check @HigherToposTheory.BorelMooreFilteredDescent.weakEquivalence_mappingSimplicialSetPostcomp_of_quasiIso
+#check @HigherToposTheory.BorelMooreFilteredDescent.isHomotopyLimit_mappingSimplicialSet_of_filtered_quasiIso
+#check @HigherToposTheory.BorelMooreFilteredDescent.modCatDiagramNerve
+#check @HigherToposTheory.BorelMooreFilteredDescent.modCatCoconeNerve
+#check @HigherToposTheory.BorelMooreFilteredDescent.modCatConeNerve
+#check @HigherToposTheory.BorelMooreFilteredDescent.modCatCoconeNerve_base
+#check @HigherToposTheory.BorelMooreFilteredDescent.modCatConeNerve_base
+#check @HigherToposTheory.BorelMooreFilteredDescent.isColimitDiagram_modCat_of_forall_isHomotopyLimit
+#check @HigherToposTheory.BorelMooreFilteredDescent.isLimitDiagram_modCat_of_forall_isHomotopyLimit
+#check @HigherToposTheory.BorelMooreFilteredDescent.isColimitDiagram_filtered_modCat
+#check @HigherToposTheory.BorelMooreFilteredDescent.cochainToChainObj
+#check @HigherToposTheory.BorelMooreFilteredDescent.cochainToChainMap
+#check @HigherToposTheory.BorelMooreFilteredDescent.cochainToChainFunctor
+#check @HigherToposTheory.BorelMooreFilteredDescent.preservesColimitsOfShape_cochainToChainFunctor
+#check @HigherToposTheory.BorelMooreFilteredDescent.quasiIso_cochainToChainFunctor_map
+#check @HigherToposTheory.BorelMooreFilteredDescent.dualOfChain
+#check @HigherToposTheory.BorelMooreFilteredDescent.homCochainDualIso
+#check @HigherToposTheory.BorelMooreFilteredDescent.homCochainDualIso_naturality
+#check @HigherToposTheory.BorelMooreFilteredDescent.mappingSimplicialSet_dualChainComplex_iso
+#check @HigherToposTheory.BorelMooreFilteredDescent.mappingSimplicialSet_dualChainComplex_iso_naturality
+#check @HigherToposTheory.BorelMooreFilteredDescent.isColimitDiagram_borelMooreCochain_filtered
+#check @HigherToposTheory.BorelMooreFilteredDescent.isLimitDiagram_borelMoore_filtered
+
+-- Symbolic universe instantiation check for the headline Unit B descent theorems.
+universe u
+
+example {X : TopCat.{u}} [CompactSpace X] [T2Space X] {k : Type u} [Field k]
+    {J : Type u} [CategoryTheory.SmallCategory J] [CategoryTheory.IsFiltered J]
+    (U : CategoryTheory.Functor J (TopologicalSpace.Opens X)) (V : TopologicalSpace.Opens X)
+    (hUV : iSup U.obj = V) :
+    HigherToposTheory.IsLimitDiagram
+      (HigherToposTheory.BorelMooreFilteredDescent.modCatConeNerve
+        (HigherToposTheory.BorelMooreFilteredDescent.borelMooreCone (k := k) U V hUV)) :=
+  HigherToposTheory.BorelMooreFilteredDescent.isLimitDiagram_borelMoore_filtered k U V hUV
+
+end BorelMooreFilteredDescentPublicAPITest
