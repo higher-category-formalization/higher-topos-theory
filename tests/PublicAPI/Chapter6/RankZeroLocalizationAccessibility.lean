@@ -1,0 +1,46 @@
+module
+
+import HigherToposTheory
+
+/-!
+# Root-import public API check for `HigherToposTheory.Chapter6.RankZeroLocalizationAccessibility`
+-/
+
+namespace RankZeroLocalizationAccessibilityPublicAPITest
+
+open HigherToposTheory
+
+#check @hasKappaFilteredColimits_of_smallPoset
+#check @isKappaContinuous_of_smallPoset
+#check @isSmallKappaContinuous_of_smallPoset
+#check @isKappaContinuousOfSize_of_smallPoset
+#check @subterminalFunctor_isKappaContinuous
+#check @subterminalEndofunctor_isKappaContinuous
+#check @subterminalFunctor_isSmallKappaContinuous
+#check @subterminalFunctor_isKappaContinuousOfSize
+#check @exists_regular_cardinal_subterminalFunctor_isKappaContinuous
+#check @exists_isSmallKappaContinuous_subterminalLocalization
+#check @isLiteralZeroTopos_of_leftExactLocalization
+#check @isLiteralZeroTopos_iff_exists_leftExactLocalization
+#check @subterminalPresheavesAmbientIso
+#check @subterminalPresheavesAmbientIso_hom_ι
+#check @subterminalPresheavesAmbientIso_hom_ι_assoc
+#check @rankZeroPresheavesAmbientIso
+#check @rankZeroPresheavesAmbientIso_hom_ι
+#check @rankZeroPresheavesAmbientIso_hom_ι_assoc
+#check @rankZeroPresheavesULiftIso
+#check @rankZeroPresheavesULiftIso_hom_app_val
+#check @rankZeroPresheavesSupportMap
+#check @rankZeroPresheavesSupportMap_vertex
+#check @rankZeroPresheavesSupportMap_categoricalEquivalence
+#check @rankZeroFunctor_isKappaContinuous
+#check @rankZeroEndofunctor_isKappaContinuous
+#check @rankZeroFunctor_isSmallKappaContinuous
+#check @rankZeroFunctor_isKappaContinuousOfSize
+#check @rankZeroEndofunctor_isKappaContinuousOfSize
+#check @exists_regular_cardinal_rankZeroFunctor_isKappaContinuousOfSize
+#check @exists_isKappaContinuousOfSize_rankZeroLocalization
+#check @isNTopos_zero_of_leftExactLocalization
+#check @isNTopos_zero_iff_exists_leftExactLocalization
+
+end RankZeroLocalizationAccessibilityPublicAPITest

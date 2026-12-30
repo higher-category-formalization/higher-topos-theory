@@ -619,15 +619,14 @@ private theorem isIso_map_edgeMappingInclusion {A : SSet.{u}}
   infer_instance
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The precomposition test on the original right mapping spaces detects
-isomorphisms of represented edges in the homotopy category. -/
-theorem isIso_homMk_of_isIso_precomposition {A : SSet.{u}} [A.Quasicategory]
-    {x y : A _⦋0⦌} (e : A.Edge x y)
-    (h : ∀ w : A _⦋0⦌, IsIso (precomposition (SSet.yonedaEquiv.symm e.edge) w)) :
-    IsIso (homMk e) := by
-  apply isIso_of_coyoneda_map_bijective
-  intro W
-  induction W using SSet.HomotopyCategory.rec with | mk w => ?_
+/-- If precomposition with an edge `e : x → y` is invertible on the mapping spaces
+into `w`, then composition with `e` is a bijection `[y, w] → [x, w]` in the
+homotopy category. -/
+theorem bijective_homMk_comp_of_isIso_precomposition {A : SSet.{u}} [A.Quasicategory]
+    {x y : A _⦋0⦌} (e : A.Edge x y) (w : A _⦋0⦌)
+    (h : IsIso (precomposition (SSet.yonedaEquiv.symm e.edge) w)) :
+    Function.Bijective (fun g : SSet.HomotopyCategory.mk y ⟶ SSet.HomotopyCategory.mk w ↦
+      homMk e ≫ g) := by
   let f := SSet.yonedaEquiv.symm e.edge
   let j₀ := edgeMappingInclusion w f 0
     (e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero y))
@@ -636,7 +635,6 @@ theorem isIso_homMk_of_isIso_precomposition {A : SSet.{u}} [A.Quasicategory]
   have h₁ := isIso_initialMappingFiberInclusion f w
   have h₀ : IsIso (toKanHomotopyCategory.map (edgeVertexFiberInclusion (mappingProjection w) f 0)) := by
     rw [← precomposition_initial_inclusion f w]
-    have := h w
     infer_instance
   let c₀ := Equiv.ofBijective (mapπ₀ j₀) (bijective_mapπ₀_of_localized_isIso toKanHomotopyCategory j₀
     (isIso_map_edgeMappingInclusion _ _ _ _ h₀))
@@ -663,6 +661,17 @@ theorem isIso_homMk_of_isIso_precomposition {A : SSet.{u}} [A.Quasicategory]
     rw [Equiv.symm_apply_apply]
     exact mapπ₀_edgeMappingInclusion_comp τ
   simpa only [← hJ] using J.bijective
+
+/-- The precomposition test on the original right mapping spaces detects
+isomorphisms of represented edges in the homotopy category. -/
+theorem isIso_homMk_of_isIso_precomposition {A : SSet.{u}} [A.Quasicategory]
+    {x y : A _⦋0⦌} (e : A.Edge x y)
+    (h : ∀ w : A _⦋0⦌, IsIso (precomposition (SSet.yonedaEquiv.symm e.edge) w)) :
+    IsIso (homMk e) := by
+  apply isIso_of_coyoneda_map_bijective
+  intro W
+  induction W using SSet.HomotopyCategory.rec with | mk w =>
+    exact bijective_homMk_comp_of_isIso_precomposition e w (h w)
 
 open LeanFormalizations.Quasicategories.PointwiseIsomorphisms (evaluation evaluation_precomposition)
 

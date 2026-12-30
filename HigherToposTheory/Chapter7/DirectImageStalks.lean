@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter7.SheafStalks
 
 import all HigherToposTheory.Chapter5.FilteredSpaceColimits
 import all HigherToposTheory.Chapter7.SheafKSheafEquivalence
+import all HigherToposTheory.Chapter7.SheafStalks
 
 /-!
 # Proper direct images are tested on fibres
@@ -36,8 +37,9 @@ transformation of colimit diagrams, and its edge at the cone point is the value 
 ## Hypotheses
 
 The covering dimension and paracompactness of `Y` are only needed to detect equivalences on stalks.
-If `p_* f` is an equivalence, then so are the maps on the fibres, for all coefficients and without
-these conditions on `Y`. Nothing is assumed about the dimension of `X` or of the fibres.
+If `p_* f` is an equivalence, then so are the maps on the fibres, without these conditions on `Y`
+and for all coefficients `C` with small limits and left exact filtered colimits. Nothing is assumed
+about the dimension of `X` or of the fibres.
 
 ## Main results
 
@@ -81,35 +83,6 @@ theorem AreHomotopic.isIso_homMk_map_iff {A B : SSet.{u}} [B.Quasicategory] {g g
 section Edges
 
 variable {K C : SSet.{u}} {F G : ((ihom K).obj C) _⦋0⦌} (e : Edge F G)
-
-/-- The transpose of an edge of `Fun(K, C)`, a transformation of diagrams. -/
-private abbrev edgeTransformation : K ⊗ (Δ[1] : SSet.{u}) ⟶ C :=
-  uncurry (SSet.yonedaEquiv.symm e.edge)
-
-private theorem uncurry_vertex (F : ((ihom K).obj C) _⦋0⦌) :
-    uncurry (SSet.yonedaEquiv.symm F) =
-      fst K (Δ[0] : SSet.{u}) ≫ (functionSpaceVertexEquiv K C).symm F := by
-  obtain ⟨F, rfl⟩ := (functionSpaceVertexEquiv K C).surjective F
-  rw [Equiv.symm_apply_apply]
-  exact uncurry_functionSpaceVertex F
-
-private theorem ι₀_edgeTransformation :
-    ι₀ ≫ edgeTransformation e = (functionSpaceVertexEquiv K C).symm F := by
-  have h : (ι₀ : K ⟶ K ⊗ (Δ[1] : SSet.{u})) =
-      lift (𝟙 _) (stdSimplex.isTerminalObj₀.from _) ≫ (_ ◁ stdSimplex.δ (1 : Fin 2)) := by
-    rw [lift_whiskerLeft, stdSimplex.δ_one_eq_const, SSet.comp_const]
-    rfl
-  rw [edgeTransformation, h, Category.assoc, ← uncurry_natural_left, e.δ_one_yonedaEquiv_symm,
-    uncurry_vertex, lift_fst_assoc, Category.id_comp]
-
-private theorem ι₁_edgeTransformation :
-    ι₁ ≫ edgeTransformation e = (functionSpaceVertexEquiv K C).symm G := by
-  have h : (ι₁ : K ⟶ K ⊗ (Δ[1] : SSet.{u})) =
-      lift (𝟙 _) (stdSimplex.isTerminalObj₀.from _) ≫ (_ ◁ stdSimplex.δ (0 : Fin 2)) := by
-    rw [lift_whiskerLeft, stdSimplex.δ_zero_eq_const, SSet.comp_const]
-    rfl
-  rw [edgeTransformation, h, Category.assoc, ← uncurry_natural_left, e.δ_zero_yonedaEquiv_symm,
-    uncurry_vertex, lift_fst_assoc, Category.id_comp]
 
 /-- Precomposition with a map of index simplicial sets. -/
 private theorem whiskerRight_edgeTransformation {L : SSet.{u}} (k : L ⟶ K) :
@@ -249,9 +222,10 @@ theorem isStalkEquivalence_iff_isIso_kSheafEvaluation {X : Type u} [TopologicalS
 /-! ### Direct images -/
 
 /-- **Fibres of an equivalence of direct images.** Let `p : X ⟶ Y` be a proper map of locally
-compact Hausdorff spaces, `f : F ⟶ G` a morphism of sheaves on `X`, and `j` the inclusion of the
-fibre `W` of `p` over `y`. If `p_* f` is an equivalence, then so is the map
-`Γ(W, j^* F) ⟶ Γ(W, j^* G)` of global sections on the fibre. -/
+compact Hausdorff spaces, `f : F ⟶ G` a morphism of sheaves on `X` with values in a quasicategory
+with small limits and left exact filtered colimits, and `j` the inclusion of the fibre `W` of `p`
+over `y`. If `p_* f` is an equivalence, then so is the map `Γ(W, j^* F) ⟶ Γ(W, j^* G)` of global
+sections on the fibre. -/
 theorem isIso_homMk_fibre_of_isIso_sheafDirectImage {X Y W : Type u} [TopologicalSpace X]
     [TopologicalSpace Y] [TopologicalSpace W] [T2Space X] [T2Space Y] [T2Space W]
     [LocallyCompactSpace X] [LocallyCompactSpace Y] [CompactSpace W] [Small.{v} X] [Small.{v} Y]
@@ -313,15 +287,19 @@ theorem HasCoveringDimLE.isIso_homMk_sheafDirectImage_iff [ParacompactSpace Y] {
       fun h y ↦ (isStalkEquivalence_sheafDirectImage_iff f hp (hj y.down) (hW y.down)).2 (h _)⟩
 
 /-- **Proper direct images are tested on fibres**, for the fibres `p⁻¹(y)` as subsets of `X`. They
-are compact, but this is not found by instance search, so it is an assumption here. -/
+are compact since `p` is proper. -/
 theorem HasCoveringDimLE.isIso_homMk_sheafDirectImage_iff_preimage [ParacompactSpace Y] {n : ℕ}
-    (hY : HasCoveringDimLE Y n) (hp : IsProperMap p) [∀ y, CompactSpace (p ⁻¹' {y})] :
+    (hY : HasCoveringDimLE Y n) (hp : IsProperMap p) :
+    haveI (y : Y) : CompactSpace (p ⁻¹' {y}) :=
+      isCompact_iff_compactSpace.1 (hp.isCompact_preimage isCompact_singleton)
     IsIso (homMk (f.map (sheafDirectImage (uliftContinuousMap.{u, u + 1} p) spaces.{u}))) ↔
       ∀ y, IsIso (homMk (f.map (sheafInverseImage hasLeftExactFilteredColimits_spaces
         admitsSmallLimits_spaces
           (i := uliftContinuousMap.{u, u + 1} (⟨((↑) : p ⁻¹' {y} → X), continuous_subtype_val⟩))
           (ULift.map_injective.2 Subtype.val_injective) ≫
             sheafGlobalSections (ULift.{u + 1} (p ⁻¹' {y})) spaces.{u}))) :=
+  haveI (y : Y) : CompactSpace (p ⁻¹' {y}) :=
+    isCompact_iff_compactSpace.1 (hp.isCompact_preimage isCompact_singleton)
   hY.isIso_homMk_sheafDirectImage_iff f hp
     (j := fun y ↦ ⟨((↑) : p ⁻¹' {y} → X), continuous_subtype_val⟩)
     (fun _ ↦ Subtype.val_injective) fun _ ↦ Subtype.range_coe

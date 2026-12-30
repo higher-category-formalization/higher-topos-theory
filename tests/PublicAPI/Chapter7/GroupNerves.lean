@@ -1,0 +1,37 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.groupNerve,
+  ``HigherToposTheory.IsSetGroupObject,
+  ``HigherToposTheory.mem_iff_exists_faceInclusion,
+  ``HigherToposTheory.faceInclusion_injective,
+  ``HigherToposTheory.isSetGroupObject_nerve,
+  ``HigherToposTheory.bijective_faceInclusion_iff,
+  ``HigherToposTheory.IsSetGroupObject.bijective,
+  ``HigherToposTheory.IsSetGroupObject.bijective_concat,
+  ``HigherToposTheory.IsSetGroupObject.bijective_inv,
+  ``HigherToposTheory.IsSetGroupObject.Carrier,
+  ``HigherToposTheory.IsSetGroupObject.mul,
+  ``HigherToposTheory.IsSetGroupObject.one,
+  ``HigherToposTheory.IsSetGroupObject.inv,
+  ``HigherToposTheory.IsSetGroupObject.mul_spec,
+  ``HigherToposTheory.IsSetGroupObject.one_mul',
+  ``HigherToposTheory.IsSetGroupObject.inv_mul_cancel',
+  ``HigherToposTheory.IsSetGroupObject.mul_assoc',
+  ``HigherToposTheory.IsSetGroupObject.hom_ext,
+  ``HigherToposTheory.IsSetGroupObject.isIso_of_bijective,
+  ``HigherToposTheory.IsSetGroupObject.toNerve,
+  ``HigherToposTheory.IsSetGroupObject.toNerve_app_one,
+  ``HigherToposTheory.IsSetGroupObject.isIso_toNerve,
+  ``HigherToposTheory.IsSetGroupObject.groupNerveIso,
+  ``HigherToposTheory.IsSetGroupObject.of_iso,
+  ``HigherToposTheory.isClosedUnderIsomorphisms_isSetGroupObject,
+  ``HigherToposTheory.IsSetGroupObject.isStrictSegal,
+  ``HigherToposTheory.isSetGroupObject_groupNerve,
+  ``HigherToposTheory.essImage_groupNerve,
+  ``HigherToposTheory.groupNerveFullyFaithful,
+  ``HigherToposTheory.groupNerveSimplexEquiv,
+  ``HigherToposTheory.groupNerveSimplexEquiv_naturality,
+  ``HigherToposTheory.groupNerveOneIso]

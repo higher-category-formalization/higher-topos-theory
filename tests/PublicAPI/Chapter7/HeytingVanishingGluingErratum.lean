@@ -1,0 +1,112 @@
+module
+
+import HigherToposTheory
+
+/-!
+# Public API check for `HigherToposTheory.Chapter7.HeytingVanishingGluingErratum`
+-/
+
+example : List Lean.Name :=
+  [ ``HigherToposTheory.HeytingVanishingGluingErratum.gluingReducedOpen
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluingExceptionalSet
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluingReducedOpen_eq_sdiff_inter_closure
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluing_sdiff_union_eq_exceptionalSet
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluingExceptionalSet_eq_sdiff_inter_closure_sdiff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluingExceptionalSet_eq_sdiff_inter_frontier
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluing_sdiff_union_eq_sdiff_inter_closure_sdiff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluing_union_eq_sdiff_exceptionalSet
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluing_union_eq_sdiff_closure_sdiff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.subset_gluing_union
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.disjoint_gluingExceptionalSet_left
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluingReducedOpen_inter_eq
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluing_union_eq_printed_iff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluing_union_eq_printed_closure_diff_iff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluing_union_eq_printed_frontier_iff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.gluing_union_ne_printed_of_mem_inter
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.isOpen_gluingReducedOpen
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.isCompact_gluingReducedOpen
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.isCocompactClosedIn_gluingExceptionalSet
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.closure_gluingExceptionalSet_subset_closure_diff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.isCocompactClosed_closure_gluingExceptionalSet
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.hasHeytingDimLTInt_closure_gluingExceptionalSet
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.corrected_gluing_step
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.GluingPosetPt
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptA
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptB
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptG
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptD
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.eq_ptA_or_ptB_or_ptG_or_ptD
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptA_ne_ptB
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptA_ne_ptG
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptA_ne_ptD
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptB_ne_ptG
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptB_ne_ptD
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptG_ne_ptD
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.up_eq_iff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.card_eq_four
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.le_iff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptA_lt_ptG
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptB_lt_ptG
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptD_le_iff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.le_ptD_iff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isOpen_iff_isUpperSet
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isOpen_iff_mem
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isClosed_iff_mem
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isOpen_singleton_ptG
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isClopen_singleton_ptD
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isClosed_singleton_ptA
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isClosed_singleton_ptB
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.hasHeytingDimLE_zero_of_subset_pair
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.frontier_subset_pair_of_isOpen
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setV
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setU
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setVα
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setK
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isOpen_setU
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isCompact_setU
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setU_ne_univ
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setU_nonempty
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isOpen_setVα
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isCompact_setVα
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setVα_ne_univ
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setVα_nonempty
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setU_union_setVα
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setU_inter_setVα
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.isCocompactClosedIn_setK
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setK_nonempty
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.setK_ne_inter
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.closure_setK
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.interior_setK
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.closure_setK_diff_setK
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.frontier_setK
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.gluingReducedOpen_setVα_setK
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.gluing_lhs_eq
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.printed_rhs_frontier_eq
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.printed_rhs_closure_diff_eq
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptA_mem_gluing_lhs
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptA_notMem_printed_rhs_frontier
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.ptA_notMem_printed_rhs_closure_diff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.gluing_lhs_ne_printed_rhs_frontier
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.gluing_lhs_ne_printed_rhs_closure_diff
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.gluingExceptionalSet_eq_singleton_ptB
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.gluing_lhs_eq_sdiff_singleton_ptB
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.gluing_overlap_eq
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.hasHeytingDimLE_one
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.not_hasHeytingDimLE_zero
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.heytingDim_eq_one
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.krullDim_eq_one
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.hasHeytingDimLE_closure_setK_one
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.not_hasHeytingDimLE_closure_setK_zero
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.heytingDim_closure_setK_eq_one
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.hasHeytingDimLTInt_closure_setK_neg_one
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.hasHeytingDimLTInt_closure_diff_setK_neg_one
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.HeytingGluingPoset.hasHeytingDimLTInt_closure_exceptional_neg_one
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.terminalKanSheaf
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.terminalKanSheaf_obj
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.terminalKanSheaf_map
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.isHeytingKanSheaf_terminalKanSheaf
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.isStronglyConnective_terminalKanSheaf
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.satisfiesGlobalVanishing_terminalKanSheaf_heytingGluingPoset
+  , ``HigherToposTheory.HeytingVanishingGluingErratum.thm_7_2_4_14_gluing_erratum_counterexample
+  ]

@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter5.EnrichedNerveAdjunction
 public import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 public import HigherToposTheory.Chapter1.CoherentRealizationOpposite
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
+import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import all HigherToposTheory.Chapter5.EnrichedNerveAdjunction
 import all HigherToposTheory.Chapter5.FibrantSimplicialCorrespondence
 import all HigherToposTheory.Chapter2.EnrichedCartesianSquares
@@ -608,7 +609,7 @@ private theorem cocartesianProjection :
   refine (isCocartesianFibration_iff_exists_isCocartesianEdge _).2
     ⟨simplicialCorrespondenceProjection_innerFibration p (collageKan q hC hD), ?_⟩
   intro g v hv
-  rcases baseEdge_eq_id_or_const g with rfl | ⟨i, rfl⟩
+  rcases stdSimplex_one_edge_eq_id_or_const g with rfl | ⟨i, rfl⟩
   · have he := (vertex_projects_iff p v 0).1 (by
       simpa only [Category.comp_id, stdSimplex.δ_one_eq_const] using hv)
     cases hx : E (SSet.yonedaEquiv v) with

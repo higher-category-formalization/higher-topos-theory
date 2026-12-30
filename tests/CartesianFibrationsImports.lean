@@ -49,6 +49,7 @@ end CartesianFibrationsImportTests
 example : List Lean.Name := [
   ``HigherToposTheory.isCartesianFibration_iff_shared,
   ``HigherToposTheory.isCocartesianFibration_iff_shared,
+  ``HigherToposTheory.isCocartesianFibration_of_isPullback,
   ``HigherToposTheory.isCartesianEdge_of_isCartesianEdge_comp,
   ``HigherToposTheory.isPCartesianEdge_iff_isCartesianEdge_comp,
   ``HigherToposTheory.isCartesianFibration_tfae]

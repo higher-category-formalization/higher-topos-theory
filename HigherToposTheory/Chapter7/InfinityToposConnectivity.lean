@@ -203,36 +203,6 @@ section Values
 
 variable {K : SSet.{u + 1}}
 
-/-- The values of a morphism of diagrams are natural. -/
-private theorem homMk_functionSpaceEdgeValue_naturality {C : SSet.{u}} {K : SSet.{u}}
-    {a b : K ⟶ C} (g : Edge (functionSpaceVertexEquiv K C a) (functionSpaceVertexEquiv K C b))
-    {x y : K _⦋0⦌} (e : Edge x y) :
-    homMk (e.map a) ≫ homMk (functionSpaceEdgeValue g y) =
-      homMk (functionSpaceEdgeValue g x) ≫ homMk (e.map b) := by
-  let G := uncurry (SSet.yonedaEquiv.symm g.edge)
-  let s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C := (SSet.yonedaEquiv.symm e.edge ▷ Δ[1]) ≫ G
-  have h₁ (i : Fin 2) (z : K _⦋0⦌) (hz : (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌)
-      (stdSimplex.obj₀Equiv.symm i) = z) :
-      SSet.yonedaEquiv.symm (functionSpaceEdgeValue g z).edge =
-        lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫ s := by
-    rw [functionSpaceEdgeValue_edge, ← SSet.yonedaEquiv_symm_comp, comp_evalAtVertex,
-      ← Category.assoc, lift_whiskerRight, SSet.const_comp, hz]
-  have h₀ (i : Fin 2) (d : K ⟶ C) (hd : ((functionSpaceVertexEquiv K C d)) =
-      ((ihom K).obj C).δ i.rev g.edge) :
-      SSet.yonedaEquiv.symm (e.map d).edge =
-        lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ s := by
-    have hc : (SSet.const (stdSimplex.obj₀Equiv.symm i) : (Δ[1] : SSet.{u}) ⟶ Δ[1]) =
-        stdSimplex.isTerminalObj₀.from _ ≫ stdSimplex.δ i.rev := by
-      match i with
-      | 0 => exact (congrArg _ stdSimplex.δ_one_eq_const).trans (SSet.comp_const _ _) |>.symm
-      | 1 => exact (congrArg _ stdSimplex.δ_zero_eq_const).trans (SSet.comp_const _ _) |>.symm
-    rw [← Category.assoc, lift_whiskerRight, Category.id_comp, hc, ← lift_whiskerLeft,
-      Category.assoc, ← uncurry_natural_left, stdSimplex.δ_comp_yonedaEquiv_symm, ← hd,
-      uncurry_functionSpaceVertex, lift_fst_assoc, SSet.yonedaEquiv_symm_comp]
-    rfl
-  exact homMk_comp_eq_of_square (h₀ 0 a g.src_eq.symm) (h₁ 0 x (SlicePullback.edge_app_zero e))
-    (h₁ 1 y (SlicePullback.edge_app_one e)) (h₀ 1 b g.tgt_eq.symm)
-
 /-- The path components of the value of a diagram of spaces at a vertex. -/
 private def componentsAt (x : K _⦋0⦌) :
     HomotopyCategory ((ihom K).obj spaces.{u}) ⥤ Type u :=
@@ -257,6 +227,19 @@ private theorem componentsAtEquiv_map {a b : K ⟶ spaces.{u}}
     rfl
   exact key (g.map (evalAtVertex x spaces.{u})) _ _ c
 
+/-- Every morphism of diagrams of spaces has a Čech nerve. -/
+theorem exists_isCechNerveOf_functorSpaces {F G : ((ihom K).obj spaces.{u}) _⦋0⦌} (f : Edge F G) :
+    ∃ V : AugmentedSimplicialObjectIn ((ihom K).obj spaces.{u}), IsCechNerveOf V f := by
+  let : ((ihom K).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
+  refine exists_isCechNerveOf_of_hasZeroTruncationLimits
+    (GroupoidResolution.hasZeroTruncationLimits_of_smallLimits fun J hJ D ↦ ?_) f
+  let : FunctorToTypes.Small.{u} J := fun d ↦ by
+    have := hJ d
+    exact @small_lift (J.obj d) this
+  exact exists_limitDiagram_functorSimplicialSet D fun a ↦ by
+    obtain ⟨c, hc, _, hLim⟩ := exists_limitDiagram_spaces (D ≫ evalAtVertex a spaces.{u})
+    exact ⟨c, hc, hLim⟩
+
 /-- **Effective epimorphisms of diagrams of spaces are detected pointwise.** No size condition on
 `K` is needed. The converse is `IsEffectiveEpimorphism.map_evalAtVertex`. -/
 theorem isEffectiveEpimorphism_functorSpaces_of_forall
@@ -264,14 +247,7 @@ theorem isEffectiveEpimorphism_functorSpaces_of_forall
     (h : ∀ x, IsEffectiveEpimorphism (f.map (evalAtVertex x spaces.{u}))) :
     IsEffectiveEpimorphism f := by
   let : ((ihom K).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
-  obtain ⟨V, hV⟩ := exists_isCechNerveOf_of_hasZeroTruncationLimits
-    (GroupoidResolution.hasZeroTruncationLimits_of_smallLimits fun J hJ D ↦ by
-      let : FunctorToTypes.Small.{u} J := fun d ↦ by
-        have := hJ d
-        exact @small_lift (J.obj d) this
-      exact exists_limitDiagram_functorSimplicialSet D fun a ↦ by
-        obtain ⟨c, hc, _, hLim⟩ := exists_limitDiagram_spaces (D ≫ evalAtVertex a spaces.{u})
-        exact ⟨c, hc, hLim⟩) f
+  obtain ⟨V, hV⟩ := exists_isCechNerveOf_functorSpaces f
   refine ⟨V, hV, ?_⟩
   unfold IsSimplicialResolution
   rw [augmentedSimplicialObjectConeEquiv_apply]
@@ -401,7 +377,7 @@ end Collapse
 are a `0`-truncated object `T` with a point `τ` and a morphism `χ : P ⟶ T` which is constant on `V`,
 such that `V` maps to the pullback of the point by an effective epimorphism. The value of `T` at `x`
 is the quotient of the set `π₀ (P x)` by the image of `π₀ (V x)`. -/
-private theorem exists_discrete_quotient {K : SSet.{u + 1}} [K.Quasicategory]
+theorem exists_discrete_quotient {K : SSet.{u + 1}} [K.Quasicategory]
     {V P : ((ihom K).obj spaces.{u}) _⦋0⦌} (g : Edge V P) :
     ∃ (T t : ((ihom K).obj spaces.{u}) _⦋0⦌) (χ : Edge P T) (τ : Edge t T)
       (u : HomotopyCategory.mk V ⟶ HomotopyCategory.mk t), IsFinal _ t ∧ IsTruncatedObject 0 T ∧
@@ -419,7 +395,7 @@ private theorem exists_discrete_quotient {K : SSet.{u + 1}} [K.Quasicategory]
       naturality := fun X Y f ↦ by
         obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom f
         exact (spacesπ₀.map_comp _ _).symm.trans ((congrArg spacesπ₀.map
-          (homMk_functionSpaceEdgeValue_naturality g e)).trans (spacesπ₀.map_comp _ _)) }
+          (functionSpaceEdgeValue_naturality g e)).trans (spacesπ₀.map_comp _ _)) }
   let Ψ := collapse γ
   obtain ⟨χ, hχ⟩ := exists_edge_setDiagram Ψ b (collapseMk γ)
   obtain ⟨τ, hτ⟩ := exists_edge_setDiagram Ψ t (collapsePoint γ _)
@@ -501,13 +477,6 @@ private theorem exists_isInfinityColimit_functorSpaces {J K : SSet.{u + 1}}
     (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
   rwa [Equiv.apply_symm_apply]
 
-private theorem exists_isInfinityColimit_spaces {J : SSet.{u + 1}} [FunctorToTypes.Small.{u} J]
-    (p : J ⟶ spaces.{u}) : ∃ c, IsInfinityColimit p c := by
-  obtain ⟨q, hq, hc⟩ := exists_colimitDiagram_spaces p
-  refine ⟨(simplicialUndercategoryVertexEquiv p).symm ⟨q, hq⟩,
-    (isInfinityColimit_iff_isColimitDiagram p _).2 ?_⟩
-  rwa [Equiv.apply_symm_apply]
-
 /-- **Small colimits of diagrams of spaces are universal.** Pullbacks and small colimits of diagrams
 are computed pointwise, and small colimits in `spaces` are universal (HTT Lemma 6.1.3.14). -/
 theorem functorSpaces_hasSmallUniversalColimits (K : SSet.{u + 1}) :
@@ -539,71 +508,87 @@ section Localization
 variable {K X : SSet.{u + 1}} [K.Quasicategory] [X.Quasicategory]
   {L : (ihom K).obj spaces.{u} ⟶ X} {R : X ⟶ (ihom K).obj spaces.{u}}
 
-/-- In a left exact localization of `Fun(K, spaces)`, a morphism `f` is an effective epimorphism if
-precomposition with `f` is injective on maps to `0`-truncated objects. -/
+/-- In a left exact localization, injectivity on maps to discrete objects implies that an
+edge is an effective epimorphism when its right-adjoint image admits a discrete quotient
+by its image. -/
+theorem isEffectiveEpimorphism_of_injective_of_discreteQuotient {D Y : SSet.{v}}
+    [D.Quasicategory] [Y.Quasicategory] {F : D ⟶ Y} {G : Y ⟶ D}
+    (hAdj : IsQuasicategoryLeftAdjoint F G) (hR : SimplicialMap.IsFullyFaithful G)
+    (hL : IsLeftExact F) (hD : IsCartesianFibration (arrowEndpoint D 1))
+    (hlim : ∀ ⦃J : SSet.{v}⦄, J.Finite → ∀ p : J ⟶ D, ∃ c, IsInfinityLimit p c)
+    {a b : Y _⦋0⦌} (f : Edge a b)
+    (h : ∀ T : Y _⦋0⦌, IsTruncatedObject 0 T → Function.Injective
+      fun φ : HomotopyCategory.mk b ⟶ HomotopyCategory.mk T ↦ homMk f ≫ φ)
+    (hq : ∃ (T t : D _⦋0⦌) (χ : Edge (G.app _ b) T) (τ : Edge t T)
+      (u : HomotopyCategory.mk (G.app _ a) ⟶ HomotopyCategory.mk t),
+      IsFinal D t ∧ IsTruncatedObject 0 T ∧ homMk (f.map G) ≫ homMk χ = u ≫ homMk τ ∧
+      ∀ (M : D _⦋0⦌) (m : Edge M (G.app _ b)) (u' : Edge M t),
+        IsTruncatedMorphism (-1) m → homMk m ≫ homMk χ = homMk u' ≫ homMk τ →
+        ∀ p : Edge (G.app _ a) M, homMk p ≫ homMk m = homMk (f.map G) →
+          IsEffectiveEpimorphism p) : IsEffectiveEpimorphism f := by
+  -- The localization of `G f` is equivalent to `f`.
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hAdj
+  obtain ⟨ff⟩ := hR.ordinary
+  let := ff.full
+  let := ff.faithful
+  let adj := ordinaryAdjunction η hη
+  let i (x : Y _⦋0⦌) : HomotopyCategory.mk (F.app _ (G.app _ x)) ≅ HomotopyCategory.mk x :=
+    @asIso _ _ _ _ (adj.counit.app (HomotopyCategory.mk x))
+      (show IsIso (adj.counit.app (HomotopyCategory.mk x)) from inferInstance)
+  have hi : homMk ((f.map G).map F) ≫ (i b).hom = (i a).hom ≫ homMk f :=
+    adj.counit.naturality (homMk f)
+  let g := f.map G
+  suffices hg : IsEffectiveEpimorphism (g.map F) from
+    (isEffectiveEpimorphism_iff_of_areHomotopic (areHomotopic_of_commSq (i a) (i b) hi)).1 hg
+  have h' (T : Y _⦋0⦌) (hT : IsTruncatedObject 0 T)
+      {φ ψ : HomotopyCategory.mk (F.app _ (G.app _ b)) ⟶ HomotopyCategory.mk T}
+      (hφ : homMk (g.map F) ≫ φ = homMk (g.map F) ≫ ψ) : φ = ψ := by
+    refine (cancel_epi (i b).inv).1 (h T hT ?_)
+    have hi' : homMk f ≫ (i b).inv = (i a).inv ≫ homMk (g.map F) := by
+      rw [Iso.comp_inv_eq, Category.assoc, hi, Iso.inv_hom_id_assoc]
+    dsimp only
+    rw [← Category.assoc, ← Category.assoc, hi', Category.assoc, Category.assoc, hφ]
+  -- Factor `g` through the pullback of the base point of the quotient by its image.
+  obtain ⟨T, t, χ, τ, u, ht, hT, hu, hM⟩ := hq
+  obtain ⟨M, m, v, hm, hv, hpull, hpullL⟩ := exists_pullback_point hD χ τ ht hT
+  obtain ⟨p, hp⟩ := hpull _ _ _ hu
+  obtain ⟨p, rfl⟩ := exists_edge_of_homotopyCategory_hom p
+  change Edge (G.app _ a) M at p
+  have hpL : IsEffectiveEpimorphism (p.map F) :=
+    hAdj.isEffectiveEpimorphism_map hL (hM M m v hm hv p hp)
+  have hmL := hL.isTruncatedMorphism_map hlim (-1) m hm
+  -- The localized quotient is constant, so the localized monomorphism is split.
+  obtain ⟨w, hw₁, hw₀⟩ := ht.exists_hom (G.app _ b)
+  let w : Edge (G.app _ b) t := Edge.mk w hw₁ hw₀
+  obtain ⟨hterm⟩ := ((isTruncatedObject_neg_two_iff_isHFinal _).1
+    ((isTruncatedObject_neg_two_iff_isFinal _).2 ht)).isTerminal_homotopyCategory
+  have hconst : homMk (χ.map F) = homMk (w.map F) ≫ homMk (τ.map F) := by
+    refine h' _ (hL.isTruncatedObject_map hlim 0 hT) ?_
+    have hu' : homMk g ≫ homMk χ = homMk g ≫ homMk w ≫ homMk τ := by
+      rw [hu, ← Category.assoc, hterm.hom_ext u (homMk g ≫ homMk w)]
+    have := congrArg (mapHomotopyCategory F).map hu'
+    simp only [Functor.map_comp] at this
+    exact this
+  obtain ⟨k, hk⟩ := hpullL F hL _ (𝟙 _) (homMk (w.map F)) ((Category.id_comp _).trans hconst)
+  have hiso : IsIso (homMk (m.map F)) := ⟨k, hmL.homMk_cancel (by
+    rw [Category.assoc, hk, Category.id_comp, Category.comp_id]), hk⟩
+  refine (isEffectiveEpimorphism_iff_of_areHomotopic (areHomotopic_of_commSq (Iso.refl _)
+    (asIso (homMk (m.map F))) ?_)).1 hpL
+  exact ((mapHomotopyCategory F).map_comp (homMk p) (homMk m)).symm.trans
+    ((congrArg (mapHomotopyCategory F).map hp).trans (Category.id_comp _).symm)
+
 private theorem isEffectiveEpimorphism_of_injective_localization
     (hAdj : IsQuasicategoryLeftAdjoint L R) (hR : SimplicialMap.IsFullyFaithful R)
     (hL : IsLeftExact L) {a b : X _⦋0⦌} (f : Edge a b)
     (h : ∀ T : X _⦋0⦌, IsTruncatedObject 0 T → Function.Injective
       fun φ : HomotopyCategory.mk b ⟶ HomotopyCategory.mk T ↦ homMk f ≫ φ) :
     IsEffectiveEpimorphism f := by
-  let D := (ihom K).obj spaces.{u}
-  let : D.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let : ((ihom K).obj spaces.{u}).Quasicategory := functorSimplicialSet_quasicategory _ _
   let : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op := small_simplexCategoryNerve_op
-  have hD : IsCartesianFibration (arrowEndpoint D 1) :=
+  exact isEffectiveEpimorphism_of_injective_of_discreteQuotient hAdj hR hL
     (functorSpaces_hasSmallUniversalColimits K (simplexCategoryNerve.{u + 1}).op).1
-  have hlim : ∀ ⦃J : SSet.{u + 1}⦄, J.Finite → ∀ p : J ⟶ D, ∃ c, IsInfinityLimit p c :=
-    fun _ hJ p ↦ presheaves.finiteLimits_functorSpace K hJ p
-  -- The localization of `R f` is equivalent to `f`.
-  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hAdj
-  obtain ⟨ff⟩ := hR.ordinary
-  let := ff.full
-  let := ff.faithful
-  let adj := ordinaryAdjunction η hη
-  let i (x : X _⦋0⦌) : HomotopyCategory.mk (L.app _ (R.app _ x)) ≅ HomotopyCategory.mk x :=
-    @asIso _ _ _ _ (adj.counit.app (HomotopyCategory.mk x))
-      (show IsIso (adj.counit.app (HomotopyCategory.mk x)) from inferInstance)
-  have hi : homMk ((f.map R).map L) ≫ (i b).hom = (i a).hom ≫ homMk f :=
-    adj.counit.naturality (homMk f)
-  let g := f.map R
-  suffices hg : IsEffectiveEpimorphism (g.map L) from
-    (isEffectiveEpimorphism_iff_of_areHomotopic (areHomotopic_of_commSq (i a) (i b) hi)).1 hg
-  have h' (T : X _⦋0⦌) (hT : IsTruncatedObject 0 T)
-      {φ ψ : HomotopyCategory.mk (L.app _ (R.app _ b)) ⟶ HomotopyCategory.mk T}
-      (hφ : homMk (g.map L) ≫ φ = homMk (g.map L) ≫ ψ) : φ = ψ := by
-    refine (cancel_epi (i b).inv).1 (h T hT ?_)
-    have hi' : homMk f ≫ (i b).inv = (i a).inv ≫ homMk (g.map L) := by
-      rw [Iso.comp_inv_eq, Category.assoc, hi, Iso.inv_hom_id_assoc]
-    dsimp only
-    rw [← Category.assoc, ← Category.assoc, hi', Category.assoc, Category.assoc, hφ]
-  -- Factor `g` through the pullback of the base point of the quotient by its image.
-  obtain ⟨T, t, χ, τ, u, ht, hT, hu, hM⟩ := exists_discrete_quotient g
-  obtain ⟨M, m, v, hm, hv, hpull, hpullL⟩ := exists_pullback_point hD χ τ ht hT
-  obtain ⟨p, hp⟩ := hpull _ _ _ hu
-  obtain ⟨p, rfl⟩ := exists_edge_of_homotopyCategory_hom p
-  change Edge (R.app _ a) M at p
-  have hpL : IsEffectiveEpimorphism (p.map L) :=
-    hAdj.isEffectiveEpimorphism_map hL (hM M m v hm hv p hp)
-  have hmL := hL.isTruncatedMorphism_map hlim (-1) m hm
-  -- The localized quotient is constant, so the localized monomorphism is split.
-  obtain ⟨w, hw₁, hw₀⟩ := ht.exists_hom (R.app _ b)
-  let w : Edge (R.app _ b) t := Edge.mk w hw₁ hw₀
-  obtain ⟨hterm⟩ := ((isTruncatedObject_neg_two_iff_isHFinal _).1
-    ((isTruncatedObject_neg_two_iff_isFinal _).2 ht)).isTerminal_homotopyCategory
-  have hconst : homMk (χ.map L) = homMk (w.map L) ≫ homMk (τ.map L) := by
-    refine h' _ (hL.isTruncatedObject_map hlim 0 hT) ?_
-    have hu' : homMk g ≫ homMk χ = homMk g ≫ homMk w ≫ homMk τ := by
-      rw [hu, ← Category.assoc, hterm.hom_ext u (homMk g ≫ homMk w)]
-    have := congrArg (mapHomotopyCategory L).map hu'
-    simp only [Functor.map_comp] at this
-    exact this
-  obtain ⟨k, hk⟩ := hpullL L hL _ (𝟙 _) (homMk (w.map L)) ((Category.id_comp _).trans hconst)
-  have hiso : IsIso (homMk (m.map L)) := ⟨k, hmL.homMk_cancel (by
-    rw [Category.assoc, hk, Category.id_comp, Category.comp_id]), hk⟩
-  refine (isEffectiveEpimorphism_iff_of_areHomotopic (areHomotopic_of_commSq (Iso.refl _)
-    (asIso (homMk (m.map L))) ?_)).1 hpL
-  exact ((mapHomotopyCategory L).map_comp (homMk p) (homMk m)).symm.trans
-    ((congrArg (mapHomotopyCategory L).map hp).trans (Category.id_comp _).symm)
+    (fun _ hJ p ↦ presheaves.finiteLimits_functorSpace K hJ p) f h
+    (exists_discrete_quotient (f.map R))
 
 /-- **Left exact localizations of `Fun(K, spaces)`.** They have all the exactness properties of
 `ConnectivityAmbient`. The size of `K` plays no role, and accessibility is not used. -/
@@ -648,11 +633,7 @@ theorem IsInfinityTopos.connectivityAmbient {X : SSet.{u + 1}}
   let : (PresheafAmbient.presheaves.{u, u + 1} C).Quasicategory := by
     obtain ⟨M, -, -⟩ := hAdj; exact M.sourceQuasicategory
   change PresheafAmbient.presheaves.{u, u + 1} C ≅ D at e
-  have he : IsLeftExact e.inv := by
-    let : D.op.Quasicategory := quasicategory_op
-    let : (PresheafAmbient.presheaves.{u, u + 1} C).op.Quasicategory := quasicategory_op
-    exact (isKappaLeftExact_iff_op _ _).2
-      (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map e.inv))
+  have he : IsLeftExact e.inv := isLeftExact_of_isIso e.inv
   refine connectivityAmbient_of_localization (K := K) (L := e.inv ≫ L) (R := R ≫ e.hom)
     (hAdj.of_endpointIso e.symm (Iso.refl X) (by simp) (by simp)) ?_ (he.comp hL)
   exact hR.comp ((SimplicialFunctor.isGeometricEquivalence_iff _).1

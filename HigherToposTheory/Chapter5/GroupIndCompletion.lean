@@ -1,10 +1,9 @@
 module
 
 public import HigherToposTheory.Chapter5.CompactGroups
-public import Mathlib.CategoryTheory.Limits.Indization.Category
+public import HigherToposTheory.Chapter5.OrdinaryIndCompletion
 
 import Mathlib.Algebra.Category.Grp.EpiMono
-import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
 import Mathlib.CategoryTheory.Presentable.Dense
 import Mathlib.CategoryTheory.Presentable.StrongGenerator
 import Mathlib.GroupTheory.CoprodI
@@ -14,6 +13,12 @@ import Mathlib.GroupTheory.CoprodI
 
 [HTT Example 5.3.0.1](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=398),
 April 9, 2017, printed p. 380.
+
+The category of groups is locally finitely presentable, with the free group on one generator as a
+strong generator. Its finitely presentable objects are the finitely presented groups by
+HTT Example 5.3.4.2. So the comparison is the case of groups of the recognition criterion
+`IsOrdinaryIndCompletion.equivalence`. The case of an arbitrary finitary equational theory is in
+`HigherToposTheory.Chapter5.EquationalTheoryIndCategories`.
 -/
 
 public section
@@ -136,111 +141,44 @@ private instance groupLocallyFinitelyPresentable : IsLocallyFinitelyPresentable.
   rw [← ObjectProperty.isFinitelyPresentable_eq_isCardinalPresentable]
   exact (isFinitelyPresentable_iff_finitelyPresentedGroup freeOne).2 inferInstance
 
-
 private theorem finitelyPresentedGroups_eq_finitelyPresentable :
     (fun G : GrpCat.{u} ↦ Group.IsFinitelyPresented G) =
       ObjectProperty.isFinitelyPresentable.{u} GrpCat.{u} := by
   funext G
   exact propext (isFinitelyPresentable_iff_finitelyPresentedGroup G).symm
 
-private instance finitelyPresentedGroupsDense : finitelyPresentedGroupsInclusion.{u}.IsDense := by
-  change (ObjectProperty.ι (fun G : GrpCat.{u} ↦ Group.IsFinitelyPresented G)).IsDense
+/-- Up to isomorphism there is only a set of finitely presented groups. -/
+instance essentiallySmall_finitelyPresentedGroups :
+    EssentiallySmall.{u} FinitelyPresentedGroups.{u} := by
+  unfold FinitelyPresentedGroups
   rw [finitelyPresentedGroups_eq_finitelyPresentable]
   infer_instance
 
-private abbrev restrictedGroupYoneda :=
-  Presheaf.restrictedYoneda finitelyPresentedGroupsInclusion.{u}
-
-private instance restrictedGroupYonedaPreservesFiltered :
-    PreservesFilteredColimitsOfSize.{u, u} restrictedGroupYoneda.{u} where
-  preserves_filtered_colimits J _ _ := by
-    apply preservesColimitsOfShape_of_evaluation
-    intro G
-    change PreservesColimitsOfShape J (coyoneda.obj (op G.unop.obj))
-    exact (groupCoyoneda_preservesFilteredColimits G.unop.property).preserves_filtered_colimits J
-
-private def finitelyPresentedGroupsYoneda :
-    yoneda (C := FinitelyPresentedGroups.{u}) ≅
-      finitelyPresentedGroupsInclusion ⋙ restrictedGroupYoneda := by
-  refine NatIso.ofComponents (fun G ↦ NatIso.ofComponents
-    (fun H ↦ Equiv.toIso ((ObjectProperty.fullyFaithfulι _).homEquiv (X := H.unop) (Y := G)))
-    ?_) ?_
-  · intros
-    rfl
-  · intros
-    ext
-    rfl
-
-private theorem isIndObject_restrictedGroupYoneda (G : GrpCat.{u}) :
-    IsIndObject (restrictedGroupYoneda.obj G) := by
-  let := Cardinal.fact_isRegular_aleph0.{u}
-  obtain ⟨J, _, hJ, ⟨p⟩⟩ :=
-    (isCardinalFilteredGenerator_isCardinalPresentable GrpCat.{u} ℵ₀).exists_colimitsOfShape G
-  let := isFiltered_of_isCardinalFiltered J (ℵ₀ : Cardinal.{u})
-  let F : J ⥤ FinitelyPresentedGroups.{u} := ObjectProperty.lift _ p.diag (fun j ↦ by
-    change (fun G : GrpCat.{u} ↦ Group.IsFinitelyPresented G) (p.diag.obj j)
-    rw [finitelyPresentedGroups_eq_finitelyPresentable,
-      ObjectProperty.isFinitelyPresentable_eq_isCardinalPresentable]
-    exact p.prop_diag_obj j)
-  let c := restrictedGroupYoneda.mapCocone p.toColimitPresentation.cocone
-  let e : F ⋙ yoneda ≅ p.diag ⋙ restrictedGroupYoneda :=
-    isoWhiskerLeft F finitelyPresentedGroupsYoneda
-  exact .mk (.ofCocone ((Cocone.precompose e.hom).obj c)
-    ((IsColimit.precomposeHomEquiv e c).2 (isColimitOfPreserves restrictedGroupYoneda p.isColimit)))
-
-private def restrictedGroupYonedaToFullInd :
-    GrpCat.{u} ⥤ ObjectProperty.FullSubcategory (IsIndObject (C := FinitelyPresentedGroups.{u})) :=
-  ObjectProperty.lift _ restrictedGroupYoneda isIndObject_restrictedGroupYoneda
-
-private instance restrictedGroupYonedaToFullIndEquivalence :
-    restrictedGroupYonedaToFullInd.{u}.IsEquivalence := by
-  let ff : restrictedGroupYoneda.{u}.FullyFaithful := .ofFullyFaithful _
-  let ff' := Functor.FullyFaithful.ofCompFaithful (F := restrictedGroupYonedaToFullInd.{u})
-    (G := ObjectProperty.ι _) ff
-  let := ff'.full
-  let := ff'.faithful
-  let : restrictedGroupYonedaToFullInd.{u}.EssSurj := ⟨fun P ↦ by
-    obtain ⟨p⟩ := P.property.nonempty_presentation
-    let F := p.F ⋙ finitelyPresentedGroupsInclusion
-    let c := restrictedGroupYoneda.mapCocone (colimit.cocone F)
-    let e : p.F ⋙ yoneda ≅ F ⋙ restrictedGroupYoneda :=
-      isoWhiskerLeft _ finitelyPresentedGroupsYoneda
-    let hc := (IsColimit.precomposeHomEquiv e c).2
-      (isColimitOfPreserves restrictedGroupYoneda (colimit.isColimit F))
-    exact ⟨colimit F, ⟨ObjectProperty.isoMk _ (hc.coconePointUniqueUpToIso p.coconeIsColimit)⟩⟩⟩
-  exact {}
+/-- Finitely presented groups are finitely presentable objects, and every group is a small filtered
+colimit of finitely presented groups. -/
+theorem isOrdinaryIndCompletion_finitelyPresentedGroupsInclusion :
+    IsOrdinaryIndCompletion finitelyPresentedGroupsInclusion.{u} := by
+  change IsOrdinaryIndCompletion
+    (ObjectProperty.ι (fun G : GrpCat.{u} ↦ Group.IsFinitelyPresented G))
+  rw [finitelyPresentedGroups_eq_finitelyPresentable]
+  exact isOrdinaryIndCompletion_isFinitelyPresentable_ι
 
 /-- HTT Example 5.3.0.1. The ordinary Ind-category of finitely presented groups is
 equivalent to the category of all groups, via the actual restricted Yoneda functor. -/
 def groupsEquivIndFinitelyPresented :
     GrpCat.{u} ≌ Ind FinitelyPresentedGroups.{u} :=
-  restrictedGroupYonedaToFullInd.asEquivalence.trans (Ind.equivalence _).symm
+  isOrdinaryIndCompletion_finitelyPresentedGroupsInclusion.equivalence
 
 /-- The presheaf of a group is its ordinary Hom functor restricted to finitely presented groups. -/
 def groupsEquivIndFinitelyPresented_inclusion :
     groupsEquivIndFinitelyPresented.{u}.functor ⋙ Ind.inclusion _ ≅
       Presheaf.restrictedYoneda finitelyPresentedGroupsInclusion :=
-  Functor.associator _ _ _ ≪≫
-    isoWhiskerLeft _ ((Functor.associator _ _ _).symm ≪≫
-      isoWhiskerRight (Ind.equivalence _).counitIso _ ≪≫ Functor.leftUnitor _)
-
-private def groupIndYonedaInclusion :
-    (finitelyPresentedGroupsInclusion.{u} ⋙ groupsEquivIndFinitelyPresented.functor) ⋙
-      Ind.inclusion _ ≅ Ind.yoneda ⋙ Ind.inclusion _ :=
-  Functor.associator _ _ _ ≪≫
-    isoWhiskerLeft _ groupsEquivIndFinitelyPresented_inclusion ≪≫
-    finitelyPresentedGroupsYoneda.symm ≪≫ Ind.yonedaCompInclusion.symm
+  isOrdinaryIndCompletion_finitelyPresentedGroupsInclusion.equivalenceCompInclusion
 
 /-- On the finitely presented groups the equivalence gives the actual Ind Yoneda embedding. -/
 def finitelyPresentedGroupsInclusion_comp_groupsEquivInd :
     finitelyPresentedGroupsInclusion.{u} ⋙ groupsEquivIndFinitelyPresented.functor ≅ Ind.yoneda :=
-  NatIso.ofComponents
-    (fun G ↦ Ind.inclusion.fullyFaithful.preimageIso (groupIndYonedaInclusion.app G)) (by
-    intro G H f
-    apply (Ind.inclusion _).map_injective
-    simp only [Functor.map_comp, Functor.FullyFaithful.preimageIso_hom,
-      Functor.FullyFaithful.map_preimage]
-    exact groupIndYonedaInclusion.hom.naturality f)
+  isOrdinaryIndCompletion_finitelyPresentedGroupsInclusion.compEquivalence
 
 end
 

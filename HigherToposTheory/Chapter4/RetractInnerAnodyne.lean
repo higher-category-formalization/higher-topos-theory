@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter4.Idempotents
 public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.Basic
 
 import HigherToposTheory.Chapter1.EdgeHomotopyCategoryComparison
+import HigherToposTheory.Chapter4.SubcomplexNatFiltration
 import LeanFormalizations.Quasicategories.InnerAnodyneRestriction
 import LeanFormalizations.Quasicategories.TwistedArrowCenteredBoundary
 
@@ -1561,63 +1562,17 @@ theorem iSup_retFiltration_eq_top : ⨆ n : ℕ, retFiltration.{u} (n + 1) = ⊤
   have hcard := hasIdemChainLe_le_card s' h
   omega
 
-/-- The sequential diagram `n ↦ Ret(n + 1)` in `SSet`. -/
-private def retFiltrationDiagram : ℕ ⥤ SSet.{u} where
-  obj n := (retFiltration.{u} (n + 1) : SSet.{u})
-  map f := SSet.Subcomplex.homOfLE (retFiltration_mono (Nat.add_le_add_right (leOfHom f) 1))
-  map_id _ := rfl
-  map_comp _ _ := rfl
-
-private def retFiltrationCocone : Cocone retFiltrationDiagram.{u} where
-  pt := IdemPlus.{u}
-  ι :=
-    { app := fun n ↦ (retFiltration.{u} (n + 1)).ι
-      naturality := fun _ _ _ ↦ by
-        simp [retFiltrationDiagram] }
-
-private noncomputable def isColimit_retFiltrationCocone :
-    IsColimit retFiltrationCocone.{u} :=
-  evaluationJointlyReflectsColimits _ (fun ⟨⟨d⟩⟩ ↦
-    let hex : ∀ x : IdemPlus.{u} _⦋d⦌, ∃ n : ℕ, x ∈ (retFiltration.{u} (n + 1)).obj (op ⦋d⦌) :=
-      fun x ↦ by
-        have hmem : x ∈ (⨆ n : ℕ, retFiltration.{u} (n + 1)).obj (op ⦋d⦌) := by
-          rw [iSup_retFiltration_eq_top]; trivial
-        simpa only [Subfunctor.iSup_obj, Set.mem_iUnion] using hmem
-    { desc := fun s ↦ TypeCat.ofHom fun x : IdemPlus.{u} _⦋d⦌ ↦
-        s.ι.app (hex x).choose ⟨x, (hex x).choose_spec⟩
-      fac := fun s m ↦ by
-        ext ⟨x, hxm⟩
-        change s.ι.app (hex x).choose ⟨x, (hex x).choose_spec⟩ = s.ι.app m ⟨x, hxm⟩
-        set n := (hex x).choose
-        have hxn : x ∈ (retFiltration.{u} (n + 1)).obj (op ⦋d⦌) := (hex x).choose_spec
-        set k := max m n
-        have h1 := ConcreteCategory.congr_hom (s.w (homOfLE (le_max_right m n))) ⟨x, hxn⟩
-        have h2 := ConcreteCategory.congr_hom (s.w (homOfLE (le_max_left m n))) ⟨x, hxm⟩
-        exact h1.symm.trans h2
-      uniq := fun s g hg ↦ by
-        ext x
-        have h := ConcreteCategory.congr_hom (hg (hex x).choose) ⟨x, (hex x).choose_spec⟩
-        exact h })
-
 /-- **HTT Proposition 4.4.5.6.** The inclusion `Ret ⊆ Idem⁺` is an inner anodyne map of
 simplicial sets. -/
 theorem innerAnodyneExtensions_ret : SSet.innerAnodyneExtensions Ret.{u}.ι := by
-  have htc : SSet.innerAnodyneExtensions.TransfiniteCompositionOfShape ℕ
-      (retFiltration.{u} 1).ι :=
-    { F := retFiltrationDiagram.{u}
-      isoBot := Iso.refl _
-      incl := retFiltrationCocone.{u}.ι
-      isColimit := isColimit_retFiltrationCocone.{u}
-      fac := Category.id_comp _
-      map_mem := fun n _ ↦ innerAnodyneExtensions_retFiltration_step (n + 1) (Nat.succ_pos n) }
   let : SSet.innerAnodyneExtensions.IsStableUnderTransfiniteCompositionOfShape ℕ := by
     rw [SSet.innerAnodyneExtensions_eq_llp_rlp]
     infer_instance
-  have h1 : SSet.innerAnodyneExtensions (retFiltration.{u} 1).ι :=
-    SSet.innerAnodyneExtensions.transfiniteCompositionsOfShape_le ℕ _ htc.mem
-  have heq : retFiltration.{u} 1 = Ret.{u} := retFiltration_one_eq_ret
-  rw [← heq]
-  exact h1
+  let U : ℕ →o IdemPlus.{u}.Subcomplex :=
+    ⟨fun n ↦ retFiltration (n + 1), fun _ _ h ↦ retFiltration_mono (Nat.add_le_add_right h 1)⟩
+  exact Subcomplex.ι_mem_of_iSup_eq_top SSet.innerAnodyneExtensions U
+    (fun n ↦ innerAnodyneExtensions_retFiltration_step (n + 1) (Nat.succ_pos n))
+    retFiltration_one_eq_ret iSup_retFiltration_eq_top
 
 /-! ### HTT Corollary 4.4.5.7: trivial fibration `Fun(Idem⁺, C) ⟶ Fun(Ret, C)` -/
 

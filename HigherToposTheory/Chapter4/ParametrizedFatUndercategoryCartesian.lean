@@ -1003,9 +1003,8 @@ theorem hasUniversalMappingSimplexComparisons_of_isCocartesianFibration {S : SSe
     (hK : IsCocartesianFibration K.hom) : HasUniversalMappingSimplexComparisons K := by
   intro n β
   let p := RelativeFatJoin.second K (Over.mk β)
-  have hp : IsCocartesianFibration p := (isCocartesianFibration_iff_shared p).2
-    (cocartesianFibrations_of_isPullback (IsPullback.of_hasPullback K.hom β)
-      ((isCocartesianFibration_iff_shared K.hom).1 hK))
+  have hp : IsCocartesianFibration p :=
+    isCocartesianFibration_of_isPullback (IsPullback.of_hasPullback K.hom β) hK
   obtain ⟨D, f, hf⟩ := RelativeFatJoin.exists_quasiEquivalence hp
   refine ⟨D, f, hf.overBase, ?_⟩
   exact RelativeFatJoin.categoricalEquivalences_pullback_of_quasiEquivalence

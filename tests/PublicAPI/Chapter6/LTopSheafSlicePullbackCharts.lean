@@ -1,0 +1,10 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name :=
+  [``HigherToposTheory.LTopSheafSlicePullbackCharts.forall_hasSlicePullbackColimitCharts_of_etaleSliceFullFaithful,
+   ``HigherToposTheory.LTopSheafSlicePullbackCharts.lemma_6_3_5_21_of_etaleSliceFullFaithful,
+   ``HigherToposTheory.LTopSheafSlicePullbackCharts.isInfinityTopos_lTopSheaves_of_etaleSliceFullFaithful,
+   ``HigherToposTheory.LTopSheafSlicePullbackCharts.isLeftExact_lTopSheafReflector_of_etaleSliceFullFaithful,
+   ``HigherToposTheory.LTopSheafSlicePullbackCharts.preservesSmallColimits_lTopSheafRestriction_of_etaleSliceFullFaithful]

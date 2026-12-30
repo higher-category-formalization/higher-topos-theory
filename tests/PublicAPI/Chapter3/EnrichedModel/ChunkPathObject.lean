@@ -1,0 +1,42 @@
+module
+
+import HigherToposTheory
+
+-- ChunkPathObject
+example : List Lean.Name := [
+  ``HigherToposTheory.EnrichedModel.HasJointEquivalenceLifts,
+  ``HigherToposTheory.EnrichedModel.HasJointEquivalenceLifts.smallMap,
+  ``HigherToposTheory.EnrichedModel.composedFamily,
+  ``HigherToposTheory.EnrichedModel.fibration_limit_lift_pair,
+  ``HigherToposTheory.EnrichedModel.fibration_post,
+  ``HigherToposTheory.EnrichedModel.fibration_prod_lift_of_pairLift,
+  ``HigherToposTheory.EnrichedModel.fibration_prod_lift_smallMap_path,
+  ``HigherToposTheory.EnrichedModel.hasEquivalenceLifts_pairLift,
+  ``HigherToposTheory.EnrichedModel.hasHomFibrations_pairLift,
+  ``HigherToposTheory.EnrichedModel.hasJointEquivalenceLifts_path,
+  ``HigherToposTheory.EnrichedModel.isEnrichedEquivalence_smallModel_iff,
+  ``HigherToposTheory.EnrichedModel.isFibrant_limit_pair,
+  ``HigherToposTheory.EnrichedModel.isLocallyFibrant_pairLimit,
+  ``HigherToposTheory.EnrichedModel.limitPairIso,
+  ``HigherToposTheory.EnrichedModel.limit_lift_comp_limitPairIso_hom,
+  ``HigherToposTheory.EnrichedModel.pairCone,
+  ``HigherToposTheory.EnrichedModel.pairDiagram,
+  ``HigherToposTheory.EnrichedModel.pairLift,
+  ``HigherToposTheory.EnrichedModel.pairLift_mapHomToEndpoint,
+  ``HigherToposTheory.EnrichedModel.pairLimitIsLimit,
+  ``HigherToposTheory.EnrichedModel.pathObject_of_fanFactorization,
+  ``HigherToposTheory.EnrichedModel.prod_lift_eq_pairLift,
+  ``HigherToposTheory.EnrichedModel.weakEquivalence_apexMap,
+  ``HigherToposTheory.EnrichedModel.weakEquivalence_of_isEnrichedEquivalence,
+  ``HigherToposTheory.EnrichedModel.weakEquivalence_pathLeft_map,
+  ``HigherToposTheory.EnrichedModel.weakEquivalence_pre,
+  ``HigherToposTheory.EnrichedModel.weakEquivalence_smallMap_pathLeft,
+  ``HigherToposTheory.EnrichedModel.weakEquivalence_smallMap_pathSection,
+  ``HigherToposTheory.EnrichedModelTensors.fibration_eHomWhiskerLeft,
+  ``HigherToposTheory.EnrichedModelTensors.weakEquivalence_eHomWhiskerLeft,
+  ``HigherToposTheory.EnrichedModelTensors.weakEquivalence_eHomWhiskerRight,
+  ``HigherToposTheory.isFibrant_prod,
+  ``HigherToposTheory.weakEquivalence_of_isPullback_of_fibrant,
+  ``HigherToposTheory.weakEquivalence_prodMap,
+  ``HigherToposTheory.EnrichedModel.isLocallyFibrant_smallModel,
+  ``HigherToposTheory.EnrichedModel.nonempty_localizedIso_of_iso]

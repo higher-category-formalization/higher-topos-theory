@@ -1,0 +1,28 @@
+import HigherToposTheory
+
+example : List Lean.Name :=
+  [ ``HigherToposTheory.LiteralPresentableSections.isPresentableFibration_iff_canonical
+  , ``HigherToposTheory.LiteralPresentableSections.toScoped
+  , ``HigherToposTheory.LiteralPresentableSections.isPresentableFibration_iff_isIndAccessible
+  , ``HigherToposTheory.LiteralPresentableSections.isLocallySmallQuasicategory_sectionSpace_of_canonical
+  , ``HigherToposTheory.LiteralPresentableSections.admitsSmallColimits_sectionSpace_of_canonical
+  , ``HigherToposTheory.LiteralPresentableSections.isIndAccessible_and_admitsSmallColimits_cartesianSections_stdSimplex
+  , ``HigherToposTheory.LiteralPresentableSections.isIndAccessible_and_admitsSmallColimits_sectionSpace_point
+  , ``HigherToposTheory.LiteralPresentableSections.IsAccessibleLocalization
+  , ``HigherToposTheory.LiteralPresentableSections.isAccessibleLocalization_tfae_of_presentable
+  , ``HigherToposTheory.LiteralPresentableSections.isAccessibleLocalization_iff_isStronglyReflectiveSubcategory
+  , ``HigherToposTheory.LiteralPresentableSections.isAccessibleLocalization_iff_exists_small_isLocal
+  , ``HigherToposTheory.LiteralPresentableSections.isAccessibleLocalization_iff_exists_isKappaContinuousOfSize
+  , ``HigherToposTheory.LiteralPresentableSections.isAccessibleLocalization_cartesianSections_point
+  , ``HigherToposTheory.LiteralPresentableSections.isAccessibleLocalization_cartesianSections_interval_of_isIndAccessible
+  , ``HigherToposTheory.LiteralPresentableSections.isAccessibleLocalization_cartesianSections_of_sectionAccessibility_and_edgeLeftAdjoint
+  , ``HigherToposTheory.LiteralPresentableSections.proposition_5_5_3_17_of_sectionAccessibility_and_edgeLeftAdjoint
+  , ``HigherToposTheory.LiteralPresentableSections.sectionSpaceSndIso
+  , ``HigherToposTheory.LiteralPresentableSections.sectionSpaceSndMapIso
+  , ``HigherToposTheory.LiteralPresentableSections.sectionSpacePullbackSndIso
+  , ``HigherToposTheory.LiteralPresentableSections.sectionSpaceBaseChange_snd_comp_iso
+  , ``HigherToposTheory.LiteralPresentableSections.proposition_5_5_3_17_snd_of_isAccessible_ihom
+  , ``HigherToposTheory.LiteralPresentableSections.proposition_5_5_3_17_snd_of_finitePoset
+  , ``HigherToposTheory.LiteralPresentableSections.proposition_5_5_3_17_snd_horn_two_one
+  , ``HigherToposTheory.LiteralPresentableSections.proposition_5_5_3_17_snd_stdSimplex
+  ]

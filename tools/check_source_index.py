@@ -50,6 +50,8 @@ def source_rows(pdf):
 def read_ledger(file):
     reader = csv.reader(file)
     header = next(reader, [])
+    if header != [*SOURCE_FIELDS, "status", "lean_declarations", "notes"]:
+        raise SystemExit("Expected the eight canonical ledger columns in order.")
     ledger = []
     for number, fields in enumerate(reader, start=2):
         if len(fields) != len(header):

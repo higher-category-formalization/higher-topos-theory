@@ -2,6 +2,7 @@ module
 
 import all HigherToposTheory.Chapter5.EnrichedProductExtensionCofibrancy
 import all HigherToposTheory.Chapter4.FirstFiberWeakEquivalence
+import all HigherToposTheory.Chapter2.CoherentDiagramColimits
 import all HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
 import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono

@@ -11,11 +11,13 @@ import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter2.MinimalInnerFibrations
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter4.CofinalUndercategories
 import HigherToposTheory.Chapter4.ConcreteJoin
 import HigherToposTheory.Chapter4.InfinityColimitComparison
 import HigherToposTheory.Chapter4.QuillenTheoremA
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 import LeanFormalizations.Quasicategories.CofinalRestriction
 import LeanFormalizations.Quasicategories.EquivalenceCoreKan
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
@@ -327,23 +329,6 @@ private theorem isLeftCofinal_coherentEndpoint (K : SSet.{u}) (x : SSet.coherent
     IsLeftCofinal (coherentEndpoint K x) :=
   LeanFormalizations.Quasicategories.isLeftCofinal_of_leftAnodyne
     (leftAnodyneExtensions_coherentEndpoint K x)
-
-/-- Surjectivity on vertices of any map with the right lifting property against monomorphisms. -/
-private theorem surjective_app_zero_of_rlp_monomorphisms {X Y : SSet.{u}} {g : X ⟶ Y}
-    (hg : (monomorphisms SSet.{u}).rlp g) :
-    Function.Surjective (g.app (op ⦋0⦌)) := by
-  intro y
-  have hlift : HasLiftingProperty (⊥ : SSet.Subcomplex (Δ[0] : SSet.{u})).ι g :=
-    hg _ (monomorphisms.infer_property _)
-  let botHom : ((⊥ : SSet.Subcomplex (Δ[0] : SSet.{u})) : SSet.{u}) ⟶ X :=
-    { app := fun _ ↦ TypeCat.ofHom fun x ↦ False.elim x.2
-      naturality := fun _ _ _ ↦ by ext x; exact False.elim x.2 }
-  have hsq : CommSq botHom (⊥ : SSet.Subcomplex (Δ[0] : SSet.{u})).ι g (SSet.const y) :=
-    ⟨by ext n x; exact False.elim x.2⟩
-  refine ⟨SSet.yonedaEquiv hsq.lift, ?_⟩
-  have hcomp : hsq.lift ≫ g = SSet.const y := hsq.fac_right
-  have hy := congrArg SSet.yonedaEquiv hcomp
-  rwa [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at hy
 
 /-- Helper: constant right cone over a weakly contractible shape is a colimit diagram. -/
 private theorem isColimitDiagram_const_of_isWeaklyContractible' {K C : SSet.{u}} [C.Quasicategory]
@@ -853,7 +838,8 @@ theorem exists_coherentIsoHomotopy_const_of_isWeaklyContractible {K Z : SSet.{u}
   let pW : F.Z ⟶ Z := hsq_p.lift
   have hpW : F.i ≫ pW = p := hsq_p.fac_left
   -- Choose a section `s : Δ[0] ⟶ F.Z` of the trivial Kan fibration `F.p : F.Z ⟶ Δ[0]`.
-  obtain ⟨w₀, _⟩ := surjective_app_zero_of_rlp_monomorphisms hq_rlp (SSet.stdSimplex.obj₀Equiv.symm 0)
+  obtain ⟨w₀, _⟩ := surjective_app_of_rlp_monomorphisms hq_rlp (op ⦋0⦌)
+    (SSet.stdSimplex.obj₀Equiv.symm 0)
   let s : (Δ[0] : SSet.{u}) ⟶ F.Z := SSet.const w₀
   -- Build a `SSet.coherentIso`-homotopy `HW : F.Z ⊗ SSet.coherentIso ⟶ F.Z` via the subcomplex
   -- `A₀ ⊔ A₁` of `F.Z ⊗ SSet.coherentIso` spanned by the two endpoints.
@@ -973,43 +959,6 @@ theorem exists_coherentIsoHomotopy_const_of_isWeaklyContractible {K Z : SSet.{u}
     rw [← Category.assoc, hnat, Category.assoc, ← Category.assoc (coherentEndpoint _ _), hHW₁,
       Category.id_comp, hpW]
 
-/-- Effect of `simplicialUndercategoryChange` on a vertex under `simplicialUndercategoryVertexEquiv`. -/
-private theorem simplicialUndercategoryVertexEquiv_change {A K C D : SSet.{u}}
-    {r : A ⟶ D} (p : K ⟶ C) (i : A ⟶ K) (q : C ⟶ D) (h : i ≫ p ≫ q = r)
-    (c : (simplicialUndercategory p) _⦋0⦌) :
-    (simplicialUndercategoryVertexEquiv r
-      ((simplicialUndercategoryChange (r := r) p i q h).app (op ⦋0⦌) c)).val =
-    simplicialJoinBifunctor.map (i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-      (simplicialUndercategoryVertexEquiv p c).val ≫ q := by
-  let f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C := (simplicialUndercategoryVertexEquiv p c).val
-  have hf : simplicialJoinInl K (Δ[0] : SSet.{u}) ≫ f = p :=
-    (simplicialUndercategoryVertexEquiv p c).property
-  have hc : c = (simplicialUndercategoryVertexEquiv p).symm ⟨f, hf⟩ :=
-    (Equiv.symm_apply_apply (simplicialUndercategoryVertexEquiv p) c).symm
-  have hmem : simplicialJoinInl A (Δ[0] : SSet.{u}) ≫
-      (simplicialJoinBifunctor.map (i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ f ≫ q) = r := by
-    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc, ← Category.assoc _ f,
-      hf, h]
-  have hch : (simplicialUndercategoryChange (r := r) p i q h).app (op ⦋0⦌) c =
-      (simplicialUndercategoryVertexEquiv r).symm
-        ⟨simplicialJoinBifunctor.map (i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ f ≫ q, hmem⟩ := by
-    rw [simplicialUndercategoryVertexEquiv_symm_apply]
-    apply SSet.yonedaEquiv.symm.injective
-    rw [Equiv.symm_apply_apply]
-    apply (simplicialUndercategoryHomEquiv r Δ[0]).injective
-    rw [Equiv.apply_symm_apply]
-    apply Subtype.ext
-    have hcomp : SSet.yonedaEquiv.symm ((simplicialUndercategoryChange (r := r) p i q h).app (op ⦋0⦌) c) =
-        SSet.yonedaEquiv.symm c ≫ simplicialUndercategoryChange (r := r) p i q h := by
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-    rw [hcomp, simplicialUndercategoryHomEquiv_change]
-    have hval : (simplicialUndercategoryHomEquiv p Δ[0] (SSet.yonedaEquiv.symm c)).val = f := by
-      rw [hc, simplicialUndercategoryVertexEquiv_symm_apply, Equiv.symm_apply_apply,
-        Equiv.apply_symm_apply]
-    rw [hval]
-  rw [hch, Equiv.apply_symm_apply]
-
 /-! ### Core construction: a colimit diagram factoring through `equivalenceCore C` -/
 
 private theorem exists_colimit_in_equivalenceCore {K C : SSet.{u}} [C.Quasicategory]
@@ -1037,7 +986,7 @@ private theorem exists_colimit_in_equivalenceCore {K C : SSet.{u}} [C.Quasicateg
       (LeanFormalizations.Quasicategories.joinExtensionsRestrict ι₀ H') :=
     rlp_monomorphisms_joinExtensionsRestrict_of_rightAnodyne ι₀
       (rightAnodyneExtensions_coherentEndpoint K SSet.coherentIso.x₀) H'
-  obtain ⟨cH_raw, hcH⟩ := surjective_app_zero_of_rlp_monomorphisms hrlp c₀
+  obtain ⟨cH_raw, hcH⟩ := surjective_app_of_rlp_monomorphisms hrlp (op ⦋0⦌) c₀
   let cH : (simplicialUndercategory H') _⦋0⦌ := cH_raw
   have hch_eq : (simplicialUndercategoryChange (r := ι₀ ≫ H') H' ι₀ (𝟙 Z)
       (by rw [Category.comp_id])).app (op ⦋0⦌) cH = c₀ := by
@@ -1088,7 +1037,7 @@ private theorem exists_colimit_in_equivalenceCore {K C : SSet.{u}} [C.Quasicateg
     rw [simplicialUndercategoryVertexEquiv_postcomp]
     have hrest_val : simplicialJoinBifunctor.map (ι₀ ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
         (simplicialUndercategoryVertexEquiv H' cH).val = SSet.const z₀ := by
-      have h1 := simplicialUndercategoryVertexEquiv_change (r := ι₀ ≫ H') H' ι₀ (𝟙 Z)
+      have h1 := simplicialUndercategoryVertexEquiv_change (p := H') (r := ι₀ ≫ H') ι₀ (𝟙 Z)
         (by rw [Category.comp_id]) cH
       rw [hch_eq, Category.comp_id] at h1
       have h3 : (simplicialUndercategoryVertexEquiv (ι₀ ≫ H') c₀).val = SSet.const z₀ := by
@@ -1456,7 +1405,7 @@ private theorem exists_limit_in_equivalenceCore {K C : SSet.{u}} [C.Quasicategor
       (LeanFormalizations.Quasicategories.leftJoinExtensionsRestrict ι₀ H') :=
     rlp_monomorphisms_leftJoinExtensionsRestrict_of_leftAnodyne ι₀
       (leftAnodyneExtensions_coherentEndpoint K SSet.coherentIso.x₀) H'
-  obtain ⟨cH, hcH⟩ := surjective_app_zero_of_rlp_monomorphisms hrlp c₀
+  obtain ⟨cH, hcH⟩ := surjective_app_of_rlp_monomorphisms hrlp (op ⦋0⦌) c₀
   have hcH_Z : LeanFormalizations.Quasicategories.IsLimitCone H' cH :=
     ((isLeftCofinal_coherentEndpoint K SSet.coherentIso.x₀).isLimitCone_iff H' cH).2
       (by rwa [hcH])

@@ -1,0 +1,42 @@
+module
+
+import HigherToposTheory
+
+-- NormalizedRealCoarsening (Hub #3761)
+example : List Lean.Name :=
+  [``HigherToposTheory.NormalizedRealCoarsening.Cofinal,
+    ``HigherToposTheory.NormalizedRealCoarsening.cofinal_iff_exists_nat_le,
+    ``HigherToposTheory.NormalizedRealCoarsening.cofinal_iff_strongOrderUnit,
+    ``HigherToposTheory.NormalizedRealCoarsening.cofinal_of_archimedean,
+    ``HigherToposTheory.NormalizedRealCoarsening.floor_bounds,
+    ``HigherToposTheory.NormalizedRealCoarsening.lower,
+    ``HigherToposTheory.NormalizedRealCoarsening.shadow,
+    ``HigherToposTheory.NormalizedRealCoarsening.lower_est,
+    ``HigherToposTheory.NormalizedRealCoarsening.upper_est,
+    ``HigherToposTheory.NormalizedRealCoarsening.shadow_mono,
+    ``HigherToposTheory.NormalizedRealCoarsening.shadow_add,
+    ``HigherToposTheory.NormalizedRealCoarsening.shadow_zero,
+    ``HigherToposTheory.NormalizedRealCoarsening.shadow_unit,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_apply,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_unit,
+    ``HigherToposTheory.NormalizedRealCoarsening.normalized_unique,
+    ``HigherToposTheory.NormalizedRealCoarsening.existsUnique_normalized,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_comp,
+    ``HigherToposTheory.NormalizedRealCoarsening.Infinitesimal,
+    ``HigherToposTheory.NormalizedRealCoarsening.infinitesimal_iff_forall_int,
+    ``HigherToposTheory.NormalizedRealCoarsening.infinitesimal_iff_forall_nat,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_eq_zero_iff,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_eq_iff,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_pos_iff,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_lt_iff,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_le_iff,
+    ``HigherToposTheory.NormalizedRealCoarsening.infinitesimal_iff_eq_zero_of_archimedean,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_injective_of_archimedean,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_strictMono_of_archimedean,
+    ``HigherToposTheory.NormalizedRealCoarsening.lexUnit,
+    ``HigherToposTheory.NormalizedRealCoarsening.lexUnit_pos,
+    ``HigherToposTheory.NormalizedRealCoarsening.lexUnit_cofinal,
+    ``HigherToposTheory.NormalizedRealCoarsening.coarsen_lex,
+    ``HigherToposTheory.NormalizedRealCoarsening.lex_nontrivial_kernel,
+    ``HigherToposTheory.NormalizedRealCoarsening.not_cofinal_lex_infinitesimal]

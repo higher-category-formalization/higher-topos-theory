@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
 public import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter2.LocallyCartesianCriterion
+import HigherToposTheory.Chapter2.PrismEdgeAndAttachment
 import HigherToposTheory.Chapter3.FinalVertexMarkedPrism
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import HigherToposTheory.Chapter3.SimplicialCylinderPrismComparison
@@ -113,16 +114,11 @@ private theorem hasLift_terminalBoundary (hp : IsCartesianFibration p) (n : ℕ)
           MarkedSSet.finalVertexPrismEdge (n + 1) ∨
           (∃ x, SSet.const x = e ≫ (terminalPrism (n + 1)).ι) at he
         rcases he with he | ⟨x, hx⟩
-        · let v := lift (SSet.const (boundaryLastVertex.{u} n)) (𝟙 I)
+        · let v := SimplicialPrisms.vertexPrismEdge (boundaryLastVertex.{u} n)
           have hvs : v ≫ s ≫ (terminalPrism (n + 1)).ι =
               MarkedSSet.finalVertexPrismEdge (n + 1) := by
-            rw [Subcomplex.unionProd.ι₂_ι]
-            apply CartesianMonoidalCategory.hom_ext
-            · rw [Category.assoc, whiskerRight_fst, lift_fst_assoc,
-                MarkedSSet.finalVertexPrismEdge, lift_fst, SSet.const_comp]
-              rfl
-            · rw [Category.assoc, whiskerRight_snd, lift_snd,
-                MarkedSSet.finalVertexPrismEdge, lift_snd]
+            rw [Subcomplex.unionProd.ι₂_ι, SimplicialPrisms.vertexPrismEdge_comp_whiskerRight]
+            rfl
           have h : e = v ≫ s :=
             (cancel_mono (terminalPrism (n + 1)).ι).1
               (he.trans (by rw [Category.assoc, hvs]))
@@ -130,7 +126,7 @@ private theorem hasLift_terminalBoundary (hp : IsCartesianFibration p) (n : ℕ)
           rw [h, Category.assoc, hs]
           rw [strictSectionVertexEquiv_parameter] at hCart
           exact hCart
-        · have hd := MarkedSSet.eq_const_of_comp_eq_const
+        · have hd := SimplicialPrisms.eq_const_of_comp_eq_const
             (terminalPrism (n + 1)).ι hx.symm
           change IsCartesianEdge p (e ≫ glue)
           rw [hd, SSet.const_comp]

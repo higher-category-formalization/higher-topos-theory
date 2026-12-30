@@ -26,7 +26,8 @@ a representing object for any spaces-valued presheaf that classifies this right 
 (`classifiesArrowClass_tfae`). Monomorphisms form a pullback-stable class by Remark 5.5.6.12
 (`isPullbackStableArrowClass_monomorphismArrows`).
 
-Example 6.1.6.2, the subobject classifier of spaces, is not formalized here.
+Example 6.1.6.2, the subobject classifier of spaces, is `isSubobjectClassifier_spaces` in
+`Chapter6/SpacesSubobjectClassifierFinality`.
 -/
 
 @[expose] public section

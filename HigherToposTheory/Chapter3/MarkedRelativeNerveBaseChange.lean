@@ -26,8 +26,13 @@ marked nerve map `N(g)♯`. Both projections of a pullback of marked simplicial 
 must be marked, and every edge of `N(C)♯` is marked. An edge of a relative nerve is
 marked exactly when its target value is marked, and reindexing keeps that value.
 The isomorphism of left adjoints is then the conjugate (mate) of this isomorphism of
-right adjoints, as in `RelativeNerveLeftAdjointBaseChange`. The left Kan extension
-`g!` of diagrams of marked simplicial sets exists because these have small colimits.
+right adjoints, as in `RelativeNerveLeftAdjointBaseChange`. Naturality of the marked base-change
+isomorphism is derived noncircularly from the unmarked naturality in `RelativeNerveBaseChange` via
+`PreservesPullback.iso MarkedSSet.forget` and faithfulness of `MarkedSSet.forget` (Hub `#3087`
+item 65, adapted from `Yonoha`,
+`https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3087#issuecomment-7948600704`).
+The left Kan extension `g!` of diagrams of marked simplicial sets exists because these have small
+colimits.
 -/
 
 @[expose] public section
@@ -89,34 +94,119 @@ noncomputable section
 variable (g : C ⥤ D)
 
 /-- The marked form of HTT Remark 3.2.5.7: reindexing marked diagrams along `g`
-corresponds to pullback along `N(g)♯`, naturally in the diagram. -/
+corresponds to pullback along `N(g)♯`, naturally in the diagram. Naturality is deduced from the
+unmarked naturality of `relativeNerveBaseChangeIso` via `PreservesPullback.iso MarkedSSet.forget`
+and faithfulness of `MarkedSSet.forget` (Hub `#3087` item 65, adapted from `Yonoha`,
+`#3087#issuecomment-7948600704`). -/
 def markedRelativeNerveBaseChangeIso :
     (Functor.whiskeringLeft C D MarkedSSet.{u}).obj g ⋙ markedRelativeNerveFunctor ≅
-      markedRelativeNerveFunctor ⋙ Over.pullback (MarkedSSet.sharp.map (nerveMap g)) := by
-  let h (F : D ⥤ MarkedSSet.{u}) := isPullback_markedRelativeNerveReindex g F
-  refine NatIso.ofComponents (fun F ↦ Over.isoMk (h F).isoPullback (h F).isoPullback_hom_snd) ?_
-  intro F G η
-  let m : pullback (markedRelativeNerveProjection F) (MarkedSSet.sharp.map (nerveMap g)) ⟶
-      pullback (markedRelativeNerveProjection G) (MarkedSSet.sharp.map (nerveMap g)) :=
-    ((Over.pullback (MarkedSSet.sharp.map (nerveMap g))).map
-      (markedRelativeNerveFunctor.map η)).left
-  have hm_fst : m ≫ pullback.fst (markedRelativeNerveProjection G) _ =
-      pullback.fst (markedRelativeNerveProjection F) (MarkedSSet.sharp.map (nerveMap g)) ≫
-        markedRelativeNerveMap η :=
-    pullback.lift_fst _ _ _
-  have hm_snd : m ≫ pullback.snd (markedRelativeNerveProjection G) _ =
-      pullback.snd (markedRelativeNerveProjection F) (MarkedSSet.sharp.map (nerveMap g)) :=
-    pullback.lift_snd _ _ _
-  apply Over.OverMorphism.ext
-  change markedRelativeNerveMap (Functor.whiskerLeft g η) ≫ (h G).isoPullback.hom =
-    (h F).isoPullback.hom ≫ m
-  apply pullback.hom_ext
-  · rw [Category.assoc, Category.assoc, hm_fst, IsPullback.isoPullback_hom_fst,
-      IsPullback.isoPullback_hom_fst_assoc]
-    exact markedRelativeNerveReindex_naturality g η
-  · rw [Category.assoc, Category.assoc, hm_snd, IsPullback.isoPullback_hom_snd,
-      IsPullback.isoPullback_hom_snd]
-    exact markedRelativeNerveMap_projection (Functor.whiskerLeft g η)
+      markedRelativeNerveFunctor ⋙ Over.pullback (MarkedSSet.sharp.map (nerveMap g)) :=
+  NatIso.ofComponents
+    (fun F ↦ Over.isoMk (isPullback_markedRelativeNerveReindex g F).isoPullback
+      (isPullback_markedRelativeNerveReindex g F).isoPullback_hom_snd) <| by
+    intro F G η
+    let h (K : D ⥤ MarkedSSet.{u}) := isPullback_markedRelativeNerveReindex g K
+    let m : pullback (markedRelativeNerveProjection F) (MarkedSSet.sharp.map (nerveMap g)) ⟶
+        pullback (markedRelativeNerveProjection G) (MarkedSSet.sharp.map (nerveMap g)) :=
+      ((Over.pullback (MarkedSSet.sharp.map (nerveMap g))).map
+        (markedRelativeNerveFunctor.map η)).left
+    let mU : pullback (relativeNerveProjection (F ⋙ MarkedSSet.forget)) (nerveMap g) ⟶
+        pullback (relativeNerveProjection (G ⋙ MarkedSSet.forget)) (nerveMap g) :=
+      ((Over.pullback (nerveMap g)).map
+        (relativeNerveFunctor.map (Functor.whiskerRight η MarkedSSet.forget))).left
+    let e (K : D ⥤ MarkedSSet.{u}) :=
+      PreservesPullback.iso MarkedSSet.forget
+        (markedRelativeNerveProjection K) (MarkedSSet.sharp.map (nerveMap g))
+    let eHom (K : D ⥤ MarkedSSet.{u}) :
+        MarkedSSet.forget.obj
+            (pullback (markedRelativeNerveProjection K) (MarkedSSet.sharp.map (nerveMap g))) ⟶
+          pullback (relativeNerveProjection (K ⋙ MarkedSSet.forget)) (nerveMap g) :=
+      (e K).hom
+    have heIso (K : D ⥤ MarkedSSet.{u}) : IsIso (eHom K) := (e K).isIso_hom
+    have hfst_e (K : D ⥤ MarkedSSet.{u}) :
+        eHom K ≫ pullback.fst (relativeNerveProjection (K ⋙ MarkedSSet.forget)) (nerveMap g) =
+          MarkedSSet.forget.map
+            (pullback.fst (markedRelativeNerveProjection K) (MarkedSSet.sharp.map (nerveMap g))) :=
+      PreservesPullback.iso_hom_fst MarkedSSet.forget
+        (markedRelativeNerveProjection K) (MarkedSSet.sharp.map (nerveMap g))
+    have hsnd_e (K : D ⥤ MarkedSSet.{u}) :
+        eHom K ≫ pullback.snd (relativeNerveProjection (K ⋙ MarkedSSet.forget)) (nerveMap g) =
+          MarkedSSet.forget.map
+            (pullback.snd (markedRelativeNerveProjection K) (MarkedSSet.sharp.map (nerveMap g))) :=
+      PreservesPullback.iso_hom_snd MarkedSSet.forget
+        (markedRelativeNerveProjection K) (MarkedSSet.sharp.map (nerveMap g))
+    have hcomp (K : D ⥤ MarkedSSet.{u}) :
+        MarkedSSet.forget.map (h K).isoPullback.hom ≫ eHom K =
+          ((relativeNerveBaseChangeIso g).hom.app (K ⋙ MarkedSSet.forget)).left := by
+      apply pullback.hom_ext
+      · rw [Category.assoc, hfst_e K]
+        have h1 : MarkedSSet.forget.map (h K).isoPullback.hom ≫
+            MarkedSSet.forget.map (pullback.fst (markedRelativeNerveProjection K)
+              (MarkedSSet.sharp.map (nerveMap g))) =
+            MarkedSSet.forget.map (markedRelativeNerveReindex g K) := by
+          rw [← MarkedSSet.forget.map_comp, IsPullback.isoPullback_hom_fst]
+        exact h1.trans (relativeNerveBaseChangeIso_hom_fst g (K ⋙ MarkedSSet.forget)).symm
+      · rw [Category.assoc, hsnd_e K]
+        have h1 : MarkedSSet.forget.map (h K).isoPullback.hom ≫
+            MarkedSSet.forget.map (pullback.snd (markedRelativeNerveProjection K)
+              (MarkedSSet.sharp.map (nerveMap g))) =
+            MarkedSSet.forget.map (markedRelativeNerveProjection (g ⋙ K)) := by
+          rw [← MarkedSSet.forget.map_comp, IsPullback.isoPullback_hom_snd]
+        exact h1.trans (relativeNerveBaseChangeIso_hom_snd g (K ⋙ MarkedSSet.forget)).symm
+    have hinter : MarkedSSet.forget.map m ≫ eHom G = eHom F ≫ mU := by
+      have hmfst : m ≫ pullback.fst (markedRelativeNerveProjection G) _ =
+          pullback.fst (markedRelativeNerveProjection F) (MarkedSSet.sharp.map (nerveMap g)) ≫
+            markedRelativeNerveMap η :=
+        pullback.lift_fst _ _ _
+      have hmsnd : m ≫ pullback.snd (markedRelativeNerveProjection G) _ =
+          pullback.snd (markedRelativeNerveProjection F) (MarkedSSet.sharp.map (nerveMap g)) :=
+        pullback.lift_snd _ _ _
+      have hmUfst : mU ≫ pullback.fst (relativeNerveProjection (G ⋙ MarkedSSet.forget)) _ =
+          pullback.fst (relativeNerveProjection (F ⋙ MarkedSSet.forget)) (nerveMap g) ≫
+            relativeNerveMap (Functor.whiskerRight η MarkedSSet.forget) :=
+        pullback.lift_fst _ _ _
+      have hmUsnd : mU ≫ pullback.snd (relativeNerveProjection (G ⋙ MarkedSSet.forget)) _ =
+          pullback.snd (relativeNerveProjection (F ⋙ MarkedSSet.forget)) (nerveMap g) :=
+        pullback.lift_snd _ _ _
+      apply pullback.hom_ext
+      · rw [Category.assoc, hfst_e G]
+        have h1 : MarkedSSet.forget.map m ≫
+            MarkedSSet.forget.map (pullback.fst (markedRelativeNerveProjection G)
+              (MarkedSSet.sharp.map (nerveMap g))) =
+            MarkedSSet.forget.map (pullback.fst (markedRelativeNerveProjection F)
+              (MarkedSSet.sharp.map (nerveMap g))) ≫
+              relativeNerveMap (Functor.whiskerRight η MarkedSSet.forget) := by
+          rw [← MarkedSSet.forget.map_comp, hmfst, MarkedSSet.forget.map_comp]
+          rfl
+        exact h1.trans (by rw [Category.assoc, hmUfst, ← Category.assoc, hfst_e F]; rfl)
+      · rw [Category.assoc, hsnd_e G]
+        have h1 : MarkedSSet.forget.map m ≫
+            MarkedSSet.forget.map (pullback.snd (markedRelativeNerveProjection G)
+              (MarkedSSet.sharp.map (nerveMap g))) =
+            MarkedSSet.forget.map (pullback.snd (markedRelativeNerveProjection F)
+              (MarkedSSet.sharp.map (nerveMap g))) := by
+          rw [← MarkedSSet.forget.map_comp, hmsnd]
+        exact h1.trans (by rw [Category.assoc, hmUsnd, hsnd_e F])
+    have hunm := congrArg Over.Hom.left
+      ((relativeNerveBaseChangeIso g).hom.naturality (Functor.whiskerRight η MarkedSSet.forget))
+    have : IsIso (eHom G) := heIso G
+    apply Over.OverMorphism.ext
+    apply MarkedSSet.hom_ext
+    change MarkedSSet.forget.map
+        (markedRelativeNerveMap (Functor.whiskerLeft g η) ≫ (h G).isoPullback.hom) =
+      MarkedSSet.forget.map ((h F).isoPullback.hom ≫ m)
+    apply (cancel_mono (eHom G)).1
+    have hL : MarkedSSet.forget.map (markedRelativeNerveMap (Functor.whiskerLeft g η) ≫
+        (h G).isoPullback.hom) ≫ eHom G =
+        relativeNerveMap (Functor.whiskerLeft g (Functor.whiskerRight η MarkedSSet.forget)) ≫
+          ((relativeNerveBaseChangeIso g).hom.app (G ⋙ MarkedSSet.forget)).left := by
+      rw [MarkedSSet.forget.map_comp, Category.assoc, hcomp G]
+      rfl
+    have hR : MarkedSSet.forget.map ((h F).isoPullback.hom ≫ m) ≫ eHom G =
+        ((relativeNerveBaseChangeIso g).hom.app (F ⋙ MarkedSSet.forget)).left ≫ mU := by
+      rw [MarkedSSet.forget.map_comp, Category.assoc, hinter, ← Category.assoc, hcomp F]
+      rfl
+    exact hL.trans (hunm.trans hR.symm)
 
 /-- The projection of the marked comparison to the original total space is reindexing. -/
 theorem markedRelativeNerveBaseChangeIso_hom_fst (F : D ⥤ MarkedSSet.{u}) :

@@ -157,6 +157,11 @@ theorem coherentYonedaLiftNerveIso_vertex (B : SmallSimplicialCategory.{u})
 abbrev realizationSingularCategory (K : SSet.{u}) : SmallSimplicialCategory.{u} :=
   cgSingularEnrichmentFunctor.obj (topologicalCoherentRealization.obj K)
 
+/-- The action of a simplicial map on realization–singular categories. -/
+abbrev realizationSingularFunctor {A B : SSet.{u}} (f : A ⟶ B) :
+    realizationSingularCategory A ⟶ realizationSingularCategory B :=
+  cgSingularEnrichmentFunctor.map (topologicalCoherentRealization.map f)
+
 /-- The realization–singular coherent nerve unit for the opposite index,
 reversed and lifted into the universe of the spaces classifier. -/
 def realizationSingularCovariantPresentation (K : SSet.{u}) :

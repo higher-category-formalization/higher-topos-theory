@@ -126,6 +126,11 @@ variable {P Q R : EnrichedFunctorCategory V C D}
 def app (a : P ⟶ Q) (X : C) : Component P.toEnrichedFunctor Q.toEnrichedFunctor X :=
   ForgetEnrichment.homOf V ((homEquiv P Q a).app X)
 
+/-- Changing the unit half-braiding leaves the component of a transformation unchanged. -/
+theorem homEquivBraidedUnit_app [BraidedCategory V] (a : P ⟶ Q) (X : C) :
+    (homEquivBraidedUnit P Q a).app X = ForgetEnrichment.homTo V (app a X) := by
+  exact (ForgetEnrichment.homTo_homOf V ((homEquiv P Q a).app X)).symm
+
 /-- The naturality square of HTT Remark A.1.4.4 is a square of enriching morphisms. -/
 theorem naturality (a : P ⟶ Q) (X Y : C) :
     P.toEnrichedFunctor.map X Y ≫

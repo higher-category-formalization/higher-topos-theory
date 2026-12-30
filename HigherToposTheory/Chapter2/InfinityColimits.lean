@@ -15,6 +15,7 @@ public import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter2.StrongFinality
 public import LeanFormalizations.Quasicategories.LimitCones
+import HigherToposTheory.Chapter1.SimplicialJoinAssociativity
 import HigherToposTheory.Chapter2.StrongInitiality
 import LeanFormalizations.Quasicategories.EquivalenceCoreInnerFibration
 import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
@@ -22,7 +23,6 @@ import LeanFormalizations.Quasicategories.FibrationDuality
 import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.Quasicategories.FirstOuterHornFilling
 import LeanFormalizations.Quasicategories.PrefixPointJoinHorn
-import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
 
 /-!
@@ -141,8 +141,10 @@ private theorem iso_inv_hom_app_zero {X Y : SSet.{u}} (e : X ≅ Y) (x : X _⦋0
   rw [e.hom_inv_id]
   rfl
 
-/-- Strong initiality is invariant under simplicial isomorphisms. -/
-private theorem isInitial_iff_of_iso {X Y : SSet.{u}} (e : X ≅ Y) (x : X _⦋0⦌) :
+/-- Strong initiality (the shared `IsInitial`) is invariant under simplicial isomorphisms: a
+vertex `x` of `X` is strongly initial exactly when its image under `e : X ≅ Y` is strongly
+initial in `Y`. -/
+theorem isInitial_iff_of_iso {X Y : SSet.{u}} (e : X ≅ Y) (x : X _⦋0⦌) :
     IsInitial X x ↔ IsInitial Y (e.hom.app (op ⦋0⦌) x) := by
   refine ⟨fun h ↦ isInitial_map_iso h e, fun h ↦ ?_⟩
   have h' := isInitial_map_iso h e.symm
@@ -556,45 +558,6 @@ end FullSubcategoryColimits
 
 section MixedSlices
 
-private abbrev mixedAssoc (X Y Z : SSet.{u}) :
-    simplicialJoin (simplicialJoin X Y) Z ≅ simplicialJoin X (simplicialJoin Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinAssociator X Y Z
-
-private theorem mixedAssoc_naturality {X X' Y Y' Z Z' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y')
-    (h : Z ⟶ Z') :
-    simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (f ×ₘ g) ×ₘ h) ≫
-        (mixedAssoc X' Y' Z').hom =
-      (mixedAssoc X Y Z).hom ≫
-        simplicialJoinBifunctor.map (f ×ₘ simplicialJoinBifunctor.map (g ×ₘ h)) :=
-  LeanFormalizations.Quasicategories.simplicialJoinAssociator_naturality f g h
-
-private theorem mapInl_mixedAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinBifunctor.map (simplicialJoinInl X Y ×ₘ 𝟙 Z) ≫ (mixedAssoc X Y Z).hom =
-      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInr Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinMapInl_comp_associator X Y Z
-
-private theorem mapInr_mixedAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinBifunctor.map (simplicialJoinInr X Y ×ₘ 𝟙 Z) ≫ (mixedAssoc X Y Z).hom =
-      simplicialJoinInr X (simplicialJoin Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinMapInr_comp_associator X Y Z
-
-private theorem inl_mixedAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinInl (simplicialJoin X Y) Z ≫ (mixedAssoc X Y Z).hom =
-      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInl Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinInl_comp_associator X Y Z
-
-private theorem inl_mixedAssoc_inv (X Y Z : SSet.{u}) :
-    simplicialJoinInl X (simplicialJoin Y Z) ≫ (mixedAssoc X Y Z).inv =
-      simplicialJoinInl X Y ≫ simplicialJoinInl (simplicialJoin X Y) Z := by
-  rw [Iso.comp_inv_eq, Category.assoc, inl_mixedAssoc]
-  exact ((simplicialJoinInl_naturality (𝟙 X) (simplicialJoinInl Y Z)).trans
-    (Category.id_comp _)).symm
-
-private theorem inr_mixedAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinInr (simplicialJoin X Y) Z ≫ (mixedAssoc X Y Z).hom =
-      simplicialJoinInr Y Z ≫ simplicialJoinInr X (simplicialJoin Y Z) := by
-  rw [← mapInr_mixedAssoc, ← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
-
 variable {K T C : SSet.{u}} (q : T ⟶ C) (p : K ⟶ simplicialOvercategory q)
 
 /-- The restriction of the join extension classified by `p` to `K` is `p₀`. -/
@@ -628,12 +591,12 @@ local notation "𝔯" => overcategoryDiagramTranspose q p
 /-- The join extension `K ⋆ (Y ⋆ T) ⟶ C` of a probe of `(C_{/q})_{p/}`. -/
 private def mixedForwardExt {Y : SSet.{u}} (x : Y ⟶ simplicialUndercategory p) :
     simplicialJoin K (simplicialJoin Y T) ⟶ C :=
-  (mixedAssoc K Y T).inv ≫ (simplicialOvercategoryHomEquiv q _
+  (simplicialJoinAssocIso K Y T).inv ≫ (simplicialOvercategoryHomEquiv q _
     (simplicialUndercategoryHomEquiv p Y x).val).val
 
 private theorem mixedForwardExt_inl {Y : SSet.{u}} (x : Y ⟶ simplicialUndercategory p) :
     simplicialJoinInl K (simplicialJoin Y T) ≫ mixedForwardExt q p x = p ≫ π := by
-  rw [mixedForwardExt, reassoc_of% inl_mixedAssoc_inv,
+  rw [mixedForwardExt, inl_simplicialJoinAssocIso_inv_assoc,
     ← simplicialOvercategoryProjection_homEquiv, ← Category.assoc,
     (simplicialUndercategoryHomEquiv p Y x).property]
 
@@ -647,7 +610,7 @@ private theorem mapInl_overcategoryHomEquiv {Y : SSet.{u}}
 private theorem mixedForwardExt_mapInr {Y : SSet.{u}} (x : Y ⟶ simplicialUndercategory p) :
     simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinInr Y T) ≫ mixedForwardExt q p x =
       (simplicialOvercategoryHomEquiv q K p).val := by
-  rw [mixedForwardExt, ← mapInl_mixedAssoc, Category.assoc, Iso.hom_inv_id_assoc,
+  rw [mixedForwardExt, ← mapInl_simplicialJoinAssocIso_hom, Category.assoc, Iso.hom_inv_id_assoc,
     mapInl_overcategoryHomEquiv, (simplicialUndercategoryHomEquiv p Y x).property]
 
 /-- The probe of `(C_{p₀/})_{/r}` corresponding to a probe of `(C_{/q})_{p/}`. -/
@@ -670,19 +633,19 @@ private theorem mixedForward_ext {Y : SSet.{u}} (x : Y ⟶ simplicialUndercatego
 /-- The join extension `(K ⋆ Y) ⋆ T ⟶ C` of a probe of `(C_{p₀/})_{/r}`. -/
 private def mixedBackwardExt {Y : SSet.{u}} (z : Y ⟶ simplicialOvercategory 𝔯) :
     simplicialJoin (simplicialJoin K Y) T ⟶ C :=
-  (mixedAssoc K Y T).hom ≫ (simplicialUndercategoryHomEquiv (p ≫ π) _
+  (simplicialJoinAssocIso K Y T).hom ≫ (simplicialUndercategoryHomEquiv (p ≫ π) _
     (simplicialOvercategoryHomEquiv 𝔯 Y z).val).val
 
 private theorem mixedBackwardExt_inr {Y : SSet.{u}} (z : Y ⟶ simplicialOvercategory 𝔯) :
     simplicialJoinInr (simplicialJoin K Y) T ≫ mixedBackwardExt q p z = q := by
-  rw [mixedBackwardExt, reassoc_of% inr_mixedAssoc,
+  rw [mixedBackwardExt, inr_simplicialJoinAssocIso_hom_assoc,
     ← simplicialUndercategoryProjection_homEquiv, ← Category.assoc,
     (simplicialOvercategoryHomEquiv 𝔯 Y z).property, overcategoryDiagramTranspose_projection]
 
 private theorem mixedBackwardExt_mapInl {Y : SSet.{u}} (z : Y ⟶ simplicialOvercategory 𝔯) :
     simplicialJoinBifunctor.map (simplicialJoinInl K Y ×ₘ 𝟙 T) ≫ mixedBackwardExt q p z =
       (simplicialOvercategoryHomEquiv q K p).val := by
-  rw [mixedBackwardExt, reassoc_of% mapInl_mixedAssoc,
+  rw [mixedBackwardExt, mapInl_simplicialJoinAssocIso_hom_assoc,
     ← simplicialUndercategoryHomEquiv_naturality, (simplicialOvercategoryHomEquiv 𝔯 Y z).property,
     overcategoryDiagramTranspose_homEquiv]
 
@@ -726,11 +689,11 @@ private def mixedHomEquiv (Y : SSet.{u}) :
 private theorem mixedHomEquiv_naturality {Y Y' : SSet.{u}} (f : Y' ⟶ Y)
     (x : Y ⟶ simplicialUndercategory p) :
     mixedHomEquiv q p Y' (f ≫ x) = f ≫ mixedHomEquiv q p Y x := by
-  have hn : (mixedAssoc K Y' T).inv ≫
+  have hn : (simplicialJoinAssocIso K Y' T).inv ≫
       simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (𝟙 K ×ₘ f) ×ₘ 𝟙 T) =
         simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinBifunctor.map (f ×ₘ 𝟙 T)) ≫
-          (mixedAssoc K Y T).inv := by
-    rw [Iso.inv_comp_eq, ← Category.assoc, ← mixedAssoc_naturality, Category.assoc,
+          (simplicialJoinAssocIso K Y T).inv := by
+    rw [Iso.inv_comp_eq, ← Category.assoc, ← simplicialJoinAssocIso_naturality, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]
   apply (simplicialOvercategoryHomEquiv 𝔯 Y').injective
   apply Subtype.ext
@@ -770,7 +733,7 @@ private theorem mixedForward_projection {Y : SSet.{u}} (x : Y ⟶ simplicialUnde
   rw [simplicialOvercategoryProjection_homEquiv 𝔯]
   refine Eq.trans ?_ (simplicialUndercategoryHomEquiv_postcomp p π x).symm
   rw [simplicialUndercategoryHomEquiv_naturality, mixedForward_ext, mixedForwardExt,
-    ← inl_mixedAssoc, Category.assoc, Iso.hom_inv_id_assoc,
+    ← inl_simplicialJoinAssocIso_hom, Category.assoc, Iso.hom_inv_id_assoc,
     ← simplicialOvercategoryProjection_homEquiv]
 
 /-- Under the commuting-slices isomorphism, the projection of `(C_{p₀/})_{/r}` to `C_{p₀/}`
@@ -792,7 +755,7 @@ private theorem mixedForward_change {Y : SSet.{u}} (x : Y ⟶ simplicialUndercat
   rw [simplicialOvercategoryHomEquiv_change, ← prod_id, CategoryTheory.Functor.map_id,
     Category.id_comp, simplicialUndercategoryProjection_homEquiv (p ≫ π),
     simplicialUndercategoryProjection_homEquiv p x, simplicialOvercategoryHomEquiv_naturality,
-    mixedForward_ext, mixedForwardExt, ← mapInr_mixedAssoc, Category.assoc,
+    mixedForward_ext, mixedForwardExt, ← mapInr_simplicialJoinAssocIso_hom, Category.assoc,
     Iso.hom_inv_id_assoc]
 
 /-- Under the commuting-slices isomorphism, the projection of `(C_{/q})_{p/}` to `C_{/q}` is

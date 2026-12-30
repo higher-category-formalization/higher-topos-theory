@@ -14,6 +14,7 @@ import HigherToposTheory.Chapter4.RelativeColimits
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import all HigherToposTheory.Chapter4.PushoutPasting
+import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 
 /-!
@@ -1017,49 +1018,6 @@ private theorem exists_cartesian_self_square [X.Quasicategory]
 
 /-! ### Comparison with the supplied square -/
 
-private theorem isEquivalenceEdge_map_iff {Y : SSet.{u}} [Y.Quasicategory]
-    (p : X ⟶ Y) (e : (Δ[1] : SSet.{u}) ⟶ X) :
-    IsEquivalenceEdge (e ≫ p) ↔
-      IsIso (SSet.HomotopyCategory.homMk ((SSet.Edge.mk' (SSet.yonedaEquiv e)).map p)) := by
-  let a := (SSet.Edge.mk' (SSet.yonedaEquiv e)).map p
-  let b := SSet.Edge.mk' (SSet.yonedaEquiv (e ≫ p))
-  have h : a.edge = b.edge := by
-    dsimp only [a, b]
-    rw [SSet.Edge.map_edge, SSet.Edge.mk'_edge, SSet.Edge.mk'_edge, SSet.yonedaEquiv_comp]
-  exact ⟨isIso_homMk_of_edge_eq b a h.symm, isIso_homMk_of_edge_eq a b h⟩
-
-private theorem isEquivalence_arrow_iff_eval [X.Quasicategory]
-    (e : (Δ[1] : SSet.{u}) ⟶ (ihom Δ[1]).obj X) :
-    IsEquivalenceEdge e ↔ ∀ i : Fin 2, IsEquivalenceEdge (e ≫ arrowEndpoint X i) := by
-  rw [IsEquivalenceEdge, PointwiseIsomorphisms.isIso_homMk_iff]
-  constructor
-  · intro h i
-    exact (isEquivalenceEdge_map_iff (arrowEndpoint X i) e).2 (h (stdSimplex.obj₀Equiv.symm i))
-  · intro h j
-    obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective j
-    exact (isEquivalenceEdge_map_iff (arrowEndpoint X i) e).1 (h i)
-
-private theorem cartesian_iff_vertical_equivalence [X.Quasicategory]
-    (hp : IsCartesianFibration (arrowEndpoint X 1))
-    (c : (Δ[1] : SSet.{u}) ⟶ (ihom Δ[1]).obj X)
-    (hBase : IsEquivalenceEdge (c ≫ arrowEndpoint X 1)) :
-    IsCartesianEdge (arrowEndpoint X 1) c ↔ IsEquivalenceEdge (c ≫ arrowEndpoint X 0) := by
-  let p := arrowEndpoint X 1
-  let : InnerFibration p := hp.innerFibration
-  have he :
-      IsEquivalenceEdge c ↔ IsCartesianEdge p c := by
-    rw [IsEquivalenceEdge, isIso_homMk_iff_isPCartesianEdge_and_isIso_homMk_map p,
-      SSet.Edge.mk'_edge, Equiv.symm_apply_apply, isPCartesianEdge_iff_shared,
-      ← isCartesianEdge_iff_shared]
-    exact and_iff_left ((isEquivalenceEdge_map_iff p c).1 hBase)
-  refine he.symm.trans ((isEquivalence_arrow_iff_eval c).trans ?_)
-  constructor
-  · exact fun h ↦ h 0
-  · intro h i
-    fin_cases i
-    · exact h
-    · exact hBase
-
 private theorem comparison_to_cartesian_square [X.Quasicategory]
     (hp : IsCartesianFibration (arrowEndpoint X 1))
     (A B : (Δ[1] : SSet.{u}) ⟶ (ihom Δ[1]).obj X)
@@ -1081,7 +1039,7 @@ private theorem comparison_to_cartesian_square [X.Quasicategory]
   rw [ht₁] at h
   refine ⟨t, ht₀, ht₁, h.symm.trans ?_⟩
   rw [← Category.assoc]
-  exact cartesian_iff_vertical_equivalence hp _ hVertical
+  exact HigherToposTheory.isCartesianEdge_arrowTarget_iff_isEquivalenceEdge _ hVertical
 
 private theorem isEquivalenceEdge_iff_homMk [X.Quasicategory] {x y : (Δ[0] : SSet.{u}) ⟶ X}
     (f : (Δ[1] : SSet.{u}) ⟶ X) (hx : stdSimplex.δ (1 : Fin 2) ≫ f = x)

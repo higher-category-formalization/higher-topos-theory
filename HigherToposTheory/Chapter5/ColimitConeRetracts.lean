@@ -46,11 +46,6 @@ private theorem sectionRestrictTo_rlp {X C A B : SSet.{u}} (π : X ⟶ C)
   exact ((monomorphisms SSet.{u}).rlp).of_isPullback sq
     (rlp_monomorphisms_internalHomComparison_of_rightAnodyne hj hπ q)
 
-private theorem rightAnodyne_whiskerLeft (A : SSet.{u}) {T U : SSet.{u}}
-    {f : T ⟶ U} (hf : rightAnodyneExtensions f) : rightAnodyneExtensions (A ◁ f) :=
-  rightAnodyneExtensions_cartesianPushoutProduct hf
-    (Functor.PushoutObjObj.ofIsInitialLeft (curriedTensor SSet) (initial.to A) f initialIsInitial)
-
 private def sectionsInKanHomotopy {X C : SSet.{u}} (π : X ⟶ C)
     (hπ : rightFibrations π) : (Over C)ᵒᵖ ⥤ KanHomotopyCategory.{u} where
   obj A := ⟨sectionSpace π A.unop.hom, sectionSpace_kanComplex_of_rightFibration π hπ A.unop.hom⟩
@@ -131,7 +126,7 @@ private theorem parameterRestrictions_isIso {X C A B T : SSet.{u}} (π : X ⟶ C
     {W Z : Over T} (f : W ⟶ Z) (hf : rightAnodyneExtensions f.left) :
     IsIso ((parameterRestrictions π hπ i σ).map f.op) :=
   restrictionArrows_isIso π hπ ((parameterShapes i σ).map f)
-    (rightAnodyne_whiskerLeft A hf) (rightAnodyne_whiskerLeft B hf)
+    (rightAnodyneExtensions_whiskerLeft A hf) (rightAnodyneExtensions_whiskerLeft B hf)
 
 private def nativeShapeArrow {A B C : SSet.{u}} (i : A ⟶ B) (p : B ⟶ C) :
     Arrow (Over C) :=

@@ -1,0 +1,43 @@
+module
+
+import HigherToposTheory
+
+-- BandedGroupoidEvaluation (groupoid model of HTT Lemma 7.2.2.24, Spaces in degree 1)
+example : List Lean.Name := [
+  ``HigherToposTheory.BandedGroupoidEvaluation.Band,
+  ``HigherToposTheory.BandedGroupoidEvaluation.degree,
+  ``HigherToposTheory.BandedGroupoidEvaluation.map_eq_band,
+  ``HigherToposTheory.BandedGroupoidEvaluation.degree_eq,
+  ``HigherToposTheory.BandedGroupoidEvaluation.hasDegree,
+  ``HigherToposTheory.BandedGroupoidEvaluation.hasIdentityBand,
+  ``HigherToposTheory.BandedGroupoidEvaluation.sectionAt,
+  ``HigherToposTheory.BandedGroupoidEvaluation.degree_section,
+  ``HigherToposTheory.BandedGroupoidEvaluation.evalAll,
+  ``HigherToposTheory.BandedGroupoidEvaluation.eval,
+  ``HigherToposTheory.BandedGroupoidEvaluation.evalId,
+  ``HigherToposTheory.BandedGroupoidEvaluation.lift,
+  ``HigherToposTheory.BandedGroupoidEvaluation.liftId,
+  ``HigherToposTheory.BandedGroupoidEvaluation.iota_comp_evalAll,
+  ``HigherToposTheory.BandedGroupoidEvaluation.evalFF,
+  ``HigherToposTheory.BandedGroupoidEvaluation.evalEquiv,
+  ``HigherToposTheory.BandedGroupoidEvaluation.evalIdEquiv,
+  ``HigherToposTheory.BandedGroupoidEvaluation.recover,
+  ``HigherToposTheory.BandedGroupoidEvaluation.eval_lift,
+  ``HigherToposTheory.BandedGroupoidEvaluation.lift_eval,
+  ``HigherToposTheory.BandedGroupoidEvaluation.evalId_liftId,
+  ``HigherToposTheory.BandedGroupoidEvaluation.liftId_evalId,
+  ``HigherToposTheory.BandedGroupoidEvaluation.nerveIso,
+  ``HigherToposTheory.BandedGroupoidEvaluation.nerveIsoId,
+  ``HigherToposTheory.BandedGroupoidEvaluation.encode,
+  ``HigherToposTheory.BandedGroupoidEvaluation.decode,
+  ``HigherToposTheory.BandedGroupoidEvaluation.encodeFF,
+  ``HigherToposTheory.BandedGroupoidEvaluation.allDegreesEquiv,
+  ``HigherToposTheory.BandedGroupoidEvaluation.encode_comp_snd,
+  ``HigherToposTheory.BandedGroupoidEvaluation.basedPoint,
+  ``HigherToposTheory.BandedGroupoidEvaluation.basedPointId,
+  ``HigherToposTheory.BandedGroupoidEvaluation.basedTerminal,
+  ``HigherToposTheory.BandedGroupoidEvaluation.basedTerminalId,
+  ``HigherToposTheory.BandedGroupoidEvaluation.unrestrictedFiberDegree,
+  ``HigherToposTheory.BandedGroupoidEvaluation.unrestrictedFiberSection,
+  ``HigherToposTheory.BandedGroupoidEvaluation.unrestrictedFiberDegreeFF,
+  ``HigherToposTheory.BandedGroupoidEvaluation.unrestrictedFiberEquiv]

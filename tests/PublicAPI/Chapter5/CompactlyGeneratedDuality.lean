@@ -1,0 +1,74 @@
+module
+
+import HigherToposTheory
+
+/-!
+# Root-import public API surface check for `HigherToposTheory.Chapter5.CompactlyGeneratedDuality`
+-/
+
+namespace HigherToposTheory.Tests.PublicAPI.CompactlyGeneratedDuality
+
+#check @HigherToposTheory.quasicategory_catInfinitySubcategory
+#check @HigherToposTheory.prRKappa_isSimplicialSubcategoryData
+#check @HigherToposTheory.prRKappaSimplicial
+#check @HigherToposTheory.prRKappaNerveIso
+#check @HigherToposTheory.prRKappaNerveIso_hom_ι
+#check @HigherToposTheory.quasicategory_prLKappa
+#check @HigherToposTheory.quasicategory_largePrLKappa
+#check @HigherToposTheory.quasicategory_prRKappa
+#check @HigherToposTheory.quasicategory_largePrRKappa
+#check @HigherToposTheory.prLKappa_isEdgeDetermined
+#check @HigherToposTheory.prLKappa_le_prLAt
+#check @HigherToposTheory.largePrLKappa_le_prL
+#check @HigherToposTheory.largePrRKappa_le_prR
+#check @HigherToposTheory.mem_prLKappa_zero_iff
+#check @HigherToposTheory.mem_prLKappa_edgeEquiv_symm_iff
+#check @HigherToposTheory.mem_prRKappa_zero_iff
+#check @HigherToposTheory.mem_prRKappa_edgeEquiv_symm_iff
+#check @HigherToposTheory.largeCatRexKappa
+#check @HigherToposTheory.quasicategory_catRexKappa
+#check @HigherToposTheory.quasicategory_largeCatRexKappa
+#check @HigherToposTheory.essSmallCatSubcomplex
+#check @HigherToposTheory.quasicategory_essSmallCatSubcomplex
+#check @HigherToposTheory.essSmallCatRexKappa
+#check @HigherToposTheory.quasicategory_essSmallCatRexKappa
+#check @HigherToposTheory.essSmallCatRexKappa_eq_inf
+#check @HigherToposTheory.uliftCatInfinityToLarge
+#check @HigherToposTheory.uliftCatInfinityToEssSmallSubcomplex
+#check @HigherToposTheory.uliftCatInfinityToEssSmallSubcomplex_comp_ι
+#check @HigherToposTheory.categoricalEquivalences_uliftCatInfinityToEssSmallSubcomplex
+#check @HigherToposTheory.uliftCatRexKappaEquivalence
+#check @HigherToposTheory.uliftCatRexKappaEquivalence_comp_ι
+#check @HigherToposTheory.categoricalEquivalences_uliftCatRexKappaEquivalence
+#check @HigherToposTheory.IsQuasicategoryLeftAdjoint.mem_prLKappa_iff_mem_prRKappa
+#check @HigherToposTheory.mem_prLKappa_iff_exists_rightAdjoint_mem_prRKappa
+#check @HigherToposTheory.mem_largePrLKappa_iff_exists_rightAdjoint_mem_largePrRKappa
+#check @HigherToposTheory.mem_prRKappa_iff_exists_leftAdjoint_mem_prLKappa
+#check @HigherToposTheory.mem_largePrRKappa_iff_exists_leftAdjoint_mem_largePrLKappa
+#check @HigherToposTheory.ClassifiesLargeCartesianFibration.pullback_snd
+#check @HigherToposTheory.ClassifiesLargeCartesianFibration.areEquivalentFunctors_edgePullback
+#check @HigherToposTheory.ClassifiesLargeCocartesianFibration.pullback_snd
+#check @HigherToposTheory.ClassifiesLargeCocartesianFibration.areEquivalentFunctors_edgePushforward
+#check @HigherToposTheory.ClassifiesLargeCocartesianFibration.exists_lifted_fiber_equivalence
+#check @HigherToposTheory.prLKappaDuality
+#check @HigherToposTheory.prRKappaDuality
+#check @HigherToposTheory.areHomotopic_prLKappaDuality_comp_prRKappaDuality
+#check @HigherToposTheory.areHomotopic_prRKappaDuality_comp_prLKappaDuality
+#check @HigherToposTheory.categoricalEquivalences_prLKappaDuality
+#check @HigherToposTheory.categoricalEquivalences_prRKappaDuality
+#check @HigherToposTheory.prLKappaDuality_edge_rightAdjoint_equivalent
+#check @HigherToposTheory.prLToPrROp_edge_rightAdjoint_equivalent
+#check @HigherToposTheory.prROpToPrL_edge_leftAdjoint_equivalent
+#check @HigherToposTheory.prLToPrROp_vertex_categoricalEquivalence
+#check @HigherToposTheory.mem_largePrLKappa_zero_iff_prLToPrROp
+#check @HigherToposTheory.mem_largePrLKappa_one_iff_prLToPrROp
+#check @HigherToposTheory.largePrLKappaDuality
+#check @HigherToposTheory.largePrRKappaDuality
+#check @HigherToposTheory.largePrLKappaDuality_comp_inclusion
+#check @HigherToposTheory.largePrRKappaDuality_comp_inclusion
+#check @HigherToposTheory.areHomotopic_largePrLKappaDuality_comp_largePrRKappaDuality
+#check @HigherToposTheory.areHomotopic_largePrRKappaDuality_comp_largePrLKappaDuality
+#check @HigherToposTheory.categoricalEquivalences_largePrLKappaDuality
+#check @HigherToposTheory.categoricalEquivalences_largePrRKappaDuality
+
+end HigherToposTheory.Tests.PublicAPI.CompactlyGeneratedDuality

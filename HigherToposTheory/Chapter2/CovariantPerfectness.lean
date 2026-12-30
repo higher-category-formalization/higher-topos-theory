@@ -261,6 +261,23 @@ theorem covariantHEquivalences_eq_inverseImage (S : SSet.{u}) :
   rw [covariantHEquivalences_iff, simplicialRelativeLeftConeFunctor_map]
   exact SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _
 
+/-- The printed covariant equivalences of HTT Definition 2.1.4.5 (W) are exactly the
+variant `covariantEquivalences` that tests the map of left cones with the shared
+`SSet.categoricalEquivalences`. Both directions of HTT Proposition 2.2.5.8 are used. -/
+theorem covariantHEquivalences_eq_covariantEquivalences (S : SSet.{u}) :
+    covariantHEquivalences S = covariantEquivalences S := by
+  ext X Y f
+  rw [covariantHEquivalences_iff, covariantEquivalences_iff]
+  exact SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _
+
+/-- The printed covariant fibrations of HTT Definition 2.1.4.5 (F) are exactly the variant
+`covariantFibrations` that lifts against the monomorphisms in `covariantEquivalences`. -/
+theorem covariantHFibrations_eq_covariantFibrations (S : SSet.{u}) :
+    covariantHFibrations S = covariantFibrations S := by
+  ext X Y p
+  rw [covariantHFibrations_iff, covariantFibrations_iff,
+    covariantHEquivalences_eq_covariantEquivalences]
+
 private theorem covariantHEquivalences_iff_leftFibrationReplacement {S : SSet.{u}}
     {X Y : Over S} (f : X ⟶ Y) :
     covariantHEquivalences S f ↔ covariantHEquivalences S ((leftFibrationReplacement S).map f) := by

@@ -1,0 +1,10 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.ReedyCategory.reedyModelCategory_cofibrations_and_weakEquivalences,
+  ``HigherToposTheory.ReedyCategory.exists_projective_injective_reedyModelCategory_quillenEquivalences,
+  ``HigherToposTheory.ReedyCategory.exists_projective_reedy_injective_quillenEquivalences,
+  ``HigherToposTheory.ReedyCategory.exists_projective_injective_reedyModelCategory_quillenEquivalences_of_reedyStructure,
+  ``HigherToposTheory.ReedyCategory.exists_projective_injective_simplexOp_reedyModelCategory_quillenEquivalences]

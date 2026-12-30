@@ -1,3 +1,4 @@
+import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import LeanFormalizations.Quasicategories.CartesianTriangleCounterexample
 
@@ -155,12 +156,8 @@ end
 /-! Orientation regressions for Definition 2.4.2.1: with the source and target
 conventions swapped, each of these maps would be accepted. -/
 
-theorem delta_ne : (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≠ stdSimplex.δ 1 := by
-  intro h
-  have h' := congrArg (fun g => (yonedaEquiv g : (Δ[1] : SSet.{u}) _⦋0⦌) 0) h
-  simp at h'
-  revert h'
-  decide
+theorem delta_ne : (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≠ stdSimplex.δ 1 :=
+  stdSimplex_δ_zero_ne_δ_one
 
 /-- No edge of the point maps onto the identity edge of Δ[1]. -/
 theorem no_section {e : (Δ[1] : SSet.{u}) ⟶ Δ[0]} (i : Fin 2)

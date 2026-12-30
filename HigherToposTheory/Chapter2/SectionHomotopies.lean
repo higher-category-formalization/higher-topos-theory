@@ -14,14 +14,17 @@ HTT Proposition 2.1.2.11 (April 9, 2017, printed p. 65, PDF p. 83) uses
 a section and a simplicial homotopy in its lifting argument. Agreement
 on the section cylinder requires the homotopy to fix the section at
 every time. The endpoint equations together with this fixed-section
-equation suffice for the left-anodyne conclusion.
+equation suffice for the left-anodyne conclusion, and dually for the
+right-anodyne conclusion (used in HTT Theorem 4.1.3.1 and Lemma 6.1.2.6)
+when the homotopy runs from the identity to the retraction composite.
 
-The literal fiberwise statement fails over the standard point. In the
-nerve of a one-object category with an absorbing endomorphism, that
-endomorphism can give a homotopy from the constant map to the identity.
-The nerve of the ordinary undercategory projection then supplies a
-left fibration that detects failure of lifting. This formalizes the
-obstruction recorded in [HCF #355](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/355)
+The literal fiberwise statement fails over the standard point (both for
+left anodyne maps and dually for right anodyne maps). In the nerve of a
+one-object category with an absorbing endomorphism, that endomorphism
+can give a homotopy from the constant map to the identity. The nerve of
+the ordinary undercategory projection then supplies a left fibration
+that detects failure of lifting. This formalizes the obstruction
+recorded in [HCF #355](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/355)
 using the multiplicative monoid of natural numbers.
 -/
 
@@ -108,6 +111,111 @@ theorem isLeftAnodyne_of_section_fixedHomotopy {S X : SSet.{u}}
   · rw [Category.assoc, cylSq.fac_right]
     change SSet.ι₁ ≫ h ≫ k = k
     rw [← Category.assoc, h₁, Category.id_comp]
+
+section OppositeDual
+
+private def opProdHom (X Y : SSet.{u}) : X.op ⊗ Y.op ⟶ (X ⊗ Y).op where
+  app _ := ↾fun z => SSet.opObjEquiv.symm (SSet.opObjEquiv z.1, SSet.opObjEquiv z.2)
+  naturality _ _ _ := by
+    apply ConcreteCategory.hom_ext
+    intro z
+    apply SSet.opObjEquiv.injective
+    simp only [types_comp_apply, Equiv.apply_symm_apply, SSet.op_map]
+    rfl
+
+private theorem opProdHom_fst (X Y : SSet.{u}) :
+    opProdHom X Y ≫ SSet.opFunctor.map (fst X Y) = fst X.op Y.op := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  rfl
+
+private theorem whiskerRight_opProdHom {X X' Y : SSet.{u}} (f : X ⟶ X') :
+    (SSet.opFunctor.map f ▷ Y.op) ≫ opProdHom X' Y =
+      opProdHom X Y ≫ SSet.opFunctor.map (f ▷ Y) := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  rfl
+
+private def opHomotopy {X Y : SSet.{u}} (h : X ⊗ (Δ[1] : SSet.{u}) ⟶ Y) :
+    X.op ⊗ (Δ[1] : SSet.{u}) ⟶ Y.op :=
+  (X.op ◁ (SSet.stdSimplex.opIso ⦋1⦌).inv) ≫ opProdHom X Δ[1] ≫ SSet.opFunctor.map h
+
+private theorem ι₀_opHomotopy {X Y : SSet.{u}} (h : X ⊗ (Δ[1] : SSet.{u}) ⟶ Y) :
+    SSet.ι₀ ≫ opHomotopy h = SSet.opFunctor.map (SSet.ι₁ ≫ h) := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply SSet.opObjEquiv.injective
+  refine congrArg (h.app (op ⦋n⦌)) (Prod.ext rfl ?_)
+  apply SSet.stdSimplex.ext
+  intro i
+  change ((0 : Fin 2).rev) = 1
+  rfl
+
+private theorem ι₁_opHomotopy {X Y : SSet.{u}} (h : X ⊗ (Δ[1] : SSet.{u}) ⟶ Y) :
+    SSet.ι₁ ≫ opHomotopy h = SSet.opFunctor.map (SSet.ι₀ ≫ h) := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply SSet.opObjEquiv.injective
+  refine congrArg (h.app (op ⦋n⦌)) (Prod.ext rfl ?_)
+  apply SSet.stdSimplex.ext
+  intro i
+  change ((1 : Fin 2).rev) = 0
+  rfl
+
+private theorem whiskerRight_opHomotopy {S X Y : SSet.{u}} (s : S ⟶ X)
+    (h : X ⊗ (Δ[1] : SSet.{u}) ⟶ Y) :
+    (SSet.opFunctor.map s ▷ (Δ[1] : SSet.{u})) ≫ opHomotopy h =
+      opHomotopy ((s ▷ (Δ[1] : SSet.{u})) ≫ h) := by
+  unfold opHomotopy
+  rw [← Category.assoc, ← Category.assoc, ← whisker_exchange, Category.assoc, Category.assoc,
+    ← Category.assoc (SSet.opFunctor.map s ▷ (Δ[1] : SSet.{u}).op), whiskerRight_opProdHom,
+    Category.assoc, CategoryTheory.Functor.map_comp]
+
+private theorem opHomotopy_fst_comp {S Y : SSet.{u}} (f : S ⟶ Y) :
+    opHomotopy (fst S (Δ[1] : SSet.{u}) ≫ f) = fst S.op (Δ[1] : SSet.{u}) ≫ SSet.opFunctor.map f := by
+  unfold opHomotopy
+  rw [CategoryTheory.Functor.map_comp, ← Category.assoc (opProdHom S Δ[1]), opProdHom_fst,
+    ← Category.assoc, whiskerLeft_fst]
+
+private theorem isRightAnodyne_iff_op_isLeftAnodyne {A B : SSet.{u}} (f : A ⟶ B) :
+    IsRightAnodyne f ↔ IsLeftAnodyne (SSet.opFunctor.map f) := by
+  rw [isLeftAnodyne_iff_op_isRightAnodyne]
+  let e : Arrow.mk (SSet.opFunctor.map (SSet.opFunctor.map f)) ≅ Arrow.mk f :=
+    Arrow.isoMk (SSet.opFunctorCompOpFunctorIso.app A) (SSet.opFunctorCompOpFunctorIso.app B)
+      (SSet.opFunctorCompOpFunctorIso.hom.naturality f).symm
+  constructor
+  · intro hf X Y p hp
+    exact (HasLiftingProperty.iff_of_arrow_iso_left e p).2 (hf p hp)
+  · intro hf X Y p hp
+    exact (HasLiftingProperty.iff_of_arrow_iso_left e p).1 (hf p hp)
+
+/-- Dual to `isLeftAnodyne_of_section_fixedHomotopy`: a simplicial homotopy from
+the identity to `p ≫ s` that fixes the section throughout the interval makes
+the section right anodyne. This is the right-anodyne form of the corrected
+HTT Proposition 2.1.2.11 used in HTT Theorem 4.1.3.1 and Lemma 6.1.2.6. -/
+theorem isRightAnodyne_of_section_fixedHomotopy {S X : SSet.{u}}
+    (p : X ⟶ S) (s : S ⟶ X) (hs : s ≫ p = 𝟙 S)
+    (h : X ⊗ (Δ[1] : SSet.{u}) ⟶ X)
+    (h₀ : SSet.ι₀ ≫ h = 𝟙 X) (h₁ : SSet.ι₁ ≫ h = p ≫ s)
+    (hfix : (s ▷ (Δ[1] : SSet.{u})) ≫ h = fst S (Δ[1] : SSet.{u}) ≫ s) :
+    IsRightAnodyne s := by
+  rw [isRightAnodyne_iff_op_isLeftAnodyne]
+  refine isLeftAnodyne_of_section_fixedHomotopy (SSet.opFunctor.map p) (SSet.opFunctor.map s)
+    (by rw [← CategoryTheory.Functor.map_comp, hs, CategoryTheory.Functor.map_id])
+    (opHomotopy h) ?_ ?_ ?_
+  · rw [ι₀_opHomotopy, h₁, CategoryTheory.Functor.map_comp]
+  · rw [ι₁_opHomotopy, h₀, CategoryTheory.Functor.map_id]
+  · rw [whiskerRight_opHomotopy, hfix, opHomotopy_fst_comp]
+
+end OppositeDual
 
 section Counterexample
 
@@ -274,6 +382,31 @@ theorem exists_fiberwiseHomotopy_section_not_leftAnodyne :
   ⟨X, p, s, cylinderHomotopy, SSet.stdSimplex.isTerminalObj₀.hom_ext _ _,
     SSet.stdSimplex.isTerminalObj₀.hom_ext _ _, cylinderHomotopy_zero,
     cylinderHomotopy_one, s_notLeftAnodyne⟩
+
+/-- Dually, a fiberwise homotopy from the identity to `p ≫ s` and its two endpoints
+alone do not force a right-anodyne section. -/
+theorem exists_fiberwiseHomotopy_section_not_rightAnodyne :
+    ∃ (X : SSet.{0}) (p : X ⟶ Δ[0]) (s : Δ[0] ⟶ X)
+      (h : X ⊗ (Δ[1] : SSet.{0}) ⟶ X),
+      s ≫ p = 𝟙 (Δ[0] : SSet.{0}) ∧ h ≫ p = fst X Δ[1] ≫ p ∧
+        SSet.ι₀ ≫ h = 𝟙 X ∧ SSet.ι₁ ≫ h = p ≫ s ∧ ¬ IsRightAnodyne s := by
+  let e : (Δ[0] : SSet.{0}).op ≅ Δ[0] := SSet.stdSimplex.opIso ⦋0⦌
+  let p' : X.op ⟶ (Δ[0] : SSet.{0}) := SSet.opFunctor.map p ≫ e.hom
+  let s' : (Δ[0] : SSet.{0}) ⟶ X.op := e.inv ≫ SSet.opFunctor.map s
+  refine ⟨X.op, p', s', opHomotopy cylinderHomotopy,
+    SSet.stdSimplex.isTerminalObj₀.hom_ext _ _,
+    SSet.stdSimplex.isTerminalObj₀.hom_ext _ _, ?_, ?_, ?_⟩
+  · rw [ι₀_opHomotopy, cylinderHomotopy_one, CategoryTheory.Functor.map_id]
+  · rw [ι₁_opHomotopy, cylinderHomotopy_zero, CategoryTheory.Functor.map_comp]
+    dsimp only [p', s']
+    rw [Category.assoc, ← Category.assoc e.hom e.inv, e.hom_inv_id, Category.id_comp]
+  · intro hs'
+    apply s_notLeftAnodyne
+    rw [isLeftAnodyne_iff_op_isRightAnodyne]
+    let arrIso : Arrow.mk s' ≅ Arrow.mk (SSet.opFunctor.map s) :=
+      Arrow.isoMk e.symm (Iso.refl _) (by simp [s'])
+    intro A B q hq
+    exact (HasLiftingProperty.iff_of_arrow_iso_left arrIso q).1 (hs' q hq)
 
 end Counterexample
 

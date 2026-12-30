@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.SpacesComponents
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
 public import HigherToposTheory.Chapter6.EffectiveEpimorphisms
+public import LeanFormalizations.Quasicategories.ComponentSubcomplex
 public import Mathlib.AlgebraicTopology.SimplicialSet.PiZero
 
 import HigherToposTheory.Chapter1.DiscreteSpaces
@@ -42,8 +43,11 @@ Formalization of [HTT Corollary 7.2.1.15](https://www.math.ias.edu/~lurie/papers
   `spaces.{u}`.
 * **Connected-component Kan subcomplexes** (`componentSubcomplex`,
   `isTruncatedKanMap_neg_one_componentSubcomplex_ι`): for any Kan complex `Y` and any subset
-  `S : Set (SSet.π₀ Y)`, the union of the connected components in `S` is a Kan subcomplex whose
-  inclusion into `Y` is a Kan fibration with empty or contractible fibers, hence `(-1)`-truncated.
+  `S : Set (SSet.π₀ Y)`, the union of the connected components in `S` is a Kan subcomplex (reusing
+  `LeanFormalizations.Quasicategories.componentSubcomplex` per Hub #3087 Item 77b and `@Yonoha`'s
+  `https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3087#issuecomment-7946875951`)
+  whose inclusion into `Y` is a Kan fibration with empty or contractible fibers, hence
+  `(-1)`-truncated.
 * **HTT Corollary 7.2.1.15** (`isEffectiveEpimorphism_spacesEdge_iff_surjective_mapπ₀`,
   `isEffectiveEpimorphism_spaces_iff_surjective_mapπ₀`): a map `f : X ⟶ Y` of Kan complexes is an
   effective epimorphism in `spaces.{u}` if and only if `SSet.mapπ₀ f : SSet.π₀ X → SSet.π₀ Y` is
@@ -56,6 +60,7 @@ open CategoryTheory CartesianMonoidalCategory HomotopicalAlgebra Limits Monoidal
   MonoidalClosed MorphismProperty Opposite SSet
 open LeanFormalizations.Quasicategories hiding IsWeaklyContractible rightMappingSpace
   simplicialJoin simplicialJoinInl simplicialJoinInr simplicialJoinBifunctor simplicialJoinStdIso
+  componentSubcomplex componentSubcomplex_fibration componentSubcomplex_kanComplex
 open scoped Simplicial SSet.modelCategoryQuillen CategoryTheory.Prod
 
 universe u
@@ -241,114 +246,18 @@ theorem exists_isCechNerveOf_spaces {c d : spaces.{u} _⦋0⦌} (e : SSet.Edge c
 
 /-- For a simplicial set `Y` and a subset `S : Set (SSet.π₀ Y)`, the subcomplex of `Y` spanned by
 all simplices whose vertices lie in connected components belonging to `S`. -/
-@[expose] def componentSubcomplex (Y : SSet.{u}) (S : Set (SSet.π₀ Y)) : Y.Subcomplex where
-  obj n := { σ | ∀ i : Fin (n.unop.len + 1),
-    SSet.π₀.mk (Y.map (SimplexCategory.const ⦋0⦌ n.unop i).op σ) ∈ S }
-  map {n m} f σ hσ j := by
-    have hEq : (Y.map (SimplexCategory.const ⦋0⦌ m.unop j).op) (Y.map f σ) =
-        Y.map (SimplexCategory.const ⦋0⦌ n.unop (f.unop.toOrderHom j)).op σ := by
-      have hComp : (SimplexCategory.const ⦋0⦌ m.unop j ≫ f.unop) =
-          SimplexCategory.const ⦋0⦌ n.unop (f.unop.toOrderHom j) := by
-        apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext t; fin_cases t; rfl
-      change (Y.map f ≫ Y.map (SimplexCategory.const ⦋0⦌ m.unop j).op) σ = _
-      rw [← Y.map_comp,
-        show f ≫ (SimplexCategory.const ⦋0⦌ m.unop j).op =
-          (SimplexCategory.const ⦋0⦌ m.unop j ≫ f.unop).op from rfl, hComp]
-    rw [hEq]
-    exact hσ (f.unop.toOrderHom j)
-
-/-- All vertices of a simplex `σ : Y _⦋n⦌` lie in the same connected component of `Y`. -/
-private theorem piZero_mk_vertex_eq {Y : SSet.{u}} {n : ℕ} (σ : Y _⦋n⦌) (i j : Fin (n + 1)) :
-    SSet.π₀.mk (Y.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op σ) =
-      SSet.π₀.mk (Y.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ j).op σ) := by
-  have hLe : ∀ a b : Fin (n + 1), a ≤ b →
-      SSet.π₀.mk (Y.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ a).op σ) =
-        SSet.π₀.mk (Y.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ b).op σ) := by
-    intro a b hab
-    let φ : ⦋1⦌ ⟶ ⦋n⦌ := SimplexCategory.Hom.mk
-      ⟨fun k ↦ if k = 0 then a else b, by
-        intro k₁ k₂ hk
-        fin_cases k₁ <;> fin_cases k₂ <;> simp_all⟩
-    let e : Y _⦋1⦌ := Y.map φ.op σ
-    have hSrc : Y.δ 1 e = Y.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ a).op σ := by
-      change (Y.map φ.op ≫ Y.map (SimplexCategory.δ (1 : Fin 2)).op) σ = _
-      rw [← Y.map_comp, ← op_comp]
-      refine congrArg (fun (u : ⦋0⦌ ⟶ ⦋n⦌) ↦ Y.map u.op σ) ?_
-      apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext t; fin_cases t; rfl
-    have hTgt : Y.δ 0 e = Y.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ b).op σ := by
-      change (Y.map φ.op ≫ Y.map (SimplexCategory.δ (0 : Fin 2)).op) σ = _
-      rw [← Y.map_comp, ← op_comp]
-      refine congrArg (fun (u : ⦋0⦌ ⟶ ⦋n⦌) ↦ Y.map u.op σ) ?_
-      apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext t; fin_cases t; rfl
-    exact SSet.π₀.sound (SSet.Edge.mk e hSrc hTgt)
-  rcases le_total i j with h | h
-  · exact hLe i j h
-  · exact (hLe j i h).symm
+abbrev componentSubcomplex (Y : SSet.{u}) (S : Set (SSet.π₀ Y)) : Y.Subcomplex :=
+  LeanFormalizations.Quasicategories.componentSubcomplex (· ∈ S)
 
 /-- The inclusion `componentSubcomplex Z S ↪ Z` is a Kan fibration. -/
 instance componentSubcomplex_fibration (Z : SSet.{u}) (S : Set (SSet.π₀ Z)) :
-    Fibration (componentSubcomplex Z S).ι := by
-  rw [SSet.modelCategoryQuillen.fibration_iff]
-  rintro _ _ _ hi
-  simp only [SSet.modelCategoryQuillen.J, MorphismProperty.iSup_iff] at hi
-  obtain ⟨n, ⟨k⟩⟩ := hi
-  refine ⟨fun {f g} sq ↦ ?_⟩
-  have hLift : Subcomplex.range g ≤ componentSubcomplex Z S := by
-    intro d s hs
-    rcases hs with ⟨t, rfl⟩
-    intro j
-    have hSame := piZero_mk_vertex_eq (SSet.yonedaEquiv g)
-      ((stdSimplex.objEquiv t).toOrderHom j) k
-    have hVtx : Z.map (SimplexCategory.const ⦋0⦌ d.unop j).op (g.app d t) =
-        Z.map (SimplexCategory.const ⦋0⦌ ⦋n + 1⦌ ((stdSimplex.objEquiv t).toOrderHom j)).op
-          (SSet.yonedaEquiv g) := by
-      have ht : g.app d t = Z.map (stdSimplex.objEquiv t).op (SSet.yonedaEquiv g) := by
-        have hEq : g = SSet.yonedaEquiv.symm (SSet.yonedaEquiv g) := (Equiv.symm_apply_apply _ _).symm
-        conv_lhs => rw [hEq]
-        exact (SSet.stdSimplex.map_objEquiv_op_apply (SSet.yonedaEquiv g) t).symm
-      rw [ht]
-      change (Z.map (stdSimplex.objEquiv t).op ≫
-        Z.map (SimplexCategory.const ⦋0⦌ d.unop j).op) (SSet.yonedaEquiv g) = _
-      rw [← Z.map_comp, ← op_comp]
-      refine congrArg (fun (u : ⦋0⦌ ⟶ ⦋n + 1⦌) ↦ Z.map u.op (SSet.yonedaEquiv g)) ?_
-      apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext r; fin_cases r; rfl
-    rw [hVtx, hSame]
-    let v : Fin (n + 2) := if k = 0 then Fin.last (n + 1) else 0
-    have hvk : v ≠ k := by
-      dsimp only [v]
-      split_ifs with hk
-      · subst hk; exact (Fin.last_pos.ne')
-      · exact Ne.symm hk
-    let kSimp : (Δ[n + 1] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm k
-    have hkMem : kSimp ∈ (Λ[n + 1, k] : (Δ[n + 1] : SSet.{u}).Subcomplex).obj (op ⦋0⦌) := by
-      refine (SSet.mem_horn_iff_notMem_range kSimp k).2 ⟨v, hvk, ?_⟩
-      rintro ⟨r, hr⟩
-      fin_cases r
-      exact hvk hr.symm
-    have hW := ConcreteCategory.congr_hom (NatTrans.congr_app sq.w (op ⦋0⦌)) ⟨kSimp, hkMem⟩
-    have hVal : Z.map (SimplexCategory.const ⦋0⦌ ⦋n + 1⦌ k).op (SSet.yonedaEquiv g) =
-        (f.app (op ⦋0⦌) ⟨kSimp, hkMem⟩).val := by
-      have hEq : g = SSet.yonedaEquiv.symm (SSet.yonedaEquiv g) := (Equiv.symm_apply_apply _ _).symm
-      have hApp : g.app (op ⦋0⦌) kSimp = Z.map (stdSimplex.objEquiv kSimp).op (SSet.yonedaEquiv g) := by
-        conv_lhs => rw [hEq]
-        exact (SSet.stdSimplex.map_objEquiv_op_apply (SSet.yonedaEquiv g) kSimp).symm
-      have hV : stdSimplex.objEquiv kSimp = SimplexCategory.const ⦋0⦌ ⦋n + 1⦌ k := by
-        apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext r; fin_cases r; rfl
-      rw [← hV, ← hApp]
-      exact hW.symm
-    rw [hVal]
-    have hProp := (f.app (op ⦋0⦌) ⟨kSimp, hkMem⟩).property 0
-    have hc0 : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ := by ext r; fin_cases r; rfl
-    rw [hc0, op_id, CategoryTheory.Functor.map_id] at hProp
-    exact hProp
-  refine ⟨⟨Subcomplex.lift g hLift, ?_, Subcomplex.lift_ι g hLift⟩⟩
-  apply (cancel_mono (componentSubcomplex Z S).ι).1
-  rw [Category.assoc, Subcomplex.lift_ι g hLift, sq.w]
+    Fibration (componentSubcomplex Z S).ι :=
+  LeanFormalizations.Quasicategories.componentSubcomplex_fibration (· ∈ S)
 
 /-- `componentSubcomplex Y S` is a Kan complex whenever `Y` is a Kan complex. -/
 instance componentSubcomplex_kanComplex (Y : SSet.{u}) [Y.KanComplex] (S : Set (SSet.π₀ Y)) :
     (componentSubcomplex Y S : SSet.{u}).KanComplex :=
-  isFibrant_of_fibration (componentSubcomplex Y S).ι
+  LeanFormalizations.Quasicategories.componentSubcomplex_kanComplex (· ∈ S)
 
 /-- The pullback of a Kan fibration along a vertex `y : Δ[0] ⟶ Y` is a Kan complex. -/
 private theorem kanComplex_fiber_of_fibration {X Y : SSet.{u}} (p : X ⟶ Y) [Fibration p]
@@ -369,13 +278,8 @@ theorem isTruncatedKanMap_neg_one_componentSubcomplex_ι (Y : SSet.{u}) [Y.KanCo
   let F := pullback (componentSubcomplex Y S).ι (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)
   let : F.KanComplex := kanComplex_fiber_of_fibration (componentSubcomplex Y S).ι y
   by_cases hy : SSet.π₀.mk y ∈ S
-  · have hyMem : y ∈ (componentSubcomplex Y S).obj (op ⦋0⦌) := by
-      intro i
-      fin_cases i
-      change SSet.π₀.mk (Y.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op y) ∈ S
-      have hc0 : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ := by ext r; fin_cases r; rfl
-      rw [hc0, op_id, CategoryTheory.Functor.map_id]
-      exact hy
+  · have hyMem : y ∈ (componentSubcomplex Y S).obj (op ⦋0⦌) :=
+      (mem_componentSubcomplex_obj_zero (· ∈ S) y).2 hy
     let iso : F ≅ (Δ[0] : SSet.{u}) :=
       { hom := pullback.snd _ _
         inv := pullback.lift (SSet.const ⟨y, hyMem⟩) (𝟙 (Δ[0] : SSet.{u})) (by
@@ -406,10 +310,7 @@ theorem isTruncatedKanMap_neg_one_componentSubcomplex_ι (Y : SSet.{u}) [Y.KanCo
         change Y.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op y = y
         have hc0 : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ := by ext r; fin_cases r; rfl
         rw [hc0, op_id, CategoryTheory.Functor.map_id]; rfl
-      have hProp := x.property 0
-      have hc0 : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ := by ext r; fin_cases r; rfl
-      rw [hc0, op_id, CategoryTheory.Functor.map_id] at hProp
-      exact hEq ▸ hProp
+      exact hEq ▸ (mem_componentSubcomplex_obj_zero (· ∈ S) x.val).1 x.property
     exact isHomotopyTruncated_of_isEmpty (by decide : (-1 : ℤ) ≤ -1)
 
 /-! ### Section 4: `(-1)`-truncated `π₀`-surjective maps of Kan complexes are equivalences -/
@@ -871,15 +772,8 @@ theorem isEffectiveEpimorphism_spacesEdge_iff_surjective_mapπ₀
     let S : Set (SSet.π₀ Y) := Set.range (SSet.mapπ₀ f)
     let YS : SSet.{u} := componentSubcomplex Y S
     let ι : YS ⟶ Y := (componentSubcomplex Y S).ι
-    let f' : X ⟶ YS := Subcomplex.lift f (by
-      intro n s hs
-      rcases hs with ⟨t, rfl⟩
-      intro j
-      refine ⟨SSet.π₀.mk (X.map (SimplexCategory.const ⦋0⦌ n.unop j).op t), ?_⟩
-      change SSet.π₀.mk (f.app (op ⦋0⦌) (X.map (SimplexCategory.const ⦋0⦌ n.unop j).op t)) = _
-      exact congrArg SSet.π₀.mk
-        (ConcreteCategory.congr_hom (f.naturality (SimplexCategory.const ⦋0⦌ n.unop j).op) t))
-    have hfFac : f' ≫ ι = f := Subcomplex.lift_ι _ _
+    obtain ⟨f', hfFac⟩ := (factors_componentSubcomplex_iff (· ∈ S) f).2 fun v ↦
+      ⟨SSet.π₀.mk v, SSet.mapπ₀_mk f v⟩
     let q : SSet.Edge (spaces.ofKan (KanCat.of YS)) (CechTruncation.target Φ) :=
       (spacesEdge ι).ofEq rfl hyEq
     have hqTrunc : IsTruncatedObject (-1) (overcategoryVertex q) := by
@@ -939,13 +833,7 @@ theorem isEffectiveEpimorphism_spacesEdge_iff_surjective_mapπ₀
         rw [← hEqQ]
         exact (congrFun hPi.symm v).trans hv
       exact hGen (CechTruncation.target Φ) hyEq p₀ hApex hBijective (funext hPiApex)
-    obtain ⟨w, hw⟩ := hMapQ
-    induction w with
-    | mk u =>
-      have hProp := u.property 0
-      have hc0 : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ := by ext r; fin_cases r; rfl
-      rw [hc0, op_id, CategoryTheory.Functor.map_id] at hProp
-      exact hw ▸ hProp
+    exact (componentSubcomplex_mem_range_mapπ₀_iff (· ∈ S) z).1 hMapQ
   · intro hSurj
     obtain ⟨uBase⟩ := CechTruncation.nonempty_edge_base_apex Φ (CechTruncation.degreeVertex 0)
     rw [hBase0, CechTruncation.apex_eq_overcategoryVertex] at uBase

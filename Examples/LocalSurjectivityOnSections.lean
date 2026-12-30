@@ -16,9 +16,10 @@ import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
    epimorphism, and the component of the second element is not locally in its image. So the
    conclusion of `IsEffectiveEpimorphism.exists_restriction_mem_range` can fail for a morphism that
    is not an effective epimorphism.
-3. The statement on sphere cotensors applies to the morphism from a skyscraper sheaf to a final
-   sheaf in all degrees `j ≥ 1`, because the homotopy groups of a discrete space are trivial in
-   these degrees. The morphism does not have to be connective.
+3. The statement on sphere cotensors, `exists_restriction_mem_range_constantSpheres`, applies to the
+   morphism from a skyscraper sheaf to a final sheaf in all degrees `j ≥ 1`, because the homotopy
+   groups of a discrete space are trivial in these degrees. The morphism does not have to be
+   connective.
 -/
 
 open CategoryTheory HigherToposTheory SSet TopologicalSpace Opposite
@@ -85,10 +86,12 @@ theorem hasTrivialHomotopyGroup_skyscraperSheaf (x : X) (A : Type u)
     exact isTruncatedObject_ofKan_discreteKan _
   exact h.exists_simplex_extension (j + 1) (by omega) _
 
-/-- 3. Let `f` be a morphism from a skyscraper sheaf to a final sheaf and `j ≥ 1`. There is a limit
-cone for the cotensor of `f` by `∂Δ[j + 1]` in the slice, with a morphism from the constant cone,
-and the sections of the cotensor are locally constant spheres. The morphism `f` need not be
-connective: if `A` is empty, then the skyscraper sheaf has no sections near `x`. -/
+/-- 3. Let `f` be a morphism from a skyscraper sheaf to a final sheaf `t` and `j ≥ 1`. In the slice
+over `t` there are a limit cone on some diagram of shape `∂Δ[j + 1]` and a morphism of sheaves `s`
+from the skyscraper sheaf to the source of the cone point, such that `s` is locally surjective on
+the components of the sections. In the proof the limit cone is the cotensor of `f` by `∂Δ[j + 1]`,
+and `s` is given by the constant spheres, but the statement does not record this. The morphism `f`
+need not be connective: if `A` is empty, then the skyscraper sheaf has no sections near `x`. -/
 example (x : X) (A : Type u)
     {t : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌} (ht : IsFinal _ t)
     (f : Edge (skyscraperSheaf x A) t) {j : ℕ} (hj : 1 ≤ j) :

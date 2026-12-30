@@ -46,6 +46,7 @@ end
 end InfinityColimitsImportTests
 
 example : List Lean.Name := [
+  ``HigherToposTheory.isInitial_iff_of_iso,
   ``HigherToposTheory.isInfinityColimit_iff_isColimitCocone,
   ``HigherToposTheory.isInfinityLimit_iff_trivialKanFibrations,
   ``HigherToposTheory.isInfinityColimit_iff_isColimitDiagram,

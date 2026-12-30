@@ -9,6 +9,7 @@ import all HigherToposTheory.Chapter4.PushoutPasting
 import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.SmallLimitsOpposite
+import HigherToposTheory.Chapter6.SquareShapeCharts
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all LeanFormalizations.Quasicategories.CoherentSquareShapes
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
@@ -216,121 +217,13 @@ private theorem invertedArrows_stable_of_preserves_cospan {X Y : SSet.{u}} [Y.Qu
   rfl
 
 
-private def cospanInSquare : CospanPoset.{u} ⥤ SquarePoset.{u} where
-  obj p := ⟨p.down.1⟩
-  map h := homOfLE (show (⟨_⟩ : SquarePoset.{u}) ≤ ⟨_⟩ from
-    let h' := leOfHom h
-    h')
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem bookPullbackChart_base :
-    simplicialJoinInr (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫
-        horn22LeftConeIsoSquare.hom ≫ squareIsoNerve.hom =
-      horn22IsoNerveCospan.hom ≫ nerveMap cospanInSquare := by
-  dsimp only [horn22LeftConeIsoSquare, joinCospanNerveIsoSquare, joinRemoveBotNerveIso,
-    Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  rw [Iso.prod_hom, Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id,
-    Category.comp_id, ← Category.assoc, ← Category.assoc, simplicialJoinInr_naturality,
-    Category.assoc, Category.assoc, ← Category.assoc (simplicialJoinInr _ _), nerveJoinIso_inr',
-    nerveMap_comp']
-  rfl
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem bookPullbackChart_apex :
-    simplicialJoinInl (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫
-        horn22LeftConeIsoSquare.hom ≫ squareIsoNerve.hom =
-      SSet.const ((Functor.const _).obj (⟨(0, 0)⟩ : SquarePoset.{u})) := by
-  apply nerve_poset_hom_ext
-  intro y
-  dsimp only [horn22LeftConeIsoSquare, joinCospanNerveIsoSquare, joinRemoveBotNerveIso,
-    Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  rw [Iso.prod_hom, Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id,
-    Category.comp_id, ← Category.assoc, ← Category.assoc, simplicialJoinInl_naturality,
-    Category.assoc, Category.assoc, ← Category.assoc (simplicialJoinInl _ _), nerveJoinIso_inl',
-    nerveMap_comp']
-  refine CategoryTheory.Functor.ext (fun _ ↦ ?_) (fun _ _ _ ↦ Subsingleton.elim _ _)
-  rfl
-
-private theorem squareTriangle_ext {f g : (Δ[2] : SSet.{u}) ⟶ I.{u} ⊗ I.{u}}
-    (h₀ : SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) ≫ f =
-      SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) ≫ g)
-    (h₁ : SSet.stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌) ≫ f =
-      SSet.stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌) ≫ g) : f = g := by
-  apply (cancel_mono squareIsoNerve.hom).1
-  apply nerve_poset_hom_ext
-  intro v
-  obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
-  fin_cases j
-  · exact ConcreteCategory.congr_hom (congr_app (congrArg (· ≫ squareIsoNerve.hom) h₀) _)
-      (stdSimplex.obj₀Equiv.symm 0)
-  · exact ConcreteCategory.congr_hom (congr_app (congrArg (· ≫ squareIsoNerve.hom) h₁) _)
-      (stdSimplex.obj₀Equiv.symm 0)
-  · exact ConcreteCategory.congr_hom (congr_app (congrArg (· ≫ squareIsoNerve.hom) h₁) _)
-      (stdSimplex.obj₀Equiv.symm 1)
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem triangle_apex (leg : I.{u} ⟶ (Λ[2, 2] : SSet.{u})) :
-    SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) ≫ cospanConeTriangle leg =
-      simplicialJoinInl (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) := by
-  rw [← LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl, Category.assoc,
-    cospanConeTriangle, Iso.hom_inv_id_assoc]
-  change LeanFormalizations.Quasicategories.simplicialJoinInl Δ[0] Δ[1] ≫
-      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ leg) = _
-  rw [LeanFormalizations.Quasicategories.simplicialJoinInl_naturality, Category.id_comp]
-  rfl
-
-set_option backward.isDefEq.respectTransparency false in
+/-- `horn22LeftConeIsoSquare` is `cospanConeProductIso` followed by the swap of the two coordinates.
+This is `horn22LeftConeIsoSquare_hom_eq` of `Chapter6/SquareShapeCharts`; the name is kept for
+the modules that use it through `import all`. -/
 private theorem pullbackChart :
     horn22LeftConeIsoSquare.{u}.hom =
-      cospanConeProductIso.hom ≫ (β_ I.{u} I.{u}).hom := by
-  have ha : simplicialJoinInl Δ[0] (Λ[2, 2] : SSet.{u}) ≫ horn22LeftConeIsoSquare.hom =
-      simplicialJoinInl Δ[0] (Λ[2, 2] : SSet.{u}) ≫ cospanConeProductIso.hom ≫ (β_ I I).hom := by
-    apply (cancel_mono squareIsoNerve.hom).1
-    have hc : simplicialJoinInl (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫
-        cospanConeProductIso.hom = CartesianMonoidalCategory.lift (stdSimplex.δ (1 : Fin 2))
-          (stdSimplex.δ (1 : Fin 2)) := cospanConeProductIso_apex
-    rw [Category.assoc, bookPullbackChart_apex, ← Category.assoc, hc]
-    apply nerve_poset_hom_ext
-    intro v
-    obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
-    fin_cases j
-    rfl
-  have hb : LeanFormalizations.Quasicategories.simplicialJoinInr
-      (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫ horn22LeftConeIsoSquare.hom ≫ squareIsoNerve.hom =
-      horn22IsoNerveCospan.hom ≫ nerveMap cospanInSquare := bookPullbackChart_base
-  apply isPushout_cospanCone.hom_ext
-  · apply squareTriangle_ext
-    · simpa only [← Category.assoc, triangle_apex] using ha
-    · rw [← Category.assoc, ← Category.assoc, cospanConeTriangle_restrict, Category.assoc]
-      apply (cancel_mono squareIsoNerve.hom).1
-      rw [Category.assoc, Category.assoc, hb]
-      have hright :
-          ((SSet.horn₂₂.ι₀₂ ≫ LeanFormalizations.Quasicategories.simplicialJoinInr Δ[0] Λ[2, 2]) ≫
-            cospanConeProductIso.hom ≫ (β_ I.{u} I.{u}).hom) ≫ squareIsoNerve.hom =
-            (SSet.horn₂₂.ι₀₂ ≫ productSquareCospan) ≫ (β_ I I).hom ≫ squareIsoNerve.hom := by
-        rw [← productSquareCospan_eq]
-        simp only [Category.assoc]
-      rw [hright, productSquareCospan_first]
-      apply nerve_poset_hom_ext
-      intro v
-      obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
-      fin_cases j <;> rfl
-  · apply squareTriangle_ext
-    · simpa only [← Category.assoc, triangle_apex] using ha
-    · rw [← Category.assoc, ← Category.assoc, cospanConeTriangle_restrict, Category.assoc]
-      apply (cancel_mono squareIsoNerve.hom).1
-      rw [Category.assoc, Category.assoc, hb]
-      have hright :
-          ((SSet.horn₂₂.ι₁₂ ≫ LeanFormalizations.Quasicategories.simplicialJoinInr Δ[0] Λ[2, 2]) ≫
-            cospanConeProductIso.hom ≫ (β_ I.{u} I.{u}).hom) ≫ squareIsoNerve.hom =
-            (SSet.horn₂₂.ι₁₂ ≫ productSquareCospan) ≫ (β_ I I).hom ≫ squareIsoNerve.hom := by
-        rw [← productSquareCospan_eq]
-        simp only [Category.assoc]
-      rw [hright, productSquareCospan_second]
-      apply nerve_poset_hom_ext
-      intro v
-      obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
-      fin_cases j <;> rfl
+      cospanConeProductIso.hom ≫ (β_ I.{u} I.{u}).hom :=
+  horn22LeftConeIsoSquare_hom_eq
 
 
 set_option backward.isDefEq.respectTransparency false in

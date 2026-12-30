@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter7.ClosedSubspaceSheaves
 public import HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
 
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
+import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 import all HigherToposTheory.Chapter5.PrintedOppositeYonedaRestriction
@@ -21,8 +22,8 @@ import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 an open subset `U` of a topological space `X` and `Y = X ∖ U`, the inclusion of `Y` induces a closed
 immersion `Shv(Y) ⟶ Shv(X)` and an equivalence `Shv(Y) ⟶ Shv(X)/U`. We prove the second statement.
 Here `Shv(X)/U` is the full subcategory of the sheaves `F` which are trivial on the subterminal
-sheaf `s_U` of `U` (`closedComplement (openSubterminal U)`): the mapping space from `Z` to `F` is
-contractible for every sheaf `Z` which admits a morphism to `s_U`
+sheaf `s_U` of `U` (`closedComplement (openSubterminal U)`): the mapping space from `G` to `F` is
+contractible for every sheaf `G` which admits a morphism to `s_U`
 ([HTT Lemma 7.3.2.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=777)).
 
 * `isTrivialOn_openSubterminal_iff`: a sheaf of spaces `F` is trivial on `s_U` if and only if `F(V)`
@@ -42,13 +43,12 @@ over the other open subsets it is empty, because `s_U` has no sections there. If
 equivalence over every open subset. An inverse followed by the projection to `F` gives the morphism
 `s_U ⟶ F`.
 
-## What is not proved
+## The closed immersion
 
 That `f_⋆` is a closed immersion in the sense of
 [HTT Definition 7.3.2.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=778) also requires a
-left exact left adjoint of `f_⋆`. This would follow from
-[HTT Proposition 7.3.2.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=776) for `Shv(X)`: the
-inclusion of `Shv(X)/U` has a left exact left adjoint.
+left exact left adjoint of `f_⋆`. This is proved in
+`HigherToposTheory.Chapter7.ClosedSubtoposSheaves`.
 
 As elsewhere, `X` lies in `Type (u + 1)` for sheaves with values in `spaces.{u}`. For a space in
 `Type u` use its lift.
@@ -189,7 +189,7 @@ theorem nonempty_edge_openSubterminal {U : Opens X}
   let e := (pairLegEdge q false).ofEq rfl (hq' false)
   let e' := (pairLegEdge q true).ofEq rfl (hq' true)
   have he : IsIso (HomotopyCategory.homMk e) := by
-    refine isIso_homMk_of_fullSubcategory _ _
+    refine SliceClassification.isIso_homMk_of_fullSubcategory_ι ⟨_, rfl⟩ _
       ((LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff _).2 fun a ↦ ?_)
     obtain ⟨V, rfl⟩ := nerveVertex_surjective a
     by_cases hV : V.unop ≤ U

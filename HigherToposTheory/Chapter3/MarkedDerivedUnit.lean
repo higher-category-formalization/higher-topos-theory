@@ -15,6 +15,7 @@ import all HigherToposTheory.Chapter3.RelativeNerveLeftAdjoint
 import all HigherToposTheory.Chapter3.RelativeNerveLeftAdjointFiber
 
 import HigherToposTheory.Chapter3.MarkedPrismBaseChange
+import HigherToposTheory.Chapter3.RelativeNerveFunctoriality
 
 import LeanFormalizations.Quasicategories.FinalVertexRightAnodyne
 
@@ -546,22 +547,6 @@ private theorem unitMap_onStrictFiber (X : Over (nerve C)) (c : C) :
   congr 1
   exact (prefixGenerator_last X y σ hy).trans (strictFiberToLeftAdjointValue_app X c d x).symm
 
-private theorem relativeNerveFiberInclusion_natural {F G : C ⥤ SSet.{u}} (a : F ⟶ G) (c : C) :
-    relativeNerveFiberInclusion F c ≫ relativeNerveMap a =
-      a.app c ≫ relativeNerveFiberInclusion G c := by
-  apply NatTrans.ext
-  funext d
-  apply ConcreteCategory.hom_ext
-  intro v
-  change (relativeNerveMap a).app d (constantBaseSimplex F c d.unop v) =
-    constantBaseSimplex G c d.unop ((a.app c).app d v)
-  refine Simplex.ext_value rfl fun j ↦ heq_of_eq ?_
-  change (SSet.stdSimplex.map (prefixInclusion (Nat.le_of_lt_succ j.isLt)) ≫
-      SSet.yonedaEquiv.symm v) ≫ a.app c =
-    SSet.stdSimplex.map (prefixInclusion (Nat.le_of_lt_succ j.isLt)) ≫
-      SSet.yonedaEquiv.symm ((a.app c).app d v)
-  rw [Category.assoc, SSet.yonedaEquiv_symm_comp]
-
 set_option maxHeartbeats 750000 in
 /-- The actual marked adjunction mate on the strict fiber first includes that
 fiber into the value of the marked left adjoint and then applies the given component. -/
@@ -577,7 +562,8 @@ theorem markedAdjunction_mate_onStrictFiber (X : MarkedSSetOver (nerve C))
         (unitMap ((U).obj X) ≫ relativeNerveMap a₀) =
       strictFiberToLeftAdjointValue ((U).obj X) c ≫ a₀.app c ≫
         relativeNerveFiberInclusion (F ⋙ forget) c
-  rw [← Category.assoc, unitMap_onStrictFiber, Category.assoc, relativeNerveFiberInclusion_natural]
+  rw [← Category.assoc, unitMap_onStrictFiber, Category.assoc,
+    ← relativeNerveFiberInclusion_naturality]
 
 /-- The induced map on original strict fibers with their induced markings. -/
 def markedStrictFiberMap {X Y : MarkedSSetOver (nerve C)} (f : X ⟶ Y) (c : C) :

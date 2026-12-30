@@ -15,6 +15,7 @@ import all HigherToposTheory.Chapter6.MonomorphismCriteria
 import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter1.SimplicialJoin
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
+import all HigherToposTheory.Chapter5.SpacesCotensorPoints
 import all LeanFormalizations.Quasicategories.EnrichedEquivalence
 
 /-!
@@ -30,7 +31,7 @@ in degree `n`, and let `ev : x ^ Sⁿ → x` be the evaluation at the base point
   composition with `ev` is a bijection from the maps `x → T` to the maps `x ^ Sⁿ → T` in the
   homotopy category. The cotensor is any limit cone on the constant sphere, not only the one that
   occurs in the definition. `HasTrivialHomotopyGroup.exists_sphereEvaluation_comp_eq` is the
-  existence part.
+  existence part. For a cone over the constant sphere the evaluation is `sphereEvaluation`.
 - `IsNConnective.hasTrivialHomotopyGroup_source`: if `x → t` is `n`-connective and `t` is final,
   then the homotopy groups of `x` itself are trivial below degree `n`. HTT Definition 6.5.1.10
   gives this for the object `x → t` of the slice over `t`.
@@ -184,6 +185,49 @@ private theorem exists_sourceHom_eq {C : SSet.{u}} [C.Quasicategory] {a b x : C 
   have : (overIso f).inv ≫ (overHomotopyFunctor x).map l ≫ (overIso g).hom = k := by
     simp only [hl, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
   exact congrArg (fun m ↦ m.left) this
+
+/-! ### Evaluation of a cone over a constant sphere -/
+
+section Evaluation
+
+variable {C : SSet.{u}} {x : C _⦋0⦌} {n : ℕ}
+
+private theorem δ_one_sphereEvaluationEdge (n : ℕ) :
+    stdSimplex.δ 1 ≫ sphereEvaluationEdge.{u} n = simplicialJoinInl _ _ := by
+  rw [sphereEvaluationEdge]
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
+    ((Iso.comp_inv_eq _).2 joinPoints_src.symm)).trans ?_)
+  exact (simplicialJoinInl_naturality _ _).trans (Category.id_comp _)
+
+private theorem δ_zero_sphereEvaluationEdge (n : ℕ) :
+    stdSimplex.δ 0 ≫ sphereEvaluationEdge.{u} n =
+      SSet.const (boundaryLastVertex n) ≫ simplicialJoinInr _ _ := by
+  rw [sphereEvaluationEdge]
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
+    ((Iso.comp_inv_eq _).2 joinPoints_tgt.symm)).trans ?_)
+  exact simplicialJoinInr_naturality _ _
+
+/-- Let `q` be a cone over the constant diagram with value `x` on the sphere `∂Δ[n + 1]`. This is
+the edge from its apex to `x` given by the last vertex of the sphere. If `q` is a limit cone, it is
+the evaluation of the cotensor of `x` by the sphere at the base point. -/
+def sphereEvaluation (q : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[n + 1] : SSet.{u}) ⟶ C)
+    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) :
+    Edge (SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q)) x :=
+  Edge.mk (SSet.yonedaEquiv (sphereEvaluationEdge n ≫ q))
+    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, δ_one_sphereEvaluationEdge])
+    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, δ_zero_sphereEvaluationEdge,
+      Category.assoc, hq, SSet.comp_const, SSet.yonedaEquiv_const])
+
+/-- The evaluation is the restriction of the cone along `sphereEvaluationEdge`. This is the
+hypothesis on the evaluation in `HasTrivialHomotopyGroup.exists_sphereEvaluation_comp_eq`. -/
+@[simp]
+theorem yonedaEquiv_symm_sphereEvaluation_edge
+    (q : simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[n + 1] : SSet.{u}) ⟶ C)
+    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) :
+    SSet.yonedaEquiv.symm (sphereEvaluation q hq).edge = sphereEvaluationEdge n ≫ q :=
+  Equiv.symm_apply_apply _ _
+
+end Evaluation
 
 /-! ### Restricting sphere cones to the base point -/
 

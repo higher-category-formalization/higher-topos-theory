@@ -28,7 +28,8 @@ variable {V : Type u} [Category.{v} V] [MonoidalCategory V] [ModelCategory V]
   {V' : Type u'} [Category.{v'} V'] [MonoidalCategory V']
 
 omit [MonoidalCategory V] [MonoidalCategory V'] in
-private theorem weakEquivalence_iff_localization_map_isIso (L : V ⥤ V')
+/-- A map is a weak equivalence exactly when the given localization inverts it. -/
+theorem weakEquivalence_iff_localization_map_isIso (L : V ⥤ V')
     [L.IsLocalization (weakEquivalences V)] {X Y : V} (f : X ⟶ Y) :
     WeakEquivalence f ↔ IsIso (L.map f) := by
   refine ⟨fun h ↦ Localization.inverts L _ f ((weakEquivalence_iff f).1 h), fun h ↦ ?_⟩

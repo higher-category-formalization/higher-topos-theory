@@ -22,6 +22,24 @@ universe u v c a h
 
 namespace HigherToposTheory
 
+section Units
+
+variable {V : Type u} [Category.{v} V] [MonoidalCategory V]
+  {A : Type a} [Category.{h} A] [EnrichedOrdinaryCategory V A]
+
+/-- The map `1 ⟶ Map (X, Z)` of `f ≫ g` is that of `f` followed by postcomposition with `g`. -/
+theorem eHomEquiv_comp_eHomWhiskerLeft {X Y Z : A} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    eHomEquiv V (f ≫ g) = eHomEquiv V f ≫ eHomWhiskerLeft V X g := by
+  rw [eHomEquiv_comp, eHomWhiskerLeft, tensorHom_def_assoc, unitors_inv_equal,
+    rightUnitor_inv_naturality_assoc]
+
+/-- The map `1 ⟶ Map (X, Z)` of `f ≫ g` is that of `g` followed by precomposition with `f`. -/
+theorem eHomEquiv_comp_eHomWhiskerRight {X Y Z : A} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    eHomEquiv V (f ≫ g) = eHomEquiv V g ≫ eHomWhiskerRight V f Z := by
+  rw [eHomEquiv_comp, eHomWhiskerRight, tensorHom_def'_assoc, leftUnitor_inv_naturality_assoc]
+
+end Units
+
 variable (V : Type u) [Category.{v} V] [MonoidalCategory V]
   (A : Type a) [Category.{h} A] [EnrichedOrdinaryCategory V A]
 
@@ -227,22 +245,23 @@ def fromFree (f : X ⟶ F.toEnrichedFunctor.obj b) : T.freeDiagram X b ⟶ F :=
 def generator (X : A) : X ⟶ T.tensor X (b ⟶[V] b) :=
   (eHomEquiv V).symm (eId V b ≫ T.unit X (b ⟶[V] b))
 
+/-- `eHomEquiv_comp_eHomWhiskerLeft` under the name that modules with `import all` use. -/
 private theorem element_postcomp {B D E : A} (f : B ⟶ D) (g : D ⟶ E) :
-    eHomEquiv V (f ≫ g) = eHomEquiv V f ≫ eHomWhiskerLeft V B g := by
-  rw [eHomEquiv_comp, eHomWhiskerLeft, tensorHom_def_assoc, unitors_inv_equal,
-    rightUnitor_inv_naturality_assoc]
+    eHomEquiv V (f ≫ g) = eHomEquiv V f ≫ eHomWhiskerLeft V B g :=
+  eHomEquiv_comp_eHomWhiskerLeft f g
 
+/-- `eHomEquiv_comp_eHomWhiskerRight` under the name that modules with `import all` use. -/
 private theorem element_precomp {B D E : A} (f : B ⟶ D) (g : D ⟶ E) :
-    eHomEquiv V (f ≫ g) = eHomEquiv V g ≫ eHomWhiskerRight V f E := by
-  rw [eHomEquiv_comp, eHomWhiskerRight, tensorHom_def'_assoc, leftUnitor_inv_naturality_assoc]
+    eHomEquiv V (f ≫ g) = eHomEquiv V g ≫ eHomWhiskerRight V f E :=
+  eHomEquiv_comp_eHomWhiskerRight f g
 
 @[simp]
 theorem generator_fromFree (f : X ⟶ F.toEnrichedFunctor.obj b) :
     T.generator b X ≫ component (T.fromFree b f) b = f := by
   apply (eHomEquiv V).injective
-  rw [element_postcomp, generator, Equiv.apply_symm_apply, fromFree,
+  rw [eHomEquiv_comp_eHomWhiskerLeft, generator, Equiv.apply_symm_apply, fromFree,
     component_homOfOrdinaryComponents, assoc, ← homEquiv_apply, Equiv.apply_symm_apply,
-    EnrichedFunctor.map_id_assoc, ← eHomEquiv_id, ← element_precomp, comp_id]
+    EnrichedFunctor.map_id_assoc, ← eHomEquiv_id, ← eHomEquiv_comp_eHomWhiskerRight, comp_id]
 
 @[reassoc]
 theorem freeAction_generator (y : C) :

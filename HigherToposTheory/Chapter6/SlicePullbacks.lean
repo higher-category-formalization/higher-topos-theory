@@ -128,7 +128,7 @@ private theorem isTruncatedKanMap_neg_one_const_point (A : Type u)
     exact congrArg (π₀.lift (fun x : T _⦋0⦌ ↦ (x : A)) fun _ _ e ↦ key _ _ e) h
   have hmem : ∀ n (σ : TS.obj n), (show A from σ.1) = (show A from c) := by
     intro n σ
-    exact hπ _ _ (σ.property 0)
+    exact hπ _ _ (σ.property (SimplexCategory.const ⦋0⦌ n.unop 0))
   have hlift : ∀ n (x : (Δ[0] : SSet.{u}).obj n),
       (SSet.const c : (Δ[0] : SSet.{u}) ⟶ T).app n x ∈ TS.obj n := by
     intro n x i

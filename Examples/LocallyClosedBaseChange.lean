@@ -15,10 +15,10 @@ import all HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
 
 Let `p : ℝ × [0, 1] ⟶ ℝ` be the projection. It is proper.
 
-1. Base change holds along the inclusion of the half-open interval `[0, 1)`, and the canonical map is
-   an isomorphism for every choice of left adjoints of the direct images on homotopy categories. The
-   interval is locally closed in `ℝ`, but neither open nor closed, so this follows neither from open
-   base change nor from base change along closed embeddings.
+1. Base change holds along the inclusion of the half-open interval `[0, 1)`, and the canonical map
+   is an isomorphism for every choice of left adjoints of the direct images on homotopy categories.
+   The interval is locally closed in `ℝ`, but neither open nor closed, so this follows neither from
+   open base change nor from base change along closed embeddings.
 2. Open base change does not need a proper map. For the inclusion of the open interval `(0, 1)` it
    holds for the projection `ℝ × ℝ ⟶ ℝ`, and for all coefficients.
 3. The test on fibres detects equivalences after `p_*`, not before. Let `f` be a morphism from the
@@ -73,8 +73,6 @@ theorem range_interval : Set.range interval = T := Subtype.range_coe
 /-- The inclusion of `T × [0, 1]`. -/
 def strip : C(T × I, ℝ × I) := interval.prodMap (ContinuousMap.id I)
 
-instance : LocallyCompactSpace T := isLocallyClosed_T.locallyCompactSpace
-
 /-- Direct images of sheaves of spaces commute with the restriction to the half-open interval: the
 canonical transformation is an isomorphism, for all left adjoints of the two direct images. -/
 example {L : (sheavesOfSpace (ULift.{1} ℝ) spaces.{0} : SSet.{1}).HomotopyCategory ⥤
@@ -91,8 +89,9 @@ example {L : (sheavesOfSpace (ULift.{1} ℝ) spaces.{0} : SSet.{1}).HomotopyCate
       spaces.{0} fun _ ↦ rfl)).hom) :=
   (isLeftAdjointable_iff_isIso_pushPullTransform adj adj' _).1
     (isLeftAdjointableSquare_sheafDirectImage_locallyClosed_spaces isProperMap_projection
-      isProperMap_fst_of_compactSpace isEmbedding_interval (isEmbedding_interval.prodMap .id)
-      (range_interval.symm ▸ isLocallyClosed_T) (fun _ ↦ rfl) fun x z h ↦ ⟨(z, x.2), Prod.ext h.symm rfl, rfl⟩)
+      isEmbedding_interval (isEmbedding_interval.prodMap .id)
+      (range_interval.symm ▸ isLocallyClosed_T) (fun _ ↦ rfl)
+      fun x z h ↦ ⟨(z, x.2), Prod.ext h.symm rfl, rfl⟩)
 
 /-! ### Open base change for a map which is not proper -/
 
@@ -161,8 +160,9 @@ theorem isIso_directImage :
     IsIso (homMk (f.map (sheafDirectImage (uliftContinuousMap projection) spaces.{0}))) := by
   refine isIso_homMk_iff_forall_isIso_sheafValueMap.2 fun V ↦ ?_
   by_cases hV : V ≤ ⊥
-  · have h (O : Opens Strip) : LeanFormalizations.Quasicategories.IsFinal spaces.{0} (sheafValue
-        ((sheafDirectImage (uliftContinuousMap projection) _).app (op ⦋0⦌) (openSubterminal O)) V) := by
+  · have h (O : Opens Strip) : LeanFormalizations.Quasicategories.IsFinal spaces.{0}
+        (sheafValue ((sheafDirectImage (uliftContinuousMap projection) _).app (op ⦋0⦌)
+          (openSubterminal O)) V) := by
       rw [sheafValue_sheafDirectImage]
       exact isFinal_sheafValue_openSubterminal fun x hx ↦ (hV hx).elim
     exact isIso_homMk_of_isFinal (h _) (h _) _

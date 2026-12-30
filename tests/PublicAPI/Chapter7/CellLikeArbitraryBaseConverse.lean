@@ -1,0 +1,34 @@
+module
+
+import HigherToposTheory
+
+/-!
+# Public API checks for `HigherToposTheory.Chapter7.CellLikeArbitraryBaseConverse`
+-/
+
+example : List Lean.Name :=
+  [ ``HigherToposTheory.CellLikeArbitraryBaseConverse.isFinal_sliceInverseImage_of_isTruncatedObject
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isInitial_closedSubtoposInverseImage
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_of_open_and_closed_recollement
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.exists_jointlyConservative_stratification
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.exists_iso_constant_of_forall_isInitial_or_isFinal
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_finite_subterminal_colimit
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_isTruncatedObject_neg_one
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_isColimitDiagram_filtered
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_isColimitDiagram_filtered_of_isProper
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_small_subterminal_colimit
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.exists_small_subterminal_colimit_of_leftExactLocalization
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.exists_small_subterminal_colimit_of_isLocalic_zero
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.exists_small_subterminal_colimit_sheavesOfSpace
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isToposCellLike_of_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isToposCellLike_iff_forall_isShapeEquivalence_slice_of_isLocalic_zero
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isToposCellLike_iff_forall_isShapeEquivalence_slice_of_sheavesOfSpace
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative_subterminal
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_jointlyConservative_constant
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_locally_constant
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_locally_subterminal_colimit
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isToposCellLike_of_forall_isShapeEquivalence_slice_of_effectiveEpi_subterminal
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_of_forall_isIso_sliceInverseImage_of_isColimitDiagram_effectiveEpi
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_etale_locally_constant ]

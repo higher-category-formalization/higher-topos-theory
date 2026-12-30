@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionTheorem
 public import HigherToposTheory.Chapter4.Cofinality
 import HigherToposTheory.Chapter4.CofinalComposition
+import HigherToposTheory.Chapter4.PointwiseKanExtensionEquivalentVertices
 import HigherToposTheory.Chapter4.RelativeColimitInvariance
 import HigherToposTheory.Chapter4.RelativeColimits
 import HigherToposTheory.Chapter2.OvercategoryRightFibration
@@ -431,11 +432,6 @@ theorem parameterFiber_fullSubcategory :
       lift_fst, Category.comp_id]
   · simp only [Category.assoc, tensorHom_snd, Category.comp_id, parameterFiber, lift_snd, SSet.comp_const]
 
-private theorem isRelativeColimitDiagram_iff_book {K D E : SSet.{u}} (p : D ⟶ E)
-    (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ D) :
-    IsRelativeColimitDiagram p q ↔ HigherToposTheory.IsRelativeColimitDiagram p q :=
-  (isRelativeColimitDiagram_iff_rlp p q).trans (HigherToposTheory.isRelativeColimitDiagram_iff_shared p q).symm
-
 private theorem productVertexMap_eq (x : C _⦋0⦌) :
     (SSet.yonedaEquiv.symm (⟨x, t⟩ : (C ⊗ T) _⦋0⦌) : (Δ[0] : SSet.{u}) ⟶ C ⊗ T) =
       lift (SSet.yonedaEquiv.symm x) (SSet.const t) := by
@@ -456,7 +452,7 @@ theorem isRelativeColimitDiagram_inducedCommaCone_product_iff {D E : SSet.{u}}
     (F : C ⊗ T ⟶ D) (x : C _⦋0⦌) :
     IsRelativeColimitDiagram p (inducedCommaCone (productFullProperty P T) F ⟨x, t⟩) ↔
       IsRelativeColimitDiagram p (inducedCommaCone P (parameterFiber t C ≫ F) x) := by
-  rw [isRelativeColimitDiagram_iff_book, isRelativeColimitDiagram_iff_book]
+  rw [isRelativeColimitDiagram_iff_relativeColimits, isRelativeColimitDiagram_iff_relativeColimits]
   let σ := (SSet.yonedaEquiv.symm x : (Δ[0] : SSet.{u}) ⟶ C)
   have hv := congrArg
     (fun τ ↦ HigherToposTheory.IsRelativeColimitDiagram p (linkEvaluation

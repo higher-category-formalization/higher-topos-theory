@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.PresheafAmbient
 public import Mathlib.CategoryTheory.Retract
 
 import HigherToposTheory.Chapter5.ColimitConeRetracts
+import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.IndAmbientArrows
 import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
@@ -227,16 +228,6 @@ private def covariantYonedaFamily (C : SSet.{u}) :
     classifierLift.obj C.op ⟶ (ihom (classifierLift.obj C)).obj spaces.{u} :=
   printedYonedaEmbedding C.op ≫ (pre (classifierLift.map (opFunctorCompOpFunctorIso.app C).inv)).app _
 
-private theorem curry_vertex_eq {A K C : SSet.{u}} (f : A ⊗ K ⟶ C) (x : K _⦋0⦌) :
-    (curry f).app (op ⦋0⦌) x = functionSpaceVertexEquiv A C (lift (𝟙 A) (SSet.const x) ≫ f) := by
-  have hx : SSet.yonedaEquiv (SSet.const x : (Δ[0] : SSet.{u}) ⟶ K) = x :=
-    SSet.yonedaEquiv_const _
-  rw [← hx, ← SSet.yonedaEquiv_comp, ← curry_natural_left,
-    functionSpaceVertexEquiv, Equiv.trans_apply, Equiv.trans_apply,
-    Iso.homCongr_apply, Iso.refl_hom, Category.comp_id, curryHomEquiv'_apply, curry',
-    ← curry_natural_left, hx]
-  congr 2
-
 set_option backward.isDefEq.respectTransparency false in
 private theorem covariantYonedaFamily_vertex {C : SSet.{u}} (x : C _⦋0⦌) :
     (covariantYonedaFamily C).app (op ⦋0⦌) (ULift.up (opObjEquiv.symm x)) =
@@ -249,7 +240,7 @@ private theorem covariantYonedaFamily_vertex {C : SSet.{u}} (x : C _⦋0⦌) :
     Functor.LaxMonoidal.μ F C.op.op C.op ≫ printedYonedaMap C.op
   have hv : (printedYonedaEmbedding C.op).app (op ⦋0⦌) z =
       functionSpaceVertexEquiv (F.obj C.op.op) spaces.{u} g :=
-    curry_vertex_eq _ z
+    (Equiv.symm_apply_eq (functionSpaceVertexEquiv _ _)).1 (curry_vertex _ z)
   rw [hv]
   refine (functionSpaceVertexEquiv_pre (F.map h) g).trans ?_
   have hpair : (F.map h ≫ lift (𝟙 (F.obj C.op.op)) (SSet.const z)) ≫

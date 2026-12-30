@@ -6,6 +6,7 @@ import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 import Mathlib.CategoryTheory.Limits.Over
 import Mathlib.CategoryTheory.MorphismProperty.FunctorCategory
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
+import HigherToposTheory.Chapter2.SimplicialSetInduction
 
 /-!
 # Strict-fiber homotopy equivalence from point diagrams
@@ -64,22 +65,6 @@ private theorem hasSimplicialHomotopyInverse_of_diagramIso
     kanComplex_simplicialUndercategoryFiber ((e.hom ≫ p) ≫ q) (x ≫ q)
   exact hasSimplicialHomotopyInverse_of_iso_square f g (inv a) (inv b) w' h
 
-private theorem skeletonOfMono_eq_top_if_dim
-    {A B : SSet.{u}} (i : A ⟶ B) (n : ℕ) [B.HasDimensionLT n] :
-    SSet.skeletonOfMono i n = ⊤ := by
-  apply (Subcomplex.eq_top_iff_of_hasDimensionLT _ n).2
-  intro d hd a _
-  rw [SSet.skeletonOfMono_obj_eq_top i hd]
-  exact Set.mem_univ _
-
-
-open SSet.relativeCellComplexOfMono
-
-private abbrev emptyInclusion (K : SSet.{u}) : ((⊥ : K.Subcomplex) : SSet.{u}) ⟶ K :=
-  (⊥ : K.Subcomplex).ι
-
-private abbrev sk (K : SSet.{u}) (n : ℕ) := skeletonOfMono (emptyInclusion K) n
-
 private abbrev IsGood {C D K : SSet.{u}} (q : C ⟶ D) (x : (Δ[0] : SSet.{u}) ⟶ C) (p : K ⟶ C) :=
   HasSimplicialHomotopyInverse (simplicialUndercategoryFiberPostcomp p q x)
 
@@ -106,51 +91,22 @@ private theorem goodOfSkeletalStageAll
     {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
     (q : C ⟶ D) (x : (Δ[0] : SSet.{u}) ⟶ C)
     (hp : ∀ y : (Δ[0] : SSet.{u}) ⟶ C, IsGood q x y)
-    (n : ℕ) : ∀ {K : SSet.{u}} (p : K ⟶ C), IsGood q x ((sk K n).ι ≫ p) := by
-  induction n with
-  | zero =>
-      intro K p
-      have hz : sk K 0 = ⊥ :=
-        (skeletonOfMono_zero (emptyInclusion K)).trans (Subfunctor.range_ι _)
-      let I := SSet.Subcomplex.isInitialBot (X := K)
-      let I' : IsInitial ((sk K 0) : SSet.{u}) := I.ofIso (Subcomplex.eqToIso hz.symm)
-      let : IsIso (simplicialUndercategoryFiberPostcomp ((sk K 0).ι ≫ p) q x) :=
-        isIso_simplicialUndercategoryFiberPostcomp_of_isInitial I' ((sk K 0).ι ≫ p) q x
-      exact hasSimplicialHomotopyInverse_of_rlp_monomorphisms _ (fun _ _ _ _ => inferInstance)
-  | succ n ih =>
-      intro K p
-      let i := emptyInclusion K
-      let inc : (sk K (n + 1) : SSet.{u}) ⟶ K := (sk K (n + 1)).ι
-      let p' := inc ≫ p
-      let pK := b i n ≫ p'
-      let pL := r i n ≫ p'
-      let pA := l i n ≫ pK
-      let square := (relativeCellComplexOfMono.isPushout i n).flip
-      have hj : t i n ≫ pL = pA := by
-        dsimp only [pL, pA, pK]
-        simp only [← Category.assoc]
-        exact congrArg (· ≫ p') (relativeCellComplexOfMono.w i n)
-      have hL : IsGood q x pL := by
-        have h : r i n ≫ inc = (sk K n).ι := Subcomplex.homOfLE_ι _
-        rw [show pL = (r i n ≫ inc) ≫ p from (Category.assoc _ _ _).symm, h]
-        exact ih p
-      have hK : IsGood q x pK := goodCoproduct q x
-        (fun _ : Cell i n => Δ[n]) pK (fun _ => goodSimplex q x hp n _)
-      have hA : IsGood q x pA := by
-        apply goodCoproduct q x (fun _ : Cell i n => (∂Δ[n] : SSet.{u})) pA
-        intro j
-        let B : SSet.{u} := ∂Δ[n]
-        let pB : B ⟶ C := Sigma.ι (fun _ : Cell i n => B) j ≫ pA
-        let iB := emptyInclusion B
-        have hb : sk B n = ⊤ := skeletonOfMono_eq_top_if_dim iB n
-        let e : (sk B n : SSet.{u}) ≅ B := Subcomplex.eqToIso hb ≪≫ Subcomplex.topIso B
-        have he : e.hom = (sk B n).ι := Subcomplex.homOfLE_ι hb.le
-        apply hasSimplicialHomotopyInverse_of_diagramIso e pB q x
-        rw [he]
-        exact ih pB
-      let : Mono (l i n) := inferInstanceAs (Mono (Limits.Sigma.map _))
-      exact hasSimplicialHomotopyInverse_simplicialUndercategoryFiberPostcomp_of_isPushout
-        square (p := p') (pK := pK) (pL := pL) (pA := pA) rfl rfl rfl hj q x hA hK hL
+    (n : ℕ) {K : SSet.{u}} (p : K ⟶ C) :
+    IsGood q x ((skeletonOfMono (⊥ : K.Subcomplex).ι n).ι ≫ p) := by
+  refine simplicialSet_induction_over_skeletonOfMono (fun _ p ↦ IsGood q x p)
+    (fun e p h ↦ hasSimplicialHomotopyInverse_of_diagramIso e p q x h)
+    (fun {K} hK p ↦ ?_) (fun n ι _ _ t r b sq p hB hL ↦ ?_) n p
+  · let : IsIso (simplicialUndercategoryFiberPostcomp p q x) :=
+      isIso_simplicialUndercategoryFiberPostcomp_of_isInitial hK p q x
+    exact hasSimplicialHomotopyInverse_of_rlp_monomorphisms _ (fun _ _ _ _ => inferInstance)
+  · have hK : IsGood q x (b ≫ p) := goodCoproduct q x
+      (fun _ : ι => Δ[n]) (b ≫ p) (fun _ => goodSimplex q x hp n _)
+    have hA : IsGood q x (Limits.Sigma.map (fun _ : ι ↦ (boundary.{u} n).ι) ≫ b ≫ p) :=
+      goodCoproduct q x (fun _ : ι => (∂Δ[n] : SSet.{u})) _ (fun _ => hB _)
+    have hj : t ≫ r ≫ p = Limits.Sigma.map (fun _ : ι ↦ (boundary.{u} n).ι) ≫ b ≫ p := by
+      rw [← Category.assoc, sq.w, Category.assoc]
+    exact hasSimplicialHomotopyInverse_simplicialUndercategoryFiberPostcomp_of_isPushout
+      sq.flip rfl rfl rfl hj q x hA hK hL
 
 /-- Homotopy equivalence of the actual strict-fiber comparison on every point
 diagram implies homotopy equivalence on every simplicial diagram shape. -/
@@ -167,7 +123,7 @@ theorem hasSimplicialHomotopyInverse_simplicialUndercategoryFiberPostcomp_of_poi
   apply hasSimplicialHomotopyInverse_simplicialUndercategoryFiberPostcomp_of_natColimit
     q x (c := d) hd
   · intro n
-    change Mono (r (emptyInclusion K) n)
+    change Mono (SSet.relativeCellComplexOfMono.r (⊥ : K.Subcomplex).ι n)
     exact Subcomplex.mono_homOfLE _
   · intro n
     exact goodOfSkeletalStageAll q x hp n p

@@ -1,0 +1,6 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.exists_actualSliceClassifierSliceMap_throughStrictSource
+#check HigherToposTheory.ToposShape.rightFibrationPointwiseEquivalence_actualSliceClassifierSliceMap_of_isFinal_identity_image

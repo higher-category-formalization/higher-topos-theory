@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.FunctorSimplicialSets
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter4.FatUndercategoryFibres
+import HigherToposTheory.Chapter1.SimplicialJoinAssociativity
 import HigherToposTheory.Chapter2.CartesianMappingFibers
 import HigherToposTheory.Chapter2.LeftMappingSpaces
 import HigherToposTheory.Chapter4.Idempotents
@@ -10,7 +11,6 @@ import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 import LeanFormalizations.Quasicategories.KanHomotopyCategory
 import LeanFormalizations.Quasicategories.KanHomotopyInverse
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
-import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
 /-!
@@ -30,8 +30,8 @@ public section
 open CategoryTheory Limits MorphismProperty Opposite SSet
 open scoped CategoryTheory.Prod Simplicial SSet.modelCategoryQuillen
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse KanHomotopyCategory
-  hasSimplicialHomotopyInverse_of_rlp_monomorphisms rlp_monomorphisms_of_fibration_of_homotopyInverse
-  simplicialJoinAssociator_naturality)
+  hasSimplicialHomotopyInverse_of_rlp_monomorphisms
+  rlp_monomorphisms_of_fibration_of_homotopyInverse)
 
 universe u
 
@@ -61,28 +61,13 @@ private theorem coneVertex_homEquiv (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶
   rw [simplicialUndercategoryVertexEquiv_symm_apply, ← SSet.yonedaEquiv_symm_zero,
     Equiv.symm_apply_apply, Equiv.apply_symm_apply]
 
-private abbrev coneJoinAssoc (A B T : SSet.{u}) :
-    simplicialJoin (simplicialJoin A B) T ≅ simplicialJoin A (simplicialJoin B T) :=
-  LeanFormalizations.Quasicategories.simplicialJoinAssociator A B T
-
-private theorem coneJoinAssoc_inl (A B T : SSet.{u}) :
-    simplicialJoinInl (simplicialJoin A B) T ≫ (coneJoinAssoc A B T).hom =
-      simplicialJoinBifunctor.map (𝟙 A ×ₘ simplicialJoinInl B T) :=
-  LeanFormalizations.Quasicategories.simplicialJoinInl_comp_associator A B T
-
-private theorem coneJoinAssoc_restrict (A B T : SSet.{u}) :
-    simplicialJoinBifunctor.map (simplicialJoinInl A B ×ₘ 𝟙 T) ≫ (coneJoinAssoc A B T).hom =
-      simplicialJoinBifunctor.map (𝟙 A ×ₘ simplicialJoinInr B T) :=
-  LeanFormalizations.Quasicategories.simplicialJoinMapInl_comp_associator A B T
-
 private theorem coneJoinAssoc_naturality (A B : SSet.{u}) {T U : SSet.{u}} (i : T ⟶ U) :
-    simplicialJoinBifunctor.map (𝟙 (simplicialJoin A B) ×ₘ i) ≫ (coneJoinAssoc A B U).hom =
-      (coneJoinAssoc A B T).hom ≫ simplicialJoinBifunctor.map
+    simplicialJoinBifunctor.map (𝟙 (simplicialJoin A B) ×ₘ i) ≫
+        (simplicialJoinAssocIso A B U).hom =
+      (simplicialJoinAssocIso A B T).hom ≫ simplicialJoinBifunctor.map
         (𝟙 A ×ₘ simplicialJoinBifunctor.map (𝟙 B ×ₘ i)) := by
-  have h : simplicialJoinBifunctor.map (𝟙 A ×ₘ 𝟙 B) = 𝟙 (simplicialJoin A B) :=
-    simplicialJoinBifunctor.map_id (A, B)
-  rw [← h]
-  exact simplicialJoinAssociator_naturality (𝟙 A) (𝟙 B) i
+  rw [← simplicialJoin_map_id A B]
+  exact simplicialJoinAssocIso_naturality (𝟙 A) (𝟙 B) i
 
 set_option backward.isDefEq.respectTransparency false in
 private def coneExtensionsEquiv (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) (T : SSet.{u}) :
@@ -91,14 +76,13 @@ private def coneExtensionsEquiv (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) 
   let P := (Δ[0] : SSet.{u})
   let p := colimitConeDiagram q
   let c := (SSet.const (colimitConeVertex q) : P ⟶ simplicialUndercategory p)
-  let I := coneJoinAssoc K P T
+  let I := simplicialJoinAssocIso K P T
   let outer := simplicialUndercategoryHomEquiv c T
   let inner := simplicialUndercategoryHomEquiv p (simplicialJoin P T)
   let whole := simplicialUndercategoryHomEquiv q T
   have hface : simplicialJoinInl K (simplicialJoin P T) ≫ I.inv =
-      simplicialJoinInl K P ≫ simplicialJoinInl (simplicialJoin K P) T := by
-    rw [Iso.comp_inv_eq, Category.assoc, coneJoinAssoc_inl, simplicialJoinInl_naturality,
-      Category.id_comp]
+      simplicialJoinInl K P ≫ simplicialJoinInl (simplicialJoin K P) T :=
+    inl_simplicialJoinAssocIso_inv K P T
   refine outer.trans (Equiv.trans ?_ whole.symm)
   refine
     { toFun := fun f ↦ ⟨I.hom ≫ (inner f.val).val, ?_⟩
@@ -106,13 +90,13 @@ private def coneExtensionsEquiv (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) 
         rw [← Category.assoc, hface, Category.assoc, f.property]⟩, ?_⟩
       left_inv := ?_
       right_inv := ?_ }
-  · rw [← Category.assoc, coneJoinAssoc_inl,
+  · rw [← Category.assoc, inl_simplicialJoinAssocIso_hom,
       ← simplicialUndercategoryHomEquiv_naturality, f.property]
     exact coneVertex_homEquiv q
   · apply (simplicialUndercategoryHomEquiv p P).injective
     apply Subtype.ext
     rw [simplicialUndercategoryHomEquiv_naturality, Equiv.apply_symm_apply]
-    rw [← Category.assoc, ← coneJoinAssoc_inl, Category.assoc]
+    rw [← Category.assoc, ← inl_simplicialJoinAssocIso_hom, Category.assoc]
     change simplicialJoinInl (simplicialJoin K P) T ≫ I.hom ≫ I.inv ≫ f.val = _
     rw [Iso.hom_inv_id_assoc]
     exact f.property.trans (coneVertex_homEquiv q).symm
@@ -132,7 +116,7 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem coneExtensionsEquiv_probe (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C)
     {T : SSet.{u}} (f : T ⟶ simplicialUndercategory (SSet.const (colimitConeVertex q) : Δ[0] ⟶ _)) :
     (simplicialUndercategoryHomEquiv q T (coneExtensionsEquiv q T f)).val =
-      (coneJoinAssoc K Δ[0] T).hom ≫
+      (simplicialJoinAssocIso K Δ[0] T).hom ≫
         (simplicialUndercategoryHomEquiv (colimitConeDiagram q) _
           (simplicialUndercategoryHomEquiv (SSet.const (colimitConeVertex q)) T f).val).val := by
   simp only [coneExtensionsEquiv, Equiv.trans_apply, Equiv.apply_symm_apply]
@@ -178,7 +162,7 @@ theorem colimitConeExtensionsIso_restriction (q : simplicialJoin K (Δ[0] : SSet
   rw [simplicialUndercategoryHomEquiv_change, Category.comp_id]
   change simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 T) ≫
       (simplicialUndercategoryHomEquiv q T (coneExtensionsEquiv q T (𝟙 T))).val = _
-  rw [coneExtensionsEquiv_probe, ← Category.assoc, coneJoinAssoc_restrict,
+  rw [coneExtensionsEquiv_probe, ← Category.assoc, mapInl_simplicialJoinAssocIso_hom,
     ← simplicialUndercategoryHomEquiv_naturality, ← simplicialUndercategoryProjection_homEquiv,
     Category.id_comp]
 

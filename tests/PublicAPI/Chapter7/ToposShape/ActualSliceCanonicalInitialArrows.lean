@@ -1,0 +1,6 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.lTopInitialArrowCoefficientInclusion
+#check HigherToposTheory.ToposShape.exists_actualSliceWholeMarkedInitialArrow

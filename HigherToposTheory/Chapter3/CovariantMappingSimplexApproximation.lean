@@ -9,7 +9,6 @@ import HigherToposTheory.Chapter3.MarkedPushoutProducts
 import all HigherToposTheory.Chapter3.MarkedOppositeFamily
 import all LeanFormalizations.Quasicategories.LastOuterHornFilling
 import LeanFormalizations.Quasicategories.CovariantMappingSimplexQuasiEquivalenceRestriction
-import LeanFormalizations.Quasicategories.CocartesianBaseChange
 import LeanFormalizations.Quasicategories.CovariantMappingSimplexGluing
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 import Mathlib.CategoryTheory.ComposableArrows.Basic
@@ -420,9 +419,7 @@ private theorem comparison_atInitialFiber {n : ℕ} (D : Fin (n + 1) ⥤ SSet.{u
 
 private theorem cocartesianPullback {U X S : SSet.{u}} {p : X ⟶ S}
     (hp : IsCocartesianFibration p) (b : U ⟶ S) : IsCocartesianFibration (pullback.snd p b) :=
-  (isCocartesianFibration_iff_shared _).2
-    (LeanFormalizations.Quasicategories.cocartesianFibrations_of_isPullback
-      (IsPullback.of_hasPullback p b) ((isCocartesianFibration_iff_shared _).1 hp))
+  isCocartesianFibration_of_isPullback (IsPullback.of_hasPullback p b) hp
 
 private theorem cocartesianPullback_edge {U X S : SSet.{u}} {p : X ⟶ S}
     (hp : IsCocartesianFibration p) (b : U ⟶ S) (e : (Δ[1] : SSet.{u}) ⟶ pullback p b) :

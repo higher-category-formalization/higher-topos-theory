@@ -5,13 +5,14 @@ import HigherToposTheory.Chapter2.NerveLeftFibrations
 import HigherToposTheory.Chapter2.OneSidedFibrationsKanBase
 import HigherToposTheory.Chapter2.TruncatedKanSimplexExtensions
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
+import HigherToposTheory.Chapter5.PostnikovTowerLimits
 import HigherToposTheory.Chapter5.TruncatedMorphisms
 import HigherToposTheory.Chapter7.PostnikovTowerExtension
 import Mathlib.CategoryTheory.SingleObj
 import Mathlib.GroupTheory.Perm.Basic
 
 /-!
-# Examples for HTT Lemma 7.2.1.11 (`PostnikovTowerExtension`)
+# Examples for HTT Lemma 7.2.1.11 (`PostnikovTowerExtension`) and HTT Remark 5.5.6.25
 
 1. **Non-constant Postnikov tower witness**: let `B2 = N(B(Sym(Bool)))` be the classifying Kan
    complex of `ℤ/2` (`Equiv.Perm Bool`) and let `XPos ⊆ spaces.{0}` be the two-object full
@@ -25,7 +26,12 @@ import Mathlib.GroupTheory.Perm.Basic
    `XPos`, and **every** Postnikov tower `F : N(ℤ_{≥ 0}^∞)^op ⟶ XPos` with `F(∞) = B2` is strictly
    non-constant: `F(∞) = B2`, `F(n) = B2` for all `n ≥ 1`, and `F(0) = Δ[0] ≠ B2`.
 
-2. **Negative control (necessity of the reflection hypothesis)**: in the one-object full
+2. **Moving limit witness (HTT Remark 5.5.6.25)**: every object of `XPos` is `1`-truncated, so
+   every Postnikov tower in `XPos` is a limit diagram
+   (`isLimitDiagram_towerConeChart_of_isPostnikovTower_of_isTruncatedObject`). This applies to
+   the non-constant tower of item 1: its limit `F(∞) = B2` differs from its stage `F(0) = Δ[0]`.
+
+3. **Negative control (necessity of the reflection hypothesis)**: in the one-object full
    subcategory `XNeg ⊆ spaces.{0}` spanned by `B2` alone (without `Δ[0]`), `B2` is still not
    `0`-truncated (`rightMappingSpace B2 B2 ≃ Map(B2, B2)` retracts onto `B2`), so
    `τ≤0 XNeg = ∅`, `¬ IsReflectiveSubcategory (truncatedObjectProperty 0 XNeg)`, the simplicial
@@ -696,6 +702,21 @@ theorem positive_nonconstant_postnikov_tower :
       IsTruncatedObject.mono (by omega) ((isTruncatedObject_neg_two_iff_isHFinal xB2).2 hxB2Final)
     exact not_isTruncatedObject_zero_xB2 h0B2
   · exact h
+
+/-- **Moving limit witness (HTT Remark 5.5.6.25)**: `XPos` has a Postnikov tower `F` with
+`F(0) ≠ F(∞)`, and every Postnikov tower in `XPos` is a limit diagram, because every object of
+`XPos` is `1`-truncated. -/
+theorem positive_postnikov_tower_isLimitDiagram :
+    (∃ F : postnikovIndex.{1} ⟶ XPos, IsPostnikovTower F ∧
+      F.app (op ⦋0⦌) (postnikovNatVertex.{1} 0) ≠ F.app (op ⦋0⦌) postnikovTopVertex.{1}) ∧
+      ∀ F : postnikovIndex.{1} ⟶ XPos, IsPostnikovTower F →
+        IsLimitDiagram (towerConeChart.{1} ≫ F) := by
+  obtain ⟨-, -, F, hF, -, -, hne, -⟩ := positive_nonconstant_postnikov_tower
+  refine ⟨⟨F, hF, hne⟩, fun F hF ↦ ?_⟩
+  refine isLimitDiagram_towerConeChart_of_isPostnikovTower_of_isTruncatedObject 1 (fun x ↦ ?_) hF
+  rcases XPos_vertex_cases x with rfl | rfl
+  · exact IsTruncatedObject.mono (by omega) isTruncatedObject_neg_two_xPt
+  · exact isTruncatedObject_one_xB2
 
 /-! ### Negative control: one-object full subcategory `{B(ℤ/2)} ⊆ spaces.{0}` -/
 

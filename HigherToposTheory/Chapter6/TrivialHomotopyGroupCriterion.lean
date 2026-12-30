@@ -2,11 +2,11 @@ module
 
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 public import HigherToposTheory.Chapter6.SlicePullbacks
+public import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 import all HigherToposTheory.Chapter1.SimplicialGeometricOrdinaryAction
 import HigherToposTheory.Chapter1.RealizedKanComparison
 import HigherToposTheory.Chapter2.LowKanTruncation
-import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import all HigherToposTheory.Chapter1.SimplicialGeometricComponents
 import all HigherToposTheory.Chapter5.TruncatedObjects
@@ -36,6 +36,9 @@ determined by their composite with that map, because the constant spheres give a
 ## Main results
 
 - `hasTrivialHomotopyGroup_of_forall_exists_comp_eq`: the criterion.
+- `isIso_homotopyHomPrecompose_iff_bijective`: into a `0`-truncated object, the actual enriched
+  precomposition is invertible precisely when precomposition on homotopy-category hom sets is
+  bijective.
 - `isLocalizationMorphism_zero_of_bijective`: an edge `a → b` to a `0`-truncated object exhibits
   `b` as a `0`-truncation of `a` as soon as it induces bijections on homotopy classes of maps into
   `0`-truncated objects. Mapping spaces into `0`-truncated objects are discrete, so this is the
@@ -125,6 +128,43 @@ private theorem bijective_comp_iff_of_iso {A B A' B' : H} (f : A ⟶ B) (f' : A'
     fun h ↦ ej.bijective.comp (h.comp ei.bijective)⟩
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Composition on homotopy classes is conjugate to the map on points of the geometric Hom
+object given by enriched precomposition. -/
+private theorem bijective_points_homotopyHomPrecompose_iff {C : SSet.{u}} [C.Quasicategory]
+    {a b : C _⦋0⦌} (e : Edge a b) (z : C _⦋0⦌) :
+    Function.Bijective (fun p : 𝟙_ H ⟶ (SimplicialMap.homotopyEnrichmentVertex C b ⟶[H]
+      SimplicialMap.homotopyEnrichmentVertex C z) ↦ p ≫
+        homotopyHomPrecompose (homotopyEnrichmentEdge e)
+          (SimplicialMap.homotopyEnrichmentVertex C z)) ↔
+      Function.Bijective (fun s : HomotopyCategory.mk b ⟶ HomotopyCategory.mk z ↦ homMk e ≫ s) := by
+  let conj (x : C _⦋0⦌) : (HomotopyCategory.mk x ⟶ HomotopyCategory.mk z) ≃
+      (eVertex C x ⟶ eVertex C z) :=
+    (hoToForgetEnrichmentFF C).homEquiv.trans
+      (Iso.homCongr (eqToIso (hoToForgetEnrichment_obj x)) (eqToIso (hoToForgetEnrichment_obj z)))
+  have hconj (s : HomotopyCategory.mk b ⟶ HomotopyCategory.mk z) :
+      conj a (homMk e ≫ s) = eEdge e ≫ conj b s := by
+    rw [eEdge_eq]
+    simp [conj, Functor.FullyFaithful.homEquiv]
+  have hE : (fun k : eVertex C b ⟶ eVertex C z ↦ eEdge e ≫ k) =
+      conj a ∘ (fun s ↦ homMk e ≫ s) ∘ (conj b).symm := by
+    funext k
+    simp only [Function.comp_apply, hconj, Equiv.apply_symm_apply]
+  have hφ : (fun p : 𝟙_ H ⟶ (SimplicialMap.homotopyEnrichmentVertex C b ⟶[H]
+      SimplicialMap.homotopyEnrichmentVertex C z) ↦ p ≫
+        homotopyHomPrecompose (homotopyEnrichmentEdge e) (SimplicialMap.homotopyEnrichmentVertex C z)) =
+      (eHomEquiv H) ∘ (fun k ↦ eEdge e ≫ k) ∘ (eHomEquiv H).symm := by
+    funext p
+    simp only [Function.comp_apply]
+    rw [← LeanFormalizations.Quasicategories.EnrichedEquivalence.precomp, Equiv.apply_symm_apply]
+    rfl
+  rw [hφ]
+  have h₁ : Function.Bijective ((eHomEquiv H) ∘ (fun k : eVertex C b ⟶ eVertex C z ↦ eEdge e ≫ k) ∘
+      (eHomEquiv H).symm) ↔ Function.Bijective (fun k : eVertex C b ⟶ eVertex C z ↦ eEdge e ≫ k) :=
+    ((eHomEquiv H).bijective.of_comp_iff' _).trans ((eHomEquiv H).symm.bijective.of_comp_iff _)
+  exact h₁.trans ((Iff.of_eq (congrArg Function.Bijective hE)).trans
+    (((conj a).bijective.of_comp_iff' _).trans ((conj b).symm.bijective.of_comp_iff _)))
+
+set_option backward.isDefEq.respectTransparency false in
 /-- Let `e : a ⟶ b` be an edge of a quasicategory and `z` a `0`-truncated object. If composition
 with `e` is a bijection on homotopy classes of maps into `z`, then it is an equivalence of mapping
 spaces into `z`. -/
@@ -134,36 +174,9 @@ private theorem isIso_homotopyHomPrecompose_of_bijective {C : SSet.{u}} [C.Quasi
       fun s : HomotopyCategory.mk b ⟶ HomotopyCategory.mk z ↦ homMk e ≫ s) :
     IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge e)
       (SimplicialMap.homotopyEnrichmentVertex C z)) := by
-  -- Composition with `e` on the homs of the underlying category of the enrichment.
-  let conj (x : C _⦋0⦌) : (HomotopyCategory.mk x ⟶ HomotopyCategory.mk z) ≃
-      (eVertex C x ⟶ eVertex C z) :=
-    (hoToForgetEnrichmentFF C).homEquiv.trans
-      (Iso.homCongr (eqToIso (hoToForgetEnrichment_obj x)) (eqToIso (hoToForgetEnrichment_obj z)))
-  have hconj (s : HomotopyCategory.mk b ⟶ HomotopyCategory.mk z) :
-      conj a (homMk e ≫ s) = eEdge e ≫ conj b s := by
-    rw [eEdge_eq]
-    simp [conj, Functor.FullyFaithful.homEquiv]
-  have hE : Function.Bijective fun k : eVertex C b ⟶ eVertex C z ↦ eEdge e ≫ k := by
-    have heq : (fun k : eVertex C b ⟶ eVertex C z ↦ eEdge e ≫ k) =
-        conj a ∘ (fun s ↦ homMk e ≫ s) ∘ (conj b).symm := by
-      funext k
-      simp only [Function.comp_apply, hconj, Equiv.apply_symm_apply]
-    rw [heq]
-    exact (conj a).bijective.comp (h.comp (conj b).symm.bijective)
-  -- Composition with the enriched precomposition on points.
   let φ := homotopyHomPrecompose (homotopyEnrichmentEdge e)
     (SimplicialMap.homotopyEnrichmentVertex C z)
-  have hφ : Function.Bijective fun p : 𝟙_ H ⟶ (SimplicialMap.homotopyEnrichmentVertex C b ⟶[H]
-      SimplicialMap.homotopyEnrichmentVertex C z) ↦ p ≫ φ := by
-    have heq : (fun p : 𝟙_ H ⟶ (SimplicialMap.homotopyEnrichmentVertex C b ⟶[H]
-        SimplicialMap.homotopyEnrichmentVertex C z) ↦ p ≫ φ) =
-          (eHomEquiv H) ∘ (fun k ↦ eEdge e ≫ k) ∘ (eHomEquiv H).symm := by
-      funext p
-      simp only [Function.comp_apply]
-      rw [← LeanFormalizations.Quasicategories.EnrichedEquivalence.precomp, Equiv.apply_symm_apply]
-      rfl
-    rw [heq]
-    exact (eHomEquiv H).bijective.comp (hE.comp (eHomEquiv H).symm.bijective)
+  have hφ := (bijective_points_homotopyHomPrecompose_iff e z).2 h
   -- Pass to the opposite quasicategory, where precomposition is an actual simplicial map.
   let : C.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
   let z' := SSet.opObjEquiv.symm z
@@ -201,6 +214,28 @@ private theorem isIso_homotopyHomPrecompose_of_bijective {C : SSet.{u}} [C.Quasi
     rw [← w]
     infer_instance
   exact IsIso.of_isIso_comp_left i.hom φ
+
+/-- Precomposition on mapping spaces into a `0`-truncated object is invertible exactly when
+precomposition on homotopy classes of maps is bijective. -/
+theorem isIso_homotopyHomPrecompose_iff_bijective {C : SSet.{u}} [C.Quasicategory]
+    {a b : C _⦋0⦌} (e : Edge a b) {z : C _⦋0⦌} (hz : IsTruncatedObject 0 z) :
+    IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge e)
+      (SimplicialMap.homotopyEnrichmentVertex C z)) ↔
+      Function.Bijective (fun s : HomotopyCategory.mk b ⟶ HomotopyCategory.mk z ↦ homMk e ≫ s) := by
+  constructor
+  · intro h
+    apply (bijective_points_homotopyHomPrecompose_iff e z).1
+    let f := homotopyHomPrecompose (homotopyEnrichmentEdge e)
+      (SimplicialMap.homotopyEnrichmentVertex C z)
+    let : IsIso f := h
+    let E := (Iso.refl (𝟙_ H)).homCongr (asIso f)
+    change Function.Bijective (fun p : 𝟙_ H ⟶ _ ↦ p ≫ f)
+    have hE : (fun p : 𝟙_ H ⟶ _ ↦ p ≫ f) = E := by
+      funext p
+      simp [E, Iso.homCongr_apply]
+    rw [hE]
+    exact E.bijective
+  · exact isIso_homotopyHomPrecompose_of_bijective e hz
 
 /-- **Localization at `0`-truncated objects from homotopy classes.** Let `e : a ⟶ b` be an edge of a
 quasicategory with `b` a `0`-truncated object. If for every `0`-truncated object `z` composition

@@ -4,10 +4,8 @@ public import HigherToposTheory.Chapter7.LeftAdjointableReflections
 public import HigherToposTheory.Chapter7.PosetColimitTransitivity
 public import HigherToposTheory.Chapter7.ProperDirectImage
 
-import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import all HigherToposTheory.Chapter7.IrreducibleSpaceShape
 import all HigherToposTheory.Chapter7.KSheafLocality
-import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Restriction of `K`-sheaves to closed subspaces
@@ -29,10 +27,10 @@ For sheaves see `ClosedBaseChange`.
 ## The third axiom
 
 We have to show that `G(i(K))` is the colimit of `G(i(K'))` over the compact sets `K'` of `Z` with
-`K ⋐ K'`. The sets `i(K')` are not neighbourhoods of `i(K)` in `Y`. Consider instead the partially
-ordered set of all compact subsets `K'` of `Z` and `L` of `Y`, where `K'` is smaller than `L` if
-`i(K') ⋐ L`. The value `G(i(K'))` is the colimit of the values `G(L)` with `i(K') ⋐ L`. So the
-colimits over the sets `L` with `i(K) ⋐ L`, and over these together with the sets `K'` with
+`K ⋐ K'`. The sets `i(K')` need not be neighbourhoods of `i(K)` in `Y`. Consider instead the
+partially ordered set of all compact subsets `K'` of `Z` and `L` of `Y`, where `K'` is smaller than
+`L` if `i(K') ⋐ L`. The value `G(i(K'))` is the colimit of the values `G(L)` with `i(K') ⋐ L`. So
+the colimits over the sets `L` with `i(K) ⋐ L`, and over these together with the sets `K'` with
 `K ⋐ K'`, agree by transitivity. The sets `K'` are cofinal among both kinds, because `Z` is locally
 compact.
 
@@ -557,15 +555,9 @@ theorem kSheafDirectImage_square [LocallyCompactSpace X]
     (hp : IsProperMap p) (hp' : IsProperMap p') (hi : IsProperMap i) (hi' : IsProperMap i')
     (h : ∀ w, p (i' w) = i (p' w)) : kSheafDirectImage hi' C ≫ kSheafDirectImage hp C =
       kSheafDirectImage hp' C ≫ kSheafDirectImage hi C := by
-  have hset : (preimageCompacts hi').comp (preimageCompacts hp) =
-      (preimageCompacts hp').comp (preimageCompacts hi) :=
-    OrderHom.ext _ _ (funext fun K ↦ Subtype.ext (Set.ext fun w ↦
-      iff_of_eq (congrArg (· ∈ K.1) (h w))))
-  apply (cancel_mono (kSheaves Y C).ι).1
-  rw [Category.assoc, Category.assoc, kSheafDirectImage_ι, kSheafDirectImage_ι,
-    kSheafDirectImage_ι_assoc, kSheafDirectImage_ι_assoc, ← NatTrans.comp_app,
-    ← NatTrans.comp_app, ← MonoidalClosed.pre_map, ← MonoidalClosed.pre_map, opNerve_comp,
-    opNerve_comp, hset]
+  have hc : p.comp i' = i.comp p' := ContinuousMap.ext h
+  rw [← kSheafDirectImage_comp hi' C hp, ← kSheafDirectImage_comp hp' C hi]
+  simp only [hc]
 
 /-- **Proper base change for `K`-sheaves along a closed embedding**
 ([HTT Corollary 7.3.1.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774)). Let

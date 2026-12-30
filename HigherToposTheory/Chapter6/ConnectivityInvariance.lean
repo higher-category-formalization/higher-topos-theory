@@ -25,6 +25,7 @@ nerve, a cotensor by a sphere and a `0`-truncation in a slice), so there is some
 
 * `isNConnective_iff_of_areHomotopic`: the statement above. No hypothesis on `C` is needed besides
   being a quasicategory.
+* `isTruncatedMorphism_iff_of_areHomotopic`: the same for `k`-truncated morphisms.
 * `areHomotopic_of_commSq`: a square in the homotopy category whose vertical maps are isomorphisms
   makes its horizontal edges equivalent in `Fun(Δ¹, C)`.
 * `isNConnective_iff_of_commSq`, `isNConnective_iff_of_isFinal`: the resulting forms of invariance.
@@ -121,6 +122,39 @@ theorem hasTrivialHomotopyGroup_overcategoryVertex_iff_of_areHomotopic {C : SSet
   refine (hasTrivialHomotopyGroup_iff_of_edge_eq ?_ n).trans
     ((key coherentIso.x₀).symm.trans ((key coherentIso.x₁).trans
       (hasTrivialHomotopyGroup_iff_of_edge_eq ?_ n)))
+  · rw [he, h₀, Equiv.apply_symm_apply]
+  · rw [he, h₁, Equiv.apply_symm_apply]
+
+/-! ### Truncated morphisms -/
+
+private theorem isTruncatedMorphism_iff_of_edge_eq {C : SSet.{u}} [C.Quasicategory] {k : ℤ}
+    {x y x' y' : C _⦋0⦌} {f : Edge x y} {g : Edge x' y'} (h : f.edge = g.edge) :
+    IsTruncatedMorphism k f ↔ IsTruncatedMorphism k g := by
+  obtain rfl : x = x' := by rw [← f.src_eq, ← g.src_eq, h]
+  obtain rfl : y = y' := by rw [← f.tgt_eq, ← g.tgt_eq, h]
+  obtain rfl := Edge.ext h
+  rfl
+
+/-- **Invariance of truncated morphisms.** Morphisms which are equivalent in `Fun(Δ¹, C)` are
+`k`-truncated at the same time. -/
+theorem isTruncatedMorphism_iff_of_areHomotopic {C : SSet.{u}} [C.Quasicategory] {k : ℤ}
+    {x y x' y' : C _⦋0⦌} {f : Edge x y} {g : Edge x' y'}
+    (h : AreHomotopic (SSet.yonedaEquiv.symm f.edge : (Δ[1] : SSet.{u}) ⟶ C)
+      (SSet.yonedaEquiv.symm g.edge)) :
+    IsTruncatedMorphism k f ↔ IsTruncatedMorphism k g := by
+  obtain ⟨a, h₀, h₁⟩ := (functionSpaceIsoClass_eq_iff_exists_coherentHomotopy _ _).1
+    ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h)
+  let : ((ihom coherentIso.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ C
+  let e := Edge.mk' (SSet.yonedaEquiv a)
+  have key (v : coherentIso.{u} _⦋0⦌) := (isRightFibration_of_trivialKanFibrations
+    (trivialKanFibrations_coherentIsoEvaluation C v)).isTruncatedMorphism_map_iff k e
+  have he (v : coherentIso.{u} _⦋0⦌) : (e.map (coherentIsoEvaluation C v)).edge =
+      SSet.yonedaEquiv (a ≫ coherentIsoEvaluation C v) := by
+    rw [SSet.yonedaEquiv_comp]
+    rfl
+  refine (isTruncatedMorphism_iff_of_edge_eq ?_).trans
+    ((key coherentIso.x₀).symm.trans ((key coherentIso.x₁).trans
+      (isTruncatedMorphism_iff_of_edge_eq ?_)))
   · rw [he, h₀, Equiv.apply_symm_apply]
   · rw [he, h₁, Equiv.apply_symm_apply]
 

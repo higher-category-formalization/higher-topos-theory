@@ -1,0 +1,16 @@
+module
+
+import HigherToposTheory
+
+-- CombinatorialModelPresentabilityComplete
+example : List Lean.Name :=
+  [ ``HigherToposTheory.CombinatorialModelPresentability.cosimplicialHom_map_weakEquivalence_of_reedyCofibrant,
+    ``HigherToposTheory.CombinatorialModelPresentability.exists_simplicialDuggerEquivalence_of_combinatorialSimplicial,
+    ``HigherToposTheory.CombinatorialModelPresentability.exists_categoricalEquivalence_projectivePresheafNerve_printedPresheaves,
+    ``HigherToposTheory.CombinatorialModelPresentability.isPresentableQuasicategory_projectivePresheafBifibrantNerve,
+    ``HigherToposTheory.CombinatorialModelPresentability.isPresentableQuasicategory_bousfieldLocalization_bifibrantNerve,
+    ``HigherToposTheory.CombinatorialModelPresentability.isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial,
+    ``HigherToposTheory.CombinatorialModelPresentability.isIndAccessible_and_admitsSmallColimits_bifibrantNerve_of_combinatorialSimplicial,
+    ``HigherToposTheory.CombinatorialModelPresentability.isPresentableQuasicategory_of_combinatorialSimplicialModel,
+    ``HigherToposTheory.CombinatorialModelPresentability.exists_smallEdgeSet_presheafLocalization_of_isPresentable,
+    ``HigherToposTheory.CombinatorialModelPresentability.exists_combinatorialSimplicialModel_of_presentable_ordinaryPresheafLocalization ]

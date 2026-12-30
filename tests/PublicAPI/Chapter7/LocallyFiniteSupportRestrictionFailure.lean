@@ -1,0 +1,32 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.ThreeVert,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.tv0,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.tv1,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.tv2,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.threeVertSupportData,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.twoPointSpace,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.twoPointClosedSubspace,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.isClosed_twoPointClosedSubspace,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.nonempty_twoPointClosedSubspace,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.twoPointOver,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.twoPointClosedOver,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.twoPointClosedInclusion,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.twoPointSupportData,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.not_hasLiftingProperty_twoPointClosedInclusion,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.not_fibration_locallyFiniteMapRestrict_nonempty_closed,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.not_fibration_locallyFiniteSliceMappingSpace_nonempty_closed,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.fibration_sliceMappingPrecomp_of_isClopen,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.stageOver,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.stageOverMap,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.stageOverIncl,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.sliceMappingSpaceTower,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.sliceMappingSpaceTowerCone,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.isLimit_sliceMappingSpaceTowerCone,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.sliceMappingSpaceTowerLimitIso,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.locallyFiniteMapTowerCone,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.not_isIso_locallyFiniteMapSubcomplex_ι_constantTower,
+  ``HigherToposTheory.LocallyFiniteSupportRestrictionFailure.not_isLimit_locallyFiniteMapSubcomplex_constantTower]

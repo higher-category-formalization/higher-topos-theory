@@ -1,0 +1,27 @@
+ref,reason
+2.2.5.10,partial: the ledger note lists clauses of the remark that are not yet proved
+4.1.2.10,ledger status is reused: the row is verified by shared smooth and proper base-change theorems
+4.2.1.8,ledger status is reused: the row is verified using shared mapping-space results
+4.2.4.5,"proved for the whole model category, and for chunks only with injective replacements; the printed chunk form is not proved (Hub #3965)"
+5.3.2.8,ledger status is reused: the statement is transported from a shared result
+5.3.6.10,partial: assumes a same-universe family of free cocompletions; the ledger note lists what is missing
+5.4.1.6,the assertions about weak homotopy equivalences and the Wall finiteness obstruction are missing
+5.4.1.8,"ledger status is refuted: the printed essential-smallness conclusion fails, and the corrected conclusion is proved"
+5.4.7.10,"ledger status is refuted: the printed non-replete statement is refuted in Lean (Hub #3700), while the corrected replete form is proved unconditionally"
+5.4.7.11,"ledger status is refuted: the printed non-replete statement is refuted in Lean (Hub #3700), while the corrected replete form is proved"
+5.4.7.12,"partial: the functor S -> C classifying p is replaced by a necessary classification condition, and C is assumed replete"
+6.3.5.2,the statement about the subcategory of etale morphisms of RTop is missing
+6.3.5.3,"the equivalence is proved on homotopy categories only, not for the infinity-categories of etale morphisms"
+6.3.5.6,ledger status is refuted: only a corrected statement up to equivalence is proved
+6.3.5.19,"defines sheaves for an abstract ambient quasicategory, not instantiated at LTop"
+6.3.5.22,defines universal morphisms for an abstract system of functors; LTop is not instantiated and Remark 6.3.5.18 is only partial
+6.5.1.15,ledger status is refuted: only the finite-degree correction is proved
+6.5.4.7,proves only the definitions and some consequences of the remark
+7.1.4.1,ledger status is refuted: only a corrected statement is proved
+7.2.1.4,(1) => (3) is open for n != 2
+7.2.1.16,ledger status is refuted: only corrected statements are proved
+7.2.2.10,ledger status is refuted: only a corrected statement with an added hypothesis is proved
+A.2.9.19,ledger status is refuted: only a corrected statement is proved
+A.3.1.9,proves the reversed comparison map only; the printed direction is under erratum review
+A.3.2.20,"ledger status is refuted: the corrected lemma assumes in addition that every object of the target is cofibrant, which (A1)-(A4) do not give"
+A.3.2.21,the headline proves reflection of (*) with source cofibrancy; the ledger records a counterexample to reflection of the domain of (A5)

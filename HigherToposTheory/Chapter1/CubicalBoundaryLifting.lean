@@ -653,7 +653,9 @@ private theorem endpoint_lift_of_fibration {X Y : SSet.{u}} (p : X ⟶ Y) [Fibra
   refine ⟨SSet.yonedaEquiv (stdSimplex.δ j ≫ l.l), ?_⟩
   rw [← SSet.yonedaEquiv_comp, Category.assoc, l.fac_right, hb]
 
-private theorem exists_vertex_of_mapπ₀_eq {X Y : SSet.{u}} (p : X ⟶ Y) [Fibration p]
+/-- A Kan fibration lifts a vertex `y` of the base to any connected component of the total space
+whose image is the component of `y`. -/
+theorem exists_vertex_of_mapπ₀_eq {X Y : SSet.{u}} (p : X ⟶ Y) [Fibration p]
     {y : Y _⦋0⦌} (x : π₀ X) (hx : mapπ₀ p x = π₀.mk y) :
     ∃ v : X _⦋0⦌, p.app (op ⦋0⦌) v = y := by
   let inImage : π₀ Y → Prop := π₀.lift (fun y ↦ ∃ x, p.app (op ⦋0⦌) x = y) (by

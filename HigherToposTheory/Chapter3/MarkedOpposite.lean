@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import Mathlib.AlgebraicTopology.SimplicialSet.Op
+import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import LeanFormalizations.Quasicategories.OvercategoryOpposite
 
 /-!
@@ -181,12 +182,6 @@ theorem hasLiftingProperty_oppositeFunctor_map_iff {A B X Y : MarkedSSet.{u}} (i
   oppositeEquivalence.toAdjunction.hasLiftingProperty_iff i p
 
 /-! ### Remark 3.1.1.2 -/
-
-private theorem stdSimplex_δ_zero_ne_δ_one :
-    (SSet.stdSimplex.δ 0 : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≠ SSet.stdSimplex.δ 1 := by
-  intro h
-  have h' := congrArg (fun g ↦ (SSet.yonedaEquiv g : Δ[1] _⦋0⦌) 0) h
-  exact absurd h' (by decide)
 
 /-- The vertex `0` of `Δ¹` as a map `(Δ⁰)♭ ⟶ (Δ¹)♯`. -/
 def vertexZeroToSharp : flat.obj (Δ[0] : SSet.{u}) ⟶ sharp.obj Δ[1] :=

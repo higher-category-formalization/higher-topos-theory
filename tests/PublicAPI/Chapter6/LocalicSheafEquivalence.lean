@@ -1,0 +1,41 @@
+module
+
+import HigherToposTheory
+
+-- LocalicSheafEquivalence (HTT Lemma 6.4.5.6)
+example : List Lean.Name :=
+  [``HigherToposTheory.admitsFiniteColimits_op_printedPresheaves,
+    ``HigherToposTheory.admitsFiniteColimits_op_siteSheaves,
+    ``HigherToposTheory.isInfinityTopos_sheavesOnSite,
+    ``HigherToposTheory.admitsFiniteColimits_op_sheavesOnSite,
+    ``HigherToposTheory.isGeometricPushforward_siteSheaves_ι,
+    ``HigherToposTheory.isGeometricPushforward_sheavesOnSite_ι,
+    ``HigherToposTheory.isTruncatedObject_sheavesOnSite_iff_val,
+    ``HigherToposTheory.truncatedSheavesInPresheaves,
+    ``HigherToposTheory.quasicategory_truncatedSheavesInPresheaves,
+    ``HigherToposTheory.truncatedObjects_sheavesOnSite_iso_truncatedSheavesInPresheaves,
+    ``HigherToposTheory.truncatedObjects_sheavesOnSite_iso_hom_ι,
+    ``HigherToposTheory.sheafGeometricInclusion,
+    ``HigherToposTheory.sheafGeometricInclusion_ι,
+    ``HigherToposTheory.truncatedSheafGeometricInclusion,
+    ``HigherToposTheory.truncatedSheafGeometricInclusion_ι,
+    ``HigherToposTheory.isFullyFaithful_sheafGeometricInclusion,
+    ``HigherToposTheory.mono_sheafGeometricInclusion,
+    ``HigherToposTheory.isFullyFaithful_truncatedSheafGeometricInclusion,
+    ``HigherToposTheory.mono_truncatedSheafGeometricInclusion,
+    ``HigherToposTheory.sheafTruncationRestriction_square,
+    ``HigherToposTheory.isGeometricPushforward_factors_sheavesOnSite_iff_truncated,
+    ``HigherToposTheory.sheafTruncationRestriction_categoricalEquivalences,
+    ``HigherToposTheory.siteSheaves_truncationRestriction_categoricalEquivalences,
+    ``HigherToposTheory.sheafIntersectionRestriction,
+    ``HigherToposTheory.sheafIntersectionRestriction_categoricalEquivalences,
+    ``HigherToposTheory.ambientSiteSheaves,
+    ``HigherToposTheory.quasicategory_ambientSiteSheaves,
+    ``HigherToposTheory.isInfinityTopos_ambientSiteSheaves,
+    ``HigherToposTheory.isLocalic_ambientSiteSheaves,
+    ``HigherToposTheory.LocalicSheafRestrictionEquivalence,
+    ``HigherToposTheory.localicSheafRestrictionEquivalence,
+    ``HigherToposTheory.categoricalEquivalences_resLeft_of_resRight,
+    ``HigherToposTheory.categoricalEquivalences_leftExactRestriction_of_truncationRestriction,
+    ``HigherToposTheory.sheafLeftExactRestriction_categoricalEquivalences,
+    ``HigherToposTheory.ambientSiteSheaves_leftExactRestriction_categoricalEquivalences]

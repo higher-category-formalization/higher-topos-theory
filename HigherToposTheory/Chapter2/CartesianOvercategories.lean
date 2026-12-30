@@ -11,11 +11,11 @@ Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 module
 
 public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
+import HigherToposTheory.Chapter1.SimplicialJoinAssociativity
 import LeanFormalizations.Quasicategories.CartesianEdgeAmbientChange
 import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
 import LeanFormalizations.Quasicategories.OvercategoryRelativeFiber
-import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
 import LeanFormalizations.Quasicategories.UndercategoryRelativeLifting
 
@@ -328,32 +328,6 @@ open LeanFormalizations.Quasicategories (IsCocartesianEdge opEdgeMap opVertexMap
   hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasLift)
 open scoped CategoryTheory.Prod
 
-/-- The associativity isomorphism of the simplicial join, stated for the Book join. -/
-private def joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoin (simplicialJoin X Y) Z ≅ simplicialJoin X (simplicialJoin Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinAssociator X Y Z
-
-private theorem joinAssoc_naturality {X X' Y Y' Z Z' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y')
-    (h : Z ⟶ Z') :
-    simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (f ×ₘ g) ×ₘ h) ≫
-        (joinAssoc X' Y' Z').hom =
-      (joinAssoc X Y Z).hom ≫
-        simplicialJoinBifunctor.map (f ×ₘ simplicialJoinBifunctor.map (g ×ₘ h)) :=
-  LeanFormalizations.Quasicategories.simplicialJoinAssociator_naturality f g h
-
-private theorem simplicialJoinInl_comp_joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinInl (simplicialJoin X Y) Z ≫ (joinAssoc X Y Z).hom =
-      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInl Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinInl_comp_associator X Y Z
-
-/-- The left inclusion into a triple join, after reassociation. -/
-private theorem simplicialJoinInl_comp_joinAssoc_inv (X Y Z : SSet.{u}) :
-    simplicialJoinInl X (simplicialJoin Y Z) ≫ (joinAssoc X Y Z).inv =
-      simplicialJoinInl X Y ≫ simplicialJoinInl (simplicialJoin X Y) Z := by
-  rw [Iso.comp_inv_eq, Category.assoc, simplicialJoinInl_comp_joinAssoc]
-  exact ((simplicialJoinInl_naturality (𝟙 X) (simplicialJoinInl Y Z)).trans
-    (Category.id_comp _)).symm
-
 /-- Assertion (i) in the proof of HTT Proposition 2.4.3.2, for every map `p`. Let `x` be a
 vertex of `C_{/q}` and `e` an edge of `D_{/pq}` starting at `p'(x)`. A `p`-coCartesian edge `g`
 of `C` starting at the image of `x` and lying over the image of `e` is the image of an edge of
@@ -472,18 +446,22 @@ theorem isCocartesianEdge_simplicialOvercategoryPostcomp_of_isCocartesianEdge {K
     simplicialJoinFixedRight_preservesConnectedColimits WalkingSpan K
   have po₀ := (simplicialJoinFixedRight K).map_isPushout P.isPushout
   let ι : P.pt ⟶ simplicialJoin (Δ[1] : SSet.{u}) B := P.ι
-  let s' := (joinAssoc (Δ[1] : SSet.{u}) A K).inv ≫ simplicialJoinBifunctor.map (P.inl ×ₘ 𝟙 K)
-  let t' := (joinAssoc (Δ[0] : SSet.{u}) B K).inv ≫ simplicialJoinBifunctor.map (P.inr ×ₘ 𝟙 K)
-  let v' := simplicialJoinBifunctor.map (ι ×ₘ 𝟙 K) ≫ (joinAssoc (Δ[1] : SSet.{u}) B K).hom
+  let s' := (simplicialJoinAssocIso (Δ[1] : SSet.{u}) A K).inv ≫
+    simplicialJoinBifunctor.map (P.inl ×ₘ 𝟙 K)
+  let t' := (simplicialJoinAssocIso (Δ[0] : SSet.{u}) B K).inv ≫
+    simplicialJoinBifunctor.map (P.inr ×ₘ 𝟙 K)
+  let v' := simplicialJoinBifunctor.map (ι ×ₘ 𝟙 K) ≫
+    (simplicialJoinAssocIso (Δ[1] : SSet.{u}) B K).hom
   have hid (X Y : SSet.{u}) : simplicialJoinBifunctor.map (𝟙 X ×ₘ 𝟙 Y) = 𝟙 _ := by
     rw [← prod_id, CategoryTheory.Functor.map_id]
   have po : IsPushout (simplicialJoinBifunctor.map (k ×ₘ 𝟙 (simplicialJoin A K)))
       (simplicialJoinBifunctor.map (𝟙 _ ×ₘ jK)) s' t' := by
-    refine po₀.of_iso (joinAssoc _ A K) (joinAssoc _ A K) (joinAssoc _ B K) (Iso.refl _) ?_ ?_ ?_ ?_
+    refine po₀.of_iso (simplicialJoinAssocIso _ A K) (simplicialJoinAssocIso _ A K)
+      (simplicialJoinAssocIso _ B K) (Iso.refl _) ?_ ?_ ?_ ?_
     · change simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (k ×ₘ 𝟙 A) ×ₘ 𝟙 K) ≫ _ = _
-      rw [joinAssoc_naturality, hid]
+      rw [simplicialJoinAssocIso_naturality, hid]
     · change simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (𝟙 _ ×ₘ j) ×ₘ 𝟙 K) ≫ _ = _
-      rw [joinAssoc_naturality]
+      rw [simplicialJoinAssocIso_naturality]
     · change simplicialJoinBifunctor.map (P.inl ×ₘ 𝟙 K) ≫ 𝟙 _ = _ ≫ _ ≫ _
       rw [Category.comp_id, Iso.hom_inv_id_assoc]
     · change simplicialJoinBifunctor.map (P.inr ×ₘ 𝟙 K) ≫ 𝟙 _ = _ ≫ _ ≫ _
@@ -497,21 +475,21 @@ theorem isCocartesianEdge_simplicialOvercategoryPostcomp_of_isCocartesianEdge {K
   have hs' : s' ≫ v' = simplicialJoinBifunctor.map (𝟙 _ ×ₘ jK) := by
     simp only [s', v', Category.assoc]
     rw [← Category.assoc (simplicialJoinBifunctor.map (P.inl ×ₘ 𝟙 K)), hcomp, hinl,
-      joinAssoc_naturality, Iso.inv_hom_id_assoc]
+      simplicialJoinAssocIso_naturality, Iso.inv_hom_id_assoc]
   have ht' : t' ≫ v' = simplicialJoinBifunctor.map (k ×ₘ 𝟙 _) := by
     simp only [t', v', Category.assoc]
     rw [← Category.assoc (simplicialJoinBifunctor.map (P.inr ×ₘ 𝟙 K)), hcomp, hinr,
-      joinAssoc_naturality, Iso.inv_hom_id_assoc, hid]
+      simplicialJoinAssocIso_naturality, Iso.inv_hom_id_assoc, hid]
   let dv := simplicialOvercategoryHomEquiv q P.pt d
   let cv := simplicialOvercategoryHomEquiv (q ≫ p) _ c
-  have sq' : CommSq dv.val v' p ((joinAssoc (Δ[1] : SSet.{u}) B K).inv ≫ cv.val) := ⟨by
+  have sq' : CommSq dv.val v' p ((simplicialJoinAssocIso (Δ[1] : SSet.{u}) B K).inv ≫ cv.val) := ⟨by
     simp only [dv, cv, v', Category.assoc, Iso.hom_inv_id_assoc]
     rw [← simplicialOvercategoryHomEquiv_postcomp, sq.w, simplicialOvercategoryHomEquiv_naturality]
     rfl⟩
   have hdf : simplicialJoinInl (Δ[1] : SSet.{u}) (simplicialJoin A K) ≫ s' ≫ dv.val =
       f ≫ simplicialOvercategoryProjection q := by
     simp only [s', Category.assoc]
-    rw [reassoc_of% simplicialJoinInl_comp_joinAssoc_inv, reassoc_of% simplicialJoinInl_naturality,
+    rw [inl_simplicialJoinAssocIso_inv_assoc, reassoc_of% simplicialJoinInl_naturality,
       ← simplicialOvercategoryProjection_homEquiv, ← hd]
     simp only [Category.assoc]
   have h : HasLiftingProperty jK
@@ -523,12 +501,12 @@ theorem isCocartesianEdge_simplicialOvercategoryPostcomp_of_isCocartesianEdge {K
     rw [hdf]
     exact hf jK (monomorphisms.infer_property jK)
   obtain ⟨ℓ, hℓd, hℓc⟩ : ∃ ℓ : simplicialJoin (Δ[1] : SSet.{u}) (simplicialJoin B K) ⟶ C,
-      v' ≫ ℓ = dv.val ∧ ℓ ≫ p = (joinAssoc (Δ[1] : SSet.{u}) B K).inv ≫ cv.val := by
+      v' ≫ ℓ = dv.val ∧ ℓ ≫ p = (simplicialJoinAssocIso (Δ[1] : SSet.{u}) B K).inv ≫ cv.val := by
     obtain ⟨l⟩ := (LeanFormalizations.Quasicategories.hasLift_of_joinExtensionsRelativeComparison
       jK k p po hs' ht' sq' h).exists_lift
     exact ⟨l.l, l.fac_left, l.fac_right⟩
   have hlq : simplicialJoinInr (simplicialJoin (Δ[1] : SSet.{u}) B) K ≫
-      (joinAssoc (Δ[1] : SSet.{u}) B K).hom ≫ ℓ = q := by
+      (simplicialJoinAssocIso (Δ[1] : SSet.{u}) B K).hom ≫ ℓ = q := by
     have hr : simplicialJoinInr P.pt K ≫ simplicialJoinBifunctor.map (ι ×ₘ 𝟙 K) =
         simplicialJoinInr _ K :=
       (simplicialJoinInr_naturality ι (𝟙 K)).trans (Category.id_comp _)
@@ -536,7 +514,7 @@ theorem isCocartesianEdge_simplicialOvercategoryPostcomp_of_isCocartesianEdge {K
     exact dv.property
   let m := (simplicialOvercategoryHomEquiv q _).symm ⟨_, hlq⟩
   have hm : (simplicialOvercategoryHomEquiv q _ m).val =
-      (joinAssoc (Δ[1] : SSet.{u}) B K).hom ≫ ℓ := by
+      (simplicialJoinAssocIso (Δ[1] : SSet.{u}) B K).hom ≫ ℓ := by
     simp only [m, Equiv.apply_symm_apply]
   refine CommSq.HasLift.mk' ⟨m, ?_, ?_⟩
   · apply (simplicialOvercategoryHomEquiv q P.pt).injective

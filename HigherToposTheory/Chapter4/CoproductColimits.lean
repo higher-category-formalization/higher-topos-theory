@@ -5,7 +5,9 @@ public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 public import HigherToposTheory.Chapter4.CofinalComposition
 public import HigherToposTheory.Chapter4.Idempotents
 
+import HigherToposTheory.Chapter1.SimplicialJoinAssociativity
 import HigherToposTheory.Chapter2.StrongInitiality
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import LeanFormalizations.Quasicategories.FibrationDuality
 import LeanFormalizations.Quasicategories.OvercategoryOpposite
 
@@ -54,9 +56,7 @@ public section
 open CategoryTheory Limits MorphismProperty Opposite SSet
 open LeanFormalizations.Quasicategories
   (IsInitial IsFinal isInitial_iff_boundary boundaryFirstVertex
-   rightFibrations simplicialJoinAssociator simplicialJoinAssociator_naturality
-   simplicialJoinInl_comp_associator simplicialJoinMapInl_comp_associator
-   simplicialJoinOpIso simplicialJoinOpIso_inl simplicialJoinOpIso_inr
+   rightFibrations simplicialJoinOpIso simplicialJoinOpIso_inl simplicialJoinOpIso_inr
    stdSimplex_opIso_inv_naturality)
 open scoped Simplicial CategoryTheory.Prod
 
@@ -66,45 +66,13 @@ namespace HigherToposTheory
 
 noncomputable section
 
+/-- Every vertex of the target of a trivial Kan fibration has a preimage. -/
+theorem trivialKanFibrations_surjective_zero {X Y : SSet.{u}} {f : X ⟶ Y}
+    (hf : trivialKanFibrations f) (y : Y _⦋0⦌) :
+    ∃ x : X _⦋0⦌, f.app (op ⦋0⦌) x = y :=
+  trivialKanFibrations_surjective_app hf (op ⦋0⦌) y
+
 /-! ### Private undercategory, initiality, and opposite-duality infrastructure -/
-
-private abbrev joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoin (simplicialJoin X Y) Z ≅ simplicialJoin X (simplicialJoin Y Z) :=
-  simplicialJoinAssociator X Y Z
-
-private theorem joinMap_id (X Y : SSet.{u}) :
-    simplicialJoinBifunctor.map (𝟙 X ×ₘ 𝟙 Y) = 𝟙 (simplicialJoin X Y) :=
-  simplicialJoinBifunctor.map_id (X, Y)
-
-private theorem joinMap_comp {X₁ X₂ X₃ Y₁ Y₂ Y₃ : SSet.{u}}
-    (f₁ : X₁ ⟶ X₂) (f₂ : X₂ ⟶ X₃) (g₁ : Y₁ ⟶ Y₂) (g₂ : Y₂ ⟶ Y₃) :
-    simplicialJoinBifunctor.map (f₁ ×ₘ g₁) ≫ simplicialJoinBifunctor.map (f₂ ×ₘ g₂) =
-      simplicialJoinBifunctor.map ((f₁ ≫ f₂) ×ₘ (g₁ ≫ g₂)) := by
-  rw [← Functor.map_comp, prod_comp]
-
-private theorem inl_joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinInl (simplicialJoin X Y) Z ≫ (joinAssoc X Y Z).hom =
-      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInl Y Z) :=
-  simplicialJoinInl_comp_associator X Y Z
-
-private theorem mapInl_joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinBifunctor.map (simplicialJoinInl X Y ×ₘ 𝟙 Z) ≫ (joinAssoc X Y Z).hom =
-      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInr Y Z) :=
-  simplicialJoinMapInl_comp_associator X Y Z
-
-private theorem joinAssoc_naturality {X X' Y Y' Z Z' : SSet.{u}}
-    (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z') :
-    simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (f ×ₘ g) ×ₘ h) ≫
-        (joinAssoc X' Y' Z').hom =
-      (joinAssoc X Y Z).hom ≫
-        simplicialJoinBifunctor.map (f ×ₘ simplicialJoinBifunctor.map (g ×ₘ h)) :=
-  simplicialJoinAssociator_naturality f g h
-
-private theorem inl_joinAssoc_inv (X Y Z : SSet.{u}) :
-    simplicialJoinInl X (simplicialJoin Y Z) ≫ (joinAssoc X Y Z).inv =
-      simplicialJoinInl X Y ≫ simplicialJoinInl (simplicialJoin X Y) Z := by
-  rw [Iso.comp_inv_eq, Category.assoc, inl_joinAssoc, simplicialJoinInl_naturality,
-    Category.id_comp]
 
 private theorem trivialKanFibrations_arrow_iso {X₁ Y₁ X₂ Y₂ : SSet.{u}}
     {f : X₁ ⟶ Y₁} {g : X₂ ⟶ Y₂} (eX : X₁ ≅ X₂) (eY : Y₁ ≅ Y₂)
@@ -118,19 +86,6 @@ private theorem trivialKanFibrations_arrow_iso {X₁ Y₁ X₂ Y₂ : SSet.{u}}
   have h2 : trivialKanFibrations eY.hom :=
     MorphismProperty.of_isIso (P := trivialKanFibrations) eY.hom
   exact trivialKanFibrations.comp_mem _ _ h1 (trivialKanFibrations.comp_mem _ _ hf h2)
-
-private theorem trivialKanFibrations_surjective_zero {X Y : SSet.{u}} {f : X ⟶ Y}
-    (hf : trivialKanFibrations f) (y : Y _⦋0⦌) :
-    ∃ x : X _⦋0⦌, f.app (op ⦋0⦌) x = y := by
-  have : HasLiftingProperty (boundary 0).ι f := (trivialKanFibrations_iff f).1 hf 0
-  let iBot : CategoryTheory.Limits.IsInitial
-      ((boundary 0 : SSet.Subcomplex (Δ[0] : SSet.{u})) : SSet.{u}) :=
-    Subcomplex.isInitialBot.ofIso (Subcomplex.eqToIso boundary_zero.symm)
-  let top : (boundary 0 : SSet.{u}) ⟶ X := iBot.to X
-  let bot : (Δ[0] : SSet.{u}) ⟶ Y := SSet.yonedaEquiv.symm y
-  have hsq : CommSq top (boundary 0).ι f bot := ⟨iBot.hom_ext _ _⟩
-  refine ⟨SSet.yonedaEquiv hsq.lift, ?_⟩
-  rw [← SSet.yonedaEquiv_comp, hsq.fac_right, Equiv.apply_symm_apply]
 
 private theorem isInitial_iff_of_trivialKanFibrations_aux {X Y : SSet.{u}} {f : X ⟶ Y}
     (hf : trivialKanFibrations f) (x : X _⦋0⦌) :
@@ -204,10 +159,10 @@ private def simplicialUndercategoryJoinPointHomEquiv {K C : SSet.{u}}
   (simplicialUndercategoryHomEquiv f T).trans
     { toFun := fun ⟨g, hg⟩ ↦
         let g' : simplicialJoin K (simplicialJoin (Δ[0] : SSet.{u}) T) ⟶ C :=
-          (joinAssoc K Δ[0] T).inv ≫ g
+          (simplicialJoinAssocIso K Δ[0] T).inv ≫ g
         have hg'_K : simplicialJoinInl K (simplicialJoin Δ[0] T) ≫ g' = p := by
           dsimp only [g', p]
-          rw [← Category.assoc, inl_joinAssoc_inv, Category.assoc, hg]
+          rw [← Category.assoc, inl_simplicialJoinAssocIso_inv, Category.assoc, hg]
         let m : simplicialJoin Δ[0] T ⟶ simplicialUndercategory p :=
           (simplicialUndercategoryHomEquiv p (simplicialJoin Δ[0] T)).symm ⟨g', hg'_K⟩
         have hm : simplicialJoinInl Δ[0] T ≫ m = cf := by
@@ -217,14 +172,14 @@ private def simplicialUndercategoryJoinPointHomEquiv {K C : SSet.{u}}
           dsimp only [m]
           rw [Equiv.apply_symm_apply, hcf]
           dsimp only [g']
-          rw [← Category.assoc, ← inl_joinAssoc, Category.assoc, Category.assoc,
+          rw [← Category.assoc, ← inl_simplicialJoinAssocIso_hom, Category.assoc, Category.assoc,
             Iso.hom_inv_id_assoc, hg]
         (simplicialUndercategoryHomEquiv cf T).symm ⟨m, hm⟩
       invFun := fun u ↦
         let m := (simplicialUndercategoryHomEquiv cf T u).val
         let g' := (simplicialUndercategoryHomEquiv p (simplicialJoin Δ[0] T) m).val
-        ⟨(joinAssoc K Δ[0] T).hom ≫ g', by
-          rw [← Category.assoc, inl_joinAssoc]
+        ⟨(simplicialJoinAssocIso K Δ[0] T).hom ≫ g', by
+          rw [← Category.assoc, inl_simplicialJoinAssocIso_hom]
           have h1 := simplicialUndercategoryHomEquiv_naturality p (simplicialJoinInl Δ[0] T) m
           rw [(simplicialUndercategoryHomEquiv cf T u).property, hcf] at h1
           exact h1.symm⟩
@@ -249,8 +204,8 @@ private theorem simplicialUndercategoryJoinPointHomEquiv_apply {K C : SSet.{u}}
           (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory (simplicialJoinInl K Δ[0] ≫ f))
         T (simplicialUndercategoryJoinPointHomEquiv f T x)).val =
       (simplicialUndercategoryHomEquiv (simplicialJoinInl K Δ[0] ≫ f) (simplicialJoin Δ[0] T)).symm
-        ⟨(joinAssoc K Δ[0] T).inv ≫ (simplicialUndercategoryHomEquiv f T x).val, by
-          rw [← Category.assoc, inl_joinAssoc_inv, Category.assoc,
+        ⟨(simplicialJoinAssocIso K Δ[0] T).inv ≫ (simplicialUndercategoryHomEquiv f T x).val, by
+          rw [← Category.assoc, inl_simplicialJoinAssocIso_inv, Category.assoc,
             (simplicialUndercategoryHomEquiv f T x).property]⟩ := by
   dsimp only [simplicialUndercategoryJoinPointHomEquiv, Equiv.trans_apply, Equiv.coe_fn_mk]
   rw [Equiv.apply_symm_apply]
@@ -278,8 +233,8 @@ private theorem simplicialUndercategoryJoinPointHomEquiv_naturality {K C : SSet.
   dsimp only
   rw [← Category.assoc, ← Category.assoc]
   congr 1
-  rw [Iso.inv_comp_eq, ← Category.assoc, ← joinAssoc_naturality (𝟙 K) (𝟙 Δ[0]) α,
-    joinMap_id, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  rw [Iso.inv_comp_eq, ← Category.assoc, ← simplicialJoinAssocIso_naturality (𝟙 K) (𝟙 Δ[0]) α,
+    simplicialJoin_map_id, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 private def simplicialUndercategoryJoinPointIso_aux {K C : SSet.{u}}
     (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) :
@@ -360,7 +315,7 @@ private theorem simplicialUndercategoryJoinPointIso_hom_projection_aux {K C : SS
     simplicialUndercategoryHomEquiv_change, Category.comp_id, ← Category.assoc]
   congr 1
   rw [Iso.comp_inv_eq]
-  exact (mapInl_joinAssoc K Δ[0] Δ[d.unop.len]).symm
+  exact (mapInl_simplicialJoinAssocIso_hom K Δ[0] Δ[d.unop.len]).symm
 
 private theorem isColimitDiagram_iff_trivialKanFibrations_restrict_aux {K C : SSet.{u}}
     (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) :
@@ -393,15 +348,15 @@ private def simplicialUndercategoryIsoOfIso {K K' C : SSet.{u}}
     change (x ≫ _) ≫ _ = x
     apply (simplicialUndercategoryHomEquiv p T.unop).injective; apply Subtype.ext
     rw [simplicialUndercategoryHomEquiv_change, simplicialUndercategoryHomEquiv_change,
-      Category.comp_id, Category.comp_id, ← Category.assoc, joinMap_comp,
-      Iso.inv_hom_id, Category.id_comp, joinMap_id, Category.id_comp]
+      Category.comp_id, Category.comp_id, ← Category.assoc, simplicialJoin_map_comp_map,
+      Iso.inv_hom_id, Category.id_comp, simplicialJoin_map_id, Category.id_comp]
   inv_hom_id := by
     apply Yoneda.fullyFaithful.map_injective; ext T x
     change (x ≫ _) ≫ _ = x
     apply (simplicialUndercategoryHomEquiv (e.hom ≫ p) T.unop).injective; apply Subtype.ext
     rw [simplicialUndercategoryHomEquiv_change, simplicialUndercategoryHomEquiv_change,
-      Category.comp_id, Category.comp_id, ← Category.assoc, joinMap_comp,
-      Iso.hom_inv_id, Category.id_comp, joinMap_id, Category.id_comp]
+      Category.comp_id, Category.comp_id, ← Category.assoc, simplicialJoin_map_comp_map,
+      Iso.hom_inv_id, Category.id_comp, simplicialJoin_map_id, Category.id_comp]
 
 private theorem simplicialUndercategoryIsoOfIso_projection {K K' C : SSet.{u}}
     (e : K' ≅ K) (p : K ⟶ C) :
@@ -567,8 +522,9 @@ private def simplicialOvercategoryOpIso {K C : SSet.{u}} (p : K ⟶ C) :
         (SSet.stdSimplex.map (SimplexCategory.rev.map α.unop) ×ₘ 𝟙 K)) =
     simplicialJoinBifunctor.map (𝟙 K.op ×ₘ SSet.stdSimplex.map α.unop) ≫
       simplicialJoinBifunctor.map (𝟙 K.op ×ₘ (stdSimplex.opIso d₁.unop).inv) ≫ e₁.inv
-  rw [Category.assoc, hinv, ← Category.assoc, joinMap_comp, Category.id_comp,
-    ← Category.assoc, joinMap_comp, Category.id_comp, stdSimplex_opIso_inv_naturality]
+  rw [Category.assoc, hinv, ← Category.assoc, simplicialJoin_map_comp_map, Category.id_comp,
+    ← Category.assoc, simplicialJoin_map_comp_map, Category.id_comp,
+    stdSimplex_opIso_inv_naturality]
 
 private theorem simplicialOvercategoryOpIso_projection {K C : SSet.{u}} (p : K ⟶ C) :
     (simplicialOvercategoryOpIso p).hom ≫
@@ -975,8 +931,8 @@ theorem simplicialUndercategoryCoproductHomEquiv_change {A : Type u} {K L : A �
     rw [simplicialUndercategoryHomEquiv_change, simplicialUndercategoryHomEquiv_change,
       simplicialUndercategoryHomEquiv_change, simplicialUndercategoryHomEquiv_change]
     simp only [Category.comp_id]
-    rw [← Category.assoc, ← Category.assoc, joinMap_comp, joinMap_comp,
-      Category.id_comp, Limits.Sigma.ι_map]
+    rw [← Category.assoc, ← Category.assoc, simplicialJoin_map_comp_map,
+      simplicialJoin_map_comp_map, Category.id_comp, Limits.Sigma.ι_map]
 
 /-- If each restriction `C_{q_α /} ⟶ C_{(f_α ≫ q_α)/}` is a trivial Kan fibration, then the
 amalgamated restriction `C_{(∐ q_α)/} ⟶ C_{(∐ (f_α ≫ q_α))/}` is a trivial Kan fibration. -/

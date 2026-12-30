@@ -1,0 +1,21 @@
+module
+
+import HigherToposTheory
+
+/-!
+# Root-import public API check for `HigherToposTheory.Chapter6.UniversalColimitsTheorem`
+-/
+
+namespace UniversalColimitsTheoremPublicAPITest
+
+#check @HigherToposTheory.SmallColimitDescent.prL_admitsSmallLimitsOfSize
+#check @HigherToposTheory.SmallColimitDescent.prL_ι_preservesSmallLimitsOfSize
+#check @HigherToposTheory.SmallColimitDescent.isLimitDiagram_prL_iff_comp_ι
+#check @HigherToposTheory.SmallColimitDescent.isColimitDiagram_largePrLOp_iff_comp_ι
+#check @HigherToposTheory.SmallColimitDescent.preservesSmallColimits_largePrLOp_iff_comp_ι
+#check @HigherToposTheory.SmallColimitDescent.universalColimits_tfae_prL
+#check @HigherToposTheory.SmallColimitDescent.universalColimits_tfae_prL_of_isIndAccessible
+#check @HigherToposTheory.SmallColimitDescent.exists_largePrLOp_classifier_of_isInfinityTopos
+#check @HigherToposTheory.SmallColimitDescent.universalColimits_conditions_of_isInfinityTopos
+
+end UniversalColimitsTheoremPublicAPITest

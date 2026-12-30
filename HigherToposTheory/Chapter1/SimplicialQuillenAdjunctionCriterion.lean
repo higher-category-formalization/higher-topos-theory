@@ -154,19 +154,18 @@ theorem precomp_rlp_monomorphisms_of_trivialCofibration (h : T.IsModelCompatible
   rw [← fibrations_llp] at hQ
   exact (T.tensorHom.hasLiftingProperty_iff Q P).1 (hQ _ (mem_fibrations _))
 
-/-- Testing actual precomposition against simplicial monomorphisms at every
-fibrant target detects weak equivalences. -/
-theorem weakEquivalence_of_precomp_rlp_monomorphisms (h : T.IsModelCompatible)
-    {X Y : C} (i : X ⟶ Y)
-    (hi : ∀ Z : C, IsFibrant Z → (monomorphisms SSet.{s}).rlp
-      (eHomWhiskerRight SSet.{s} i Z)) : WeakEquivalence i := by
-  let X' := FibrantObject.HoCat.resolutionObj X
-  let Y' := FibrantObject.HoCat.resolutionObj Y
-  let a : X ⟶ X' := FibrantObject.HoCat.iResolutionObj X
-  let b : Y ⟶ Y' := FibrantObject.HoCat.iResolutionObj Y
+/-- Precomposition with `i` detects a weak equivalence already at two targets
+`X'` and `Y'`, joined to the endpoints by weak equivalences `a` and `b` over
+which `i` extends to `t`. For `a` and `b` identities, `t = i`. -/
+theorem weakEquivalence_of_precomp_rlp_monomorphisms_of_replacement (h : T.IsModelCompatible)
+    {X Y X' Y' : C} (i : X ⟶ Y) (a : X ⟶ X') (b : Y ⟶ Y') (t : X' ⟶ Y')
+    [WeakEquivalence a] [WeakEquivalence b] (hat : a ≫ t = i ≫ b)
+    (hX' : (monomorphisms SSet.{s}).rlp (eHomWhiskerRight SSet.{s} i X'))
+    (hY' : (monomorphisms SSet.{s}).rlp (eHomWhiskerRight SSet.{s} i Y')) :
+    WeakEquivalence i := by
   let initialPoint := initial.to (Δ[0] : SSet.{s})
   let : HasLiftingProperty initialPoint (eHomWhiskerRight SSet.{s} i X') :=
-    hi X' inferInstance initialPoint (by infer_instance)
+    hX' initialPoint (by infer_instance)
   let sq : CommSq (initial.to _) initialPoint (eHomWhiskerRight SSet.{s} i X')
       (T.vertex X X' a) := ⟨initialIsInitial.hom_ext _ _⟩
   let r := (T.vertex Y X').symm sq.lift
@@ -174,16 +173,12 @@ theorem weakEquivalence_of_precomp_rlp_monomorphisms (h : T.IsModelCompatible)
     apply (T.vertex X X').injective
     rw [T.vertex_precomp, Equiv.apply_symm_apply]
     exact sq.fac_right
-  let extend : CommSq (i ≫ b) a (terminal.from Y') (terminal.from X') :=
-    ⟨terminalIsTerminal.hom_ext _ _⟩
-  let t := extend.lift
-  have hat : a ≫ t = i ≫ b := extend.fac_left
   have he : i ≫ r ≫ t = i ≫ b := by rw [← Category.assoc, hir, hat]
   let f : Bool → (Y ⟶ Y') := fun k ↦ if k then b else r ≫ t
   let boundaryMap := endpointMap (T.vertex Y Y' ∘ f)
   let pathBase := stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{s}) ≫ T.vertex X Y' (i ≫ b)
   let : HasLiftingProperty endpointInclusion.{s} (eHomWhiskerRight SSet.{s} i Y') :=
-    hi Y' inferInstance endpointInclusion inferInstance
+    hY' endpointInclusion inferInstance
   let homotopy : CommSq boundaryMap endpointInclusion
       (eHomWhiskerRight SSet.{s} i Y') pathBase := ⟨by
     apply endpointPair_hom_ext
@@ -214,6 +209,19 @@ theorem weakEquivalence_of_precomp_rlp_monomorphisms (h : T.IsModelCompatible)
     change ((Q.map r ≫ inv (Q.map a)) ≫ Q.map i) ≫ Q.map b = 𝟙 _ ≫ Q.map b
     rw [Category.assoc, Category.assoc, hab, IsIso.inv_hom_id_assoc, ← Q.map_comp, hrt,
       Category.id_comp]
+
+/-- Testing actual precomposition against simplicial monomorphisms at every
+fibrant target detects weak equivalences. -/
+theorem weakEquivalence_of_precomp_rlp_monomorphisms (h : T.IsModelCompatible)
+    {X Y : C} (i : X ⟶ Y)
+    (hi : ∀ Z : C, IsFibrant Z → (monomorphisms SSet.{s}).rlp
+      (eHomWhiskerRight SSet.{s} i Z)) : WeakEquivalence i := by
+  let a := FibrantObject.HoCat.iResolutionObj X
+  let b := FibrantObject.HoCat.iResolutionObj Y
+  let extend : CommSq (i ≫ b) a (terminal.from (FibrantObject.HoCat.resolutionObj Y))
+      (terminal.from (FibrantObject.HoCat.resolutionObj X)) := ⟨terminalIsTerminal.hom_ext _ _⟩
+  exact T.weakEquivalence_of_precomp_rlp_monomorphisms_of_replacement h i a b extend.lift
+    extend.fac_left (hi _ inferInstance) (hi _ inferInstance)
 
 end SimplicialTensorCotensor
 

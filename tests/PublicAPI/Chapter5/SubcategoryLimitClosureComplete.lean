@@ -1,0 +1,55 @@
+module
+
+import HigherToposTheory
+
+open HigherToposTheory
+open HigherToposTheory.SubcategoryLimitClosureComplete
+
+-- Complete subcategory limit closure (HTT Remarks 5.4.7.12 and 5.4.7.13)
+example : List Lean.Name := [
+  ``SatisfiesSmallProductLimitCriterion,
+  ``satisfiesSmallProductLimitCriterion_of_product,
+  ``isVertexEdgeDetermined_subcomplex,
+  ``isEdgeDeterminedSubcomplex_subcomplex,
+  ``mem_subcomplex_edge_iff_oneSimplex,
+  ``isLimitDiagram_subcomplex_of_detection,
+  ``exists_isLimitDiagram_subcomplex_productCone,
+  ``exists_preserved_smallProduct_subcomplex,
+  ``admitsSmallProducts_subcomplex,
+  ``preservesSmallProducts_subcomplex_ι,
+  ``exists_preserved_pullback_subcomplex,
+  ``admitsPullbacks_subcomplex,
+  ``preservesPullbacks_subcomplex_ι,
+  ``largeCatInfinity_admitsSmallLimitsOfSize,
+  ``HigherToposTheory.SubcategoryLimitClosureComplete.largeCatInfinityHasSmallLimits,
+  ``admitsSmallLimitsOfSize_subcomplex,
+  ``preservesSmallLimitsOfSize_subcomplex_ι,
+  ``isClosedUnderSmallLimitDiagrams_subcomplex,
+  ``colimitSubcategory_admitsSmallLimitsOfSize,
+  ``colimitSubcategory_preservesSmallLimitsOfSize_ι,
+  ``colimitSubcategory_isClosedUnderSmallLimitDiagrams,
+  ``limitSubcategory_admitsSmallLimitsOfSize,
+  ``limitSubcategory_preservesSmallLimitsOfSize_ι,
+  ``limitSubcategory_isClosedUnderSmallLimitDiagrams,
+  ``colimitSubcategory_remark_5_4_7_13,
+  ``limitSubcategory_remark_5_4_7_13,
+  ``largeCatKappaFiltered_eq_colimitSubcategory,
+  ``largeCatKappaFiltered_isClosedUnderSmallLimitDiagrams,
+  ``limitDiagrams_limit_categoricalFibrationTower,
+  ``colimitLimitClosedCatSubcategory,
+  ``limitLimitClosedCatSubcategory,
+  ``accessibleSubcategory,
+  ``accessibleSubcategory_obj_iff_isIndAccessible,
+  ``accessibleSubcategory_hom_iff_isAccessibleFunctor,
+  ``isIndAccessible_arrow,
+  ``accessibleSubcategory_satisfiesArrowObjectCriterion,
+  ``isAccessibleFunctor_arrow_iff_endpoints,
+  ``accessibleSubcategory_satisfiesArrowMorphismCriterion,
+  ``isIndAccessible_pi_of_smallIndex,
+  ``accessibleSubcategory_satisfiesSmallProductLimitCriterion,
+  ``accessibleSubcategory_admitsSmallProducts,
+  ``accessibleSubcategory_preservesSmallProducts_ι,
+  ``accessibleSubcategory_smallLimits_of_homotopyPullback,
+  ``satisfiesSectionLimitHypotheses_to_locallyCocartesianSections,
+  ``colimitSubcategory_locallyCocartesianSections,
+  ``limitSubcategory_locallyCocartesianSections]

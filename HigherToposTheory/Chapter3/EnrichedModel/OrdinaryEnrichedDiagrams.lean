@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter1.EnrichedDiagramFree
 public import HigherToposTheory.Chapter1.DiagramModelMorphismClasses
 public import HigherToposTheory.Chapter1.EnrichedDiagramMorphismClasses
 public import HigherToposTheory.Chapter3.EnrichedModel.UnitCopower
@@ -148,17 +149,6 @@ theorem enrichDiagram_ordinaryDiagram (F : EnrichedFunctorCategory V (Index V C)
   exact (indexHom_enrichDiagram_map V (ordinaryDiagram V F) f).trans
     (eHomEquiv_ordinaryDiagram_map V F f)
 
-omit [HasCoproducts V] [BraidedCategory V] [MonoidalClosed V] in
-private theorem element_postcomp {X Y Z : A} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    eHomEquiv V (f ≫ g) = eHomEquiv V f ≫ eHomWhiskerLeft V X g := by
-  rw [eHomEquiv_comp, eHomWhiskerLeft, tensorHom_def_assoc, unitors_inv_equal,
-    rightUnitor_inv_naturality_assoc]
-
-omit [HasCoproducts V] [BraidedCategory V] [MonoidalClosed V] in
-private theorem element_precomp {X Y Z : A} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    eHomEquiv V (f ≫ g) = eHomEquiv V g ≫ eHomWhiskerRight V f Z := by
-  rw [eHomEquiv_comp, eHomWhiskerRight, tensorHom_def'_assoc, leftUnitor_inv_naturality_assoc]
-
 /-- Enrich an ordinary natural transformation using its original components. -/
 def enrichNatTrans {F G : C ⥤ A} (α : F ⟶ G) : enrichDiagram V F ⟶ enrichDiagram V G :=
   EnrichedFunctorCategory.homOfOrdinaryComponents (fun x ↦ α.app (show C from x))
@@ -168,7 +158,8 @@ def enrichNatTrans {F G : C ⥤ A} (α : F ⟶ G) : enrichDiagram V F ⟶ enrich
       apply enriched_hom_ext V (x := x₀) (y := y₀)
       intro f
       erw [indexHom_enrichDiagram_map_assoc V F f, indexHom_enrichDiagram_map_assoc V G f,
-        ← element_postcomp V, ← element_precomp V, α.naturality]
+        ← eHomEquiv_comp_eHomWhiskerLeft, ← eHomEquiv_comp_eHomWhiskerRight,
+        α.naturality]
       rfl)
 
 @[simp]
@@ -183,8 +174,8 @@ components. -/
   app x := EnrichedFunctorCategory.component α (indexObj V x)
   naturality x y f := by
     apply (eHomEquiv V).injective
-    erw [element_postcomp V ((ordinaryDiagram V F).map f),
-      element_precomp V _ ((ordinaryDiagram V G).map f),
+    erw [eHomEquiv_comp_eHomWhiskerLeft ((ordinaryDiagram V F).map f),
+      eHomEquiv_comp_eHomWhiskerRight _ ((ordinaryDiagram V G).map f),
       eHomEquiv_ordinaryDiagram_map V F f, eHomEquiv_ordinaryDiagram_map V G f]
     erw [Category.assoc, Category.assoc]
     exact congrArg (indexHom V f ≫ ·) (EnrichedFunctorCategory.component_naturality α
@@ -286,7 +277,8 @@ private def counitArrowIso {D E : Type*} [Category* D] [Category* E]
     Arrow.mk (e.functor.map (e.inverse.map f)) ≅ Arrow.mk f :=
   Arrow.isoMk (e.counitIso.app X) (e.counitIso.app Y) (e.counitIso.hom.naturality f).symm
 
-private theorem inverseImage_rlp_iff {D E : Type*} [Category* D] [Category* E]
+/-- Lifting problems against the inverse image of `P` under an equivalence of categories. -/
+theorem inverseImage_rlp_iff {D E : Type*} [Category* D] [Category* E]
     (e : D ≌ E) (P : MorphismProperty E) [P.RespectsIso] {X Y : D} (f : X ⟶ Y) :
     (P.inverseImage e.functor).rlp f ↔ P.rlp (e.functor.map f) := by
   constructor
@@ -298,7 +290,8 @@ private theorem inverseImage_rlp_iff {D E : Type*} [Category* D] [Category* E]
   · intro hf S T g hg
     exact (e.functor.hasLiftingProperty_iff_of_isEquivalence _ _).1 (hf _ hg)
 
-private theorem inverseImage_llp_iff {D E : Type*} [Category* D] [Category* E]
+/-- The dual of `inverseImage_rlp_iff`. -/
+theorem inverseImage_llp_iff {D E : Type*} [Category* D] [Category* E]
     (e : D ≌ E) (P : MorphismProperty E) [P.RespectsIso] {X Y : D} (f : X ⟶ Y) :
     (P.inverseImage e.functor).llp f ↔ P.llp (e.functor.map f) := by
   constructor

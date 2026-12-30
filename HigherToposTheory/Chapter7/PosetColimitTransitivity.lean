@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter7.PosetConeCofinality
 
-import HigherToposTheory.Chapter4.PointwiseKanExtensionTransitivity
 import all HigherToposTheory.Chapter4.FullInclusionKanExtension
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionTransitivity
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves

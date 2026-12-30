@@ -1,0 +1,8 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.exists_actualSliceOppositeCoefficientSection
+#check HigherToposTheory.ToposShape.actualSliceOppositeCoefficientFamily
+#check HigherToposTheory.ToposShape.actualSliceOppositeCoefficientFamily_comp_proj
+#check HigherToposTheory.ToposShape.rightFibrations_actualSliceOppositeCoefficientSections

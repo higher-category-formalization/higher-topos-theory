@@ -201,7 +201,8 @@ theorem preservesColimits_sliceSimplicialTensorParameter (A : Over S) :
   let : PreservesColimitsOfSize.{v, w} (F ⋙ Over.forget S) := preservesColimits_of_natIso e
   exact preservesColimits_of_reflects_of_preserves F (Over.forget S)
 
-private theorem covariantHEquivalences_of_sliceUnderlyingCategoricalEquivalence
+/-- A categorical equivalence of total simplicial sets is a covariant equivalence over the base. -/
+theorem covariantHEquivalences_of_sliceUnderlyingCategoricalEquivalence
     {A B : Over S} (f : A ⟶ B) (hf : SSet.categoricalEquivalences f.left) :
     covariantHEquivalences S f := by
   rw [covariantHEquivalences_iff]

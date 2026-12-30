@@ -84,19 +84,14 @@ end Localization
 
 section Brown
 
-variable {V : Type u} [Category.{v} V] [MonoidalCategory V] [ModelCategory V]
-  (allCofibrant : ∀ X : V, IsCofibrant X)
+variable {V : Type u} [Category.{v} V] [ModelCategory V]
 
-include allCofibrant
-
-omit [MonoidalCategory V] in
-/-- Brown's argument on the whole base, when every object is cofibrant. -/
-theorem weakEquivalence_map_of_preserves_trivialCofibrations (F : V ⥤ V)
+/-- Brown's lemma for a functor that preserves trivial cofibrations in the base. -/
+theorem weakEquivalence_map_between_cofibrants (F : V ⥤ V)
     (hF : ∀ ⦃X Y : V⦄ (f : X ⟶ Y), Cofibration f → WeakEquivalence f →
       WeakEquivalence (F.map f))
-    {X Y : V} (f : X ⟶ Y) [WeakEquivalence f] : WeakEquivalence (F.map f) := by
-  let := allCofibrant X
-  let := allCofibrant Y
+    {X Y : V} [IsCofibrant X] [IsCofibrant Y] (f : X ⟶ Y) [WeakEquivalence f] :
+    WeakEquivalence (F.map f) := by
   let d : CofibrantBrownFactorization f := Classical.arbitrary _
   have hi : WeakEquivalence (F.map d.i) := hF d.i ((cofibration_iff _).mpr d.hi) inferInstance
   have hs : WeakEquivalence (F.map d.s) := hF d.s inferInstance inferInstance
@@ -104,6 +99,21 @@ theorem weakEquivalence_map_of_preserves_trivialCofibrations (F : V ⥤ V)
     (show F.map d.s ≫ F.map d.p = 𝟙 _ by rw [← F.map_comp, d.s_p, F.map_id])
   rw [← d.fac, F.map_comp]
   infer_instance
+
+variable (allCofibrant : ∀ X : V, IsCofibrant X)
+
+include allCofibrant
+
+/-- Brown's argument on the whole base, when every object is cofibrant. -/
+theorem weakEquivalence_map_of_preserves_trivialCofibrations (F : V ⥤ V)
+    (hF : ∀ ⦃X Y : V⦄ (f : X ⟶ Y), Cofibration f → WeakEquivalence f →
+      WeakEquivalence (F.map f))
+    {X Y : V} (f : X ⟶ Y) [WeakEquivalence f] : WeakEquivalence (F.map f) := by
+  let := allCofibrant X
+  let := allCofibrant Y
+  exact weakEquivalence_map_between_cofibrants F hF f
+
+variable [MonoidalCategory V]
 
 /-- Both whiskering functors preserve weak equivalences, hence the localization is monoidal. -/
 theorem weakEquivalences_isMonoidal

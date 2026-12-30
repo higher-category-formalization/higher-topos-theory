@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 Source: https://github.com/TauCetiProject/TauCeti/blob/c7c4564a2d2b8569c6b0b754ab2de02515355909/TauCeti/AlgebraicTopology/SimplicialSet/PiZero.lean#L65-L71
 Changes: specialize the forward map of constπ₀Equiv to two labels in the localization test.
 -/
+import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import HigherToposTheory.Chapter1.SimplicialLocalizedVertices
 
 open CategoryTheory HigherToposTheory SSet Simplicial
@@ -38,12 +39,7 @@ example {X : SSet.{u}} (f : Δ[2] ⟶ X) :
 example : (stdSimplex.δ (0 : Fin 2) : Δ[0] ⟶ (Δ[1] : SSet.{u})) ≠ stdSimplex.δ 1 ∧
     L.map (stdSimplex.δ (0 : Fin 2)) = L.map (stdSimplex.δ 1) := by
   constructor
-  · intro h
-    have q := congrArg (fun f : Δ[0] ⟶ (Δ[1] : SSet.{u}) ↦
-      stdSimplex.obj₀Equiv (SSet.yonedaEquiv f)) h
-    rw [stdSimplex.δ_zero_eq_const, stdSimplex.δ_one_eq_const] at q
-    rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at q
-    exact (by decide : (1 : Fin 2) ≠ 0) q
+  · exact stdSimplex_δ_zero_ne_δ_one
   · have h : IsIso (L.map (stdSimplex.σ (0 : Fin 1))) :=
       Localization.inverts L simplicialGeometricWeakEquivalences _
         (simplicialGeometricWeakEquivalences_stdSimplex _)

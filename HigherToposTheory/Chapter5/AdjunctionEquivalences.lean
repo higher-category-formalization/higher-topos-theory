@@ -3,19 +3,11 @@ module
 public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 
-import HigherToposTheory.Chapter1.GeometricKanComparison
-import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter5.AdjunctionComposition
-import HigherToposTheory.Chapter5.AdjunctionTriangleComponents
 import HigherToposTheory.Chapter5.FactorizationHelpers
-import all HigherToposTheory.Chapter5.AdjunctionUnit
-import all HigherToposTheory.Chapter5.CartesianCorrespondenceMapping
-import all HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import all HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
-import all LeanFormalizations.Quasicategories.EnrichedEquivalence
-import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Adjunctions and equivalences of ∞-categories
@@ -40,6 +32,7 @@ homotopies and equivalences.
   `IsQuasicategoryLeftAdjoint.of_areHomotopic_right`: adjunctions depend on both functors only up to
   homotopy.
 - `isQuasicategoryLeftAdjoint_of_areHomotopic_id`: an equivalence is left adjoint to its inverse.
+  `isQuasicategoryLeftAdjoint_of_iso` is the case of an isomorphism.
 - `IsQuasicategoryLeftAdjoint.of_categoricalEquivalences`: transport of an adjunction along
   equivalences of the two ∞-categories, if the functors correspond up to homotopy.
 - `IsQuasicategoryLeftAdjoint.nonempty_adjunction`: the adjunction of homotopy categories.
@@ -290,6 +283,11 @@ theorem isQuasicategoryLeftAdjoint_of_areHomotopic_id (h₁ : AreHomotopic (f �
   have := hη x
   change IsIso ((mapHomotopyCategory f).map (ho (atVertex η x)))
   infer_instance
+
+/-- An isomorphism of ∞-categories is left adjoint to its inverse. -/
+theorem isQuasicategoryLeftAdjoint_of_iso {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
+    (e : C ≅ D) : IsQuasicategoryLeftAdjoint e.hom e.inv :=
+  isQuasicategoryLeftAdjoint_of_areHomotopic_id (e.hom_inv_id ▸ .refl _) (e.inv_hom_id ▸ .refl _)
 
 /-- **Transport of adjunctions along equivalences.** Let `f : C ⟶ D` be left adjoint to `g`, and let
 `a : C' ⟶ C` and `b : D' ⟶ D` be equivalences of ∞-categories. Let `f' : C' ⟶ D'` and `g' : D' ⟶ C'`

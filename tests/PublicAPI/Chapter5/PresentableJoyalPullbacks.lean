@@ -1,0 +1,42 @@
+module
+
+import HigherToposTheory
+
+-- HTT Proposition 5.5.3.12: presentability under Joyal homotopy pullbacks (Hub #3053 corrected)
+example : List Lean.Name :=
+  [ ``HigherToposTheory.hasSmallKappaFilteredColimits_of_admitsSmallColimits,
+    ``HigherToposTheory.isAccessibleFunctor_of_preservesSmallColimits,
+    ``HigherToposTheory.isAccessibleFunctorInAmbient_of_preservesSmallColimits,
+    ``HigherToposTheory.AccessibleFunctorsDefinition.isAccessibleFunctor_of_preservesSmallColimits,
+    ``HigherToposTheory.IsAccessibleFunctor.isAccessibleFunctorInAmbient,
+    ``HigherToposTheory.isAccessibleFunctor_iff_isAccessibleFunctorInAmbient,
+    ``HigherToposTheory.accessibleJoyalPullbackStatement_iff_literal,
+    ``HigherToposTheory.accessibleJoyalPullbackStatement_inAmbient,
+    ``HigherToposTheory.literalAccessibleJoyalPullbackStatement,
+    ``HigherToposTheory.categoricalFibrations_uliftFunctor_map,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.uliftFunctor_map,
+    ``HigherToposTheory.isSmallKappaContinuous_uliftFunctor_map_iff,
+    ``HigherToposTheory.isAccessibleFunctor_uliftFunctor_map_iff,
+    ``HigherToposTheory.accessibleJoyalPullbackStatement,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.isColimitDiagram_iff_of_preservesSmallColimits,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.admitsSmallColimits,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.preservesSmallColimits_iff,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.preservesSmallColimits_projections,
+    ``HigherToposTheory.PresentableJoyalPullbackStatement,
+    ``HigherToposTheory.LiteralPresentableJoyalPullbackStatement,
+    ``HigherToposTheory.presentableJoyalPullbackStatement_iff_literal,
+    ``HigherToposTheory.presentableJoyalPullbackStatement_of_accessible,
+    ``HigherToposTheory.literalPresentableJoyalPullbackStatement_of_literalAccessible,
+    ``HigherToposTheory.presentableJoyalPullbackStatement,
+    ``HigherToposTheory.literalPresentableJoyalPullbackStatement,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.presentable,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.indPresentable,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.isPresentableQuasicategory,
+    ``HigherToposTheory.IsJoyalHomotopyCartesian.isIndAccessible_and_admitsSmallColimits,
+    ``HigherToposTheory.IsJoyalHomotopyPullback.presentable,
+    ``HigherToposTheory.quasicategory_of_isPullback_categoricalFibration,
+    ``HigherToposTheory.admitsSmallColimits_of_isPullback_categoricalFibration,
+    ``HigherToposTheory.preservesSmallColimits_iff_of_isPullback_categoricalFibration,
+    ``HigherToposTheory.preservesSmallColimits_projections_of_isPullback_categoricalFibration,
+    ``HigherToposTheory.isPresentableQuasicategory_of_isPullback_categoricalFibration,
+    ``HigherToposTheory.isIndAccessible_and_admitsSmallColimits_of_isPullback_categoricalFibration ]

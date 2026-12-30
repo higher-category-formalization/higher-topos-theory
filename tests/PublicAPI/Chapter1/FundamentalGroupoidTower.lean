@@ -1,0 +1,42 @@
+module
+
+import HigherToposTheory
+
+-- The umbrella import alone must expose the fundamental groupoid tower API (HTT Example 1.1.1.4).
+example : List Lean.Name := [
+  ``HigherToposTheory.FundamentalGroupoidTower.LevelData,
+  ``HigherToposTheory.FundamentalGroupoidTower.CellLevel,
+  ``HigherToposTheory.FundamentalGroupoidTower.Boundary,
+  ``HigherToposTheory.FundamentalGroupoidTower.CellSpace,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellSpace_zero,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellSpace_succ,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellSpace_one,
+  ``HigherToposTheory.FundamentalGroupoidTower.joined_iff_nonempty_nextCell,
+  ``HigherToposTheory.FundamentalGroupoidTower.TruncatedCell,
+  ``HigherToposTheory.FundamentalGroupoidTower.CellGroupoid,
+  ``HigherToposTheory.FundamentalGroupoidTower.truncatedCell_zero,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellGroupoid_zero,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellGroupoid_one,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellComp,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellId,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellInv,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellComp_inv_right,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellComp_inv_left,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellComp_assoc,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellComp_id_left,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellComp_id_right,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellGroupoid_isIso,
+  ``HigherToposTheory.FundamentalGroupoidTower.cellGroupoidIsomorphismClassesEquiv,
+  ``HigherToposTheory.FundamentalGroupoidTower.singularInfinityGroupoid,
+  ``HigherToposTheory.FundamentalGroupoidTower.singularInfinityGroupoid_kanComplex,
+  ``HigherToposTheory.FundamentalGroupoidTower.singularInfinityGroupoid_quasicategory_and_groupoid,
+  ``HigherToposTheory.FundamentalGroupoidTower.singularInfinityGroupoid_piZeroEquiv,
+  ``HigherToposTheory.FundamentalGroupoidTower.singularVertex,
+  ``HigherToposTheory.FundamentalGroupoidTower.vertexOfSingular,
+  ``HigherToposTheory.FundamentalGroupoidTower.pathOfSingularEdge,
+  ``HigherToposTheory.FundamentalGroupoidTower.singularEdgeOfPath,
+  ``HigherToposTheory.FundamentalGroupoidTower.homMk_singularEdgeOfPath_eq_of_homotopy,
+  ``HigherToposTheory.FundamentalGroupoidTower.fundamentalGroupoidToSingularHomotopyCategory,
+  ``HigherToposTheory.FundamentalGroupoidTower.pathOfSingularEdge_comp,
+  ``HigherToposTheory.FundamentalGroupoidTower.singularHomotopyCategoryToFundamentalGroupoid,
+  ``HigherToposTheory.FundamentalGroupoidTower.singularHomotopyCategoryIsoFundamentalGroupoid]

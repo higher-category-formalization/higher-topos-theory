@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.Presheaves
 public import HigherToposTheory.Chapter5.TruncatedMorphisms
 public import HigherToposTheory.Chapter3.PointedSpacesClassifier
 
+import HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter2.LowKanTruncation
 import all HigherToposTheory.Chapter5.TruncatedObjects
 import all HigherToposTheory.Chapter5.TruncatedMorphisms
@@ -74,32 +75,24 @@ def ofSieve {C : SSet.{u}} (S : InfinitySieve C) : (presheaves C) _⦋0⦌ :=
       L.map (stdSimplex.opIso.{u} ⦋1⦌).hom ≫ (uliftStdIso.{u, u + 1} ⦋1⦌).hom ≫
       subterminalInterval)
 
-private def spaceEdgeMap {X Y : KanCat.{u}}
-    (e : SSet.Edge (spaces.ofKan X) (spaces.ofKan Y)) : X.obj ⟶ Y.obj := by
-  let r := (rightMappingSpaceIso (spaces.ofKan X) (spaces.ofKan Y)).inv ≫
-    (spacesInternalHomToRightMapping_homotopyInverse X Y).choose
-  let t := (r.app (op ⦋0⦌)
-    ((LeanFormalizations.Quasicategories.rightMappingSpaceVertexEquiv _ _).symm e)).down
-  exact CartesianMonoidalCategory.lift (𝟙 X.obj) (stdSimplex.isTerminalObj₀.from _) ≫
-    uncurry (SSet.yonedaEquiv.symm t : (Δ[0] : SSet.{u}) ⟶ (ihom X.obj).obj Y.obj)
-
-private def originalSpaceEdgeMap {x y : spaces.{u} _⦋0⦌} (e : SSet.Edge x y) :
-    (spaces.vertexEquiv x).obj ⟶ (spaces.vertexEquiv y).obj :=
-  spaceEdgeMap ⟨e.edge, e.src_eq.trans (spaces.ofKan_vertexEquiv x).symm,
-    e.tgt_eq.trans (spaces.ofKan_vertexEquiv y).symm⟩
-
 private abbrev nonemptySpaceObject (x : spaces.{u}.HomotopyCategory) : Prop :=
   Nonempty ((spaces.vertexEquiv (SSet.HomotopyCategory.objEquiv x)).obj _⦋0⦌)
 
+-- Propagates inhabitedness via `spacesπ₀.map f` (following `@Yonoha` in
+-- https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3087#issuecomment-7946875951).
 private theorem spaceNonempty_of_hom {x y : spaces.{u}.HomotopyCategory} (f : x ⟶ y) :
     nonemptySpaceObject x → nonemptySpaceObject y := by
-  induction f using SSet.HomotopyCategory.hom_rec with
-  | homMk e => exact Nonempty.map ((originalSpaceEdgeMap e).app (op ⦋0⦌))
-  | comp _ _ hf hg => exact hg.comp hf
+  intro hx
+  have hObj (t : spaces.{u}.HomotopyCategory) :
+      spacesπ₀.obj t = π₀ (spaces.vertexEquiv (SSet.HomotopyCategory.objEquiv t)).obj :=
+    SSet.HomotopyCategory.rec spacesπ₀_obj t
+  have hx' : Nonempty (spacesπ₀.obj x) :=
+    (hObj x).symm ▸ (π₀.nonempty_iff _).mpr hx
+  exact (π₀.nonempty_iff _).mp (hObj y ▸ hx'.map (spacesπ₀.map f))
 
 private theorem spaceNonempty_of_edge {x y : spaces.{u} _⦋0⦌} (f : SSet.Edge x y) :
     Nonempty ((spaces.vertexEquiv x).obj _⦋0⦌) → Nonempty ((spaces.vertexEquiv y).obj _⦋0⦌) :=
-  Nonempty.map ((originalSpaceEdgeMap f).app (op ⦋0⦌))
+  spaceNonempty_of_hom (SSet.HomotopyCategory.homMk f)
 
 private def liftedOppositeEdge {C : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ C) :
     (Δ[1] : SSet.{u + 1}) ⟶ L.obj C.op :=

@@ -36,13 +36,13 @@ simplicial categories, because the adjoint of `u : S ⟶ N(C)` is C[u] followed 
 ## Scope
 
 The nerve statements are proved at the common-universe scope: objects and hom simplices or
-points lie in one universe u, the only case in which the Book's adjunction counits exist.
+points lie in one universe u, the only case in which the adjunction counits exist.
 `coherentRealizationAdjunction` and `topologicalCoherentRealizationAdjunction` keep objects and
 hom simplices or points of C[S] in the universe of S, so the statements are made for
-`SmallSimplicialCategory.{u}` and `TopologicalCategory.{u, u}`. Categories whose objects lie in
-a larger universe than their homs would need a mixed-universe counit comparison, which is not
-formalized. The counit theorems rest on Proposition 2.2.4.1, which the Book proves by a route
-that is not HTT's (see `HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence`).
+`SmallSimplicialCategory.{u}` and `TopologicalCategory.{u, u}`. For categories whose objects lie
+in another universe than their homs see `HigherToposTheory.Chapter4.MixedNerveInvariance`, which
+uses the statements below. The counit theorems rest on Proposition 2.2.4.1, which the Book proves
+by a route that is not HTT's (see `HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence`).
 
 The coherent nerve statements assume Kan hom objects. This is the scope at which HTT compares
 the models through N: Theorem 2.2.0.1 assumes fibrant simplicial categories, those with Kan hom

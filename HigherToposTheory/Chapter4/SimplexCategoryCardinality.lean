@@ -55,18 +55,18 @@ private theorem hasCardinalLT_arrow_of_countable_homs {C : Type u} [Category.{v}
     (hasCardinalLT_sigma_of_countable (fun p : C × C ↦ p.1 ⟶ p.2) hκ
       (hasCardinalLT_prod hκ.le hC hC))
 
-/-- The total simplices of the ordinary nerve of a `κ`-small category with
-countable hom sets are `κ`-small for every uncountable `κ`. -/
-theorem hasCardinalLT_simplices_nerve_of_countable_homs {C : Type u} [Category.{v} C]
-    [∀ a b : C, Countable (a ⟶ b)] {κ : Cardinal.{w}} (hκ : ℵ₀ < κ)
-    (hC : HasCardinalLT C κ) : HasCardinalLT (nerve C).S κ := by
+/-- For an uncountable `κ`, the nerve of a category with fewer than `κ` arrows has fewer than `κ`
+simplices. -/
+theorem hasCardinalLT_simplices_nerve_of_arrow {C : Type u} [Category.{v} C] {κ : Cardinal.{w}}
+    (hκ : ℵ₀ < κ) (hC : HasCardinalLT (Arrow C) κ) : HasCardinalLT (nerve C).S κ := by
   let encode (s : (nerve C).S) : List C × List (Arrow C) :=
     let chain : ComposableArrows C s.dim := s.simplex
     (List.ofFn chain.obj, List.ofFn (fun i : Fin s.dim ↦
       Arrow.mk (chain.map' i (i + 1) (hjn := Nat.succ_le_of_lt i.isLt))))
-  refine (hasCardinalLT_prod hκ.le (hasCardinalLT_list hκ hC)
-    (hasCardinalLT_list hκ (hasCardinalLT_arrow_of_countable_homs hκ hC))).of_injective
-    encode ?_
+  have hObjects : HasCardinalLT C κ :=
+    hC.of_injective (fun x ↦ Arrow.mk (𝟙 x)) fun _ _ h ↦ congrArg (fun a : Arrow C ↦ a.left) h
+  refine (hasCardinalLT_prod hκ.le (hasCardinalLT_list hκ hObjects)
+    (hasCardinalLT_list hκ hC)).of_injective encode ?_
   intro s t h
   obtain ⟨n, F, rfl⟩ := s.mk_surjective
   obtain ⟨m, G, rfl⟩ := t.mk_surjective
@@ -79,6 +79,13 @@ theorem hasCardinalLT_simplices_nerve_of_countable_homs {C : Type u} [Category.{
   have hArrow := congrFun (List.ofFn_injective (congrArg Prod.snd h)) (⟨i, hi⟩ : Fin n)
   obtain ⟨_, _, he⟩ := (Arrow.mk_eq_mk_iff _ _).1 hArrow
   exact he
+
+/-- The total simplices of the ordinary nerve of a `κ`-small category with
+countable hom sets are `κ`-small for every uncountable `κ`. -/
+theorem hasCardinalLT_simplices_nerve_of_countable_homs {C : Type u} [Category.{v} C]
+    [∀ a b : C, Countable (a ⟶ b)] {κ : Cardinal.{w}} (hκ : ℵ₀ < κ)
+    (hC : HasCardinalLT C κ) : HasCardinalLT (nerve C).S κ :=
+  hasCardinalLT_simplices_nerve_of_arrow hκ (hasCardinalLT_arrow_of_countable_homs hκ hC)
 
 namespace CategoryOfSimplices
 

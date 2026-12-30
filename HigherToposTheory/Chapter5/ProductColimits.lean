@@ -3,7 +3,6 @@ module
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter5.Filtered
 public import Mathlib.CategoryTheory.Limits.Shapes.Products
-import all HigherToposTheory.Chapter2.InfinityColimits
 
 /-!
 # Colimits in products of simplicial sets

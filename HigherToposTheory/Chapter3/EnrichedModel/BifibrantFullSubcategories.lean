@@ -114,6 +114,27 @@ def bifibrantFullSubcategoryIsoOfLocalizedIso (M : EnrichedModelTensors V A)
     exact classPoint_eq_of_localized_map_eq V M _ _ (by
       rw [Functor.map_comp, hf, hg, e.inv_hom_id, (Q[A]).map_id])
 
+/-- A weak equivalence of `A` between objects of the bifibrant part gives an isomorphism in the
+actual localized enrichment, with the class of the original morphism as its forward map. -/
+theorem isIso_localizedBifibrantHom (M : EnrichedModelTensors V A) [IsCofibrant (𝟙_ V)]
+    {P : ObjectProperty A} {X Y : (bifibrantPart P).FullSubcategory} (f : X.obj ⟶ Y.obj)
+    (hf : weakEquivalences A f) :
+    IsIso (ForgetEnrichment.homOf H (Functor.LaxMonoidal.ε L ≫ (L).map (eHomEquiv V (C := A) f)) :
+      localizedBifibrantObject V P X ⟶ localizedBifibrantObject V P Y) := by
+  let : IsCofibrant Y.obj := Y.property.2.1
+  let : IsFibrant X.obj := X.property.2.2
+  have : IsIso ((Q[A]).map f) := Localization.inverts _ _ f hf
+  obtain ⟨g, hg⟩ := map_surjective_of_isLocalization (Q[A]) Y.obj X.obj (inv ((Q[A]).map f))
+  refine ⟨classPoint V g, ?_, ?_⟩
+  · change classPoint V f ≫ classPoint V g = _
+    rw [← classPoint_comp, ← classPoint_id]
+    exact classPoint_eq_of_localized_map_eq V M _ _ (by
+      rw [Functor.map_comp, hg, IsIso.hom_inv_id, (Q[A]).map_id])
+  · change classPoint V g ≫ classPoint V f = _
+    rw [← classPoint_comp, ← classPoint_id]
+    exact classPoint_eq_of_localized_map_eq V M _ _ (by
+      rw [Functor.map_comp, hg, IsIso.inv_hom_id, (Q[A]).map_id])
+
 /-- Equivalent nested full subcategories give a weak equivalence on
 their actual fibrant-cofibrant enriched subcategories. The two internal
 replacement legs are those given by the empty collections in the

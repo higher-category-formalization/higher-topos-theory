@@ -1,0 +1,20 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.isLocalizationMorphism_leftAdjoint,
+  ``HigherToposTheory.isLocalizationMorphism_rightAdjoint_of_isFullyFaithful,
+  ``HigherToposTheory.GeometricMorphism.isPostnikovTower_comp_inverseImage,
+  ``HigherToposTheory.GeometricMorphism.isPostnikovPretower_restrict_comp_pushforward,
+  ``HigherToposTheory.GeometricMorphism.categoricalEquivalences_of_hasConvergentPostnikovTowers_of_essSurj,
+  ``HigherToposTheory.GeometricMorphism.categoricalEquivalences_of_hasConvergentPostnikovTowers,
+  ``HigherToposTheory.GeometricMorphism.categoricalEquivalences_of_hasConvergentPostnikovTowers_of_hasGerbeDelooping,
+  ``HigherToposTheory.GeometricMorphism.categoricalEquivalences_of_isLocallyOfHomotopyDimensionLE_of_essSurj,
+  ``HigherToposTheory.GeometricMorphism.categoricalEquivalences_of_isLocallyOfHomotopyDimensionLE,
+  ``HigherToposTheory.GeometricMorphism.categoricalEquivalences_of_isLocallyOfHomotopyDimensionLE_of_hasGerbeDelooping,
+  ``HigherToposTheory.GeometricMorphism.categoricalEquivalences_inverseImage_iff_pushforward,
+  ``HigherToposTheory.GeometricMorphism.categoricalEquivalences_truncatedObjectsMap_inverseImage,
+  ``HigherToposTheory.GeometricMorphism.isFullyFaithful_inverseImage_of_forall_truncatedObjectsMap,
+  ``HigherToposTheory.GeometricMorphism.categoricalEquivalences_iff_forall_truncatedObjectsMap_of_isLocallyOfHomotopyDimensionLE,
+  ``HigherToposTheory.GeometricMorphism.categoricalEquivalences_pushforward_iff_forall_truncatedObjectsMap_of_isLocallyOfHomotopyDimensionLE]

@@ -1,0 +1,27 @@
+/-
+Copyright (c) 2026 The Higher Category Formalization Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.isAccessibleFunctor_iff_isIndAccessible,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.kappaContinuousFunctors,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.functionSpaceVertexEquiv_mem_kappaContinuousFunctors,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.kappaContinuousFunctors_eq_functorsPreservingColimits,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.kappaContinuousFunctors_eq_functorsPreservingColimits_smallFilteredShapes,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.exists_categoricalEquivalence_indObjects_kappaCompact,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.isFreeKappaFilteredCocompletion_kappaCompact_ι,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.isFreeCocompletion_smallFilteredShapes_kappaCompact_ι,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.categoricalEquivalences_kappaContinuous_restrict_kappaCompact,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.extensionSpace_kappaCompact_contractibleKan,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.exists_kappaContinuous_extension_from_kappaCompact,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.areHomotopic_of_areHomotopic_restrict_kappaCompact_of_isIndKappaAccessible,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.exists_common_isIndKappaAccessible_and_continuity,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.exists_compact_image_bound_of_isIndKappaAccessible,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.maps_kappaCompact_of_isIndKappaAccessible_of_hasSharpCardinalBound,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.exists_sharpThreshold_smallData_of_isIndAccessible,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.exists_smallDataCardinal_of_isIndAccessible,
+  ``HigherToposTheory.LiteralAccessibleFunctorDetermination.literal_accessibleFunctor_smallData_and_determination]

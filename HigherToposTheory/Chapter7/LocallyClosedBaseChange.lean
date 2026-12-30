@@ -312,6 +312,18 @@ variable {X Y Z W : Type u} [TopologicalSpace X] [TopologicalSpace Y] [Topologic
   [TopologicalSpace W] [T2Space X] [T2Space Y] [LocallyCompactSpace X] [LocallyCompactSpace Y]
   [Small.{v} X] [Small.{v} Y] {p : C(X, Y)}
 
+/-- The base change `p'` of a proper map `p` along an embedding `i` is proper. -/
+private theorem isProperMap_of_isEmbedding {X Y Z W : Type u} [TopologicalSpace X]
+    [TopologicalSpace Y] [TopologicalSpace Z] [TopologicalSpace W] {p : C(X, Y)} {i : C(Z, Y)}
+    {p' : C(W, Z)} {i' : C(W, X)} (hp : IsProperMap p) (hi : IsEmbedding i) (hi' : IsEmbedding i')
+    (h : ∀ w, p (i' w) = i (p' w)) (hr : Set.range i' = p ⁻¹' Set.range i) : IsProperMap p' := by
+  convert (hi.toHomeomorph.symm.isProperMap.comp (hp.restrictPreimage (Set.range i))).comp
+    ((Homeomorph.setCongr hr).isProperMap.comp hi'.toHomeomorph.isProperMap) using 1
+  ext w
+  apply hi.toHomeomorph.injective
+  simp only [Function.comp_apply, Homeomorph.apply_symm_apply]
+  exact Subtype.ext (h w).symm
+
 /-- **Proper base change along a locally closed embedding**
 ([HTT Corollary 7.3.1.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=774) for locally
 closed embeddings, with more general coefficients). Let
@@ -320,29 +332,36 @@ closed embeddings, with more general coefficients). Let
   |p'       |p
   Z --i-->  Y
 ```
-be a commutative square of locally compact Hausdorff spaces such that `W` maps onto the fibre
-product, with `p` and `p'` proper and with embeddings `i` and `i'`. Suppose that the image of `i` is
-locally closed. Then the square of direct images
+be a commutative square of topological spaces such that `W` maps onto the fibre product, where `X`
+and `Y` are locally compact Hausdorff spaces, `p` is proper, and `i` and `i'` are embeddings.
+Suppose that the image of `i` is locally closed. Then the square of direct images
 ```
   Shv(W; C) --i'_*--> Shv(X; C)
      |p'_*               |p_*
   Shv(Z; C) --i_*-->  Shv(Y; C)
 ```
 is left adjointable: the canonical map `i^* p_* ⟶ p'_* i'^*`, the mate of `p_* i'_* = i_* p'_*`, is
-an equivalence. -/
-theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed [T2Space Z] [T2Space W]
-    [LocallyCompactSpace Z] [LocallyCompactSpace W] [Small.{v} Z] [Small.{v} W] {i : C(Z, Y)}
-    {p' : C(W, Z)} {i' : C(W, X)} {C : SSet.{u}} [C.Quasicategory]
-    (hC : HasLeftExactFilteredColimits.{u, v} C) (hLim : AdmitsSmallLimits.{u, v} C)
-    (hp : IsProperMap p) (hp' : IsProperMap p') (hi : IsEmbedding i) (hi' : IsEmbedding i')
-    (hl : IsLocallyClosed (Set.range i)) (h : ∀ w, p (i' w) = i (p' w))
+an equivalence. The usual conditions on `Z`, `W` and `p'` follow from the others:
+`Z` and `W` are locally compact Hausdorff spaces, and `p'` is proper. -/
+theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed {i : C(Z, Y)} {p' : C(W, Z)}
+    {i' : C(W, X)} {C : SSet.{u}} [C.Quasicategory] (hC : HasLeftExactFilteredColimits.{u, v} C)
+    (hLim : AdmitsSmallLimits.{u, v} C) (hp : IsProperMap p) (hi : IsEmbedding i)
+    (hi' : IsEmbedding i') (hl : IsLocallyClosed (Set.range i)) (h : ∀ w, p (i' w) = i (p' w))
     (hW : ∀ x z, p x = i z → ∃ w, i' w = x ∧ p' w = z) :
     IsLeftAdjointableSquare (strictSquareIso (sheafDirectImage_square C h)) := by
-  have hl' : IsLocallyClosed (Set.range i') := by
-    convert hl.preimage p.continuous using 1
-    ext x
-    exact ⟨fun ⟨w, hw⟩ ↦ ⟨p' w, hw ▸ (h w).symm⟩,
+  have hr : Set.range i' = p ⁻¹' Set.range i := Set.ext fun x ↦
+    ⟨fun ⟨w, hw⟩ ↦ ⟨p' w, hw ▸ (h w).symm⟩,
       fun ⟨z, hz⟩ ↦ (hW x z hz.symm).imp fun _ hw ↦ hw.1⟩
+  have hl' : IsLocallyClosed (Set.range i') := hr ▸ hl.preimage p.continuous
+  have hp' := isProperMap_of_isEmbedding hp hi hi' h hr
+  have := hi.t2Space
+  have := hi'.t2Space
+  have := hl.locallyCompactSpace
+  have := hl'.locallyCompactSpace
+  have := hi.toHomeomorph.symm.locallyCompactSpace_iff.1 ‹_›
+  have := hi'.toHomeomorph.symm.locallyCompactSpace_iff.1 ‹_›
+  have : Small.{v} Z := small_of_injective hi.injective
+  have : Small.{v} W := small_of_injective hi'.injective
   exact isLeftAdjointableSquare_of_areHomotopic
     (sheafInverseImage_isLeftAdjoint_of_isLocallyClosed hC hLim hi hl)
     (sheafInverseImage_isLeftAdjoint_of_isLocallyClosed hC hLim hi' hl')
@@ -361,21 +380,17 @@ theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed_subset {C : SSet.
       (sheafDirectImage_square (p := p) (i := ⟨((↑) : T → Y), continuous_subtype_val⟩)
         (p' := p.restrictPreimage T) (i' := ⟨((↑) : p ⁻¹' T → X), continuous_subtype_val⟩) C
         fun _ ↦ rfl)) :=
-  have := hT.locallyCompactSpace
-  have := (hT.preimage p.continuous).locallyCompactSpace
   isLeftAdjointableSquare_sheafDirectImage_locallyClosed
     (i := ⟨((↑) : T → Y), continuous_subtype_val⟩) (p' := p.restrictPreimage T)
-    (i' := ⟨((↑) : p ⁻¹' T → X), continuous_subtype_val⟩) hC hLim hp
-    (IsProperMap.restrictPreimage hp T) .subtypeVal .subtypeVal
+    (i' := ⟨((↑) : p ⁻¹' T → X), continuous_subtype_val⟩) hC hLim hp .subtypeVal .subtypeVal
     (by simpa only [ContinuousMap.coe_mk, Subtype.range_coe] using hT) (fun _ ↦ rfl) fun x z h ↦
       ⟨⟨x, show p x ∈ T from (show p x = z from h) ▸ z.2⟩, rfl, Subtype.ext h⟩
 
 omit [Small.{v} X] [Small.{v} Y] in
 /-- **Proper base change along a locally closed embedding, for sheaves of spaces.** As elsewhere in
 the Book, `Shv(X)` is formed on the copy of `X` in the next universe. -/
-theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed_spaces [T2Space Z] [T2Space W]
-    [LocallyCompactSpace Z] [LocallyCompactSpace W] {i : C(Z, Y)} {p' : C(W, Z)} {i' : C(W, X)}
-    (hp : IsProperMap p) (hp' : IsProperMap p') (hi : IsEmbedding i) (hi' : IsEmbedding i')
+theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed_spaces {i : C(Z, Y)} {p' : C(W, Z)}
+    {i' : C(W, X)} (hp : IsProperMap p) (hi : IsEmbedding i) (hi' : IsEmbedding i')
     (hl : IsLocallyClosed (Set.range i)) (h : ∀ w, p (i' w) = i (p' w))
     (hW : ∀ x z, p x = i z → ∃ w, i' w = x ∧ p' w = z) :
     IsLeftAdjointableSquare (strictSquareIso (sheafDirectImage_square
@@ -384,8 +399,7 @@ theorem isLeftAdjointableSquare_sheafDirectImage_locallyClosed_spaces [T2Space Z
       spaces.{u} fun w ↦ congrArg ULift.up (h w.down))) :=
   isLeftAdjointableSquare_sheafDirectImage_locallyClosed
     hasLeftExactFilteredColimits_spaces admitsSmallLimits_spaces
-    (isProperMap_uliftContinuousMap hp) (isProperMap_uliftContinuousMap hp') hi.uliftMap
-    hi'.uliftMap (by
+    (isProperMap_uliftContinuousMap hp) hi.uliftMap hi'.uliftMap (by
       convert hl.preimage continuous_uliftDown using 1
       ext y
       exact ⟨fun ⟨z, hz⟩ ↦ ⟨z.down, congrArg ULift.down hz⟩, fun ⟨z, hz⟩ ↦ ⟨⟨z⟩, ULift.ext hz⟩⟩)

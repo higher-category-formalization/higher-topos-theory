@@ -2,6 +2,7 @@ module
 
 import all Examples.ColimitTransformations
 import all Examples.QuasicategoryAdjunction
+import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
 import LeanFormalizations.Quasicategories.KappaLeftExactFinalVertices
 
@@ -25,13 +26,6 @@ universe u
 namespace HigherToposTheory.Examples
 
 noncomputable section
-
-/-- The identity edge of `x`, read as a map `Δ¹ ⟶ C`, is constant at `x`. -/
-private theorem yonedaEquiv_symm_id_edge {C : SSet.{u}} (x : C _⦋0⦌) :
-    SSet.yonedaEquiv.symm (SSet.Edge.id x).edge = (SSet.const x : (Δ[1] : SSet.{u}) ⟶ C) := by
-  apply SSet.yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply, SSet.Edge.id_edge, ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)),
-    stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]
 
 /-- The square `(i, j) ↦ g(j)` over an edge `g` of a quasicategory is a pullback square: its
 transpose is the degenerate edge of `Fun(Δ¹, C)` at `g`. -/

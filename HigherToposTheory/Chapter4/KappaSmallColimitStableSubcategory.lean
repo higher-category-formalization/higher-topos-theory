@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter4.CoequalizerColimitDecomposition
 public import HigherToposTheory.Chapter4.FullKappaSmallColimits
-import all HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.CoproductColimits
 import all HigherToposTheory.Chapter4.FiniteColimits
 import all HigherToposTheory.Chapter4.PushoutPasting
 import all HigherToposTheory.Chapter4.StrongRetractionColimit

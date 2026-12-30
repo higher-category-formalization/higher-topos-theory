@@ -1,0 +1,27 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.areHomotopic_diagonal_comp_rightAdjoint_id,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.areHomotopic_diagonal_comp_limit_id,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.isCategoricalEquivalence_diagonal_comp_limit,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.exists_strictLeftSquare,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.areHomotopic_rightSquare,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.exists_filteredBaseChangeRectangle,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.preservesColimitsOfShape_of_isProper_of_isPullbackSquare_rightSquare,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.isFiltered_stdSimplex_zero,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.exists_cartesianFilteredBaseChangeRectangle_point,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.exists_cofinal_finset_of_directed,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.exists_cofinal_nerve_finset,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.isFiltered_ulift_nerve_finset,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.isQuasicategoryLeftAdjoint_diagonalFunctor_evalAtEmpty,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.areHomotopic_limitGeometricMorphism_evalAtEmpty,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.isKappaContinuous_of_isProper_of_finsetRightPullback,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.isFiltered_stdSimplex_one,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.isQuasicategoryLeftAdjoint_evalAtOne_diagonalFunctor,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.sierpinskiOpenInclusion,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.preservesSmallColimits_sierpinskiOpenInclusion,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.isKappaContinuousOfSize_sierpinskiOpenInclusion,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.not_isProperGeometricMorphism_sierpinskiOpenInclusion,
+  ``HigherToposTheory.FilteredDiagonalBaseChangeComplete.exists_preservesSmallColimits_not_isProperGeometricMorphism]

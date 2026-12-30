@@ -24,6 +24,8 @@ functions from the path components of `X` to `A`.
   of `C` is needed.
 - `spacesHom` and `spacesEdgeOfHom`: the two directions of the bijection between the edges of
   `spaces` from `X` to `Y` and the maps of Kan complexes `X ⟶ Y`.
+- `exists_edge_spacesHom_comp`: the maps underlying the sides of a triangle of `spaces` commute up
+  to an edge in the space of maps. Hence they commute on path components (`mapπ₀_spacesHom_comp`).
 - `spacesπ₀`: path components, as a functor from the homotopy category of `spaces` to types. On the
   class of an edge it is the function induced by `spacesHom` (`spacesπ₀_map_homMk`).
 - `bijective_spacesπ₀_map`: this functor is bijective on morphisms with discrete target.
@@ -217,27 +219,32 @@ private theorem mapπ₀_eq_of_edge {X Y : KanCat.{u}} {f g : X ⟶ Y} (w : (X �
   · rw [← SSet.δ_naturality_apply, ← ev_app g v]
     exact congrArg (e.app (op ⦋0⦌)) (Prod.ext (SSet.δ_comp_σ_self_apply (i := (0 : Fin 1)) v) h₀)
 
-/-- The maps of Kan complexes assigned to two comparable paths agree on path components. -/
-private theorem mapπ₀_thickeningFunctorHom_eq {I : Type u} [LinearOrder I]
+/-- Two maps of Kan complexes are joined by an edge in the mapping space, from `f` to `g`. -/
+private def JoinedByEdge {X Y : KanCat.{u}} (f g : X ⟶ Y) : Prop :=
+  ∃ w : (X ⟶[SSet.{u}] Y) _⦋1⦌,
+    (X ⟶[SSet.{u}] Y).δ 1 w = (eHomEquiv SSet.{u} f).app (op ⦋0⦌) PUnit.unit ∧
+      (X ⟶[SSet.{u}] Y).δ 0 w = (eHomEquiv SSet.{u} g).app (op ⦋0⦌) PUnit.unit
+
+/-- The maps of Kan complexes assigned to two comparable paths are joined by an edge. -/
+private theorem joinedByEdge_thickeningFunctorHom {I : Type u} [LinearOrder I]
     (F : EnrichedFunctor SSet.{u} (SimplicialThickening I) KanCat.{u})
     {i j : SimplicialThickening I} {p q : i ⟶ j} (r : p ⟶ q) :
-    mapπ₀ (thickeningFunctorHom F p).hom = mapπ₀ (thickeningFunctorHom F q).hom := by
+    JoinedByEdge (thickeningFunctorHom F p) (thickeningFunctorHom F q) := by
   have key (p : i ⟶ j) : (F.map i j).app (op ⦋0⦌) (nerveEquiv.symm p) =
       (eHomEquiv SSet.{u} (thickeningFunctorHom F p)).app (op ⦋0⦌) PUnit.unit := by
     rw [eHomEquiv_thickeningFunctorHom]
     rfl
-  refine mapπ₀_eq_of_edge ((F.map i j).app (op ⦋1⦌) (ComposableArrows.mk₁ r)) ?_ ?_
+  refine ⟨(F.map i j).app (op ⦋1⦌) (ComposableArrows.mk₁ r), ?_, ?_⟩
   · refine (SSet.δ_naturality_apply (F.map i j) 1 _).symm.trans (Eq.trans ?_ (key p))
     exact congrArg ((F.map i j).app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
   · refine (SSet.δ_naturality_apply (F.map i j) 0 _).symm.trans (Eq.trans ?_ (key q))
     exact congrArg ((F.map i j).app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
 
-/-- The sides of a triangle of `spaces` commute on path components. -/
-private theorem mapπ₀_triangle (σ : spaces.{u} _⦋2⦌) :
-    mapπ₀ (show σ.obj ⟨⟨0⟩⟩ ⟶ σ.obj ⟨⟨2⟩⟩ from
-      (show σ.obj ⟨⟨0⟩⟩ ⟶ σ.obj ⟨⟨1⟩⟩ from simplicialNerveEdgeHom (spaces.{u}.δ 2 σ)) ≫
-      (show σ.obj ⟨⟨1⟩⟩ ⟶ σ.obj ⟨⟨2⟩⟩ from simplicialNerveEdgeHom (spaces.{u}.δ 0 σ))).hom =
-    mapπ₀ (show σ.obj ⟨⟨0⟩⟩ ⟶ σ.obj ⟨⟨2⟩⟩ from simplicialNerveEdgeHom (spaces.{u}.δ 1 σ)).hom := by
+/-- In a triangle of `spaces`, an edge joins the third side to the composite of the other two. -/
+private theorem joinedByEdge_triangle (σ : spaces.{u} _⦋2⦌) :
+    JoinedByEdge (show σ.obj ⟨⟨0⟩⟩ ⟶ σ.obj ⟨⟨2⟩⟩ from simplicialNerveEdgeHom (spaces.{u}.δ 1 σ))
+      ((show σ.obj ⟨⟨0⟩⟩ ⟶ σ.obj ⟨⟨1⟩⟩ from simplicialNerveEdgeHom (spaces.{u}.δ 2 σ)) ≫
+        (show σ.obj ⟨⟨1⟩⟩ ⟶ σ.obj ⟨⟨2⟩⟩ from simplicialNerveEdgeHom (spaces.{u}.δ 0 σ))) := by
   let F : EnrichedFunctor SSet.{u} (SimplicialThickening (ULift.{u} (Fin 3))) KanCat.{u} := σ
   let α (i : Fin 3) : ULift.{u} (Fin 2) →o ULift.{u} (Fin 3) :=
     (SimplexCategory.δ (n := 1) i).toOrderHom.uliftMap
@@ -259,12 +266,9 @@ private theorem mapπ₀_triangle (σ : spaces.{u} _⦋2⦌) :
     rcases hk with rfl | rfl
     · exact Or.inl ⟨ULift.up 0, Or.inl rfl, rfl⟩
     · exact Or.inr ⟨ULift.up 1, Or.inr rfl, rfl⟩
-  have h := mapπ₀_thickeningFunctorHom_eq F r
-  rw [thickeningFunctorHom_comp] at h
-  refine Eq.trans ?_ (h.symm.trans ?_)
-  · exact congrArg₂ (fun (f : F.obj ⟨⟨0⟩⟩ ⟶ F.obj ⟨⟨1⟩⟩) (g : F.obj ⟨⟨1⟩⟩ ⟶ F.obj ⟨⟨2⟩⟩) ↦
-      mapπ₀ (f ≫ g).hom) hP hQ
-  · exact congrArg (fun f : F.obj ⟨⟨0⟩⟩ ⟶ F.obj ⟨⟨2⟩⟩ ↦ mapπ₀ f.hom) hR.symm
+  have h := joinedByEdge_thickeningFunctorHom F r
+  rw [thickeningFunctorHom_comp, ← hP, ← hQ, ← hR] at h
+  exact h
 
 /-- The map of Kan complexes underlying an edge of `spaces`. -/
 @[expose] def spacesHom {x y : spaces.{u} _⦋0⦌} (e : Edge x y) :
@@ -314,10 +318,17 @@ theorem spacesHom_id (x : spaces.{u} _⦋0⦌) : spacesHom (Edge.id x) = 𝟙 _ 
     exact (SSet.σ_naturality_apply (ordinaryToSimplicialNerve KanCat.{u}) 0 _).symm
   exact (congrArg spacesHom h).trans (spacesHom_spacesEdgeOfHom _)
 
-/-- The underlying maps of the edges of a triangle commute on path components. -/
-theorem mapπ₀_spacesHom_comp {x y z : spaces.{u} _⦋0⦌} {e : Edge x y} {f : Edge y z}
+/-- **Composition in `spaces` up to homotopy.** For a triangle of `spaces` with sides `e`, `f` and
+`g`, there is an edge in the Kan complex of maps `x ⟶ z` from the map underlying `g` to the
+composite of the maps underlying `e` and `f`. -/
+theorem exists_edge_spacesHom_comp {x y z : spaces.{u} _⦋0⦌} {e : Edge x y} {f : Edge y z}
     {g : Edge x z} (h : Edge.CompStruct e f g) :
-    mapπ₀ (spacesHom e ≫ spacesHom f).hom = mapπ₀ (spacesHom g).hom := by
+    ∃ w : (spaces.vertexEquiv x ⟶[SSet.{u}] spaces.vertexEquiv z) _⦋1⦌,
+      (spaces.vertexEquiv x ⟶[SSet.{u}] spaces.vertexEquiv z).δ 1 w =
+          (eHomEquiv SSet.{u} (spacesHom g)).app (op ⦋0⦌) PUnit.unit ∧
+        (spaces.vertexEquiv x ⟶[SSet.{u}] spaces.vertexEquiv z).δ 0 w =
+          (eHomEquiv SSet.{u} (spacesHom e ≫ spacesHom f)).app (op ⦋0⦌) PUnit.unit := by
+  change JoinedByEdge _ _
   obtain ⟨σ, d₂, d₀, d₁⟩ : ∃ σ : spaces.{u} _⦋2⦌, spaces.{u}.δ 2 σ = e.edge ∧
     spaces.{u}.δ 0 σ = f.edge ∧ spaces.{u}.δ 1 σ = g.edge := ⟨h.simplex, h.d₂, h.d₀, h.d₁⟩
   clear h
@@ -329,12 +340,18 @@ theorem mapπ₀_spacesHom_comp {x y z : spaces.{u} _⦋0⦌} {e : Edge x y} {f 
   obtain ⟨p, rfl⟩ : ∃ p, f = Edge.mk (spaces.{u}.δ 0 σ) p rfl := ⟨d₀ ▸ f.src_eq, Edge.ext d₀.symm⟩
   obtain ⟨p, q, rfl⟩ : ∃ p q, g = Edge.mk (spaces.{u}.δ 1 σ) p q :=
     ⟨d₁ ▸ g.src_eq, d₁ ▸ g.tgt_eq, Edge.ext d₁.symm⟩
-  refine Eq.trans ?_ ((mapπ₀_triangle σ).trans ?_)
-  · refine congrArg (fun f : σ.obj ⟨⟨0⟩⟩ ⟶ σ.obj ⟨⟨2⟩⟩ ↦ mapπ₀ f.hom) ?_
-    exact congrArg₂ (· ≫ ·) ((Category.id_comp _).trans (Category.comp_id _))
-      ((Category.id_comp _).trans (Category.comp_id _))
-  · refine congrArg (fun f : σ.obj ⟨⟨0⟩⟩ ⟶ σ.obj ⟨⟨2⟩⟩ ↦ mapπ₀ f.hom) ?_
-    exact ((Category.id_comp _).trans (Category.comp_id _)).symm
+  refine (congrArg₂ (fun f g : σ.obj ⟨⟨0⟩⟩ ⟶ σ.obj ⟨⟨2⟩⟩ ↦ JoinedByEdge f g) ?_ ?_).mp
+    (joinedByEdge_triangle σ)
+  · exact ((Category.id_comp _).trans (Category.comp_id _)).symm
+  · exact congrArg₂ (· ≫ ·) ((Category.id_comp _).trans (Category.comp_id _)).symm
+      ((Category.id_comp _).trans (Category.comp_id _)).symm
+
+/-- The underlying maps of the edges of a triangle commute on path components. -/
+theorem mapπ₀_spacesHom_comp {x y z : spaces.{u} _⦋0⦌} {e : Edge x y} {f : Edge y z}
+    {g : Edge x z} (h : Edge.CompStruct e f g) :
+    mapπ₀ (spacesHom e ≫ spacesHom f).hom = mapπ₀ (spacesHom g).hom :=
+  have ⟨w, h₁, h₀⟩ := exists_edge_spacesHom_comp h
+  (mapπ₀_eq_of_edge w h₁ h₀).symm
 
 /-- The path components of a space, as a functor on the homotopy category of `spaces`. -/
 @[expose] def spacesπ₀ : SSet.HomotopyCategory spaces.{u} ⥤ Type u :=

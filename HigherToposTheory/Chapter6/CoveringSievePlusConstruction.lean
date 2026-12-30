@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter4.GeneralLeftKanExtension
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 public import HigherToposTheory.Chapter5.Presheaves
+public import HigherToposTheory.Chapter5.SmallLeftKanAdjoint
 public import LeanFormalizations.Quasicategories.ArrowHomotopyComparison
 
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
@@ -168,162 +169,6 @@ open FullInclusionKanExtension (terminalSectionSpaceIso)
 
 private abbrev U := SSet.uliftFunctor.{u + 1, u}
 
-/-- A simplex in the comma object is determined by its source simplex and its
-joined simplex in the ambient quasicategory. This generalizes the lifted
-comma argument in `IdempotentCompletionUniversalProperty`. -/
-private theorem small_commaLink {Q : SSet.{u + 1}} [hQ : FunctorToTypes.Small.{u} Q]
-    (P : ObjectProperty Q.HomotopyCategory) (x : Q _⦋0⦌) :
-    FunctorToTypes.Small.{u} (commaLink P x) := by
-  rintro ⟨d⟩
-  induction d using SimplexCategory.rec with
-  | _ n =>
-    let i := (fullSubcategory Q P).ι
-    let σ := SSet.yonedaEquiv.symm x
-    let p := simplicialOvercategoryProjection σ
-    let e := simplicialOvercategoryHomEquiv σ (Δ[n] : SSet.{u+1})
-    let j := simplicialJoinStdIso.{u+1} n 0
-    let : Small.{u} (Q _⦋n⦌) := hQ _
-    let : Small.{u} ((fullSubcategory Q P : SSet.{u+1}) _⦋n⦌) :=
-      small_of_injective Subtype.val_injective
-    let : Small.{u} (Q _⦋n + 0 + 1⦌) := hQ _
-    refine small_of_injective (f := fun (z : (commaLink P x) _⦋n⦌) ↦
-      (SSet.yonedaEquiv (j.inv ≫ (e (SSet.yonedaEquiv.symm z ≫ pullback.fst p i)).val),
-        (pullback.snd p i).app (op ⦋n⦌) z)) ?_
-    intro a b h
-    apply SSet.yonedaEquiv.symm.injective
-    apply pullback.hom_ext
-    · apply e.injective
-      apply Subtype.ext
-      exact (cancel_epi j.inv).1 (SSet.yonedaEquiv.injective (congrArg Prod.fst h))
-    · apply SSet.yonedaEquiv.injective
-      simpa only [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using congrArg Prod.snd h
-
-private theorem small_cylinder {A B : SSet.{u+1}} [FunctorToTypes.Small.{u} A]
-    [hB : FunctorToTypes.Small.{u} B] (δ : A ⟶ B) :
-    FunctorToTypes.Small.{u} (LeftExtensionCylinder δ) := by
-  intro d
-  let L := LeftExtensionCylinder δ
-  let hA : FunctorToTypes.Small.{u} (A ⊗ (Δ[1] : SSet.{u+1})) := small_tensor_stdSimplex A 1
-  let : Small.{u} ((A ⊗ (Δ[1] : SSet.{u+1})).obj d) := hA d
-  let : Small.{u} (B.obj d) := hB d
-  let f : (A ⊗ (Δ[1] : SSet.{u+1})).obj d ⊕ B.obj d → L.obj d :=
-    Sum.elim ((LeftExtensionCylinder.prismIn δ).app d) ((LeftExtensionCylinder.targetIn δ).app d)
-  apply small_of_surjective (f := f)
-  intro x
-  obtain ⟨y, hy⟩ | ⟨y, hy⟩ :=
-    Types.eq_or_eq_of_isPushout ((LeftExtensionCylinder.isPushout δ).map ((evaluation _ _).obj d)) x
-  · exact ⟨Sum.inl y, hy⟩
-  · exact ⟨Sum.inr y, hy⟩
-
-private theorem exists_small_kanShape {A B : SSet.{u+1}} [FunctorToTypes.Small.{u} A]
-    [FunctorToTypes.Small.{u} B] (δ : A ⟶ B) :
-    ∃ (Q : SSet.{u+1}) (_ : Q.Quasicategory) (_ : FunctorToTypes.Small.{u} Q)
-      (p : Q ⟶ Δ[1]) (k : LeftExtensionCylinder δ ⟶ Q),
-      innerAnodyneExtensions k ∧ k ≫ p = LeftExtensionCylinder.projection δ := by
-  let L := LeftExtensionCylinder δ
-  let : FunctorToTypes.Small.{u} L := small_cylinder δ
-  let S := FunctorToTypes.shrink.{u} L
-  let e := simplicialShrinkLiftIso L
-  let Q₀ := quasicategoryReplacement.obj S
-  let Q := U.obj Q₀
-  let k : L ⟶ Q := e.inv ≫ U.map (quasicategoryReplacementUnit.app S)
-  have hk : innerAnodyneExtensions k :=
-    innerAnodyneExtensions.comp_mem _ _ (innerAnodyneExtensions.of_isIso e.inv)
-      (innerAnodyneExtensions_ulift (innerAnodyneExtensions_quasicategoryReplacementUnit S))
-  let : Q.Quasicategory := (quasicategory_ulift_iff Q₀).2 inferInstance
-  let : (Δ[1] : SSet.{u+1}).Quasicategory := quasicategory_stdSimplex 1
-  let sq : CommSq (LeftExtensionCylinder.projection δ) k
-      (terminal.from (Δ[1] : SSet.{u+1})) (terminal.from Q) := ⟨terminal.hom_ext _ _⟩
-  let : HasLiftingProperty k (terminal.from (Δ[1] : SSet.{u+1})) :=
-    hk _ (mem_innerFibrations _)
-  exact ⟨Q, inferInstance, fun d ↦ small_ulift (Q₀.obj d), sq.lift, k, hk, sq.fac_left⟩
-
-private theorem hasPointwiseExtensions_of_smallColimits {Q D : SSet.{u+1}}
-    [Q.Quasicategory] [D.Quasicategory] [FunctorToTypes.Small.{u} Q]
-    (P : ObjectProperty Q.HomotopyCategory)
-    (hD : ∀ {K : SSet.{u+1}} [FunctorToTypes.Small.{u} K] (b : K ⟶ D),
-      ∃ q : simplicialRightCone K ⟶ D,
-        simplicialRightConeDiagram.app K ≫ q = b ∧ IsColimitDiagram q) :
-    HasPointwiseExtensions P (terminal.from D) (terminal.from Q) := by
-  let : (⊤_ SSet.{u+1}).Quasicategory :=
-    (quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 ⟨innerFibrations.id_mem _⟩
-  intro F hF
-  apply (exists_pointwiseRelativeLeftKanExtension_iff P F (terminal.from D) (terminal.from Q)
-    ((quasicategory_iff_categoricalFibrations_terminal_from D).1 inferInstance) hF).2
-  intro x
-  let : FunctorToTypes.Small.{u} (commaLink P x) := small_commaLink P x
-  obtain ⟨q, hq, hcol⟩ := hD (linkProjection (fullSubcategory Q P).ι (SSet.yonedaEquiv.symm x) ≫ F)
-  let q' : simplicialJoin (commaLink P x) (Δ[0] : SSet.{u+1}) ⟶ D := q
-  refine ⟨q', hq, terminal.hom_ext _ _, ?_⟩
-  rw [PointwiseKanExtension.isRelativeColimitDiagram_iff_rlp,
-    ← isRelativeColimitDiagram_iff_shared, isRelativeColimitDiagram_terminal_iff]
-  exact hcol
-
-private def liftPointwiseFamily {Q D : SSet.{u+1}} [D.Quasicategory] (p : Q ⟶ Δ[1]) :
-    (pointwiseExtensions (zeroVertices p) (terminal.from D) (terminal.from Q) : SSet.{u+1}) ⟶
-      zeroFiberLeftKanDiagrams p D :=
-  Subcomplex.lift (_ ≫ (terminalSectionSpaceIso (D := D) (terminal.from Q)).hom) (by
-    apply range_le_fullSubcategory_of_vertices
-    intro z
-    let w := (pointwiseExtensions (zeroVertices p) (terminal.from D) (terminal.from Q)).ι.app
-      (op ⦋0⦌) z
-    have hw := (mem_pointwiseExtensions_vertex (zeroVertices p) (terminal.from D)
-      (terminal.from Q) w).1 z.property
-    change IsLeftKanFromZeroFiber p
-      ((functionSpaceVertexEquiv Q D).symm ((terminalSectionSpaceIso (D := D)
-        (terminal.from Q)).hom.app (op ⦋0⦌) w))
-    change IsLeftKanFromZeroFiber p
-      ((functionSpaceVertexEquiv Q D).symm ((pullback.fst ((ihom Q).map (terminal.from D))
-        (functionSpaceDiagramPoint (terminal.from Q))).app (op ⦋0⦌) w))
-    rw [← strictSectionVertex_projection (terminal.from D) (terminal.from Q), Equiv.symm_apply_apply]
-    exact (isLeftKanFromZeroFiber_iff_pointwise p _).2 (hw.prefix_eq.symm ▸ hw))
-
-private theorem exists_leftKanFamily {A B Q D : SSet.{u+1}} [Q.Quasicategory] [D.Quasicategory]
-    {δ : A ⟶ B} (p : Q ⟶ Δ[1]) (k : LeftExtensionCylinder δ ⟶ Q)
-    (hi : innerAnodyneExtensions k) (hk : k ≫ p = LeftExtensionCylinder.projection δ)
-    (h : HasPointwiseExtensions (zeroVertices p) (terminal.from D) (terminal.from Q)) :
-    ∃ l : (ihom A).obj D ⟶ zeroFiberLeftKanDiagrams p D,
-      l ≫ diagramRestriction p D k = 𝟙 _ := by
-  let P := zeroVertices p
-  let f := terminal.from D
-  let G := terminal.from Q
-  let X := pointwiseExtensions P f G
-  let j := (fullSubcategory Q P).ι
-  let r := sectionSpaceRestriction j f G
-  let e := terminalSectionSpaceIso (D := D) G
-  let e₀ := terminalSectionSpaceIso (D := D) (j ≫ G)
-  let q := e₀.hom ≫ (pre (sourceComparison k hk)).app D
-  let : (⊤_ SSet.{u+1}).Quasicategory :=
-    (quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 ⟨innerFibrations.id_mem _⟩
-  have hp := (quasicategory_iff_categoricalFibrations_terminal_from D).1 inferInstance
-  have hq : trivialKanFibrations q :=
-    trivialKanFibrations.comp_mem _ _ (trivialKanFibrations.of_isIso e₀.hom)
-      (trivial_of_innerAnodyne_pre (innerAnodyne_sourceComparison k hk hi))
-  have hr : trivialKanFibrations (X.ι ≫ r) := by
-    change trivialKanFibrations ((pointwiseExtensions P f G).ι ≫
-      sectionSpaceRestriction (fullSubcategory Q P).ι f G)
-    rw [← pointwiseRestriction_ι]
-    exact trivialKanFibrations.comp_mem _ _ (trivialKanFibrations_pointwiseRestriction P f G hp)
-      (trivialKanFibrations.of_isIso (commaColimitDiagramsIso P f G h).hom)
-  have hm : trivialKanFibrations ((X.ι ≫ r) ≫ q) :=
-    trivialKanFibrations.comp_mem _ _ hr hq
-  have hrlp : (monomorphisms SSet.{u+1}).rlp ((X.ι ≫ r) ≫ q) := by
-    change SSet.modelCategoryQuillen.I.rlp _ at hm
-    rwa [SSet.rlp_monomorphisms]
-  obtain ⟨s, _, hs, _, _, _⟩ := SSet.exists_coherentSection_of_rlp_monomorphisms hrlp
-  refine ⟨s ≫ liftPointwiseFamily p, ?_⟩
-  have hcomp : e.hom ≫ (pre k).app D ≫ (pre (LeftExtensionCylinder.sourceIn δ)).app D =
-      r ≫ q := by
-    change e.hom ≫ _ = r ≫ e₀.hom ≫ _
-    rw [← NatTrans.comp_app, ← pre_map, ← sourceComparison_ι k hk, pre_map, NatTrans.comp_app,
-      ← Category.assoc, ← FullInclusionKanExtension.terminalSectionSpaceIso_restriction j G,
-      Category.assoc]
-  unfold diagramRestriction cylinderFamily liftPointwiseFamily
-  simp only [Category.assoc, Subcomplex.lift_ι_assoc]
-  change s ≫ X.ι ≫ e.hom ≫ (pre k).app D ≫ (pre (LeftExtensionCylinder.sourceIn δ)).app D = _
-  rw [hcomp, ← Category.assoc X.ι]
-  rwa [Category.assoc] at hs
-
 /-- An extension functor is pointwise when each of its vertices comes from a
 left Kan extension on the original cylinder. -/
 @[expose]
@@ -335,7 +180,6 @@ def IsPointwiseLeftExtensionFunctor {A B D : SSet.{u+1}} [D.Quasicategory]
       (functionSpaceVertexEquiv B D).symm (L.app (op ⦋0⦌) (functionSpaceVertexEquiv A D F)) ∧
     IsLeftKanExtensionAlong H
 
-set_option maxHeartbeats 1000000 in
 private theorem exists_leftExtension_of_smallColimits {A B D : SSet.{u+1}}
     [FunctorToTypes.Small.{u} A] [FunctorToTypes.Small.{u} B] [D.Quasicategory]
     (δ : A ⟶ B)
@@ -343,33 +187,8 @@ private theorem exists_leftExtension_of_smallColimits {A B D : SSet.{u+1}}
       ∃ q : simplicialRightCone K ⟶ D,
         simplicialRightConeDiagram.app K ≫ q = b ∧ IsColimitDiagram q) :
     ∃ L : (ihom A).obj D ⟶ (ihom B).obj D,
-      IsQuasicategoryLeftAdjoint L ((pre δ).app D) ∧ IsPointwiseLeftExtensionFunctor δ L := by
-  obtain ⟨Q, hQ, hsmall, p, k, hi, hk⟩ := exists_small_kanShape δ
-  let : Q.Quasicategory := hQ
-  let : FunctorToTypes.Small.{u} Q := hsmall
-  obtain ⟨l, hl⟩ := exists_leftKanFamily p k hi hk
-    (hasPointwiseExtensions_of_smallColimits (zeroVertices p) @hD)
-  refine ⟨(l ≫ cylinderFamily p D k) ≫ (pre (LeftExtensionCylinder.targetIn δ)).app D,
-    leftKanExtension_isLeftAdjoint hi hk l hl, ?_⟩
-  intro F
-  let x := functionSpaceVertexEquiv A D F
-  let y := l.app (op ⦋0⦌) x
-  let G := (functionSpaceVertexEquiv Q D).symm y.val
-  have hy : IsLeftKanFromZeroFiber p G :=
-    (mem_fullSubcategory_obj_zero (zeroFiberLeftKanObjects p D) y.val).1 y.property
-  have hVertex : functionSpaceVertexEquiv _ D (k ≫ G) =
-      (l ≫ cylinderFamily p D k).app (op ⦋0⦌) x := by
-    rw [← functionSpaceVertexEquiv_pre, Equiv.apply_symm_apply]
-    rfl
-  refine ⟨k ≫ G, ?_, ?_, ⟨⟨Q, hQ, p, k, hi.categoricalEquivalence, hk, G, rfl, hy⟩⟩⟩
-  · apply (functionSpaceVertexEquiv A D).injective
-    rw [← functionSpaceVertexEquiv_pre, hVertex]
-    have hx := ConcreteCategory.congr_hom (NatTrans.congr_app hl (op ⦋0⦌)) x
-    change _ = x at hx
-    exact hx
-  · apply (functionSpaceVertexEquiv B D).injective
-    rw [← functionSpaceVertexEquiv_pre, hVertex, Equiv.apply_symm_apply]
-    rfl
+      IsQuasicategoryLeftAdjoint L ((pre δ).app D) ∧ IsPointwiseLeftExtensionFunctor δ L :=
+  SmallLeftKanAdjoint.exists_pointwiseLeftKanExtension_leftAdjoint.{u + 1, u} δ @hD
 
 private theorem small_op (K : SSet.{u+1}) [hK : FunctorToTypes.Small.{u} K] :
     FunctorToTypes.Small.{u} K.op := by

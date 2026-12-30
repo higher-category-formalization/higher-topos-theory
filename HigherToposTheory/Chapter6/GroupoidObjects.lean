@@ -1796,6 +1796,78 @@ private theorem isLimitDiagram_augmentationPullbackSquare_iff
   rw [hOp]
   exact (isColimitDiagram_restrict_iff (isCofinal_of_isIso e.hom) (wideSpanCocone V 1)).symm
 
+/-- Every vertex of `N(Δ_+)` is the empty ordinal or some `[n]`. -/
+private theorem covVertex_cases (y : (nerve AugCovCat.{u}) _⦋0⦌) :
+    y = nerveVertex (AsSmall.up.obj WithInitial.star) ∨ ∃ n : ℕ, y = covSimplexVertex.{u} n := by
+  have hy : y = nerveVertex (y.obj 0) :=
+    CategoryTheory.Functor.ext_of_iso
+      (NatIso.ofComponents (fun i ↦ eqToIso (by have hi := Fin.eq_zero i; subst hi; rfl))
+        (fun {i j} f ↦ by
+          have hi := Fin.eq_zero i; have hj := Fin.eq_zero j; subst hi; subst hj
+          have hf : f = 𝟙 0 := Subsingleton.elim _ _
+          subst hf; rw [y.map_id, Category.id_comp]; simp [nerveVertex]))
+      (fun i ↦ by have hi := Fin.eq_zero i; subst hi; rfl)
+  rcases h : y.obj 0 with ⟨a⟩
+  cases a with
+  | star => left; rw [hy, h]; rfl
+  | of m =>
+    cases m with | mk n =>
+    right; exact ⟨n, by rw [hy, h]; rfl⟩
+
+/-- The objects of degree at most `0` in `(N(Δ_+)ᵒᵖ)ᵒᵖ`. -/
+private abbrev truncatedOpProperty :=
+  PointwiseKanExtension.oppositeObjectProperty (truncatedAugmentedSimplexProperty.{u} 0)
+
+private theorem range_truncatedOp_le :
+    Subcomplex.range ((fullSubcategory _ truncatedOpProperty.{u}).ι ≫ augOpIso.hom) ≤
+      fullSubcategory (nerve AugCovCat.{u}) (covTruncatedProperty.{u} 0) := by
+  rintro ⟨⟨k⟩⟩ _ ⟨x, rfl⟩
+  intro α
+  have hx := x.property α
+  have hnat : (nerve AugCovCat.{u}).map α.op (augOpIso.hom.app (op ⦋k⦌) x.val) =
+      augOpIso.hom.app (op ⦋0⦌) (augmentedSimplicialObjectIndex.{u}.op.map α.op x.val) :=
+    (ConcreteCategory.congr_hom (augOpIso.hom.naturality α.op) x.val).symm
+  change covTruncatedProperty.{u} 0
+    (SSet.HomotopyCategory.mk ((nerve AugCovCat.{u}).map α.op (augOpIso.hom.app (op ⦋k⦌) x.val)))
+  rw [hnat]
+  exact (augOpIso_hom_mem_fullSubcategory_iff 0 _).1 hx
+
+private theorem range_truncatedCov_le :
+    Subcomplex.range ((fullSubcategory (nerve AugCovCat.{u}) (covTruncatedProperty.{u} 0)).ι ≫
+      augOpIso.inv) ≤ fullSubcategory _ truncatedOpProperty.{u} := by
+  rintro ⟨⟨k⟩⟩ _ ⟨x, rfl⟩
+  intro α
+  have hx := x.property α
+  have hnat : augmentedSimplicialObjectIndex.{u}.op.map α.op (augOpIso.inv.app (op ⦋k⦌) x.val) =
+      augOpIso.inv.app (op ⦋0⦌) ((nerve AugCovCat.{u}).map α.op x.val) :=
+    (ConcreteCategory.congr_hom (augOpIso.inv.naturality α.op) x.val).symm
+  have hInvHom : augOpIso.hom.app (op ⦋0⦌) (augOpIso.inv.app (op ⦋0⦌)
+      ((nerve AugCovCat.{u}).map α.op x.val)) = (nerve AugCovCat.{u}).map α.op x.val :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app augOpIso.inv_hom_id (op ⦋0⦌)) _
+  change truncatedOpProperty.{u} (SSet.HomotopyCategory.mk
+    (augmentedSimplicialObjectIndex.{u}.op.map α.op (augOpIso.inv.app (op ⦋k⦌) x.val)))
+  rw [hnat]
+  exact (augOpIso_hom_mem_fullSubcategory_iff 0 _).2 (by rw [hInvHom]; exact hx)
+
+/-- `augOpIso` restricts to an isomorphism of the degree-`≤ 0` full subcategories. -/
+private def truncatedOpIso :
+    (fullSubcategory _ truncatedOpProperty.{u} : SSet.{u}) ≅
+      (fullSubcategory (nerve AugCovCat.{u}) (covTruncatedProperty.{u} 0) : SSet.{u}) where
+  hom := Subcomplex.lift _ range_truncatedOp_le
+  inv := Subcomplex.lift _ range_truncatedCov_le
+  hom_inv_id := (cancel_mono (fullSubcategory _ truncatedOpProperty.{u}).ι).1 (by
+    rw [Category.assoc, Subcomplex.lift_ι, ← Category.assoc, Subcomplex.lift_ι,
+      Category.assoc, Iso.hom_inv_id, Category.comp_id, Category.id_comp])
+  inv_hom_id := (cancel_mono (fullSubcategory (nerve AugCovCat.{u}) _).ι).1 (by
+    rw [Category.assoc, Subcomplex.lift_ι, ← Category.assoc, Subcomplex.lift_ι,
+      Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.id_comp])
+
+private theorem truncatedOpIso_hom_ι :
+    truncatedOpIso.{u}.hom ≫
+        (fullSubcategory (nerve AugCovCat.{u}) (covTruncatedProperty.{u} 0)).ι =
+      (fullSubcategory _ truncatedOpProperty.{u}).ι ≫ augOpIso.hom :=
+  Subcomplex.lift_ι _ range_truncatedOp_le
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem isCechNerve_iff_forall_wideSpanCocone {C : SSet.{u}} [C.Quasicategory]
     (V : AugmentedSimplicialObjectIn C) :
@@ -1833,45 +1905,10 @@ private theorem isCechNerve_iff_forall_wideSpanCocone {C : SSet.{u}} [C.Quasicat
     -- Transport along the strict isomorphism `augOpIso : augmentedSimplicialObjectIndex.op ≅ nerve AugCovCat`.
     let P₁ := PointwiseKanExtension.oppositeObjectProperty (truncatedAugmentedSimplexProperty.{u} 0)
     let P₂ := covTruncatedProperty.{u} 0
-    have hLe1 : Subcomplex.range ((fullSubcategory _ P₁).ι ≫ augOpIso.hom) ≤
-        fullSubcategory (nerve AugCovCat.{u}) P₂ := by
-      rintro ⟨⟨k⟩⟩ _ ⟨x, rfl⟩
-      intro α
-      have hx := x.property α
-      have hnat : (nerve AugCovCat.{u}).map α.op (augOpIso.hom.app (op ⦋k⦌) x.val) =
-          augOpIso.hom.app (op ⦋0⦌) (augmentedSimplicialObjectIndex.{u}.op.map α.op x.val) :=
-        (ConcreteCategory.congr_hom (augOpIso.hom.naturality α.op) x.val).symm
-      change P₂ (SSet.HomotopyCategory.mk ((nerve AugCovCat.{u}).map α.op (augOpIso.hom.app (op ⦋k⦌) x.val)))
-      rw [hnat]
-      exact (augOpIso_hom_mem_fullSubcategory_iff 0 _).1 hx
-    have hLe2 : Subcomplex.range ((fullSubcategory (nerve AugCovCat.{u}) P₂).ι ≫ augOpIso.inv) ≤
-        fullSubcategory _ P₁ := by
-      rintro ⟨⟨k⟩⟩ _ ⟨x, rfl⟩
-      intro α
-      have hx := x.property α
-      have hnat : augmentedSimplicialObjectIndex.{u}.op.map α.op (augOpIso.inv.app (op ⦋k⦌) x.val) =
-          augOpIso.inv.app (op ⦋0⦌) ((nerve AugCovCat.{u}).map α.op x.val) :=
-        (ConcreteCategory.congr_hom (augOpIso.inv.naturality α.op) x.val).symm
-      have hInvHom : augOpIso.hom.app (op ⦋0⦌) (augOpIso.inv.app (op ⦋0⦌)
-          ((nerve AugCovCat.{u}).map α.op x.val)) = (nerve AugCovCat.{u}).map α.op x.val :=
-        ConcreteCategory.congr_hom (NatTrans.congr_app augOpIso.inv_hom_id (op ⦋0⦌)) _
-      change P₁ (SSet.HomotopyCategory.mk (augmentedSimplicialObjectIndex.{u}.op.map α.op (augOpIso.inv.app (op ⦋k⦌) x.val)))
-      rw [hnat]
-      exact (augOpIso_hom_mem_fullSubcategory_iff 0 _).2 (by rw [hInvHom]; exact hx)
-    let g₀ : (fullSubcategory _ P₁ : SSet.{u}) ⟶ (fullSubcategory (nerve AugCovCat.{u}) P₂ : SSet.{u}) :=
-      (fullSubcategory (nerve AugCovCat.{u}) P₂).lift ((fullSubcategory _ P₁).ι ≫ augOpIso.hom) hLe1
-    let g₀Inv : (fullSubcategory (nerve AugCovCat.{u}) P₂ : SSet.{u}) ⟶ (fullSubcategory _ P₁ : SSet.{u}) :=
-      (fullSubcategory _ P₁).lift ((fullSubcategory (nerve AugCovCat.{u}) P₂).ι ≫ augOpIso.inv) hLe2
-    have hg₀Iso : IsIso g₀ := ⟨g₀Inv,
-      (cancel_mono (fullSubcategory _ P₁).ι).1 (by
-        rw [Category.assoc, Subcomplex.lift_ι, ← Category.assoc, Subcomplex.lift_ι,
-          Category.assoc, Iso.hom_inv_id, Category.comp_id, Category.id_comp]),
-      (cancel_mono (fullSubcategory (nerve AugCovCat.{u}) P₂).ι).1 (by
-        rw [Category.assoc, Subcomplex.lift_ι, ← Category.assoc, Subcomplex.lift_ι,
-          Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.id_comp])⟩
+    let g₀ := truncatedOpIso.{u}.hom
     have hw : (fullSubcategory _ P₁).ι ≫ augOpIso.hom =
         g₀ ≫ (fullSubcategory (nerve AugCovCat.{u}) P₂).ι :=
-      (Subcomplex.lift_ι _ hLe1).symm
+      truncatedOpIso_hom_ι.symm
     have hwF : SSet.opFunctor.map V ≫ 𝟙 C.op = augOpIso.hom ≫ augmentedOpDiag V := by
       dsimp only [augmentedOpDiag]
       rw [Category.comp_id, Iso.hom_inv_id_assoc]
@@ -1914,22 +1951,7 @@ private theorem isCechNerve_iff_forall_wideSpanCocone {C : SSet.{u}} [C.Quasicat
     · intro h y; exact (hRelColim y).1 (h.pointwise y)
     · intro h; exact ⟨rfl, rfl, fun y ↦ (hRelColim y).2 (h y)⟩
   rw [hStep1]
-  have hCovCases (y : (nerve AugCovCat.{u}) _⦋0⦌) :
-      y = nerveVertex (AsSmall.up.obj WithInitial.star) ∨ ∃ n : ℕ, y = covSimplexVertex.{u} n := by
-    have hy : y = nerveVertex (y.obj 0) :=
-      CategoryTheory.Functor.ext_of_iso
-        (NatIso.ofComponents (fun i ↦ eqToIso (by have hi := Fin.eq_zero i; subst hi; rfl))
-          (fun {i j} f ↦ by
-            have hi := Fin.eq_zero i; have hj := Fin.eq_zero j; subst hi; subst hj
-            have hf : f = 𝟙 0 := Subsingleton.elim _ _
-            subst hf; rw [y.map_id, Category.id_comp]; simp [nerveVertex]))
-        (fun i ↦ by have hi := Fin.eq_zero i; subst hi; rfl)
-    rcases h : y.obj 0 with ⟨a⟩
-    cases a with
-    | star => left; rw [hy, h]; rfl
-    | of m =>
-      cases m with | mk n =>
-      right; exact ⟨n, by rw [hy, h]; rfl⟩
+  have hCovCases := covVertex_cases.{u}
   have hAt (n : ℕ) :
       IsColimitDiagram (wideSpanCocone V n) ↔
         IsColimitDiagram (PointwiseKanExtension.inducedCommaCone

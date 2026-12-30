@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomHomotopyLimitRecognition
+import HigherToposTheory.Chapter3.EnrichedModel.FilteredStageCofibrancy
 import HigherToposTheory.Chapter1.TrivialModelStructure
 import HigherToposTheory.Chapter1.WeakSaturationMinimality
 import Mathlib.CategoryTheory.ComposableArrows.Basic
@@ -135,6 +136,19 @@ example :
     have hfalse : (false : Bool) = true :=
       ((CategoryTheory.isIso_iff_bijective _).1 hiso).1 (by rfl)
     cases hfalse
+
+/-- HTT Lemma A.3.5.9 for a named `V`: every `Fin 2`-filtered `Type`-enriched category has a
+cofibrant resolution in the model structure of Proposition A.3.2.4. -/
+example :
+    ∃ M : ModelCategory (EnrichedCat.{0,1,0} (Type 0)), letI := M
+      EnrichedFiltration.CofibrantResolutionsExist (Type 0) (Fin 2) := by
+  obtain ⟨_, _, M, _, hcof, _⟩ :=
+    exists_enrichedModelCategory generator ⊥ generates_cofibrations
+      empty_generates_trivialCofibrations allCofibrant (fun P Q _ _ ↦ pushoutProduct_cofibration P Q)
+      (fun P Q _ _ ↦ pushoutProduct_weak_left P Q)
+      (fun P Q _ _ ↦ pushoutProduct_weak_right P Q)
+  let := M
+  exact ⟨M, FilteredResolution.cofibrantResolutionsExist generator hcof generates_cofibrations⟩
 
 private abbrev neg : Bool ⟶ Bool := ↾Bool.not
 private abbrev walkingBool : Enr (V := Type 0) := walkingArrow Bool

@@ -1,5 +1,7 @@
 module
 
+public import LeanFormalizations.Quasicategories.FinalObjects
+
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import HigherToposTheory.Chapter6.ClassifyingObjects
@@ -33,7 +35,7 @@ theorem subsingleton_arrowPoint (k : ℕ) :
   exact stdSimplex.isTerminalObj₀.hom_ext _ _
 
 /-- A vertex of a simplicial set whose simplex sets have at most one element is final. -/
-theorem isFinal_of_subsingleton {B : SSet.{u}} (hB : ∀ k : ℕ, Subsingleton (B _⦋k⦌))
+public theorem isFinal_of_subsingleton {B : SSet.{u}} (hB : ∀ k : ℕ, Subsingleton (B _⦋k⦌))
     (b : B _⦋0⦌) : LeanFormalizations.Quasicategories.IsFinal B b := by
   intro n f _
   refine ⟨stdSimplex.isTerminalObj₀.from _ ≫ SSet.yonedaEquiv.symm b, ?_⟩

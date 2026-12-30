@@ -254,6 +254,13 @@ theorem isCartesianFibration_of_isPullback {X' X S' S : SSet.{u}}
     (LeanFormalizations.Quasicategories.cartesianFibrations_of_isPullback pb
       ((isCartesianFibration_iff_shared p).1 hp))
 
+/-- Dual of HTT Proposition 2.4.2.3 (2). CoCartesian fibrations are stable
+under base change: the opposite of a pullback square is a pullback square. -/
+theorem isCocartesianFibration_of_isPullback {X' X S' S : SSet.{u}}
+    {q : X' ⟶ X} {p' : X' ⟶ S'} {p : X ⟶ S} {g : S' ⟶ S} (pb : IsPullback q p' p g)
+    (hp : IsCocartesianFibration p) : IsCocartesianFibration p' :=
+  isCartesianFibration_of_isPullback (SSet.opEquivalence.{u}.functor.map_isPullback pb) hp
+
 /-- HTT Proposition 2.4.2.3 (3). A composite of Cartesian fibrations is a
 Cartesian fibration. -/
 theorem isCartesianFibration_comp {X Y Z : SSet.{u}} {p : X ⟶ Y} {q : Y ⟶ Z}

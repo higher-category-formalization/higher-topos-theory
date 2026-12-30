@@ -1,11 +1,8 @@
 module
 
 import HigherToposTheory.Chapter7.GeometricMorphismHomotopyDimension
-import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
-import HigherToposTheory.Chapter5.AdjointColimitPreservation
-import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
-import HigherToposTheory.Chapter5.PresheafSequentialColimits
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter6.LeftExactLocalizations.TerminalCriterion
 import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
@@ -29,27 +26,13 @@ namespace HigherToposTheoryExamples.GeometricMorphismHomotopyDimension
 
 noncomputable section
 
-private theorem adjunction_of_iso {X Y : SSet.{1}} [Y.Quasicategory] (e : X ≅ Y) :
-    IsQuasicategoryLeftAdjoint e.hom e.inv := by
-  let : InnerFibration e.hom := (isCartesianFibration_of_isIso e.hom).innerFibration
-  let : X.Quasicategory := SSet.quasicategory_of_innerFibration e.hom
-  exact isQuasicategoryLeftAdjoint_section_trivial
-    (trivialKanFibrations.of_isIso e.inv) e.hom e.hom_inv_id
-
-private theorem leftExact_of_iso {X Y : SSet.{1}} [X.Quasicategory] [Y.Quasicategory]
-    (f : X ⟶ Y) [IsIso f] : IsLeftExact f := by
-  let : X.op.Quasicategory := quasicategory_op
-  let : Y.op.Quasicategory := quasicategory_op
-  exact (isKappaLeftExact_iff_op _ _).2
-    (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map f))
-
 /-- An ∞-category isomorphic to an ∞-category of presheaves is an ∞-topos. -/
 theorem isInfinityTopos_of_iso {C : SSet.{0}} [C.Quasicategory] {X : SSet.{1}} [X.Quasicategory]
     (i : printedPresheaves C ≅ X) : IsInfinityTopos.{0, 1} X := by
   let e : PresheafAmbient.presheaves.{0, 1} C ≅ X :=
     (uliftFunctorSelfIso.{1} (printedPresheaves C) : _ ≅ printedPresheaves C) ≪≫ i
-  refine ⟨C, inferInstance, e.hom, e.inv, adjunction_of_iso e, ?_,
-    leftExact_of_iso e.hom, Cardinal.aleph0, ?_⟩
+  refine ⟨C, inferInstance, e.hom, e.inv, isQuasicategoryLeftAdjoint_of_iso e, ?_,
+    isLeftExact_of_isIso e.hom, Cardinal.aleph0, ?_⟩
   · exact ((SimplicialFunctor.isGeometricEquivalence_iff _).1
       (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv)).1
   · rw [e.hom_inv_id]
@@ -78,8 +61,8 @@ def identity : GeometricMorphism.{0, 1} spaces.{0} spaces.{0} where
   targetTopos := spacesTopos
   pushforward := 𝟙 _
   inverseImage := 𝟙 _
-  adjunction := adjunction_of_iso (Iso.refl spaces.{0})
-  leftExact := leftExact_of_iso (𝟙 _)
+  adjunction := isQuasicategoryLeftAdjoint_of_iso (Iso.refl spaces.{0})
+  leftExact := isLeftExact_of_isIso (𝟙 _)
 
 -- The identity of `spaces` has homotopy dimension exactly `0`.
 example : identity.HasHomotopyDimensionLE 0 ∧ ¬ identity.HasHomotopyDimensionLE ⊥ := by

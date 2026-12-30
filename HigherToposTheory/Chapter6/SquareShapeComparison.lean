@@ -4,8 +4,9 @@ public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter6.LeftExactAt
 public import HigherToposTheory.Chapter6.SimplicialObjectFaceSquare
 public import HigherToposTheory.Chapter6.ArrowPullbacks
+public import HigherToposTheory.Chapter6.SquareShapeCharts
 import all HigherToposTheory.Chapter4.PushoutPasting
-import all HigherToposTheory.Chapter6.ArrowPullbacks
+import all HigherToposTheory.Chapter6.SquareShapeCharts
 
 /-!
 # Three encodings of a commutative square
@@ -30,16 +31,17 @@ This module compares them.
 - `isLimitDiagram_faceSquareShapeIso_iff`: `σ` is a pullback square exactly when its restriction
   to `Δ⁰ ⋆ N(FaceCospan)` is a limit diagram. `isLeftExactAt_iff_isPullbackSquare` restates
   `IsLeftExactAt` with pullback squares.
-- `horn22LeftConeIsoSquare_hom_eq` and `isCartesianEdge_arrowTarget_iff_isPullbackSquare`: an edge
-  `F` of `Fun(Δ¹, C)` is Cartesian for target evaluation exactly when its square `uncurry F` is a
-  pullback square.
+- `isCartesianEdge_arrowTarget_iff_isPullbackSquare`: an edge `F` of `Fun(Δ¹, C)` is Cartesian for
+  target evaluation exactly when its square `uncurry F` is a pullback square. It rests on
+  `horn22LeftConeIsoSquare_hom_eq`, which compares `horn22LeftConeIsoSquare` with
+  `cospanConeProductIso`.
 
-The private Book declarations `isLimitDiagram_iff_of_iso`, `nerve_poset_hom_ext`,
-`nerve_poset_join_hom_ext`, `nerveMap_id'`, `nerveJoinIso_inl'`, `nerveJoinIso_inr'`,
-`stdZeroIsoNerveDiscretePUnit` and `joinCospanNerveIsoSquare` of `Chapter4/PushoutPasting`, and the
-triangle lemmas of `Chapter6/ArrowPullbacks`, are reused through `import all`. The formulas for
-`horn22LeftConeIsoSquare` on the two parts of the join follow the computation in the proof of
-`isPushoutSquare_iff_isPullbackSquare_op` there.
+`horn22LeftConeIsoSquare_hom_eq` and the vertices `squareShapeVertex` live in the lighter module
+`Chapter6/SquareShapeCharts`, which this module re-exports.
+
+The private Book declarations `isLimitDiagram_iff_of_iso`, `nerve_poset_hom_ext` and `nerveMap_id'`
+of `Chapter4/PushoutPasting` and the private formula `simplicialJoinInr_horn22LeftConeIsoSquare` of
+`Chapter6/SquareShapeCharts` are reused through `import all`.
 -/
 
 public section
@@ -175,24 +177,9 @@ theorem isLimitDiagram_iff_isPullbackSquare {C : SSet.{u}}
     IsLimitDiagram q ↔ IsPullbackSquare (faceSquareShapeIso.inv ≫ q) := by
   rw [← isLimitDiagram_faceSquareShapeIso_iff, Iso.hom_inv_id_assoc]
 
-/-- The vertex `(i, j)` of `Δ¹ ⊗ Δ¹`. -/
-@[expose] def squareShapeVertex (i j : Fin 2) : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌ :=
-  (stdSimplex.obj₀Equiv.symm i, stdSimplex.obj₀Equiv.symm j)
-
 private theorem squareIsoNerve_injective {a b : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌}
     (h : (squareIsoNerve.hom.app (op ⦋0⦌) a) = squareIsoNerve.hom.app (op ⦋0⦌) b) : a = b :=
   (ConcreteCategory.bijective_of_isIso (squareIsoNerve.{u}.hom.app (op ⦋0⦌))).1 h
-
-private theorem simplicialJoinInr_horn22LeftConeIsoSquare :
-    simplicialJoinInr (Δ[0] : SSet.{u}) (horn 2 (2 : Fin 3) : SSet.{u}) ≫
-        horn22LeftConeIsoSquare.hom ≫ squareIsoNerve.hom =
-      horn22IsoNerveCospan.hom ≫
-        nerveMap (Join.inclRight (Discrete PUnit.{u + 1}) CospanPoset.{u}) ≫
-        joinCospanNerveIsoSquare.hom := by
-  dsimp only [horn22LeftConeIsoSquare, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  rw [Iso.prod_hom, Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id,
-    Category.comp_id, ← Category.assoc, ← Category.assoc, simplicialJoinInr_naturality,
-    Category.assoc, Category.assoc, ← Category.assoc (simplicialJoinInr _ _), nerveJoinIso_inr']
 
 /-- `faceSquareShapeIso` sends the corner `one` of the cospan to the vertex `(1, 1)`. -/
 theorem faceSquareShapeIso_hom_corner :
@@ -247,116 +234,6 @@ theorem isLeftExactAt_iff_isPullbackSquare {C D : SSet.{u}} (F : C ⟶ D) (z : C
     exact h'
 
 /-! ### Squares as edges of `Fun(Δ¹, C)` -/
-
-private theorem simplicialJoinInl_horn22LeftConeIsoSquare :
-    simplicialJoinInl (Δ[0] : SSet.{u}) (horn 2 (2 : Fin 3) : SSet.{u}) ≫
-        horn22LeftConeIsoSquare.hom ≫ squareIsoNerve.hom =
-      stdZeroIsoNerveDiscretePUnit.hom ≫
-        nerveMap (Join.inclLeft (Discrete PUnit.{u + 1}) CospanPoset.{u}) ≫
-        joinCospanNerveIsoSquare.hom := by
-  dsimp only [horn22LeftConeIsoSquare, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  rw [Iso.prod_hom, Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id,
-    Category.comp_id, ← Category.assoc, ← Category.assoc, simplicialJoinInl_naturality,
-    Category.assoc, Category.assoc, ← Category.assoc (simplicialJoinInl _ _), nerveJoinIso_inl']
-
-@[reassoc]
-private theorem simplicialJoinInl_cospanConeProductIso :
-    simplicialJoinInl (Δ[0] : SSet.{u}) (horn 2 (2 : Fin 3) : SSet.{u}) ≫
-        cospanConeProductIso.hom =
-      stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) ≫ squareTriangle 0 := by
-  rw [← cospanConeProductIso_triangleZero, ← Category.assoc]
-  congr 1
-  unfold LeanFormalizations.Quasicategories.cospanConeTriangle
-  change _ = stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) ≫
-    (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 1).inv ≫
-    LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-      (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.horn₂₂.ι₀₂)
-  rw [← LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl, Category.assoc,
-    Iso.hom_inv_id_assoc]
-  exact ((LeanFormalizations.Quasicategories.simplicialJoinInl_naturality (𝟙 _) _).trans
-    (Category.id_comp _)).symm
-
-/-- The two models of the square shape `Δ⁰ ⋆ Λ²₂ ≅ Δ¹ ⊗ Δ¹` differ by the swap of the two
-coordinates: `horn22LeftConeIsoSquare` sends `0 ↦ (1, 0)`, while `cospanConeProductIso`, used by
-`arrowCoherentSquare`, sends `0 ↦ (0, 1)`. -/
-theorem horn22LeftConeIsoSquare_hom_eq :
-    horn22LeftConeIsoSquare.{u}.hom =
-      cospanConeProductIso.hom ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom := by
-  apply (cancel_mono squareIsoNerve.{u}.hom).1
-  apply nerve_poset_join_hom_ext
-  · intro x
-    have h1 := congrArg (fun f ↦ f.app (op ⦋0⦌) x) simplicialJoinInl_horn22LeftConeIsoSquare.{u}
-    have h2 := congrArg (fun f ↦ (f ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom ≫
-      squareIsoNerve.hom).app (op ⦋0⦌) x) simplicialJoinInl_cospanConeProductIso.{u}
-    refine h1.trans (Eq.trans ?_ h2.symm)
-    refine ComposableArrows.ext₀ ?_
-    refine Eq.trans (b := (⟨((0 : Fin 2), (0 : Fin 2))⟩ : SquarePoset.{u})) ?_ ?_
-    · rfl
-    · have hc : stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) ≫ squareTriangle.{u} 0 ≫
-          (β_ (Δ[1] : SSet.{u}) Δ[1]).hom = SSet.const (squareShapeVertex 0 0) := by
-        apply SSet.yonedaEquiv.injective
-        apply prodStdSimplex.objEquiv.injective
-        apply DFunLike.ext
-        intro i
-        fin_cases i
-        rfl
-      have hc' := congrArg (fun f ↦ ((f ≫ squareIsoNerve.hom).app (op ⦋0⦌) x).obj 0) hc
-      simp only [Category.assoc] at hc'
-      exact hc'.symm
-  · intro y
-    obtain ⟨y, hy⟩ := y
-    obtain ⟨k, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective y
-    have h1 := congrArg (fun f ↦ f.app (op ⦋0⦌) ⟨stdSimplex.obj₀Equiv.symm k, hy⟩)
-      simplicialJoinInr_horn22LeftConeIsoSquare.{u}
-    refine h1.trans ?_
-    -- the horn vertex as a vertex of one of the two edges of the horn
-    have hedge : ∀ (leg : (Δ[1] : SSet.{u}) ⟶ (horn 2 (2 : Fin 3) : SSet.{u})) (j : Fin 2)
-        (hj : leg.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j) = ⟨stdSimplex.obj₀Equiv.symm k, hy⟩)
-        (a b : Fin 2)
-        (hab : (SSet.const (stdSimplex.obj₀Equiv.symm j) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫ leg ≫
-          productSquareCospan ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom = SSet.const (squareShapeVertex a b))
-        (hval : ((horn22IsoNerveCospan.hom ≫
-          nerveMap (Join.inclRight (Discrete PUnit.{u + 1}) CospanPoset.{u}) ≫
-          joinCospanNerveIsoSquare.hom).app (op ⦋0⦌) ⟨stdSimplex.obj₀Equiv.symm k, hy⟩).obj 0 =
-            ⟨(a, b)⟩),
-        ((horn22IsoNerveCospan.hom ≫
-          nerveMap (Join.inclRight (Discrete PUnit.{u + 1}) CospanPoset.{u}) ≫
-          joinCospanNerveIsoSquare.hom).app (op ⦋0⦌) ⟨stdSimplex.obj₀Equiv.symm k, hy⟩) =
-        (simplicialJoinInr (Δ[0] : SSet.{u}) (horn 2 (2 : Fin 3) : SSet.{u}) ≫
-          (cospanConeProductIso.hom ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫
-            squareIsoNerve.hom).app (op ⦋0⦌) ⟨stdSimplex.obj₀Equiv.symm k, hy⟩ := by
-      intro leg j hj a b hab hval
-      refine ComposableArrows.ext₀ (hval.trans ?_)
-      have hc' := congrArg (fun f ↦ ((f ≫ squareIsoNerve.hom).app (op ⦋0⦌)
-        (stdSimplex.obj₀Equiv.symm 0)).obj 0) hab
-      simp only [Category.assoc] at hc'
-      rw [← hj]
-      exact hc'.symm
-    fin_cases k
-    · exact hedge SSet.horn₂₂.ι₀₂ 0 rfl 1 0 (by
-        rw [← Category.assoc SSet.horn₂₂.ι₀₂, productSquareCospan_first]
-        apply SSet.yonedaEquiv.injective
-        apply prodStdSimplex.objEquiv.injective
-        apply DFunLike.ext
-        intro i
-        fin_cases i
-        rfl) rfl
-    · exact hedge SSet.horn₂₂.ι₁₂ 0 rfl 0 1 (by
-        rw [← Category.assoc SSet.horn₂₂.ι₁₂, productSquareCospan_second]
-        apply SSet.yonedaEquiv.injective
-        apply prodStdSimplex.objEquiv.injective
-        apply DFunLike.ext
-        intro i
-        fin_cases i
-        rfl) rfl
-    · exact hedge SSet.horn₂₂.ι₀₂ 1 rfl 1 1 (by
-        rw [← Category.assoc SSet.horn₂₂.ι₀₂, productSquareCospan_first]
-        apply SSet.yonedaEquiv.injective
-        apply prodStdSimplex.objEquiv.injective
-        apply DFunLike.ext
-        intro i
-        fin_cases i
-        rfl) rfl
 
 /-- The square of an edge `F` of `Fun(Δ¹, C)` is its uncurried square `uncurry F`, read on
 `Δ⁰ ⋆ Λ²₂` through `horn22LeftConeIsoSquare`. -/

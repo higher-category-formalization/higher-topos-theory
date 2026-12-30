@@ -3,6 +3,7 @@ module
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import Mathlib.CategoryTheory.Monoidal.PushoutProduct
+public import Mathlib.CategoryTheory.Monoidal.Types.Basic
 public import Mathlib.CategoryTheory.LiftingProperties.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Products
 public import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
@@ -330,6 +331,59 @@ private theorem tensor_triangle (X Y : Graded.{w} C) :
 theorem tensorUnit_eq_unit :
     letI := monoidal (C := C)
     𝟙_ (Graded.{w} C) = unit := by exact Eq.refl unit
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The first projection is strong monoidal. In degree zero the tensor product is Cartesian,
+and the unit, associator and both unitors have their usual Cartesian components. -/
+@[instance_reducible] def fstMonoidal :
+    letI := monoidal (C := C); (CategoryTheory.Prod.fst (Type w) C).Monoidal :=
+  letI := monoidal (C := C)
+  Functor.CoreMonoidal.toMonoidal
+    { εIso := Iso.refl _
+      μIso := fun _ _ ↦ Iso.refl _
+      μIso_hom_natural_left := fun _ _ ↦ rfl
+      μIso_hom_natural_right := fun _ _ ↦ rfl
+      associativity := fun _ _ _ ↦ rfl
+      left_unitality := fun _ ↦ rfl
+      right_unitality := fun _ ↦ rfl }
+
+/-- The functor placing a set in degree zero. It is the copower of the unit. -/
+abbrev degreeZero : Type w ⥤ Graded.{w} C := CategoryTheory.Prod.sectL (Type w) (⊥_ C)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The degree-zero functor is oplax monoidal with identities in degree zero. In degree one
+every structure map starts at the initial object. -/
+@[instance_reducible] private def degreeZeroOplax :
+    letI := monoidal (C := C); (degreeZero (C := C)).OplaxMonoidal :=
+  letI := monoidal (C := C)
+  { η := (𝟙 _, 𝟙 _)
+    δ := fun _ _ ↦ (𝟙 _, initial.to _)
+    δ_natural_left := fun _ _ ↦ CategoryTheory.Prod.hom_ext rfl (initialIsInitial.hom_ext _ _)
+    δ_natural_right := fun _ _ ↦ CategoryTheory.Prod.hom_ext rfl (initialIsInitial.hom_ext _ _)
+    oplax_associativity := fun _ _ _ ↦
+      CategoryTheory.Prod.hom_ext rfl (initialIsInitial.hom_ext _ _)
+    oplax_left_unitality := fun _ ↦
+      CategoryTheory.Prod.hom_ext rfl (initialIsInitial.hom_ext _ _)
+    oplax_right_unitality := fun _ ↦
+      CategoryTheory.Prod.hom_ext rfl (initialIsInitial.hom_ext _ _) }
+
+/-- A coproduct of two coproducts of copies of the initial object is initial. -/
+private theorem isIso_initial_to_tensor_snd (X Y : Type w) :
+    IsIso (initial.to (tensor ((X, ⊥_ C) : Graded.{w} C) (Y, ⊥_ C)).2) :=
+  ⟨desc (fun _ ↦ 𝟙 _) (fun _ ↦ 𝟙 _), initialIsInitial.hom_ext _ _,
+    hom_ext (fun _ ↦ initialIsInitial.hom_ext _ _) (fun _ ↦ initialIsInitial.hom_ext _ _)⟩
+
+/-- The degree-zero functor is strong monoidal for the square-zero tensor. -/
+@[instance_reducible]
+def degreeZeroMonoidal : letI := monoidal (C := C); (degreeZero (C := C)).Monoidal :=
+  letI := monoidal (C := C)
+  letI := degreeZeroOplax (C := C)
+  haveI : IsIso (Functor.OplaxMonoidal.η (degreeZero (C := C))) :=
+    (isIso_prod_iff (Type w) C).2 ⟨inferInstanceAs (IsIso (𝟙 _)), inferInstanceAs (IsIso (𝟙 _))⟩
+  haveI (X Y : Type w) : IsIso (Functor.OplaxMonoidal.δ (degreeZero (C := C)) X Y) :=
+    (isIso_prod_iff (Type w) C).2
+      ⟨inferInstanceAs (IsIso (𝟙 _)), isIso_initial_to_tensor_snd X Y⟩
+  Functor.Monoidal.ofOplaxMonoidal _
 
 omit [HasInitial C]
 

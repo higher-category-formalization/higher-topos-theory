@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 import all HigherToposTheory.Chapter5.EnrichedProductReflection
 import all HigherToposTheory.Chapter2.CoherentStraighteningChangeOfBase
 import all HigherToposTheory.Chapter4.FirstFiberWeakEquivalence
+import all HigherToposTheory.Chapter2.CoherentDiagramColimits
 import all HigherToposTheory.Chapter1.CellTreeSaturation
 import HigherToposTheory.Chapter1.LowerCellSubtrees
 import all HigherToposTheory.Chapter1.RelativeCellTree

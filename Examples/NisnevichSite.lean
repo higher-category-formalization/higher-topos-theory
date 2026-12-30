@@ -1,0 +1,149 @@
+module
+
+import HigherToposTheory.Chapter7.NisnevichSite
+import Mathlib.AlgebraicGeometry.Sites.BigZariski
+import Mathlib.AlgebraicGeometry.Morphisms.Etale
+import Mathlib.AlgebraicGeometry.Limits
+import Mathlib.AlgebraicGeometry.Morphisms.RingHomProperties
+import Mathlib.Data.Rat.Defs
+
+/-!
+# A Nisnevich covering family with a nonmonic étale member
+
+Let S = Spec ℚ and X = S ⨿ S. One covering arrow X ⟶ X folds both
+copies onto the first summand, and the other includes the second summand.
+Both arrows are étale. A map from the spectrum of any field factors
+through one of these two arrows since its entire image is a single point.
+The first arrow is nonmonic, and neither arrow alone gives a covering
+sieve, as witnessed by actual rational points of the other summand.
+-/
+
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open HigherToposTheory.NisnevichSite
+
+namespace HigherToposTheory.Examples.NisnevichSite
+
+noncomputable section
+
+private abbrev S := Spec (CommRingCat.of ℚ)
+private abbrev X := S ⨿ S
+
+private abbrev j : S ⟶ X := coprod.inl
+private abbrev k : S ⟶ X := coprod.inr
+
+private def fold : X ⟶ S := coprod.desc (𝟙 _) (𝟙 _)
+private def p : X ⟶ X := fold ≫ j
+
+private instance : Etale fold := by
+  let : IsZariskiLocalAtSource @Etale.{0} :=
+    @HasRingHomProperty.instIsZariskiLocalAtSource _ @RingHom.Etale inferInstance
+  apply IsZariskiLocalAtSource.of_openCover (P := @Etale) (coprodOpenCover.{_,0} S S)
+  rintro (_ | _)
+  · change Etale ((coprod.inl : S ⟶ X) ≫ fold)
+    rw [fold, coprod.inl_desc]
+    infer_instance
+  · change Etale ((coprod.inr : S ⟶ X) ≫ fold)
+    rw [fold, coprod.inr_desc]
+    infer_instance
+
+private instance : Etale p := by unfold p; infer_instance
+
+private def familyObj : WalkingPair → Scheme
+  | .left => X
+  | .right => S
+
+private def familyMap : (i : WalkingPair) → familyObj i ⟶ X
+  | .left => p
+  | .right => k
+
+private theorem familyEtale (i : WalkingPair) : Etale (familyMap i) := by
+  cases i
+  · change Etale p
+    infer_instance
+  · change Etale k
+    infer_instance
+
+private theorem fieldPoint_factors_coprod {K : Type} [Field K] (t : Spec (.of K) ⟶ X) :
+    (∃ a : Spec (.of K) ⟶ S, a ≫ j = t) ∨
+      (∃ a : Spec (.of K) ⟶ S, a ≫ k = t) := by
+  let x := IsLocalRing.closedPoint K
+  obtain ⟨a | a, ha⟩ := (coprodMk S S).surjective (t x)
+  · left
+    have hr : Set.range t ⊆ Set.range j := by
+      rintro _ ⟨y, rfl⟩
+      rw [Subsingleton.elim y x]
+      exact ⟨a, by simpa using ha⟩
+    exact ⟨IsOpenImmersion.lift j t hr, IsOpenImmersion.lift_fac _ _ _⟩
+  · right
+    have hr : Set.range t ⊆ Set.range k := by
+      rintro _ ⟨y, rfl⟩
+      rw [Subsingleton.elim y x]
+      exact ⟨a, by simpa using ha⟩
+    exact ⟨IsOpenImmersion.lift k t hr, IsOpenImmersion.lift_fac _ _ _⟩
+
+private theorem familyLifts (K : Type) [Field K] (t : Spec (.of K) ⟶ X) :
+    ∃ i, ∃ s : Spec (.of K) ⟶ familyObj i, s ≫ familyMap i = t := by
+  obtain ⟨a, ha⟩ | ⟨a, ha⟩ := fieldPoint_factors_coprod t
+  · refine ⟨.left, a ≫ j, ?_⟩
+    change (a ≫ j) ≫ p = t
+    rwa [p, fold, Category.assoc, coprod.inl_desc_assoc, Category.id_comp]
+  · exact ⟨.right, a, ha⟩
+
+/-- The first arrow has two different sheets over the first summand. -/
+theorem p_not_mono : ¬ Mono p := by
+  intro hp
+  have h : j = k := (cancel_mono p).1 (by simp [p, fold])
+  have he := congrArg (fun f : S ⟶ X ↦ f (IsLocalRing.closedPoint ℚ)) h
+  exact inl_ne_inr S S _ _ he
+
+/-- The literal rational point in the second summand cannot lift through p. -/
+theorem missing_second_point : ¬ ∃ a : S ⟶ X, a ≫ p = k := by
+  rintro ⟨a, ha⟩
+  have h := congrArg (fun f : S ⟶ X ↦ f (IsLocalRing.closedPoint ℚ)) ha
+  change j (fold (a (IsLocalRing.closedPoint ℚ))) = k (IsLocalRing.closedPoint ℚ) at h
+  exact inl_ne_inr S S _ _ h
+
+/-- The literal rational point in the first summand cannot lift through k. -/
+theorem missing_first_point : ¬ ∃ a : S ⟶ S, a ≫ k = j := by
+  rintro ⟨a, ha⟩
+  have h := congrArg (fun f : S ⟶ X ↦ f (IsLocalRing.closedPoint ℚ)) ha
+  change k (a (IsLocalRing.closedPoint ℚ)) = j (IsLocalRing.closedPoint ℚ) at h
+  exact inr_ne_inl S S _ _ h
+
+private theorem missing_second_in_generated_sieve :
+    ¬ (Sieve.generate (Presieve.singleton p)) k := by
+  rintro ⟨_, a, f, ⟨⟩, ha⟩
+  exact missing_second_point ⟨a, ha⟩
+
+private theorem missing_first_in_generated_sieve :
+    ¬ (Sieve.generate (Presieve.singleton k)) j := by
+  rintro ⟨_, a, f, ⟨⟩, ha⟩
+  exact missing_first_point ⟨a, ha⟩
+
+/-- The original family is a Nisnevich covering presieve. -/
+theorem actual_nisnevich_family :
+    Presieve.ofArrows familyObj familyMap ∈ nisnevichPrecoverage X :=
+  (ofArrows_mem_nisnevichPrecoverage_iff familyMap).2 ⟨familyEtale, familyLifts⟩
+
+/-- The very same arrows generate an actual covering sieve. -/
+theorem actual_nisnevich_cover :
+    Sieve.ofArrows familyObj familyMap ∈ nisnevichTopology X :=
+  Precoverage.generate_mem_toGrothendieck actual_nisnevich_family
+
+/-- The sieve generated by the nonmonic arrow alone is not covering. -/
+theorem first_singleton_not_cover :
+    Sieve.generate (Presieve.singleton p) ∉ nisnevichTopology X := by
+  intro h
+  obtain ⟨_, f, hf, s, hs⟩ := fieldPoint_lifts_of_mem_nisnevichTopology h k
+  exact missing_second_in_generated_sieve (hs ▸ Sieve.downward_closed _ hf s)
+
+/-- The sieve generated by the second arrow alone is not covering. -/
+theorem second_singleton_not_cover :
+    Sieve.generate (Presieve.singleton k) ∉ nisnevichTopology X := by
+  intro h
+  obtain ⟨_, f, hf, s, hs⟩ := fieldPoint_lifts_of_mem_nisnevichTopology h j
+  exact missing_first_in_generated_sieve (hs ▸ Sieve.downward_closed _ hf s)
+
+end
+
+end HigherToposTheory.Examples.NisnevichSite

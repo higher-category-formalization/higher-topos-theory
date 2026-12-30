@@ -1,9 +1,8 @@
 module
 
 import HigherToposTheory.Chapter6.GeometricMorphismComposition
-import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
-import HigherToposTheory.Chapter5.PresheafSequentialColimits
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
 
 /-!
 The presheaves on three discrete points give an ∞-topos with geometric
@@ -20,24 +19,10 @@ private abbrev Index : SSet.{0} := (Functor.const SimplexCategoryᵒᵖ).obj (Fi
 private abbrev LiftedIndex : SSet.{1} := (SSet.uliftFunctor.{1, 0}).obj Index.op
 private abbrev P : SSet.{1} := printedPresheaves Index
 
-private theorem adjunction_of_iso {X Y : SSet.{1}} [Y.Quasicategory] (e : X ≅ Y) :
-    IsQuasicategoryLeftAdjoint e.hom e.inv := by
-  let : InnerFibration e.hom := (isCartesianFibration_of_isIso e.hom).innerFibration
-  let : X.Quasicategory := SSet.quasicategory_of_innerFibration e.hom
-  exact isQuasicategoryLeftAdjoint_section_trivial
-    (trivialKanFibrations.of_isIso e.inv) e.hom e.hom_inv_id
-
-private theorem leftExact_of_iso {X Y : SSet.{1}} [X.Quasicategory] [Y.Quasicategory]
-    (f : X ⟶ Y) [IsIso f] : IsLeftExact f := by
-  let : X.op.Quasicategory := quasicategory_op
-  let : Y.op.Quasicategory := quasicategory_op
-  exact (isKappaLeftExact_iff_op _ _).2
-    (isKappaRightExact_of_isIso Cardinal.isRegular_aleph0 (SSet.opFunctor.map f))
-
 private theorem presheafTopos : IsInfinityTopos.{0, 1} P := by
   let e : PresheafAmbient.presheaves.{0, 1} Index ≅ P := uliftFunctorSelfIso.{1} P
-  refine ⟨Index, inferInstance, e.hom, e.inv, adjunction_of_iso e, ?_,
-    leftExact_of_iso e.hom, Cardinal.aleph0, ?_⟩
+  refine ⟨Index, inferInstance, e.hom, e.inv, isQuasicategoryLeftAdjoint_of_iso e, ?_,
+    isLeftExact_of_isIso e.hom, Cardinal.aleph0, ?_⟩
   · exact ((SimplicialFunctor.isGeometricEquivalence_iff _).1
       (SimplicialMap.IsCategoricalEquivalence.of_isIso e.inv)).1
   · rw [e.hom_inv_id]
@@ -67,8 +52,8 @@ private def permute (σ : Equiv.Perm (Fin 3)) : GeometricMorphism.{0, 1} P P whe
   targetTopos := presheafTopos
   pushforward := (reindex σ).hom
   inverseImage := (reindex σ).inv
-  adjunction := adjunction_of_iso (reindex σ).symm
-  leftExact := leftExact_of_iso (reindex σ).inv
+  adjunction := isQuasicategoryLeftAdjoint_of_iso (reindex σ).symm
+  leftExact := isLeftExact_of_isIso (reindex σ).inv
 
 private abbrev f := permute (Equiv.swap 0 1)
 private abbrev g := permute (Equiv.swap 1 2)

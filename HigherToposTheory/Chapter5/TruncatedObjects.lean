@@ -14,6 +14,7 @@ import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter1.CoherentBoundaryImage
 import HigherToposTheory.Chapter1.CoherentBoundaryPaths
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
+import HigherToposTheory.Chapter1.SimplicialJoinAssociativity
 import HigherToposTheory.Chapter2.CartesianMappingFibers
 import HigherToposTheory.Chapter2.CategoricalEquivalenceComparison
 import HigherToposTheory.Chapter2.HomotopyCartesianSquares
@@ -45,7 +46,6 @@ import LeanFormalizations.Quasicategories.KanHomotopyCategory
 import LeanFormalizations.Quasicategories.KanHomotopyInverse
 import LeanFormalizations.Quasicategories.MappingSpaceDuality
 import LeanFormalizations.Quasicategories.RightConeAnodyne
-import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 import LeanFormalizations.Quasicategories.SimplicialJoinUnit
 import LeanFormalizations.Quasicategories.StandardSimplexCylinderCollapse
 import LeanFormalizations.Quasicategories.StandardSimplexInitialEdgeFace
@@ -2067,21 +2067,6 @@ private theorem simplicialOvercategoryFiberRestrict_id
     simplicialOvercategoryFiberHomEquiv_restrict,
     ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
-private theorem simplicialOvercategoryFiberRestrict_comp
-    {A B D C : SSet.{u}} {pD : D ⟶ C} {pB : B ⟶ C} {pA : A ⟶ C}
-    (i : A ⟶ B) (j : B ⟶ D) (hj : j ≫ pD = pB) (hi : i ≫ pB = pA)
-    (x : (Δ[0] : SSet.{u}) ⟶ C) :
-    simplicialOvercategoryFiberRestrict j hj x ≫ simplicialOvercategoryFiberRestrict i hi x =
-      simplicialOvercategoryFiberRestrict (i ≫ j) (by rw [Category.assoc, hj, hi]) x := by
-  apply (simplicialOvercategoryFiberHomEquiv pA x _).injective
-  apply Subtype.ext
-  rw [simplicialOvercategoryFiberHomEquiv_restrict,
-    ← Category.id_comp (simplicialOvercategoryFiberRestrict j hj x),
-    simplicialOvercategoryFiberHomEquiv_restrict,
-    ← Category.id_comp (simplicialOvercategoryFiberRestrict (i ≫ j) _ x),
-    simplicialOvercategoryFiberHomEquiv_restrict, ← Category.assoc,
-    ← CategoryTheory.Functor.map_comp, prod_comp, Category.id_comp]
-
 /-- The contravariant diagram of strict overcategory fibers induced by a cocone of diagram shapes. -/
 private def simplicialOvercategoryFiberDiagram {J : Type v} [Category.{w} J]
     (D : J ⥤ SSet.{u}) (c : Cocone D) {C : SSet.{u}} (p : c.pt ⟶ C) (d : C _⦋0⦌) :
@@ -2437,33 +2422,6 @@ private theorem isHomotopyTruncated_simplicialOvercategoryFiber
     exact fibration_of_isRightFibration_of_kanComplex _ hRF
   exact isHomotopyTruncated_of_isLimit_nat_tower hLim hFib hTr
 
-private abbrev joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoin (simplicialJoin X Y) Z ≅ simplicialJoin X (simplicialJoin Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinAssociator X Y Z
-
-private theorem joinAssoc_naturality {X X' Y Y' Z Z' : SSet.{u}}
-    (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z') :
-    simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (f ×ₘ g) ×ₘ h) ≫
-        (joinAssoc X' Y' Z').hom =
-      (joinAssoc X Y Z).hom ≫
-        simplicialJoinBifunctor.map (f ×ₘ simplicialJoinBifunctor.map (g ×ₘ h)) :=
-  LeanFormalizations.Quasicategories.simplicialJoinAssociator_naturality f g h
-
-private theorem mapInl_joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinBifunctor.map (simplicialJoinInl X Y ×ₘ 𝟙 Z) ≫ (joinAssoc X Y Z).hom =
-      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInr Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinMapInl_comp_associator X Y Z
-
-private theorem mapInr_joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinBifunctor.map (simplicialJoinInr X Y ×ₘ 𝟙 Z) ≫ (joinAssoc X Y Z).hom =
-      simplicialJoinInr X (simplicialJoin Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinMapInr_comp_associator X Y Z
-
-private theorem inr_joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinInr (simplicialJoin X Y) Z ≫ (joinAssoc X Y Z).hom =
-      simplicialJoinInr Y Z ≫ simplicialJoinInr X (simplicialJoin Y Z) := by
-  rw [← mapInr_joinAssoc, ← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
-
 private def iteratedOvercategoryProbe {K C : SSet.{u}}
     (pBar : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C) (Y : SSet.{u}) :
     (Y ⟶ simplicialOvercategory
@@ -2474,7 +2432,7 @@ private def iteratedOvercategoryProbe {K C : SSet.{u}}
   let c0 : (simplicialOvercategory p) _⦋0⦌ := (simplicialOvercategoryVertexEquiv p).symm ⟨pBar, rfl⟩
   refine (simplicialOvercategoryHomEquiv (SSet.const c0 : (Δ[0] : SSet.{u}) ⟶ _) Y).trans ?_
   refine Equiv.trans ?_ (simplicialOvercategoryHomEquiv pBar Y).symm
-  let e := joinAssoc Y (Δ[0] : SSet.{u}) K
+  let e := simplicialJoinAssocIso Y (Δ[0] : SSet.{u}) K
   have hConst : (simplicialOvercategoryHomEquiv p (Δ[0] : SSet.{u}) (SSet.const c0)).val = pBar := by
     have h1 : (SSet.const c0 : (Δ[0] : SSet.{u}) ⟶ _) = SSet.yonedaEquiv.symm c0 := by
       apply SSet.yonedaEquiv.injective; rw [SSet.yonedaEquiv_const, Equiv.apply_symm_apply]
@@ -2488,17 +2446,17 @@ private def iteratedOvercategoryProbe {K C : SSet.{u}}
           have h2 : simplicialJoinInr Y (simplicialJoin Δ[0] K) ≫ e.inv =
               simplicialJoinBifunctor.map (simplicialJoinInr Y Δ[0] ×ₘ 𝟙 K) := by
             rw [Iso.comp_inv_eq]
-            exact (mapInr_joinAssoc Y Δ[0] K).symm
+            exact (mapInr_simplicialJoinAssocIso_hom Y Δ[0] K).symm
           rw [← Category.assoc, h2]
           exact h1.symm⟩
       invFun := fun h ↦
         ⟨(simplicialOvercategoryHomEquiv p (simplicialJoin Y Δ[0])).symm
           ⟨e.hom ≫ h.val, by
-            rw [← Category.assoc, inr_joinAssoc, Category.assoc, h.property]⟩, by
+            rw [← Category.assoc, inr_simplicialJoinAssocIso_hom, Category.assoc, h.property]⟩, by
           apply (simplicialOvercategoryHomEquiv p Δ[0]).injective
           apply Subtype.ext
           rw [simplicialOvercategoryHomEquiv_naturality, Equiv.apply_symm_apply, hConst,
-            ← Category.assoc, mapInr_joinAssoc Y Δ[0] K, h.property]⟩
+            ← Category.assoc, mapInr_simplicialJoinAssocIso_hom Y Δ[0] K, h.property]⟩
       left_inv := fun g ↦ by
         apply Subtype.ext
         apply (simplicialOvercategoryHomEquiv p (simplicialJoin Y Δ[0])).injective
@@ -2522,12 +2480,12 @@ private theorem iteratedOvercategoryProbe_naturality {K C Y Z : SSet.{u}}
   apply Subtype.ext
   simp only [iteratedOvercategoryProbe, Equiv.trans_apply, Equiv.coe_fn_mk,
     Equiv.apply_symm_apply, simplicialOvercategoryHomEquiv_naturality]
-  have hnat := joinAssoc_naturality k (𝟙 (Δ[0] : SSet.{u})) (𝟙 K)
+  have hnat := simplicialJoinAssocIso_naturality k (𝟙 (Δ[0] : SSet.{u})) (𝟙 K)
   simp only [← prod_id, CategoryTheory.Functor.map_id] at hnat
-  have hinv : (joinAssoc Y Δ[0] K).inv ≫
+  have hinv : (simplicialJoinAssocIso Y Δ[0] K).inv ≫
       simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (k ×ₘ 𝟙 Δ[0]) ×ₘ 𝟙 K) =
       simplicialJoinBifunctor.map (k ×ₘ 𝟙 (simplicialJoin Δ[0] K)) ≫
-        (joinAssoc Z Δ[0] K).inv := by
+        (simplicialJoinAssocIso Z Δ[0] K).inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, ← hnat, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   rw [← Category.assoc, hinv, Category.assoc]
 
@@ -2571,10 +2529,10 @@ private theorem iteratedOvercategoryIso_hom_restrict {K C : SSet.{u}}
   rw [hProj, simplicialOvercategoryHomEquiv_naturality]
   simp only [iteratedOvercategoryProbe, Equiv.trans_apply, Equiv.coe_fn_mk, Equiv.apply_symm_apply]
   have hMap : simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInr Δ[0] K) ≫
-      (joinAssoc X Δ[0] K).inv =
+      (simplicialJoinAssocIso X Δ[0] K).inv =
       simplicialJoinBifunctor.map (simplicialJoinInl X Δ[0] ×ₘ 𝟙 K) := by
     rw [Iso.comp_inv_eq]
-    exact (mapInl_joinAssoc X Δ[0] K).symm
+    exact (mapInl_simplicialJoinAssocIso_hom X Δ[0] K).symm
   rw [← Category.assoc, hMap]
 
 /-- Truncation of the mapping spaces out of a fixed probe is stable under limits. -/

@@ -10,6 +10,7 @@ import all HigherToposTheory.Chapter5.PrintedYonedaLimits
 import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter2.CartesianVerticalCancellation
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
+import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 import all LeanFormalizations.Quasicategories.CategoricalAnodyneSequential
 
 /-!
@@ -442,7 +443,7 @@ theorem isCartesian_summand [C.Quasicategory]
     rw [cylinder_horizontal 0]
     change IsCartesianEdge p (summand g i ≫ arrowEndpoint _ 0)
     rw [← summand_comp]
-    apply (cartesian_iff_vertical_equivalence hp _ ?_).2
+    apply (isCartesianEdge_arrowTarget_iff_isEquivalenceEdge _ ?_).2
     · rw [← summand_comp]
       exact summand_isEquivalence_of_other_initial rX hColimX i hInitialX
     · rw [← summand_comp]

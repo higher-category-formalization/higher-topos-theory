@@ -39,5 +39,7 @@ end CatInfinityTrianglesImportTests
 example : List Lean.Name := [
   ``HigherToposTheory.catInfinity.exists_boundary_functors,
   ``HigherToposTheory.catInfinity.twoSimplexEquiv,
+  ``HigherToposTheory.catInfinity.twoSimplexEquiv_apply_edge,
+  ``HigherToposTheory.catInfinity.twoSimplexEquiv_apply_edge_heq,
   ``HigherToposTheory.catInfinity.exists_twoSimplex_iff,
   ``HigherToposTheory.catInfinity.homVertexEquiv_symm_comp]

@@ -187,9 +187,7 @@ private theorem isCocartesianFibration_fst_delta1 :
       toPoint.{u} toPoint.{u} :=
     (IsPullback.of_isLimit_binaryFan_of_isTerminal
       (tensorProductIsBinaryProduct (Δ[1] : SSet.{u}) Δ[1]) stdSimplex.isTerminalObj₀).flip
-  have : PreservesLimit (cospan toPoint.{u} toPoint.{u}) SSet.opFunctor :=
-    inferInstanceAs (PreservesLimit _ SSet.opEquivalence.functor)
-  exact isCartesianFibration_of_isPullback (hPb.map SSet.opFunctor) isCocartesianFibration_toPoint
+  exact isCocartesianFibration_of_isPullback hPb isCocartesianFibration_toPoint
 
 private theorem not_isLeftFibration_fst_delta1 :
     ¬ IsLeftFibration (fst (Δ[1] : SSet.{u}) (Δ[1] : SSet.{u})) := fun h ↦ by

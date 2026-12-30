@@ -325,6 +325,58 @@ def precompositionFiberIsoOfEdges {C : SSet.{u}} (f g : (Δ[1] : SSet.{u}) ⟶ C
         (sliceArrow (arrowCone f) (arrowCone g) h') :=
   precompositionFiberIso (arrowCone f) (arrowCone g) _
 
+
+private theorem pointFiberIso_eqToHom {C : SSet.{u}} {a y y' : (Δ[0] : SSet.{u}) ⟶ C}
+    (e : y' = y) :
+    (pointFiberIso a y').hom ≫ eqToHom (by rw [e]) =
+      eqToHom (by rw [e]) ≫ (pointFiberIso a y).hom := by
+  subst e
+  simp
+
+private theorem eqToHom_fst {C : SSet.{u}} {p : (Δ[0] : SSet.{u}) ⟶ C}
+    {y y' : (Δ[0] : SSet.{u}) ⟶ C} (e : y' = y) :
+    eqToHom (by rw [e]) ≫ pullback.fst (simplicialUndercategoryProjection p) y =
+      pullback.fst (simplicialUndercategoryProjection p) y' := by
+  subst e
+  simp
+
+/-- Every point of the source mapping space `Map(x, y)` is the point `originalPoint f g h`
+of an actual arrow `g : x ⟶ y`. -/
+theorem exists_eq_originalPoint {C : SSet.{u}} (f : ArrowShape.{u} ⟶ C)
+    (y : (Δ[0] : SSet.{u}) ⟶ C)
+    (v : (Δ[0] : SSet.{u}) ⟶
+      leftMappingSpace (SSet.yonedaEquiv (sourcePoint ≫ f)) (SSet.yonedaEquiv y)) :
+    ∃ (g : ArrowShape.{u} ⟶ C) (h : sourcePoint ≫ g = sourcePoint ≫ f)
+      (hy : targetPoint ≫ g = y), v = originalPoint f g h ≫ eqToHom (by rw [hy]) := by
+  let w := v ≫ (pointFiberIso (sourcePoint ≫ f) y).inv
+  let c := SSet.yonedaEquiv (w ≫ pullback.fst _ _)
+  let gh := simplicialUndercategoryVertexEquiv (sourcePoint ≫ f) c
+  have hc : SSet.const c = w ≫ pullback.fst _ _ := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_const]
+  have hslice : sliceArrow f gh.1 gh.2 = c := by
+    rw [sliceArrow]
+    exact (simplicialUndercategoryVertexEquiv (sourcePoint ≫ f)).symm_apply_apply c
+  have hy : targetPoint ≫ gh.1 = y := by
+    have h₁ : (SSet.const c : (Δ[0] : SSet.{u}) ⟶ _) ≫
+        simplicialUndercategoryProjection (sourcePoint ≫ f) = targetPoint ≫ gh.1 := by
+      rw [simplicialUndercategoryProjection_homEquiv]
+      have he : (simplicialUndercategoryHomEquiv (sourcePoint ≫ f) Δ[0]
+          (SSet.const c)).val = gh.1 := by
+        rw [← SSet.yonedaEquiv_symm_zero, ← simplicialUndercategoryVertexEquiv_apply_val]
+      rw [he]
+    rw [← h₁, hc, Category.assoc, pullback.condition, ← Category.assoc w]
+    rw [show (w ≫ pullback.snd _ _ : (Δ[0] : SSet.{u}) ⟶ Δ[0]) = 𝟙 _ from
+      stdSimplex.isTerminalObj₀.hom_ext _ _, Category.id_comp]
+  refine ⟨gh.1, gh.2, hy, ?_⟩
+  have hw : w = originalPointStrict f gh.1 gh.2 ≫ eqToHom (by rw [hy]) := by
+    apply pullback.hom_ext
+    · rw [Category.assoc (originalPointStrict _ _ _), eqToHom_fst hy, originalPointStrict_fst,
+        hslice, hc]
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  rw [originalPoint, Category.assoc, pointFiberIso_eqToHom hy, ← Category.assoc, ← hw]
+  simp [w]
+
 end
 
 end HigherToposTheory.UndercategoryMappingFiber

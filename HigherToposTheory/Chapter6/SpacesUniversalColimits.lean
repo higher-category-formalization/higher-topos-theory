@@ -86,7 +86,7 @@ theorem originalKanReindexing (e : (Δ[1] : W) ⟶ S)
       rw [SSet.Edge.mk'_edge, show e₂ = stdSimplex.δ (2 : Fin 3) ≫ σ from rfl,
         stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, R.triangle.d₂]
     exact isIso_homMk_of_edge_eq j _ hj R.sourceEquivalence
-  obtain ⟨g₂, hg₂, hg₂Eq⟩ := exists_sliceReindexing_of_equivalenceEdge spaces_arrowTarget_isCartesianFibration e₂ hFace₂
+  obtain ⟨g₂, hg₂, hg₂Eq⟩ := exists_sliceReindexing_of_equivalenceEdge e₂ hFace₂
   obtain ⟨g₀, hg₀⟩ := exists_slicePullbackFunctor spaces_arrowTarget_isCartesianFibration e₀
   have hKan {e' : (Δ[1] : W) ⟶ S} (h' : e' = kanOriginalEdge hX hY f) (g' : Sl[e', 1] ⟶ Sl[e', 0])
       (hg' : (slicePullbackCorrespondence e').IsAssociatedRight g') : Nonempty (Comparison e' g') := by

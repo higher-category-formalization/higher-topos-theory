@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+open HigherToposTheory.RelativeBandFunctor
+
+example : List Lean.Name := [``isIso_sphereCotensorApexEdge]

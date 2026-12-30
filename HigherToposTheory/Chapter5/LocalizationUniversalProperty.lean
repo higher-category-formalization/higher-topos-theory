@@ -29,6 +29,10 @@ inverts each unit component, so the unit gives a pointwise equivalence after eva
 at each inverting functor. The existing full-subcategory comparison reflects these
 equivalences after corestriction. The printed proof instead uses right Kan extensions.
 
+The same comparison applies when `L` has a strict section `R` and a transformation
+`L ≫ R ⟶ 𝟙` inverted by `L`, so that `R` is a left adjoint of `L`. This case is used for HTT
+Warning 5.2.7.3.
+
 The endofunctor form uses the corestriction to the full subcategory on the essential
 image, with its actual adjunction to the inclusion as in HTT Proposition 5.2.7.4(2).
 -/
@@ -570,15 +574,91 @@ theorem IsLocalizationFunctor.precomposition_isCategoricalEquivalence
   obtain ⟨R, adj, hR⟩ := hL
   exact localizationPrecomposition_isCategoricalEquivalence_of_rightAdjoint adj hR
 
-/-- The original precomposition map into the entire functor quasicategory is fully faithful. -/
-theorem IsLocalizationFunctor.precomposition_isFullyFaithful
-    {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D}
-    (hL : IsLocalizationFunctor L) (K : SSet.{u}) [K.Quasicategory] :
+/-- Let `R` be a strict section of `L` and `η` a natural transformation from `L ≫ R` to the
+identity whose components are inverted by `L`. Then precomposition with `L` is an equivalence
+onto the full subcategory of functors that invert the edges inverted by `L`. Here `R` is a fully
+faithful left adjoint of `L`, so `L` need not have a right adjoint. -/
+theorem localizationPrecomposition_isCategoricalEquivalence_of_section
+    {C D K : SSet.{u}} [K.Quasicategory] {L : C ⟶ D} {R : D ⟶ C} (hR : R ≫ L = 𝟙 D)
+    (η : SSet.Homotopy (L ≫ R) (𝟙 C))
+    (hη : ∀ x, IsIso (homMk
+      ((Edge.ofSimplicialObjectHomotopy η.toSimplicialObjectHomotopy x).map L))) :
+    SimplicialMap.IsCategoricalEquivalence (localizationPrecomposition L K) := by
+  let T := localizationInvertingFunctors L K
+  let : (T : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  let p := localizationPrecomposition L K
+  let r := localizationRestriction L R K
+  have hp : p ≫ T.ι = (pre L).app K := localizationPrecomposition_ι L K
+  have hpr : p ≫ r = 𝟙 _ := by
+    change p ≫ T.ι ≫ (pre R).app K = _
+    rw [← Category.assoc, hp]
+    have h := congr_app (pre_map R L) K
+    rw [hR, pre_id] at h
+    exact h.symm
+  let H := T.ι ▷ Δ[1] ≫ whiskerIndex (K := K) η.h
+  have h₀ : ι₀ ≫ H = (r ≫ p) ≫ T.ι := by
+    dsimp only [H]
+    rw [← Category.assoc, SSet.ι₀_comp T.ι, Category.assoc]
+    change T.ι ≫ (lift (𝟙 (Fn C K)) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫
+      whiskerIndex η.h) = _
+    rw [whiskerIndex_atEndpoint]
+    change T.ι ≫ (pre (ι₀ ≫ η.h)).app K = _
+    rw [η.h₀, pre_map, Category.assoc, hp]
+    rfl
+  have h₁ : ι₁ ≫ H = T.ι := by
+    dsimp only [H]
+    rw [← Category.assoc, SSet.ι₁_comp T.ι, Category.assoc]
+    change T.ι ≫ (lift (𝟙 (Fn C K)) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫
+      whiskerIndex η.h) = _
+    rw [whiskerIndex_atEndpoint]
+    change T.ι ≫ (pre (ι₁ ≫ η.h)).app K = _
+    rw [η.h₁, pre_id]
+    exact Category.comp_id _
+  have hRange : Subcomplex.range H ≤ T :=
+    cylinder_range_le_fullSubcategory _ H
+      (h₀ ▸ (Subfunctor.range_comp_le _ _).trans (le_of_eq (Subfunctor.range_ι T)))
+      (h₁ ▸ le_of_eq (Subfunctor.range_ι T))
+  let W := Subcomplex.lift H hRange
+  have hW : W ≫ T.ι = H := Subcomplex.lift_ι _ _
+  have hWT : IsEquivalenceCylinder W := by
+    apply isEquivalenceCylinder_of_map W T.ι (isFullyFaithful_fullSubcategory_ι _)
+    rw [hW, isEquivalenceCylinder_iff]
+    intro z
+    let F := (functionSpaceVertexEquiv C K).symm z.val
+    have hz : functionSpaceVertexEquiv C K F = z.val := Equiv.apply_symm_apply _ _
+    have hF : InvertsLocalizationEdges L F := (mem_fullSubcategory_obj_zero _ _).1 z.property
+    change IsIso (homMk (Edge.mk' (SSet.yonedaEquiv (vertexEvaluation z H))))
+    dsimp only [H]
+    rw [vertexEvaluation_whiskerRight]
+    change IsIso (homMk (Edge.mk' (SSet.yonedaEquiv
+      (vertexEvaluation z.val (whiskerIndex η.h)))))
+    rw [← hz, whiskerIndex_atFunctor]
+    change IsEquivalenceCylinder (η.h ≫ F)
+    rw [isEquivalenceCylinder_iff]
+    intro x
+    let e := Edge.ofSimplicialObjectHomotopy η.toSimplicialObjectHomotopy x
+    have he : (e.map F).edge = cylinderEdge (η.h ≫ F) x := by
+      rw [Edge.map_edge, cylinderEdge, ← Category.assoc]
+      change _ = SSet.yonedaEquiv ((IntervalCorrespondence.intervalEdge x ≫ η.h) ≫ F)
+      rw [← simplicialHomotopy_component_yoneda η x, SSet.yonedaEquiv_comp,
+        Equiv.apply_symm_apply]
+    rw [← he]
+    exact (isIso_homMk_iff_same_edge _).2 (hF e (hη x))
+  have hW₀ : ι₀ ≫ W = r ≫ p := (cancel_mono T.ι).1 (by rw [Category.assoc, hW, h₀])
+  have hW₁ : ι₁ ≫ W = 𝟙 _ := (cancel_mono T.ι).1 (by rw [Category.assoc, hW, h₁, Category.id_comp])
+  apply (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
+  exact (categoricalEquivalences_iff_exists_inverse _).2 ⟨r,
+    congrArg functionSpaceIsoClass hpr, isoClass_of_equivalenceCylinder W hW₀ hW₁ hWT⟩
+
+/-- If precomposition with `L` is an equivalence onto the functors inverting the edges inverted
+by `L`, then the precomposition map into the entire functor quasicategory is fully faithful. -/
+theorem precomposition_isFullyFaithful_of_isCategoricalEquivalence
+    {C D K : SSet.{u}} [K.Quasicategory] {L : C ⟶ D}
+    (h : SimplicialMap.IsCategoricalEquivalence (localizationPrecomposition L K)) :
     SimplicialMap.IsFullyFaithful ((pre L).app K) := by
   let i := (localizationInvertingFunctors L K).ι
   let p := localizationPrecomposition L K
-  have hp := ((SimplicialMap.isGeometricEquivalence_iff p).1
-    (hL.precomposition_isCategoricalEquivalence K)).1
+  have hp := ((SimplicialMap.isGeometricEquivalence_iff p).1 h).1
   have hi : SimplicialMap.IsFullyFaithful i := isFullyFaithful_fullSubcategory_ι _
   rw [← localizationPrecomposition_ι, SimplicialMap.isFullyFaithful_iff QG]
   intro x y
@@ -589,6 +669,14 @@ theorem IsLocalizationFunctor.precomposition_isFullyFaithful
   have : IsIso (homotopyHomMap i (x := p.app _ x) (y := p.app _ y) rfl rfl) :=
     (SimplicialMap.isFullyFaithful_iff QG i).1 hi _ _
   infer_instance
+
+/-- The original precomposition map into the entire functor quasicategory is fully faithful. -/
+theorem IsLocalizationFunctor.precomposition_isFullyFaithful
+    {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D}
+    (hL : IsLocalizationFunctor L) (K : SSet.{u}) [K.Quasicategory] :
+    SimplicialMap.IsFullyFaithful ((pre L).app K) :=
+  precomposition_isFullyFaithful_of_isCategoricalEquivalence
+    (hL.precomposition_isCategoricalEquivalence K)
 
 private theorem exists_equivalenceCylinder_of_homotopic {A B : SSet.{u}} [B.Quasicategory]
     {F G : A ⟶ B} (h : AreHomotopic F G) :
@@ -640,11 +728,11 @@ private theorem invertsLocalizationEdges_of_homotopic {C D K : SSet.{u}} [K.Quas
     infer_instance
   exact IsIso.of_isIso_comp_left (homMk (Edge.ofSimplicialObjectHomotopy T x)) (homMk (e.map G))
 
-/-- The essential image of the original precomposition functor consists exactly of the
-functors that invert every edge inverted by the localization. -/
-theorem IsLocalizationFunctor.mem_essImage_precomposition_iff
-    {C D K : SSet.{u}} [C.Quasicategory] [D.Quasicategory] [K.Quasicategory]
-    {L : C ⟶ D} (hL : IsLocalizationFunctor L) (F : C ⟶ K) :
+/-- If precomposition with `L` is an equivalence onto the functors inverting the edges inverted
+by `L`, then these functors form the essential image of the original precomposition functor. -/
+theorem mem_essImage_precomposition_iff_of_isCategoricalEquivalence
+    {C D K : SSet.{u}} [K.Quasicategory] {L : C ⟶ D}
+    (h : SimplicialMap.IsCategoricalEquivalence (localizationPrecomposition L K)) (F : C ⟶ K) :
     (mapHomotopyCategory ((pre L).app K)).essImage (mk (functionSpaceVertexEquiv C K F)) ↔
       InvertsLocalizationEdges L F := by
   constructor
@@ -668,7 +756,7 @@ theorem IsLocalizationFunctor.mem_essImage_precomposition_iff
           (functionSpaceVertexEquiv C K F))
         rwa [Equiv.symm_apply_apply])⟩
     have hs : (mapHomotopyCategory p).EssSurj :=
-      ((SimplicialMap.isGeometricEquivalence_iff p).1 (hL.precomposition_isCategoricalEquivalence K)).2
+      ((SimplicialMap.isGeometricEquivalence_iff p).1 h).2
     let := hs
     obtain ⟨G, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (mapHomotopyCategory p) (mk z)
     refine ⟨G, ⟨?_⟩⟩
@@ -680,6 +768,16 @@ theorem IsLocalizationFunctor.mem_essImage_precomposition_iff
         rw [← localizationPrecomposition_ι]
         rfl
     exact eqToIso h.symm ≪≫ (mapHomotopyCategory T.ι).mapIso e
+
+/-- The essential image of the original precomposition functor consists exactly of the
+functors that invert every edge inverted by the localization. -/
+theorem IsLocalizationFunctor.mem_essImage_precomposition_iff
+    {C D K : SSet.{u}} [C.Quasicategory] [D.Quasicategory] [K.Quasicategory]
+    {L : C ⟶ D} (hL : IsLocalizationFunctor L) (F : C ⟶ K) :
+    (mapHomotopyCategory ((pre L).app K)).essImage (mk (functionSpaceVertexEquiv C K F)) ↔
+      InvertsLocalizationEdges L F :=
+  mem_essImage_precomposition_iff_of_isCategoricalEquivalence
+    (hL.precomposition_isCategoricalEquivalence K) F
 
 private theorem invertsLocalizationCorestriction_iff {C K : SSet.{u}} [C.Quasicategory]
     (L : C ⟶ C) (F : C ⟶ K) :

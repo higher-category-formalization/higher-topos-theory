@@ -1,0 +1,17 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.exists_colouredWellOrder_of_small,
+  ``HigherToposTheory.IsLocalizationEndofunctor.essentialImageProperty_colimitConeApex,
+  ``HigherToposTheory.IsLocalizationEndofunctor.exists_isLeftExactReflection,
+  ``HigherToposTheory.isColimitDiagram_comp_fullSubcategory_ι,
+  ``HigherToposTheory.isLocalizationEndofunctor_id,
+  ``HigherToposTheory.isAccessibleLeftExactLocalizationEndofunctor_id,
+  ``HigherToposTheory.essentialImageProperty_id,
+  ``HigherToposTheory.IsLeftExactReflection.isAccessibleLeftExactLocalizationEndofunctor,
+  ``HigherToposTheory.exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection,
+  ``HigherToposTheory.exists_isAccessibleLeftExactLocalizationEndofunctor_localizationIntersection_of_isInfinityTopos,
+  ``HigherToposTheory.IsAccessibleLeftExactLocalizationEndofunctor.isAccessibleLeftExactLocalization_iff,
+  ``HigherToposTheory.exists_isAccessibleLeftExactLocalization_localizationIntersection_of_isInfinityTopos]

@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter2.ContravariantModelCategory
 public import HigherToposTheory.Chapter4.Cofinality
 
-import all HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
+import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 import HigherToposTheory.Chapter2.SimplicialFactorizations
 import HigherToposTheory.Chapter4.ContravariantRightFibrationRecognition

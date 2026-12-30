@@ -3,6 +3,7 @@ module
 import all HigherToposTheory.Chapter6.SpacesDescent.EquivalenceEdgeSliceRestrictions
 import all HigherToposTheory.Chapter6.SpacesDescent.OverEdgePostcomposeCylinder
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
+import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 import HigherToposTheory.Chapter2.RelativeOvercategoryRightFibration
 import HigherToposTheory.Chapter2.CartesianFibrationEquivalence
 
@@ -24,7 +25,6 @@ set_option backward.isDefEq.respectTransparency false
 /-- Cartesian reindexing along an equivalence edge can itself be presented
 by a categorical equivalence of the two actual original overcategories. -/
 theorem exists_sliceReindexing_of_equivalenceEdge {C : SSet.{u}} [C.Quasicategory]
-    (pCart : IsCartesianFibration (arrowEndpoint C 1))
     (e : (Δ[1] : SSet.{u}) ⟶ C)
     (he : IsIso (SSet.HomotopyCategory.homMk (SSet.Edge.mk' (SSet.yonedaEquiv e)))) :
     ∃ g, (slicePullbackCorrespondence e).IsAssociatedRight g ∧ categoricalEquivalences g := by
@@ -74,7 +74,7 @@ theorem exists_sliceReindexing_of_equivalenceEdge {C : SSet.{u}} [C.Quasicategor
       rw [Category.assoc, arrowsOfOverEdge_over, ← Category.assoc, IntervalCorrespondence.intervalEdge, lift_snd,
         Category.id_comp]
       exact he
-    apply (cartesian_iff_vertical_equivalence pCart _ hBase).2
+    apply (HigherToposTheory.isCartesianEdge_arrowTarget_iff_isEquivalenceEdge _ hBase).2
     obtain ⟨y, hy⟩ := arrowsOfOverEdge_source_const k x
     rw [Category.assoc, hy]
     exact ColimitTransformation.isIso_homMk_const _ _ rfl

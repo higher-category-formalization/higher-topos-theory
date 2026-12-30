@@ -1,7 +1,6 @@
 module
 
 public import HigherToposTheory.Chapter3.RelativeNerve
-import all HigherToposTheory.Chapter3.RelativeNerve
 
 /-!
 # Functoriality of the relative nerve in the diagram

@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter2.JoyalFibrancy
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter2.StrongInitiality
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
+import HigherToposTheory.Chapter1.SimplicialJoinAssociativity
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
@@ -136,40 +137,6 @@ private theorem undercategoryChange_id {A X : SSet.{u}} (p : A ⟶ X)
   rw [simplicialUndercategoryHomEquiv_change_id]
   simp only [← prod_id, CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
 
-private abbrev joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoin (simplicialJoin X Y) Z ≅ simplicialJoin X (simplicialJoin Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinAssociator X Y Z
-
-private theorem joinAssoc_naturality {X X' Y Y' Z Z' : SSet.{u}}
-    (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z') :
-    simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (f ×ₘ g) ×ₘ h) ≫
-        (joinAssoc X' Y' Z').hom =
-      (joinAssoc X Y Z).hom ≫
-        simplicialJoinBifunctor.map (f ×ₘ simplicialJoinBifunctor.map (g ×ₘ h)) :=
-  LeanFormalizations.Quasicategories.simplicialJoinAssociator_naturality f g h
-
-private theorem mapInl_joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinBifunctor.map (simplicialJoinInl X Y ×ₘ 𝟙 Z) ≫ (joinAssoc X Y Z).hom =
-      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInr Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinMapInl_comp_associator X Y Z
-
-private theorem mapInr_joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinBifunctor.map (simplicialJoinInr X Y ×ₘ 𝟙 Z) ≫ (joinAssoc X Y Z).hom =
-      simplicialJoinInr X (simplicialJoin Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinMapInr_comp_associator X Y Z
-
-private theorem inl_joinAssoc (X Y Z : SSet.{u}) :
-    simplicialJoinInl (simplicialJoin X Y) Z ≫ (joinAssoc X Y Z).hom =
-      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInl Y Z) :=
-  LeanFormalizations.Quasicategories.simplicialJoinInl_comp_associator X Y Z
-
-private theorem inl_joinAssoc_inv (X Y Z : SSet.{u}) :
-    simplicialJoinInl X (simplicialJoin Y Z) ≫ (joinAssoc X Y Z).inv =
-      simplicialJoinInl X Y ≫ simplicialJoinInl (simplicialJoin X Y) Z := by
-  rw [Iso.comp_inv_eq, Category.assoc, inl_joinAssoc]
-  exact ((simplicialJoinInl_naturality (𝟙 X) (simplicialJoinInl Y Z)).trans
-    (Category.id_comp _)).symm
-
 /-! ### Section 1: Relative colimits, relative initiality, and basic stability lemmas -/
 
 /-- The comparison map `C_{c/} ⟶ C ×_D D_{p(c)/}` testing whether a vertex `c` of `C` is
@@ -293,34 +260,8 @@ theorem relativeInitialTargetVertex_snd {C D : SSet.{u}} (p : C ⟶ D) (c : C _�
 /-- An isomorphism of simplicial sets preserves strong initiality of vertices. -/
 private theorem isInitial_of_iso {X Y : SSet.{u}} (e : X ≅ Y) {x : X _⦋0⦌}
     (hx : LeanFormalizations.Quasicategories.IsInitial X x) :
-    LeanFormalizations.Quasicategories.IsInitial Y (e.hom.app (op ⦋0⦌) x) := by
-  rw [isInitial_iff_trivialKanFibrations_simplicialUndercategoryProjection] at hx ⊢
-  let g := simplicialUndercategoryChange (r := pt (e.hom.app (op ⦋0⦌) x))
-    (pt x) (𝟙 Δ[0]) e.hom (by rw [Category.id_comp, SSet.const_comp])
-  let ginv := simplicialUndercategoryChange (r := pt x)
-    (pt (e.hom.app (op ⦋0⦌) x)) (𝟙 Δ[0]) e.inv
-    (by
-      rw [Category.id_comp, SSet.const_comp]
-      congr 1
-      exact ConcreteCategory.congr_hom (congr_app e.hom_inv_id (op ⦋0⦌)) x)
-  have hgg : g ≫ ginv = 𝟙 _ := by
-    apply (simplicialUndercategoryHomEquiv (pt x) _).injective
-    apply Subtype.ext
-    simp only [g, ginv, simplicialUndercategoryHomEquiv_change,
-      simplicialUndercategoryHomEquiv_change_id, ← prod_id, CategoryTheory.Functor.map_id,
-      Category.id_comp, Category.assoc, e.hom_inv_id, Category.comp_id]
-  have hgg' : ginv ≫ g = 𝟙 _ := by
-    apply (simplicialUndercategoryHomEquiv (pt (e.hom.app (op ⦋0⦌) x)) _).injective
-    apply Subtype.ext
-    simp only [g, ginv, simplicialUndercategoryHomEquiv_change,
-      simplicialUndercategoryHomEquiv_change_id, ← prod_id, CategoryTheory.Functor.map_id,
-      Category.id_comp, Category.assoc, e.inv_hom_id, Category.comp_id]
-  let eU : simplicialUndercategory (pt x) ≅
-      simplicialUndercategory (pt (e.hom.app (op ⦋0⦌) x)) := ⟨g, ginv, hgg, hgg'⟩
-  let arrIso : Arrow.mk (simplicialUndercategoryProjection (pt x)) ≅
-      Arrow.mk (simplicialUndercategoryProjection (pt (e.hom.app (op ⦋0⦌) x))) :=
-    Arrow.isoMk eU e (simplicialUndercategoryChange_projection _ _ _ _)
-  exact (trivialKanFibrations.arrow_mk_iso_iff arrIso).1 hx
+    LeanFormalizations.Quasicategories.IsInitial Y (e.hom.app (op ⦋0⦌) x) :=
+  (isInitial_iff_of_iso e x).1 hx
 
 /-- An isomorphism of arrows preserves `IsRelativeInitial`. -/
 private theorem isRelativeInitial_of_iso {C D C' D' : SSet.{u}}
@@ -580,16 +521,16 @@ def simplicialUndercategoryConeVertexIso {K C : SSet.{u}}
     (simplicialUndercategoryHomEquiv f U (𝟙 U)).property
   let g : simplicialJoin Δ[0] U ⟶ simplicialUndercategory f₀ :=
     (simplicialUndercategoryHomEquiv f₀ (simplicialJoin Δ[0] U)).symm
-      ⟨(joinAssoc K Δ[0] U).inv ≫ z, by
-        rw [← Category.assoc, inl_joinAssoc_inv, Category.assoc, hz]⟩
+      ⟨(simplicialJoinAssocIso K Δ[0] U).inv ≫ z, by
+        rw [← Category.assoc, inl_simplicialJoinAssocIso_inv, Category.assoc, hz]⟩
   let homMap : U ⟶ V :=
     (simplicialUndercategoryHomEquiv (pt c) U).symm ⟨g, by
       apply (simplicialUndercategoryHomEquiv f₀ Δ[0]).injective
       apply Subtype.ext
       rw [simplicialUndercategoryHomEquiv_naturality, hconst_ext]
       simp only [g, Equiv.apply_symm_apply]
-      rw [← Category.assoc, ← inl_joinAssoc, Category.assoc (simplicialJoinInl _ _),
-        Iso.hom_inv_id, Category.comp_id, hz]⟩
+      rw [← Category.assoc, ← inl_simplicialJoinAssocIso_hom,
+        Category.assoc (simplicialJoinInl _ _), Iso.hom_inv_id, Category.comp_id, hz]⟩
   let w : simplicialJoin Δ[0] V ⟶ simplicialUndercategory f₀ :=
     (simplicialUndercategoryHomEquiv (pt c) V (𝟙 V)).val
   have hw : simplicialJoinInl Δ[0] V ≫ w = pt c :=
@@ -597,9 +538,9 @@ def simplicialUndercategoryConeVertexIso {K C : SSet.{u}}
   let h : simplicialJoin K (simplicialJoin Δ[0] V) ⟶ C :=
     (simplicialUndercategoryHomEquiv f₀ (simplicialJoin Δ[0] V) w).val
   let invMap : V ⟶ U :=
-    (simplicialUndercategoryHomEquiv f V).symm ⟨(joinAssoc K Δ[0] V).hom ≫ h, by
-      rw [← Category.assoc, inl_joinAssoc, ← simplicialUndercategoryHomEquiv_naturality, hw,
-        hconst_ext]⟩
+    (simplicialUndercategoryHomEquiv f V).symm ⟨(simplicialJoinAssocIso K Δ[0] V).hom ≫ h, by
+      rw [← Category.assoc, inl_simplicialJoinAssocIso_hom,
+        ← simplicialUndercategoryHomEquiv_naturality, hw, hconst_ext]⟩
   refine
     { hom := homMap
       inv := invMap
@@ -611,10 +552,10 @@ def simplicialUndercategoryConeVertexIso {K C : SSet.{u}}
     dsimp only [invMap]
     rw [Equiv.apply_symm_apply]
     have hnat : simplicialJoinBifunctor.map (𝟙 (simplicialJoin K Δ[0]) ×ₘ homMap) ≫
-        (joinAssoc K Δ[0] V).hom =
-        (joinAssoc K Δ[0] U).hom ≫ simplicialJoinBifunctor.map (𝟙 K ×ₘ
+        (simplicialJoinAssocIso K Δ[0] V).hom =
+        (simplicialJoinAssocIso K Δ[0] U).hom ≫ simplicialJoinBifunctor.map (𝟙 K ×ₘ
           simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ homMap)) := by
-      have hn := joinAssoc_naturality (𝟙 K) (𝟙 (Δ[0] : SSet.{u})) homMap
+      have hn := simplicialJoinAssocIso_naturality (𝟙 K) (𝟙 (Δ[0] : SSet.{u})) homMap
       simpa only [← prod_id, CategoryTheory.Functor.map_id] using hn
     rw [← Category.assoc, hnat, Category.assoc, ← simplicialUndercategoryHomEquiv_naturality]
     have hcomp := simplicialUndercategoryHomEquiv_naturality (pt c) homMap (𝟙 V)
@@ -634,11 +575,12 @@ def simplicialUndercategoryConeVertexIso {K C : SSet.{u}}
     dsimp only [g]
     rw [Equiv.apply_symm_apply, ← Category.assoc]
     have hnat : simplicialJoinBifunctor.map
-        (𝟙 K ×ₘ simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ invMap)) ≫ (joinAssoc K Δ[0] U).inv =
-        (joinAssoc K Δ[0] V).inv ≫
+          (𝟙 K ×ₘ simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ invMap)) ≫
+          (simplicialJoinAssocIso K Δ[0] U).inv =
+        (simplicialJoinAssocIso K Δ[0] V).inv ≫
           simplicialJoinBifunctor.map (𝟙 (simplicialJoin K Δ[0]) ×ₘ invMap) := by
       rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
-      have hn := joinAssoc_naturality (𝟙 K) (𝟙 (Δ[0] : SSet.{u})) invMap
+      have hn := simplicialJoinAssocIso_naturality (𝟙 K) (𝟙 (Δ[0] : SSet.{u})) invMap
       simpa only [← prod_id, CategoryTheory.Functor.map_id] using hn.symm
     rw [hnat, Category.assoc]
     dsimp only [z]
@@ -663,10 +605,10 @@ theorem simplicialUndercategoryConeVertexIso_hom_projection {K C : SSet.{u}}
   simp only [simplicialUndercategoryConeVertexIso, f₀, Equiv.apply_symm_apply]
   rw [simplicialUndercategoryHomEquiv_change_id, Category.comp_id, ← Category.assoc]
   have h1 : simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinInr Δ[0] U) ≫
-      (joinAssoc K Δ[0] U).inv =
+      (simplicialJoinAssocIso K Δ[0] U).inv =
       simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 U) := by
     rw [Iso.comp_inv_eq]
-    exact (mapInl_joinAssoc K Δ[0] U).symm
+    exact (mapInl_simplicialJoinAssocIso_hom K Δ[0] U).symm
   rw [h1]
 
 theorem simplicialUndercategoryConeVertexIso_naturality {K C D : SSet.{u}}
@@ -735,12 +677,12 @@ theorem simplicialUndercategoryConeVertexIso_naturality {K C D : SSet.{u}}
   have hnat : simplicialJoinBifunctor.map
       (𝟙 K ×ₘ simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ
         simplicialUndercategoryChange (r := f ≫ p) f (𝟙 _) p (by simp))) ≫
-      (joinAssoc K Δ[0] _).inv =
-      (joinAssoc K Δ[0] U).inv ≫
+      (simplicialJoinAssocIso K Δ[0] _).inv =
+      (simplicialJoinAssocIso K Δ[0] U).inv ≫
         simplicialJoinBifunctor.map (𝟙 (simplicialJoin K Δ[0]) ×ₘ
           simplicialUndercategoryChange (r := f ≫ p) f (𝟙 _) p (by simp)) := by
     rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
-    have hn := joinAssoc_naturality (𝟙 K) (𝟙 (Δ[0] : SSet.{u}))
+    have hn := simplicialJoinAssocIso_naturality (𝟙 K) (𝟙 (Δ[0] : SSet.{u}))
       (simplicialUndercategoryChange (r := f ≫ p) f (𝟙 _) p (by simp))
     simpa only [← prod_id, CategoryTheory.Functor.map_id] using hn.symm
   rw [hnat, Category.assoc, Category.assoc, ← simplicialUndercategoryHomEquiv_naturality,
@@ -1194,9 +1136,9 @@ private theorem trivialKanFibrations_pointUndercategoryId_postcomp {D : SSet.{u}
     have heIso_val : (simplicialUndercategoryHomEquiv (pt (simplicialUndercategoryIdVertex d))
         U eIso.hom).val =
         (simplicialUndercategoryHomEquiv (pt d) (simplicialJoin Δ[0] U)).symm
-          ⟨(joinAssoc Δ[0] Δ[0] U).inv ≫
+          ⟨(simplicialJoinAssocIso Δ[0] Δ[0] U).inv ≫
             (simplicialUndercategoryHomEquiv f U (𝟙 U)).val, by
-            rw [← Category.assoc, inl_joinAssoc_inv, Category.assoc,
+            rw [← Category.assoc, inl_simplicialJoinAssocIso_inv, Category.assoc,
               (simplicialUndercategoryHomEquiv f U (𝟙 U)).property, hfinl]⟩ := by
       have hcast : ∀ {g₁ g₂ : (Δ[0] : SSet.{u}) ⟶ D} (hg : g₁ = g₂)
           (h1 : simplicialJoinInl Δ[0] Δ[0] ≫ f = g₁)
@@ -1220,10 +1162,10 @@ private theorem trivialKanFibrations_pointUndercategoryId_postcomp {D : SSet.{u}
       simp only [simplicialUndercategoryConeVertexIso, U, Equiv.apply_symm_apply]
     rw [heIso_val, Equiv.apply_symm_apply, ← Category.assoc]
     have h2 : simplicialJoinInr (Δ[0] : SSet.{u}) (simplicialJoin Δ[0] U) ≫
-        (joinAssoc Δ[0] Δ[0] U).inv =
+        (simplicialJoinAssocIso Δ[0] Δ[0] U).inv =
         simplicialJoinBifunctor.map (simplicialJoinInr Δ[0] Δ[0] ×ₘ 𝟙 U) := by
       rw [Iso.comp_inv_eq]
-      exact (mapInr_joinAssoc Δ[0] Δ[0] U).symm
+      exact (mapInr_simplicialJoinAssocIso_hom Δ[0] Δ[0] U).symm
     rw [h2]
   have hRA : IsRightAnodyne (simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0]) :=
     (isRightAnodyne_iff_rightAnodyneExtensions _).2
@@ -1409,9 +1351,9 @@ theorem isRelativeInitial_iff_isInitial_pullback_undercategory {C D : SSet.{u}}
     (simplicialUndercategoryHomEquiv (pt c) U (𝟙 U)).property
   let zD : simplicialJoin (Δ[0] : SSet.{u}) U ⟶ Dd :=
     (simplicialUndercategoryHomEquiv (pt d) (simplicialJoin Δ[0] U)).symm
-      ⟨(joinAssoc Δ[0] Δ[0] U).inv ≫
+      ⟨(simplicialJoinAssocIso Δ[0] Δ[0] U).inv ≫
         simplicialJoinBifunctor.map (t0 ×ₘ 𝟙 U) ≫ zC ≫ p, by
-        rw [← Category.assoc, inl_joinAssoc_inv, Category.assoc,
+        rw [← Category.assoc, inl_simplicialJoinAssocIso_inv, Category.assoc,
           ← Category.assoc (simplicialJoinInl (simplicialJoin Δ[0] Δ[0]) U),
           simplicialJoinInl_naturality, Category.assoc, ← Category.assoc (simplicialJoinInl _ _),
           ht0_inl, Category.id_comp, ← Category.assoc, hzC]
@@ -1420,10 +1362,10 @@ theorem isRelativeInitial_iff_isInitial_pullback_undercategory {C D : SSet.{u}}
     rw [simplicialUndercategoryProjection_homEquiv]
     simp only [zD, Equiv.apply_symm_apply]
     have h2 : simplicialJoinInr (Δ[0] : SSet.{u}) (simplicialJoin Δ[0] U) ≫
-        (joinAssoc Δ[0] Δ[0] U).inv =
+        (simplicialJoinAssocIso Δ[0] Δ[0] U).inv =
         simplicialJoinBifunctor.map (simplicialJoinInr Δ[0] Δ[0] ×ₘ 𝟙 U) := by
       rw [Iso.comp_inv_eq]
-      exact (mapInr_joinAssoc Δ[0] Δ[0] U).symm
+      exact (mapInr_simplicialJoinAssocIso_hom Δ[0] Δ[0] U).symm
     rw [← Category.assoc, h2, ← Category.assoc, ← CategoryTheory.Functor.map_comp, prod_comp,
       ht0_inr, Category.id_comp, ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
   have hzD_inl : simplicialJoinInl (Δ[0] : SSet.{u}) U ≫ zD =
@@ -1433,7 +1375,7 @@ theorem isRelativeInitial_iff_isInitial_pullback_undercategory {C D : SSet.{u}}
     rw [simplicialUndercategoryHomEquiv_naturality, simplicialUndercategoryHomEquiv_pt_eq_vertexEquiv,
       simplicialUndercategoryIdVertex, Equiv.apply_symm_apply]
     simp only [Equiv.apply_symm_apply]
-    rw [← Category.assoc, ← inl_joinAssoc, Category.assoc (simplicialJoinInl _ _),
+    rw [← Category.assoc, ← inl_simplicialJoinAssocIso_hom, Category.assoc (simplicialJoinInl _ _),
       Iso.hom_inv_id, Category.comp_id, ← Category.assoc, simplicialJoinInl_naturality,
       Category.assoc, ← Category.assoc (simplicialJoinInl _ _), hzC]
     change t0 ≫ pt c ≫ p = SSet.const d
@@ -1469,10 +1411,10 @@ theorem isRelativeInitial_iff_isInitial_pullback_undercategory {C D : SSet.{u}}
       simp only [zD, Equiv.apply_symm_apply, ← prod_id, CategoryTheory.Functor.map_id,
         Category.id_comp]
       have h1 : simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ simplicialJoinInr Δ[0] U) ≫
-          (joinAssoc Δ[0] Δ[0] U).inv =
+          (simplicialJoinAssocIso Δ[0] Δ[0] U).inv =
           simplicialJoinBifunctor.map (simplicialJoinInl Δ[0] Δ[0] ×ₘ 𝟙 U) := by
         rw [Iso.comp_inv_eq]
-        exact (mapInl_joinAssoc Δ[0] Δ[0] U).symm
+        exact (mapInl_simplicialJoinAssocIso_hom Δ[0] Δ[0] U).symm
       rw [← Category.assoc, h1, ← Category.assoc, ← CategoryTheory.Functor.map_comp, prod_comp,
         ht0_inl, Category.id_comp, ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
   have hψ_eq : SSet.categoricalEquivalences ψ := by

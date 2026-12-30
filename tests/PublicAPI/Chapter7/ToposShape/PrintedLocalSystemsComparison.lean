@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.areHomotopic_sliceFunctors_of_classifiesTargetEval
+#check HigherToposTheory.ToposShape.RepresentableSliceArrowFamily.areHomotopic_sliceDiagram
+#check HigherToposTheory.ToposShape.nonempty_iso_coherentLocalSystems_printedLimit_of_universalArrows

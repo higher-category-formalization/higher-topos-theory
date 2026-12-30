@@ -379,13 +379,6 @@ theorem IsCocartesianFibration.quasicategoryIsofibrations {X S : SSet.{u}} [S.Qu
   have hcf : SSet.categoricalFibrations p := (categoricalFibrations_op_iff' p).1 hcfOp
   exact (SSet.categoricalFibrations_iff_quasicategoryIsofibrations p).1 hcf
 
-/-- Every pullback of a coCartesian fibration is a coCartesian fibration. -/
-private theorem isCocartesianFibration_of_isPullback {X' X S' S : SSet.{u}}
-    {fst : X' ⟶ X} {snd : X' ⟶ S'} {p : X ⟶ S} {g : S' ⟶ S}
-    (pb : IsPullback fst snd p g) (hp : IsCocartesianFibration p) :
-    IsCocartesianFibration snd :=
-  isCartesianFibration_of_isPullback (SSet.opEquivalence.{u}.functor.map_isPullback pb) hp
-
 /-- The left inclusion `X ⟶ X ⋆ Y` into a simplicial join is a monomorphism. -/
 private theorem mono_simplicialJoinInl (X Y : SSet.{u}) : Mono (simplicialJoinInl X Y) := by
   let E : SSet.{u} := (⊥ : Subcomplex Y)

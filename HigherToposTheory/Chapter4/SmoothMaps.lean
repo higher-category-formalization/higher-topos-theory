@@ -684,10 +684,8 @@ theorem isSmooth_of_isCocartesianFibration {X S : SSet.{u}} {p : X ⟶ S}
       exact IsPullback.of_hasPullback _ _
     · exact (pullback.lift_fst (pullback.fst (A.ι ≫ b) p ≫ A.ι)
         (pullback.snd (A.ι ≫ b) p) _).symm
-  have : PreservesLimit (cospan p b) SSet.opFunctor :=
-    inferInstanceAs (PreservesLimit (cospan p b) SSet.opEquivalence.functor)
   have hpPb : IsCocartesianFibration (pullback.fst b p) :=
-    isCartesianFibration_of_isPullback ((IsPullback.of_hasPullback b p).flip.map SSet.opFunctor) hp
+    isCocartesianFibration_of_isPullback (IsPullback.of_hasPullback b p).flip hp
   refine pullback_deformation_of_isCocartesianFibration sq hpPb H (rightHornPrismClamp_lower n i)
     (e ≫ R) ?_ (Subcomplex.unionProd.ι₂ A T ≫ R) ?_
   · rw [Category.assoc, hR, ← Category.assoc, he]

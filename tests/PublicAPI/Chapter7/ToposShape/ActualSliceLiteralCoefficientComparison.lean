@@ -1,0 +1,6 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.actualSliceClassifierForgetToRawCoefficient
+#check HigherToposTheory.ToposShape.categoricalEquivalences_actualSliceClassifierSliceMap_identity_evaluation

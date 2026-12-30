@@ -1,0 +1,26 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.isCofibrant_free,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.CovariantDiagram,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.CovariantStrictDiagram,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariantInclusion,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariantReflection,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariantReflectionAdjunction,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariantProjectiveModelCategory,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariantStrictModelCategory,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.CovariantPreservesProducts,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.CovariantWeaklyPreservesProducts,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariantPreservesProducts_iff,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariantWeaklyPreservesProducts_of_preserves,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariantWeaklyPreservesProducts_iff_of_weakEquivalence,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.isCofibrant_covariantFree,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariant_reflection_isQuillenAdjunction,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariant_unit_weakEquivalence,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariant_weakEquivalence_iff,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariant_unit_weakEquivalence_component,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.covariant_lemma_5_5_9_9,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.presheaf_lemma_5_5_9_9,
+  ``HigherToposTheory.SimplicialProductPreservingDiagrams.ordinary_lemma_5_5_9_9]

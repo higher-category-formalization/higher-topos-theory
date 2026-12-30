@@ -127,6 +127,18 @@ theorem isKappaRightExact_of_isIso {A B : SSet.{u}} [A.Quasicategory] [B.Quasica
   (isKappaRightExact_iff_shared F κ).2
     (LeanFormalizations.Quasicategories.isKappaRightExact_of_isIso hκ F)
 
+/-- A simplicial isomorphism of ∞-categories is `κ`-left exact. -/
+theorem isKappaLeftExact_of_isIso {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) (G : A ⟶ B) [IsIso G] : IsKappaLeftExact G κ :=
+  have : A.op.Quasicategory := quasicategory_op
+  have : B.op.Quasicategory := quasicategory_op
+  (isKappaLeftExact_iff_op G κ).2 (isKappaRightExact_of_isIso hκ (SSet.opFunctor.map G))
+
+/-- A simplicial isomorphism of ∞-categories is left exact. -/
+theorem isLeftExact_of_isIso {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] (G : A ⟶ B)
+    [IsIso G] : IsLeftExact G :=
+  isKappaLeftExact_of_isIso Cardinal.isRegular_aleph0 G
+
 /-- The overcategory `B_{/B}` of an object of an ∞-category is `κ`-filtered for
 every regular cardinal `κ`, since the identity is strongly final (proof of HTT
 Proposition 5.3.2.5). -/

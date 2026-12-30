@@ -12,6 +12,7 @@ import all HigherToposTheory.Chapter3.CartesianModelRecognition
 import all HigherToposTheory.Chapter3.MarkedDerivedUnit
 import all HigherToposTheory.Chapter3.MarkedPresentability
 import all HigherToposTheory.Chapter1.AccessibleGeometricEquivalences
+import HigherToposTheory.Chapter1.PresentableArrowCategories
 
 /-!
 # The Cartesian model structure on marked simplicial sets
