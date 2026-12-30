@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter5.RealizationHomology
 public import Mathlib.Algebra.Category.Grp.Abelian
-public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomologyZero
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import Mathlib.AlgebraicTopology.SingularHomology.Basic
