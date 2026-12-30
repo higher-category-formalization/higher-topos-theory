@@ -30,8 +30,6 @@ example (K : SSet.{0}) (R : AddCommGrpCat.{0}) (n : ℕ) :
     (sSetToSingularIso K R n).hom_inv_id
 
 example : List Lean.Name := [
-  ``quasiIso_chainComplexMap_of_geometricWeakEquivalence,
-  ``quasiIso_chainComplexMap_unit,
   ``sSetToSingularIso,
   ``sSetToSingularIso_hom,
   ``sSetToSingularIso_naturality,

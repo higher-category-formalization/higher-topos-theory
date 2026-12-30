@@ -5,8 +5,6 @@ import HigherToposTheory
 open HigherToposTheory
 
 example : List Lean.Name := [
-  ``quasiIso_chainComplexMap_of_geometricWeakEquivalence,
-  ``quasiIso_chainComplexMap_unit,
   ``sSetToSingularIso,
   ``sSetToSingularIso_hom,
   ``sSetToSingularIso_naturality,
