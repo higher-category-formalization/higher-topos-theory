@@ -1,0 +1,12 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.StrongCohomologicalDimBridge.hasStrongCohomologicalDimLE_iff_hasAbelianCohomologicalDimensionLE_unconditional,
+  ``HigherToposTheory.StrongCohomologicalDimBridge.hasStrongCohomologicalDimLE_one_iff_unconditional,
+  ``HigherToposTheory.StrongCohomologicalDimBridge.hasStrongCohomologicalDimLE_one_iff_gerbe1_and_abelianTwo_unconditional,
+  ``HigherToposTheory.StrongCohomologicalDimBridge.hasStrongCohomologicalDimLE_zero_iff_unconditional,
+  ``HigherToposTheory.StrongCohomologicalDimBridge.hasTruncatedSectionProperty_iff_hasAbelianCohomologicalDimensionLE,
+  ``HigherToposTheory.StrongCohomologicalDimBridge.hasTruncatedSectionProperty_one_iff,
+  ``HigherToposTheory.StrongCohomologicalDimBridge.hasTruncatedSectionProperty_zero_iff]

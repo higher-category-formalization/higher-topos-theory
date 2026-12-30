@@ -69,6 +69,12 @@ def kanClassIso {X Y : KanHomotopyCategory.{u}} (e : X.obj ≅ Y.obj) : X ≅ Y 
   hom_inv_id := by rw [← classOf_comp, e.hom_inv_id, classOf_id]
   inv_hom_id := by rw [← classOf_comp, e.inv_hom_id, classOf_id]
 
+/-- The forward map of the induced isomorphism is the class of the original forward map. -/
+theorem kanClassIso_hom {X Y : KanHomotopyCategory.{u}} (e : X.obj ≅ Y.obj) :
+    (kanClassIso e).hom = classOf e.hom := by
+  unfold kanClassIso
+  rfl
+
 /-- The target fibre of diagram restriction is the actual section space
 of the restricted diagram. -/
 def diagramSectionRestrictionTargetIso {A B E S : SSet.{u}} (p : E ⟶ S) (hp : leftFibrations p)

@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.areHomotopic_actualSliceOppositeBase_point
+#check HigherToposTheory.ToposShape.rightFibrationZigzag_actualSliceClassifiedVertex_to_universalSections
+#check HigherToposTheory.ToposShape.actualSliceClassifierSliceMap

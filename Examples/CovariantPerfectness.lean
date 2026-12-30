@@ -33,6 +33,12 @@ private theorem collapseCovariant : covariantHEquivalences base collapse := by
     (IsPullback.of_isLimit_binaryFan_of_isTerminal (limit.isLimit (pair I base)) terminalIsTerminal)
     coherentIso.rlp_terminal_from
 
+-- The collapse is not monic, so it is not left anodyne and Lemma 2.1.4.6 does not apply.
+-- The comparison of the two classes places it in the shared-test variant.
+example : covariantEquivalences base collapse := by
+  rw [← covariantHEquivalences_eq_covariantEquivalences]
+  exact collapseCovariant
+
 private def stage (n : ℕ) : Arrow (Over base) :=
   match n with
   | 0 => Arrow.mk (𝟙 source)

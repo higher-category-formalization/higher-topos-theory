@@ -1,0 +1,9 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.exists_inverseImage_actualSliceCoefficient_in_chart
+#check HigherToposTheory.ToposShape.actualSliceRawCoefficientMarkedFamily
+#check HigherToposTheory.ToposShape.actualSliceRawCoefficientMarkedFamily_left_hom
+#check HigherToposTheory.ToposShape.actualSliceRawCoefficientMarkedSection
+#check HigherToposTheory.ToposShape.inverseImage_actualSliceRawCoefficientMarkedSection

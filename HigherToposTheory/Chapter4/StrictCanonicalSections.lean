@@ -78,7 +78,8 @@ theorem constFamilySection_groupIso (G : Type) [Group G] {F : SingleObj G ⥤ SS
   congr 1
 
 
-private theorem pointSectionSpaceIso_family {E S T : SSet.{u}} (p : E ⟶ S) (x : Δ[0] ⟶ S)
+/-- The strict point fiber reads the section family at the unique point. -/
+theorem pointSectionSpaceIso_family {E S T : SSet.{u}} (p : E ⟶ S) (x : Δ[0] ⟶ S)
     (g : T ⟶ sectionSpace p x) :
     g ≫ (pointSectionSpaceIso p x).hom ≫ pullback.fst p x =
       CartesianMonoidalCategory.lift (SSet.stdSimplex.isTerminalObj₀.from T) (𝟙 T) ≫

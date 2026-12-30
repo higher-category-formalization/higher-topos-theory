@@ -214,21 +214,23 @@ private theorem liftJoinProjection {K C : SSet.{u}} (p : K ⟶ C) :
   rw [← Category.assoc, h, Category.assoc, ← Functor.map_comp]
   rfl
 
-private def liftUnderIso {C : SSet.{u}} (x : C _⦋0⦌) :
+/-- The point undercategory commutes with universe lift. -/
+def liftUnderIso {C : SSet.{u}} (x : C _⦋0⦌) :
     lift.{u,v}.obj (simplicialUndercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) ≅
       simplicialUndercategory (SSet.const (ULift.up x) : Δ[0] ⟶ lift.{u,v}.obj C) :=
   let p := (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)
   lift.mapIso (simplicialUndercategoryIsoShared p) ≪≫ uliftJoinExtensionsIso.{u,v} p ≪≫
     (simplicialUndercategoryIsoShared (lift.map p)).symm ≪≫
-    simplicialUndercategoryIsoOfIso (uliftStdIso.{u,v} ⦋0⦌).symm (lift_const x)
+    simplicialUndercategoryReindexIso (uliftStdIso.{u,v} ⦋0⦌).symm (lift_const x)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem liftUnderIso_projection {C : SSet.{u}} (x : C _⦋0⦌) :
+/-- The isomorphism of lifted point undercategories respects the projection to the base. -/
+theorem liftUnderIso_projection {C : SSet.{u}} (x : C _⦋0⦌) :
     (liftUnderIso.{u,v} x).hom ≫ simplicialUndercategoryProjection _ =
       lift.{u,v}.map (simplicialUndercategoryProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) := by
   let p := (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)
   simp only [liftUnderIso, Iso.trans_hom, Category.assoc, Functor.mapIso_hom, Iso.symm_hom,
-    simplicialUndercategoryIsoOfIso, simplicialUndercategoryChange_projection, Category.comp_id]
+    simplicialUndercategoryReindexIso, simplicialUndercategoryChange_projection, Category.comp_id]
   rw [← simplicialUndercategoryIsoShared_projection (lift.{u,v}.map p), Iso.inv_hom_id_assoc,
     liftJoinProjection, ← Functor.map_comp, simplicialUndercategoryIsoShared_projection]
 

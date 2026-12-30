@@ -456,6 +456,33 @@ theorem covariantHEquivalences_of_compactVertexComparisons
   exact (congrArg test ha).mp ((geometric_pullbackComp_iff a c f).2
     (geometric_apexComparison_of_geometric_baseComparison g hp' hq' (hP hK c hc) (hQ hK c hc) hbase'))
 
+/-- A vertex of the original classifying left fibration receives an edge from
+above a compact stage. Only the filtered colimit presenting its image in
+the base is used. -/
+theorem exists_edge_from_presentableCompactStage
+    {C E : SSet.{u + 1}} [C.Quasicategory] {p : E ⟶ C} (hp : leftFibrations p)
+    {F : C ⟶ spaces.{u}}
+    (hF : LeftFibrationCovariantZigzag (Over.mk p)
+      (Over.mk (pullback.snd pointedSpacesProjection F))) {κ : Cardinal.{v}}
+    (hcont : IsSmallKappaContinuous.{u + 1, v, u} F κ)
+    (hgen : HasCompactColimitPresentations C κ)
+    (a : (Δ[0] : SSet.{u + 1}) ⟶ E) :
+    ∃ edge : simplicialJoin (Δ[0] : SSet.{u + 1}) Δ[0] ⟶ E,
+      (∀ z : (Δ[0] : SSet.{u + 1}) _⦋0⦌, IsKappaCompactObject.{u + 1, v, u} κ
+        ((simplicialJoinInl Δ[0] Δ[0] ≫ edge ≫ p).app (op ⦋0⦌) z)) ∧
+      simplicialJoinInr Δ[0] Δ[0] ≫ edge = a := by
+  let _ : E.Quasicategory := leftFibrationTotal_quasicategory hp
+  let y := SSet.yonedaEquiv (a ≫ p)
+  have hy : a ≫ p = SSet.const y := by
+    rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+  obtain ⟨K, hKsmall, hK, c, hcl, hcy, hstages⟩ := hgen y
+  let _ : FunctorToTypes.Small.{u} K := hKsmall
+  obtain ⟨k, e, he₀, he₁⟩ := exists_edge_from_stage_of_isColimitDiagram_comp hp hF c
+    (hcont.preserves_colimit hK c hcl) a (hy.trans hcy.symm)
+  refine ⟨e, fun z ↦ ?_, he₁⟩
+  rw [he₀]
+  exact hstages (k.app (op ⦋0⦌) z)
+
 /-- A diagram in the literal compact slice admits a coherent left cone in
 that slice when its composite with the original classifier admits the
 specified image limit. In the application the diagram is the comparison
@@ -478,29 +505,21 @@ theorem exists_leftCone_lift_to_presentableCompactSlice
   let b := j ≫ pullback.snd p A.ι
   let _ : E.Quasicategory := leftFibrationTotal_quasicategory hp
   obtain ⟨l, hl, _⟩ := exists_leftCone_lift_of_isLimitDiagram_comp hp hF q hlim d hq.symm
-  let a := simplicialLeftConePoint.app J ≫ l
-  let y := SSet.yonedaEquiv (a ≫ p)
-  have hy : a ≫ p = SSet.const y := by
-    rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
-  obtain ⟨K, hKsmall, hK, c, hcl, hcy, hstages⟩ := hgen y
-  let _ : FunctorToTypes.Small.{u} K := hKsmall
-  obtain ⟨k, e, he₀, he₁⟩ := exists_edge_from_stage_of_isColimitDiagram_comp hp hF c
-    (hcont.preserves_colimit hK c hcl) a (hy.trans hcy.symm)
+  obtain ⟨e, he₀, he₁⟩ := exists_edge_from_presentableCompactStage hp hF hcont hgen
+    (simplicialLeftConePoint.app J ≫ l)
   obtain ⟨r, hr, hr₀⟩ := exists_leftCone_of_edge_to_apex d l hl e he₁
   let s := r ≫ p
   have hb : simplicialLeftConeDiagram.app J ≫ s = b ≫ A.ι := by
     rw [← Category.assoc, hr, show d ≫ p = b ≫ A.ι from by
       simp only [d, b, Category.assoc, pullback.condition]]
-  have h₀ : simplicialLeftConePoint.app J ≫ s = k ≫ simplicialRightConeDiagram.app K ≫ c := by
+  have h₀ : simplicialLeftConePoint.app J ≫ s = simplicialJoinInl Δ[0] Δ[0] ≫ e ≫ p := by
     rw [← Category.assoc, hr₀, Category.assoc]
-    exact he₀
   have hRange : Subcomplex.range s ≤ A := by
     apply simplicialJoin_range_le_fullSubcategory
     · change Subcomplex.range (simplicialLeftConePoint.app J ≫ s) ≤ A
       rw [h₀]
       apply range_le_fullSubcategory_of_vertices
-      intro v
-      exact hstages (k.app (op ⦋0⦌) v)
+      exact he₀
     · change Subcomplex.range (simplicialLeftConeDiagram.app J ≫ s) ≤ A
       rw [hb]
       rintro n _ ⟨z, rfl⟩

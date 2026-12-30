@@ -82,6 +82,7 @@ theorem overcategoryFullSubcategoryIso_evaluation (p : K ⟶ C) :
   rw [linkEvaluation_on_probe, overcategoryFullSubcategoryIso_hom_fst]
 
 /-- The directed edge represented by a vertex of the overcategory of a point. -/
+@[expose]
 def overcategoryPointEdge (x : C _⦋0⦌)
     (a : (simplicialOvercategory (SSet.yonedaEquiv.symm x)) _⦋0⦌) :
     (Δ[1] : SSet.{u}) ⟶ C :=

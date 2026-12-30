@@ -73,4 +73,31 @@ theorem isIso_of_isIso_app_stdSimplex [PreservesColimitsOfSize.{u, u} F]
         isIso_app_coconePt_of_preservesColimit K η _ (colimit.isColimit K)) X
   exact NatIso.isIso_of_isIso_app η
 
+/-! The induction along cell attachments applies to classes of simplicial sets over a base,
+which the closure conditions of the lemma do not describe. The class of maps `p : K ⟶ S` with
+`p ≫ f = p ≫ g`, for two maps `f g : S ⟶ T` that agree on every simplex of `S`, contains the
+maps out of initial objects and is closed under cell attachments: the hypothesis on the
+simplices is used once for each attached cell, and the boundaries are not used. -/
+
+/-- Two maps that agree on every simplex of their source agree after restriction along a map
+from a simplicial set of finite dimension. -/
+theorem comp_eq_comp_of_hasDimensionLT {S T : SSet.{u}} (f g : S ⟶ T)
+    (h : ∀ (n : ℕ) (σ : Δ[n] ⟶ S), σ ≫ f = σ ≫ g) (d : ℕ) {K : SSet.{u}} [K.HasDimensionLT d]
+    (p : K ⟶ S) : p ≫ f = p ≫ g :=
+  simplicialSet_induction_over_of_hasDimensionLT (fun _ p ↦ p ≫ f = p ≫ g)
+    (fun e p hp ↦ by
+      rw [← cancel_epi e.hom]
+      simpa using hp)
+    (fun hK _ ↦ hK.hom_ext _ _)
+    (fun n _ _ _ _ _ _ sq p _ hr ↦ by
+      refine sq.hom_ext (by simpa using hr) (Sigma.hom_ext _ _ fun j ↦ ?_)
+      simp only [← Category.assoc]
+      exact h n _) d p
+
+/-- The stage `d` of the relative cell structure of `∅ ⊆ ∂Δ[d]` is all of `∂Δ[d]`: the step
+that lets the induction on the dimension use the boundaries. -/
+example (d : ℕ) :
+    skeletonOfMono (⊥ : (∂Δ[d] : SSet.{u}).Subcomplex).ι d = ⊤ :=
+  skeletonOfMono_eq_top_of_hasDimensionLT _ d
+
 end SimplicialSetInductionTests

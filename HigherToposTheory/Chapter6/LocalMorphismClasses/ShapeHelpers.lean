@@ -11,7 +11,8 @@ import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
 import all HigherToposTheory.Chapter6.ColimitTransformations
 import all HigherToposTheory.Chapter4.KappaSmallColimits
-import all HigherToposTheory.Chapter4.FiniteColimits
+import HigherToposTheory.Chapter4.FiniteColimits
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 
 /-!

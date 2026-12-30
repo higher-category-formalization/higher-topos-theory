@@ -1,0 +1,6 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.lTopCanonicalSectionPairArrow
+#check HigherToposTheory.ToposShape.exists_actualSliceLiteralCanonicalSectionPair

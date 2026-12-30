@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter6.GroupoidObjectsLocality
 public import HigherToposTheory.Chapter5.StronglyReflectiveSubcategories
 public import HigherToposTheory.Chapter5.PresheafPresentability
 public import HigherToposTheory.Chapter5.PresentableFunctorQuasicategories
+import HigherToposTheory.Chapter6.GiraudAxiomsFromDescent
 
 /-!
 # Strong reflectivity of groupoid objects (HTT Proposition 6.1.2.9)
@@ -15,27 +16,23 @@ public import HigherToposTheory.Chapter5.PresentableFunctorQuasicategories
 * `hasAccessibleSmallSetLocalizations_of_isPresentable`: HTT Proposition 5.5.4.15
   (`exists_smallSetLocalization`) discharges every clause of the interface
   `HasAccessibleSmallSetLocalizations` on a presentable quasicategory.
-* `isPresentableQuasicategory_simplicialObjectCategory`: for presentable `C : SSet.{u + 1}`,
-  `Fun(N(Δ)ᵒᵖ, C)` is presentable (HTT Proposition 5.5.3.6 for the small simplicial set `N(Δ)ᵒᵖ`).
-* `isStronglyReflectiveSubcategory_groupoidObjectProperty` (**HTT Proposition 6.1.2.9**): for
-  every presentable quasicategory `C : SSet.{u + 1}`, `groupoidObjectProperty C` is strongly
-  reflective in `simplicialObjectCategory C` (`IsStronglyReflectiveSubcategory`), with no further
-  hypothesis.
-* `groupoidObjects_stronglyReflective_of_isPresentable`: the same, with the full package of
-  `groupoidObjects_stronglyReflective_of_smallSetLocalization` (coherent unit in the strongly
-  saturated closure of a small set `W`, accessible inclusion, small colimits).
+* `isPresentableQuasicategory_simplicialObjectCategoryInAmbient`: for presentable
+  `C : SSet.{max (u + 1) w}`, `Fun(N(Δ)ᵒᵖ, C)` is presentable by HTT Proposition 5.5.3.6
+  for the small simplicial set `N(Δ)ᵒᵖ`.
+* `isStronglyReflectiveSubcategory_groupoidObjectPropertyInAmbient` (**HTT Proposition
+  6.1.2.9**): for every such `C`, `groupoidObjectProperty C` is strongly reflective in
+  `simplicialObjectCategory C` (`IsStronglyReflectiveSubcategory`).
+* `groupoidObjects_stronglyReflective_of_isPresentableInAmbient`: the same conclusion with
+  the coherent unit in the strongly saturated closure of a small set `W`, accessible
+  inclusion, small colimits, and the characterization of the arrows inverted by the reflector.
 * `isStronglyReflective_groupoidObjectProperty_of_presentable_simplicialObjects`
   and `groupoidObjects_stronglyReflective_of_presentable_simplicialObjects`: the same two
-  statements for `C : SSet.{max (w + 1) a}` in an arbitrary ambient universe, assuming that
-  `Fun(N(Δ)ᵒᵖ, C)` is presentable.
+  statements with an explicit presentability input for `Fun(N(Δ)ᵒᵖ, C)`.
 * `isPresentableQuasicategory_simplicialObjectCategory_spaces` and
   `isStronglyReflectiveSubcategory_groupoidObjectProperty_spaces`: the case `C = 𝒮`, where
   `Fun(N(Δ)ᵒᵖ, 𝒮)` is explicitly isomorphic to `printedPresheaves N(Δ)` (HTT Example 5.5.1.8).
 
-The printed proof uses that `Fun(N(Δ)ᵒᵖ, C)` is presentable. At the universes `{u, u + 1}` this is
-HTT Proposition 5.5.3.6 (`IsPresentableQuasicategory.functorQuasicategory`), applied to the small
-simplicial set `N(Δ)ᵒᵖ`. HTT Proposition 5.5.3.6 is stated only at these universes, so the
-general-universe variants keep the presentability of `Fun(N(Δ)ᵒᵖ, C)` as the hypothesis `hFun`.
+The one-step specializations at `{u, u + 1}` retain their original signatures.
 -/
 
 @[expose] public section
@@ -68,8 +65,8 @@ theorem hasAccessibleSmallSetLocalizations_of_isPresentable {B : SSet.{max (w + 
 presentable quasicategory such that `Fun(N(Δ)ᵒᵖ, C)` is presentable. Then the groupoid objects form
 a strongly reflective subcategory of `simplicialObjectCategory C = Fun(N(Δ)ᵒᵖ, C)`.
 
-At the universes `{u, u + 1}` the hypothesis `hFun` is HTT Proposition 5.5.3.6 and is discharged
-in `isStronglyReflectiveSubcategory_groupoidObjectProperty`. -/
+The hypothesis `hFun` is HTT Proposition 5.5.3.6 and is discharged in
+`isStronglyReflectiveSubcategory_groupoidObjectPropertyInAmbient`. -/
 theorem isStronglyReflective_groupoidObjectProperty_of_presentable_simplicialObjects
     {C : SSet.{max (w + 1) a}}
     [C.Quasicategory] (hC : IsPresentableQuasicategory.{w, max (w + 1) a} C)
@@ -87,9 +84,8 @@ presentable, admits small colimits, and is the `W`-local subcategory for a small
 The unit of `L` lies in the strongly saturated closure of `W`, the inclusion is accessible, and
 that closure is both the class of `W`-local equivalences and the class of edges inverted by `L`.
 This is `groupoidObjects_stronglyReflective_of_smallSetLocalization` with its 5.5.4.15 hypothesis
-discharged by `hasAccessibleSmallSetLocalizations_of_isPresentable`. At the universes
-`{u, u + 1}` the hypothesis `hFun` is discharged in
-`groupoidObjects_stronglyReflective_of_isPresentable`. -/
+discharged by `hasAccessibleSmallSetLocalizations_of_isPresentable`. The hypothesis `hFun`
+is discharged in `groupoidObjects_stronglyReflective_of_isPresentableInAmbient`. -/
 theorem groupoidObjects_stronglyReflective_of_presentable_simplicialObjects
     {C : SSet.{max (w + 1) a}}
     [C.Quasicategory] (hC : IsPresentableQuasicategory.{w, max (w + 1) a} C)
@@ -121,41 +117,73 @@ theorem groupoidObjects_stronglyReflective_of_presentable_simplicialObjects
     (HasSmallColimitGenerators.of_isKappaAccessibleQuasicategory hκ)
     (hasAccessibleSmallSetLocalizations_of_isPresentable hFun)
 
-/-! ### HTT Proposition 6.1.2.9 at the universes `{u, u + 1}` -/
+/-! ### Discharging presentability of simplicial objects -/
 
-/-- `N(Δ)ᵒᵖ` is a small simplicial set. -/
-private theorem small_simplexCategoryNerve_op :
-    FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op := by
-  intro d
-  change Small.{u} (ComposableArrows (AsSmall.{u + 1} SimplexCategory)
-    (SimplexCategory.rev.obj d.unop).len)
-  let n := (SimplexCategory.rev.obj d.unop).len
-  let e :
-      ComposableArrows (AsSmall.{u + 1} SimplexCategory) n ≃ ComposableArrows SimplexCategory n :=
-    { toFun F := F ⋙ AsSmall.down
-      invFun G := G ⋙ AsSmall.up
-      left_inv _ := rfl
-      right_inv _ := rfl }
-  exact small_of_injective e.injective
+/-- **HTT Proposition 5.5.3.6** for the original quasicategory `Fun(N(Δ)ᵒᵖ, C)` in any
+ambient universe `max (u + 1) w`, with presentability at the same smallness universe `u`. -/
+theorem isPresentableQuasicategory_simplicialObjectCategoryInAmbient
+    {C : SSet.{max (u + 1) w}} (hC : IsPresentableQuasicategory.{u, max (u + 1) w} C) :
+    IsPresentableQuasicategory.{u, max (u + 1) w} (simplicialObjectCategory C) :=
+  let : FunctorToTypes.Small.{u} (simplexCategoryNerve.{max (u + 1) w}).op :=
+    small_simplexCategoryNerve_op.{u, max (u + 1) w}
+  hC.functorQuasicategoryInAmbient.{u, w}
+
+/-- **HTT Proposition 6.1.2.9.** For a presentable quasicategory in any ambient universe
+`max (u + 1) w`, the groupoid objects are strongly reflective in its simplicial objects. -/
+theorem isStronglyReflectiveSubcategory_groupoidObjectPropertyInAmbient
+    {C : SSet.{max (u + 1) w}} (hC : IsPresentableQuasicategory.{u, max (u + 1) w} C) :
+    IsStronglyReflectiveSubcategory.{u, max (u + 1) w} (groupoidObjectProperty C) := by
+  obtain ⟨-, κ, hκ⟩ := hC.1
+  let : C.Quasicategory := hκ.1.quasicategory
+  exact isStronglyReflective_groupoidObjectProperty_of_presentable_simplicialObjects.{u, w} hC
+    (isPresentableQuasicategory_simplicialObjectCategoryInAmbient.{u, w} hC)
+
+/-- **HTT Proposition 6.1.2.9, full package.** Presentability of `C` alone supplies the
+reflector onto its groupoid objects, accessible inclusion, small colimits, and the
+localization data of `groupoidObjects_stronglyReflective_of_presentable_simplicialObjects`
+at any ambient universe `max (u + 1) w`. -/
+theorem groupoidObjects_stronglyReflective_of_isPresentableInAmbient
+    {C : SSet.{max (u + 1) w}} [C.Quasicategory]
+    (hC : IsPresentableQuasicategory.{u, max (u + 1) w} C) :
+    letI : (simplicialObjectCategory C).Quasicategory := functorSimplicialSet_quasicategory _ _
+    IsReflectiveSubcategory (groupoidObjectProperty C) ∧
+    IsPresentableQuasicategory.{u, max (u + 1) w} (groupoidObjects C : SSet.{max (u + 1) w}) ∧
+    PresheafAmbient.AdmitsSmallColimits.{u, max (u + 1) w}
+      (groupoidObjects C : SSet.{max (u + 1) w}) ∧
+    ∃ (W : Set ((Δ[1] : SSet.{max (u + 1) w}) ⟶ simplicialObjectCategory C)),
+      Small.{u} W ∧
+      groupoidObjectProperty C =
+        (fun X ↦ LocalEquivalences.IsLocal W (SSet.HomotopyCategory.objEquiv X)) ∧
+      ∃ (L : simplicialObjectCategory C ⟶ (groupoidObjects C : SSet.{max (u + 1) w})),
+        IsQuasicategoryLeftAdjoint L (groupoidObjects C).ι ∧
+        (∃ η : AdjunctionUnitTransformation L (groupoidObjects C).ι,
+          η.IsUnit ∧ ∀ x : (simplicialObjectCategory C) _⦋0⦌,
+            SSet.yonedaEquiv.symm (η.component x).edge ∈
+              stronglySaturatedClosure.{max (u + 1) w, u} W) ∧
+        (∃ κ : Cardinal.{u},
+          IsSmallKappaContinuous.{max (u + 1) w, u, u} (groupoidObjects C).ι κ) ∧
+        ∀ f : (Δ[1] : SSet.{max (u + 1) w}) ⟶ simplicialObjectCategory C,
+          (IsLocalEquivalence W f ↔ f ∈ stronglySaturatedClosure.{max (u + 1) w, u} W) ∧
+            (f ∈ stronglySaturatedClosure.{max (u + 1) w, u} W ↔
+              IsEquivalenceEdge (f ≫ L)) :=
+  groupoidObjects_stronglyReflective_of_presentable_simplicialObjects.{u, w}
+    hC (isPresentableQuasicategory_simplicialObjectCategoryInAmbient.{u, w} hC)
+
+/-! ### HTT Proposition 6.1.2.9 at the universes `{u, u + 1}` -/
 
 /-- **`Fun(N(Δ)ᵒᵖ, C)` is presentable** for every presentable quasicategory `C : SSet.{u + 1}`:
 HTT Proposition 5.5.3.6 applied to the small simplicial set `N(Δ)ᵒᵖ`. -/
 theorem isPresentableQuasicategory_simplicialObjectCategory {C : SSet.{u + 1}}
     (hC : IsPresentableQuasicategory.{u, u + 1} C) :
     IsPresentableQuasicategory.{u, u + 1} (simplicialObjectCategory C) :=
-  let : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op :=
-    small_simplexCategoryNerve_op
-  hC.functorQuasicategory
+  isPresentableQuasicategory_simplicialObjectCategoryInAmbient.{u, u} hC
 
 /-- **HTT Proposition 6.1.2.9.** Let `C` be a presentable quasicategory. Then the groupoid objects
 form a strongly reflective subcategory of `simplicialObjectCategory C = Fun(N(Δ)ᵒᵖ, C)`. -/
 theorem isStronglyReflectiveSubcategory_groupoidObjectProperty {C : SSet.{u + 1}}
     (hC : IsPresentableQuasicategory.{u, u + 1} C) :
-    IsStronglyReflectiveSubcategory.{u, u + 1} (groupoidObjectProperty C) := by
-  obtain ⟨-, κ, hκ⟩ := hC.1
-  let : C.Quasicategory := hκ.1.quasicategory
-  exact isStronglyReflective_groupoidObjectProperty_of_presentable_simplicialObjects.{u, u} hC
-    (isPresentableQuasicategory_simplicialObjectCategory hC)
+    IsStronglyReflectiveSubcategory.{u, u + 1} (groupoidObjectProperty C) :=
+  isStronglyReflectiveSubcategory_groupoidObjectPropertyInAmbient.{u, u} hC
 
 /-- **HTT Proposition 6.1.2.9, full package.** For every presentable quasicategory
 `C : SSet.{u + 1}`, `groupoidObjects C ⊆ simplicialObjectCategory C` is reflective with a left
@@ -184,8 +212,7 @@ theorem groupoidObjects_stronglyReflective_of_isPresentable {C : SSet.{u + 1}}
         ∀ f : (Δ[1] : SSet.{u + 1}) ⟶ simplicialObjectCategory C,
           (IsLocalEquivalence W f ↔ f ∈ stronglySaturatedClosure.{u + 1, u} W) ∧
             (f ∈ stronglySaturatedClosure.{u + 1, u} W ↔ IsEquivalenceEdge (f ≫ L)) :=
-  groupoidObjects_stronglyReflective_of_presentable_simplicialObjects.{u, u}
-    hC (isPresentableQuasicategory_simplicialObjectCategory hC)
+  groupoidObjects_stronglyReflective_of_isPresentableInAmbient.{u, u} hC
 
 /-! ### The case `C = 𝒮` -/
 

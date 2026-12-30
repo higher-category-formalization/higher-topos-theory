@@ -2,8 +2,10 @@ module
 
 public import HigherToposTheory.Chapter5.ReducedProjectiveClassGroup
 public import HigherToposTheory.Chapter1.GeometricKanComparison
+public import Mathlib.Algebra.Homology.Homotopy
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Nondegenerate
+public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import Mathlib.AlgebraicTopology.SimplicialSet.Finite
 public import Mathlib.CategoryTheory.SingleObj
 
@@ -15,11 +17,11 @@ import Mathlib.Algebra.Category.Grp.AB
 import Mathlib.Algebra.Category.ModuleCat.AB
 import Mathlib.Algebra.Homology.ConcreteCategory
 import Mathlib.Algebra.Homology.GrothendieckAbelian
+import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomotopyInvariance
-import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HomologyFunctorAccessible
 import Mathlib.CategoryTheory.Limits.Over
@@ -48,6 +50,8 @@ printed pp. 422–423).
   yields an anodyne extension.
 * `coverChainComplex` and `coverNormalizedChainComplex`: the simplicial and normalized chain
   complexes of `simplicialCover α`, viewed in `ChainComplex (ModuleCat (MonoidAlgebra ℤ G)) ℕ`.
+* `coverNormalizationHomotopyEquiv`: the normalization projection and section give a
+  chain homotopy equivalence over `ℤ[G]`.
 * `quasiIso_coverChainComplexMap_of_geometric`: any geometric weak equivalence `f : K ⟶ X` into a
   Kan complex `X` induces a `ℤ[G]`-linear quasi-isomorphism `coverChainComplex (f ≫ α) ⟶
   coverChainComplex α`.
@@ -750,6 +754,19 @@ private instance preservesColimitsOfShape_homologyFunctor
       simp [SSet.homologyFunctor, SSet.homologyMap, HomologicalComplex.homologyMap])
   exact preservesColimitsOfShape_of_natIso iso.symm
 
+/-- Vanishing relative homology in degrees `d` and `d + 1` makes the inclusion of a simplicial
+pair an isomorphism on absolute homology in degree `d`. -/
+theorem isIso_homologyMap_of_isZero_pairHomology
+    {C : Type*} [Category* C] [Abelian C] [HasCoproducts.{u} C]
+    (P : SSetPair.{u}) (R : C) (d : ℕ)
+    (h : IsZero (P.homology R d)) (hNext : IsZero (P.homology R (d + 1))) :
+    IsIso (SSet.homologyMap P.hom R d) := by
+  have : Mono (SSet.homologyMap P.hom R d) :=
+    (P.homology_exact₁ R (d + 1) d rfl).mono_g (hNext.eq_of_src _ _)
+  have : Epi (SSet.homologyMap P.hom R d) :=
+    (P.homology_exact₂ R d).epi_f (h.eq_of_tgt _ _)
+  exact isIso_of_mono_of_epi _
+
 /-- A pushout of a monomorphism inducing a quasi-isomorphism on `SSet.chainComplex` also induces a
 quasi-isomorphism. -/
 private theorem quasiIso_chainComplexMap_of_isPushout
@@ -810,35 +827,15 @@ private theorem quasiIso_chainComplexMap_of_isPushout
           exact hnat
     exact ⟨⟨desc, h1, h2⟩⟩
   have hPzero (d : ℕ) : IsZero (P.homology R d) := by
-    have : IsIso (SSet.homologyMap P.hom R d) :=
-      (quasiIsoAt_iff_isIso_homologyMap (SSet.chainComplexMap f R) d).1 inferInstance
-    have hπ_zero : P.homologyπ R d = 0 := by
-      rw [← cancel_epi (SSet.homologyMap P.hom R d), comp_zero]
-      exact P.homologyMap_hom_homologyπ R d
-    cases d with
-    | zero =>
-      have : Epi (P.homologyπ R 0) := inferInstance
-      rw [IsZero.iff_id_eq_zero, ← cancel_epi (P.homologyπ R 0), hπ_zero, zero_comp, comp_zero]
-    | succ m =>
-      have h3 := P.homology_exact₃ R (m + 1) m rfl
-      have : IsIso (SSet.homologyMap P.hom R m) :=
-        (quasiIsoAt_iff_isIso_homologyMap (SSet.chainComplexMap f R) m).1 inferInstance
-      have hδ_zero : P.homologyδ R (m + 1) m rfl = 0 := by
-        rw [← cancel_mono (SSet.homologyMap P.hom R m), zero_comp]
-        exact P.homologyδ_comp R (m + 1) m rfl
-      exact h3.isZero_X₂ hπ_zero hδ_zero
+    exact (HomologicalComplex.exactAt_iff_isZero_homology _ d).1
+      ((P.shortExact_chainComplexShortComplex R).acyclic_X₃
+        (show QuasiIso (SSet.chainComplexMap f R) from inferInstance) d)
   have hP'zero (d : ℕ) : IsZero (P'.homology R d) :=
     (hPzero d).of_iso (asIso (SSetPair.homologyMap φP R d)).symm
   rw [quasiIso_iff]
   intro d
   rw [quasiIsoAt_iff_isIso_homologyMap]
-  have hmono : Mono (SSet.homologyMap f' R d) := by
-    have h1 := P'.homology_exact₁ R (d + 1) d rfl
-    exact h1.mono_g ((hP'zero (d + 1)).eq_of_src _ _)
-  have hepi : Epi (SSet.homologyMap f' R d) := by
-    have h2 := P'.homology_exact₂ R d
-    exact h2.epi_f ((hP'zero d).eq_of_tgt _ _)
-  exact isIso_of_mono_of_epi _
+  exact isIso_homologyMap_of_isZero_pairHomology P' R d (hP'zero d) (hP'zero (d + 1))
 
 /-- Every anodyne extension `f : X ⟶ Y` induces a quasi-isomorphism on simplicial chain complexes
 with coefficients in any abelian group `R : AddCommGrpCat.{u}`. -/
@@ -2281,6 +2278,113 @@ def coverFromNormalized {S : SSet.{u}} (α : S ⟶ BG G) :
         SSet.fromNormalizedChainComplex_toNormalizedChainComplex, Category.id_comp]
     rw [SSet.chainComplexMap_PInfty, ← Category.assoc, hP])
 
+/-- Lift a deck-equivariant component of a chain homotopy to a group-ring-linear morphism. -/
+private def liftChainHomotopyComponent {C D : ChainComplex AddCommGrpCat.{u} ℕ}
+    {actC : G → (C ⟶ C)} {hC1 : actC 1 = 𝟙 C} {hCmul : ∀ g h, actC (g * h) = actC h ≫ actC g}
+    {actD : G → (D ⟶ D)} {hD1 : actD 1 = 𝟙 D} {hDmul : ∀ g h, actD (g * h) = actD h ≫ actD g}
+    {i j : ℕ} (k : C.X i ⟶ D.X j)
+    (hk : ∀ g, (actC g).f i ≫ k = k ≫ (actD g).f j) :
+    (liftChainComplex C actC hC1 hCmul).X i ⟶ (liftChainComplex D actD hD1 hDmul).X j := by
+  letI : Module (MonoidAlgebra ℤ G) (C.X i) :=
+    moduleOfGroupAction (C.X i) (fun g ↦ (actC g).f i)
+      (by rw [hC1]; rfl) (fun g h ↦ by rw [hCmul]; rfl)
+  letI : Module (MonoidAlgebra ℤ G) (D.X j) :=
+    moduleOfGroupAction (D.X j) (fun g ↦ (actD g).f j)
+      (by rw [hD1]; rfl) (fun g h ↦ by rw [hDmul]; rfl)
+  exact ModuleCat.ofHom
+    { toFun := k.hom
+      map_add' := map_add k.hom
+      map_smul' := fun r x ↦ by
+        simp only [RingHom.id_apply]
+        induction r using MonoidAlgebra.induction_on with
+        | of g =>
+          rw [moduleOfGroupAction_of_smul, moduleOfGroupAction_of_smul]
+          exact congrArg (fun f : C.X i ⟶ D.X j ↦ f x) (hk g)
+        | add r₁ r₂ ih₁ ih₂ =>
+          rw [add_smul, map_add, ih₁, ih₂, add_smul]
+        | smul a r ih =>
+          rw [moduleOfGroupAction_smul_int, moduleOfGroupAction_smul_int, map_zsmul, ih] }
+
+open AlgebraicTopology AlgebraicTopology.DoldKan CategoryTheory.Preadditive in
+/-- The finite-step Dold–Kan homotopy commutes degree by degree with simplicial maps. -/
+private lemma normalizationHomotopyStage_naturality
+    {A : Type*} [Category* A] [Preadditive A] {X Y : SimplicialObject A}
+    (f : X ⟶ Y) (q i j : ℕ) :
+    (AlternatingFaceMapComplex.map f).f i ≫ (homotopyPToId Y q).hom i j =
+      (homotopyPToId X q).hom i j ≫ (AlternatingFaceMapComplex.map f).f j := by
+  induction q with
+  | zero => simp [homotopyPToId, Homotopy.refl]
+  | succ q ih =>
+    simp only [homotopyPToId, Homotopy.trans_hom, Homotopy.ofEq_hom, Pi.zero_apply,
+      Homotopy.add_hom, Homotopy.compLeft_hom, zero_add, add_zero, comp_add, add_comp]
+    rw [ih]
+    have hP : (AlternatingFaceMapComplex.map f).f i ≫ (P q).f i =
+        (P q).f i ≫ (AlternatingFaceMapComplex.map f).f i :=
+      P_f_naturality q i f
+    have hstep : (AlternatingFaceMapComplex.map f).f i ≫ (homotopyHσToZero q).hom i j =
+        (homotopyHσToZero q).hom i j ≫ (AlternatingFaceMapComplex.map f).f j := by
+      by_cases hij : (ComplexShape.down ℕ).Rel j i
+      · simpa only [homotopyHσToZero, Homotopy.nullHomotopy'_hom, dite_eq_left hij,
+          AlternatingFaceMapComplex.map_f] using hσ'_naturality q i j hij f
+      · simp only [(homotopyHσToZero (X := X) q).zero i j hij,
+          (homotopyHσToZero (X := Y) q).zero i j hij, Limits.comp_zero, Limits.zero_comp]
+    rw [← Category.assoc, hP, Category.assoc, hstep, ← Category.assoc]
+
+open AlgebraicTopology AlgebraicTopology.DoldKan in
+/-- Normalization of the simplicial cover is a chain homotopy equivalence over `ℤ[G]`.
+The forward map and inverse are the established projection and section. -/
+def coverNormalizationHomotopyEquiv {S : SSet.{u}} (α : S ⟶ BG G) :
+    HomotopyEquiv (coverChainComplex α) (coverNormalizedChainComplex α) where
+  hom := coverToNormalized α
+  inv := coverFromNormalized α
+  homotopyHomInvId := by
+    let E := simplicialCover α
+    let L := (SimplicialObject.whiskering _ _).obj (sigmaConst.obj coeffInt.{u})
+    let C := E.chainComplex coeffInt.{u}
+    let H := homotopyPInftyToId (L.obj E)
+    let act (g : G) := SSet.chainComplexMap (simplicialCover.mulLeft α g) coeffInt.{u}
+    have h1 : act 1 = 𝟙 C := by simp [act, E, C, simplicialCover.mulLeft_one]
+    have hmul : ∀ g h, act (g * h) = act h ≫ act g := by
+      intro g h
+      simp [act, simplicialCover.mulLeft_mul]
+    have hH (g : G) (i j : ℕ) : (act g).f i ≫ H.hom i j = H.hom i j ≫ (act g).f j :=
+      normalizationHomotopyStage_naturality (L.map (simplicialCover.mulLeft α g)) (j + 1) i j
+    let hom (i j : ℕ) : (coverChainComplex α).X i ⟶ (coverChainComplex α).X j :=
+      liftChainHomotopyComponent (hC1 := h1) (hCmul := hmul) (hD1 := h1) (hDmul := hmul)
+        (H.hom i j) (fun g ↦ hH g i j)
+    refine { hom := hom, zero := ?_, comm := ?_ }
+    · intro i j hij
+      apply ConcreteCategory.hom_ext
+      intro x
+      exact congrArg (fun f : C.X i ⟶ C.X j ↦ f x) (H.zero i j hij)
+    · intro i
+      have hprojection := congrArg (fun f : C ⟶ C ↦ f.f i)
+        (SSet.toNormalizedChainComplex_fromNormalizedChainComplex E coeffInt.{u})
+      have hcomm := hprojection.trans (H.comm i)
+      apply ConcreteCategory.hom_ext
+      intro x
+      cases i with
+      | zero =>
+        simp only [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex] at hcomm ⊢
+        exact congrArg (fun f : C.X 0 ⟶ C.X 0 ↦ f x) hcomm
+      | succ i =>
+        simp only [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex] at hcomm ⊢
+        exact congrArg (fun f : C.X (i + 1) ⟶ C.X (i + 1) ↦ f x) hcomm
+  homotopyInvHomId := .ofEq (by
+    ext n x
+    exact congrArg (fun f ↦ f.f n x)
+      (SSet.fromNormalizedChainComplex_toNormalizedChainComplex (simplicialCover α) coeffInt.{u}))
+
+@[simp]
+theorem coverNormalizationHomotopyEquiv_hom {S : SSet.{u}} (α : S ⟶ BG G) :
+    (coverNormalizationHomotopyEquiv α).hom = coverToNormalized α := by
+  rw [coverNormalizationHomotopyEquiv]
+
+@[simp]
+theorem coverNormalizationHomotopyEquiv_inv {S : SSet.{u}} (α : S ⟶ BG G) :
+    (coverNormalizationHomotopyEquiv α).inv = coverFromNormalized α := by
+  rw [coverNormalizationHomotopyEquiv]
+
 instance quasiIso_coverToNormalized {S : SSet.{u}} (α : S ⟶ BG G) :
     QuasiIso (coverToNormalized α) :=
   (quasiIso_liftChainMap_iff _ _ _ _ _ _ _ _).2 inferInstance
@@ -2297,11 +2401,14 @@ theorem quasiIso_coverChainComplexMap_of_geometric {K X : SSet.{u}} [X.KanComple
   (quasiIso_liftChainMap_iff _ _ _ _ _ _ _ _).2
     (simplicialCover.quasiIso_chainComplexMap_of_geometric coeffInt.{u} hf α)
 
-/-- In each degree `n`, `(coverNormalizedChainComplex α).X n` is `ℤ[G]`-linearly isomorphic to
-the free `ℤ[G]`-module on `S.nonDegenerate n`. -/
-def coverNormalizedChainComplex_degreeEquiv {S : SSet.{u}} (α : S ⟶ BG G) (n : ℕ) :
-    (coverNormalizedChainComplex α).X n ≃ₗ[MonoidAlgebra ℤ G]
-      (S.nonDegenerate n →₀ MonoidAlgebra ℤ G) := by
+private def coverNormalizedChainComplex_degreeEquivData {S : SSet.{u}}
+    (α : S ⟶ BG G) (n : ℕ) :
+    { e : (coverNormalizedChainComplex α).X n ≃ₗ[MonoidAlgebra ℤ G]
+        (S.nonDegenerate n →₀ MonoidAlgebra ℤ G) //
+      ∀ (p : (simplicialCover α).nonDegenerate n) (z : coeffInt.{u}),
+        e ((simplicialCover α).ιNormalizedChainComplex (R := coeffInt.{u}) p.val z) =
+          Finsupp.single ⟨p.1.1, (simplicialCover.mem_nonDegenerate_iff α p.1).1 p.2⟩
+            (MonoidAlgebra.single p.1.2 z.down) } := by
   classical
   let E := simplicialCover α
   let M : AddCommGrpCat.{u} := (E.normalizedChainComplex coeffInt.{u}).X n
@@ -2445,13 +2552,45 @@ def coverNormalizedChainComplex_degreeEquiv {S : SSet.{u}} (α : S ⟶ BG G) (n 
               ((SSet.normalizedChainComplexFunctorObj coeffInt.{u}).map_comp _ _))
           a r x
       rw [hsm, map_zsmul toF', ih, smul_assoc]
-  exact
+  exact ⟨
     { toFun := toF'
       invFun := fromF
       left_inv := hleft
       right_inv := hright
       map_add' := map_add toF'
-      map_smul' := hsmul }
+      map_smul' := hsmul },
+    htoF_ι⟩
+
+/-- In each degree the normalized cover is free over the group ring on the
+nondegenerate simplices of the base. -/
+def coverNormalizedChainComplex_degreeEquiv {S : SSet.{u}} (α : S ⟶ BG G) (n : ℕ) :
+    (coverNormalizedChainComplex α).X n ≃ₗ[MonoidAlgebra ℤ G]
+      (S.nonDegenerate n →₀ MonoidAlgebra ℤ G) :=
+  (coverNormalizedChainComplex_degreeEquivData α n).val
+
+/-- The normalized chain of an actual cover simplex with the given integer coefficient. -/
+def coverNormalizedSimplex {S : SSet.{u}} (α : S ⟶ BG G) {n : ℕ}
+    (x : (simplicialCover α) _⦋n⦌) (a : ℤ) : (coverNormalizedChainComplex α).X n :=
+  (simplicialCover α).ιNormalizedChainComplex (R := coeffInt.{u}) x (ULift.up a)
+
+/-- A lifted normalized simplex contributes its value at the original base
+simplex with its deck label as the group-ring coefficient. -/
+theorem coverNormalizedChainComplex_degreeEquiv_ι {S : SSet.{u}} (α : S ⟶ BG G) (n : ℕ)
+    (x : S.nonDegenerate n) (g : G) (a : ℤ) :
+    coverNormalizedChainComplex_degreeEquiv α n (coverNormalizedSimplex α (x.val, g) a) =
+      Finsupp.single x (MonoidAlgebra.single g a) :=
+  (coverNormalizedChainComplex_degreeEquivData α n).property
+    ⟨(x.val, g), (simplicialCover.mem_nonDegenerate_iff α _).2 x.property⟩ (ULift.up a)
+
+@[simp]
+theorem coverNormalizedChainComplexMap_simplex {S T : SSet.{u}} (f : S ⟶ T) (α : T ⟶ BG G)
+    {n : ℕ} (x : S _⦋n⦌) (g : G) (a : ℤ) :
+    (coverNormalizedChainComplexMap f α).f n (coverNormalizedSimplex (f ≫ α) (x, g) a) =
+      coverNormalizedSimplex α (f.app _ x, g) a := by
+  have h := SSet.ι_normalizedChainComplexMap_f (simplicialCover.map f α) coeffInt.{u} (x, g)
+  exact congrArg
+    (fun φ : coeffInt.{u} ⟶ ((simplicialCover α).normalizedChainComplex coeffInt.{u}).X n ↦
+      φ (ULift.up a)) h
 
 instance coverNormalizedChainComplex_moduleFinite {S : SSet.{u}} [S.Finite]
     (α : S ⟶ BG G) (n : ℕ) :

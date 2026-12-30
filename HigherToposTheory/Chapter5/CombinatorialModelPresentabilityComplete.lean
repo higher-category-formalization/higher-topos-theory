@@ -1115,9 +1115,9 @@ private theorem transportProjective_tensorHom_eπ {C : Type u} [SmallCategory C]
     Dugger.projectivePresheafEnrichedOrdinaryCategory Cᵒᵖ
   let : EnrichedOrdinaryCategory V SSet.{u} := MonoidalClosed.enrichedOrdinaryCategorySelf SSet.{u}
   intro P G K β c
-  change (transportTensorHomAdj (Cᵒᵖ ⥤ SSet.{u}) (Dugger.projectivePresheafTensorCotensor Cᵒᵖ) P).homEquiv
+  change (ForgetEnrichmentModelTransport.transportTensorHomAdj (Cᵒᵖ ⥤ SSet.{u}) (Dugger.projectivePresheafTensorCotensor Cᵒᵖ) P).homEquiv
     K G β ≫ Dugger.eπ Cᵒᵖ c = _
-  rw [transportTensorHomAdj, Adjunction.mkOfHomEquiv_homEquiv]
+  rw [ForgetEnrichmentModelTransport.transportTensorHomAdj, Adjunction.mkOfHomEquiv_homEquiv]
   change ((Dugger.projectivePresheafTensorHomAdj Cᵒᵖ (ForgetEnrichment.to V P)).homEquiv K
     (ForgetEnrichment.to V G) (forgetToHom (Cᵒᵖ ⥤ SSet.{u}) β)) ≫ Dugger.eπ Cᵒᵖ c = _
   rw [Dugger.projectivePresheafTensorHomAdj, Adjunction.mkOfHomEquiv_homEquiv]
@@ -1149,9 +1149,9 @@ private theorem transportProjective_tensorCotensor_symm_app {C : Type u} [SmallC
           (forgetToHom (Cᵒᵖ ⥤ SSet.{u}) γ)) := by
     rw [Equiv.symm_apply_eq]
     symm
-    change (transportTensorCotensorAdj (Cᵒᵖ ⥤ SSet.{u})
+    change (ForgetEnrichmentModelTransport.transportTensorCotensorAdj (Cᵒᵖ ⥤ SSet.{u})
       (Dugger.projectivePresheafTensorCotensor Cᵒᵖ) K).homEquiv P G _ = γ
-    rw [transportTensorCotensorAdj, Adjunction.mkOfHomEquiv_homEquiv]
+    rw [ForgetEnrichmentModelTransport.transportTensorCotensorAdj, Adjunction.mkOfHomEquiv_homEquiv]
     change forgetOfHom (Cᵒᵖ ⥤ SSet.{u})
       (((Dugger.projectivePresheafTensorCotensorAdj Cᵒᵖ K).homEquiv
         (ForgetEnrichment.to V P) (ForgetEnrichment.to V G))
@@ -1160,7 +1160,7 @@ private theorem transportProjective_tensorCotensor_symm_app {C : Type u} [SmallC
             (ForgetEnrichment.to V P) (ForgetEnrichment.to V G)).symm
             (forgetToHom (Cᵒᵖ ⥤ SSet.{u}) γ))))) = γ
     rw [forgetToHom_ofHom (Cᵒᵖ ⥤ SSet.{u}), Equiv.apply_symm_apply]
-    exact forgetOfHom_toHom (Cᵒᵖ ⥤ SSet.{u}) γ
+    exact ForgetEnrichmentModelTransport.forgetOfHom_toHom (Cᵒᵖ ⥤ SSet.{u}) γ
   rw [hSymm]
   change (forgetToHom (Cᵒᵖ ⥤ SSet.{u}) (forgetOfHom (Cᵒᵖ ⥤ SSet.{u}) _)).app c = _
   rw [forgetToHom_ofHom (Cᵒᵖ ⥤ SSet.{u})]

@@ -1,3 +1,4 @@
+import csv
 import io
 import tempfile
 import unittest
@@ -30,6 +31,22 @@ ref,status
 1.1.1.4,planned
 A.1.1.2,proved
 """
+
+
+class ProofDeviationsTest(unittest.TestCase):
+    def test_register(self):
+        docs = Path(__file__).resolve().parents[1] / "docs"
+        with (docs / "ledger.csv").open(encoding="utf-8", newline="") as f:
+            refs = {row["ref"] for row in csv.DictReader(f)}
+        seen = set()
+        with (docs / "proof-deviations.csv").open(encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                key = row["ref"], row["kind"], row["aspect"]
+                with self.subTest(entry=key):
+                    self.assertIn(row["ref"], refs)
+                    self.assertIn(row["kind"], {"erratum", "alternative proof", "gap filled"})
+                    self.assertNotIn(key, seen)
+                    seen.add(key)
 
 
 class LedgerDriftTest(unittest.TestCase):

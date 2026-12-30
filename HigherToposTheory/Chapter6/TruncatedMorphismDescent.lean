@@ -34,7 +34,8 @@ import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter4.FiniteColimits
 import all HigherToposTheory.Chapter4.KappaSmallColimits
-import all HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 import all HigherToposTheory.Chapter4.WeaklyContractibleColimits
 import all HigherToposTheory.Chapter4.DiagramDecomposition
 import all HigherToposTheory.Chapter4.DiagramDecompositionExtension

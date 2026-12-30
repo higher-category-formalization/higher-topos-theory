@@ -1,0 +1,12 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name := [
+  ``HigherToposTheory.ToposShape.leftFibrationCovariantZigzag_rTopOverSpaces_spaceSlice_shape,
+  ``HigherToposTheory.ToposShape.leftFibrationCovariantZigzag_op_rTopOver_spaceSlice_rightComma_coherentShape,
+  ``HigherToposTheory.ToposShape.exists_covariantHEquivalence_op_rTopOver_spaceSlice_rightComma_coherentShape,
+  ``HigherToposTheory.ToposShape.exists_mappingSpace_equivalence_rTop_spaceSlice_proSpaces,
+  ``HigherToposTheory.ToposShape.exists_final_rightComma_coherentShape_over_spaceSliceVertex,
+  ``HigherToposTheory.ToposShape.isRepresentableRightFibration_rightComma_coherentShape_representable,
+  ``HigherToposTheory.ToposShape.fixedSliceRepresentability]

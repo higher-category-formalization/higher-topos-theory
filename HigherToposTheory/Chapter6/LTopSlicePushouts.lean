@@ -208,6 +208,48 @@ private theorem mono_evalAtVertex_point (Z : SSet.{u}) (x : (Δ[0] : SSet.{u}) _
   have := congrArg (CartesianMonoidalCategory.snd (Δ[0] : SSet.{u}) T ≫ ·) h
   simpa only [← Category.assoc, hT, Category.id_comp] using this
 
+/-- Encode a section pair as a single diagram on the space obtained by
+attaching an interval with target U. Both restrictions are literal. -/
+private theorem exists_sectionPairDiagram {X : SSet.{u + 1}} (U : X _⦋0⦌) (Z : SSet.{u + 1}) :
+    let c := SSet.yonedaEquiv.symm U
+    let v : (Δ[0] : SSet.{u + 1}) ⟶ (Δ[1] : SSet.{u + 1}) := stdSimplex.δ 0
+    ∃ s : sectionPairs U Z ⟶ (ihom (pushout c v)).obj Z, Mono s ∧
+      s ≫ (pre (pushout.inl c v)).app Z =
+        pullback.snd (pointedObjectsTarget Z) (inverseImageEvaluation U Z) ≫ (inverseImageFunctors X Z).ι ∧
+      s ≫ (pre (pushout.inr c v)).app Z =
+        pullback.fst (pointedObjectsTarget Z) (inverseImageEvaluation U Z) ≫ (pointedObjects Z).ι := by
+  intro c v
+  have hP := isPullback_pre_of_isPushout (IsPushout.of_hasPushout c v) Z
+  have hw : (pullback.snd (pointedObjectsTarget Z) (inverseImageEvaluation U Z) ≫
+        (inverseImageFunctors X Z).ι) ≫ (pre c).app Z =
+      (pullback.fst (pointedObjectsTarget Z) (inverseImageEvaluation U Z) ≫
+        (pointedObjects Z).ι) ≫ (pre v).app Z := by
+    have := mono_evalAtVertex_point Z (stdSimplex.obj₀Equiv.symm 0)
+    apply (cancel_mono (evalAtVertex (stdSimplex.obj₀Equiv.symm 0) Z)).1
+    rw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, pre_evaluation,
+      pre_evaluation]
+    have hc : c.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = U := by
+      have h : SSet.yonedaEquiv c = U := Equiv.apply_symm_apply _ _
+      rw [← h]
+      exact congrArg (c.app (op ⦋0⦌)) (stdSimplex.obj₀Equiv.injective
+        (Subsingleton.elim (α := Fin 1) _ _))
+    have hv : v.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
+        stdSimplex.objEquiv.symm (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1) := by
+      rw [show v = SSet.const (stdSimplex.obj₀Equiv.symm 1) from stdSimplex.δ_zero_eq_const]
+      rfl
+    rw [hc, hv]
+    exact pullback.condition.symm
+  let s : sectionPairs U Z ⟶ (ihom (pushout c v)).obj Z := hP.lift _ _ hw
+  have hs : Mono s := by
+    refine ⟨fun {T} f g h ↦ pullback.hom_ext ?_ ?_⟩
+    · apply (cancel_mono (pointedObjects Z).ι).1
+      have := congrArg (· ≫ (pre (pushout.inr c v)).app Z) h
+      simpa only [Category.assoc, s, hP.lift_snd] using this
+    · apply (cancel_mono (inverseImageFunctors X Z).ι).1
+      have := congrArg (· ≫ (pre (pushout.inl c v)).app Z) h
+      simpa only [Category.assoc, s, hP.lift_fst] using this
+  exact ⟨s, hs, hP.lift_fst _ _ hw, hP.lift_snd _ _ hw⟩
+
 /-- Let `α : o ⟶ p(U)` be an edge. The functor `p` factors as a monomorphism `i : X ⟶ M` and a
 trivial fibration, such that `α` lifts to an edge `α'` of `M` and the restriction to `X` and `α'`
 is an isofibration for functors to every quasicategory. -/
@@ -254,34 +296,7 @@ private theorem exists_sectionModel {X A : SSet.{u + 1}} (p : X ⟶ A) {U : X _�
       α'.edge).trans ((congrArg (A.δ 1) hα').trans α.src_eq)
   · intro Z _ hM hi ho
     have hP := isPullback_pre_of_isPushout (IsPushout.of_hasPushout c v) Z
-    have hw : (pullback.snd (pointedObjectsTarget Z) (inverseImageEvaluation U Z) ≫
-          (inverseImageFunctors X Z).ι) ≫ (pre c).app Z =
-        (pullback.fst (pointedObjectsTarget Z) (inverseImageEvaluation U Z) ≫
-          (pointedObjects Z).ι) ≫ (pre v).app Z := by
-      have := mono_evalAtVertex_point Z (stdSimplex.obj₀Equiv.symm 0)
-      apply (cancel_mono (evalAtVertex (stdSimplex.obj₀Equiv.symm 0) Z)).1
-      rw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, pre_evaluation,
-        pre_evaluation]
-      have hc : c.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = U := by
-        have h : SSet.yonedaEquiv c = U := Equiv.apply_symm_apply _ _
-        rw [← h]
-        exact congrArg (c.app (op ⦋0⦌)) (stdSimplex.obj₀Equiv.injective
-          (Subsingleton.elim (α := Fin 1) _ _))
-      have hv : v.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
-          stdSimplex.objEquiv.symm (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1) := by
-        rw [show v = SSet.const (stdSimplex.obj₀Equiv.symm 1) from stdSimplex.δ_zero_eq_const]
-        rfl
-      rw [hc, hv]
-      exact pullback.condition.symm
-    let s : sectionPairs U Z ⟶ (ihom (pushout c v)).obj Z := hP.lift _ _ hw
-    have hs : Mono s := by
-      refine ⟨fun {T} f g h ↦ pullback.hom_ext ?_ ?_⟩
-      · apply (cancel_mono (pointedObjects Z).ι).1
-        have := congrArg (· ≫ (pre (pushout.inr c v)).app Z) h
-        simpa only [Category.assoc, s, hP.lift_snd] using this
-      · apply (cancel_mono (inverseImageFunctors X Z).ι).1
-        have := congrArg (· ≫ (pre (pushout.inl c v)).app Z) h
-        simpa only [Category.assoc, s, hP.lift_fst] using this
+    obtain ⟨s, hs, hs₁, hs₂⟩ := exists_sectionPairDiagram U Z
     apply isIsofibration_of_comp_mono (j := s)
     have h : sectionComparison hi α' ho Z ≫ s =
         (inverseImageFunctors F.Z Z).ι ≫ (pre j).app Z := by
@@ -290,9 +305,9 @@ private theorem exists_sectionModel {X A : SSet.{u + 1}} (p : X ⟶ A) {U : X _�
         rw [pre_map]
         rfl
       apply hP.hom_ext
-      · rw [Category.assoc, hP.lift_fst, sectionComparison_snd_assoc, inverseImageRestriction_ι,
+      · rw [Category.assoc, hs₁, sectionComparison_snd_assoc, inverseImageRestriction_ι,
           Category.assoc, hpre]
-      · rw [Category.assoc, hP.lift_snd, sectionComparison_fst_assoc,
+      · rw [Category.assoc, hs₂, sectionComparison_fst_assoc,
           inverseImagePointedEvaluation_ι, Category.assoc, hpre]
         exact congrArg (fun k ↦ (inverseImageFunctors F.Z Z).ι ≫ (pre k).app Z)
           (Equiv.symm_apply_apply _ _)

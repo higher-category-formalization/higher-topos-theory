@@ -461,6 +461,39 @@ private theorem eqToIso_joinExtensions_projection {A X : SSet.{u + 2}}
   subst q
   simp
 
+/-- Lifting the pointed-spaces projection gives the point undercategory of the
+lifted one-point space, over the lifted category of spaces. -/
+def liftedPointedSpacesProjectionIso :
+    Over.mk ((SSet.uliftFunctor.{u + 2, u + 1}).map pointedSpacesProjection.{u}) ≅
+      Over.mk (simplicialUndercategoryProjection
+        (SSet.const (ULift.up (spaces.ofKan onePointSpace.{u})) :
+          (Δ[0] : SSet.{u + 2}) ⟶ (SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u})) := by
+  let p := onePointSpaceVertex.{u}
+  let c : (Δ[0] : SSet.{u + 2}) ⟶ U.obj spaces.{u} :=
+    SSet.const (ULift.up (spaces.ofKan onePointSpace.{u}))
+  have hc : liftPoint.inv ≫ U.map p = c := by
+    have hp : p = SSet.const (spaces.ofKan onePointSpace.{u}) :=
+      (spaces.yonedaEquiv_symm_ofKan onePointSpace.{u}).symm
+    rw [hp]
+    apply SSet.hom_ext
+    intro d
+    apply ConcreteCategory.hom_ext
+    intro a
+    rfl
+  let e := U.mapIso (simplicialUndercategoryIsoShared p) ≪≫
+    uliftJoinExtensionsIso.{u + 1, u + 2} p ≪≫ reindexJoinIso liftPoint.symm (U.map p) ≪≫
+      eqToIso (congrArg joinExtensions hc) ≪≫ (simplicialUndercategoryIsoShared c).symm
+  refine Over.isoMk e ?_
+  change e.hom ≫ simplicialUndercategoryProjection c = U.map pointedSpacesProjection.{u}
+  simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, Functor.mapIso_hom]
+  rw [← simplicialUndercategoryIsoShared_projection c, Iso.inv_hom_id_assoc,
+    eqToIso_joinExtensions_projection hc]
+  change U.map (simplicialUndercategoryIsoShared p).hom ≫
+    (uliftJoinExtensionsIso.{u + 1, u + 2} p).hom ≫
+      joinExtensionsRestrict liftPoint.inv (U.map p) ≫ joinExtensionsProjection (liftPoint.inv ≫ U.map p) = _
+  rw [joinExtensionsRestrict_projection, uliftJoinExtensionsIso_projection,
+    ← U.map_comp, simplicialUndercategoryIsoShared_projection]
+
 private theorem largerPointedSliceIso_projection :
     largerPointedSliceIso.{u}.hom ≫ pointedSpacesProjection.{u + 1} =
       joinExtensionsProjection (classifierPoint.{u} ≫ j) := by

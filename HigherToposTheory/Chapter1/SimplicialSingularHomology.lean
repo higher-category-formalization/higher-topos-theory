@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter1.SingularWeakEquivalences
+public import HigherToposTheory.Chapter5.RealizationHomology
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomologyZero
@@ -8,24 +8,19 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import Mathlib.AlgebraicTopology.SingularHomology.Basic
 public import Mathlib.Topology.Homotopy.Contractible
 
-import HigherToposTheory.Chapter1.SingularKanComplex
-import HigherToposTheory.Chapter5.SimplicialCoveringHomology
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.AlgebraicTopology.SingularHomology.HomotopyInvariance
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Kernels
 
 /-!
-# Simplicial-to-singular homology comparisons
+# Elementary singular homology and simplicial excision
 
-Specializing the covering homology invariance theorem (`simplicialCover.quasiIso_chainComplexMap_of_geometric`)
-to the trivial group yields a natural isomorphism between simplicial homology of a small simplicial
-set `K` and singular homology of its geometric realization `|K|`, with coefficients in any small
-abelian group `R`.
-
-We also package the elementary singular homotopy-invariance consequences, simplicial pushout
-excision on relative chain complexes (via Mathlib's `isIso_cokernel_map_of_isPushout`), and
-naturality of the canonical degree-0 augmentation `SSet.homology₀ε`.
+We package the elementary singular homotopy-invariance consequences, simplicial pushout excision
+on relative chain complexes (via Mathlib's `isIso_cokernel_map_of_isPushout`), and naturality of
+the canonical degree-0 augmentation `SSet.homology₀ε`. The comparison between simplicial homology
+and singular homology of the realization is `simplicialHomologyIsoSingularHomology`; its
+components are restated here as `sSetToSingularIso` with the homology objects in simplified form.
 -/
 
 public section
@@ -40,97 +35,23 @@ noncomputable section
 private abbrev singularH (R : AddCommGrpCat.{0}) (n : ℕ) : TopCat.{0} ⥤ AddCommGrpCat.{0} :=
   (singularHomologyFunctor AddCommGrpCat.{0} n).obj R
 
-/-- Constant classifying map into `BG PUnit.{1}`. -/
-private def trivialBGMap (S : SSet.{0}) : S ⟶ BG PUnit.{1} :=
-  { app := fun _ => TypeCat.ofHom fun _ =>
-      { obj := fun _ => SingleObj.star PUnit.{1}
-        map := fun _ => PUnit.unit
-        map_id := fun _ => rfl
-        map_comp := fun _ _ => rfl }
-    naturality := fun _ _ _ => by
-      ext _
-      exact ComposableArrows.ext (fun _ => rfl) (fun _ _ => rfl) }
-
-/-- The trivial-group simplicial cover of `S` is canonically isomorphic to `S`. -/
-private def trivialCoverIso {S : SSet.{0}} (α : S ⟶ BG PUnit.{1}) :
-    simplicialCover α ≅ S where
-  hom :=
-    { app := fun _ => TypeCat.ofHom Prod.fst
-      naturality := fun _ _ _ => by ext p; rfl }
-  inv :=
-    { app := fun _ => TypeCat.ofHom fun s => (s, PUnit.unit)
-      naturality := fun _ _ _ => by
-        ext s
-        exact Prod.ext rfl rfl }
-  hom_inv_id := by
-    ext _ p
-    exact Prod.ext rfl rfl
-  inv_hom_id := by
-    ext _ s
-    rfl
-
-/-- Every simplicial geometric weak equivalence into a Kan complex induces a quasi-isomorphism
-on simplicial chain complexes with coefficients in any small abelian group `R`. -/
-theorem quasiIso_chainComplexMap_of_geometricWeakEquivalence (R : AddCommGrpCat.{0})
-    {K X : SSet.{0}} [X.KanComplex] {f : K ⟶ X}
-    (hf : simplicialGeometricWeakEquivalences f) :
-    QuasiIso (SSet.chainComplexMap f R) := by
-  have : QuasiIso (SSet.chainComplexMap
-      (simplicialCover.map f (trivialBGMap X)) R) :=
-    simplicialCover.quasiIso_chainComplexMap_of_geometric R hf (trivialBGMap X)
-  let eK := trivialCoverIso (f ≫ trivialBGMap X)
-  let eX := trivialCoverIso (trivialBGMap X)
-  have hnat : SSet.chainComplexMap (simplicialCover.map f (trivialBGMap X)) R ≫
-        SSet.chainComplexMap eX.hom R =
-      SSet.chainComplexMap eK.hom R ≫ SSet.chainComplexMap f R := by
-    rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp]
-    rfl
-  have : IsIso (SSet.chainComplexMap eK.hom R) :=
-    ((SSet.chainComplexFunctor AddCommGrpCat.{0}).obj R).map_isIso eK.hom
-  have : IsIso (SSet.chainComplexMap eX.hom R) :=
-    ((SSet.chainComplexFunctor AddCommGrpCat.{0}).obj R).map_isIso eX.hom
-  have : QuasiIso (SSet.chainComplexMap eK.hom R ≫ SSet.chainComplexMap f R) := by
-    rw [← hnat]
-    exact quasiIso_comp (SSet.chainComplexMap (simplicialCover.map f (trivialBGMap X)) R)
-      (SSet.chainComplexMap eX.hom R)
-  exact quasiIso_of_comp_left (SSet.chainComplexMap eK.hom R) (SSet.chainComplexMap f R)
-
-/-- The realization-singular unit `K ⟶ Sing |K|` induces a quasi-isomorphism on simplicial
-chain complexes with coefficients in any small abelian group `R`. -/
-instance quasiIso_chainComplexMap_unit (K : SSet.{0}) (R : AddCommGrpCat.{0}) :
-    QuasiIso (SSet.chainComplexMap (sSetTopAdj.unit.app K) R) := by
-  have : ((SSet.toTop ⋙ TopCat.toSSet).obj K).KanComplex := singularSet_kanComplex |K|
-  exact quasiIso_chainComplexMap_of_geometricWeakEquivalence R
-    (simplicialGeometricWeakEquivalences_unit K)
-
-/-- Natural isomorphism between simplicial homology of `K` and singular homology of `|K|`,
-induced by the realization-singular adjunction unit `sSetTopAdj.unit.app K`. -/
+/-- The component at `K` of `simplicialHomologyIsoSingularHomology`, typed as an isomorphism from
+the homology of `K` to the singular homology of `|K|`. -/
 def sSetToSingularIso (K : SSet.{0}) (R : AddCommGrpCat.{0}) (n : ℕ) :
-    K.homology R n ≅ ((singularHomologyFunctor AddCommGrpCat.{0} n).obj R).obj |K| := by
-  have hIso : IsIso (SSet.homologyMap (sSetTopAdj.unit.app K) R n) := by
-    change IsIso (HomologicalComplex.homologyMap
-      (SSet.chainComplexMap (sSetTopAdj.unit.app K) R) n)
-    rw [← quasiIsoAt_iff_isIso_homologyMap]
-    infer_instance
-  exact @asIso _ _ _ _ (SSet.homologyMap (sSetTopAdj.unit.app K) R n) hIso
+    K.homology R n ≅ ((singularHomologyFunctor AddCommGrpCat.{0} n).obj R).obj |K| :=
+  (simplicialHomologyIsoSingularHomology R n).app K
 
 theorem sSetToSingularIso_hom (K : SSet.{0}) (R : AddCommGrpCat.{0}) (n : ℕ) :
-    (sSetToSingularIso K R n).hom = SSet.homologyMap (sSetTopAdj.unit.app K) R n := by
-  unfold sSetToSingularIso
-  rfl
+    (sSetToSingularIso K R n).hom = SSet.homologyMap (sSetTopAdj.unit.app K) R n :=
+  simplicialHomologyIsoSingularHomology_hom_app R n K
 
 @[reassoc]
 theorem sSetToSingularIso_naturality {K L : SSet.{0}} (f : K ⟶ L)
     (R : AddCommGrpCat.{0}) (n : ℕ) :
     SSet.homologyMap f R n ≫ (sSetToSingularIso L R n).hom =
       (sSetToSingularIso K R n).hom ≫
-        ((singularHomologyFunctor AddCommGrpCat.{0} n).obj R).map (SSet.toTop.map f) := by
-  change SSet.homologyMap f R n ≫ SSet.homologyMap (sSetTopAdj.unit.app L) R n =
-    SSet.homologyMap (sSetTopAdj.unit.app K) R n ≫
-      SSet.homologyMap (TopCat.toSSet.map (SSet.toTop.map f)) R n
-  rw [← SSet.homologyMap_comp, ← SSet.homologyMap_comp]
-  congr 1
-  exact sSetTopAdj.unit.naturality f
+        ((singularHomologyFunctor AddCommGrpCat.{0} n).obj R).map (SSet.toTop.map f) :=
+  (simplicialHomologyIsoSingularHomology R n).hom.naturality f
 
 /-- Homotopic maps induce the same morphism on singular homology. -/
 theorem singularHomology_map_eq_of_homotopic {X Y : TopCat.{0}} {f g : X ⟶ Y}

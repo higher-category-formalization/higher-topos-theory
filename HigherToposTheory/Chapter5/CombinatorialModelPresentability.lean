@@ -1218,8 +1218,12 @@ end SmallBousfieldRealization
 
 section ConcreteModels
 
+namespace ForgetEnrichmentModelTransport
+
+universe a
+
 /-- Canonical equivalence `ForgetEnrichment V C ≌ C` for any `V`-enriched ordinary category `C`. -/
-@[expose] def forgetEnrichmentEquiv (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C] :
+@[expose] def forgetEnrichmentEquiv (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C] :
     U C ≌ C where
   functor :=
     { obj := ForgetEnrichment.to V
@@ -1257,13 +1261,26 @@ section ConcreteModels
 
 /-- Transport a model category structure on an enriched ordinary category `C` to `U C`. -/
 @[expose, instance_reducible]
-def transportModelToForgetEnrichment (C : Type v) [Category.{u} C]
+def transportModelToForgetEnrichment (C : Type v) [Category.{a} C]
     [EnrichedOrdinaryCategory V C] [ModelCategory C] : ModelCategory (U C) := by
   let e := forgetEnrichmentEquiv.{u, v} C
   letI : CategoryWithCofibrations (U C) := ⟨(cofibrations C).inverseImage e.functor⟩
   letI : CategoryWithFibrations (U C) := ⟨(fibrations C).inverseImage e.functor⟩
   letI : CategoryWithWeakEquivalences (U C) := ⟨(weakEquivalences C).inverseImage e.functor⟩
   exact ModelCategory.transport e rfl rfl rfl
+
+end ForgetEnrichmentModelTransport
+
+/-- The ordinary equivalence for the native Hom universe. -/
+@[expose] def forgetEnrichmentEquiv (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C] :
+    U C ≌ C :=
+  ForgetEnrichmentModelTransport.forgetEnrichmentEquiv C
+
+/-- The transported model structure for the native Hom universe. -/
+@[expose, instance_reducible]
+def transportModelToForgetEnrichment (C : Type v) [Category.{u} C]
+    [EnrichedOrdinaryCategory V C] [ModelCategory C] : ModelCategory (U C) :=
+  ForgetEnrichmentModelTransport.transportModelToForgetEnrichment C
 
 private theorem inverseImage_rlp_iff {C D : Type*} [Category* C] [Category* D]
     (e : C ≌ D) (P : MorphismProperty D) [P.RespectsIso] {X Y : C} (p : X ⟶ Y) :
@@ -1296,8 +1313,10 @@ private theorem isSmall_inverseImage_of_obj_injective {C D : Type*} [Category* C
     subst hf'
     rfl
 
+namespace ForgetEnrichmentModelTransport
+
 /-- Transport `IsCombinatorialModelCategory` from `C` to `U C`. -/
-theorem isCombinatorialModelCategory_forgetEnrichment (C : Type v) [Category.{u} C]
+theorem isCombinatorialModelCategory_forgetEnrichment (C : Type v) [Category.{a} C]
     [EnrichedOrdinaryCategory V C] [ModelCategory C]
     (hComb : IsCombinatorialModelCategory.{w} C) :
     letI := transportModelToForgetEnrichment.{u, v} C
@@ -1347,6 +1366,16 @@ theorem isCombinatorialModelCategory_forgetEnrichment (C : Type v) [Category.{u}
     rfl
   exact IsCombinatorialModelCategory.of_rlp hIrlp' hJrlp'
 
+end ForgetEnrichmentModelTransport
+
+/-- Transport the combinatorial model structure for the native Hom universe. -/
+theorem isCombinatorialModelCategory_forgetEnrichment (C : Type v) [Category.{u} C]
+    [EnrichedOrdinaryCategory V C] [ModelCategory C]
+    (hComb : IsCombinatorialModelCategory.{w} C) :
+    letI := transportModelToForgetEnrichment.{u, v} C
+    IsCombinatorialModelCategory.{w} (U C) :=
+  ForgetEnrichmentModelTransport.isCombinatorialModelCategory_forgetEnrichment C hComb
+
 /-- Transport `IsLeftProper` from `C` to `U C`. -/
 theorem isLeftProper_forgetEnrichment (C : Type v) [Category.{u} C]
     [EnrichedOrdinaryCategory V C] [ModelCategory C] (hL : IsLeftProper C) :
@@ -1362,48 +1391,50 @@ theorem isLeftProper_forgetEnrichment (C : Type v) [Category.{u} C]
   have hg' : WeakEquivalence (e.functor.map g) := (weakEquivalence_iff _).2 hg.mem
   exact (weakEquivalence_iff f').2 (hL sq' hf' hg').mem
 
-private abbrev forgetToHom (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+namespace ForgetEnrichmentModelTransport
+
+private abbrev forgetToHom (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     {X Y : U C} (f : X ⟶ Y) : ForgetEnrichment.to V X ⟶ ForgetEnrichment.to V Y :=
   (eHomEquiv (C := C) V).symm (ForgetEnrichment.homTo V f)
 
-private abbrev forgetOfHom (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+private abbrev forgetOfHom (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     {A B : C} (f : A ⟶ B) : ForgetEnrichment.of V A ⟶ ForgetEnrichment.of V B :=
   ForgetEnrichment.homOf V (eHomEquiv (C := C) V f)
 
-private theorem forgetToHom_ofHom (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+private theorem forgetToHom_ofHom (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     {A B : C} (f : A ⟶ B) : forgetToHom C (forgetOfHom C f) = f :=
   (eHomEquiv (C := C) V).symm_apply_apply f
 
-private theorem forgetOfHom_toHom (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+private theorem forgetOfHom_toHom (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     {X Y : U C} (f : X ⟶ Y) : forgetOfHom C (forgetToHom C f) = f :=
   Equiv.apply_symm_apply (eHomEquiv (C := C) V) (ForgetEnrichment.homTo V f)
 
-private theorem forgetToHom_injective (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+private theorem forgetToHom_injective (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     {X Y : U C} {f g : X ⟶ Y} (h : forgetToHom C f = forgetToHom C g) : f = g := by
   rw [← forgetOfHom_toHom C f, ← forgetOfHom_toHom C g, h]
 
-private theorem forgetToHom_id (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+private theorem forgetToHom_id (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     (X : U C) : forgetToHom C (𝟙 X) = 𝟙 (ForgetEnrichment.to V X) :=
   (eHomEquiv (C := C) V).symm_apply_eq.2 (eHomEquiv_id V _).symm
 
-private theorem forgetToHom_comp (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+private theorem forgetToHom_comp (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     {X Y Z : U C} (f : X ⟶ Y) (g : Y ⟶ Z) :
     forgetToHom C (f ≫ g) = forgetToHom C f ≫ forgetToHom C g := by
   apply (eHomEquiv (C := C) V).injective
   rw [Equiv.apply_symm_apply, eHomEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   rfl
 
-private theorem forgetOfHom_id (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+private theorem forgetOfHom_id (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     (A : C) : forgetOfHom C (𝟙 A) = 𝟙 (ForgetEnrichment.of V A) :=
   forgetToHom_injective C ((forgetToHom_ofHom C _).trans (forgetToHom_id C _).symm)
 
-private theorem forgetOfHom_comp (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+private theorem forgetOfHom_comp (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     {A B D : C} (f : A ⟶ B) (g : B ⟶ D) :
     forgetOfHom C (f ≫ g) = forgetOfHom C f ≫ forgetOfHom C g :=
   forgetToHom_injective C ((forgetToHom_ofHom C _).trans
     (by rw [forgetToHom_comp, forgetToHom_ofHom, forgetToHom_ofHom]))
 
-private theorem forgetWhiskerLeft (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+private theorem forgetWhiskerLeft (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     (X : U C) {Y₁ Y₂ : U C} (g : Y₁ ⟶ Y₂) :
     ((eHomFunctor V (U C)).obj (op X)).map g =
       ((eHomFunctor V C).obj (op (ForgetEnrichment.to V X))).map (forgetToHom C g) := by
@@ -1413,7 +1444,7 @@ private theorem forgetWhiskerLeft (C : Type v) [Category.{u} C] [EnrichedOrdinar
     (ρ_ _).inv ≫ _ ◁ u ≫ eComp V (ForgetEnrichment.to V X) (ForgetEnrichment.to V Y₁)
       (ForgetEnrichment.to V Y₂)) h
 
-private theorem forgetWhiskerRight (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+private theorem forgetWhiskerRight (C : Type v) [Category.{a} C] [EnrichedOrdinaryCategory V C]
     {X₁ X₂ : U C} (f : X₁ ⟶ X₂) (Y : U C) :
     ((eHomFunctor V (U C)).map f.op).app Y =
       ((eHomFunctor V C).map (forgetToHom C f).op).app (ForgetEnrichment.to V Y) := by
@@ -1423,7 +1454,7 @@ private theorem forgetWhiskerRight (C : Type v) [Category.{u} C] [EnrichedOrdina
     (λ_ _).inv ≫ u ▷ _ ≫ eComp V (ForgetEnrichment.to V X₁) (ForgetEnrichment.to V X₂)
       (ForgetEnrichment.to V Y)) h
 
-private abbrev transportTensorFunctor (C : Type v) [Category.{u} C]
+private abbrev transportTensorFunctor (C : Type v) [Category.{a} C]
     [EnrichedOrdinaryCategory V C] (T : SimplicialTensorCotensor.{u} (C := C)) :
     U C ⥤ V ⥤ U C where
   obj X :=
@@ -1451,7 +1482,7 @@ private abbrev transportTensorFunctor (C : Type v) [Category.{u} C]
     rw [forgetToHom_comp, CategoryTheory.Functor.map_comp]
     exact forgetOfHom_comp C _ _
 
-private abbrev transportCotensorFunctor (C : Type v) [Category.{u} C]
+private abbrev transportCotensorFunctor (C : Type v) [Category.{a} C]
     [EnrichedOrdinaryCategory V C] (T : SimplicialTensorCotensor.{u} (C := C)) :
     Vᵒᵖ ⥤ U C ⥤ U C where
   obj K :=
@@ -1479,7 +1510,7 @@ private abbrev transportCotensorFunctor (C : Type v) [Category.{u} C]
     rw [CategoryTheory.Functor.map_comp]
     exact forgetOfHom_comp C _ _
 
-private def transportTensorHomAdj (C : Type v) [Category.{u} C]
+private def transportTensorHomAdj (C : Type v) [Category.{a} C]
     [EnrichedOrdinaryCategory V C] (T : SimplicialTensorCotensor.{u} (C := C)) (X : U C) :
     (transportTensorFunctor C T).obj X ⊣ (eHomFunctor V (U C)).obj (op X) :=
   Adjunction.mkOfHomEquiv
@@ -1511,7 +1542,7 @@ private def transportTensorHomAdj (C : Type v) [Category.{u} C]
           ((T.tensorHom.adj (ForgetEnrichment.to V X)).homEquiv_naturality_right
             (forgetToHom C f) (forgetToHom C g)) }
 
-private def transportTensorCotensorAdj (C : Type v) [Category.{u} C]
+private def transportTensorCotensorAdj (C : Type v) [Category.{a} C]
     [EnrichedOrdinaryCategory V C] (T : SimplicialTensorCotensor.{u} (C := C)) (K : V) :
     (transportTensorFunctor C T).flip.obj K ⊣ (transportCotensorFunctor C T).obj (op K) :=
   Adjunction.mkOfHomEquiv
@@ -1552,7 +1583,7 @@ private def transportTensorCotensorAdj (C : Type v) [Category.{u} C]
             (congrArg₂ (· ≫ ·) (forgetToHom_ofHom C _) (forgetToHom_ofHom C _))).symm) }
 
 /-- Transport a `SimplicialTensorCotensor` from `C` to `U C`. -/
-def transportTensorCotensorToForgetEnrichment (C : Type v) [Category.{u} C]
+def transportTensorCotensorToForgetEnrichment (C : Type v) [Category.{a} C]
     [EnrichedOrdinaryCategory V C] (T : SimplicialTensorCotensor.{u} (C := C)) :
     SimplicialTensorCotensor.{u} (C := U C) := by
   let tens := transportTensorFunctor C T
@@ -1635,7 +1666,7 @@ def transportTensorCotensorToForgetEnrichment (C : Type v) [Category.{u} C]
           congrArg (fun u ↦ MonoidalClosed.curry ((β_ K _).hom ≫ _ ◁ u ≫ eComp V _ _ _)) hUnit
         exact hEq.symm ▸ T.isIso_cotensor (ForgetEnrichment.to V X) (ForgetEnrichment.to V Y) K }
 
-theorem transportTensorCotensorToForgetEnrichment_isModelCompatible (C : Type v) [Category.{u} C]
+theorem transportTensorCotensorToForgetEnrichment_isModelCompatible (C : Type v) [Category.{a} C]
     [EnrichedOrdinaryCategory V C] [ModelCategory C] (T : SimplicialTensorCotensor.{u} (C := C))
     (hT : T.IsModelCompatible) :
     letI := transportModelToForgetEnrichment.{u, v} C
@@ -1685,6 +1716,39 @@ theorem transportTensorCotensorToForgetEnrichment_isModelCompatible (C : Type v)
     have hPP := hT.2 (e.functor.map i) j hi' hj ht'
     exact ⟨((cofibrations C).arrow_mk_iso_iff (hPushoutIso i j)).2 hPP.1,
       ((weakEquivalences C).arrow_mk_iso_iff (hPushoutIso i j)).2 hPP.2⟩
+
+end ForgetEnrichmentModelTransport
+
+private abbrev forgetToHom (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+    {X Y : U C} (f : X ⟶ Y) := ForgetEnrichmentModelTransport.forgetToHom C f
+
+private abbrev forgetOfHom (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+    {A B : C} (f : A ⟶ B) : ForgetEnrichment.of V A ⟶ ForgetEnrichment.of V B :=
+  ForgetEnrichmentModelTransport.forgetOfHom C f
+
+private theorem forgetToHom_ofHom (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+    {A B : C} (f : A ⟶ B) :
+    forgetToHom C (forgetOfHom C f) = f :=
+  ForgetEnrichmentModelTransport.forgetToHom_ofHom C f
+
+private theorem forgetWhiskerRight (C : Type v) [Category.{u} C] [EnrichedOrdinaryCategory V C]
+    {X Y : U C} (f : X ⟶ Y) (Z : U C) :
+    ((eHomFunctor V (U C)).map f.op).app Z =
+      ((eHomFunctor V C).map (forgetToHom C f).op).app (ForgetEnrichment.to V Z) :=
+  ForgetEnrichmentModelTransport.forgetWhiskerRight C f Z
+
+/-- Transport simplicial tensors and cotensors without changing the native Hom universe. -/
+def transportTensorCotensorToForgetEnrichment (C : Type v) [Category.{u} C]
+    [EnrichedOrdinaryCategory V C] (T : SimplicialTensorCotensor.{u} (C := C)) :
+    SimplicialTensorCotensor.{u} (C := U C) :=
+  ForgetEnrichmentModelTransport.transportTensorCotensorToForgetEnrichment C T
+
+theorem transportTensorCotensorToForgetEnrichment_isModelCompatible (C : Type v) [Category.{u} C]
+    [EnrichedOrdinaryCategory V C] [ModelCategory C] (T : SimplicialTensorCotensor.{u} (C := C))
+    (hT : T.IsModelCompatible) :
+    letI := transportModelToForgetEnrichment.{u, v} C
+    (transportTensorCotensorToForgetEnrichment C T).IsModelCompatible :=
+  ForgetEnrichmentModelTransport.transportTensorCotensorToForgetEnrichment_isModelCompatible C T hT
 
 /-- A dedicated type alias for `SSet.{u}` endowed with its closed self-enrichment
 `MonoidalClosed.enrichedOrdinaryCategorySelf SSet.{u}` so that its simplicial model structure

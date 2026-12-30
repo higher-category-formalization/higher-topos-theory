@@ -230,31 +230,33 @@ private theorem interval_natural_nerve {D : Type (u + 1)} [Category.{u} D] [Simp
   rw [h]
   rfl
 
-private theorem intervalHomSourceTransport {D : Type (u + 1)} [Category.{u} D] [SimplicialCategory D]
-    (b : ((N).obj (simplicialEnrichmentULift.{u,u+1} D)) _⦋1⦌) :
+universe v
+
+private theorem intervalHomSourceTransport {D : Type (max u v)} [Category.{u} D] [SimplicialCategory D]
+    (b : ((N).obj (simplicialEnrichmentULift.{u,v} D)) _⦋1⦌) :
     (nerveSimplexEquiv D (op ⦋1⦌) b).obj coherentIntervalSource.{u} =
-      b.obj coherentIntervalSource.{u+1} :=
+      b.obj coherentIntervalSource.{max u v} :=
   congrArg (fun F ↦ F.obj coherentIntervalSource.{u}) (nerveSimplexEquiv_transport D (op ⦋1⦌) b)
 
-private theorem intervalHomTargetTransport {D : Type (u + 1)} [Category.{u} D] [SimplicialCategory D]
-    (b : ((N).obj (simplicialEnrichmentULift.{u,u+1} D)) _⦋1⦌) :
+private theorem intervalHomTargetTransport {D : Type (max u v)} [Category.{u} D] [SimplicialCategory D]
+    (b : ((N).obj (simplicialEnrichmentULift.{u,v} D)) _⦋1⦌) :
     (nerveSimplexEquiv D (op ⦋1⦌) b).obj coherentIntervalTarget.{u} =
-      b.obj coherentIntervalTarget.{u+1} :=
+      b.obj coherentIntervalTarget.{max u v} :=
   congrArg (fun F ↦ F.obj coherentIntervalTarget.{u}) (nerveSimplexEquiv_transport D (op ⦋1⦌) b)
 
 private theorem mapWithEndpoints_congr
-    {A : Type u} {B : Type (u+1)} [EnrichedCategory SSet.{u+1} A] [EnrichedCategory SSet.{u+1} B]
-    {F G : EnrichedFunctor SSet.{u+1} A B} (h : F = G) (a b : A) (x y : B)
+    {A : Type u} {B : Type (max u v)} [EnrichedCategory SSet.{max u v} A] [EnrichedCategory SSet.{max u v} B]
+    {F G : EnrichedFunctor SSet.{max u v} A B} (h : F = G) (a b : A) (x y : B)
     (hf₀ : F.obj a = x) (hf₁ : F.obj b = y) (hg₀ : G.obj a = x) (hg₁ : G.obj b = y) :
-    F.map a b ≫ eqToHom (congrArg₂ (fun x y : B ↦ x ⟶[SSet.{u+1}] y) hf₀ hf₁) =
-      G.map a b ≫ eqToHom (congrArg₂ (fun x y : B ↦ x ⟶[SSet.{u+1}] y) hg₀ hg₁) := by
+    F.map a b ≫ eqToHom (congrArg₂ (fun x y : B ↦ x ⟶[SSet.{max u v}] y) hf₀ hf₁) =
+      G.map a b ≫ eqToHom (congrArg₂ (fun x y : B ↦ x ⟶[SSet.{max u v}] y) hg₀ hg₁) := by
   subst G
   rfl
 
-private theorem transportedIntervalHomOfPoint {D : Type (u + 1)} [Category.{u} D] [SimplicialCategory D]
+private theorem transportedIntervalHomOfPoint {D : Type (max u v)} [Category.{u} D] [SimplicialCategory D]
     {x y : D} (p : 𝟙_ SSet.{u} ⟶ (x ⟶[SSet.{u}] y)) :
-    let L := SSet.uliftFunctor.{u+1,u}
-    let e := coherentNerveEdgeOfPoint (C := simplicialEnrichmentULift.{u,u+1} D) (b := x) (c := y)
+    let L := SSet.uliftFunctor.{v,u}
+    let e := coherentNerveEdgeOfPoint (C := simplicialEnrichmentULift.{u,v} D) (b := x) (c := y)
       (ε L ≫ L.map p)
     let b := SSet.yonedaEquiv e.val
     let hx := (coherentNerveEdge_source e.val).symm.trans e.property.1
@@ -264,32 +266,32 @@ private theorem transportedIntervalHomOfPoint {D : Type (u + 1)} [Category.{u} D
       eqToHom (congrArg₂ (fun s t : D ↦ s ⟶[SSet.{u}] t)
         ((intervalHomSourceTransport b).trans hx) ((intervalHomTargetTransport b).trans hy)) = p := by
   dsimp only
-  let L := SSet.uliftFunctor.{u+1,u}
-  let e := coherentNerveEdgeOfPoint (C := simplicialEnrichmentULift.{u,u+1} D) (b := x) (c := y)
+  let L := SSet.uliftFunctor.{v,u}
+  let e := coherentNerveEdgeOfPoint (C := simplicialEnrichmentULift.{u,v} D) (b := x) (c := y)
     (ε L ≫ L.map p)
   let b := SSet.yonedaEquiv e.val
-  let x' := b.obj coherentIntervalSource.{u+1}
-  let y' := b.obj coherentIntervalTarget.{u+1}
+  let x' := b.obj coherentIntervalSource.{max u v}
+  let y' := b.obj coherentIntervalTarget.{max u v}
   let hx : x' = x := (coherentNerveEdge_source e.val).symm.trans e.property.1
   let hy : y' = y := (coherentNerveEdge_target e.val).symm.trans e.property.2
-  have he : coherentIntervalPathIso.{u+1}.hom ≫ homMap b hx hy = ε L ≫ L.map p := by
+  have he : coherentIntervalPathIso.{max u v}.hom ≫ homMap b hx hy = ε L ≫ L.map p := by
     apply (SSet.unitHomEquiv _).injective
     have he' := (coherentNerveEdgeEquiv_apply e).symm
     refine he'.trans ?_
-    exact Equiv.apply_symm_apply (coherentNerveEdgeEquiv (C := simplicialEnrichmentULift.{u,u+1} D) x y)
+    exact Equiv.apply_symm_apply (coherentNerveEdgeEquiv (C := simplicialEnrichmentULift.{u,v} D) x y)
       (SSet.unitHomEquiv _ (ε L ≫ L.map p))
   have hL : ε L ≫ L.map coherentIntervalPathIso.{u}.hom ≫
-      (uliftOrdinalEnrichedFunctor.{u,u+1} 1).map coherentIntervalSource.{u}
-        coherentIntervalTarget.{u} = coherentIntervalPathIso.{u+1}.hom :=
+      (uliftOrdinalEnrichedFunctor.{u,v} 1).map coherentIntervalSource.{u}
+        coherentIntervalTarget.{u} = coherentIntervalPathIso.{max u v}.hom :=
     SimplicialEnrichedCollage.interval_hom_ext _ _
-  apply (fullyFaithfulSSetULift.{u,u+1}).map_injective
+  apply (fullyFaithfulSSetULift.{u,v}).map_injective
   apply (cancel_epi (ε L)).1
   rw [Functor.map_comp]
   change ε L ≫ L.map coherentIntervalPathIso.{u}.hom ≫ L.map
     ((nerveSimplexEquiv D (op ⦋1⦌) b).map _ _ ≫ eqToHom _) = ε L ≫ L.map p
   let G := enrichedFunctorTransport L (nerveSimplexEquiv D (op ⦋1⦌) b)
-  let U := uliftOrdinalEnrichedFunctor.{u,u+1} 1
-  have hc : U.comp SSet.{u+1} b = G := (nerveSimplexEquiv_transport D (op ⦋1⦌) b).symm
+  let U := uliftOrdinalEnrichedFunctor.{u,v} 1
+  have hc : U.comp SSet.{max u v} b = G := (nerveSimplexEquiv_transport D (op ⦋1⦌) b).symm
   let hx' : G.obj coherentIntervalSource.{u} = x := (intervalHomSourceTransport b).trans hx
   let hy' : G.obj coherentIntervalTarget.{u} = y := (intervalHomTargetTransport b).trans hy
   have hG := mapWithEndpoints_congr hc coherentIntervalSource.{u} coherentIntervalTarget.{u} x y
@@ -299,7 +301,7 @@ private theorem transportedIntervalHomOfPoint {D : Type (u + 1)} [Category.{u} D
   change (ε L ≫ L.map coherentIntervalPathIso.{u}.hom) ≫ (G.map _ _ ≫ eqToHom _) = _
   rw [← hG, ← he]
   have hL' : (ε L ≫ L.map coherentIntervalPathIso.{u}.hom) ≫
-      U.map coherentIntervalSource.{u} coherentIntervalTarget.{u} = coherentIntervalPathIso.{u+1}.hom := by
+      U.map coherentIntervalSource.{u} coherentIntervalTarget.{u} = coherentIntervalPathIso.{max u v}.hom := by
     rw [Category.assoc]
     exact hL
   rw [← Category.assoc, hL']

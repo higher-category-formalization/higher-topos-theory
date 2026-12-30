@@ -1,0 +1,168 @@
+module
+
+public import HigherToposTheory.Chapter7.CompactArrowPointComma
+
+import HigherToposTheory.Chapter1.DiscreteSpaces
+import HigherToposTheory.Chapter1.SpacesComponents
+import HigherToposTheory.Chapter6.EtaleSliceFibration
+import HigherToposTheory.Chapter6.SlicePullbackSquares
+import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
+import HigherToposTheory.Chapter7.InfinityToposPoints
+import HigherToposTheory.Chapter7.ProperGeometricMorphisms
+import HigherToposTheory.Chapter7.SkyscraperSheaves
+
+/-!
+# A moving compact arrow in spaces
+
+The four-point space over the point has a compact constant value. Pulling it
+back to the empty space changes its domain and retains its map to the
+three-point space. The source colimit has this three-point space as its apex.
+-/
+
+public section
+
+open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
+open HigherToposTheory.ProperGeometricMorphisms
+open HigherToposTheory.SliceClassification (sliceOver sliceProj)
+open LeanFormalizations.Quasicategories (arrowEndpoint)
+open SSet.HomotopyCategory (homMk)
+open scoped Simplicial
+
+namespace HigherToposTheory.Examples.CompactArrowPointComma
+
+noncomputable section
+
+abbrev Y : SSet.{1} := spaces.{0}
+abbrev A : Y _⦋0⦌ := spaces.ofKan (discreteKan (Fin 4))
+abbrev U : Y _⦋0⦌ := spaces.ofKan (discreteKan (Fin 1))
+abbrev V : Y _⦋0⦌ := spaces.ofKan (discreteKan PEmpty)
+abbrev F : Y _⦋0⦌ := spaces.ofKan (discreteKan (Fin 3))
+abbrev L := etaleLocallyConstantCompactArrows Y
+
+def arrow : Y.Edge A U :=
+  spacesEdgeOfHom (discreteKanFunctor.map (TypeCat.ofHom (fun _ : Fin 4 ↦ (0 : Fin 1))))
+
+def testArrow : Y.Edge A F :=
+  spacesEdgeOfHom (discreteKanFunctor.map (TypeCat.ofHom (fun i : Fin 4 ↦ ⟨i.val % 3, Nat.mod_lt _ (by decide)⟩)))
+
+def baseChange : (Δ[1] : SSet.{1}) ⟶ Y :=
+  SSet.yonedaEquiv.symm (spacesEdgeOfHom
+    (discreteKanFunctor.map (TypeCat.ofHom (PEmpty.elim : PEmpty → Fin 1)))).edge
+
+/-- The visible nonidentity arrow from the four-point space to the point belongs to the class. -/
+theorem arrow_mem : SSet.yonedaEquiv.symm arrow.edge ∈ L := by
+  have := quasicategory_simplicialOvercategory (SSet.const (X := Δ[0]) U)
+  rw [mem_etaleLocallyConstantCompactArrows_iff]
+  obtain ⟨π, hπ, hTriv, -, -, -⟩ := EtaleSliceFibration.exists_etaleEquivalence_sliceOverFinal
+    isInfinityTopos_spaces (isFinal_ofKan_discreteKan (Fin 1))
+  have he : categoricalEquivalences (sliceProj U) := by
+    rw [hπ, trivialKanFibrations_eq_rlp_monomorphisms] at hTriv
+    exact categoricalEquivalence_of_rlp_monomorphisms hTriv
+  apply (IsEtaleLocallyConstantCompact.iff_of_categoricalEquivalences
+    (isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces U) isInfinityTopos_spaces
+    he (overcategoryVertex arrow)).2
+  rw [simplicialOvercategoryProjection_overcategoryVertex]
+  have h := IsEtaleLocallyConstantCompact.of_constant (identityGeometricMorphism
+    isInfinityTopos_spaces) (isCompactObject_of_finite_discreteKan (Fin 4))
+  rwa [identityGeometricMorphism_inverseImage] at h
+
+private def yArrow : (Δ[0] : SSet.{1}) ⟶ arrowClassFullSubcategory L := by
+  let q := (overcategoryArrow (SSet.const U)).app (op ⦋0⦌) (overcategoryVertex arrow)
+  refine SSet.const ⟨q, (mem_fullSubcategory_obj_zero _ _).2 ?_⟩
+  change arrowVertexEquiv Y q ∈ L
+  have h : arrowVertexEquiv Y q = SSet.yonedaEquiv.symm arrow.edge := by
+    apply SSet.yonedaEquiv.injective
+    rw [← arrowVertexEdge_edge_eq, Equiv.apply_symm_apply]
+    exact (arrowVertexEdge_overcategoryArrow (overcategoryVertex arrow)).trans
+      (overVertexEdgeStruct_overcategoryVertex arrow)
+  rw [h]
+  exact arrow_mem
+
+private theorem yArrow_ι : yArrow ≫ (arrowClassFullSubcategory L).ι =
+    SSet.const (overcategoryVertex arrow) ≫ overcategoryArrow (SSet.const U) := by
+  simp only [yArrow, SSet.const_comp]
+  rfl
+
+def y : (Δ[0] : SSet.{1}) ⟶ compactArrowPointComma Y F :=
+  pullback.lift yArrow (SSet.const (overcategoryVertex testArrow)) (by
+    rw [← Category.assoc, yArrow_ι, Category.assoc, overcategoryArrow_source,
+      SSet.const_comp, SSet.const_comp]
+    rw [simplicialOvercategoryProjection_overcategoryVertex,
+      simplicialOvercategoryProjection_overcategoryVertex])
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem y_base : y ≫ compactArrowPointCommaBase Y F = SSet.const U := by
+  have hy : y ≫ indexedArrowPointCommaArrow L F = yArrow := pullback.lift_fst _ _ _
+  have ha : yArrow ≫ arrowClassTarget L = SSet.const U := by
+    change yArrow ≫ (arrowClassFullSubcategory L).ι ≫ arrowEndpoint Y 1 = _
+    rw [← Category.assoc, yArrow_ι, Category.assoc]
+    dsimp only [overcategoryArrow]
+    simp only [Category.assoc, pullback.condition, SSet.comp_const]
+  change y ≫ indexedArrowPointCommaArrow L F ≫ arrowClassTarget L = _
+  rw [← Category.assoc, hy, ha]
+
+private theorem y_slice : y ≫ compactArrowPointCommaSlice Y F =
+    SSet.const (overcategoryVertex testArrow) :=
+  pullback.lift_snd _ _ _
+
+/-- Cartesian transport to the empty base changes the domain and keeps the displayed
+arrow to the original three-point space as the target of the slice edge. -/
+theorem moving_cartesian_transport :
+    ∃ e : (Δ[1] : SSet.{1}) ⟶ compactArrowPointComma Y F,
+      stdSimplex.δ (0 : Fin 2) ≫ e = y ∧
+      e ≫ compactArrowPointCommaBase Y F = baseChange ∧
+      IsCartesianEdge (compactArrowPointCommaBase Y F) e ∧
+      IsPullbackSquare (uncurry (e ≫ compactArrowPointCommaEval Y F)) ∧
+      (compactArrowPointCommaSource Y F).app (op ⦋0⦌)
+        (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ e)) ≠ A ∧
+      stdSimplex.δ (0 : Fin 2) ≫ e ≫ compactArrowPointCommaSlice Y F =
+        SSet.const (overcategoryVertex testArrow) := by
+  have hCart := isCartesianFibration_compactArrowPointCommaBase isInfinityTopos_spaces F
+  have hbase : y ≫ compactArrowPointCommaBase Y F = stdSimplex.δ (0 : Fin 2) ≫ baseChange := by
+    rw [y_base, baseChange, stdSimplex.δ_comp_yonedaEquiv_symm, Edge.tgt_eq,
+      SSet.yonedaEquiv_symm_zero]
+    rfl
+  obtain ⟨e, ht, hb, he⟩ := hCart.2 baseChange y hbase
+  refine ⟨e, ht, hb, he,
+    isPullbackSquare_compactArrowPointCommaEval_of_isCartesianEdge isInfinityTopos_spaces F he,
+    ?_, ?_⟩
+  · intro h
+    let v := SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ e)
+    let a := (compactArrowPointCommaEval Y F).app (op ⦋0⦌) v
+    have hx : (arrowEndpoint Y 0).app (op ⦋0⦌) a = A := by
+      change (compactArrowPointCommaEval Y F ≫ arrowEndpoint Y 0).app (op ⦋0⦌) v = _
+      rwa [indexedArrowPointCommaEval_arrowEndpoint_zero]
+    have hz : (arrowEndpoint Y 1).app (op ⦋0⦌) a = V := by
+      change SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫
+        e ≫ compactArrowPointCommaEval Y F ≫ arrowEndpoint Y 1) = _
+      rw [indexedArrowPointCommaEval_arrowEndpoint_one, hb, baseChange,
+        stdSimplex.δ_comp_yonedaEquiv_symm, Edge.src_eq, Equiv.apply_symm_apply]
+      rfl
+    let e' := (arrowVertexEdge a).ofEq hx hz
+    exact (spacesHom e').hom.app (op ⦋0⦌) (0 : Fin 4) |>.elim
+  · rw [← Category.assoc, ht, y_slice]
+
+/-- The colimit cone uses the four-point domain at the exhibited object and the
+original three-point space at its apex. -/
+theorem moving_source_colimit :
+    ¬ IsIso (homMk arrow) ∧ ∃ c : simplicialRightCone (compactArrowPointComma Y F) ⟶ Y,
+      simplicialRightConeDiagram.app _ ≫ c = compactArrowPointCommaSource Y F ∧
+      SSet.yonedaEquiv (y ≫ simplicialRightConeDiagram.app _ ≫ c) = A ∧
+      c.app (op ⦋0⦌) (simplicialRightConeVertex _) = F ∧ IsColimitDiagram c := by
+  have hNonidentity : ¬ IsIso (homMk arrow) := by
+    intro h
+    let e := (spacesπ₀.mapIso (asIso (homMk arrow))).toEquiv
+    let e' : Fin 4 ≃ Fin 1 :=
+      (π₀DiscreteKanEquiv (Fin 4)).symm.trans (e.trans (π₀DiscreteKanEquiv (Fin 1)))
+    have hCard : 4 = 1 := by simpa using Fintype.card_congr e'
+    exact (by decide : ¬ (4 : ℕ) = 1) hCard
+  obtain ⟨c, hd, hv, hc⟩ := exists_colimitDiagram_compactArrowPointComma_source
+    isInfinityTopos_spaces F
+  refine ⟨hNonidentity, c, hd, ?_, hv, hc⟩
+  change SSet.yonedaEquiv (y ≫ (simplicialRightConeDiagram.app (compactArrowPointComma Y F) ≫ c)) = A
+  rw [hd, ← Category.assoc, y_slice, SSet.const_comp,
+    simplicialOvercategoryProjection_overcategoryVertex, SSet.yonedaEquiv_const]
+
+end
+
+end HigherToposTheory.Examples.CompactArrowPointComma

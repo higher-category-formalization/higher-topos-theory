@@ -1,0 +1,37 @@
+module
+
+import HigherToposTheory
+
+example : List Lean.Name :=
+  [``HigherToposTheory.CompactRelativeBarSections.finite_cells_meeting,
+   ``HigherToposTheory.CompactRelativeBarSections.compact_subset_finite_cells,
+   ``HigherToposTheory.CompactRelativeBarSections.exists_finite_subcomplex_of_isCompact_realization,
+   ``HigherToposTheory.CompactRelativeBarSections.isQuotientMap_restrictPreimage_of_isClosed,
+   ``HigherToposTheory.CompactRelativeBarSections.restrictedPullbackHomeomorph,
+   ``HigherToposTheory.CompactRelativeBarSections.ThinRealization,
+   ``HigherToposTheory.CompactRelativeBarSections.thinRealizationSubcomplexHomeomorph,
+   ``HigherToposTheory.CompactRelativeBarSections.isClosedEmbedding_thinRealizationSubcomplex,
+   ``HigherToposTheory.CompactRelativeBarSections.thinRealizationSubcomplexPullbackHomeomorph,
+   ``HigherToposTheory.CompactRelativeBarSections.OverMaps,
+   ``HigherToposTheory.CompactRelativeBarSections.relativeEquiv,
+   ``HigherToposTheory.CompactRelativeBarSections.relativeHomeomorph,
+   ``HigherToposTheory.CompactRelativeBarSections.descend,
+   ``HigherToposTheory.CompactRelativeBarSections.OverSections,
+   ``HigherToposTheory.CompactRelativeBarSections.relativeSingularSetIsoSingularOverSections,
+   ``HigherToposTheory.CompactRelativeBarSections.thinBar,
+   ``HigherToposTheory.CompactRelativeBarSections.thinBarLabel,
+   ``HigherToposTheory.CompactRelativeBarSections.thinBarStageIncl,
+   ``HigherToposTheory.CompactRelativeBarSections.thinBarLabel_thinBarStageIncl,
+   ``HigherToposTheory.CompactRelativeBarSections.diagBar,
+   ``HigherToposTheory.CompactRelativeBarSections.diagBarLabel,
+   ``HigherToposTheory.CompactRelativeBarSections.diagBarStageIncl,
+   ``HigherToposTheory.CompactRelativeBarSections.relativeSectionDiagram,
+   ``HigherToposTheory.CompactRelativeBarSections.barComparison,
+   ``HigherToposTheory.CompactRelativeBarSections.barComparison_naturality,
+   ``HigherToposTheory.CompactRelativeBarSections.barComparison_stage,
+   ``HigherToposTheory.CompactRelativeBarSections.barComparisonAdjoint,
+   ``HigherToposTheory.CompactRelativeBarSections.barComparisonAdjoint_naturality,
+   ``HigherToposTheory.CompactRelativeBarSections.barComparisonAdjoint_stage,
+   ``HigherToposTheory.CompactRelativeBarSections.simplicialGeometricWeakEquivalences_barComparison_iff,
+   ``HigherToposTheory.CompactRelativeBarSections.isWeakHomotopyEquivalence_barComparisonAdjoint,
+   ``HigherToposTheory.CompactRelativeBarSections.simplicialGeometricWeakEquivalences_barComparison]

@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.classifierCoefficientComparisonOver
+#check HigherToposTheory.ToposShape.exists_classifierCoefficientSection_homotopicOver
+#check HigherToposTheory.ToposShape.mem_LTop_reversedEdge_iff_inverseImage_associatedRight

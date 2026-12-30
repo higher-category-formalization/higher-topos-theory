@@ -1,0 +1,10 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.actualSliceGraphCylinder
+#check HigherToposTheory.ToposShape.actualSliceGraphCylinder_restrictIdentity
+#check HigherToposTheory.ToposShape.exists_actualSliceGraphSections
+#check HigherToposTheory.ToposShape.exists_actualSliceGraphTriangle
+#check HigherToposTheory.ToposShape.actualSliceGraphTriangle_target
+#check HigherToposTheory.ToposShape.actualSliceGraphTriangle_restrictIdentity

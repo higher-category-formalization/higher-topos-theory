@@ -1,0 +1,50 @@
+module
+
+import HigherToposTheory
+
+open HigherToposTheory
+
+example : List Lean.Name := [
+  ``IsEtaleLocallyConstantCompact,
+  ``IsEtaleLocallyConstantCompact.of_iso,
+  ``isCompactObject_of_finite_discreteKan,
+  ``IsEtaleLocallyConstantCompact.of_constant,
+  ``IsEtaleLocallyConstantCompact.of_isFinal,
+  ``IsEtaleLocallyConstantCompact.of_geometricMorphism,
+  ``IsEtaleLocallyConstantCompact.iff_of_categoricalEquivalences,
+  ``etaleLocallyConstantCompactArrows,
+  ``mem_etaleLocallyConstantCompactArrows_iff,
+  ``const_mem_etaleLocallyConstantCompactArrows,
+  ``mem_etaleLocallyConstantCompactArrows_iff_fixedTargetFiber,
+  ``isPullbackStableArrowClass_etaleLocallyConstantCompactArrows,
+  ``compactArrowPointComma,
+  ``compactArrowPointCommaArrow,
+  ``compactArrowPointCommaSlice,
+  ``compactArrowPointCommaBase,
+  ``compactArrowPointCommaEval,
+  ``compactArrowPointCommaSource,
+  ``compactArrowPointCommaSourceCone,
+  ``isCartesianFibration_compactArrowPointCommaBase,
+  ``isCartesianEdge_compactArrowPointCommaBase_iff_isPullbackSquare,
+  ``isPullbackSquare_compactArrowPointCommaEval_of_isCartesianEdge,
+  ``isCofinal_compactArrowPointCommaSlice,
+  ``isColimitDiagram_compactArrowPointCommaSourceCone,
+  ``exists_colimitDiagram_compactArrowPointComma_source,
+  ``indexedArrowPointCommaFiberIso,
+  ``compactSliceSubcategory,
+  ``categoricalEquivalences_compactFiberChartComparison,
+  ``exists_final_sliceProjPullback_over_sliceInverseImage,
+  ``exists_compactSliceFiberRepresentingSpan,
+  ``arrowPointComma,
+  ``arrowPointCommaEval,
+  ``arrowPointCommaSlice,
+  ``arrowPointCommaBase,
+  ``isCocartesianFibration_arrowPointCommaBase,
+  ``isRightFibration_arrowPointCommaEval,
+  ``exists_final_arrowPointCommaBase_fiber,
+  ``trivialKanFibrations_fiberFinalProjection_arrowPointCommaBase,
+  ``exists_coherentTargetTestSection,
+  ``indexedArrowCoconeSpace,
+  ``exists_externalToIndexedCoconeSpan,
+  ``exists_compactCommaExternalToIndexedCoconeSpan
+]

@@ -403,19 +403,19 @@ private theorem isIso_H_map_of_rlp_rightMappingSpace {X Y : SSet.{u}} [Y.Quasica
   exact isIso_map_of_rlp_monomorphisms _ (rlp_monomorphisms_sharedRightMappingSpaceMap hf x y)
 
 private theorem isIso_H_map_rightMappingSpace_r_mixed [C₀.Quasicategory] [C₁.Quasicategory]
-    (a b : C₀ _⦋0⦌) :
-    IsIso (H.map (RMMap (r δ) ((s δ).app (op ⦋0⦌) a) ((δ ≫ t δ).app (op ⦋0⦌) b))) := by
+    (a : C₀ _⦋0⦌) (b : C₁ _⦋0⦌) :
+    IsIso (H.map (RMMap (r δ) ((s δ).app (op ⦋0⦌) a) ((t δ).app (op ⦋0⦌) b))) := by
   let : I.{u}.Quasicategory := quasicategory_stdSimplex 1
   let : (M δ).total.Quasicategory := quasicategory_of_innerFibration (M δ).projection
   have h₁ := isIso_H_map_of_rlp_rightMappingSpace (k δ) (comparisonFactor δ).hp
-    ((s δ).app (op ⦋0⦌) a) ((δ ≫ t δ).app (op ⦋0⦌) b)
+    ((s δ).app (op ⦋0⦌) a) ((t δ).app (op ⦋0⦌) b)
   have ha := vertex_congr (source_comp_k δ) a
-  have hb := vertex_congr (target_comp_k δ) (δ.app (op ⦋0⦌) b)
-  have h₂ := isIso_H_map_rightMappingSpace_targetCoordinate δ a (δ.app (op ⦋0⦌) b)
+  have hb := vertex_congr (target_comp_k δ) b
+  have h₂ := isIso_H_map_rightMappingSpace_targetCoordinate δ a b
   simp only [r, RMMap, rightMappingSpaceMap_comp, Functor.map_comp]
   refine IsIso.comp_isIso' h₁ ?_
   rw [← show (k δ).app (op ⦋0⦌) ((s δ).app (op ⦋0⦌) a) = _ from ha] at h₂
-  rw [← show (k δ).app (op ⦋0⦌) ((δ ≫ t δ).app (op ⦋0⦌) b) = _ from hb] at h₂
+  rw [← show (k δ).app (op ⦋0⦌) ((t δ).app (op ⦋0⦌) b) = _ from hb] at h₂
   exact h₂
 
 private theorem isIso_H_map_rightMappingSpace_s [C₀.Quasicategory] [C₁.Quasicategory]
@@ -440,7 +440,7 @@ private theorem isIso_H_map_mixed_toTarget [C₀.Quasicategory] [C₁.Quasicateg
     (x a : C₀ _⦋0⦌) (hx : IsIso (H.map (RMMap δ a x))) :
     IsIso (H.map (LeanFormalizations.Quasicategories.rightMappingSpaceOverEdgeToTarget
       ((s δ).app (op ⦋0⦌) a) (mixedEdge δ x))) := by
-  have hc := isIso_H_map_rightMappingSpace_r_mixed δ a x
+  have hc := isIso_H_map_rightMappingSpace_r_mixed δ a (δ.app (op ⦋0⦌) x)
   have hb : IsIso (H.map (RMMap (r δ) ((s δ).app (op ⦋0⦌) a) ((s δ).app (op ⦋0⦌) x))) := by
     have ht : IsIso (H.map (RMMap (s δ ≫ r δ) a x)) := (source_comp_r δ).symm ▸ hx
     change IsIso (H.map (LeanFormalizations.Quasicategories.rightMappingSpaceMap (s δ ≫ r δ) a x)) at ht

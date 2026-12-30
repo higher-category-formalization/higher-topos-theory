@@ -75,15 +75,22 @@ set_option backward.isDefEq.respectTransparency false in
     rw [SSet.opFunctor.map_comp, SSet.uliftFunctor.map_comp]
     rfl
 
+/-- Cofinality of an ordinary nerve map tests cones after opposite and universe lift. -/
+theorem liftedConeMap_limit_iff {A B : Type u} [SmallCategory A] [SmallCategory B]
+    (f : A ⥤ B) (hf : IsCofinal (nerveMap f)) {K : SSet.{u+1}} [K.Quasicategory]
+    (c : simplicialLeftCone ((SSet.uliftFunctor.{u+1,u}).obj (nerve B).op) ⟶ K) :
+    IsLimitDiagram c ↔ IsLimitDiagram (liftedConeMap f ≫ c) := by
+  apply isLimitDiagram_restrict_iff_of_op_cofinal
+  exact (isCofinal_cofinalLift_iff _).2 (cofinal_double_op hf)
+
 /-- Reindex the lifted opposite-nerve cone, in particular when its target is
 the infinity-category of spaces in the original universe. -/
 theorem lifted_limit_restrict_iff {K : SSet.{u+1}} [K.Quasicategory]
     (c : simplicialLeftCone ((SSet.uliftFunctor.{u+1,u}).obj (nerve Eligible).op) ⟶ K) :
     IsLimitDiagram c ↔ IsLimitDiagram (simplicialJoinBifunctor.map
       (𝟙 (Δ[0] : SSet.{u+1}) ×ₘ SSet.uliftFunctor.{u+1,u}.map
-        (SSet.opFunctor.map (nerveMap (totalCompose i R)))) ≫ c) := by
-  apply isLimitDiagram_restrict_iff_of_op_cofinal
-  exact (isCofinal_cofinalLift_iff _).2 (cofinal_double_op (totalCompose_cofinal i R))
+        (SSet.opFunctor.map (nerveMap (totalCompose i R)))) ≫ c) :=
+  liftedConeMap_limit_iff _ (totalCompose_cofinal i R) c
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A cone on probes eligible for a larger sieve may be tested on the smaller
