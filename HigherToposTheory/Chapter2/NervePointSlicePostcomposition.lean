@@ -211,6 +211,253 @@ private theorem precomp_replaceGreatest {K : Type v} [LinearOrder K]
     erw [Category.assoc, Category.assoc, CategoryTheory.eqToHom_trans, eqToHom_refl, Category.comp_id]
     rfl
 
+/-- Postcompose the endpoint of an enriched functor on a linear order, leaving
+all earlier objects unchanged. This is the enriched-functor form of the map on
+Book point slices. -/
+def postcomposeEnrichedFunctor {J : Type v} [LinearOrder J]
+    (F : EnrichedFunctor SSet.{v} (SimplicialThickening J) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as) {Y : C}
+    (g : F.obj t ⟶ Y) : EnrichedFunctor SSet.{v} (SimplicialThickening J) C :=
+  replaceGreatest F t ht g
+
+/-- Precomposition leaves endpoint postcomposition unchanged when the order
+map avoids the replaced endpoint. -/
+theorem postcomposeEnrichedFunctor_precomp_of_avoids {J K : Type v} [LinearOrder J] [LinearOrder K]
+    (k : K →o J) (F : EnrichedFunctor SSet.{v} (SimplicialThickening J) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as) {Y : C}
+    (g : F.obj t ⟶ Y) (avoidsLast : ∀ b : K, k b ≠ t.as) :
+    (SimplicialThickening.functor k).comp SSet.{v}
+        (postcomposeEnrichedFunctor F t ht g) =
+      (SimplicialThickening.functor k).comp SSet.{v} F :=
+  precomp_replaceGreatest k F t ht avoidsLast g
+
+/-- Endpoint postcomposition leaves a non-endpoint object unchanged. -/
+@[simp]
+theorem postcomposeEnrichedFunctor_obj_of_ne {J : Type v} [LinearOrder J]
+    (F : EnrichedFunctor SSet.{v} (SimplicialThickening J) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as) {Y : C}
+    (g : F.obj t ⟶ Y) (a : SimplicialThickening J) (ha : a ≠ t) :
+    (postcomposeEnrichedFunctor F t ht g).obj a = F.obj a := by
+  exact ite_eq_right ha
+
+/-- Endpoint postcomposition has the prescribed object at the endpoint. -/
+@[simp]
+theorem postcomposeEnrichedFunctor_obj_eq {J : Type v} [LinearOrder J]
+    (F : EnrichedFunctor SSet.{v} (SimplicialThickening J) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as) {Y : C}
+    (g : F.obj t ⟶ Y) :
+    (postcomposeEnrichedFunctor F t ht g).obj t = Y := by
+  exact ite_eq_left rfl
+
+private theorem thickening_map_transport {F G : EnrichedFunctor SSet.{v} (SimplicialThickening J) C}
+    (h : F = G) (a b : SimplicialThickening J) {H : SSet.{v}}
+    (hF : (F.obj a ⟶[SSet.{v}] F.obj b) = H) (hG : (G.obj a ⟶[SSet.{v}] G.obj b) = H) :
+    F.map a b ≫ eqToHom hF = G.map a b ≫ eqToHom hG := by
+  subst G
+  rfl
+
+/-- Maps within the unchanged prefix are the original enriched maps. -/
+theorem postcomposeEnrichedFunctor_map_of_ne {J : Type v} [LinearOrder J]
+    (F : EnrichedFunctor SSet.{v} (SimplicialThickening J) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as) {Y : C}
+    (g : F.obj t ⟶ Y) (a b : SimplicialThickening J) (ha : a ≠ t) (hb : b ≠ t) :
+    (postcomposeEnrichedFunctor F t ht g).map a b ≫
+        eqToHom (by rw [postcomposeEnrichedFunctor_obj_of_ne F t ht g a ha,
+          postcomposeEnrichedFunctor_obj_of_ne F t ht g b hb]) = F.map a b := by
+  let R := postcomposeEnrichedFunctor F t ht g
+  let S := replaceGreatest F t ht g
+  have hRS : R = S := rfl
+  have hR : (R.obj a ⟶[SSet.{v}] R.obj b) = (F.obj a ⟶[SSet.{v}] F.obj b) := by
+    dsimp only [R]
+    rw [postcomposeEnrichedFunctor_obj_of_ne F t ht g a ha,
+      postcomposeEnrichedFunctor_obj_of_ne F t ht g b hb]
+  have hS : (S.obj a ⟶[SSet.{v}] S.obj b) = (F.obj a ⟶[SSet.{v}] F.obj b) := by
+    simp [S, replaceGreatest, replaceObj, ha, hb]
+  refine (thickening_map_transport hRS a b hR hS).trans ?_
+  change replaceMap F t ht g a b ≫ eqToHom hS = F.map a b
+  simp only [replaceMap, dite_eq_right ha, dite_eq_right hb]
+  erw [Category.assoc, CategoryTheory.eqToHom_trans, eqToHom_refl, Category.comp_id]
+
+/-- The mixed map into the replaced endpoint is enriched postcomposition. -/
+theorem postcomposeEnrichedFunctor_map_mixed {J : Type v} [LinearOrder J]
+    (F : EnrichedFunctor SSet.{v} (SimplicialThickening J) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as) {Y : C}
+    (g : F.obj t ⟶ Y) (a : SimplicialThickening J) (ha : a ≠ t) :
+    let R := postcomposeEnrichedFunctor F t ht g
+    R.map a t ≫ eqToHom (by rw [postcomposeEnrichedFunctor_obj_of_ne F t ht g a ha,
+      postcomposeEnrichedFunctor_obj_eq]) =
+      F.map a t ≫ eHomWhiskerLeft SSet.{v} (F.obj a) g := by
+  let R := postcomposeEnrichedFunctor F t ht g
+  have hR : (R.obj a ⟶[SSet.{v}] R.obj t) = (F.obj a ⟶[SSet.{v}] Y) := by
+    simp [R, postcomposeEnrichedFunctor_obj_of_ne F t ht g a ha,
+      postcomposeEnrichedFunctor_obj_eq]
+  change R.map a t ≫ _ = _
+  unfold R postcomposeEnrichedFunctor
+  change replaceMap F t ht g a t ≫ eqToHom hR = _
+  simp only [replaceMap, dite_eq_right ha, eqToHom_refl, Category.id_comp]
+  erw [Category.assoc, Category.assoc, CategoryTheory.eqToHom_trans, eqToHom_refl,
+    Category.comp_id]
+
+/-- The projection from the original object to the endpoint-postcomposed object. -/
+@[expose] def postcomposeEnrichedFunctorProjection {J : Type v} [LinearOrder J]
+    (F : EnrichedFunctor SSet.{v} (SimplicialThickening J) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as) {Y : C}
+    (g : F.obj t ⟶ Y) (a : SimplicialThickening J) :
+    F.obj a ⟶ (postcomposeEnrichedFunctor F t ht g).obj a := by
+  classical
+  exact if ha : a = t then
+    eqToHom (congrArg F.obj ha) ≫ g ≫
+      eqToHom (postcomposeEnrichedFunctor_obj_eq F t ht g).symm ≫
+      eqToHom (congrArg (fun z => (postcomposeEnrichedFunctor F t ht g).obj z) ha.symm)
+  else
+    eqToHom (postcomposeEnrichedFunctor_obj_of_ne F t ht g a ha).symm
+@[simp]
+theorem postcomposeEnrichedFunctorProjection_tip {J : Type v} [LinearOrder J]
+    (F : EnrichedFunctor SSet.{v} (SimplicialThickening J) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as) {Y : C}
+    (g : F.obj t ⟶ Y) :
+    postcomposeEnrichedFunctorProjection F t ht g t =
+      g ≫ eqToHom (postcomposeEnrichedFunctor_obj_eq F t ht g).symm := by
+  simp [postcomposeEnrichedFunctorProjection]
+
+@[simp]
+theorem postcomposeEnrichedFunctorProjection_of_ne {J : Type v} [LinearOrder J]
+    (F : EnrichedFunctor SSet.{v} (SimplicialThickening J) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as) {Y : C}
+    (g : F.obj t ⟶ Y) (a : SimplicialThickening J) (ha : a ≠ t) :
+    postcomposeEnrichedFunctorProjection F t ht g a =
+      eqToHom (postcomposeEnrichedFunctor_obj_of_ne F t ht g a ha).symm := by
+  simp [postcomposeEnrichedFunctorProjection, ha]
+
+private theorem eHomWhisker_eqToHom {A : SSet.{v}} {X X' Y Y' : C}
+    (hX : X = X') (hY : Y = Y') (f : A ⟶ (X ⟶[SSet.{v}] Y)) :
+    f ≫ eHomWhiskerLeft SSet.{v} X (eqToHom hY) =
+      f ≫ eqToHom (show (X ⟶[SSet.{v}] Y) = (X' ⟶[SSet.{v}] Y') by rw [hX, hY]) ≫
+        eHomWhiskerRight SSet.{v} (eqToHom hX) Y' := by
+  subst X'
+  subst Y'
+  simp
+
+private theorem eHomWhisker_transport {X X' Y Y' : C}
+    (hX : X = X') (hY : Y = Y')
+    (hHom : (X' ⟶[SSet.{v}] Y') = (X ⟶[SSet.{v}] Y)) :
+    eqToHom hHom ≫ eHomWhiskerLeft SSet.{v} X (eqToHom hY) =
+      eHomWhiskerRight SSet.{v} (eqToHom hX) Y' := by
+  subst X'
+  subst Y'
+  simp
+
+private theorem eHomEquiv_comp_eHomWhiskerLeft {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    eHomEquiv SSet.{v} (f ≫ g) = eHomEquiv SSet.{v} f ≫ eHomWhiskerLeft SSet.{v} X g := by
+  rw [eHomEquiv_comp, eHomWhiskerLeft, tensorHom_def_assoc, unitors_inv_equal,
+    rightUnitor_inv_naturality_assoc]
+
+private theorem eHomEquiv_comp_eHomWhiskerRight {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    eHomEquiv SSet.{v} (f ≫ g) = eHomEquiv SSet.{v} g ≫ eHomWhiskerRight SSet.{v} f Z := by
+  rw [eHomEquiv_comp, eHomWhiskerRight, tensorHom_def'_assoc, leftUnitor_inv_naturality_assoc]
+
+private theorem eId_eHomWhiskerLeft {X Y : C} (f : X ⟶ Y) :
+    eId SSet.{v} X ≫ eHomWhiskerLeft SSet.{v} X f = eHomEquiv SSet.{v} f := by
+  rw [← eHomEquiv_id, ← eHomEquiv_comp_eHomWhiskerLeft, Category.id_comp]
+
+private theorem eId_eHomWhiskerRight {X Y : C} (f : X ⟶ Y) :
+    eId SSet.{v} Y ≫ eHomWhiskerRight SSet.{v} f Y = eHomEquiv SSet.{v} f := by
+  rw [← eHomEquiv_id, ← eHomEquiv_comp_eHomWhiskerRight, Category.comp_id]
+private noncomputable def thickening_hom_self_terminal (t : S (J := J)) :
+    IsTerminal (t ⟶[SSet.{v}] t) :=
+  IsTerminal.ofIso SemiCartesianMonoidalCategory.isTerminalTensorUnit
+    (asIso (eId SSet.{v} t))
+
+/-- The endpoint projections are natural with respect to the enriched maps. -/
+theorem postcomposeEnrichedFunctorProjection_naturality {J : Type v} [LinearOrder J]
+    (F : EnrichedFunctor SSet.{v} (SimplicialThickening J) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as) {Y : C}
+    (g : F.obj t ⟶ Y) (a b : SimplicialThickening J) :
+    F.map a b ≫ eHomWhiskerLeft SSet.{v} (F.obj a)
+        (postcomposeEnrichedFunctorProjection F t ht g b) =
+      (postcomposeEnrichedFunctor F t ht g).map a b ≫
+        eHomWhiskerRight SSet.{v} (postcomposeEnrichedFunctorProjection F t ht g a)
+          ((postcomposeEnrichedFunctor F t ht g).obj b) := by
+  classical
+  by_cases ha : a = t
+  · subst a
+    by_cases hb : b = t
+    · subst b
+      rw [postcomposeEnrichedFunctorProjection_tip]
+      apply (cancel_epi (eId SSet.{v} t)).mp
+      simp only [← Category.assoc, F.map_id,
+        (postcomposeEnrichedFunctor F t ht g).map_id]
+      rw [eHomWhiskerLeft_comp, eHomWhiskerRight_comp]
+      calc
+        _ = (eId SSet.{v} (F.obj t) ≫ eHomWhiskerLeft SSet.{v} (F.obj t) g) ≫
+            eHomWhiskerLeft SSet.{v} (F.obj t)
+              (eqToHom (postcomposeEnrichedFunctor_obj_eq F t ht g).symm) :=
+          (Category.assoc _ _ _).symm
+        _ = eHomEquiv SSet.{v} g ≫ eHomWhiskerLeft SSet.{v} (F.obj t)
+              (eqToHom (postcomposeEnrichedFunctor_obj_eq F t ht g).symm) := by
+          rw [eId_eHomWhiskerLeft]
+        _ = eHomEquiv SSet.{v} (g ≫
+              eqToHom (postcomposeEnrichedFunctor_obj_eq F t ht g).symm) :=
+          (eHomEquiv_comp_eHomWhiskerLeft g _).symm
+        _ = eHomEquiv SSet.{v} (eqToHom (postcomposeEnrichedFunctor_obj_eq F t ht g).symm) ≫
+            eHomWhiskerRight SSet.{v} g ((postcomposeEnrichedFunctor F t ht g).obj t) :=
+          eHomEquiv_comp_eHomWhiskerRight g _
+        _ = (eId SSet.{v} ((postcomposeEnrichedFunctor F t ht g).obj t) ≫
+              eHomWhiskerRight SSet.{v}
+                (eqToHom (postcomposeEnrichedFunctor_obj_eq F t ht g).symm)
+                ((postcomposeEnrichedFunctor F t ht g).obj t)) ≫
+            eHomWhiskerRight SSet.{v} g ((postcomposeEnrichedFunctor F t ht g).obj t) := by
+          rw [eId_eHomWhiskerRight]
+        _ = _ := Category.assoc _ _ _
+    · rw [postcomposeEnrichedFunctorProjection_tip,
+        postcomposeEnrichedFunctorProjection_of_ne F t ht g b hb]
+      exact (initialHom t b ((ht b.as).lt_of_ne
+        (fun h => hb (thickening_ext h)))).hom_ext _ _
+  · by_cases hb : b = t
+    · subst b
+      rw [postcomposeEnrichedFunctorProjection_of_ne F t ht g a ha,
+        postcomposeEnrichedFunctorProjection_tip, eHomWhiskerLeft_comp]
+      let R := postcomposeEnrichedFunctor F t ht g
+      let hA : F.obj a = R.obj a :=
+        (postcomposeEnrichedFunctor_obj_of_ne F t ht g a ha).symm
+      let hY : Y = R.obj t := (postcomposeEnrichedFunctor_obj_eq F t ht g).symm
+      let hR : (R.obj a ⟶[SSet.{v}] R.obj t) = (F.obj a ⟶[SSet.{v}] Y) := by
+        rw [hA, hY]
+      have hm := postcomposeEnrichedFunctor_map_mixed F t ht g a ha
+      change R.map a t ≫ eqToHom hR = F.map a t ≫
+        eHomWhiskerLeft SSet.{v} (F.obj a) g at hm
+      change F.map a t ≫ eHomWhiskerLeft SSet.{v} (F.obj a) g ≫
+          eHomWhiskerLeft SSet.{v} (F.obj a) (eqToHom hY) =
+        R.map a t ≫ eHomWhiskerRight SSet.{v} (eqToHom hA) (R.obj t)
+      calc
+        _ = (R.map a t ≫ eqToHom hR) ≫
+            eHomWhiskerLeft SSet.{v} (F.obj a) (eqToHom hY) := by rw [hm]; simp only [Category.assoc]
+        _ = R.map a t ≫ (eqToHom hR ≫
+            eHomWhiskerLeft SSet.{v} (F.obj a) (eqToHom hY)) := rfl
+        _ = R.map a t ≫ eHomWhiskerRight SSet.{v} (eqToHom hA) (R.obj t) := by
+          rw [eHomWhisker_transport hA hY hR]
+    · rw [postcomposeEnrichedFunctorProjection_of_ne F t ht g a ha,
+        postcomposeEnrichedFunctorProjection_of_ne F t ht g b hb]
+      unfold postcomposeEnrichedFunctor replaceGreatest
+      simp only [replaceMap, replaceObj, dite_eq_right ha, dite_eq_right hb]
+      exact eHomWhisker_eqToHom
+        (postcomposeEnrichedFunctor_obj_of_ne F t ht g a ha).symm
+        (postcomposeEnrichedFunctor_obj_of_ne F t ht g b hb).symm (F.map a b)
+
+/-- Precomposition commutes with endpoint postcomposition when the order map
+preserves the selected greatest object. -/
+theorem postcomposeEnrichedFunctor_precomp {J K : Type v} [LinearOrder J] [LinearOrder K]
+    (k : J →o K) (F : EnrichedFunctor SSet.{v} (SimplicialThickening K) C)
+    (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as)
+    (hk : ∀ b : K, b ≤ ((SimplicialThickening.functor k).obj t).as)
+    (reflectsLast : ∀ a : J, k a = k t.as → a = t.as)
+    {Y : C} (g : F.obj ((SimplicialThickening.functor k).obj t) ⟶ Y) :
+    postcomposeEnrichedFunctor ((SimplicialThickening.functor k).comp SSet.{v} F)
+        t ht g =
+      (SimplicialThickening.functor k).comp SSet.{v}
+        (postcomposeEnrichedFunctor F ((SimplicialThickening.functor k).obj t) hk g) :=
+  replaceGreatest_precomp k F t ht hk reflectsLast g
+
 end Thickening
 
 section PointSlice
@@ -290,6 +537,7 @@ private theorem appendPoint_reflects_tip {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌)
     rw [joinPointMap_castSucc] at h'
     exact ((Fin.castSucc_lt_last _).ne h').elim
 
+/-- Simplex operators act on the representing enriched functor by ordinal precomposition. -/
 private theorem nervePointSliceSimplexEquiv_naturality (X : C) {m n : ℕ}
     (f : ⦋m⦌ ⟶ ⦋n⦌) (x : (nervePointSlice X) _⦋n⦌) :
     (nervePointSliceSimplexEquiv X m ((nervePointSlice X).map f.op x)).val =
@@ -369,13 +617,16 @@ def nervePointSlicePostcomp {X Y : C} (g : X ⟶ Y) : nervePointSlice X ⟶ nerv
       (fun a h ↦ appendPoint_reflects_tip f.unop a (h.trans (congrArg SimplicialThickening.as ht))) _).trans
       (congrArg (T.comp SSet.{v}) (htail _ _ ht hg _ (eqToHom F.property ≫ g)))
 
-private theorem nervePointSlicePostcomp_simplex {X Y : C} (g : X ⟶ Y) (n : ℕ)
+/-- The representing enriched functor of a postcomposition simplex is endpoint replacement. -/
+theorem nervePointSlicePostcomp_simplex {X Y : C} (g : X ⟶ Y) (n : ℕ)
     (x : (nervePointSlice X) _⦋n⦌) :
     let F := nervePointSliceSimplexEquiv X n x
     (nervePointSliceSimplexEquiv Y n ((nervePointSlicePostcomp g).app (op ⦋n⦌) x)).val =
-      replaceGreatest F.val (tip n) (fun a ↦ Fin.le_last a.down) (eqToHom F.property ≫ g) := by
+      postcomposeEnrichedFunctor F.val ⟨⟨Fin.last (n + 1)⟩⟩
+        (fun a ↦ Fin.le_last a.down) (eqToHom F.property ≫ g) := by
   change ((nervePointSliceSimplexEquiv Y n) ((nervePointSliceSimplexEquiv Y n).symm _)).val = _
   rw [Equiv.apply_symm_apply]
+  rfl
 
 /-- The ordinal objects of the free prefix retain their labels after postcomposition. -/
 theorem nervePointSlicePostcomp_prefix_obj {X Y : C} (g : X ⟶ Y) (n : ℕ)
@@ -414,7 +665,8 @@ theorem nervePointSlicePostcomp_mixed {X Y : C} (g : X ⟶ Y) (n : ℕ)
   simp only [replaceMap, dite_eq_right ha, eqToHom_refl, Category.id_comp]
   erw [Category.assoc, Category.assoc, CategoryTheory.eqToHom_trans, eqToHom_refl, Category.comp_id]
 
-private theorem nervePointSliceSimplexEquiv_join (X : C) (n : ℕ) (x : (nervePointSlice X) _⦋n⦌) :
+/-- The join representing a point-slice simplex recovers the underlying ambient nerve simplex. -/
+theorem nervePointSliceSimplexEquiv_join (X : C) (n : ℕ) (x : (nervePointSlice X) _⦋n⦌) :
     (simplicialJoinStdIso n 0).hom ≫ SSet.yonedaEquiv.symm (nervePointSliceSimplexEquiv X n x).val =
       (simplicialOvercategorySimplexEquiv (nervePoint X) ⦋n⦌ x).val := by
   let e := simplicialJoinStdIso.{max u v} n 0
@@ -422,7 +674,8 @@ private theorem nervePointSliceSimplexEquiv_join (X : C) (n : ℕ) (x : (nervePo
   change e.hom ≫ SSet.yonedaEquiv.symm (SSet.yonedaEquiv ((e.inv ≫ φ) ≫ 𝟙 _)) = φ
   rw [Equiv.symm_apply_apply, Category.comp_id, Iso.hom_inv_id_assoc]
 
-private theorem nervePointSliceProjection_app (X : C) (n : ℕ) (x : (nervePointSlice X) _⦋n⦌) :
+/-- The ambient projection of a point-slice simplex is precomposition to the free prefix. -/
+theorem nervePointSliceProjection_app (X : C) (n : ℕ) (x : (nervePointSlice X) _⦋n⦌) :
     (simplicialOvercategoryProjection (nervePoint X)).app (op ⦋n⦌) x =
       (SimplicialThickening.functor (inl' ⦋n⦌ ⦋0⦌).toOrderHom.uliftMap).comp SSet.{v}
         (nervePointSliceSimplexEquiv X n x).val := by
