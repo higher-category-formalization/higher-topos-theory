@@ -390,41 +390,25 @@ private theorem isInfinityColimit_eq_diagram {K C : SSet.{u}} {p q : K ⟶ C} (h
       IsInitial (simplicialUndercategory q) ((simplicialUndercategoryVertexEquiv q).symm ⟨f, hq⟩) := by
   subst h; rfl
 
-private theorem terminalAugmentation_mem_range_union {K L P : SSet.{u}}
-    {a : K ⟶ P} {b : L ⟶ P}
+private theorem isPushout_of_covering_ranges {A K L P : SSet.{u}}
+    {i : A ⟶ K} {j : A ⟶ L} {a : K ⟶ P} {b : L ⟶ P}
+    [Mono a] [Mono b] [Mono (i ≫ a)] (w : CommSq i j a b)
     (hsup : SSet.Subcomplex.range a ⊔ SSet.Subcomplex.range b = ⊤)
-    (b₁ : AugmentedSimplexCategoryᵒᵖ)
-    (z : (LeanFormalizations.Quasicategories.terminalAugmentation.obj P).obj b₁) :
-    z ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map a).app b₁) ∨
-      z ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map b).app b₁) := by
-  obtain ⟨b₁'⟩ := b₁
-  cases b₁' with
-  | star =>
-    left
-    exact ⟨PUnit.unit, @Subsingleton.elim PUnit inferInstance _ _⟩
-  | of m =>
-    have hm : z ∈ (SSet.Subcomplex.range a ⊔ SSet.Subcomplex.range b).obj (op m) := by
-      rw [hsup]; trivial
-    exact hm
-
-private theorem terminalAugmentation_mem_range_inter {A K L P : SSet.{u}}
-    {i : A ⟶ K} {a : K ⟶ P} {b : L ⟶ P}
-    (hinf : SSet.Subcomplex.range a ⊓ SSet.Subcomplex.range b = SSet.Subcomplex.range (i ≫ a))
-    (b₁ : AugmentedSimplexCategoryᵒᵖ)
-    (z : (LeanFormalizations.Quasicategories.terminalAugmentation.obj P).obj b₁) :
-    (z ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map a).app b₁) ∧
-      z ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map b).app b₁)) ↔
-      z ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map (i ≫ a)).app b₁) := by
-  obtain ⟨b₁'⟩ := b₁
-  cases b₁' with
-  | star =>
-    exact ⟨fun _ ↦ ⟨PUnit.unit, @Subsingleton.elim PUnit inferInstance _ _⟩,
-      fun _ ↦ ⟨⟨PUnit.unit, @Subsingleton.elim PUnit inferInstance _ _⟩,
-        ⟨PUnit.unit, @Subsingleton.elim PUnit inferInstance _ _⟩⟩⟩
-  | of m =>
-    change z ∈ (SSet.Subcomplex.range a ⊓ SSet.Subcomplex.range b).obj (op m) ↔ _
-    rw [hinf]
-    rfl
+    (hinf : SSet.Subcomplex.range a ⊓ SSet.Subcomplex.range b = SSet.Subcomplex.range (i ≫ a)) :
+    IsPushout i j a b := by
+  let sq : SSet.Subcomplex.BicartSq (SSet.Subcomplex.range (i ≫ a))
+      (SSet.Subcomplex.range a) (SSet.Subcomplex.range b) ⊤ := ⟨hsup, hinf⟩
+  refine sq.isPushout.of_iso' (asIso (SSet.Subcomplex.toRange (i ≫ a)))
+    (asIso (SSet.Subcomplex.toRange a)) (asIso (SSet.Subcomplex.toRange b))
+    (SSet.Subcomplex.topIso _).symm ?_ ?_ ?_ ?_
+  · apply (cancel_mono (SSet.Subcomplex.range a).ι).1
+    simp [Category.assoc]
+  · apply (cancel_mono (SSet.Subcomplex.range b).ι).1
+    simpa [Category.assoc] using w.w
+  · apply (cancel_mono (SSet.Subcomplex.topIso _).hom).1
+    simp [Category.assoc]
+  · apply (cancel_mono (SSet.Subcomplex.topIso _).hom).1
+    simp [Category.assoc]
 
 /-- Joining on the right with `T` preserves pushout squares of monomorphisms whose images cover
 the target. -/
@@ -439,69 +423,8 @@ theorem isPushout_simplicialJoin_whiskerRight {A K L P : SSet.{u}}
       (simplicialJoinBifunctor.map (j ×ₘ 𝟙 T))
       (simplicialJoinBifunctor.map (a ×ₘ 𝟙 T))
       (simplicialJoinBifunctor.map (b ×ₘ 𝟙 T)) := by
-  let ia := simplicialJoinBifunctor.map ((i ≫ a) ×ₘ 𝟙 T)
-  let ma := simplicialJoinBifunctor.map (a ×ₘ 𝟙 T)
-  let mb := simplicialJoinBifunctor.map (b ×ₘ 𝟙 T)
-  let mi := simplicialJoinBifunctor.map (i ×ₘ 𝟙 T)
-  let mj := simplicialJoinBifunctor.map (j ×ₘ 𝟙 T)
-  have h1 : mi ≫ ma = ia := by
-    dsimp only [mi, ma, ia]; rw [simplicialJoin_map_comp_map, Category.id_comp]
-  have h2 : mj ≫ mb = ia := by
-    dsimp only [mj, mb, ia]; rw [simplicialJoin_map_comp_map, w.w, Category.id_comp]
-  have : Mono ma := simplicialJoin_map_mono a (𝟙 T)
-  have : Mono mb := simplicialJoin_map_mono b (𝟙 T)
-  have : Mono (mi ≫ ma) := by rw [h1]; exact simplicialJoin_map_mono (i ≫ a) (𝟙 T)
-  have hid : ∀ (d : AugmentedSimplexCategoryᵒᵖ)
-      (t : (LeanFormalizations.Quasicategories.terminalAugmentation.obj T).obj d),
-      t ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map (𝟙 T)).app d) :=
-    fun d t ↦ ⟨t, by rw [CategoryTheory.Functor.map_id]; rfl⟩
-  have hsup' : SSet.Subcomplex.range ma ⊔ SSet.Subcomplex.range mb = ⊤ := by
-    ext d z
-    constructor
-    · intro _; trivial
-    · intro _
-      obtain ⟨⟨k, p⟩, rfl⟩ :=
-        (LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv P T d).surjective z
-      change _ ∈ Set.range ((LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-          (a ×ₘ 𝟙 T)).app d) ∨
-        _ ∈ Set.range ((LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-          (b ×ₘ 𝟙 T)).app d)
-      simp only [LeanFormalizations.Quasicategories.simplicialJoin_map_mem_range_iff]
-      rcases terminalAugmentation_mem_range_union hsup _ p.1 with hma | hmb
-      · exact Or.inl ⟨hma, hid _ p.2⟩
-      · exact Or.inr ⟨hmb, hid _ p.2⟩
-  have hinf' : SSet.Subcomplex.range ma ⊓ SSet.Subcomplex.range mb =
-      SSet.Subcomplex.range (mi ≫ ma) := by
-    rw [h1]
-    ext d z
-    obtain ⟨⟨k, p⟩, rfl⟩ :=
-      (LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv P T d).surjective z
-    change (_ ∈ Set.range ((LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-          (a ×ₘ 𝟙 T)).app d) ∧
-        _ ∈ Set.range ((LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-          (b ×ₘ 𝟙 T)).app d)) ↔
-      _ ∈ Set.range ((LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-          ((i ≫ a) ×ₘ 𝟙 T)).app d)
-    simp only [LeanFormalizations.Quasicategories.simplicialJoin_map_mem_range_iff]
-    have hmem := terminalAugmentation_mem_range_inter hinf _ p.1
-    exact ⟨fun ⟨⟨ha, ht⟩, ⟨hb, _⟩⟩ ↦ ⟨hmem.1 ⟨ha, hb⟩, ht⟩,
-      fun ⟨hab, ht⟩ ↦ let ⟨ha, hb⟩ := hmem.2 hab; ⟨⟨ha, ht⟩, ⟨hb, ht⟩⟩⟩
-  let sq : SSet.Subcomplex.BicartSq (SSet.Subcomplex.range (mi ≫ ma))
-      (SSet.Subcomplex.range ma) (SSet.Subcomplex.range mb) ⊤ := ⟨hsup', hinf'⟩
-  refine sq.isPushout.of_iso' (asIso (SSet.Subcomplex.toRange (mi ≫ ma)))
-    (asIso (SSet.Subcomplex.toRange ma)) (asIso (SSet.Subcomplex.toRange mb))
-    (SSet.Subcomplex.topIso _).symm ?_ ?_ ?_ ?_
-  · apply (cancel_mono (SSet.Subcomplex.range ma).ι).1
-    simp [Category.assoc]
-    rfl
-  · apply (cancel_mono (SSet.Subcomplex.range mb).ι).1
-    simpa [Category.assoc] using h1.trans h2.symm
-  · apply (cancel_mono (SSet.Subcomplex.topIso _).hom).1
-    simp only [asIso_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    exact SSet.Subcomplex.toRange_ι ma
-  · apply (cancel_mono (SSet.Subcomplex.topIso _).hom).1
-    simp only [asIso_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    exact SSet.Subcomplex.toRange_ι mb
+  let := simplicialJoinFixedRight_preservesConnectedColimits WalkingSpan T
+  exact (simplicialJoinFixedRight T).map_isPushout (isPushout_of_covering_ranges w hsup hinf)
 
 /-- A pushout square of monomorphisms covering the target induces a pullback square of Book
 undercategories. -/
@@ -529,9 +452,16 @@ theorem isPullback_simplicialUndercategoryChange_of_isPushout {A K L P C : SSet.
     apply Subtype.ext
     simp only [gL, gR, fL, fR, simplicialUndercategoryHomEquiv_change, Category.comp_id,
       ← Category.assoc, simplicialJoin_map_comp_map, w.w]
+  let po₀ := isPushout_of_covering_ranges w hsup hinf
   refine IsPullback.of_isLimit (PullbackCone.isLimitAux' (PullbackCone.mk fL fR hcomm) fun s ↦ ?_)
   let T := s.pt
-  let po := isPushout_simplicialJoin_whiskerRight w hsup hinf T
+  let := simplicialJoinFixedRight_preservesConnectedColimits WalkingSpan T
+  let po : IsPushout
+      (simplicialJoinBifunctor.map (i ×ₘ 𝟙 T))
+      (simplicialJoinBifunctor.map (j ×ₘ 𝟙 T))
+      (simplicialJoinBifunctor.map (a ×ₘ 𝟙 T))
+      (simplicialJoinBifunctor.map (b ×ₘ 𝟙 T)) :=
+    (simplicialJoinFixedRight T).map_isPushout po₀
   let eL := simplicialUndercategoryHomEquiv (a ≫ p) T s.fst
   let eR := simplicialUndercategoryHomEquiv (b ≫ p) T s.snd
   have hagree : simplicialJoinBifunctor.map (i ×ₘ 𝟙 T) ≫ eL.val =
@@ -540,16 +470,6 @@ theorem isPullback_simplicialUndercategoryChange_of_isPushout {A K L P C : SSet.
     simpa only [gL, gR, simplicialUndercategoryHomEquiv_change, Category.comp_id] using h
   let extMap : simplicialJoin P T ⟶ C := po.desc eL.val eR.val hagree
   have hextP : simplicialJoinInl P T ≫ extMap = p := by
-    have po₀ : IsPushout i j a b := by
-      let sq : SSet.Subcomplex.BicartSq (SSet.Subcomplex.range (i ≫ a))
-          (SSet.Subcomplex.range a) (SSet.Subcomplex.range b) ⊤ := ⟨hsup, hinf⟩
-      refine sq.isPushout.of_iso' (asIso (SSet.Subcomplex.toRange (i ≫ a)))
-        (asIso (SSet.Subcomplex.toRange a)) (asIso (SSet.Subcomplex.toRange b))
-        (SSet.Subcomplex.topIso _).symm ?_ ?_ ?_ ?_
-      · apply (cancel_mono (SSet.Subcomplex.range a).ι).1; simp [Category.assoc]
-      · apply (cancel_mono (SSet.Subcomplex.range b).ι).1; simpa [Category.assoc] using w.w
-      · apply (cancel_mono (SSet.Subcomplex.topIso _).hom).1; simp [Category.assoc]
-      · apply (cancel_mono (SSet.Subcomplex.topIso _).hom).1; simp [Category.assoc]
     apply po₀.hom_ext
     · rw [← Category.assoc, ← simplicialJoinInl_naturality a (𝟙 T), Category.assoc,
         po.inl_desc]
