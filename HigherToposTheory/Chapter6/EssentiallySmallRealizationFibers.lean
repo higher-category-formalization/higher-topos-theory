@@ -114,21 +114,10 @@ theorem isEssentiallyCardinalSmallSpace_univ_iff (x : spaces.{u + 1} _⦋0⦌) :
     have hfIso : IsIso (toKanHomotopyCategory.{u + 2}.map f) := by rw [hf]; infer_instance
     have hfGeom : simplicialGeometricWeakEquivalences f :=
       (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map f).2 hfIso
-    let g : A.obj ⟶ Z :=
-      { app d := TypeCat.ofHom fun a ↦ (f.app d (ULift.up.{u + 2, u + 1} a)).down
-        naturality d₁ d₂ φ := by
-          apply ConcreteCategory.hom_ext
-          intro a
-          exact congrArg ULift.down
-            (congrArg (fun k : ((SSet.uliftFunctor.{u + 2, u + 1}).obj A.obj).obj d₁ ⟶
-              ((SSet.uliftFunctor.{u + 2, u + 1}).obj Z).obj d₂ ↦
-              k (ULift.up.{u + 2, u + 1} a)) (f.naturality φ)) }
-    have hg : (SSet.uliftFunctor.{u + 2, u + 1}).map g = f := by
-      apply SSet.hom_ext
-      intro d
-      apply ConcreteCategory.hom_ext
-      rintro ⟨a⟩
-      rfl
+    let ff : (SSet.uliftFunctor.{u + 2, u + 1}).FullyFaithful :=
+      fullyFaithfulULiftFunctor.whiskeringRight _
+    let g : A.obj ⟶ Z := ff.preimage f
+    have hg : (SSet.uliftFunctor.{u + 2, u + 1}).map g = f := ff.map_preimage f
     have hgGeom : simplicialGeometricWeakEquivalences g := by
       rw [← simplicialGeometricWeakEquivalences_uliftFunctor_map_iff.{u + 1, u + 2} g, hg]
       exact hfGeom
