@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter6.ArrowSquares
 public import HigherToposTheory.Chapter6.PullbackSquaresOfColimits
 public import HigherToposTheory.Chapter7.PullbackSquareFibres
+import HigherToposTheory.Chapter2.CartesianMorphisms
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import HigherToposTheory.Chapter6.MonomorphismCriteria
 import HigherToposTheory.Chapter6.SelfProductSquares
@@ -61,28 +62,10 @@ theorem SliceClassification.IsCartesianHom.exists_factorization {E S : SSet.{u}}
     (h : ψ ≫ (mapHomotopyCategory p).map γ = (mapHomotopyCategory p).map χ) :
     ∃ φ : HomotopyCategory.mk a ⟶ HomotopyCategory.mk b,
       φ ≫ γ = χ ∧ (mapHomotopyCategory p).map φ = ψ := by
-  obtain ⟨g, rfl, hg⟩ := hγ
-  obtain ⟨f, rfl⟩ := exists_homMk_eq χ
-  obtain ⟨k, rfl⟩ := exists_homMk_eq ψ
-  obtain ⟨t⟩ := compStruct_of_homMk_comp_eq h
-  obtain ⟨σ, hσ₀, hσ₁, hσp⟩ := hg.exists_triangle (SSet.yonedaEquiv.symm f.edge)
-    (by rw [f.δ_zero_yonedaEquiv_symm, g.δ_zero_yonedaEquiv_symm]) (SSet.yonedaEquiv.symm t.simplex)
-    (by rw [t.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_comp]; rfl)
-    (by rw [t.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_comp]; rfl)
-  have hσ (i : Fin 3) {e : (Δ[1] : SSet.{u}) ⟶ E} (he : stdSimplex.δ i ≫ σ = e) :
-      E.δ i (SSet.yonedaEquiv σ) = SSet.yonedaEquiv e := by
-    rw [← he, stdSimplex.yonedaEquiv_δ_comp]
-  let φ : Edge a b := Edge.mk (SSet.yonedaEquiv (stdSimplex.δ 2 ≫ σ))
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, stdSimplex_δ_one_δ_two,
-      Category.assoc, hσ₁, f.δ_one_yonedaEquiv_symm, Equiv.apply_symm_apply])
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, stdSimplex_δ_zero_δ_two,
-      Category.assoc, hσ₀, g.δ_one_yonedaEquiv_symm, Equiv.apply_symm_apply])
-  refine ⟨homMk φ, HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.mk (SSet.yonedaEquiv σ)
-    (hσ 2 rfl) ((hσ 0 hσ₀).trans (Equiv.apply_symm_apply _ _))
-      ((hσ 1 hσ₁).trans (Equiv.apply_symm_apply _ _))), congrArg homMk (Edge.ext ?_)⟩
-  change p.app _ (SSet.yonedaEquiv (stdSimplex.δ 2 ≫ σ)) = k.edge
-  rw [← SSet.yonedaEquiv_comp, Category.assoc, hσp, t.δ_two_yonedaEquiv_symm,
-    Equiv.apply_symm_apply]
+  have hγ' : cartesianMorphisms p γ := by
+    obtain ⟨g, rfl, hg⟩ := hγ
+    exact (cartesianMorphisms_homMk_iff g).2 hg
+  exact cartesianMorphisms.exists_factorization hγ' χ ψ h
 
 /-- **Preservation of a pullback depends only on the cospan.** Let `s` and `s'` be pullback squares
 of `C` over equivalent cospans. A functor `F` carries `s` to a pullback square exactly when it
