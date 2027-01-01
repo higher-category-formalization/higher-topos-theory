@@ -91,15 +91,8 @@ private theorem exists_cylinder_over_trivialFibration {B C S : SSet.{u}}
     ⟨boundaryFamily_comp rfl h.symm⟩
   rw [← cofibrations_rlp] at hp
   let : Cofibration (B ◁ (boundary 1).ι) :=
-    (SSet.modelCategoryQuillen.cofibration_iff _).2 (by
-      rw [NatTrans.mono_iff_mono_app]
-      intro d
-      rw [mono_iff_injective]
-      rintro ⟨b, x⟩ ⟨c, y⟩ hxy
-      change (b, x.val) = (c, y.val) at hxy
-      have hb := congrArg (fun v : B.obj d × (Δ[1] : SSet.{u}).obj d ↦ v.1) hxy
-      have hx := congrArg (fun v : B.obj d × (Δ[1] : SSet.{u}).obj d ↦ v.2) hxy
-      exact Prod.ext hb (Subtype.ext hx))
+    (SSet.modelCategoryQuillen.cofibration_iff _).2
+      (inferInstanceAs (Mono ((tensorLeft B).map (boundary 1).ι)))
   let : s.HasLift := (hp _ (mem_cofibrations _)).sq_hasLift s
   obtain ⟨h₀, h₁⟩ := cylinder_endpoints_of_boundary s.fac_left
   exact ⟨s.lift, h₀, h₁, s.fac_right⟩
