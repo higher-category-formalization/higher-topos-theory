@@ -5,7 +5,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.CoherentIso
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 import HigherToposTheory.Chapter1.GeometricKanLifting
-import HigherToposTheory.Chapter5.FilteredColimitQuasicategoryReplacement
+import LeanFormalizations.Quasicategories.QuasicategoryReplacement
 import LeanFormalizations.Quasicategories.CoherentIsomorphismExtensions
 import LeanFormalizations.Quasicategories.EquivalenceCoreInnerFibration
 import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
@@ -47,10 +47,10 @@ categorical homotopy type. -/
 theorem categoricalEquivalences_of_isPushout_forwardEdge {K : SSet.{u}}
     {a b : coherentIso.{u} ⟶ K} (sq : IsPushout forwardEdge forwardEdge a b) :
     categoricalEquivalences b := by
-  let R := filteredColimitQuasicategoryReplacement.obj K
-  let η : K ⟶ R := filteredColimitQuasicategoryReplacementUnit.app K
+  let R := SSet.quasicategoryReplacement.obj K
+  let η : K ⟶ R := SSet.quasicategoryReplacementUnit.app K
   have hη : innerAnodyneExtensions η :=
-    innerAnodyneExtensions_filteredColimitQuasicategoryReplacementUnit K
+    SSet.innerAnodyneExtensions_quasicategoryReplacementUnit K
   have : R.Quasicategory := inferInstance
   let core := equivalenceCore R
   have : (core : SSet.{u}).KanComplex := kanComplex_equivalenceCore R
