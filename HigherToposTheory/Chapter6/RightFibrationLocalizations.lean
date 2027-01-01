@@ -12,6 +12,7 @@ import HigherToposTheory.Chapter5.PresheafRecognition
 import HigherToposTheory.Chapter5.RightAdjointUniqueness
 import HigherToposTheory.Chapter5.RightFibrationPresheaves
 import HigherToposTheory.Chapter7.AdjunctionRestriction
+import LeanFormalizations.Quasicategories.HomotopyPullbackFullness
 import LeanFormalizations.Quasicategories.InnerFibrationEdgeRepresentative
 import LeanFormalizations.Quasicategories.RightFibrationEdgeInverses
 import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
@@ -134,18 +135,7 @@ theorem IsQuasicategoryLeftAdjoint.categoricalEquivalences_right {A B : SSet.{u}
 private theorem exists_edge_homMk_eq {X : SSet.{u}} [X.Quasicategory]
     {x y : X _⦋0⦌} (g : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) :
     ∃ e : X.Edge x y, HomotopyCategory.homMk e = g := by
-  suffices h : ∀ {a b : X.HomotopyCategory} (m : a ⟶ b),
-      ∃ e : X.Edge (HomotopyCategory.objEquiv a) (HomotopyCategory.objEquiv b),
-        HomotopyCategory.homMk e = m from h g
-  intro a b m
-  induction m using SSet.HomotopyCategory.hom_rec with
-  | homMk e => exact ⟨e, rfl⟩
-  | comp m₁ m₂ hm₁ hm₂ =>
-    obtain ⟨e₁, rfl⟩ := hm₁
-    obtain ⟨e₂, rfl⟩ := hm₂
-    obtain ⟨⟨p, hp⟩⟩ := Truncated.Quasicategory₂.fill21 e₁.toTruncated e₂.toTruncated
-    exact ⟨Edge.ofTruncated p,
-      (HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.ofTruncated hp)).symm⟩
+  exact LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom g
 
 /-- An equivalence with prescribed target lifts along a right fibration of quasicategories. -/
 theorem exists_vertex_iso_of_isRightFibration {E X : SSet.{u}} [E.Quasicategory] [X.Quasicategory]
@@ -164,36 +154,6 @@ theorem exists_vertex_iso_of_isRightFibration {E X : SSet.{u}} [E.Quasicategory]
   have hfe : f.map q = e := Edge.ext hf
   have := isIso_homMk_of_isRightFibration q hq f (hfe ▸ hi)
   exact ⟨z', rfl, ⟨(asIso (HomotopyCategory.homMk f)).symm⟩⟩
-
-private theorem exists_pullback_simplex {X Y Z : SSet.{u}} (f : X ⟶ Z) (g : Y ⟶ Z) {n : ℕ}
-    (x : X _⦋n⦌) (y : Y _⦋n⦌) (h : f.app (op ⦋n⦌) x = g.app (op ⦋n⦌) y) :
-    ∃ z : (pullback f g) _⦋n⦌, (pullback.fst f g).app (op ⦋n⦌) z = x ∧
-      (pullback.snd f g).app (op ⦋n⦌) z = y := by
-  let t : (Δ[n] : SSet.{u}) ⟶ pullback f g :=
-    pullback.lift (yonedaEquiv.symm x) (yonedaEquiv.symm y) (by
-      rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp, h])
-  refine ⟨yonedaEquiv t, ?_, ?_⟩
-  · rw [← SSet.yonedaEquiv_comp, pullback.lift_fst, Equiv.apply_symm_apply]
-  · rw [← SSet.yonedaEquiv_comp, pullback.lift_snd, Equiv.apply_symm_apply]
-
-private theorem pullback_simplex_ext {X Y Z : SSet.{u}} (f : X ⟶ Z) (g : Y ⟶ Z) {n : ℕ}
-    {x y : (pullback f g) _⦋n⦌}
-    (h₁ : (pullback.fst f g).app (op ⦋n⦌) x = (pullback.fst f g).app (op ⦋n⦌) y)
-    (h₂ : (pullback.snd f g).app (op ⦋n⦌) x = (pullback.snd f g).app (op ⦋n⦌) y) : x = y := by
-  apply yonedaEquiv.symm.injective
-  apply pullback.hom_ext
-  · rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp, h₁]
-  · rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp, h₂]
-
-private theorem homMk_comp_eqToHom_eq {X : SSet.{u}} {x y x' y' : X _⦋0⦌} (e : Edge x y)
-    (hx : HomotopyCategory.mk x = HomotopyCategory.mk x')
-    (hy : HomotopyCategory.mk y = HomotopyCategory.mk y') (d : Edge x' y')
-    (h : d.edge = e.edge) :
-    HomotopyCategory.homMk e ≫ eqToHom hy = eqToHom hx ≫ HomotopyCategory.homMk d := by
-  obtain rfl : x = x' := by rw [← e.src_eq, ← d.src_eq, h]
-  obtain rfl : y = y' := by rw [← e.tgt_eq, ← d.tgt_eq, h]
-  obtain rfl : d = e := Edge.ext h
-  simp
 
 private theorem pullbackSquare_eq {P X E : SSet.{u}} (L : P ⟶ X) (q : E ⟶ X) :
     mapHomotopyCategory (pullback.snd q L) ⋙ mapHomotopyCategory L =
@@ -228,37 +188,14 @@ private theorem exists_edge_pullback {P X E : SSet.{u}} [P.Quasicategory] [X.Qua
     ∃ t : HomotopyCategory.mk a ⟶ HomotopyCategory.mk b,
       (mapHomotopyCategory (pullback.snd q L)).map t = f ∧
         (mapHomotopyCategory (pullback.fst q L)).map t = s := by
-  obtain ⟨e, rfl⟩ := exists_edge_homMk_eq f
-  obtain ⟨d, rfl⟩ := exists_edge_homMk_eq s
-  have hc {n : ℕ} (x : (pullback q L) _⦋n⦌) :
-      q.app (op ⦋n⦌) ((pullback.fst q L).app (op ⦋n⦌) x) =
-        L.app (op ⦋n⦌) ((pullback.snd q L).app (op ⦋n⦌) x) :=
-    ConcreteCategory.congr_hom (congr_app (pullback.condition (f := q) (g := L)) (op ⦋n⦌)) x
-  let e' : Edge (q.app (op ⦋0⦌) ((pullback.fst q L).app (op ⦋0⦌) a))
-      (q.app (op ⦋0⦌) ((pullback.fst q L).app (op ⦋0⦌) b)) :=
-    Edge.mk (e.map L).edge ((e.map L).src_eq.trans (hc a).symm)
-      ((e.map L).tgt_eq.trans (hc b).symm)
-  have h' : HomotopyCategory.homMk (d.map q) = HomotopyCategory.homMk e' := by
-    obtain ⟨k₁, hk₁⟩ := pullbackSquareIso_hom_app L q (HomotopyCategory.mk a)
-    obtain ⟨k₂, hk₂⟩ := pullbackSquareIso_hom_app L q (HomotopyCategory.mk b)
-    rw [hk₁, hk₂] at h
-    have h₁ := homMk_comp_eqToHom_eq (e.map L) (congrArg _ (hc a).symm) (congrArg _ (hc b).symm)
-      e' rfl
-    exact (cancel_epi (eqToHom (congrArg HomotopyCategory.mk (hc a).symm))).1 (h.symm.trans h₁)
-  obtain ⟨d', hd', hdd'⟩ :=
-    LeanFormalizations.Quasicategories.exists_edge_representative_of_innerFibration q d e' h'
-  obtain ⟨t, ht₁, ht₂⟩ := exists_pullback_simplex q L d'.edge e.edge (congrArg Edge.edge hd')
-  let t' : Edge a b := Edge.mk t
-    (pullback_simplex_ext q L
-      ((SSet.δ_naturality_apply _ _ _).trans ((congrArg _ ht₁).trans d'.src_eq))
-      ((SSet.δ_naturality_apply _ _ _).trans ((congrArg _ ht₂).trans e.src_eq)))
-    (pullback_simplex_ext q L
-      ((SSet.δ_naturality_apply _ _ _).trans ((congrArg _ ht₁).trans d'.tgt_eq))
-      ((SSet.δ_naturality_apply _ _ _).trans ((congrArg _ ht₂).trans e.tgt_eq)))
-  refine ⟨HomotopyCategory.homMk t', ?_, ?_⟩
-  · exact congrArg HomotopyCategory.homMk (Edge.ext ht₂ : t'.map (pullback.snd q L) = e)
-  · exact (congrArg HomotopyCategory.homMk (Edge.ext ht₁ : t'.map (pullback.fst q L) = d')).trans
-      hdd'
+  let sq : IsPullback (pullback.snd q L) (pullback.fst q L) L q :=
+    (IsPullback.of_hasPullback q L).flip
+  -- The two components of the original square iso are the endpoint transports.
+  obtain ⟨k₁, hk₁⟩ := pullbackSquareIso_hom_app L q (HomotopyCategory.mk a)
+  obtain ⟨k₂, hk₂⟩ := pullbackSquareIso_hom_app L q (HomotopyCategory.mk b)
+  rw [hk₁, hk₂] at h
+  exact LeanFormalizations.Quasicategories.exists_hom_of_isPullback_of_innerFibration
+    sq (x := a) (y := b) f s h
 
 /-! ### Base change -/
 
