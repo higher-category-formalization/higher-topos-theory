@@ -320,44 +320,16 @@ theorem hasSimplicialHomotopyInverse_pre_of_leftFibrations_of_fiberDiagonal
     rw [← Category.assoc, mappingRightSectionIso_postcompose q (Category.comp_id q) X (𝟙 B),
       Category.assoc, Category.assoc, ← NatTrans.comp_app, ← pre_map,
       ← NatTrans.comp_app, ← pre_map, hB]
-  obtain ⟨r, ⟨H⟩, ⟨K⟩⟩ := hpost
-  refine ⟨sCod.inv ≫ r ≫ sDom.hom, ⟨{
-    h := (sDom.inv ▷ Δ[1]) ≫ H.h ≫ sDom.hom
-    h₀ := by
-      rw [SSet.ι₀_comp_assoc, ← Category.assoc SSet.ι₀, H.h₀, Category.assoc]
-      have hg : (pre q).app X = sDom.inv ≫ sectionSpacePostcompose P.hom Q.hom φ.left φ.w (𝟙 B) ≫
-          sCod.hom := by
-        rw [hsqB, Iso.inv_hom_id_assoc]
-      rw [hg]
-      simp [Category.assoc]
-    h₁ := by
-      rw [SSet.ι₁_comp_assoc, ← Category.assoc SSet.ι₁, H.h₁]
-      change sDom.inv ≫ 𝟙 _ ≫ sDom.hom = 𝟙 _
-      rw [Category.id_comp, Iso.inv_hom_id]
-    rel := by
-      apply NatTrans.ext
-      funext d
-      apply ConcreteCategory.hom_ext
-      rintro ⟨x, _⟩
-      exact x.property.elim }⟩, ⟨{
-    h := (sCod.inv ▷ Δ[1]) ≫ K.h ≫ sCod.hom
-    h₀ := by
-      rw [SSet.ι₀_comp_assoc, ← Category.assoc SSet.ι₀, K.h₀, Category.assoc]
-      have hg : (pre q).app X = sDom.inv ≫ sectionSpacePostcompose P.hom Q.hom φ.left φ.w (𝟙 B) ≫
-          sCod.hom := by
-        rw [hsqB, Iso.inv_hom_id_assoc]
-      rw [hg]
-      simp [Category.assoc]
-    h₁ := by
-      rw [SSet.ι₁_comp_assoc, ← Category.assoc SSet.ι₁, K.h₁]
-      change sCod.inv ≫ 𝟙 _ ≫ sCod.hom = 𝟙 _
-      rw [Category.id_comp, Iso.inv_hom_id]
-    rel := by
-      apply NatTrans.ext
-      funext d
-      apply ConcreteCategory.hom_ext
-      rintro ⟨x, _⟩
-      exact x.property.elim }⟩⟩
+  -- Transport the section equivalence across the actual two section-space isomorphisms.
+  have hgeom : simplicialGeometricWeakEquivalences (sDom.hom ≫ (pre q).app X) := by
+    rw [← hsqB]
+    exact (simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _ sCod.hom).2
+      (simplicialGeometricWeakEquivalences_of_homotopyInverse hpost)
+  have hpre := (simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso sDom.hom _).1 hgeom
+  let : ((ihom B).obj X).KanComplex := inferInstance
+  let : ((ihom E).obj X).KanComplex := inferInstance
+  exact (isIso_toKanHomotopyCategory_map_iff_of_kan _).1
+    ((simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1 hpre)
 
 /-- If `q : E ⟶ B` is a left fibration and for every vertex `v : Δ[0] ⟶ B`
 the constant diagonal `X ⟶ (ihom (pullback v q)).obj X` into a Kan complex `X`
