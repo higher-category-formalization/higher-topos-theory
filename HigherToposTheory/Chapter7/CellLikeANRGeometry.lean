@@ -76,31 +76,12 @@ private def metricSpaceOfDist {α : Type u} (D : α → α → ℝ)
 private theorem continuous_finset_sum_real {α ι : Type*} [TopologicalSpace α]
     (s : Finset ι) (f : ι → α → ℝ) (hf : ∀ i ∈ s, Continuous (f i)) :
     Continuous (fun x ↦ ∑ i ∈ s, f i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using continuous_const
-  | insert a s ha ih =>
-    have hEq : (fun x ↦ ∑ i ∈ insert a s, f i x) = fun x ↦ f a x + ∑ i ∈ s, f i x := by
-      funext x; exact Finset.sum_insert ha
-    rw [hEq]
-    exact (hf a (Finset.mem_insert_self a s)).add
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+  exact continuous_finsetSum s hf
 
 private theorem isClosedEmbedding_of_isClosedMap {A B : Type u} [TopologicalSpace A]
     [TopologicalSpace B] {f : A → B} (hf_closed : IsClosedMap f) (hf_cont : Continuous f)
     (hf_inj : Function.Injective f) : IsClosedEmbedding f := by
-  refine ⟨⟨⟨le_antisymm (continuous_iff_le_induced.1 hf_cont) ?_⟩, hf_inj⟩,
-    by simpa using hf_closed Set.univ isClosed_univ⟩
-  intro U hU
-  have hClosed : IsClosed (f '' Uᶜ) := hf_closed Uᶜ hU.isClosed_compl
-  refine ⟨(f '' Uᶜ)ᶜ, hClosed.isOpen_compl, ?_⟩
-  ext a
-  constructor
-  · intro ha
-    by_contra haU
-    exact ha ⟨a, haU, rfl⟩
-  · rintro ha ⟨b, hb, hba⟩
-    exact hb (hf_inj hba ▸ ha)
+  exact IsClosedEmbedding.of_continuous_injective_isClosedMap hf_cont hf_inj hf_closed
 
 /-! ### 1. Concave modulus and compact-domain ANE property of ANRs -/
 
@@ -817,19 +798,7 @@ theorem sigmaCompactSpace_of_connected_locallyCompact_metrizable
     exact (hU_comp z).of_isClosed_subset isClosed_closure (closure_mono hz)
   have hCompact_fin : ∀ K : Set Z, IsCompact K → {i : β | (K ∩ W i).Nonempty}.Finite := by
     intro K hK
-    have hLoc : ∀ x : K, ∃ O : Set Z, IsOpen O ∧ x.1 ∈ O ∧ {i : β | (O ∩ W i).Nonempty}.Finite := by
-      intro x
-      obtain ⟨O, hOx, hOfin⟩ := hW_lf x.1
-      obtain ⟨O', hO'sub, hO'open, hxO'⟩ := mem_nhds_iff.1 hOx
-      exact ⟨O', hO'open, hxO', hOfin.subset fun i ⟨y, hyO', hyW⟩ ↦ ⟨y, hyW, hO'sub hyO'⟩⟩
-    choose O hO_open hxO hO_fin using hLoc
-    obtain ⟨F, hF⟩ := hK.elim_finite_subcover O hO_open fun x hx ↦
-      Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxO ⟨x, hx⟩⟩
-    have hSub : {i : β | (K ∩ W i).Nonempty} ⊆ ⋃ x ∈ F, {i : β | (O x ∩ W i).Nonempty} := by
-      intro i ⟨y, hyK, hyW⟩
-      obtain ⟨x, hxF, hyO⟩ := Set.mem_iUnion₂.1 (hF hyK)
-      exact Set.mem_iUnion₂.2 ⟨x, hxF, y, hyO, hyW⟩
-    exact (F.finite_toSet.biUnion fun x _ ↦ hO_fin x).subset hSub
+    simpa only [Set.inter_comm] using hW_lf.finite_nonempty_inter_compact hK
   obtain ⟨z₀⟩ := (inferInstance : Nonempty Z)
   let K : ℕ → Set Z := Nat.rec {z₀}
     (fun _ prev ↦ prev ∪ ⋃ i ∈ {i : β | (prev ∩ W i).Nonempty}, closure (W i))
