@@ -52,14 +52,7 @@ set_option backward.isDefEq.respectTransparency false
 private theorem continuous_finset_sum {X ι : Type*} [TopologicalSpace X]
     (s : Finset ι) {f : ι → X → ℝ} (hf : ∀ i ∈ s, Continuous (f i)) :
     Continuous (fun x ↦ ∑ i ∈ s, f i x) := by
-  induction s using Finset.induction_on with
-  | empty => simpa using continuous_const
-  | insert a s ha ih =>
-    have hEq : (fun x ↦ ∑ i ∈ insert a s, f i x) = fun x ↦ f a x + ∑ i ∈ s, f i x := by
-      funext x; exact Finset.sum_insert ha
-    rw [hEq]
-    exact (hf a (Finset.mem_insert_self a s)).add
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+  exact continuous_finsetSum s hf
 
 private theorem finset_sum_smul {ι M : Type*} [AddCommMonoid M] [Module ℝ M]
     (s : Finset ι) (f : ι → ℝ) (m : M) :
@@ -70,9 +63,7 @@ private theorem finset_sum_smul {ι M : Type*} [AddCommMonoid M] [Module ℝ M]
 
 private theorem nsmul_eq_real_smul {M : Type*} [AddCommMonoid M] [Module ℝ M]
     (n : ℕ) (m : M) : n • m = (n : ℝ) • m := by
-  induction n with
-  | zero => simp
-  | succ n ih => simp [add_smul, ih]
+  exact (Nat.cast_smul_eq_nsmul ℝ n m).symm
 
 /-! ### Section 1: Abstract simplicial complexes and geometric realization -/
 
