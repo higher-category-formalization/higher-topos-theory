@@ -99,28 +99,19 @@ private def terminatingSliceEquiv {J C : Type*} [Category* J] [Category* C] (X :
     obtain ⟨F, h⟩ := F
     subst X
     apply Subtype.ext
-    change WithTerminal.liftFromOver.obj (sliceFromTerminating F rfl) = F
-    have hObj (i : WithTerminal J) :
-        (WithTerminal.liftFromOver.obj (sliceFromTerminating F rfl)).obj i = F.obj i := by
-      cases i <;> rfl
-    refine CategoryTheory.Functor.ext_of_iso (NatIso.ofComponents (fun i ↦ eqToIso (hObj i)) ?_) hObj
-    intro i j f
-    cases i with
-    | of i =>
-      cases j with
-      | of j =>
-        change F.map f ≫ 𝟙 _ = 𝟙 _ ≫ F.map f
-        rw [Category.comp_id, Category.id_comp]
-      | star =>
-        change (F.map (WithTerminal.homFrom i) ≫ 𝟙 _) ≫ 𝟙 _ = 𝟙 _ ≫ F.map f
-        rw [Category.comp_id, Category.comp_id, Category.id_comp]
-        exact congrArg F.map (Subsingleton.elim _ _)
-    | star =>
-      cases j with
-      | of j => exact (WithTerminal.false_of_from_star f).elim
-      | star =>
-        change 𝟙 _ ≫ 𝟙 _ = 𝟙 _ ≫ F.map f
-        rw [show f = 𝟙 _ from Subsingleton.elim _ _, CategoryTheory.Functor.map_id]
+    let G := sliceFromTerminating F rfl
+    -- The extension is determined by its restriction and its arrows to the new terminal vertex.
+    let e : F ≅ WithTerminal.liftFromOver.obj G :=
+      WithTerminal.liftUnique (G ⋙ Over.forget _) (fun i ↦ (G.obj i).hom)
+        (fun _ _ f ↦ Over.w (G.map f)) F (Iso.refl _) (Iso.refl _) (by
+          intro i
+          change F.map (WithTerminal.starTerminal.from (WithTerminal.incl.obj i)) ≫ 𝟙 _ =
+            𝟙 _ ≫ (F.map (WithTerminal.homFrom i) ≫ 𝟙 _)
+          have hi : WithTerminal.starTerminal.from (WithTerminal.incl.obj i) =
+              WithTerminal.homFrom i := Subsingleton.elim _ _
+          simpa only [Category.comp_id, Category.id_comp] using congrArg F.map hi)
+    exact (CategoryTheory.Functor.ext_of_iso e
+      (fun i ↦ by cases i <;> rfl) (fun i ↦ by cases i <;> rfl)).symm
   right_inv G := by
     change sliceFromTerminating (WithTerminal.liftFromOver.obj G) rfl = G
     let H := sliceFromTerminating (WithTerminal.liftFromOver.obj G) rfl

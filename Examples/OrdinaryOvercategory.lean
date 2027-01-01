@@ -64,6 +64,10 @@ example : (ordinaryOvercategoryHomEquiv Type point (timesBool ⋙ diagram id)).v
 example : (ordinaryOvercategoryHomEquiv Type point).symm (extension id) = diagram id :=
   (ordinaryOvercategoryHomEquiv Type point).symm_apply_apply _
 
+example (u : Bool → Bool) : ordinaryOvercategoryHomEquiv Type point
+    ((ordinaryOvercategoryHomEquiv Type point).symm (extension u)) = extension u :=
+  (ordinaryOvercategoryHomEquiv Type point).apply_symm_apply (extension u)
+
 example (G : { F : Fin 0 ⋆ Fin 1 ⥤ Type //
     Join.inclRight (Fin 0) (Fin 1) ⋙ F = (Functor.const (Fin 1)).obj Bool }) :
     ordinaryOvercategoryAtHomEquiv (Fin 0) Bool
