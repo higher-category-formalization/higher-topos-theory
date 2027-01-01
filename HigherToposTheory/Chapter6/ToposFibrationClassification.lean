@@ -146,57 +146,16 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem isQuasicategoryLeftAdjoint_of_categoricalInverse {C D : SSet.{u}} [C.Quasicategory]
     [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C} (hg : categoricalEquivalences g)
     (hC : AreHomotopic (f ≫ g) (𝟙 C)) : IsQuasicategoryLeftAdjoint f g := by
-  obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq
-    ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 hC.symm)
-  let i : (Δ[1] : SSet.{u}) ⟶ coherentIso := SSet.yonedaEquiv.symm coherentIso.hom.edge
-  let η : AdjunctionUnitTransformation f g :=
-    { h := (C ◁ i) ≫ H
-      h₀ := by
-        change IntervalCorrespondence.intervalFace C 0 ≫ ((C ◁ i) ≫ H) = 𝟙 C
-        rw [← Category.assoc, ← h₀]
-        congr 1
-      h₁ := by
-        change IntervalCorrespondence.intervalFace C 1 ≫ ((C ◁ i) ≫ H) = f ≫ g
-        rw [← Category.assoc, ← h₁]
-        congr 1
-      rel := ((Subcomplex.isInitialBot (X := C)).isInitialObj (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _ }
-  apply (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation f g).2
-  refine ⟨η, fun x y ↦ ?_⟩
-  let G : coherentIso.{u} ⟶ C := lift (SSet.const x) (𝟙 _) ≫ H
-  have he : SSet.yonedaEquiv.symm (η.component x).edge = i ≫ G := by
-    rw [η.component_yoneda, ← Category.assoc]
-    change (IntervalCorrespondence.intervalEdge x ≫ C ◁ i) ≫ H = i ≫ (lift (SSet.const x) (𝟙 _) ≫ H)
-    rw [← Category.assoc i]
-    congr 1
-  have hx := congrArg SSet.yonedaEquiv he
-  rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, show SSet.yonedaEquiv i = coherentIso.hom.edge from
-    Equiv.apply_symm_apply SSet.yonedaEquiv _] at hx
-  let hxInv := coherentIso.invStructOfEqMapHom hx
-  let hxOpInv : (opEdge (η.component x)).InvStruct :=
-    { inv := opEdge hxInv.inv
-      homInvId := by simpa only [opEdge_id] using opTriangle hxInv.invHomId
-      invHomId := by simpa only [opEdge_id] using opTriangle hxInv.homInvId }
-  let : C.op.Quasicategory := quasicategory_op
-  let : D.op.Quasicategory := quasicategory_op
-  have hFull : SimplicialMap.IsFullyFaithful (opFunctor.map g) :=
-    ((SimplicialMap.isGeometricEquivalence_iff _).1
-      (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
-        ((categoricalEquivalences_op_iff g).2 hg))).1
-  have hFullMap := (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap _).1
-    hFull (opObjEquiv.symm y) (opObjEquiv.symm (f.app (op ⦋0⦌) x))
-  let a := opObjEquiv.symm y
-  let b := opObjEquiv.symm (f.app (op ⦋0⦌) x)
-  let : (LeanFormalizations.Quasicategories.rightMappingSpace a b).KanComplex :=
-    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
-  let : (LeanFormalizations.Quasicategories.rightMappingSpace ((opFunctor.map g).app _ a)
-      ((opFunctor.map g).app _ b)).KanComplex := LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
-  let s := LeanFormalizations.Quasicategories.rightMappingSpaceMap (opFunctor.map g) a b
-  let t := rightMappingSpacePostcompose (opObjEquiv.symm (g.app (op ⦋0⦌) y)) (opEdge (η.component x))
-  let : IsIso (toKanHomotopyCategory.map s) := (isIso_toKanHomotopyCategory_map_iff_of_kan s).2 hFullMap
-  let : IsIso (toKanHomotopyCategory.map t) := rightMappingSpacePostcompose_iso_of_inverse hxOpInv _
-  change IsIso (toKanHomotopyCategory.map (s ≫ t))
-  rw [Functor.map_comp]
-  exact IsIso.comp_isIso
+  obtain ⟨l, hl, _⟩ := (categoricalEquivalences_iff_exists_inverse g).1 hg
+  have hl' : AreHomotopic (g ≫ l) (𝟙 D) :=
+    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hl
+  -- The given f is homotopic to the inverse l of g, using the given composite on C.
+  have h₁ : AreHomotopic f ((f ≫ g) ≫ l) := by
+    simpa only [Category.comp_id, ← Category.assoc] using hl'.symm.comp_left f
+  have h₂ : AreHomotopic ((f ≫ g) ≫ l) l := by
+    simpa only [Category.id_comp] using hC.comp_right l
+  have hD : AreHomotopic (g ≫ f) (𝟙 D) := ((h₁.trans h₂).comp_left g).trans hl'
+  exact isQuasicategoryLeftAdjoint_of_areHomotopic_id hC hD
 
 private theorem exists_adjunction_of_categoricalEquivalence {C D : SSet.{u}} [C.Quasicategory]
     [D.Quasicategory] (f : C ⟶ D) (hf : categoricalEquivalences f) :
@@ -1980,23 +1939,8 @@ private theorem areHomotopic_ulift_iff {X Y : SSet.{u}} [Y.Quasicategory] (f g :
     rw [U.map_comp, hR, ← Category.assoc, hT₁, h₁]
 
 private theorem categoricalEquivalences_ulift_iff {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
-    (f : X ⟶ Y) : categoricalEquivalences (U.{u,v}.map f) ↔ categoricalEquivalences f := by
-  refine ⟨?_, categoricalEquivalences_uliftFunctor_map⟩
-  intro hf
-  let : (U.{u,v}.obj X).Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
-  let : (U.{u,v}.obj Y).Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
-  let ff := fullyFaithfulSSetULift.{u,v}
-  obtain ⟨g', h₀, h₁⟩ := (categoricalEquivalences_iff_exists_inverse (U.{u,v}.map f)).1 hf
-  let g := ff.preimage g'
-  refine (categoricalEquivalences_iff_exists_inverse f).2 ⟨g, ?_, ?_⟩
-  · apply (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
-    apply (areHomotopic_ulift_iff.{u,v} _ _).1
-    rw [U.map_comp, U.map_id, ff.map_preimage]
-    exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₀
-  · apply (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
-    apply (areHomotopic_ulift_iff.{u,v} _ _).1
-    rw [U.map_comp, U.map_id, ff.map_preimage]
-    exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₁
+    (f : X ⟶ Y) : categoricalEquivalences (U.{u,v}.map f) ↔ categoricalEquivalences f :=
+  categoricalEquivalences_uliftFunctor_map_iff.{u,v} f
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem uliftLastOuterHornFinalEdge (n : ℕ) :
