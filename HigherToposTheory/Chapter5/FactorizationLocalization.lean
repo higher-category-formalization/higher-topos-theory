@@ -944,7 +944,7 @@ private theorem rlp_arrowSectionRestriction_of_sliceTransport {C : SSet.{u}} [C.
     intro f hf
     apply rlp_sectionRestriction_of_pullback (IsPullback.of_hasPullback (arrowEndpoint Q 0) t).flip
     apply hsource
-    rw [Category.assoc, ← arrowEndpoint_postcomp, ← Category.assoc, hf]
+    rw [Category.assoc, ← LeanFormalizations.Quasicategories.arrowEndpoint_postcomp, ← Category.assoc, hf]
   exact rlp_sectionRestriction_of_pullback hp α sourceFace (by rwa [Category.comp_id])
 
 private theorem overcategoryRestrict_comp {A B D C : SSet.{u}} {r : A ⟶ C} {s : B ⟶ C} {p : D ⟶ C}
