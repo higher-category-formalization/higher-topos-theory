@@ -7,8 +7,8 @@ public import HigherToposTheory.Chapter1.RealizedWhitehead
 public import HigherToposTheory.Chapter1.RealizedSimplexBoundaryCoordinates
 
 import HigherToposTheory.Chapter1.HomotopyGroupBasepointPaths
-import HigherToposTheory.Chapter3.MappingRightFibration
 import LeanFormalizations.Quasicategories.KanFibrationAnodyneBaseChange
+import Mathlib.CategoryTheory.Comma.Over.Pullback
 import Mathlib.CategoryTheory.Presentable.Presheaf
 import Mathlib.CategoryTheory.Presentable.Type
 import Mathlib.Data.Finset.Sort
@@ -261,9 +261,11 @@ private theorem weakEquivalence_pullback_snd {A X Y : SSet.{u}} (q : A ⟶ Y) (p
   have hLb : WeakEquivalence (L.map b).left := by
     have hb : trivialFibrations SSet.{u} d.p :=
       (mem_trivialFibrations_iff _).2 ⟨(fibration_iff _).2 d.hp, hr⟩
-    have hPb : trivialFibrations SSet.{u} (L.map b).left := by
+    have hPb : trivialFibrations SSet.{u} (pullback.snd d.p p) := by
       rw [← cofibrations_rlp] at hb ⊢
-      exact (cofibrations SSet.{u}).rlp.of_isPullback (isPullback_overPullbackMap p b).flip hb
+      exact (cofibrations SSet.{u}).rlp.of_isPullback (IsPullback.of_hasPullback d.p p) hb
+    apply (weakEquivalence_postcomp_iff (L.map b).left (pullback.snd (𝟙 Y) p)).1
+    rw [show (L.map b).left ≫ pullback.snd (𝟙 Y) p = pullback.snd d.p p from Over.w _]
     exact (mem_trivialFibrations_iff _).1 hPb |>.2
   let : WeakEquivalence (L.map a).left := hLa
   let : WeakEquivalence (L.map b).left := hLb
