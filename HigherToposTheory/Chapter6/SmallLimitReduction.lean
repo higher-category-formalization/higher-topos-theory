@@ -118,18 +118,8 @@ theorem IsLeftExact.preservesFiniteLimits {C D : SSet.{v}} {f : C ⟶ D} (hf : I
 section DualLimitReduction
 
 private theorem small_of_hasCardinalLT {A : Type v} {κ : Cardinal.{u}}
-    (hA : HasCardinalLT A κ) : Small.{u} A := by
-  obtain ⟨α, hα⟩ := Quotient.exists_rep κ
-  have hle : Cardinal.lift.{u} (#A) ≤ Cardinal.lift.{v} (#α) := by
-    change Cardinal.lift.{u} (#A) ≤ Cardinal.lift.{v} (Quotient.mk _ α)
-    rw [hα]
-    exact le_of_lt hA
-  have hle' : #(ULift.{u} A) ≤ #(ULift.{v} α) := by
-    simpa only [Cardinal.mk_uLift] using hle
-  obtain ⟨f⟩ := (Cardinal.le_def (ULift.{u} A) (ULift.{v} α)).1 hle'
-  exact small_of_injective (f := fun a : A ↦ (f (ULift.up a)).down) fun a b h ↦ by
-    have h' : f (ULift.up a) = f (ULift.up b) := ULift.ext h
-    exact ULift.up.inj (f.injective h')
+    (hA : HasCardinalLT A κ) : Small.{u} A :=
+  hA.small
 
 private theorem small_op_of_small (K : SSet.{v}) [hK : FunctorToTypes.Small.{u} K] :
     FunctorToTypes.Small.{u} K.op := fun d ↦ by
@@ -153,16 +143,8 @@ private theorem small_nonDegenerate_of_small (K : SSet.{v}) [hK : FunctorToTypes
 private theorem exists_regular_cardinal_hasCardinalLT (K : SSet.{v})
     [FunctorToTypes.Small.{u} K] :
     ∃ κ : Cardinal.{u}, κ.IsRegular ∧ HasCardinalLT K.N κ := by
-  have : Small.{u} K.N := small_nonDegenerate_of_small.{u, v} K
-  let μ : Cardinal.{u} := max Cardinal.aleph0 (Cardinal.mk (Shrink.{u} K.N))
-  refine ⟨Order.succ μ, Cardinal.isRegular_succ (le_max_left _ _), ?_⟩
-  change Cardinal.lift.{u} (#K.N) < Cardinal.lift.{v} (Order.succ μ)
-  have h1 : Cardinal.lift.{u} (#K.N) = Cardinal.lift.{v} (#(Shrink.{u} K.N)) := by
-    rw [← Cardinal.mk_uLift.{u, v}, ← Cardinal.mk_uLift.{v, u}]
-    exact Cardinal.mk_congr
-      (Equiv.ulift.trans ((equivShrink.{u} K.N).trans Equiv.ulift.symm))
-  rw [h1]
-  exact Cardinal.lift_lt.2 (lt_of_le_of_lt (le_max_right _ _) (Order.lt_succ μ))
+  letI : Small.{u} K.N := small_nonDegenerate_of_small.{u, v} K
+  exact HasCardinalLT.exists_regular_cardinal.{u} K.N
 
 private theorem opFunctor_double_naturality {A B : SSet.{v}} (k : A ⟶ B) :
     (opFunctorCompOpFunctorIso.app A).inv ≫ opFunctor.map (opFunctor.map k) ≫
