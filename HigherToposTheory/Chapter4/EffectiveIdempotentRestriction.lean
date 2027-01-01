@@ -181,22 +181,9 @@ private theorem constantSectionIso_restriction (C : SSet.{u}) {A B : SSet.{u}} (
     (G : B ⟶ ⊤_ SSet.{u}) :
     sectionSpaceRestriction i (terminal.from C) G ≫ (constantSectionIso C (i ≫ G)).hom =
       (constantSectionIso C G).hom ≫ (pre i).app C := by
-  apply SSet.hom_ext
-  rintro ⟨n⟩
-  apply ConcreteCategory.hom_ext
-  intro x
-  let r := sectionSpaceRestriction i (terminal.from C) G
-  let y := (constantSectionIso C G).hom.app (op n) x
-  apply (functorSimplicialSetSimplexEquiv A C n).injective
-  change functorSimplicialSetSimplexEquiv A C n
-      ((constantSectionIso C (i ≫ G)).hom.app (op n) (r.app (op n) x)) =
-    functorSimplicialSetSimplexEquiv A C n (((pre i).app C).app (op n) y)
-  have h := constantSectionIso_simplex C G n x
-  change uncurry (SSet.yonedaEquiv.symm y) = _ at h
-  rw [constantSectionIso_simplex]
-  change _ = uncurry (SSet.yonedaEquiv.symm (((pre i).app C).app (op n) y))
-  simp only [← SSet.yonedaEquiv_symm_comp, uncurry_pre_app, h]
-  exact sectionSpaceHomEquiv_comp_restriction (terminal.from C) G i (SSet.yonedaEquiv.symm x)
+  change sectionSpaceRestriction i (terminal.from C) G ≫ pullback.fst _ _ =
+    pullback.fst _ _ ≫ (pre i).app C
+  exact pullback.lift_fst _ _ _
 
 private abbrev idemBase : IdemPlus.{u} ⟶ ⊤_ SSet.{u} := terminal.from _
 
