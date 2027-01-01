@@ -9,6 +9,8 @@ import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.AdjointEquivalenceCriterion
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import HigherToposTheory.Chapter5.AdjunctionFullSubcategories
+import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
 import HigherToposTheory.Chapter5.PresheafRecognition
 import HigherToposTheory.Chapter6.AdjunctionCounits
@@ -737,133 +739,26 @@ private theorem isIso_unit_component_of_truncatedEquivalence
   let : (truncatedObjects k X : SSet).Quasicategory := fullSubcategory_quasicategory _
   let : (truncatedObjects k Y : SSet).Quasicategory := fullSubcategory_quasicategory _
   let Fk := truncatedObjectsMap f.inverseImage k (f.isTruncatedObject_inverseImage k)
+  let Gk := truncatedObjectsMap f.pushforward k (f.isTruncatedObject_pushforward k)
   have hFkι : Fk ≫ (truncatedObjects k X).ι = (truncatedObjects k Y).ι ≫ f.inverseImage :=
+    truncatedObjectsMap_ι _ _ _
+  have hGkι : Gk ≫ (truncatedObjects k Y).ι = (truncatedObjects k X).ι ≫ f.pushforward :=
     truncatedObjectsMap_ι _ _ _
   have hFkFF : SimplicialMap.IsFullyFaithful Fk :=
     ((SimplicialMap.isGeometricEquivalence_iff _).1
       (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hTrunc)).1
-  obtain ⟨ffFk⟩ := hFkFF.ordinary
-  obtain ⟨ffY⟩ := (isFullyFaithful_fullSubcategory_ι (truncatedObjectProperty k Y)).ordinary
-  obtain ⟨ffX⟩ := (isFullyFaithful_fullSubcategory_ι (truncatedObjectProperty k X)).ordinary
-  have hMapBij (z : Y _⦋0⦌) (hz : IsTruncatedObject k z) :
-      Function.Bijective
-        (fun ψ : HomotopyCategory.mk z ⟶ HomotopyCategory.mk y ↦
-          (mapHomotopyCategory f.inverseImage).map ψ) := by
-    let z' : (truncatedObjects k Y : SSet) _⦋0⦌ := ⟨z, (mem_fullSubcategory_obj_zero _ _).2 hz⟩
-    let y' : (truncatedObjects k Y : SSet) _⦋0⦌ := ⟨y, (mem_fullSubcategory_obj_zero _ _).2 hy⟩
-    have hvz : (Fk ≫ (truncatedObjects k X).ι).app (op ⦋0⦌) z' = f.inverseImage.app (op ⦋0⦌) z := by
-      rw [hFkι]; rfl
-    have hvy : (Fk ≫ (truncatedObjects k X).ι).app (op ⦋0⦌) y' = f.inverseImage.app (op ⦋0⦌) y := by
-      rw [hFkι]; rfl
-    let ez : (mapHomotopyCategory (truncatedObjects k X).ι).obj
-        ((mapHomotopyCategory Fk).obj (HomotopyCategory.mk z')) ≅
-        (mapHomotopyCategory f.inverseImage).obj (HomotopyCategory.mk z) :=
-      eqToIso (congrArg HomotopyCategory.mk hvz)
-    let ey : (mapHomotopyCategory (truncatedObjects k X).ι).obj
-        ((mapHomotopyCategory Fk).obj (HomotopyCategory.mk y')) ≅
-        (mapHomotopyCategory f.inverseImage).obj (HomotopyCategory.mk y) :=
-      eqToIso (congrArg HomotopyCategory.mk hvy)
-    let conjIso :
-        ((mapHomotopyCategory (truncatedObjects k X).ι).obj
-            ((mapHomotopyCategory Fk).obj (HomotopyCategory.mk z')) ⟶
-          (mapHomotopyCategory (truncatedObjects k X).ι).obj
-            ((mapHomotopyCategory Fk).obj (HomotopyCategory.mk y'))) ≃
-        ((mapHomotopyCategory f.inverseImage).obj (HomotopyCategory.mk z) ⟶
-          (mapHomotopyCategory f.inverseImage).obj (HomotopyCategory.mk y)) :=
-      { toFun := fun g ↦ ez.inv ≫ g ≫ ey.hom
-        invFun := fun g ↦ ez.hom ≫ g ≫ ey.inv
-        left_inv := fun g ↦ by
-          simp only [Category.assoc, Iso.hom_inv_id, Iso.hom_inv_id_assoc, Category.comp_id]
-        right_inv := fun g ↦ by
-          simp only [Category.assoc, Iso.inv_hom_id, Iso.inv_hom_id_assoc, Category.comp_id] }
-    have hcomp :
-        (fun ψ : HomotopyCategory.mk z ⟶ HomotopyCategory.mk y ↦
-          (mapHomotopyCategory f.inverseImage).map ψ) =
-        conjIso ∘
-        (fun α : (mapHomotopyCategory Fk).obj (HomotopyCategory.mk z') ⟶
-            (mapHomotopyCategory Fk).obj (HomotopyCategory.mk y') ↦
-          (mapHomotopyCategory (truncatedObjects k X).ι).map α) ∘
-        (fun β : HomotopyCategory.mk z' ⟶ HomotopyCategory.mk y' ↦
-          (mapHomotopyCategory Fk).map β) ∘
-        (fun ψ : HomotopyCategory.mk z ⟶ HomotopyCategory.mk y ↦
-          ffY.preimage (X := HomotopyCategory.mk z') (Y := HomotopyCategory.mk y') ψ) := by
-      funext ψ
-      have h1 : (mapHomotopyCategory (truncatedObjects k Y).ι).map
-            (ffY.preimage (X := HomotopyCategory.mk z') (Y := HomotopyCategory.mk y') ψ) = ψ :=
-        ffY.map_preimage (X := HomotopyCategory.mk z') (Y := HomotopyCategory.mk y') ψ
-      obtain ⟨eβ, heβ⟩ :=
-        LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom
-          (ffY.preimage (X := HomotopyCategory.mk z') (Y := HomotopyCategory.mk y') ψ)
-      let eβ' : Edge z' y' := eβ
-      have heβ' : homMk eβ' =
-          ffY.preimage (X := HomotopyCategory.mk z') (Y := HomotopyCategory.mk y') ψ := heβ
-      have hEdgeEq : ((eβ'.map Fk).map (truncatedObjects k X).ι).edge =
-          ((eβ'.map (truncatedObjects k Y).ι).map f.inverseImage).edge := by
-        have hL : ((eβ'.map Fk).map (truncatedObjects k X).ι).edge =
-            (eβ'.map (Fk ≫ (truncatedObjects k X).ι)).edge := by simp [Edge.map_edge]
-        have hR : ((eβ'.map (truncatedObjects k Y).ι).map f.inverseImage).edge =
-            (eβ'.map ((truncatedObjects k Y).ι ≫ f.inverseImage)).edge := by simp [Edge.map_edge]
-        rw [hL, hR, hFkι]
-      have hψ_eq : ψ = homMk (eβ'.map (truncatedObjects k Y).ι) := by
-        rw [← h1, ← heβ', mapHomotopyCategory_map_homMk]
-      simp only [Function.comp_apply, conjIso, Equiv.coe_fn_mk, ez, ey, eqToIso.inv, eqToIso.hom]
-      rw [← heβ', mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk, hψ_eq,
-        mapHomotopyCategory_map_homMk]
-      have key {a b a' b' : X _⦋0⦌} (e₁ : Edge a b) (e₂ : Edge a' b')
-          (ha : a = a') (hb : b = b') (he : e₁.edge = e₂.edge) :
-          eqToHom (congrArg HomotopyCategory.mk ha.symm) ≫ homMk e₁ ≫
-            eqToHom (congrArg HomotopyCategory.mk hb) = homMk e₂ := by
-        subst ha hb
-        simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
-        exact congrArg homMk (Edge.ext he)
-      exact (key ((eβ'.map Fk).map (truncatedObjects k X).ι)
-        ((eβ'.map (truncatedObjects k Y).ι).map f.inverseImage) hvz hvy hEdgeEq).symm
-    rw [hcomp]
-    exact conjIso.bijective.comp
-      ((ffX.homEquiv (X := (mapHomotopyCategory Fk).obj (HomotopyCategory.mk z'))
-        (Y := (mapHomotopyCategory Fk).obj (HomotopyCategory.mk y'))).bijective.comp
-        ((ffFk.homEquiv (X := HomotopyCategory.mk z') (Y := HomotopyCategory.mk y')).bijective.comp
-          (ffY.homEquiv (X := HomotopyCategory.mk z')
-            (Y := HomotopyCategory.mk y')).symm.bijective))
-  have hPostBij (z : Y _⦋0⦌) (hz : IsTruncatedObject k z) :
-      Function.Bijective
-        (fun ψ : HomotopyCategory.mk z ⟶ HomotopyCategory.mk y ↦
-          ψ ≫ homMk (η.component y)) := by
-    have hEq :
-        (fun ψ : HomotopyCategory.mk z ⟶ HomotopyCategory.mk y ↦
-          ψ ≫ homMk (η.component y)) =
-        (fun φ : HomotopyCategory.mk (f.inverseImage.app (op ⦋0⦌) z) ⟶
-            HomotopyCategory.mk (f.inverseImage.app (op ⦋0⦌) y) ↦
-          homMk (η.component z) ≫ (mapHomotopyCategory f.pushforward).map φ) ∘
-        (fun ψ : HomotopyCategory.mk z ⟶ HomotopyCategory.mk y ↦
-          (mapHomotopyCategory f.inverseImage).map ψ) := by
-      funext ψ
-      obtain ⟨e, rfl⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom ψ
-      let e' : Edge z y := e
-      have hnat := SliceClassification.homEdge_naturality η e'
-      have hEdgeId : e'.map (𝟙 Y) = e' := Edge.ext (by simp [Edge.map_edge])
-      have hηz : SliceClassification.homEdge η z = η.component z := Edge.ext rfl
-      have hηy : SliceClassification.homEdge η y = η.component y := Edge.ext rfl
-      rw [hEdgeId, hηz, hηy] at hnat
-      change homMk e' ≫ homMk (η.component y) =
-        homMk (η.component z) ≫
-          (mapHomotopyCategory f.pushforward).map ((mapHomotopyCategory f.inverseImage).map (homMk e'))
-      rw [mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk]
-      have hLR : (e'.map f.inverseImage).map f.pushforward =
-          e'.map (f.inverseImage ≫ f.pushforward) := Edge.ext (by simp [Edge.map_edge])
-      rw [hLR]
-      exact hnat
-    rw [hEq]
-    exact (η.bijective_component_comp hη z (f.inverseImage.app (op ⦋0⦌) y)).comp (hMapBij z hz)
-  have hRLy : IsTruncatedObject k (f.pushforward.app (op ⦋0⦌) (f.inverseImage.app (op ⦋0⦌) y)) :=
-    f.isTruncatedObject_pushforward k _ (f.isTruncatedObject_inverseImage k _ hy)
-  obtain ⟨s, hs⟩ := (hPostBij _ hRLy).2 (𝟙 _)
-  dsimp only at hs
-  refine ⟨⟨s, ?_, hs⟩⟩
-  apply (hPostBij y hy).1
-  dsimp only
-  rw [Category.assoc, hs]
-  exact (Category.comp_id _).trans (Category.id_comp _).symm
+  -- Restrict the supplied adjunction unit, rather than choosing a new unit.
+  obtain ⟨θ, hθ⟩ := η.exists_restrict_fullSubcategories hFkι hGkι
+  have hθu : θ.IsUnit := hη.restrict_fullSubcategories hFkι hGkι θ hθ
+  let y' : (truncatedObjects k Y : SSet) _⦋0⦌ :=
+    ⟨y, (mem_fullSubcategory_obj_zero _ _).2 hy⟩
+  let : IsIso (homMk (θ.component y')) :=
+    (θ.isFullyFaithful_iff_isIso_component hθu).1 hFkFF y'
+  have hMap : IsIso (homMk ((θ.component y').map (truncatedObjects k Y).ι)) := by
+    rw [← mapHomotopyCategory_map_homMk]
+    infer_instance
+  exact isIso_homMk_of_edge_eq _ (η.component y)
+    (η.component_map_of_restrict_fullSubcategories θ hθ y') hMap
 
 private theorem isIso_homMk_of_homEdge' {K Y : SSet.{u}} [Y.Quasicategory]
     {a b : K ⟶ Y} (htpy : SSet.Homotopy a b)
