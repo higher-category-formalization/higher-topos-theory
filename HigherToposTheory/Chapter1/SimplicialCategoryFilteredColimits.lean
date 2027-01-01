@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter1.SimplicialGeometricEquivalenceCriterion
 public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
 public import Mathlib.CategoryTheory.Filtered.Final
 
+import HigherToposTheory.Chapter1.SimplicialCategoryFilteredHoms
 import HigherToposTheory.Chapter5.FilteredGeometricWeakEquivalences
 import LeanFormalizations.Quasicategories.CoherentInnerHornRealization
 import Mathlib.CategoryTheory.Limits.Types.Filtered
@@ -865,88 +866,18 @@ theorem exists_stage_pair (hF : InjectiveOnObjects F) (S : Cocone F) (hS : IsCol
 
 variable {F} {G : J ⥤ SCat.{u}}
 
-omit [IsFiltered J] in
-private theorem tailObject_naturality (η : F ⟶ G) {n : J} (a : F.obj n) (k : Under n) :
-    (η.app k.right).obj (tailObject F a k) = tailObject G ((η.app n).obj a) k :=
-  congrArg (fun t : F.obj n ⟶ G.obj k.right => t.obj a)
-    (η.naturality k.hom)
-
-private def tailHomComparison (hF : InjectiveOnObjects F) (hG : InjectiveOnObjects G)
-    (η : F ⟶ G) {n : J} (a b : F.obj n) :
-    tailHoms F hF a b ⟶ tailHoms G hG ((η.app n).obj a) ((η.app n).obj b) where
-  app k := homMap (η.app k.right) (tailObject_naturality η a k) (tailObject_naturality η b k)
-  naturality i j f := by
-    erw [tailHoms_map' F hF a b f, tailHoms_map' G hG ((η.app n).obj a) ((η.app n).obj b) f]
-    let h (l : F.obj n) :=
-      (congrArg (G.map ((Under.forget n).map f)).obj (tailObject_naturality η l i)).trans
-        (tailObject_map G ((η.app n).obj l) f)
-    exact (homMap_comp (η.naturality ((Under.forget n).map f)) _ _ _ _ (h a) (h b)).trans
-      (homMap_comp rfl _ _ _ _ (h a) (h b)).symm
-
-private theorem tailHomComparison_comm (hF : InjectiveOnObjects F) (hG : InjectiveOnObjects G)
-    (η : F ⟶ G) (S : Cocone F) (T : Cocone G) (δ : S.pt ⟶ T.pt)
-    (w : ∀ n, S.ι.app n ≫ δ = η.app n ≫ T.ι.app n) {n : J} (a b : F.obj n)
-    (k : Under n) :
-    (tailHomCocone F hF S a b).ι.app k ≫ homMap δ
-      (congrArg (fun f : F.obj n ⟶ T.pt => f.obj a) (w n))
-      (congrArg (fun f : F.obj n ⟶ T.pt => f.obj b) (w n)) =
-    (tailHomComparison hF hG η a b).app k ≫
-      (tailHomCocone G hG T ((η.app n).obj a) ((η.app n).obj b)).ι.app k := by
-  erw [tailHomCocone_ι_app' F hF S a b k,
-    tailHomCocone_ι_app' G hG T ((η.app n).obj a) ((η.app n).obj b) k]
-  change _ = homMap (η.app k.right) (tailObject_naturality η a k)
-    (tailObject_naturality η b k) ≫ _
-  let h (l : F.obj n) : (η.app k.right ≫ T.ι.app k.right).obj (tailObject F l k) =
-      (η.app n ≫ T.ι.app n).obj l :=
-    (congrArg (T.ι.app k.right).obj (tailObject_naturality η l k)).trans
-      (congrArg (fun f : G.obj n ⟶ T.pt => f.obj ((η.app n).obj l))
-        (T.w k.hom))
-  exact (homMap_comp (w k.right) _ _ _ _ (h a) (h b)).trans
-    (homMap_comp rfl _ _ _ _ (h a) (h b)).symm
-
-open LeanFormalizations.Quasicategories.SimplicialComponents
-
 /-- Levelwise geometric equivalence implies geometric equivalence of the actual
-comparison of filtered colimits of simplicial categories. -/
+comparison of filtered colimits of simplicial categories. The object-injective assumptions are
+retained for compatibility with the original explicit colimit construction; the general filtered
+Hom theorem does not require them. -/
 theorem isGeometricEquivalence_of_filteredColimit (hF : InjectiveOnObjects F)
     (hG : InjectiveOnObjects G) (η : F ⟶ G) (S : Cocone F) (T : Cocone G)
     (hS : IsColimit S) (hT : IsColimit T) (δ : S.pt ⟶ T.pt)
     (w : ∀ n, S.ι.app n ≫ δ = η.app n ≫ T.ι.app n)
     (hη : ∀ n, SimplicialFunctor.IsGeometricEquivalence (η.app n)) :
     SimplicialFunctor.IsGeometricEquivalence δ := by
-  apply (SimplicialFunctor.isGeometricEquivalence_iff δ).2
-  constructor
-  · apply (SimplicialFunctor.isFullyFaithful_iff toKanHomotopyCategory δ).2
-    intro x y
-    obtain ⟨n, a, b, rfl, rfl⟩ := exists_stage_pair F hF S hS x y
-    let τ := tailHomComparison hF hG η a b
-    let hx := congrArg (fun f : F.obj n ⟶ T.pt => f.obj a) (w n)
-    let hy := congrArg (fun f : F.obj n ⟶ T.pt => f.obj b) (w n)
-    have h : IsIso (toKanHomotopyCategory.map (homMap δ hx hy)) :=
-      isIso_toKanHomotopyCategory_map_of_filtered_isColimit τ
-        (isColimitTailHomCocone F hF S hS a b)
-        (isColimitTailHomCocone G hG T hT ((η.app n).obj a) ((η.app n).obj b))
-        (homMap δ hx hy) (tailHomComparison_comm hF hG η S T δ w a b) (by
-          intro k
-          have ff := (SimplicialFunctor.isGeometricEquivalence_iff _).1 (hη k.right)
-          have u := (SimplicialFunctor.isFullyFaithful_iff toKanHomotopyCategory _).1 ff.1
-            (tailObject F a k) (tailObject F b k)
-          change IsIso (toKanHomotopyCategory.map (homMap (η.app k.right)
-            (tailObject_naturality η a k) (tailObject_naturality η b k)))
-          unfold homMap
-          rw [Functor.map_comp, isIso_comp_right_iff]
-          exact u)
-    unfold homMap at h
-    rw [Functor.map_comp, isIso_comp_right_iff] at h
-    exact h
-  · constructor
-    intro y
-    obtain ⟨n, b, _, hb, _⟩ := exists_stage_pair G hG T hT (show T.pt from y) (show T.pt from y)
-    have es := (SimplicialFunctor.isGeometricEquivalence_iff _).1 (hη n)
-    obtain ⟨a, ⟨e⟩⟩ := es.2.mem_essImage (of b)
-    refine ⟨of ((S.ι.app n).obj (show F.obj n from a)), ⟨?_⟩⟩
-    let ha := congrArg (fun f : F.obj n ⟶ T.pt => f.obj (show F.obj n from a)) (w n)
-    exact eqToIso (congrArg of ha) ≪≫ (componentFunctor (T.ι.app n)).mapIso e ≪≫
-      eqToIso (congrArg of hb)
+  clear hF hG
+  exact SimplicialCategoryFilteredHoms.isGeometricEquivalence_of_filteredColimit
+    η S T hS hT δ w hη
 
 end HigherToposTheory.SimplicialCategoryFilteredColimits
