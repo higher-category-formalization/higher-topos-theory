@@ -14,6 +14,7 @@ public import HigherToposTheory.Chapter2.OppositeColimitDiagrams
 public import HigherToposTheory.Chapter2.RightMappingSpaces
 public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter6.ArrowPullbacks
+import all HigherToposTheory.Chapter6.ArrowPullbacks
 
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter1.CoherentRealizationOpposite
@@ -4877,199 +4878,12 @@ theorem isOrthogonal_of_isPullback_right {C : SSet.{u}} [C.Quasicategory]
         cospanConeProductIso.{u}.hom =
         CartesianMonoidalCategory.lift (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0))
           (𝟙 (Δ[1] : SSet.{u})) := by
-      -- Prove the cone point `(0)` maps to `(0, 0)` by pigeonhole on the 4 vertices of `Δ[1] ⊗ Δ[1]`.
-      have hinl_val : SSet.yonedaEquiv
-          (LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-            cospanConeProductIso.{u}.hom) =
-          (SSet.stdSimplex.obj₀Equiv.symm 0, SSet.stdSimplex.obj₀Equiv.symm 0) := by
-        set v := SSet.yonedaEquiv
-          (LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-            cospanConeProductIso.{u}.hom)
-        have hInj : Function.Injective (cospanConeProductIso.{u}.hom.app (op ⦋0⦌)) := by
-          intro x y hxy
-          have := congrArg (cospanConeProductIso.{u}.inv.app (op ⦋0⦌)) hxy
-          have hx := ConcreteCategory.congr_hom
-            (NatTrans.congr_app cospanConeProductIso.{u}.hom_inv_id (op ⦋0⦌)) x
-          have hy := ConcreteCategory.congr_hom
-            (NatTrans.congr_app cospanConeProductIso.{u}.hom_inv_id (op ⦋0⦌)) y
-          exact hx.symm.trans (this.trans hy)
-        have hDisj : ∀ (y : (Λ[2, 2] : SSet.{u}) _⦋0⦌),
-            (LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2]).app
-              (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u}))) ≠
-            (LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2]).app
-              (op ⦋0⦌) y := by
-          intro y heq
-          let π : LeanFormalizations.Quasicategories.simplicialJoin (Δ[0] : SSet.{u}) Λ[2, 2] ⟶
-              (Δ[1] : SSet.{u}) :=
-            LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-              (𝟙 (Δ[0] : SSet.{u}) ×ₘ stdSimplex.isTerminalObj₀.from (Λ[2, 2] : SSet.{u})) ≫
-              (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom
-          have hApp := congrArg (π.app (op ⦋0⦌)) heq
-          have hL : π.app (op ⦋0⦌)
-              ((LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2]).app
-                (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})))) =
-              SSet.stdSimplex.obj₀Equiv.symm 0 := by
-            change (LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-                π).app (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u}))) = _
-            have h1 : LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-                π = stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌) := by
-              dsimp only [π]
-              rw [← Category.assoc, LeanFormalizations.Quasicategories.simplicialJoinInl_naturality,
-                Category.id_comp, LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl]
-            rw [h1]
-            apply stdSimplex.ext; intro i; fin_cases i; rfl
-          have hR : π.app (op ⦋0⦌)
-              ((LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2]).app
-                (op ⦋0⦌) y) =
-              SSet.stdSimplex.obj₀Equiv.symm 1 := by
-            change (LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-                π).app (op ⦋0⦌) y = _
-            have h1 : LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-                π = stdSimplex.isTerminalObj₀.from (Λ[2, 2] : SSet.{u}) ≫
-                  stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌) := by
-              dsimp only [π]
-              rw [← Category.assoc, LeanFormalizations.Quasicategories.simplicialJoinInr_naturality,
-                Category.assoc, LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr]
-            rw [h1]
-            change (stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌)).app (op ⦋0⦌)
-                ((stdSimplex.isTerminalObj₀.from (Λ[2, 2] : SSet.{u})).app (op ⦋0⦌) y) = _
-            have hy0 : (stdSimplex.isTerminalObj₀.from (Λ[2, 2] : SSet.{u})).app (op ⦋0⦌) y =
-                SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})) := by
-              apply stdSimplex.ext; intro i; fin_cases i; rfl
-            rw [hy0]
-            apply stdSimplex.ext; intro i; fin_cases i; rfl
-          rw [hL, hR] at hApp
-          exact (by decide : (0 : Fin 2) ≠ 1) (SSet.stdSimplex.obj₀Equiv.symm.injective hApp)
-        have hNeq : ∀ (y : (Λ[2, 2] : SSet.{u}) _⦋0⦌),
-            v ≠ productSquareCospan.{u}.app (op ⦋0⦌) y := by
-          intro y heq
-          apply hDisj y
-          apply hInj
-          have hv : cospanConeProductIso.{u}.hom.app (op ⦋0⦌)
-              ((LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2]).app
-                (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})))) = v := rfl
-          have hy : cospanConeProductIso.{u}.hom.app (op ⦋0⦌)
-              ((LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2]).app
-                (op ⦋0⦌) y) = productSquareCospan.{u}.app (op ⦋0⦌) y :=
-            ConcreteCategory.congr_hom (NatTrans.congr_app productSquareCospan_eq (op ⦋0⦌)) y
-          rw [hv, hy]; exact heq
-        have h01 : v ≠ (SSet.stdSimplex.obj₀Equiv.symm 0, SSet.stdSimplex.obj₀Equiv.symm 1) := by
-          have h := hNeq (SSet.horn₂₂.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0))
-          have hEq : productSquareCospan.{u}.app (op ⦋0⦌)
-              (SSet.horn₂₂.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0)) =
-              (SSet.stdSimplex.obj₀Equiv.symm 0, SSet.stdSimplex.obj₀Equiv.symm 1) := by
-            change (SSet.horn₂₂.ι₀₂ ≫ productSquareCospan.{u}).app (op ⦋0⦌)
-              (SSet.stdSimplex.obj₀Equiv.symm 0) = _
-            rw [productSquareCospan_first]; rfl
-          rwa [← hEq]
-        have h11 : v ≠ (SSet.stdSimplex.obj₀Equiv.symm 1, SSet.stdSimplex.obj₀Equiv.symm 1) := by
-          have h := hNeq (SSet.horn₂₂.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1))
-          have hEq : productSquareCospan.{u}.app (op ⦋0⦌)
-              (SSet.horn₂₂.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1)) =
-              (SSet.stdSimplex.obj₀Equiv.symm 1, SSet.stdSimplex.obj₀Equiv.symm 1) := by
-            change (SSet.horn₂₂.ι₀₂ ≫ productSquareCospan.{u}).app (op ⦋0⦌)
-              (SSet.stdSimplex.obj₀Equiv.symm 1) = _
-            rw [productSquareCospan_first]; rfl
-          rwa [← hEq]
-        have h10 : v ≠ (SSet.stdSimplex.obj₀Equiv.symm 1, SSet.stdSimplex.obj₀Equiv.symm 0) := by
-          have h := hNeq (SSet.horn₂₂.ι₁₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0))
-          have hEq : productSquareCospan.{u}.app (op ⦋0⦌)
-              (SSet.horn₂₂.ι₁₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0)) =
-              (SSet.stdSimplex.obj₀Equiv.symm 1, SSet.stdSimplex.obj₀Equiv.symm 0) := by
-            change (SSet.horn₂₂.ι₁₂ ≫ productSquareCospan.{u}).app (op ⦋0⦌)
-              (SSet.stdSimplex.obj₀Equiv.symm 0) = _
-            rw [productSquareCospan_second]; rfl
-          rwa [← hEq]
-        obtain ⟨a, b⟩ := v
-        have ha : a = SSet.stdSimplex.obj₀Equiv.symm (SSet.stdSimplex.obj₀Equiv a) :=
-          (SSet.stdSimplex.obj₀Equiv.symm_apply_apply a).symm
-        have hb : b = SSet.stdSimplex.obj₀Equiv.symm (SSet.stdSimplex.obj₀Equiv b) :=
-          (SSet.stdSimplex.obj₀Equiv.symm_apply_apply b).symm
-        generalize SSet.stdSimplex.obj₀Equiv a = ia at ha
-        generalize SSet.stdSimplex.obj₀Equiv b = ib at hb
-        fin_cases ia <;> fin_cases ib
-        · exact Prod.ext ha hb
-        · exact (h01 (Prod.ext ha hb)).elim
-        · exact (h10 (Prod.ext ha hb)).elim
-        · exact (h11 (Prod.ext ha hb)).elim
-      have hv0 : stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) ≫
-          LeanFormalizations.Quasicategories.cospanConeTriangle SSet.horn₂₂.ι₀₂ ≫
-          cospanConeProductIso.{u}.hom =
-          LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-            cospanConeProductIso.{u}.hom := by
-        rw [← Category.assoc (stdSimplex.δ 1), ← Category.assoc]
-        congr 1
-        unfold LeanFormalizations.Quasicategories.cospanConeTriangle
-        change (stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3)) ≫
-            (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 1).inv ≫
-            LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-              (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.horn₂₂.ι₀₂) = _
-        have h12 : stdSimplex.δ.{u} (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) =
-            stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋1⦌) := by
-          apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro k; fin_cases k; rfl
-        rw [h12, ← LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl, Category.assoc,
-          Iso.hom_inv_id_assoc, LeanFormalizations.Quasicategories.simplicialJoinInl_naturality,
-          Category.id_comp]
-      have hv1 : stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) ≫
-          LeanFormalizations.Quasicategories.cospanConeTriangle SSet.horn₂₂.ι₀₂ ≫
-          cospanConeProductIso.{u}.hom =
-          stdSimplex.δ (1 : Fin 2) ≫ SSet.ι₁ := by
-        rw [← productSquareCospan_first, ← Category.assoc (stdSimplex.δ 1), ← productSquareCospan_eq,
-          ← Category.assoc, ← Category.assoc, ← Category.assoc]
-        congr 1
-        have h0 : stdSimplex.δ.{u} (0 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) =
-            stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) := by
-          simpa only [CosimplicialObject.δ, Functor.map_comp] using
-            congrArg stdSimplex.{u}.map (by decide :
-              SimplexCategory.δ (0 : Fin 2) ≫ SimplexCategory.δ (2 : Fin 3) =
-                SimplexCategory.δ (1 : Fin 2) ≫ SimplexCategory.δ (0 : Fin 3))
-        rw [h0, Category.assoc]
-        have hδ0 : stdSimplex.δ.{u} (0 : Fin 3) =
-            stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋1⦌) := by
-          apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro k; fin_cases k <;> rfl
-        rw [hδ0, ← LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr]
-        unfold LeanFormalizations.Quasicategories.cospanConeTriangle
-        change stdSimplex.δ (1 : Fin 2) ≫
-            LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Δ[1] ≫
-            (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 1).hom ≫
-            (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 1).inv ≫
-            LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ SSet.horn₂₂.ι₀₂) = _
-        rw [Iso.hom_inv_id_assoc, LeanFormalizations.Quasicategories.simplicialJoinInr_naturality,
-          ← Category.assoc]
-      -- A 1-simplex in `Δ[1] ⊗ Δ[1]` is uniquely determined by its two vertices `δ 1` and `δ 0`!
-      have hEq1 : ∀ (u v : (Δ[1] : SSet.{u}) ⟶ Δ[1]),
-          stdSimplex.δ (1 : Fin 2) ≫ u = stdSimplex.δ (1 : Fin 2) ≫ v →
-          stdSimplex.δ (0 : Fin 2) ≫ u = stdSimplex.δ (0 : Fin 2) ≫ v → u = v := by
-        intro u v h1 h0
-        apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro k; fin_cases k
-        · have h := congrArg (fun m ↦ SSet.stdSimplex.obj₀Equiv (SSet.yonedaEquiv m)) h1
-          rw [CosimplicialObject.δ, yonedaEquiv_stdSimplex_map_comp_general,
-            yonedaEquiv_stdSimplex_map_comp_general] at h
-          exact h
-        · have h := congrArg (fun m ↦ SSet.stdSimplex.obj₀Equiv (SSet.yonedaEquiv m)) h0
-          rw [CosimplicialObject.δ, yonedaEquiv_stdSimplex_map_comp_general,
-            yonedaEquiv_stdSimplex_map_comp_general] at h
-          exact h
-      have hinl_eq : LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-          cospanConeProductIso.{u}.hom =
-          SSet.const ((SSet.stdSimplex.obj₀Equiv.symm 0, SSet.stdSimplex.obj₀Equiv.symm 0) :
-            ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) := by
-        apply SSet.yonedaEquiv.injective
-        exact hinl_val.trans (SSet.yonedaEquiv_const (X := (Δ[1] : SSet.{u}) ⊗ Δ[1])
-          (SSet.stdSimplex.obj₀Equiv.symm 0, SSet.stdSimplex.obj₀Equiv.symm 0)).symm
-      apply CartesianMonoidalCategory.hom_ext
-      · rw [lift_fst]
-        apply hEq1
-        · rw [← Category.assoc, hv0, hinl_eq]
-          apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro k; fin_cases k; rfl
-        · rw [← Category.assoc, hv1]
-          apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro k; fin_cases k; rfl
-      · rw [lift_snd]
-        apply hEq1
-        · rw [← Category.assoc, hv0, hinl_eq]
-          apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro k; fin_cases k; rfl
-        · rw [← Category.assoc, hv1]
-          apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro k; fin_cases k; rfl
+      rw [cospanConeProductIso_triangleZero]
+      apply SSet.yonedaEquiv.injective
+      apply prodStdSimplex.objEquiv.injective
+      apply DFunLike.ext
+      intro k
+      fin_cases k <;> rfl
     rw [Category.assoc (stdSimplex.δ (2 : Fin 3)), hTri0]
     unfold edgeOfArrowVertex
     have hSwap : CartesianMonoidalCategory.lift (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0))
@@ -5284,123 +5098,13 @@ private theorem cospanConeProductIso_inl :
       cospanConeProductIso.{u}.hom =
       SSet.const ((SSet.stdSimplex.obj₀Equiv.symm 0, SSet.stdSimplex.obj₀Equiv.symm 0) :
         ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) := by
-  have hinl_val : SSet.yonedaEquiv
-      (LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-        cospanConeProductIso.{u}.hom) =
-      (SSet.stdSimplex.obj₀Equiv.symm 0, SSet.stdSimplex.obj₀Equiv.symm 0) := by
-    set v := SSet.yonedaEquiv
-      (LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-        cospanConeProductIso.{u}.hom)
-    have hInj : Function.Injective (cospanConeProductIso.{u}.hom.app (op ⦋0⦌)) := by
-      intro x y hxy
-      have := congrArg (cospanConeProductIso.{u}.inv.app (op ⦋0⦌)) hxy
-      have hx := ConcreteCategory.congr_hom
-        (NatTrans.congr_app cospanConeProductIso.{u}.hom_inv_id (op ⦋0⦌)) x
-      have hy := ConcreteCategory.congr_hom
-        (NatTrans.congr_app cospanConeProductIso.{u}.hom_inv_id (op ⦋0⦌)) y
-      exact hx.symm.trans (this.trans hy)
-    have hDisj : ∀ (y : (Λ[2, 2] : SSet.{u}) _⦋0⦌),
-        (LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2]).app
-          (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u}))) ≠
-        (LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2]).app
-          (op ⦋0⦌) y := by
-      intro y heq
-      let π : LeanFormalizations.Quasicategories.simplicialJoin (Δ[0] : SSet.{u}) Λ[2, 2] ⟶
-          (Δ[1] : SSet.{u}) :=
-        LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-          (𝟙 (Δ[0] : SSet.{u}) ×ₘ stdSimplex.isTerminalObj₀.from (Λ[2, 2] : SSet.{u})) ≫
-          (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom
-      have hApp := congrArg (π.app (op ⦋0⦌)) heq
-      have hL : π.app (op ⦋0⦌)
-          ((LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2]).app
-            (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})))) =
-          SSet.stdSimplex.obj₀Equiv.symm 0 := by
-        change (LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-            π).app (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u}))) = _
-        have h1 : LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-            π = stdSimplex.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌) := by
-          dsimp only [π]
-          rw [← Category.assoc, LeanFormalizations.Quasicategories.simplicialJoinInl_naturality,
-            Category.id_comp, LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl]
-        rw [h1]
-        apply stdSimplex.ext; intro i; fin_cases i; rfl
-      have hR : π.app (op ⦋0⦌)
-          ((LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2]).app
-            (op ⦋0⦌) y) =
-          SSet.stdSimplex.obj₀Equiv.symm 1 := by
-        change (LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-            π).app (op ⦋0⦌) y = _
-        have h1 : LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-            π = stdSimplex.isTerminalObj₀.from (Λ[2, 2] : SSet.{u}) ≫
-              stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌) := by
-          dsimp only [π]
-          rw [← Category.assoc, LeanFormalizations.Quasicategories.simplicialJoinInr_naturality,
-            Category.assoc, LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr]
-        rw [h1]
-        change (stdSimplex.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌)).app (op ⦋0⦌)
-            ((stdSimplex.isTerminalObj₀.from (Λ[2, 2] : SSet.{u})).app (op ⦋0⦌) y) = _
-        have hy0 : (stdSimplex.isTerminalObj₀.from (Λ[2, 2] : SSet.{u})).app (op ⦋0⦌) y =
-            SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})) := by
-          apply stdSimplex.ext; intro i; fin_cases i; rfl
-        rw [hy0]
-        apply stdSimplex.ext; intro i; fin_cases i; rfl
-      rw [hL, hR] at hApp
-      exact (by decide : (0 : Fin 2) ≠ 1) (SSet.stdSimplex.obj₀Equiv.symm.injective hApp)
-    have hNeq : ∀ (y : (Λ[2, 2] : SSet.{u}) _⦋0⦌),
-        v ≠ productSquareCospan.{u}.app (op ⦋0⦌) y := by
-      intro y heq
-      apply hDisj y
-      apply hInj
-      have hv : cospanConeProductIso.{u}.hom.app (op ⦋0⦌)
-          ((LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2]).app
-            (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})))) = v := rfl
-      have hy : cospanConeProductIso.{u}.hom.app (op ⦋0⦌)
-          ((LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2]).app
-            (op ⦋0⦌) y) = productSquareCospan.{u}.app (op ⦋0⦌) y :=
-        ConcreteCategory.congr_hom (NatTrans.congr_app productSquareCospan_eq (op ⦋0⦌)) y
-      rw [hv, hy]; exact heq
-    have h01 : v ≠ (SSet.stdSimplex.obj₀Equiv.symm 0, SSet.stdSimplex.obj₀Equiv.symm 1) := by
-      have h := hNeq (SSet.horn₂₂.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0))
-      have hEq : productSquareCospan.{u}.app (op ⦋0⦌)
-          (SSet.horn₂₂.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0)) =
-          (SSet.stdSimplex.obj₀Equiv.symm 0, SSet.stdSimplex.obj₀Equiv.symm 1) := by
-        change (SSet.horn₂₂.ι₀₂ ≫ productSquareCospan.{u}).app (op ⦋0⦌)
-          (SSet.stdSimplex.obj₀Equiv.symm 0) = _
-        rw [productSquareCospan_first]; rfl
-      rwa [← hEq]
-    have h11 : v ≠ (SSet.stdSimplex.obj₀Equiv.symm 1, SSet.stdSimplex.obj₀Equiv.symm 1) := by
-      have h := hNeq (SSet.horn₂₂.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1))
-      have hEq : productSquareCospan.{u}.app (op ⦋0⦌)
-          (SSet.horn₂₂.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1)) =
-          (SSet.stdSimplex.obj₀Equiv.symm 1, SSet.stdSimplex.obj₀Equiv.symm 1) := by
-        change (SSet.horn₂₂.ι₀₂ ≫ productSquareCospan.{u}).app (op ⦋0⦌)
-          (SSet.stdSimplex.obj₀Equiv.symm 1) = _
-        rw [productSquareCospan_first]; rfl
-      rwa [← hEq]
-    have h10 : v ≠ (SSet.stdSimplex.obj₀Equiv.symm 1, SSet.stdSimplex.obj₀Equiv.symm 0) := by
-      have h := hNeq (SSet.horn₂₂.ι₁₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0))
-      have hEq : productSquareCospan.{u}.app (op ⦋0⦌)
-          (SSet.horn₂₂.ι₁₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0)) =
-          (SSet.stdSimplex.obj₀Equiv.symm 1, SSet.stdSimplex.obj₀Equiv.symm 0) := by
-        change (SSet.horn₂₂.ι₁₂ ≫ productSquareCospan.{u}).app (op ⦋0⦌)
-          (SSet.stdSimplex.obj₀Equiv.symm 0) = _
-        rw [productSquareCospan_second]; rfl
-      rwa [← hEq]
-    obtain ⟨a, b⟩ := v
-    have ha : a = SSet.stdSimplex.obj₀Equiv.symm (SSet.stdSimplex.obj₀Equiv a) :=
-      (SSet.stdSimplex.obj₀Equiv.symm_apply_apply a).symm
-    have hb : b = SSet.stdSimplex.obj₀Equiv.symm (SSet.stdSimplex.obj₀Equiv b) :=
-      (SSet.stdSimplex.obj₀Equiv.symm_apply_apply b).symm
-    generalize SSet.stdSimplex.obj₀Equiv a = ia at ha
-    generalize SSet.stdSimplex.obj₀Equiv b = ib at hb
-    fin_cases ia <;> fin_cases ib
-    · exact Prod.ext ha hb
-    · exact (h01 (Prod.ext ha hb)).elim
-    · exact (h10 (Prod.ext ha hb)).elim
-    · exact (h11 (Prod.ext ha hb)).elim
+  rw [cospanConeProductIso_apex]
   apply SSet.yonedaEquiv.injective
-  exact hinl_val.trans (SSet.yonedaEquiv_const (X := (Δ[1] : SSet.{u}) ⊗ Δ[1])
-    (SSet.stdSimplex.obj₀Equiv.symm 0, SSet.stdSimplex.obj₀Equiv.symm 0)).symm
+  apply prodStdSimplex.objEquiv.injective
+  apply DFunLike.ext
+  intro k
+  fin_cases k
+  rfl
 
 private theorem op_simplicialJoinStdIso_10 :
     (SSet.stdSimplex.opIso ⦋2⦌).inv ≫
