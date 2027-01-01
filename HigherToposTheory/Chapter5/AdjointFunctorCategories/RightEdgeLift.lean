@@ -64,12 +64,7 @@ private theorem fullSubcategory_range_of_vertices {X Y : SSet.{u}}
     (B : ObjectProperty Y.HomotopyCategory) (q : X ⟶ Y)
     (h : ∀ x : X _⦋0⦌, B (SSet.HomotopyCategory.mk (q.app _ x))) :
     Subcomplex.range q ≤ fullSubcategory Y B := by
-  rintro d _ ⟨s, rfl⟩ v
-  have he := ConcreteCategory.congr_hom (q.naturality v.op) s
-  change q.app (op ⦋0⦌) (X.map v.op s) = Y.map v.op (q.app d s) at he
-  change B (SSet.HomotopyCategory.mk (Y.map v.op (q.app d s)))
-  rw [← he]
-  exact h _
+  exact HigherToposTheory.range_le_fullSubcategory_of_vertices B q h
 
 private theorem makeRightFamily {C D : SSet.{u}} {f₀ f₁ : C ⟶ D} {g₀ g₁ : D ⟶ C}
     (β : Homotopy g₁ g₀) (h₀ : IsQuasicategoryLeftAdjoint f₀ g₀)
