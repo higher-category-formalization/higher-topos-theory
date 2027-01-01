@@ -117,10 +117,7 @@ private theorem isIso_triangles_of_bijective (η : 𝟭 A ⟶ F ⋙ G) (ε : G �
       have hn : F.map (G.map φ) ≫ ε.app b = ε.app (F.obj a) ≫ φ := ε.naturality φ
       change (F.map (η.app a) ≫ ε.app (F.obj a)) ≫ φ = F.map (η.app a ≫ G.map φ) ≫ ε.app b
       rw [F.map_comp, Category.assoc, Category.assoc, hn]
-    obtain ⟨r, hr⟩ := (hs _).2 (𝟙 _)
-    refine ⟨r, hr, (hs _).1 ?_⟩
-    change s ≫ r ≫ s = s ≫ 𝟙 _
-    rw [← Category.assoc, show s ≫ r = 𝟙 _ from hr, Category.id_comp, Category.comp_id]
+    exact isIso_of_coyoneda_map_bijective s hs
   · intro b
     let s : G.obj b ⟶ G.obj b := η.app (G.obj b) ≫ G.map (ε.app b)
     have hs (a : A) : Function.Bijective fun ψ : a ⟶ G.obj b ↦ ψ ≫ s := by
@@ -129,10 +126,7 @@ private theorem isIso_triangles_of_bijective (η : 𝟭 A ⟶ F ⋙ G) (ε : G �
       have hn : ψ ≫ η.app (G.obj b) = η.app a ≫ G.map (F.map ψ) := η.naturality ψ
       change ψ ≫ η.app (G.obj b) ≫ G.map (ε.app b) = η.app a ≫ G.map (F.map ψ ≫ ε.app b)
       rw [G.map_comp, ← Category.assoc, hn, Category.assoc]
-    obtain ⟨r, hr⟩ := (hs _).2 (𝟙 _)
-    refine ⟨r, (hs _).1 ?_, hr⟩
-    change (s ≫ r) ≫ s = 𝟙 _ ≫ s
-    rw [Category.assoc, show r ≫ s = 𝟙 _ from hr, Category.id_comp, Category.comp_id]
+    exact isIso_of_yoneda_map_bijective s hs
 
 end Ordinary
 
