@@ -141,12 +141,8 @@ theorem toEnrichedFunctor_map_incl (F : MarkedSimplicialPresheafDiagram B) (x y 
       m.map_mem ⟨by simpa only [lift_fst] using he, trivial⟩
     have heq : lift e g ≫ m.hom = (ofEnrichedFunctorPresheaf G).translateSimplex g e := by
       rw [SimplicialPresheaf.translateSimplex_eq]
-      have hswap : lift g e ≫ (β_ (x ⟶[SSet.{u}] y) (G.obj (op y)).obj).hom = lift e g := by
-        apply CartesianMonoidalCategory.hom_ext
-        · rw [Category.assoc, braiding_hom_fst]
-          exact (lift_snd g e).trans (lift_fst e g).symm
-        · rw [Category.assoc, braiding_hom_snd]
-          exact (lift_fst g e).trans (lift_snd e g).symm
+      have hswap : lift g e ≫ (β_ (x ⟶[SSet.{u}] y) (G.obj (op y)).obj).hom = lift e g :=
+        lift_braiding_hom g e
       change lift e g ≫ uncurry (G.map (op y) (op x) ≫ MarkedSSet.sharpMapIncl _ _) =
         lift g e ≫ (β_ (x ⟶[SSet.{u}] y) (G.obj (op y)).obj).hom ≫
           uncurry (G.map (op y) (op x) ≫ MarkedSSet.sharpMapIncl _ _)
@@ -178,27 +174,13 @@ theorem toEnrichedFunctor_map_incl (F : MarkedSimplicialPresheafDiagram B) (x y 
           (MonoidalClosed.pre (component a x.unop).hom).app (G.value y.unop).obj
     rw [toEnrichedFunctor_map_incl, toEnrichedFunctor_map_incl]
     apply uncurry_injective
-    rw [MonoidalClosed.uncurry_natural_right]
-    apply SSet.hom_ext
-    intro d
-    apply ConcreteCategory.hom_ext
-    rintro ⟨v, h⟩
-    have hnat := ConcreteCategory.congr_hom (NatTrans.congr_app
-      (SimplicialPresheaf.Transformation.action_naturality (F := F.diagram.presheaf)
-        (G := G.diagram.presheaf) a.hom y.unop x.unop) d) ⟨h, v⟩
-    rw [component_hom]
-    refine hnat.trans ?_
-    change (G.diagram.presheaf.action y.unop x.unop).app d
-        ⟨h, (SimplicialPresheafDiagram.component a.hom x.unop).app d v⟩ =
-      ((ihom.ev (F.value x.unop).obj).app (G.value y.unop).obj).app d
-        ⟨v, ((MonoidalClosed.pre (component a x.unop).hom).app (G.value y.unop).obj).app d
-          ((G.diagram.presheaf.map x y).app d h)⟩
-    have hpre : (MonoidalClosed.pre (component a x.unop).hom).app (G.value y.unop).obj =
-        curry (((component a x.unop).hom ▷ _) ≫
-          (ihom.ev (G.value x.unop).obj).app (G.value y.unop).obj) := rfl
-    rw [hpre, eval_curry]
-    rw [component_hom]
-    rfl)
+    rw [MonoidalClosed.uncurry_natural_right, MonoidalClosed.uncurry_pre_app]
+    apply (cancel_epi (β_ (y.unop ⟶[SSet.{u}] x.unop) (F.value x.unop).obj).hom).1
+    have hnat := SimplicialPresheaf.Transformation.action_naturality
+      (F := F.diagram.presheaf) (G := G.diagram.presheaf) a.hom y.unop x.unop
+    simp only [SimplicialPresheaf.action, Category.assoc,
+      BraidedCategory.braiding_naturality_right_assoc] at hnat
+    simpa only [component_hom] using hnat)
   map_id F := EnrichedFunctorCategory.ordinaryComponent_ext (fun x ↦ by
     rw [EnrichedFunctorCategory.component_homOfOrdinaryComponents,
       EnrichedFunctorCategory.component_id]
@@ -233,29 +215,15 @@ theorem toEnrichedFunctor_map_incl (F : MarkedSimplicialPresheafDiagram B) (x y 
             MarkedSSet.sharpMap_eHomWhiskerRight_incl] at h
           have hu := congrArg uncurry h
           rw [← Category.assoc (F.toEnrichedFunctor.map _ _), MonoidalClosed.uncurry_natural_right,
-            ← Category.assoc (G.toEnrichedFunctor.map _ _)] at hu
-          apply SSet.hom_ext
-          intro d
-          apply ConcreteCategory.hom_ext
-          rintro ⟨m, v⟩
-          have hd := ConcreteCategory.congr_hom (NatTrans.congr_app hu d) ⟨v, m⟩
-          change ((EnrichedFunctorCategory.component a (op x)).hom.app d
-              (((uncurry (F.toEnrichedFunctor.map (op y) (op x) ≫
-                MarkedSSet.sharpMapIncl _ _))).app d ⟨v, m⟩)) = _
-          refine hd.trans ?_
-          have hpre : (MonoidalClosed.pre (EnrichedFunctorCategory.component a (op y)).hom).app
-              (G.toEnrichedFunctor.obj (op x)).obj =
-            curry (((EnrichedFunctorCategory.component a (op y)).hom ▷ _) ≫
-              (ihom.ev (G.toEnrichedFunctor.obj (op y)).obj).app
-                (G.toEnrichedFunctor.obj (op x)).obj) := rfl
-          change ((ihom.ev (F.toEnrichedFunctor.obj (op y)).obj).app
-              (G.toEnrichedFunctor.obj (op x)).obj).app d
-            ⟨v, ((MonoidalClosed.pre (EnrichedFunctorCategory.component a (op y)).hom).app
-              (G.toEnrichedFunctor.obj (op x)).obj).app d
-              (((G.toEnrichedFunctor.map (op y) (op x) ≫
-                MarkedSSet.sharpMapIncl _ _)).app d m)⟩ = _
-          rw [hpre, eval_curry]
-          rfl)
+            ← Category.assoc (G.toEnrichedFunctor.map _ _), MonoidalClosed.uncurry_pre_app] at hu
+          change ((β_ (x ⟶[SSet.{u}] y) (F.toEnrichedFunctor.obj (op y)).obj).hom ≫
+              uncurry (F.toEnrichedFunctor.map (op y) (op x) ≫ MarkedSSet.sharpMapIncl _ _)) ≫
+                (EnrichedFunctorCategory.component a (op x)).hom =
+            (x ⟶[SSet.{u}] y) ◁ (EnrichedFunctorCategory.component a (op y)).hom ≫
+              (β_ (x ⟶[SSet.{u}] y) (G.toEnrichedFunctor.obj (op y)).obj).hom ≫
+                uncurry (G.toEnrichedFunctor.map (op y) (op x) ≫ MarkedSSet.sharpMapIncl _ _)
+          simpa only [Category.assoc, BraidedCategory.braiding_naturality_right_assoc] using
+            congrArg ((β_ (x ⟶[SSet.{u}] y) (F.toEnrichedFunctor.obj (op y)).obj).hom ≫ ·) hu)
       map_mem := fun x e he ↦ by
         change e ≫ SimplicialPresheaf.Transformation.mapValue
           (SimplicialPresheaf.Transformation.ofAction _ _) x ∈ _
