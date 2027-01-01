@@ -10,6 +10,7 @@ import LeanFormalizations.Quasicategories.FilteredColimitFiniteCotensor
 import LeanFormalizations.Quasicategories.KanHomotopyCategory
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import LeanFormalizations.Quasicategories.SectionSpaceRestriction
+import Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.PreservesLimits
 
 /-!
 # Finite-domain homotopy classes in filtered colimits
@@ -35,48 +36,16 @@ noncomputable section
 def isColimit_simplicialComponents {J : Type v} [Category.{w} J]
     [HasColimitsOfShape J (Type u)] {F : J ⥤ SSet.{u}} {c : Cocone F}
     (hc : IsColimit c) : IsColimit (π₀Functor.mapCocone c) := by
-  let E₀ := (evaluation SimplexCategoryᵒᵖ (Type u)).obj (op ⦋0⦌)
-  let E₁ := (evaluation SimplexCategoryᵒᵖ (Type u)).obj (op ⦋1⦌)
-  let h₀ := isColimitOfPreserves E₀ hc
-  let h₁ := isColimitOfPreserves E₁ hc
-  let over (s : Cocone (F ⋙ π₀Functor)) : Cocone (F ⋙ E₀) :=
-    ⟨s.pt, Functor.whiskerLeft F SSet.toπ₀NatTrans ≫ s.ι⟩
-  have leg (s : Cocone (F ⋙ π₀Functor)) (j : J) (x : (F.obj j) _⦋0⦌) :
-      h₀.desc (over s) ((c.ι.app j).app _ x) = s.ι.app j (π₀.mk x) :=
-    ConcreteCategory.congr_hom (h₀.fac (over s) j) x
-  let desc (s : Cocone (F ⋙ π₀Functor)) : π₀ c.pt → s.pt :=
-    π₀.lift (h₀.desc (over s)) (by
-      intro x y e
-      obtain ⟨j, t, ht⟩ := Types.jointly_surjective_of_isColimit h₁ e.edge
-      change (c.ι.app j).app _ t = e.edge at ht
-      let d := Edge.mk' t
-      have hx : (c.ι.app j).app _ ((F.obj j).δ 1 t) = x := by
-        have he := NatTrans.naturality_apply (c.ι.app j) (SimplexCategory.δ (1 : Fin 2)).op t
-        change (c.ι.app j).app _ ((F.obj j).δ 1 t) =
-          c.pt.δ 1 ((c.ι.app j).app _ t) at he
-        rw [he, ht, e.src_eq]
-      have hy : (c.ι.app j).app _ ((F.obj j).δ 0 t) = y := by
-        have he := NatTrans.naturality_apply (c.ι.app j) (SimplexCategory.δ (0 : Fin 2)).op t
-        change (c.ι.app j).app _ ((F.obj j).δ 0 t) =
-          c.pt.δ 0 ((c.ι.app j).app _ t) at he
-        rw [he, ht, e.tgt_eq]
-      rw [← hx, ← hy, leg, leg]
-      exact congrArg (s.ι.app j) (π₀.sound d))
-  refine ⟨fun s ↦ ↾(desc s), ?_, ?_⟩
-  · intro s j
-    ext a
-    obtain ⟨x, rfl⟩ := π₀.mk_surjective a
-    exact leg s j x
-  · intro s m hm
-    ext a
-    obtain ⟨x, rfl⟩ := π₀.mk_surjective a
-    obtain ⟨j, y, hy⟩ := Types.jointly_surjective_of_isColimit h₀ x
-    change (c.ι.app j).app _ y = x at hy
-    rw [← hy]
-    change m ((π₀Functor.mapCocone c).ι.app j (π₀.mk y)) =
-      h₀.desc (over s) ((c.ι.app j).app _ y)
-    rw [leg, ← ConcreteCategory.congr_hom (hm j) (π₀.mk y)]
-    rfl
+  let P : ObjectProperty (SSet.{u} ⥤ Type u) :=
+    ObjectProperty.preservesColimit F
+  letI : PreservesColimit F π₀Functor :=
+    P.prop_of_isColimit SSet.isColimitCoforkπ₀Functor (by
+      rintro (_ | _)
+      · change PreservesColimit F (SSet.evaluation.obj (op ⦋1⦌))
+        infer_instance
+      · change PreservesColimit F (SSet.evaluation.obj (op ⦋0⦌))
+        infer_instance)
+  exact isColimitOfPreserves π₀Functor hc
 
 /-- The functor of homotopy classes of maps with domain `K`, represented by
 components of its actual simplicial function space. -/
