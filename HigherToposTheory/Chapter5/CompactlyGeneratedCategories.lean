@@ -186,28 +186,16 @@ private theorem zero_to_one_cases (i : ⦋0⦌ ⟶ ⦋1⦌) :
   rw [SimplexCategory.eq_const_of_zero i]
   generalize i.toOrderHom 0 = a
   fin_cases a
-  · left; ext x; fin_cases x; rfl
-  · right; ext x; fin_cases x; rfl
+  · exact Or.inl SimplexCategory.δ_one_eq_const.symm
+  · exact Or.inr SimplexCategory.δ_zero_eq_const.symm
 
 private theorem one_to_one_cases (θ : ⦋1⦌ ⟶ ⦋1⦌) :
     θ = 𝟙 _ ∨ ∃ i : ⦋0⦌ ⟶ ⦋1⦌, θ = SimplexCategory.σ 0 ≫ i := by
-  have hm : θ.toOrderHom 0 ≤ θ.toOrderHom 1 := θ.toOrderHom.monotone (by decide)
-  obtain ⟨a, ha⟩ : ∃ a, θ.toOrderHom 0 = a := ⟨_, rfl⟩
-  obtain ⟨b, hb⟩ : ∃ b, θ.toOrderHom 1 = b := ⟨_, rfl⟩
-  rw [ha, hb] at hm
-  fin_cases a <;> fin_cases b
-  · right
-    refine ⟨SimplexCategory.const _ _ 0, ?_⟩
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext x; fin_cases x
-    exacts [ha, hb]
-  · left
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext x; fin_cases x
-    exacts [ha, hb]
-  · exact absurd hm (by decide)
-  · right
-    refine ⟨SimplexCategory.const _ _ 1, ?_⟩
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext x; fin_cases x
-    exacts [ha, hb]
+  rcases SimplexCategory.eq_of_one_to_one θ with ⟨a, ha⟩ | h
+  · refine Or.inr ⟨SimplexCategory.const _ _ a, ?_⟩
+    rw [ha, SimplexCategory.const_fac_thru_zero,
+      SimplexCategory.eq_const_to_zero (SimplexCategory.σ (0 : Fin 1))]
+  · exact Or.inl h
 
 /-- A vertex of `Cat∞` lies in `catInfinitySubcategory P R` exactly when it satisfies `P`,
 provided identity functors of objects satisfying `P` satisfy `R`. -/
