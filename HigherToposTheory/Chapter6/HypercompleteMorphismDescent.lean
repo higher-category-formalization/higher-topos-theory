@@ -212,34 +212,12 @@ private theorem exists_isCartesianHom {E S : SSet.{u}} [E.Quasicategory] [S.Quas
     (ρ : HomotopyCategory.mk (p.app (op ⦋0⦌) a) ⟶ HomotopyCategory.mk (p.app (op ⦋0⦌) b))
     (h : ρ ≫ (mapHomotopyCategory p).map ψ = (mapHomotopyCategory p).map φ) :
     ∃ χ : HomotopyCategory.mk a ⟶ HomotopyCategory.mk b, IsCartesianHom p χ := by
-  obtain ⟨g, rfl, hg⟩ := hψ
-  obtain ⟨f, rfl, hf⟩ := hφ
-  obtain ⟨r, rfl⟩ := exists_homMk_eq ρ
-  obtain ⟨t⟩ := compStruct_of_homMk_comp_eq
-    (show homMk r ≫ homMk (g.map p) = homMk (f.map p) from h)
-  have hmap {x y : E _⦋0⦌} (e : Edge x y) : SSet.yonedaEquiv.symm (e.map p).edge =
-      SSet.yonedaEquiv.symm e.edge ≫ p := (SSet.yonedaEquiv_symm_comp _ _).symm
-  obtain ⟨σ, h₀, h₁, -⟩ := hg.exists_triangle (SSet.yonedaEquiv.symm f.edge)
-    (by rw [f.δ_zero_yonedaEquiv_symm, g.δ_zero_yonedaEquiv_symm])
-    (SSet.yonedaEquiv.symm t.simplex) (by rw [t.δ_zero_yonedaEquiv_symm, hmap])
-    (by rw [t.δ_one_yonedaEquiv_symm, hmap])
-  have hc : IsCartesianEdge p (stdSimplex.δ 2 ≫ σ) :=
-    (isPCartesianEdge_first_iff_long_of_isPCartesianEdge_last p σ (by rw [h₀]; exact hg)).2
-      (by rw [h₁]; exact hf)
-  let e : Edge a b := Edge.mk (SSet.yonedaEquiv (stdSimplex.δ 2 ≫ σ))
-    (by
-      rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc,
-        show stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) =
-          stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) from
-          (stdSimplex.δ_comp_δ_self (i := (1 : Fin 2))).symm, Category.assoc, h₁,
-        f.δ_one_yonedaEquiv_symm, Equiv.apply_symm_apply])
-    (by
-      rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc,
-        show stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) =
-          stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) from
-          stdSimplex.δ_comp_δ (i := (0 : Fin 2)) (j := (1 : Fin 2)) (by decide), Category.assoc, h₀,
-        g.δ_one_yonedaEquiv_symm, Equiv.apply_symm_apply])
-  exact ⟨homMk e, e, rfl, (Equiv.symm_apply_apply SSet.yonedaEquiv _).symm ▸ hc⟩
+  have hψ' : cartesianMorphisms p ψ := by
+    obtain ⟨g, rfl, hg⟩ := hψ
+    exact (cartesianMorphisms_homMk_iff g).2 hg
+  obtain ⟨χ, hχ, -⟩ := cartesianMorphisms.exists_factorization hψ' φ ρ h
+  have hcomp : IsCartesianHom p (χ ≫ ψ) := hχ.symm ▸ hφ
+  exact ⟨χ, hψ.comp_iff.1 hcomp⟩
 
 /-- Let `k` be a base change of `f'` along `β'`, let `f₀` be a base change of `f` along `q₀`, and
 let `(i, j)` be an equivalence from `f'` to `f`. If `β'` factors through `q₀`, then `k` is a base
