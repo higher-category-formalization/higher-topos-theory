@@ -24,6 +24,7 @@ import HigherToposTheory.Chapter1.OrdinalThickeningEquivalence
 import HigherToposTheory.Chapter4.NerveFunctorInvariance
 import HigherToposTheory.Chapter1.GeometricRealizationUniverse
 import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
+import LeanFormalizations.Quasicategories.CoherentInnerHornRealization
 
 /-!
 # Correspondences between ∞-categories and functors into spaces
@@ -617,24 +618,9 @@ private theorem isGeometricEquivalence_of_isIso {C D : SmallSimplicialCategory.{
   refine ⟨fun x y ↦ ?_, Functor.essSurj_of_surj fun y ↦
     ⟨SimplicialComponents.of (e.inv.obj y),
       congrArg (fun k : D ⟶ D ↦ SimplicialComponents.of (k.obj y)) e.inv_hom_id⟩⟩
-  have hxy : e.inv.obj (F.obj x) = x := congrArg (fun k : C ⟶ C ↦ k.obj x) e.hom_inv_id
-  have hyy : e.inv.obj (F.obj y) = y := congrArg (fun k : C ⟶ C ↦ k.obj y) e.hom_inv_id
-  have hFx : F.obj (e.inv.obj (F.obj x)) = F.obj x := congrArg F.obj hxy
-  have hFy : F.obj (e.inv.obj (F.obj y)) = F.obj y := congrArg F.obj hyy
-  have hiso : IsIso (F.map x y) := by
-    refine ⟨⟨e.inv.map (F.obj x) (F.obj y) ≫
-      eqToHom (congrArg₂ (fun a b : C ↦ (a ⟶[SSet.{u}] b)) hxy hyy), ?_, ?_⟩⟩
-    · rw [← Category.assoc]
-      exact enrichedFunctor_congr_map e.hom_inv_id x y
-    · have hm := enrichedFunctor_congr_map e.inv_hom_id (F.obj x) (F.obj y)
-      have hnat_gen : ∀ {a₁ a₂ b₁ b₂ : C} (ha : a₁ = a₂) (hb : b₁ = b₂),
-          eqToHom (congrArg₂ (fun a b : C ↦ (a ⟶[SSet.{u}] b)) ha hb) ≫ F.map a₂ b₂ =
-            F.map a₁ b₁ ≫
-              eqToHom (congrArg₂ (fun a b : D ↦ (a ⟶[SSet.{u}] b))
-                (congrArg F.obj ha) (congrArg F.obj hb)) := by
-        rintro a _ b _ rfl rfl; simp
-      rw [Category.assoc, hnat_gen hxy hyy, ← Category.assoc]
-      exact hm
+  have hiso := CoherentWeight.isIso_homMap_iso e (x := x) (y := y) rfl rfl
+  rw [show RightMappingComparison.homMap e.hom (a := x) (b := y) rfl rfl =
+    F.map x y from Category.comp_id _] at hiso
   exact simplicialGeometricWeakEquivalences.of_isIso (F.map x y)
 
 private theorem isGeometricEquivalence_comp {C D E : SmallSimplicialCategory.{u}}
