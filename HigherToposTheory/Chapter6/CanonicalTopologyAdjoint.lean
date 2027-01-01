@@ -193,42 +193,13 @@ private theorem CorrespondsToSieve.exists_comp_eq {c : C _⦋0⦌} {U : (preshea
     (h : CorrespondsToSieve R (SSet.yonedaEquiv.symm w.edge)) {y : C _⦋0⦌} (g : C.Edge y c)
     (hg : ((sieveEquivObjectSieve c).symm R).arrows (homMk g)) :
     ∃ k, k ≫ homMk w = homMk (yonedaEdge g) := by
-  let v := overcategoryVertex g
-  have hv := overVertexEdgeStruct_overcategoryVertex g
-  have hR : R.obj (HomotopyCategory.mk v) := by
-    rw [← (sieveEquivObjectSieve c).apply_symm_apply R, sieveEquivObjectSieve_apply_obj,
-      overHomotopyFunctor_obj_mk]
-    exact arrows_of_edge_eq hv.symm hg
-  have hv' : SSet.yonedaEquiv.symm (yonedaEdge (overVertexEdgeStruct c v)).edge =
-      yonedaArrow (overVertexEdge c v) := by
-    apply SSet.yonedaEquiv.injective
-    rw [Equiv.apply_symm_apply]
-    rfl
-  obtain ⟨σ, h₀, h₁⟩ := (h.2 v).1 hR
-  rw [← hv'] at h₁
-  refine exists_comp_eq_of_edge_eq hv ?_
-  have hs : edgeVertex (stdSimplex.δ (2 : Fin 3) ≫ σ) 0 =
-      edgeVertex (stdSimplex.δ (1 : Fin 3) ≫ σ) 0 := by
-    refine congrArg (σ.app (op ⦋0⦌)) (SSet.stdSimplex.objEquiv.injective ?_)
-    ext i
-    fin_cases i
-    rfl
-  have ht : edgeVertex (stdSimplex.δ (2 : Fin 3) ≫ σ) 1 =
-      edgeVertex (stdSimplex.δ (0 : Fin 3) ≫ σ) 0 := by
-    refine congrArg (σ.app (op ⦋0⦌)) (SSet.stdSimplex.objEquiv.injective ?_)
-    ext i
-    fin_cases i
-    rfl
-  let k : (presheaves C).Edge (printedYonedaVertex _) U :=
-    (edgeOfMap (stdSimplex.δ (2 : Fin 3) ≫ σ)).ofEq
-      (hs.trans (by rw [h₁, ← edge_δ_one, Equiv.apply_symm_apply, Edge.src_eq]))
-      (ht.trans (by rw [h₀, ← edge_δ_one, Equiv.apply_symm_apply, Edge.src_eq]))
-  refine ⟨homMk k, HomotopyCategory.homMk_comp_homMk
-    (Edge.CompStruct.mk (SSet.yonedaEquiv σ) ?_ ?_ ?_)⟩
-  · rw [← stdSimplex.yonedaEquiv_δ_comp]
-    rfl
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, h₀, Equiv.apply_symm_apply]
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, h₁, Equiv.apply_symm_apply]
+  have h' := correspondsToSieve_factorizationSieve w
+  have hR : R = sieveEquivObjectSieve c (factorizationSieve w) :=
+    InfinitySieve.ext fun x ↦ by
+      obtain ⟨v, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective x
+      exact (h.2 v).trans ((h'.2 v).symm)
+  rw [hR, (sieveEquivObjectSieve c).symm_apply_apply] at hg
+  exact (factorizationSieve_homMk_iff w g).1 hg
 
 private theorem isIso_map_of_ofEq {A D : SSet.{u}} {x y x' y' : A _⦋0⦌} {e : A.Edge x y}
     (hx : x = x') (hy : y = y') {F : A ⟶ D} (h : IsIso (homMk ((e.ofEq hx hy).map F))) :
