@@ -7,6 +7,7 @@ public import LeanFormalizations.Quasicategories.CovariantMappingSimplexInitialC
 public import LeanFormalizations.Quasicategories.CovariantMappingSimplexMarkedEdgeCoordinates
 
 import HigherToposTheory.Chapter4.NecklaceHomCategory
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import HigherToposTheory.Chapter3.CoherentRealizationCobaseChange
 import all HigherToposTheory.Chapter5.CoherentCollageCylinder
 import all LeanFormalizations.Quasicategories.SimplicialEnrichedCollage
@@ -775,16 +776,8 @@ theorem markedInitialEdge_weakEquivalence_iff_diagramMap
 
 private theorem surjective_vertices_of_rlp_monomorphisms {X Y : SSet.{u}} (p : X ⟶ Y)
     (h : (MorphismProperty.monomorphisms SSet.{u}).rlp p) :
-    Function.Surjective (p.app (op ⦋0⦌)) := by
-  intro y
-  let b := SSet.yonedaEquiv.symm y
-  let sq : CommSq (initial.to X) (initial.to (Δ[0] : SSet.{u})) p b :=
-    ⟨initialIsInitial.hom_ext _ _⟩
-  have hp : HasLiftingProperty (initial.to (Δ[0] : SSet.{u})) p :=
-    h _ (inferInstanceAs (Mono (initial.to (Δ[0] : SSet.{u}))))
-  obtain ⟨l⟩ := (hp.sq_hasLift sq).exists_lift
-  refine ⟨SSet.yonedaEquiv l.l, ?_⟩
-  rw [← SSet.yonedaEquiv_comp, l.fac_right, Equiv.apply_symm_apply]
+    Function.Surjective (p.app (op ⦋0⦌)) :=
+  surjective_app_of_rlp_monomorphisms h (op ⦋0⦌)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem surjective_tailDiagramMap_vertices {A B : Fin (n + 2) ⥤ SSet.{u}} (η : B ⟶ A)
