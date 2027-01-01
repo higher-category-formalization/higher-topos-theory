@@ -18,6 +18,7 @@ import HigherToposTheory.Chapter1.FullSubcategory
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.SimplicialSquareGluing
+import Mathlib.AlgebraicTopology.SimplicialSet.Nonempty
 
 /-!
 # n-categories
@@ -172,17 +173,7 @@ theorem nonempty_isInitial_iff_isEmpty : Nonempty (IsInitial C) ↔ IsEmpty (C _
     simp only [boundary_zero] at this
     exact this
   · intro h
-    refine ⟨IsInitial.ofUniqueHom (fun Y ↦ ⟨fun ⟨m⟩ ↦ TypeCat.ofHom fun x ↦ ?_, ?_⟩) ?_⟩
-    · induction m using SimplexCategory.rec with | _ m => ?_
-      exact (isEmpty_obj_of_isEmpty_zero h m).elim x
-    · rintro ⟨m⟩ ⟨m'⟩ f
-      ext x
-      induction m using SimplexCategory.rec with | _ m => ?_
-      exact (isEmpty_obj_of_isEmpty_zero h m).elim x
-    · intro Y f
-      ext ⟨m⟩ x
-      induction m using SimplexCategory.rec with | _ m => ?_
-      exact (isEmpty_obj_of_isEmpty_zero h m).elim x
+    exact ⟨SSet.isInitialOfNotNonempty (X := C) (fun ⟨x⟩ ↦ h.false x)⟩
 
 /-- A simplicial set without vertices is an `n`-category for every `n ≥ -1`. -/
 theorem isNCategory_of_isEmpty (h : IsEmpty (C _⦋0⦌)) (hn : -1 ≤ n) : IsNCategory n C where
