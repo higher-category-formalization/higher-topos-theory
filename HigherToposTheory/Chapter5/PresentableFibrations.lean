@@ -385,17 +385,10 @@ private theorem isCocartesianFibration_of_associatedLeft_of_essSurj {C D : SSet.
           ← Category.assoc, SSet.horn.ι_ι,
           ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)) (stdSimplex.obj₀Equiv.symm 0),
           ← stdSimplex.δ_one_eq_const]
-        change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
-        rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp]
-        exact congrArg stdSimplex.map (by decide)
+        exact stdSimplex_δ_two_comp_σ_zero.symm
       · rw [← Category.assoc, SSet.horn₂₁.isPushout.inr_desc, hvOver,
           ← Category.assoc, SSet.horn.ι_ι]
-        change 𝟙 (Δ[1] : SSet.{v}) =
-          stdSimplex.map (SimplexCategory.δ (0 : Fin 3)) ≫ stdSimplex.map (SimplexCategory.σ (0 : Fin 2))
-        rw [← CategoryTheory.Functor.map_comp]
-        have hcomp : SimplexCategory.δ (0 : Fin 3) ≫ SimplexCategory.σ (0 : Fin 2) = 𝟙 ⦋1⦌ := by
-          apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext k; fin_cases k <;> decide
-        rw [hcomp, CategoryTheory.Functor.map_id]
+        exact (stdSimplex.δ_comp_σ_self (i := (0 : Fin 2))).symm
     have hLift := SSet.mem_innerFibrations M.projection _
       (SSet.horn_ι_mem_innerHornInclusions (by decide : (0 : Fin 3) < 1)
         (by decide : (1 : Fin 3) < Fin.last 2))
@@ -411,17 +404,10 @@ private theorem isCocartesianFibration_of_associatedLeft_of_essSurj {C D : SSet.
     · rw [← Category.assoc]
       have hδ : stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) =
           stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) := by
-        change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
-        rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp]
-        exact congrArg stdSimplex.map (by decide)
+        exact stdSimplex.δ_comp_δ_self (i := (1 : Fin 2))
       rw [hδ, Category.assoc, hσ₂, huSrc]
     · rw [Category.assoc, l.fac_right]
-      change stdSimplex.map (SimplexCategory.δ (1 : Fin 3)) ≫
-          stdSimplex.map (SimplexCategory.σ (0 : Fin 2)) = 𝟙 (Δ[1] : SSet.{v})
-      rw [← CategoryTheory.Functor.map_comp]
-      have hcomp : SimplexCategory.δ (1 : Fin 3) ≫ SimplexCategory.σ (0 : Fin 2) = 𝟙 ⦋1⦌ := by
-        apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext k; fin_cases k <;> decide
-      rw [hcomp, CategoryTheory.Functor.map_id]
+      exact stdSimplex.δ_comp_σ_succ (i := (0 : Fin 2))
     · exact (isCocartesianEdge_iff_shared _ _).2
         ((LeanFormalizations.Quasicategories.isCocartesianEdge_last_iff_long_of_isCocartesianEdge_first
           M.projection σ ((isCocartesianEdge_iff_shared _ _).1 (hσ₂.symm ▸ huCocart))).1
