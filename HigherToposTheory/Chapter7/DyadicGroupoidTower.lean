@@ -309,12 +309,8 @@ theorem not_hom : IsEmpty (trivialPoint ⟶ alternatingPoint) := by
     have hn : (b (m + 1)).natAbs ≠ 0 := by simpa using h0
     change _ < 4 * _
     omega
-  have descent (m : ℕ) : m + (b m).natAbs ≤ (b 0).natAbs := by
-    induction m with
-    | zero => simp
-    | succ m ih => have := hh m; omega
-  have := descent ((b 0).natAbs + 1)
-  omega
+  exact (wellFounded_iff_isEmpty_descending_chain.mp Nat.lt_wfRel.wf).false
+    ⟨fun m ↦ (b m).natAbs, hh⟩
 
 /-- `trivialPoint` and `alternatingPoint` are not isomorphic in `Lim`. -/
 theorem not_iso : ¬ Nonempty (trivialPoint ≅ alternatingPoint) :=
