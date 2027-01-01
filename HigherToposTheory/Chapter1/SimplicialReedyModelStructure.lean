@@ -1277,33 +1277,18 @@ private def relativeMatchingMap_op_arrowIso {X Y : SimplexCategoryᵒᵖ ⥤ A} 
         (pullback.fst (simplexOpReedy.matchingMap Y j) (matchingLimitMap g j)).op
         (pullback.snd (simplexOpReedy.matchingMap Y j) (matchingLimitMap g j)).op :=
       (IsPullback.of_hasPullback (simplexOpReedy.matchingMap Y j) (matchingLimitMap g j)).op.flip
-    let c : PushoutCocone (latchingMap Y.op simplexOpReedy.op (op j))
-        (rightSieveColimitMap (NatTrans.op g) (simplexOpReedy.op.latchingObjects (op j))) :=
-      PushoutCocone.mk (pullback.fst _ _).op (eX.hom.op ≫ (pullback.snd _ _).op) (by
-        apply Quiver.Hom.unop_inj
-        simp only [unop_comp, Quiver.Hom.unop_op, ← hMapY, Category.assoc]
-        rw [← hNat]
-        exact pullback.condition_assoc _)
-    have hc : IsColimit c := by
-      refine PushoutCocone.IsColimit.mk _
-        (fun s ↦ sq.desc s.inl (eX.inv.op ≫ s.inr) (by
-          apply Quiver.Hom.unop_inj
-          simp only [unop_comp, Quiver.Hom.unop_op]
-          apply (cancel_mono eY.hom).1
-          rw [Category.assoc, hMapY, Category.assoc, Category.assoc, hNat,
-            ← Category.assoc eX.inv, Iso.inv_hom_id, Category.id_comp]
-          exact congrArg Quiver.Hom.unop s.condition))
-        (fun s ↦ sq.inl_desc _ _ _)
-        (fun s ↦ by
-          rw [Category.assoc, sq.inr_desc, ← Category.assoc, ← op_comp, Iso.inv_hom_id,
-            op_id, Category.id_comp])
-        (fun s m h₁ h₂ ↦ sq.hom_ext (h₁.trans (sq.inl_desc _ _ _).symm) (by
-          rw [sq.inr_desc]
-          apply (cancel_epi eX.hom.op).1
-          rw [← Category.assoc eX.hom.op eX.inv.op, ← op_comp, Iso.inv_hom_id, op_id,
-            Category.id_comp, ← Category.assoc]
-          exact h₂))
-    exact (colimit.isoColimitCocone ⟨c, hc⟩).symm
+    have hsq : IsPushout (latchingMap Y.op simplexOpReedy.op (op j))
+        (rightSieveColimitMap (NatTrans.op g) (simplexOpReedy.op.latchingObjects (op j)))
+        (pullback.fst _ _).op (eX.hom.op ≫ (pullback.snd _ _).op) := by
+      refine sq.of_iso' eY.op (Iso.refl _) eX.op (Iso.refl _) ?_ ?_ ?_ ?_
+      · apply Quiver.Hom.unop_inj
+        simpa only [Iso.op_hom, Iso.refl_hom, unop_comp, Quiver.Hom.unop_op,
+          unop_id, Category.id_comp] using hMapY
+      · apply Quiver.Hom.unop_inj
+        simpa only [Iso.op_hom, unop_comp, Quiver.Hom.unop_op] using hNat
+      · simp
+      · simp
+    exact hsq.isoPushout
   refine Arrow.isoMk pbIso (Iso.refl _) ?_
   dsimp only [Arrow.mk_hom, Iso.refl_hom]
   rw [Category.comp_id, ← Iso.eq_inv_comp]
