@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter5.SmallFilteredSubposetsOfSpaces
 public import HigherToposTheory.Chapter6.ZeroToposClassification
 
+import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
 import HigherToposTheory.Chapter4.SmallSubcomplexIndex
 import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
 import HigherToposTheory.Chapter5.FilteredCofinalPoset.StageCompatibleMap
@@ -238,16 +239,10 @@ private theorem isEquivalenceEdge_equivalenceTestEdge_congr [X.Quasicategory] {x
     (h : Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk y)) :
     IsEquivalenceEdge (equivalenceTestEdge t x) ↔ IsEquivalenceEdge (equivalenceTestEdge t y) := by
   let L := SSet.uliftFunctor.{u + 2, u + 1}
-  have hL : (L.obj X).Quasicategory := (quasicategory_ulift_iff X).2 inferInstance
   obtain ⟨i⟩ := h
-  obtain ⟨f, hf⟩ := exists_edge_of_homotopyCategory_hom i.hom
-  have h₁ : AreHomotopic (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X) (SSet.const y) := by
-    have h := (areHomotopic_const_of_isIso f
-      (show IsIso (homMk f) from hf ▸ Iso.isIso_hom i)).comp_left (stdSimplex.δ (0 : Fin 2))
-    rwa [SSet.comp_const, stdSimplex.δ_comp_yonedaEquiv_symm, f.tgt_eq,
-      SSet.yonedaEquiv_symm_zero] at h
-  obtain ⟨j⟩ := (areHomotopic_uliftFunctor_map.{u + 1, u + 2} h₁).nonempty_iso_app
-    (ULift.up (stdSimplex.obj₀Equiv.symm 0))
+  let j : HomotopyCategory.mk (X := L.obj X) (ULift.up x) ≅
+      HomotopyCategory.mk (X := L.obj X) (ULift.up y) :=
+    (homotopyCategoryULiftUp.{u + 2} X).mapIso i
   let G : L.obj X ⟶ (ihom (Δ[1] : SSet.{u + 2})).obj spaces.{u + 1} := curry ((β_ _ _).hom ≫ t)
   have hG (z : X _⦋0⦌) : (functorSimplicialSetVertexEquiv _ _).symm (equivalenceTestEdge t z) =
       G.app (op ⦋0⦌) (ULift.up z) := by
@@ -258,11 +253,8 @@ private theorem isEquivalenceEdge_equivalenceTestEdge_congr [X.Quasicategory] {x
       congr 1
     rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv, ← h]
     exact arrowVertex_edgeOfArrowVertex _
-  have hc (z : X _⦋0⦌) : (L.map (SSet.const z : (Δ[0] : SSet.{u + 1}) ⟶ X)).app (op ⦋0⦌)
-      (ULift.up (stdSimplex.obj₀Equiv.symm 0)) = ULift.up z :=
-    congrArg ULift.up (const_app_zero z _)
   refine isEquivalenceEdge_iff_of_areHomotopic ?_
-  rw [AreHomotopic, hG, hG, ← hc x, ← hc y]
+  rw [AreHomotopic, hG, hG]
   exact ⟨(mapHomotopyCategory G).mapIso j⟩
 
 /-- A continuous test at the colimit of a filtered diagram is computed by the diagram. -/
