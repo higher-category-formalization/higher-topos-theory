@@ -110,14 +110,12 @@ an invertible first projection. -/
 theorem isIso_pullback_fst_of_factor {Y E D : MarkedSSet.{u}} (b : Y ⟶ D) (b' : Y ⟶ E)
     (d : E ⟶ D) [Mono d] (hb : b' ≫ d = b) : IsIso (pullback.fst b d) := by
   subst hb
-  let s : IsPullback (𝟙 Y) b' (b' ≫ d) d := by
-    refine ⟨⟨by simp⟩, ⟨PullbackCone.IsLimit.mk _ (fun s ↦ s.fst) (fun s ↦ by simp)
-      (fun s ↦ by rw [← cancel_mono d]; simpa using s.condition)
-      (fun s m h₁ _ ↦ by simpa using h₁)⟩⟩
-  have h : s.isoPullback.hom ≫ pullback.fst (b' ≫ d) d = 𝟙 Y := s.isoPullback_hom_fst
-  exact ⟨s.isoPullback.hom, by
-    rw [← cancel_mono (pullback.fst (b' ≫ d) d), Category.assoc, h, Category.comp_id,
-      Category.id_comp], h⟩
+  have s : IsPullback (𝟙 Y) b' (b' ≫ d) d :=
+    IsPullback.of_horiz_isIso_mono ⟨by simp⟩
+  have h : IsIso (s.isoPullback.hom ≫ pullback.fst (b' ≫ d) d) := by
+    rw [s.isoPullback_hom_fst]
+    infer_instance
+  exact IsIso.of_isIso_comp_left s.isoPullback.hom _
 
 /-- Pullback along a monomorphism `d` sends a map whose test base factors
 through `d` to an arrow isomorphic to itself. -/
@@ -150,22 +148,15 @@ theorem isIso_baseChangeTotal_of_factor {A B E D : MarkedSSet.{u}} (f : A ⟶ B)
   have : Mono f := (forget.{u}).mono_of_mono_map (by change Mono f.hom; infer_instance)
   let k : pullback (f ≫ b) d ⟶ pullback b d :=
     (baseChangeTotal d).map (Over.homMk f : Over.mk (f ≫ b) ⟶ Over.mk b)
-  have hk₁ : k ≫ pullback.fst b d = pullback.fst (f ≫ b) d ≫ f := pullback.lift_fst _ _ _
-  have hk₂ : k ≫ pullback.snd b d = pullback.snd (f ≫ b) d := pullback.lift_snd _ _ _
-  let inv : pullback b d ⟶ pullback (f ≫ b) d :=
-    pullback.lift φ (pullback.snd b d) (by rw [reassoc_of% hφ, pullback.condition])
-  have e₁ : inv ≫ pullback.fst (f ≫ b) d = φ := pullback.lift_fst _ _ _
-  have e₂ : inv ≫ pullback.snd (f ≫ b) d = pullback.snd b d := pullback.lift_snd _ _ _
-  have : IsIso k := by
-    refine ⟨inv, ?_, ?_⟩
-    · apply pullback.hom_ext
-      · rw [← cancel_mono f, Category.assoc, Category.assoc, reassoc_of% e₁, hφ, hk₁,
-          Category.id_comp]
-      · rw [Category.assoc, e₂, hk₂, Category.id_comp]
-    · apply pullback.hom_ext
-      · rw [Category.assoc, hk₁, reassoc_of% e₁, hφ, Category.id_comp]
-      · rw [Category.assoc, hk₂, e₂, Category.id_comp]
-  exact this
+  -- The actual base-change map is the pullback of the original monomorphism.
+  let sq := (isPullback_baseChangeTotal d f b).flip
+  let : IsIso (pullback.fst (pullback.fst b d) f) :=
+    isIso_pullback_fst_of_factor _ φ f hφ
+  have hk : sq.isoPullback.hom ≫ pullback.fst (pullback.fst b d) f = k :=
+    sq.isoPullback_hom_fst
+  change IsIso k
+  rw [← hk]
+  infer_instance
 
 end MarkedSSet
 
