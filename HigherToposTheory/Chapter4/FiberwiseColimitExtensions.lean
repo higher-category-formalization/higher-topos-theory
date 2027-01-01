@@ -180,18 +180,7 @@ theorem isFiberwiseColimitExtension_iff {p : K ⟶ Y} (hY : IsCartesianFibration
   let : (fatUndercategory (vertexDiagram p s)).Quasicategory :=
     quasicategory_fatUndercategory _
   rw [SimplicialMap.isHInitial_iff_isInitial, isFiberInitial_iff _ (s := s)]
-  · constructor
-    · intro h
-      have h' := LeanFormalizations.Quasicategories.IsFinal.map_iso h (SSet.opFunctor.mapIso e.symm)
-      change LeanFormalizations.Quasicategories.IsInitial _
-        (e.inv.app (op ⦋0⦌) (e.hom.app (op ⦋0⦌) a₀)) at h'
-      have he : e.inv.app (op ⦋0⦌) (e.hom.app (op ⦋0⦌) a₀) = a₀ := by
-        change (e.hom ≫ e.inv).app (op ⦋0⦌) a₀ = a₀
-        rw [e.hom_inv_id]
-        rfl
-      exact he ▸ h'
-    · intro h
-      exact LeanFormalizations.Quasicategories.IsFinal.map_iso h (SSet.opFunctor.mapIso e)
+  · exact (isInitial_iff_of_iso e a₀).symm
 
 /-- The simplicial set of fiberwise colimit extensions over the fixed base. -/
 abbrev fiberwiseColimitExtensionSpace (p : K ⟶ Y) : SSet.{u} :=
@@ -204,12 +193,9 @@ private def fiberInitialInclusion (p : K ⟶ Y) :
 private theorem range_le_fiberInitial {p : K ⟶ Y} (a : Z ⟶ obj p)
     (h : ∀ z : Z.left _⦋0⦌, IsFiberInitial (obj p).hom (a.left.app (op ⦋0⦌) z)) :
     Subcomplex.range a.left ≤ fiberInitialSubcomplex (obj p).hom := by
-  rintro d _ ⟨z, rfl⟩ v
-  change IsFiberInitial (obj p).hom ((obj p).left.map v.op (a.left.app d z))
-  have hn := ConcreteCategory.congr_hom (a.left.naturality v.op) z
-  change a.left.app (op ⦋0⦌) (Z.left.map v.op z) =
-    (obj p).left.map v.op (a.left.app d z) at hn
-  exact hn ▸ h _
+  exact range_le_fullSubcategory_of_vertices
+    (fun x ↦ IsFiberInitial (obj p).hom (SSet.HomotopyCategory.objEquiv x))
+    a.left h
 
 private def fiberInitialLift {p : K ⟶ Y} (a : Z ⟶ obj p)
     (h : ∀ z : Z.left _⦋0⦌, IsFiberInitial (obj p).hom (a.left.app (op ⦋0⦌) z)) :
