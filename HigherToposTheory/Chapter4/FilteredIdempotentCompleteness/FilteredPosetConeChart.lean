@@ -59,25 +59,15 @@ private def properPosetIso : P ≃o {p : WithTop P // p ≠ ⊤} where
   right_inv _p := Subtype.ext (WithTop.coe_untop _ _)
   map_rel_iff' := WithTop.coe_le_coe
 
-private def properPosetNerveIso : nerve P ≅ nerve {p : WithTop P // p ≠ ⊤} where
-  hom := nerveMap (properPosetIso P).monotone.functor
-  inv := nerveMap (properPosetIso P).symm.monotone.functor
-  hom_inv_id := by
-    apply NatTrans.ext
-    funext n
-    apply ConcreteCategory.hom_ext
-    intro f
-    apply nerve.ext_of_isThin
-    funext k
-    exact (properPosetIso P).symm_apply_apply _
-  inv_hom_id := by
-    apply NatTrans.ext
-    funext n
-    apply ConcreteCategory.hom_ext
-    intro f
-    apply nerve.ext_of_isThin
-    funext k
-    exact (properPosetIso P).apply_symm_apply _
+private def properPosetNerveIso : nerve P ≅ nerve {p : WithTop P // p ≠ ⊤} := by
+  let e := properPosetIso P
+  let i := nerveFunctor.mapIso (Cat.isoOfEquiv (C := Cat.of P)
+    (D := Cat.of {p : WithTop P // p ≠ ⊤}) e.equivalence e.symm_apply_apply e.apply_symm_apply)
+  exact
+    { hom := nerveMap (properPosetIso P).monotone.functor
+      inv := nerveMap (properPosetIso P).symm.monotone.functor
+      hom_inv_id := i.hom_inv_id
+      inv_hom_id := i.inv_hom_id }
 
 /-- Identify the original one-tip cone with the nerve of the poset with
 one new top element. -/
