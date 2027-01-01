@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 public import HigherToposTheory.Chapter5.LocalizationLeftAdjoints
 public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 
+import HigherToposTheory.Chapter5.FactorizationSystemUniverseLift
 import all HigherToposTheory.Chapter5.FactorizationSystems
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter5.Localizations
@@ -276,41 +277,13 @@ private theorem twoOfThree_representedEdge [C.Quasicategory] (z : C _⦋0⦌)
     (IsEquivalenceEdge (representedEdge z (stdSimplex.δ 0 ≫ σ)) →
       IsEquivalenceEdge (representedEdge z (stdSimplex.δ 1 ≫ σ)) →
       IsEquivalenceEdge (representedEdge z (stdSimplex.δ 2 ≫ σ))) := by
-  have hv (i : Fin 3) (j : Fin 2) :
-      (Δ[2] : SSet.{u}).δ j (SSet.yonedaEquiv (stdSimplex.δ i)) =
-        stdSimplex.obj₀Equiv.symm ((SimplexCategory.δ i).toOrderHom j.rev) := by
-    rw [← SSet.stdSimplex.yonedaEquiv_δ_comp]
-    fin_cases i <;> fin_cases j <;> apply stdSimplex.ext <;>
-      intro k <;> fin_cases k <;> rfl
-  let e₀₁ : (Δ[2] : SSet.{u}).Edge (stdSimplex.obj₀Equiv.symm 0) (stdSimplex.obj₀Equiv.symm 1) :=
-    SSet.Edge.mk (SSet.yonedaEquiv (stdSimplex.δ 2)) (hv 2 1) (hv 2 0)
-  let e₁₂ : (Δ[2] : SSet.{u}).Edge (stdSimplex.obj₀Equiv.symm 1) (stdSimplex.obj₀Equiv.symm 2) :=
-    SSet.Edge.mk (SSet.yonedaEquiv (stdSimplex.δ 0)) (hv 0 1) (hv 0 0)
-  let e₀₂ : (Δ[2] : SSet.{u}).Edge (stdSimplex.obj₀Equiv.symm 0) (stdSimplex.obj₀Equiv.symm 2) :=
-    SSet.Edge.mk (SSet.yonedaEquiv (stdSimplex.δ 1)) (hv 1 1) (hv 1 0)
-  have hδ (i : Fin 3) :
-      (Δ[2] : SSet.{u}).δ i (SSet.yonedaEquiv (𝟙 _)) = SSet.yonedaEquiv (stdSimplex.δ i) := by
-    rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, Category.comp_id]
-  let α : SSet.Edge.CompStruct e₀₁ e₁₂ e₀₂ :=
-    SSet.Edge.CompStruct.mk (SSet.yonedaEquiv (𝟙 (Δ[2] : SSet.{u}))) (hδ 2) (hδ 0) (hδ 1)
-  have hEdge (i : Fin 3) {x y : (Δ[2] : SSet.{u}) _⦋0⦌} (e : (Δ[2] : SSet.{u}).Edge x y)
-      (he : e.edge = SSet.yonedaEquiv (stdSimplex.δ i)) :
-      IsEquivalenceEdge (representedEdge z (stdSimplex.δ i ≫ σ)) ↔
-        IsIso (preHom (eEdge (e.map σ)) (eVertex C z)) := by
-    rw [isEquivalenceEdge_representedEdge_iff_eEdge]
-    refine isIso_eHomWhiskerRight_edge_iff (edgeOfSimplicialMap (stdSimplex.δ i ≫ σ)) (e.map σ) ?_ z
-    change SSet.yonedaEquiv (stdSimplex.δ i ≫ σ) = σ.app (op ⦋1⦌) e.edge
-    rw [he, SSet.yonedaEquiv_comp]
-  rw [hEdge 2 e₀₁ rfl, hEdge 0 e₁₂ rfl, hEdge 1 e₀₂ rfl]
-  have hcomp : preHom (eEdge (e₀₂.map σ)) (eVertex C z) =
-      preHom (eEdge (e₁₂.map σ)) (eVertex C z) ≫ preHom (eEdge (e₀₁.map σ)) (eVertex C z) := by
-    rw [← eEdge_comp (α.map σ), eHomWhiskerRight_comp]
-  rw [hcomp]
-  exact ⟨fun _ _ ↦ inferInstance,
-    fun _ _ ↦ IsIso.of_isIso_comp_right (preHom (eEdge (e₁₂.map σ)) (eVertex C z))
-      (preHom (eEdge (e₀₁.map σ)) (eVertex C z)),
-    fun _ _ ↦ IsIso.of_isIso_comp_left (preHom (eEdge (e₁₂.map σ)) (eVertex C z))
-      (preHom (eEdge (e₀₁.map σ)) (eVertex C z))⟩
+  have ht := LocalEquivalences.equivalentFaces
+    (uliftStdMapEquiv.{u, u + 1} ⦋2⦌ _ ((stdSimplex.opIso ⦋2⦌).inv ≫ opFunctor.map σ) ≫
+      representedBy z)
+  rw [LocalEquivalences.representedTriangle_face z σ 0, LocalEquivalences.representedTriangle_face z σ 1,
+    LocalEquivalences.representedTriangle_face z σ 2] at ht
+  exact ⟨fun h₂ h₀ ↦ ht.1 h₀ h₂, fun h₂ h₁ ↦ ht.2.2 h₂ h₁,
+    fun h₀ h₁ ↦ ht.2.1 h₀ h₁⟩
 
 /-- **2-out-of-3** for `S`-equivalences on any 2-simplex of `C` (with no colimit assumptions). -/
 theorem isSEquivalence_twoOfThree [C.Quasicategory]
