@@ -9,6 +9,7 @@ public import LeanFormalizations.Quasicategories.SimplicialPullbackComparisonGlu
 import HigherToposTheory.Chapter3.CovariantMappingSimplexApproximation
 import HigherToposTheory.Chapter3.CovariantMappingSimplexComparisons
 import HigherToposTheory.Chapter2.CartesianOvercategories
+import HigherToposTheory.Chapter4.RelativeJoyalLiftTransfer
 import HigherToposTheory.Chapter4.CartesianPrismExtension
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrationsArbitraryBase
 import LeanFormalizations.Quasicategories.CategoricalGluing
@@ -61,35 +62,12 @@ private theorem exists_lift_of_categoricalComparison
     (h₂ : lift ≫ q = b ≫ g)
     (hq : categoricalFibrations q) :
     ∃ l : B ⟶ X, i ≫ l = f ∧ l ≫ q = g := by
-  let m := pushout.desc i b w
-  let F := pushout.desc f lift h₁.symm
-  let d := factorizationData (monomorphisms SSet.{u}) (monomorphisms SSet.{u}).rlp m
-  have hm : categoricalEquivalences m := by
-    have he := categoricalEquivalences_of_isPushout_of_mono
-      (IsPushout.of_hasPushout a i') ha
-    apply categoricalEquivalences.of_precomp (pushout.inr a i') m he
-    simpa [m] using hb
-  have hc : categoricalEquivalences d.i := by
-    apply categoricalEquivalences.of_postcomp d.i d.p (categoricalEquivalence_of_rlp_monomorphisms d.hp)
-    rwa [d.fac]
-  let s₀ : A ⟶ d.Z := pushout.inl a i' ≫ d.i
-  let secSq : CommSq s₀ i d.p (𝟙 B) :=
-    ⟨by
-      change (pushout.inl a i' ≫ d.i) ≫ d.p = _
-      rw [Category.comp_id, Category.assoc, d.fac, pushout.inl_desc]⟩
-  obtain ⟨sec⟩ := ((d.hp i (inferInstance : Mono i)).sq_hasLift secSq).exists_lift
-  let liftSq : CommSq F d.i q (d.p ≫ g) :=
-    ⟨by
-      rw [← Category.assoc, d.fac]
-      apply pushout.hom_ext
-      · simpa [F, m] using sq.w
-      · simpa [F, m] using h₂⟩
-  obtain ⟨lift'⟩ := ((hq d.i ⟨d.hi, hc⟩).sq_hasLift liftSq).exists_lift
-  refine ⟨sec.l ≫ lift'.l, ?_, ?_⟩
-  · rw [← Category.assoc, sec.fac_left]
-    change (pushout.inl a i' ≫ d.i) ≫ lift'.l = f
-    rw [Category.assoc, lift'.fac_left, pushout.inl_desc]
-  · rw [Category.assoc, lift'.fac_right, ← Category.assoc, sec.fac_right, Category.id_comp]
+  let comparison : CommSq i' a b i := ⟨w.symm⟩
+  have hLift : (comparison.flip.horiz_comp sq).HasLift :=
+    CommSq.HasLift.mk' ⟨lift, h₁, h₂⟩
+  obtain ⟨l⟩ :=
+    ((hasLift_iff_of_categoricalEquivalences comparison ha hb hq sq).2 hLift).exists_lift
+  exact ⟨l.l, l.fac_left, l.fac_right⟩
 
 /-- A lift through a Cartesian fibration descends along categorical
 equivalences of a diagram of monomorphisms. This is the relative cylinder
