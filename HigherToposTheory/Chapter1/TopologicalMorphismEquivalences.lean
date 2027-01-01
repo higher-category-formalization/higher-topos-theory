@@ -63,38 +63,25 @@ private theorem composePoints_assoc {a b c d : C}
     composePoints (composePoints f g) h = composePoints f (composePoints g h) :=
   congrArg (fun k ↦ value k (f, g, h)) (e_assoc CompactlyGeneratedWeakHausdorff.{u} a b c d)
 
--- Currying lets us test continuity on the product with the ordinary interval by
--- testing only the other factor on compact Hausdorff spaces.
+-- The ordinary product with the interval remains compactly generated.
+-- Lift only the interval to apply the fixed-universe compact-product theorem.
 private theorem intervalProdCompactlyGenerated (A : Type u) [TopologicalSpace A]
     [UCompactlyGeneratedSpace.{u} A] :
     UCompactlyGeneratedSpace.{u} (unitInterval × A) := by
-  apply uCompactlyGeneratedSpace_of_continuous_maps
-  intro B _ f hf
-  let curried : A → C(unitInterval, B) := fun a ↦
-    ⟨fun t ↦ f (t, a), by
-      let K := CompHaus.of (ULift.{u} unitInterval)
-      exact (hf K ⟨fun t ↦ (t.down, a), continuous_uliftDown.prodMk continuous_const⟩).comp
-        continuous_uliftUp⟩
-  have hc : Continuous curried := by
-    apply continuous_from_uCompactlyGeneratedSpace
-    intro K k
-    let uncurried : C(K × unitInterval, B) :=
-      ⟨fun p ↦ f (p.2, k p.1),
-        hf (CompHaus.of (K × unitInterval))
-          ⟨fun p ↦ (p.2, k p.1), continuous_snd.prodMk (k.continuous.comp continuous_fst)⟩⟩
-    exact (ContinuousMap.curry uncurried).continuous
-  exact (ContinuousMap.continuous_uncurry_of_continuous ⟨curried, hc⟩).comp continuous_swap
+  letI : UCompactlyGeneratedSpace.{u} (ULift.{u} unitInterval × A) :=
+    compactlyGenerated_prod_of_compactHausdorff _ _
+  let e : ULift.{u} unitInterval × A ≃ₜ unitInterval × A :=
+    Homeomorph.prodCongr Homeomorph.ulift (Homeomorph.refl A)
+  exact uCompactlyGeneratedSpace_of_coinduced e.continuous e.coinduced_eq.symm
 
 private theorem continuous_value_comp_pair {T : Type u} [TopologicalSpace T]
     [UCompactlyGeneratedSpace.{u} T] {A B D : CompactlyGeneratedWeakHausdorff.{u}}
     (m : A ⊗ B ⟶ D) (p : C(T, A.obj)) (q : C(T, B.obj)) :
     Continuous (fun t ↦ value m (p t, q t)) := by
-  apply continuous_from_uCompactlyGeneratedSpace
-  intro K k
-  let K' : CompactlyGeneratedWeakHausdorff.{u} :=
-    ⟨CompactlyGenerated.of K, isWeakHausdorff_of_t2 K⟩
-  exact (value (CartesianMonoidalCategory.lift
-    (cgHom (X := K') (p.comp k)) (cgHom (q.comp k)) ≫ m)).continuous
+  let pair : C(T, A.obj × B.obj) := p.prodMk q
+  let pair' : C(T, (A ⊗ B).obj) :=
+    ⟨pair, continuous_into_compactGeneration pair⟩
+  exact ((value m).comp pair').continuous
 
 private theorem postcomposeHom_homotopic {f g : homSpace x y} (p : Path f g) (z : C) :
     (postcomposeHom f z).Homotopic (postcomposeHom g z) := by
