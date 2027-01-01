@@ -1435,26 +1435,19 @@ private theorem isIso_of_binaryFan_comp {D : Type*} [Category* D]
     (iP : PP ≅ PR) (iZ : ZT ≅ ZR) (iY : YT ≅ YR) (c : PP ⟶ PT)
     (hc₁ : c ≫ pT ≫ iZ.hom = iP.hom ≫ pR) (hc₂ : c ≫ qT ≫ iY.hom = iP.hom ≫ qR) :
     IsIso c := by
-  let l : PT ⟶ PR := BinaryFan.IsLimit.lift hR (pT ≫ iZ.hom) (qT ≫ iY.hom)
-  have hl₁ : l ≫ pR = pT ≫ iZ.hom := BinaryFan.IsLimit.lift_fst hR _ _
-  have hl₂ : l ≫ qR = qT ≫ iY.hom := BinaryFan.IsLimit.lift_snd hR _ _
-  let cInv : PT ⟶ PP := l ≫ iP.inv
-  refine ⟨⟨cInv, ?_, ?_⟩⟩
-  · dsimp only [cInv]
-    rw [← cancel_mono iP.hom, Category.id_comp, Category.assoc, Category.assoc,
-      iP.inv_hom_id, Category.comp_id]
+  let hT' : IsLimit (BinaryFan.mk (pT ≫ iZ.hom) (qT ≫ iY.hom)) :=
+    BinaryFan.isLimitCompRightIso _ iY.hom (BinaryFan.isLimitCompLeftIso _ iZ.hom hT)
+  let e : PT ≅ PR := hT'.conePointUniqueUpToIso hR
+  have he₁ : e.hom ≫ pR = pT ≫ iZ.hom :=
+    hT'.conePointUniqueUpToIso_hom_comp hR ⟨WalkingPair.left⟩
+  have he₂ : e.hom ≫ qR = qT ≫ iY.hom :=
+    hT'.conePointUniqueUpToIso_hom_comp hR ⟨WalkingPair.right⟩
+  have he : c ≫ e.hom = iP.hom := by
     apply BinaryFan.IsLimit.hom_ext hR
-    · dsimp only [BinaryFan.mk_fst]
-      rw [Category.assoc, hl₁, hc₁]
-    · dsimp only [BinaryFan.mk_snd]
-      rw [Category.assoc, hl₂, hc₂]
-  · apply BinaryFan.IsLimit.hom_ext hT
-    · dsimp only [BinaryFan.mk_fst, cInv]
-      rw [← cancel_mono iZ.hom, Category.id_comp, Category.assoc, Category.assoc, hc₁,
-        Category.assoc l iP.inv, ← Category.assoc iP.inv, iP.inv_hom_id, Category.id_comp, hl₁]
-    · dsimp only [BinaryFan.mk_snd, cInv]
-      rw [← cancel_mono iY.hom, Category.id_comp, Category.assoc, Category.assoc, hc₂,
-        Category.assoc l iP.inv, ← Category.assoc iP.inv, iP.inv_hom_id, Category.id_comp, hl₂]
+    · simpa only [BinaryFan.mk_fst, Category.assoc, he₁] using hc₁
+    · simpa only [BinaryFan.mk_snd, Category.assoc, he₂] using hc₂
+  let : IsIso (c ≫ e.hom) := he.symm ▸ inferInstanceAs (IsIso iP.hom)
+  exact IsIso.of_isIso_comp_right c e.hom
 
 /-- When `R` is a weak-equivalence localization and `(d.fst, d.snd)` presents
 the homotopy product at `j`, any `ProductComparison` compatible with a
