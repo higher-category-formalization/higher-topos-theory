@@ -51,12 +51,12 @@ public def mappingComp {C : Type w} [Category.{u} C] [SimplicialCategory C]
     (X Y Z : C) : mapping X Y ⊗ mapping Y Z ⟶ mapping X Z :=
   eComp SSet.{u} X Y Z
 
-/-- Enriched postcomposition, regarded as a map of simplicial sets. -/
+/-- Enriched precomposition in the source, regarded as a map of simplicial sets. -/
 public def mappingWhiskerRight {C : Type w} [Category.{u} C] [SimplicialCategory C]
     {X X' Y : C} (f : X ⟶ X') : mapping X' Y ⟶ mapping X Y :=
   eHomWhiskerRight SSet.{u} f Y
 
-/-- Enriched precomposition in the target, regarded as a map of simplicial sets. -/
+/-- Enriched postcomposition in the target, regarded as a map of simplicial sets. -/
 public def mappingWhiskerLeft {C : Type w} [Category.{u} C] [SimplicialCategory C]
     (X : C) {Y Y' : C} (g : Y ⟶ Y') : mapping X Y ⟶ mapping X Y' :=
   eHomWhiskerLeft SSet.{u} X g
@@ -94,7 +94,7 @@ def kanProductHomMap (A B : I → KanCat.{u}) :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual projection of the coordinatewise product map is enriched
-postcomposition by the actual source projection. -/
+precomposition by the actual source projection. -/
 @[reassoc]
 theorem kanProductHomMap_projection (A B : I → KanCat.{u}) (i : I) :
     kanProductHomMap A B ≫
@@ -356,7 +356,7 @@ def kanEnrichedFunctorProduct {J : Type u} [LinearOrder J]
     rfl
 
 /-- Projection from the product of enriched functors is the original map,
-postcomposed with the actual source projection. -/
+precomposed with the actual source projection. -/
 @[reassoc]
 theorem kanEnrichedFunctorProductMap_projection {J : Type u} [LinearOrder J]
     (F : I → EnrichedFunctor SSet.{u} (SimplicialThickening J) KanCat.{u})
@@ -2050,8 +2050,8 @@ end ProductSlicePreimage
 
 
 
-/-- The strict Kan product vertex, regarded as a diagram over the universe-lifted
-discrete family of factor vertices in the ambient nerve. -/
+/-- The universe-lifted discrete family of factor vertices, regarded as a
+diagram in the ambient nerve. -/
 @[expose]
 def kanProductPointDiagram (A : I → KanCat.{u}) :
     (SimplicialObject.const (Type (u + 1))).obj (ULift.{u + 1} I) ⟶

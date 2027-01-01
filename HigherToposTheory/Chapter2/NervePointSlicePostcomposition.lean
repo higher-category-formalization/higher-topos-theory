@@ -1,6 +1,8 @@
 module
 
 public import HigherToposTheory.Chapter2.OvercategoryRightFibration
+public import HigherToposTheory.Chapter2.InfinityColimits
+public import HigherToposTheory.Chapter1.SpacesComponents
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
 import LeanFormalizations.Quasicategories.SimplicialNerve.OrdinalThickening
 import LeanFormalizations.Quasicategories.SimplicialThickeningJoin
@@ -445,7 +447,7 @@ theorem postcomposeEnrichedFunctorProjection_naturality {J : Type v} [LinearOrde
         (postcomposeEnrichedFunctor_obj_of_ne F t ht g b hb).symm (F.map a b)
 
 /-- Precomposition commutes with endpoint postcomposition when the order map
-preserves the selected greatest object. -/
+preserves and reflects the selected greatest object. -/
 theorem postcomposeEnrichedFunctor_precomp {J K : Type v} [LinearOrder J] [LinearOrder K]
     (k : J →o K) (F : EnrichedFunctor SSet.{v} (SimplicialThickening K) C)
     (t : SimplicialThickening J) (ht : ∀ a : J, a ≤ t.as)
@@ -730,6 +732,52 @@ private theorem arrowDiagram_mixed {Z X : C} (f : Z ⟶ X) :
     (arrowDiagram f).map ⟨⟨0⟩⟩ (tip 0) = toUnit _ ≫ eHomEquiv SSet.{v} f := by
   exact SimplicialThickening.ofFunctor_map_eq _ (show
     (⟨0⟩ : ULift.{v} (Fin 2)) ≤ ⟨1⟩ from by decide)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The vertex represented by an actual arrow into a Kan complex is the vertex of
+its edge in the ambient nerve. -/
+theorem nervePointSliceArrowVertex_vertexEquiv {Z X : KanCat.{u}} (f : Z ⟶ X) :
+    (simplicialOvercategoryVertexEquiv (nervePoint X)
+      (@nervePointSliceArrowVertex.{u + 1, u} KanCat.{u} _ _ Z X f)).val =
+      (simplicialJoinStdIso 0 0).hom ≫ SSet.yonedaEquiv.symm (spacesEdgeOfHom f).edge := by
+  rw [simplicialOvercategoryVertexEquiv_apply_val,
+    simplicialOvercategoryHomEquiv_stdSimplex]
+  simp only [simplicialOvercategoryStdHomEquiv, Equiv.trans_apply,
+    Equiv.apply_symm_apply]
+  rw [← nervePointSliceSimplexEquiv_join]
+  simp only [nervePointSliceArrowVertex, Equiv.apply_symm_apply]
+  congr 1
+  apply SSet.yonedaEquiv.injective
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  change (@arrowDiagram.{u + 1, u} KanCat.{u} _ _ Z X f) =
+    (ordinaryToSimplicialNerve KanCat.{u}).app (op ⦋1⦌)
+    (ComposableArrows.mk₁ f)
+  rw [ordinaryToSimplicialNerve_app]
+  let F : EnrichedFunctor SSet.{u} (ordinal.{u} 0) KanCat.{u} :=
+    @arrowDiagram.{u + 1, u} KanCat.{u} _ _ Z X f
+  have h : thickeningFunctorHom F thickenedIntervalPath = f := by
+    apply (eHomEquiv SSet.{u}).injective
+    rw [eHomEquiv_thickeningFunctorHom]
+    dsimp only [F]
+    change eHomEquiv SSet.{u} thickenedIntervalPath ≫
+      (@arrowDiagram.{u + 1, u} KanCat.{u} _ _ Z X f).map ⟨⟨0⟩⟩ (tip 0) =
+      eHomEquiv SSet.{u} f
+    rw [@arrowDiagram_mixed.{u + 1, u} KanCat.{u} _ _ Z X f]
+    have h : eHomEquiv SSet.{u} thickenedIntervalPath ≫
+        toUnit ((⟨⟨0⟩⟩ : SimplicialThickening (ULift.{u} (Fin 2))) ⟶[SSet.{u}] tip 0) =
+        𝟙 (𝟙_ SSet.{u}) := Subsingleton.elim _ _
+    calc
+      (eHomEquiv SSet.{u} thickenedIntervalPath ≫
+          toUnit ((⟨⟨0⟩⟩ : SimplicialThickening (ULift.{u} (Fin 2))) ⟶[SSet.{u}] tip 0)) ≫
+          eHomEquiv SSet.{u} f =
+        (𝟙 (𝟙_ SSet.{u})) ≫ eHomEquiv SSet.{u} f := congrArg (· ≫ _) h
+      _ = eHomEquiv SSet.{u} f := Category.id_comp _
+  calc
+    F = ordinaryChainSimplex (n := 1)
+        (ComposableArrows.mk₁ (thickeningFunctorHom F thickenedIntervalPath)) :=
+      (ordinaryChainSimplex_thickeningFunctorHom F).symm
+    _ = ordinaryChainSimplex (ComposableArrows.mk₁ f) :=
+      congrArg (fun g ↦ ordinaryChainSimplex (ComposableArrows.mk₁ g)) h
 
 /-- On vertices represented by actual arrows, the map of point slices is ordinary
 composition of the arrows in the enriched category. -/
