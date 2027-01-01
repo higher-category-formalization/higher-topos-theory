@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter4.Necklaces
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.Basic
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+import Mathlib.CategoryTheory.Limits.Over
 
 /-!
 # Cellular reduction for marked straightening products
@@ -80,31 +81,14 @@ variable {S : SSet.{u}}
 
 private def isColimit_markedOver_of_forget {J : Type*} [Category J]
     {D : J ⥤ MarkedSSetOver S} {c : Cocone D}
-    (hc : IsColimit ((Over.forget (sharp.obj S)).mapCocone c)) : IsColimit c where
-  desc s := Over.homMk (hc.desc ((Over.forget (sharp.obj S)).mapCocone s)) (by
-    apply hc.hom_ext
-    intro j
-    rw [← Category.assoc, hc.fac]
-    exact (Over.w (s.ι.app j)).trans (Over.w (c.ι.app j)).symm)
-  fac s j := Over.OverMorphism.ext (hc.fac ((Over.forget (sharp.obj S)).mapCocone s) j)
-  uniq s m hm := Over.OverMorphism.ext
-    (hc.uniq ((Over.forget (sharp.obj S)).mapCocone s) m.left fun j ↦
-      congrArg Over.Hom.left (hm j))
+    (hc : IsColimit ((Over.forget (sharp.obj S)).mapCocone c)) : IsColimit c :=
+  isColimitOfReflects (Over.forget (sharp.obj S)) hc
 
 private theorem isPushout_markedOver_of_forget
     {A B C D : MarkedSSetOver S} {f : A ⟶ B} {g : A ⟶ C} {i : B ⟶ D} {j : C ⟶ D}
     (w : f ≫ i = g ≫ j) (h : IsPushout f.left g.left i.left j.left) :
     IsPushout f g i j :=
-  IsPushout.of_isColimit (PushoutCocone.IsColimit.mk w
-    (fun s ↦ Over.homMk (h.desc s.inl.left s.inr.left (congrArg Over.Hom.left s.condition)) (by
-      apply h.hom_ext
-      · rw [← Category.assoc, h.inl_desc, Over.w s.inl, Over.w i]
-      · rw [← Category.assoc, h.inr_desc, Over.w s.inr, Over.w j]))
-    (fun s ↦ Over.OverMorphism.ext (h.inl_desc _ _ _))
-    (fun s ↦ Over.OverMorphism.ext (h.inr_desc _ _ _))
-    (fun s m hm₁ hm₂ ↦ Over.OverMorphism.ext (h.hom_ext
-      ((congrArg Over.Hom.left hm₁).trans (h.inl_desc _ _ _).symm)
-      ((congrArg Over.Hom.left hm₂).trans (h.inr_desc _ _ _).symm))))
+  IsPushout.of_map (Over.forget (sharp.obj S)) w h
 
 private def flatOverCellDiag {X : SSet.{u}} (p : X ⟶ S) : ULift.{u} ℕ ⥤ MarkedSSetOver S where
   obj n := MarkedSSetOver.mk (flat.obj ((SSet.relativeCellComplex X).F.obj n.down))
@@ -639,38 +623,16 @@ private theorem cofibrations_whiskerRight {A C : MarkedSSet.{u}} (f : A ⟶ C)
     MarkedSSet.cofibrations (f ▷ K) := by
   change Mono (f ▷ K).hom
   rw [MarkedSSet.whiskerRight_hom]
-  have : Mono f.hom := (MarkedSSet.cofibrations_iff f).1 hf
-  refine ⟨fun {Z} g h heq ↦ ?_⟩
-  let g' : Z ⟶ A.obj ⊗ K.obj := g
-  let h' : Z ⟶ A.obj ⊗ K.obj := h
-  change g' ≫ (f.hom ▷ K.obj) = h' ≫ (f.hom ▷ K.obj) at heq
-  apply CartesianMonoidalCategory.hom_ext g' h'
-  · have h1 := congrArg (· ≫ fst C.obj K.obj) heq
-    rw [Category.assoc, whiskerRight_fst, Category.assoc, whiskerRight_fst,
-      ← Category.assoc, ← Category.assoc] at h1
-    exact (cancel_mono f.hom).1 h1
-  · have h2 := congrArg (· ≫ snd C.obj K.obj) heq
-    rw [Category.assoc, whiskerRight_snd, Category.assoc, whiskerRight_snd] at h2
-    exact h2
+  let : Mono f.hom := (MarkedSSet.cofibrations_iff f).1 hf
+  exact (tensorRight K.obj).map_mono f.hom
 
 private theorem cofibrations_whiskerLeft (K : MarkedSSet.{u}) {A C : MarkedSSet.{u}} (f : A ⟶ C)
     (hf : MarkedSSet.cofibrations f) :
     MarkedSSet.cofibrations (K ◁ f) := by
   change Mono (K ◁ f).hom
   rw [MarkedSSet.whiskerLeft_hom]
-  have : Mono f.hom := (MarkedSSet.cofibrations_iff f).1 hf
-  refine ⟨fun {Z} g h heq ↦ ?_⟩
-  let g' : Z ⟶ K.obj ⊗ A.obj := g
-  let h' : Z ⟶ K.obj ⊗ A.obj := h
-  change g' ≫ (K.obj ◁ f.hom) = h' ≫ (K.obj ◁ f.hom) at heq
-  apply CartesianMonoidalCategory.hom_ext g' h'
-  · have h1 := congrArg (· ≫ fst K.obj C.obj) heq
-    rw [Category.assoc, whiskerLeft_fst, Category.assoc, whiskerLeft_fst] at h1
-    exact h1
-  · have h2 := congrArg (· ≫ snd K.obj C.obj) heq
-    rw [Category.assoc, whiskerLeft_snd, Category.assoc, whiskerLeft_snd,
-      ← Category.assoc, ← Category.assoc] at h2
-    exact (cancel_mono f.hom).1 h2
+  let : Mono f.hom := (MarkedSSet.cofibrations_iff f).1 hf
+  exact (tensorLeft K.obj).map_mono f.hom
 
 private instance preservesColimitsOfSize_tensorRight_marked (K : MarkedSSet.{u}) :
     PreservesColimitsOfSize.{u, u} (MonoidalCategory.tensorRight K) := by
