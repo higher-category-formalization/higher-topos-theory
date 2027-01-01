@@ -502,65 +502,16 @@ private theorem isLocalizationMorphism_of_triangle {X : SSet.{u}} [X.Quasicatego
     (hf : IsLocalizationMorphism Q (stdSimplex.δ (2 : Fin 3) ≫ σ))
     (hg : IsLocalizationMorphism P (stdSimplex.δ (0 : Fin 3) ≫ σ)) :
     IsLocalizationMorphism P (stdSimplex.δ (1 : Fin 3) ≫ σ) := by
-  let f := stdSimplex.δ (2 : Fin 3) ≫ σ
-  let g := stdSimplex.δ (0 : Fin 3) ≫ σ
-  let h := stdSimplex.δ (1 : Fin 3) ≫ σ
-  let x₀ : X _⦋0⦌ := σ.app (op ⦋0⦌) (iv 0)
-  let x₁ : X _⦋0⦌ := σ.app (op ⦋0⦌) (iv 1)
-  let x₂ : X _⦋0⦌ := σ.app (op ⦋0⦌) (iv 2)
-  have hf0 : f.app (op ⦋0⦌) (iv 0) = x₀ := by
-    change σ.app (op ⦋0⦌) ((stdSimplex.δ (2 : Fin 3)).app (op ⦋0⦌) (iv 0)) = _
-    congr 1
-  have hf1 : f.app (op ⦋0⦌) (iv 1) = x₁ := by
-    change σ.app (op ⦋0⦌) ((stdSimplex.δ (2 : Fin 3)).app (op ⦋0⦌) (iv 1)) = _
-    congr 1
-  have hg0 : g.app (op ⦋0⦌) (iv 0) = x₁ := by
-    change σ.app (op ⦋0⦌) ((stdSimplex.δ (0 : Fin 3)).app (op ⦋0⦌) (iv 0)) = _
-    congr 1
-  have hg1 : g.app (op ⦋0⦌) (iv 1) = x₂ := by
-    change σ.app (op ⦋0⦌) ((stdSimplex.δ (0 : Fin 3)).app (op ⦋0⦌) (iv 1)) = _
-    congr 1
-  have hh0 : h.app (op ⦋0⦌) (iv 0) = x₀ := by
-    change σ.app (op ⦋0⦌) ((stdSimplex.δ (1 : Fin 3)).app (op ⦋0⦌) (iv 0)) = _
-    congr 1
-  have hh1 : h.app (op ⦋0⦌) (iv 1) = x₂ := by
-    change σ.app (op ⦋0⦌) ((stdSimplex.δ (1 : Fin 3)).app (op ⦋0⦌) (iv 1)) = _
-    congr 1
-  let ef : Edge x₀ x₁ := Edge.mk (SSet.yonedaEquiv f)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; exact hf0)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; exact hf1)
-  let eg : Edge x₁ x₂ := Edge.mk (SSet.yonedaEquiv g)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; exact hg0)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; exact hg1)
-  let eh : Edge x₀ x₂ := Edge.mk (SSet.yonedaEquiv h)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; exact hh0)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; exact hh1)
-  let t : ef.CompStruct eg eh :=
-    { simplex := SSet.yonedaEquiv σ
-      d₂ := (stdSimplex.yonedaEquiv_δ_comp σ (2 : Fin 3)).symm
-      d₀ := (stdSimplex.yonedaEquiv_δ_comp σ (0 : Fin 3)).symm
-      d₁ := (stdSimplex.yonedaEquiv_δ_comp σ (1 : Fin 3)).symm }
-  have hf' : IsLocalizationMorphism Q (SSet.yonedaEquiv.symm ef.edge) := by
-    simpa [ef, Equiv.symm_apply_apply] using hf
-  have hg' : IsLocalizationMorphism P (SSet.yonedaEquiv.symm eg.edge) := by
-    simpa [eg, Equiv.symm_apply_apply] using hg
-  suffices hh' : IsLocalizationMorphism P (SSet.yonedaEquiv.symm eh.edge) by
-    simpa [eh, Equiv.symm_apply_apply] using hh'
-  rw [isLocalizationMorphism_iff_isIso_precompose_edge P eh]
-  refine ⟨((isLocalizationMorphism_iff_isIso_precompose_edge P eg).1 hg').1, fun z hz ↦ ?_⟩
-  have h1 : IsIso (eHomWhiskerRight H (eEdge ef) (eVertex X z)) :=
-    ((isLocalizationMorphism_iff_isIso_precompose_edge Q ef).1 hf').2 z (hPQ _ hz)
-  have h2 : IsIso (eHomWhiskerRight H (eEdge eg) (eVertex X z)) :=
-    ((isLocalizationMorphism_iff_isIso_precompose_edge P eg).1 hg').2 z hz
-  change IsIso (eHomWhiskerRight H (eEdge eh) (eVertex X z))
-  rw [← eEdge_comp t, eHomWhiskerRight_comp]
-  exact @IsIso.comp_isIso _ _ _ _ _ _ _ h2 h1
+  rw [isLocalizationMorphism_iff] at hf hg ⊢
+  refine ⟨hg.1, fun z hz ↦ ?_⟩
+  have hF := hf.2 z (hPQ _ hz)
+  have hG := hg.2 z hz
+  have hcomp := homotopyEnrichmentEdge_comp_of_twoSimplex σ
+  simp only [eqToHom_refl, Category.comp_id, Category.id_comp] at hcomp
+  have hwhisk := congrArg (fun m ↦ eHomWhiskerRight H m (ForgetEnrichment.of H (vtx X z))) hcomp
+  rw [eHomWhiskerRight_comp] at hwhisk
+  rw [← hwhisk]
+  exact @IsIso.comp_isIso _ _ _ _ _ _ _ hG hF
 
 /-- In a quasicategory, every transition edge `m → n` (`n ≤ m`) of a Postnikov pretower exhibits
 `F(n)` as an `n`-truncation of `F(m)`. -/
@@ -682,56 +633,13 @@ private theorem isIso_preWhisker_triangle {X : SSet.{u}} [X.Quasicategory]
       eHomWhiskerRight H
         (ForgetEnrichment.homOf H (SimplicialMap.homotopyEnrichmentEdge a))
         (ForgetEnrichment.of H (vtx X z))) := by
-  let y₀ : X _⦋0⦌ := σ.app (op ⦋0⦌) (iv 0)
-  let y₁ : X _⦋0⦌ := σ.app (op ⦋0⦌) (iv 1)
-  let y₂ : X _⦋0⦌ := σ.app (op ⦋0⦌) (iv 2)
-  have ha0 : a.app (op ⦋0⦌) (iv 0) = y₀ := by rw [← h2]; rfl
-  have ha1 : a.app (op ⦋0⦌) (iv 1) = y₁ := by rw [← h2]; rfl
-  have hb0 : b.app (op ⦋0⦌) (iv 0) = y₁ := by rw [← h0]; rfl
-  have hb1 : b.app (op ⦋0⦌) (iv 1) = y₂ := by rw [← h0]; rfl
-  let ea : Edge y₀ y₁ := Edge.mk (SSet.yonedaEquiv a)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; exact ha0)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; exact ha1)
-  let eb : Edge y₁ y₂ := Edge.mk (SSet.yonedaEquiv b)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; exact hb0)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; exact hb1)
-  let ed : Edge y₀ y₂ := Edge.mk (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ σ))
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; rfl)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]; rfl)
-  let t : ea.CompStruct eb ed :=
-    { simplex := SSet.yonedaEquiv σ
-      d₂ := (stdSimplex.yonedaEquiv_δ_comp σ (2 : Fin 3)).symm.trans (congrArg SSet.yonedaEquiv h2)
-      d₀ := (stdSimplex.yonedaEquiv_δ_comp σ (0 : Fin 3)).symm.trans (congrArg SSet.yonedaEquiv h0)
-      d₁ := (stdSimplex.yonedaEquiv_δ_comp σ (1 : Fin 3)).symm }
-  have hcomp := eEdge_comp t
-  have hwhisk := congrArg (fun m ↦ eHomWhiskerRight H m (eVertex X z)) hcomp
+  subst a b
+  have hcomp := homotopyEnrichmentEdge_comp_of_twoSimplex σ
+  simp only [eqToHom_refl, Category.comp_id, Category.id_comp] at hcomp
+  have hwhisk := congrArg (fun m ↦ eHomWhiskerRight H m (ForgetEnrichment.of H (vtx X z))) hcomp
   rw [eHomWhiskerRight_comp] at hwhisk
-  have hRaw (q : (Δ[1] : SSet.{u}) ⟶ X) {p r : X _⦋0⦌} (eq_e : Edge p r)
-      (hp : q.app (op ⦋0⦌) (iv 0) = p) (hr : q.app (op ⦋0⦌) (iv 1) = r)
-      (hedge : eq_e.edge = SSet.yonedaEquiv q) :
-      eHomWhiskerRight H (eEdge eq_e) (eVertex X z) =
-        eqToHom (congrArg (fun o ↦ vtx X o ⟶[H] vtx X z) hr.symm) ≫
-          eHomWhiskerRight H (ForgetEnrichment.homOf H (SimplicialMap.homotopyEnrichmentEdge q))
-            (eVertex X z) ≫
-          eqToHom (congrArg (fun o ↦ vtx X o ⟶[H] vtx X z) hp) := by
-    subst hp hr
-    have : eq_e = edgeOfSimplicialMap q := Edge.ext hedge
-    subst this
-    simp only [eEdge, homotopyEnrichmentEdge_raw, eqToHom_refl, Category.id_comp, Category.comp_id]
-  have h1a := hRaw a ea ha0 ha1 rfl
-  have h1b := hRaw b eb hb0 hb1 rfl
-  have h1d := hRaw (stdSimplex.δ (1 : Fin 3) ≫ σ) ed rfl rfl rfl
-  rw [h1a, h1b, h1d] at hwhisk
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-    Category.comp_id] at hwhisk
-  rw [← hwhisk, isIso_comp_left_iff, ← Category.assoc, ← Category.assoc, isIso_comp_right_iff,
-    Category.assoc]
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+  rw [hwhisk]
 
 private def sqS011 : ⦋2⦌ ⟶ ⦋1⦌ :=
   SimplexCategory.Hom.mk ⟨![0, 1, 1], by
