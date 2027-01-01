@@ -131,42 +131,24 @@ private theorem fatCone_edge_cases {K : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ fa
 
 private theorem face_middle (i : Fin 2) :
     (stdSimplex.δ (1 : Fin 3) : (Δ[1] : SSet.{u}) ⟶ Δ[2]) ≫ stdSimplex.σ i = 𝟙 _ := by
-  change stdSimplex.map (SimplexCategory.δ (1 : Fin 3)) ≫ stdSimplex.map (SimplexCategory.σ i) = _
-  rw [← stdSimplex.map_comp]
-  have h : ∀ i : Fin 2, SimplexCategory.δ (1 : Fin 3) ≫ SimplexCategory.σ i =
-      𝟙 ⦋1⦌ := by decide
-  rw [h]
-  exact CategoryTheory.Functor.map_id _ _
+  fin_cases i
+  · exact CosimplicialObject.δ_comp_σ_succ' stdSimplex rfl
+  · exact CosimplicialObject.δ_comp_σ_self' stdSimplex rfl
 
 private theorem face_last_zero :
     (stdSimplex.δ (0 : Fin 3) : (Δ[1] : SSet.{u}) ⟶ Δ[2]) ≫ stdSimplex.σ 0 = 𝟙 _ := by
-  change stdSimplex.map (SimplexCategory.δ (0 : Fin 3)) ≫
-    stdSimplex.map (SimplexCategory.σ (0 : Fin 2)) = _
-  rw [← stdSimplex.map_comp]
-  have h : SimplexCategory.δ (0 : Fin 3) ≫ SimplexCategory.σ (0 : Fin 2) = 𝟙 ⦋1⦌ := by decide
-  rw [h]
-  exact CategoryTheory.Functor.map_id _ _
+  exact CosimplicialObject.δ_comp_σ_self' stdSimplex rfl
 
 private theorem face_first_one :
     (stdSimplex.δ (2 : Fin 3) : (Δ[1] : SSet.{u}) ⟶ Δ[2]) ≫ stdSimplex.σ 1 = 𝟙 _ := by
-  change stdSimplex.map (SimplexCategory.δ (2 : Fin 3)) ≫
-    stdSimplex.map (SimplexCategory.σ (1 : Fin 2)) = _
-  rw [← stdSimplex.map_comp]
-  have h : SimplexCategory.δ (2 : Fin 3) ≫ SimplexCategory.σ (1 : Fin 2) = 𝟙 ⦋1⦌ := by decide
-  rw [h]
-  exact CategoryTheory.Functor.map_id _ _
+  exact CosimplicialObject.δ_comp_σ_succ' stdSimplex rfl
 
 private theorem face_collapsed (i : Fin 2) :
     (stdSimplex.δ (if i = 0 then 2 else 0 : Fin 3) : (Δ[1] : SSet.{u}) ⟶ Δ[2]) ≫
       stdSimplex.σ i = stdSimplex.σ 0 ≫ stdSimplex.δ (1 - i) := by
-  change stdSimplex.map (SimplexCategory.δ (if i = 0 then 2 else 0 : Fin 3)) ≫
-    stdSimplex.map (SimplexCategory.σ i) = stdSimplex.map (SimplexCategory.σ (0 : Fin 1)) ≫
-      stdSimplex.map (SimplexCategory.δ (1 - i))
-  rw [← stdSimplex.map_comp, ← stdSimplex.map_comp]
-  have h : ∀ i : Fin 2, SimplexCategory.δ (if i = 0 then 2 else 0 : Fin 3) ≫
-      SimplexCategory.σ i = SimplexCategory.σ (0 : Fin 1) ≫ SimplexCategory.δ (1 - i) := by
-    decide
-  rw [h]
+  fin_cases i
+  · exact CosimplicialObject.δ_comp_σ_of_gt stdSimplex (i := 1) (j := 0) (by decide)
+  · exact CosimplicialObject.δ_comp_σ_of_le stdSimplex (i := 0) (j := 0) (by decide)
 
 private theorem face_collapsed_zero :
     (stdSimplex.δ (2 : Fin 3) : (Δ[1] : SSet.{u}) ⟶ Δ[2]) ≫ stdSimplex.σ 0 =
