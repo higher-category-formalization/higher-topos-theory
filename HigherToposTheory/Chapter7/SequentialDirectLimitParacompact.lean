@@ -502,50 +502,34 @@ private theorem continuous_pasting_two_closed {Y Z : Type*} [TopologicalSpace Y]
       exact hAgree y hyA hyB
     · simp [hFun, hyA]
   have hCont : Continuous hFun := by
-    rw [continuous_iff_isClosed]
-    intro K hK
-    let iA : A → ↑(A ∪ B) := Set.inclusion Set.subset_union_left
-    let iB : B → ↑(A ∪ B) := Set.inclusion Set.subset_union_right
-    have hiA : IsClosedEmbedding iA :=
-      ⟨⟨IsInducing.subtypeVal.of_comp_iff.mp IsInducing.subtypeVal, Set.inclusion_injective _⟩, by
-        have hEq : Set.range iA = Subtype.val ⁻¹' A := by
-          ext ⟨y, hy⟩
-          simp [iA]
-        rw [hEq]
-        exact hA.preimage continuous_subtype_val⟩
-    have hiB : IsClosedEmbedding iB :=
-      ⟨⟨IsInducing.subtypeVal.of_comp_iff.mp IsInducing.subtypeVal, Set.inclusion_injective _⟩, by
-        have hEq : Set.range iB = Subtype.val ⁻¹' B := by
-          ext ⟨y, hy⟩
-          simp [iB]
-        rw [hEq]
-        exact hB.preimage continuous_subtype_val⟩
-    have hPre : hFun ⁻¹' K = (iA '' (f ⁻¹' K)) ∪ (iB '' (g ⁻¹' K)) := by
-      ext ⟨y, hy⟩
-      simp only [Set.mem_preimage, Set.mem_union, Set.mem_image]
-      constructor
-      · intro hMem
-        rcases hy with hyA | hyB
-        · left
-          refine ⟨⟨y, hyA⟩, ?_, rfl⟩
-          rw [← hOnA y hyA]
-          exact hMem
-        · right
-          refine ⟨⟨y, hyB⟩, ?_, rfl⟩
-          rw [← hOnB y hyB]
-          exact hMem
-      · rintro (⟨⟨y', hyA⟩, hyK, hEq⟩ | ⟨⟨y', hyB⟩, hyK, hEq⟩)
-        · have hyEq : y' = y := congrArg Subtype.val hEq
-          subst hyEq
-          rw [hOnA y' hyA]
-          exact hyK
-        · have hyEq : y' = y := congrArg Subtype.val hEq
-          subst hyEq
-          rw [hOnB y' hyB]
-          exact hyK
-    rw [hPre]
-    exact (hiA.isClosedMap _ (hK.preimage f.continuous)).union
-      (hiB.isClosedMap _ (hK.preimage g.continuous))
+    let A' : Set ↑(A ∪ B) := Subtype.val ⁻¹' A
+    let B' : Set ↑(A ∪ B) := Subtype.val ⁻¹' B
+    let fA : C(A', Z) :=
+      ⟨fun z ↦ f ⟨z.1.1, z.2⟩,
+        f.continuous.comp ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _)⟩
+    let fB : C(B', Z) :=
+      ⟨fun z ↦ g ⟨z.1.1, z.2⟩,
+        g.continuous.comp ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _)⟩
+    have hContA : ContinuousOn hFun A' := by
+      rw [continuousOn_iff_continuous_domRestrict]
+      have heq : A'.domRestrict hFun = (fA : A' → Z) := by
+        funext z
+        exact hOnA z.1.1 z.2
+      rw [heq]
+      exact fA.continuous
+    have hContB : ContinuousOn hFun B' := by
+      rw [continuousOn_iff_continuous_domRestrict]
+      have heq : B'.domRestrict hFun = (fB : B' → Z) := by
+        funext z
+        exact hOnB z.1.1 z.2
+      rw [heq]
+      exact fB.continuous
+    have hCover : A' ∪ B' = Set.univ := by
+      ext z
+      exact ⟨fun _ ↦ Set.mem_univ _, fun _ ↦ z.2⟩
+    rw [← continuousOn_univ, ← hCover]
+    exact hContA.union_of_isClosed hContB
+      (hA.preimage continuous_subtype_val) (hB.preimage continuous_subtype_val)
   exact ⟨⟨hFun, hCont⟩, hOnA, hOnB⟩
 
 /-- Any sequential direct limit of closed embeddings of normal spaces is normal (`NormalSpace X`),
