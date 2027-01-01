@@ -292,9 +292,7 @@ theorem projectiveCofibrations_initial_to_enrichedYonedaEmbedding
   let t : ⊥_ SSet.{u} ⟶ 𝟙_ SSet.{u} := initial.to _
   have ht : cofibrations SSet.{u} t := by
     have hMono : Mono t :=
-      ⟨fun {_} g₁ _ _ ↦ SSet.hom_ext fun d ↦ ConcreteCategory.hom_ext _ _ fun x ↦
-        ((initial.to ((Functor.const _).obj PEmpty.{u + 1}) :
-          ⊥_ SSet.{u} ⟶ (Functor.const _).obj PEmpty.{u + 1}).app d (g₁.app d x)).elim⟩
+      (initialIsInitial (C := SSet.{u})).mono_from t
     exact (cofibration_iff t).1 ((SSet.modelCategoryQuillen.cofibration_iff t).2 hMono)
   have hlift : HasLiftingProperty t (EnrichedFunctorCategory.component p (op a)) :=
     hasLiftingProperty_of_wfs (W₁ := cofibrations SSet.{u}) (W₂ := trivialFibrations SSet.{u})
@@ -345,26 +343,13 @@ theorem exists_simplicialModelCategory_simplicialPresheafCategory
   have hV : ∀ K : SSet.{u}, IsCofibrant K := fun K ↦ by
     rw [isCofibrant_iff_of_isInitial (initial.to K) initialIsInitial,
       SSet.modelCategoryQuillen.cofibration_iff]
-    exact ⟨fun {_} g₁ _ _ ↦ SSet.hom_ext fun d ↦ ConcreteCategory.hom_ext _ _ fun x ↦
-      ((initial.to ((Functor.const _).obj PEmpty.{u + 1}) :
-        ⊥_ SSet.{u} ⟶ (Functor.const _).obj PEmpty.{u + 1}).app d (g₁.app d x)).elim⟩
+    exact (initialIsInitial (C := SSet.{u})).mono_from (initial.to K)
   let T := selfEnrichedTensors SSet.{u}
   let S := selfEnrichedCotensors kanQuillen_isMonoidalModelCategory.{u}.tensorRight_isLeftAdjoint
   have hT : T.IsModelCompatible :=
     (T.isLeftQuillenBifunctor_iff S).1 ((isEnrichedModelCategory_self (S := SSet.{u})).tensor T)
   have hI : SSet.modelCategoryQuillen.I.{u}.rlp = trivialFibrations SSet.{u} := by
-    rw [← rlp_monomorphisms]
-    ext X Y f
-    constructor
-    · intro h
-      let : Fibration f := (SSet.modelCategoryQuillen.fibration_iff _).2
-        (antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _ h)
-      exact (mem_trivialFibrations_iff f).2 ⟨inferInstance, (weakEquivalence_iff f).2
-        ((rlp_monomorphisms_iff_simplicialGeometricWeakEquivalences_of_fibration f).1 h)⟩
-    · intro h
-      obtain ⟨hf, hw⟩ := (mem_trivialFibrations_iff f).1 h
-      exact (rlp_monomorphisms_iff_simplicialGeometricWeakEquivalences_of_fibration f).2
-        ((weakEquivalence_iff f).1 hw)
+    rw [← SSet.rlp_monomorphisms, ← SSet.modelCategoryQuillen.cofibrations_eq, cofibrations_rlp]
   have hJ : SSet.modelCategoryQuillen.J.{u}.rlp = fibrations SSet.{u} :=
     SSet.modelCategoryQuillen.fibrations_eq.symm
   obtain ⟨P, M, K, L, hK, hL, hD, hP, hM⟩ :=
@@ -413,13 +398,10 @@ theorem isFibrant_enrichedYonedaEmbedding_iff_of_projective
     have hfx : Fibration (EnrichedFunctorCategory.component
         (terminal.from ((enrichedYonedaEmbedding B).obj a)) (op x)) :=
       (fibration_iff _).2 (hf (op x))
-    have hl := isLimitOfPreserves
-      (EnrichedFunctorCategory.evaluation (V := SSet.{u}) (C := Bᵒᵖ) (A := SSet.{u}) (op x))
-      terminalIsTerminal
     have hTerm : IsTerminal ((⊤_ (SimplicialPresheafCategory B)).toEnrichedFunctor.obj (op x)) :=
-      IsTerminal.ofUniqueHom
-        (fun Z ↦ hl.lift ⟨Z, ⟨fun j ↦ j.as.elim, fun {j} ↦ j.as.elim⟩⟩)
-        (fun Z m ↦ hl.uniq ⟨Z, ⟨fun j ↦ j.as.elim, fun {j} ↦ j.as.elim⟩⟩ m (fun j ↦ j.as.elim))
+      IsTerminal.isTerminalObj
+        (EnrichedFunctorCategory.evaluation (V := SSet.{u}) (C := Bᵒᵖ) (A := SSet.{u}) (op x))
+        _ terminalIsTerminal
     have hFib : IsFibrant ((x ⟶[SSet.{u}] a) : SSet.{u}) :=
       (isFibrant_iff_of_isTerminal _ hTerm).2 hfx
     exact (kanQuillen_isFibrant_iff_kanComplex _).1 hFib
@@ -428,13 +410,10 @@ theorem isFibrant_enrichedYonedaEmbedding_iff_of_projective
     let : PreservesLimitsOfShape (Discrete PEmpty.{1})
         (EnrichedFunctorCategory.evaluation (V := SSet.{u}) (C := Bᵒᵖ) (A := SSet.{u}) x) :=
       evaluation_preservesLimitsOfShape x
-    have hl := isLimitOfPreserves
-      (EnrichedFunctorCategory.evaluation (V := SSet.{u}) (C := Bᵒᵖ) (A := SSet.{u}) x)
-      terminalIsTerminal
     have hTerm : IsTerminal ((⊤_ (SimplicialPresheafCategory B)).toEnrichedFunctor.obj x) :=
-      IsTerminal.ofUniqueHom
-        (fun Z ↦ hl.lift ⟨Z, ⟨fun j ↦ j.as.elim, fun {j} ↦ j.as.elim⟩⟩)
-        (fun Z m ↦ hl.uniq ⟨Z, ⟨fun j ↦ j.as.elim, fun {j} ↦ j.as.elim⟩⟩ m (fun j ↦ j.as.elim))
+      IsTerminal.isTerminalObj
+        (EnrichedFunctorCategory.evaluation (V := SSet.{u}) (C := Bᵒᵖ) (A := SSet.{u}) x)
+        _ terminalIsTerminal
     have hFib : IsFibrant ((x.unop ⟶[SSet.{u}] a) : SSet.{u}) :=
       (kanQuillen_isFibrant_iff_kanComplex _).2 (hKan x.unop)
     exact (fibration_iff _).1 ((isFibrant_iff_of_isTerminal _ hTerm).1 hFib)
@@ -457,17 +436,13 @@ theorem isCofibrant_enrichedYonedaEmbedding_of_injective
   let : PreservesColimitsOfShape (Discrete PEmpty.{1})
       (EnrichedFunctorCategory.evaluation (V := SSet.{u}) (C := Bᵒᵖ) (A := SSet.{u}) x) :=
     evaluation_preservesColimitsOfShape x
-  have hc := isColimitOfPreserves
-    (EnrichedFunctorCategory.evaluation (V := SSet.{u}) (C := Bᵒᵖ) (A := SSet.{u}) x)
-    initialIsInitial
   have hInit : IsInitial ((⊥_ (SimplicialPresheafCategory B)).toEnrichedFunctor.obj x) :=
-    IsInitial.ofUniqueHom
-      (fun Z ↦ hc.desc ⟨Z, ⟨fun j ↦ j.as.elim, fun {j} ↦ j.as.elim⟩⟩)
-      (fun Z m ↦ hc.uniq ⟨Z, ⟨fun j ↦ j.as.elim, fun {j} ↦ j.as.elim⟩⟩ m (fun j ↦ j.as.elim))
+    IsInitial.isInitialObj
+      (EnrichedFunctorCategory.evaluation (V := SSet.{u}) (C := Bᵒᵖ) (A := SSet.{u}) x)
+      _ initialIsInitial
   have hMono : Mono (EnrichedFunctorCategory.component
       (initial.to ((enrichedYonedaEmbedding B).obj a)) x) :=
-    ⟨fun {_} g₁ _ _ ↦ SSet.hom_ext fun d ↦ ConcreteCategory.hom_ext _ _ fun v ↦
-      ((hInit.to ((Functor.const _).obj PEmpty.{u + 1})).app d (g₁.app d v)).elim⟩
+    hInit.mono_from _
   exact (cofibration_iff _).1 ((SSet.modelCategoryQuillen.cofibration_iff _).2 hMono)
 
 /-- **HTT Remark 1.2.6.2 (fully faithful embedding into a simplicial model category)**:
