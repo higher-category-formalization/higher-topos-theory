@@ -1160,67 +1160,37 @@ private theorem exists_boundary_of_faces {C : SSet.{u + 2}} {n : ℕ}
     (ht : ∀ i j : Fin (n + 2), i ≤ j →
       stdSimplex.δ i ≫ t j.succ = stdSimplex.δ j ≫ t i.castSucc) :
     ∃ b : (∂Δ[n + 2] : SSet.{u + 2}) ⟶ C, ∀ i, boundary.ι i ≫ b = t i := by
-  have agree {q : SimplexCategory} (i j : Fin (n + 3)) (a b : q ⟶ ⦋n + 1⦌)
-      (hab : a ≫ SimplexCategory.δ i = b ≫ SimplexCategory.δ j) :
-      (t i).app (op q) (stdSimplex.objEquiv.symm a) =
-        (t j).app (op q) (stdSimplex.objEquiv.symm b) := by
-    have ordered (i j : Fin (n + 3)) (a b : q ⟶ ⦋n + 1⦌) (hij : i < j)
-        (hab : a ≫ SimplexCategory.δ i = b ≫ SimplexCategory.δ j) :
-        (t i).app (op q) (stdSimplex.objEquiv.symm a) =
-          (t j).app (op q) (stdSimplex.objEquiv.symm b) := by
-      obtain ⟨p, rfl⟩ : ∃ p : Fin (n + 2), p.castSucc = i :=
-        ⟨i.castLT (by omega), Fin.castSucc_castLT i _⟩
-      obtain ⟨r, rfl⟩ : ∃ r : Fin (n + 2), r.succ = j :=
-        ⟨j.pred hij.ne_zero, Fin.succ_pred j _⟩
-      have hpr : p ≤ r := Fin.castSucc_lt_succ_iff.mp hij
-      have hmiss (k : Fin (q.len + 1)) : b.toOrderHom k ≠ p := by
-        intro hk
-        have hh := congrArg (fun f : q ⟶ ⦋n + 2⦌ ↦ f.toOrderHom k) hab
-        change p.castSucc.succAbove (a.toOrderHom k) = r.succ.succAbove (b.toOrderHom k) at hh
-        rw [hk, Fin.succAbove_of_castSucc_lt _ _ hij] at hh
-        exact Fin.succAbove_ne _ _ hh
-      obtain ⟨c, rfl⟩ := SimplexCategory.eq_comp_δ_of_not_surjective' b p hmiss
-      have ha : a = c ≫ SimplexCategory.δ r := by
-        apply (cancel_mono (SimplexCategory.δ p.castSucc)).1
-        rw [hab, Category.assoc, SimplexCategory.δ_comp_δ hpr, ← Category.assoc]
-      rw [ha, stdSimplex.objEquiv_symm_comp, stdSimplex.objEquiv_symm_comp]
-      exact congrArg (fun f : (Δ[n] : SSet.{u + 2}) ⟶ C ↦
-        f.app (op q) (stdSimplex.objEquiv.symm c)) (ht p r hpr).symm
-    rcases lt_trichotomy i j with hij | rfl | hij
-    · exact ordered i j a b hij hab
-    · rw [(cancel_mono (SimplexCategory.δ i)).1 hab]
-    · exact (ordered j i b a hij hab.symm).symm
-  have factor (q : SimplexCategoryᵒᵖ) (s : (∂Δ[n + 2] : SSet.{u + 2}).obj q) :
-      ∃ (i : Fin (n + 3)) (a : q.unop ⟶ ⦋n + 1⦌),
-        stdSimplex.objEquiv s.val = a ≫ SimplexCategory.δ i :=
-    SimplexCategory.eq_comp_δ_of_not_surjective _ s.property
-  choose i a ha using factor
-  let eval (q : SimplexCategoryᵒᵖ) (s : (∂Δ[n + 2] : SSet.{u + 2}).obj q) :=
-    (t (i q s)).app q (stdSimplex.objEquiv.symm (a q s))
-  have eval_face (q : SimplexCategoryᵒᵖ) (s : (∂Δ[n + 2] : SSet.{u + 2}).obj q)
-      (j : Fin (n + 3)) (b : q.unop ⟶ ⦋n + 1⦌)
-      (hb : stdSimplex.objEquiv s.val = b ≫ SimplexCategory.δ j) :
-      eval q s = (t j).app q (stdSimplex.objEquiv.symm b) :=
-    agree _ _ _ _ ((ha q s).symm.trans hb)
-  let b : (∂Δ[n + 2] : SSet.{u + 2}) ⟶ C :=
-    { app := fun q ↦ ↾(eval q)
-      naturality := fun q r f ↦ by
-        ext s
-        change eval r ((∂Δ[n + 2] : SSet.{u + 2}).map f s) = C.map f (eval q s)
-        rw [eval_face r _ (i q s) (f.unop ≫ a q s) (by
-          change f.unop ≫ stdSimplex.objEquiv s.val = _
-          rw [ha q s, Category.assoc])]
-        exact (t (i q s)).naturality_apply f (stdSimplex.objEquiv.symm (a q s)) }
-  refine ⟨b, fun j ↦ ?_⟩
-  ext q s
-  change eval q ((boundary.ι j).app q s) = _
-  rw [eval_face q _ j (stdSimplex.objEquiv s) (by
-    change stdSimplex.objEquiv ((stdSimplex.δ j).app q s) = _
-    obtain ⟨k, rfl⟩ := stdSimplex.objEquiv.symm.surjective s
-    rw [Equiv.apply_symm_apply]
-    exact stdSimplex.objEquiv.{u + 2}.apply_symm_apply (k ≫ SimplexCategory.δ j)),
-    Equiv.symm_apply_apply]
-  rfl
+  have hcompat (a b : Fin (n + 3)) (hab : a < b) :
+      stdSimplex.δ (b.pred (Fin.ne_zero_of_lt hab)) ≫ t a =
+      stdSimplex.δ (a.castPred (Fin.ne_last_of_lt hab)) ≫ t b := by
+    obtain ⟨p, rfl⟩ := Fin.exists_castSucc_eq.2 (Fin.ne_last_of_lt hab)
+    obtain ⟨r, rfl⟩ := Fin.exists_succ_eq.2 (Fin.ne_zero_of_lt hab)
+    simpa only [Fin.pred_succ, Fin.castPred_castSucc] using
+      (ht p r (Fin.castSucc_lt_succ_iff.mp hab)).symm
+  let d : SSet.Subcomplex.MulticoequalizerDiagram (boundary.{u + 2} (n + 2))
+      (fun j : Fin (n + 3) ↦ stdSimplex.face {j}ᶜ)
+      (fun j k ↦ stdSimplex.face {j,k}ᶜ) :=
+    { iSup_eq := (boundary_eq_iSup (n + 2)).symm
+      eq_inf := fun j k ↦ by
+        rw [stdSimplex.face_inter_face]
+        congr
+        aesop }
+  let A := d.isColimit'
+  let B : Multicofork (d.multispanIndex.toLinearOrder.map Subcomplex.toSSetFunctor) :=
+    Multicofork.ofπ _ C (fun j ↦ (stdSimplex.faceSingletonComplIso j).inv ≫ t j) (by
+      rintro ⟨⟨a, b⟩, hab : a < b⟩
+      have ha : stdSimplex.face.{u + 2} ({a,b}ᶜ) ≤ stdSimplex.face {a}ᶜ :=
+        (d.eq_inf a b).le.trans inf_le_left
+      have hb : stdSimplex.face.{u + 2} ({a,b}ᶜ) ≤ stdSimplex.face {b}ᶜ :=
+        (d.eq_inf a b).le.trans inf_le_right
+      change Subcomplex.homOfLE ha ≫ (stdSimplex.faceSingletonComplIso a).inv ≫ t a =
+        Subcomplex.homOfLE hb ≫ (stdSimplex.faceSingletonComplIso b).inv ≫ t b
+      rw [stdSimplex.homOfLE_faceSingletonComplIso_inv_eq_facePairComplIso_inv_δ_pred_assoc _ _ hab,
+        stdSimplex.homOfLE_faceSingletonComplIso_inv_eq_facePairComplIso_inv_δ_castPred_assoc _ _ hab,
+        hcompat a b hab])
+  refine ⟨A.desc B, fun j ↦ ?_⟩
+  rw [← cancel_epi (stdSimplex.faceSingletonComplIso j).inv]
+  simpa [A, B, d] using! A.fac B (.right j)
 
 /-- Fill a boundary `∂Δ[2] ⟶ C` whose last vertex `2` is final in `C`. -/
 private theorem exists_twoSimplex_of_isFinal {C : SSet.{u + 2}} {z : C _⦋0⦌} (hz : IsFinal C z)
