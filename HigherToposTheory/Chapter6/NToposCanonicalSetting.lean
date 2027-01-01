@@ -90,16 +90,14 @@ private theorem essentialImageProperty_comp_iso_iff {B' B Y : SSet.{u + 1}} (e :
     (g : B ⟶ Y) (y : Y _⦋0⦌) :
     essentialImageProperty (e.hom ≫ g) (HomotopyCategory.mk y) ↔
       essentialImageProperty g (HomotopyCategory.mk y) := by
-  constructor
-  · rintro ⟨a, ⟨φ⟩⟩
-    obtain ⟨a, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective a
-    exact ⟨HomotopyCategory.mk (e.hom.app (op ⦋0⦌) a), ⟨φ⟩⟩
-  · rintro ⟨b, ⟨φ⟩⟩
-    obtain ⟨b, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective b
-    have h : (e.hom ≫ g).app (op ⦋0⦌) (e.inv.app (op ⦋0⦌) b) = g.app (op ⦋0⦌) b :=
-      congrArg (fun t : B ⟶ Y ↦ t.app (op ⦋0⦌) b) (e.inv_hom_id_assoc g)
-    exact ⟨HomotopyCategory.mk (e.inv.app (op ⦋0⦌) b),
-      ⟨eqToIso (congrArg HomotopyCategory.mk h) ≪≫ φ⟩⟩
+  letI : (mapHomotopyCategory e.hom).EssSurj :=
+    (Cat.equivOfIso (hoFunctor.mapIso e)).essSurj_functor
+  change (mapHomotopyCategory (e.hom ≫ g)).essImage _ ↔
+    (mapHomotopyCategory g).essImage _
+  rw [show mapHomotopyCategory (e.hom ≫ g) =
+    mapHomotopyCategory e.hom ⋙ mapHomotopyCategory g from
+      congrArg Cat.Hom.toFunctor (hoFunctor.map_comp e.hom g)]
+  exact Functor.essImage_comp_apply_of_essSurj
 
 /-- The construction of `F ⊣ G` from a small model `A` of the `τ`-compact objects: `k` is a fully
 faithful functor out of `A` whose essential image is exactly the `τ`-compact objects. -/
@@ -376,15 +374,12 @@ theorem exists_canonicalSetting_of_isPresentable_of_isTruncatedObject {X : SSet.
   have hkx (y : X _⦋0⦌) : essentialImageProperty k' (HomotopyCategory.mk y) ↔
       IsKappaCompactObject.{u + 1, u, u} τ y := by
     rw [← hgx, ← essentialImageProperty_comp_iso_iff (i ≪≫ e) g y]
-    constructor
-    · rintro ⟨a, ⟨φ⟩⟩
-      obtain ⟨a, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective a
-      exact ⟨HomotopyCategory.mk (((SSet.uliftFunctor.{u + 1, u}).map d).app (op ⦋0⦌) a), ⟨φ⟩⟩
-    · rintro ⟨b, ⟨φ⟩⟩
-      have : (mapHomotopyCategory ((SSet.uliftFunctor.{u + 1, u}).map d)).EssSurj := hLd.2
-      obtain ⟨a, ⟨ψ⟩⟩ := Functor.EssSurj.mem_essImage
-        (F := mapHomotopyCategory ((SSet.uliftFunctor.{u + 1, u}).map d)) b
-      exact ⟨a, ⟨(mapHomotopyCategory k).mapIso ψ ≪≫ φ⟩⟩
+    letI : (mapHomotopyCategory ((SSet.uliftFunctor.{u + 1, u}).map d)).EssSurj := hLd.2
+    change (mapHomotopyCategory k').essImage _ ↔ (mapHomotopyCategory k).essImage _
+    rw [show mapHomotopyCategory k' =
+      mapHomotopyCategory ((SSet.uliftFunctor.{u + 1, u}).map d) ⋙ mapHomotopyCategory k from
+        congrArg Cat.Hom.toFunctor (hoFunctor.map_comp _ k)]
+    exact Functor.essImage_comp_apply_of_essSurj
   obtain ⟨F, G, hess, adj, hG, hC, hDfin, hfl, hff, hgen, hColim, hX⟩ :=
     exists_canonicalSetting_of_smallModel hPres hYτ hfin D k' hk' hkx
   exact ⟨τ, D, inferInstance, F, G, hD, hDfin, hτ, hYτ, hsub, hfin, hess, adj, hG, hC, hfl, hff,
