@@ -177,16 +177,7 @@ private theorem isKappaFiltered_op_pointUndercategory {S : SSet.{u}} [S.Quasicat
 
 private theorem small_of_hasCardinalLT_N {K : SSet.{u + 1}} {κ : Cardinal.{u}}
     (hK : HasCardinalLT K.N κ) : FunctorToTypes.Small.{u} K := by
-  have hN : Small.{u} K.N := by
-    have hlt : Cardinal.mk K.N < Cardinal.lift.{u + 1, u} κ := by
-      have h' : Cardinal.lift.{u, u + 1} (Cardinal.mk K.N) < Cardinal.lift.{u + 1, u} κ := hK
-      rwa [Cardinal.lift_id'.{u, u + 1}] at h'
-    have hle : Cardinal.mk K.N ≤ Cardinal.mk (ULift.{u + 1, u} κ.out) := by
-      rw [Cardinal.mk_uLift, Cardinal.mk_out]
-      exact hlt.le
-    obtain ⟨emb⟩ := (Cardinal.le_def _ _).1 hle
-    exact small_of_injective (f := fun x : K.N ↦ (emb x).down)
-      (fun x y hxy ↦ emb.injective (ULift.ext hxy))
+  have hN : Small.{u} K.N := hK.small
   intro d
   match d with
   | Opposite.op n =>
@@ -208,41 +199,9 @@ private theorem isKappaClosed_ulift {C : SSet.{u}} {κ : Cardinal.{u}}
     let e := simplicialShrinkLiftIso K
     let K₀ : SSet.{u} := FunctorToTypes.shrink.{u} K
     have hK₀ : HasCardinalLT K₀.N κ := by
-      have hEmb : Function.Injective (fun x : K₀.N ↦
-          let xL : (liftU.obj K₀) _⦋x.dim⦌ := ULift.up x.simplex
-          SSet.N.mk (X := K) (e.hom.app (op ⦋x.dim⦌) xL) (by
-            intro hdeg
-            obtain ⟨m, hm, f, y, hy⟩ := hdeg
-            have hinv : xL = (liftU.obj K₀).map f.op (e.inv.app (op ⦋m⦌) y) := by
-              have hn := ConcreteCategory.congr_hom (e.inv.naturality f.op) y
-              have hcomp := ConcreteCategory.congr_hom
-                (NatTrans.congr_app e.hom_inv_id (op ⦋x.dim⦌)) xL
-              change e.inv.app (op ⦋x.dim⦌) (e.hom.app (op ⦋x.dim⦌) xL) = xL at hcomp
-              rw [← hcomp, ← hy]
-              exact hn
-            exact x.nonDegenerate ⟨m, hm, f, (e.inv.app (op ⦋m⦌) y).down,
-              (congrArg ULift.down hinv).symm⟩)) := by
-        intro x y hxy
-        apply (SSet.N.ext_iff x y).2
-        have hdim : x.dim = y.dim := congrArg (fun z : K.N ↦ z.dim) hxy
-        obtain ⟨n, a, ha⟩ := x.toS.mk_surjective
-        obtain ⟨m, b, hb⟩ := y.toS.mk_surjective
-        have hxn : x.dim = n := congrArg SSet.S.dim ha
-        have hym : y.dim = m := congrArg SSet.S.dim hb
-        have hnm : n = m := hxn.symm.trans (hdim.trans hym)
-        subst hnm
-        have hS : SSet.S.mk (X := K) (e.hom.app (op ⦋x.dim⦌) (ULift.up x.simplex)) =
-            SSet.S.mk (X := K) (e.hom.app (op ⦋y.dim⦌) (ULift.up y.simplex)) :=
-          congrArg SSet.N.toS hxy
-        let liftS (s : K₀.S) : K.S :=
-          SSet.S.mk (X := K) (e.hom.app (op ⦋s.dim⦌) (ULift.up s.simplex))
-        have heq : e.hom.app (op ⦋n⦌) (ULift.up a) = e.hom.app (op ⦋n⦌) (ULift.up b) :=
-          (SSet.S.ext_iff _ _).1 ((congrArg liftS ha).symm.trans (hS.trans (congrArg liftS hb)))
-        have hab : (ULift.up a : (liftU.obj K₀) _⦋n⦌) = ULift.up b :=
-          (ConcreteCategory.bijective_of_isIso (e.hom.app (op ⦋n⦌))).1 heq
-        have hab' : a = b := congrArg ULift.down hab
-        rw [ha, hb, hab']
-      exact hK.of_injective _ hEmb
+      have hLift : IsKappaSmall (liftU.obj K₀) κ :=
+        (hasCardinalLT_iff_of_equiv (SSet.N.orderIsoOfIso e).toEquiv κ).2 hK
+      exact (isKappaSmall_ulift_iff K₀ κ).1 hLift
     let p₀ : K₀ ⟶ C := fullyFaithfulSSetULift.preimage (e.hom ≫ p)
     obtain ⟨f₀, hf₀, hcol₀⟩ := hC.exists_colimitDiagram hK₀ p₀
     let f₀' : simplicialRightCone K₀ ⟶ C := f₀
