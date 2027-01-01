@@ -26,6 +26,8 @@ import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter6.UniversalColimits
 import HigherToposTheory.Chapter7.SpacesPointClasses
+import LeanFormalizations.Quasicategories.FinalVertexRightAnodyne
+import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 import Mathlib.CategoryTheory.Sites.Spaces
 import all HigherToposTheory.Chapter1.SpacesComponents
@@ -1503,82 +1505,32 @@ theorem isCategoricalEquivalence_toTerminal_of_isEmpty [IsEmpty X] :
       (stdSimplex.isTerminalObj₀.from (sheavesOfSpace X spaces.{u} : SSet.{u + 1})) := by
   let C : SSet.{u + 1} := sheavesOfSpace X spaces.{u}
   let f : C ⟶ (Δ[0] : SSet.{u + 1}) := stdSimplex.isTerminalObj₀.from C
+  -- Every vertex is final, so the homotopy category is a groupoid.
+  have hTerminal (x : C.HomotopyCategory) : Nonempty (IsTerminal x) := by
+    induction x using HomotopyCategory.rec with
+    | mk x =>
+      exact ((SimplicialMap.isHFinal_iff_isFinal _).2
+        (isFinal_sheavesOfSpace_of_isEmpty x)).isTerminal_homotopyCategory
+  have hG : IsGroupoid C.HomotopyCategory :=
+    ⟨fun {x y} g ↦ isIso_of_isTerminal (hTerminal x).some (hTerminal y).some g⟩
+  have hKan : C.KanComplex :=
+    (kanComplex_iff_quasicategory_and_homotopyGroupoid C).2 ⟨inferInstance, hG⟩
+  let : (Δ[0] : SSet.{u + 1}).KanComplex := kanComplex_standardPoint
   refine SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences f
-    ((LeanFormalizations.Quasicategories.categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse f).2
-      ⟨?_, ?_⟩)
-  · obtain ⟨F, -⟩ := exists_isFinal_sheavesOfSpace X ⟨spaces.ofKan onePointSpace.{u},
-      isFinal_onePointSpace⟩
-    refine ⟨fun y ↦ ?_⟩
-    induction y using HomotopyCategory.rec with
-    | mk y =>
-      refine ⟨HomotopyCategory.mk F, ⟨eqToIso ?_⟩⟩
-      exact congrArg HomotopyCategory.mk
-        (stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _))
-  · intro x y
-    have hy : IsTruncatedObject (-2) y :=
-      (isTruncatedObject_neg_two_iff_isFinal y).2 (isFinal_sheavesOfSpace_of_isEmpty y)
-    have hmap : IsHomotopyTruncated (-2) (rightMappingSpace x y) := hy x
-    let : (rightMappingSpace x y).KanComplex := rightMappingSpace_kanComplex x y
-    let : (rightMappingSpace (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)).KanComplex :=
-      rightMappingSpace_kanComplex _ _
-    let : (Δ[0] : SSet.{u + 1}).KanComplex := kanComplex_standardPoint
-    have hinv_xy : HasSimplicialHomotopyInverse
-        (stdSimplex.isTerminalObj₀.from (rightMappingSpace x y)) :=
-      (isHomotopyTruncated_neg_two_iff (X := rightMappingSpace x y)).1 hmap
-    have htr_pt : IsHomotopyTruncated (-2)
-        (rightMappingSpace (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)) := by
-      have hmodel : ∃ (D : SSet.{u + 1}) (g : D ⟶ (Δ[0] : SSet.{u + 1})),
-          IsNCategory (-1) D ∧ SimplicialMap.IsCategoricalEquivalence g :=
-        ⟨Δ[0], 𝟙 _, isNCategory_stdSimplex_zero (-1), SimplicialMap.IsCategoricalEquivalence.id _⟩
-      have h : ∀ a b : (Δ[0] : SSet.{u + 1}) _⦋0⦌,
-          IsHomotopyTruncated ((-1 : ℤ) - 1) (rightMappingSpace a b) :=
-        ((tfae_categoricalEquivalence_isNCategory (C := (Δ[0] : SSet.{u + 1})) (n := -1)
-          le_rfl).out 2 3).1 hmodel
-      simpa only [show (-1 : ℤ) - 1 = -2 by decide] using h (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)
-    have hinv_pt : HasSimplicialHomotopyInverse
-        (stdSimplex.isTerminalObj₀.from
-          (rightMappingSpace (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y))) :=
-      (isHomotopyTruncated_neg_two_iff (X := rightMappingSpace _ _)).1 htr_pt
-    have htri : rightMappingSpaceMap f x y ≫
-        stdSimplex.isTerminalObj₀.from _ =
-        stdSimplex.isTerminalObj₀.from (rightMappingSpace x y) :=
-      stdSimplex.isTerminalObj₀.hom_ext _ _
-    have h1 : IsIso (toKanHomotopyCategory.map
-        (stdSimplex.isTerminalObj₀.from (rightMappingSpace x y))) :=
-      (isIso_toKanHomotopyCategory_map_iff_of_kan _).2 hinv_xy
-    have h2 : IsIso (toKanHomotopyCategory.map
-        (stdSimplex.isTerminalObj₀.from
-          (rightMappingSpace (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)))) :=
-      (isIso_toKanHomotopyCategory_map_iff_of_kan _).2 hinv_pt
-    have h3 : IsIso (toKanHomotopyCategory.map (rightMappingSpaceMap f x y)) := by
-      have : IsIso (toKanHomotopyCategory.map (rightMappingSpaceMap f x y) ≫
-          toKanHomotopyCategory.map (stdSimplex.isTerminalObj₀.from _)) := by
-        rw [← Functor.map_comp, htri]
-        exact h1
-      exact IsIso.of_isIso_comp_right (toKanHomotopyCategory.map (rightMappingSpaceMap f x y))
-        (toKanHomotopyCategory.map (stdSimplex.isTerminalObj₀.from _))
-    have hinv_map : HasSimplicialHomotopyInverse (rightMappingSpaceMap f x y) :=
-      (isIso_toKanHomotopyCategory_map_iff_of_kan _).1 h3
-    have hsq := rightMappingSpaceIso_naturality f x y
-    have hEq : LeanFormalizations.Quasicategories.rightMappingSpaceMap f x y =
-        (rightMappingSpaceIso x y).inv ≫ rightMappingSpaceMap f x y ≫
-          (rightMappingSpaceIso _ _).hom := by
-      rw [hsq, Iso.inv_hom_id_assoc]
-    have hG : simplicialGeometricWeakEquivalences
-        (LeanFormalizations.Quasicategories.rightMappingSpaceMap f x y) := by
-      rw [hEq]
-      exact simplicialGeometricWeakEquivalences.comp_mem _ _
-        (simplicialGeometricWeakEquivalences.of_isIso _)
-        (simplicialGeometricWeakEquivalences.comp_mem _ _
-          (simplicialGeometricWeakEquivalences_of_homotopyInverse hinv_map)
-          (simplicialGeometricWeakEquivalences.of_isIso _))
-    let : (LeanFormalizations.Quasicategories.rightMappingSpace x y).KanComplex :=
-      LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex x y
-    let : (LeanFormalizations.Quasicategories.rightMappingSpace
-        (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)).KanComplex :=
-      LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
-    exact (isIso_toKanHomotopyCategory_map_iff_of_kan _).1
-      ((simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1 hG)
+    ((LeanFormalizations.Quasicategories.categoricalEquivalences_iff_kanComplex_and_isIso f).2
+      ⟨hKan, ?_⟩)
+  -- The terminal projection is inverse to the chosen final point after Kan localization.
+  obtain ⟨t, ht⟩ := exists_isFinal_sheavesOfSpace X
+    ⟨spaces.ofKan onePointSpace.{u}, isFinal_onePointSpace⟩
+  let i : (Δ[0] : SSet.{u + 1}) ⟶ C := SSet.const t
+  letI : IsIso (toKanHomotopyCategory.map i) :=
+    isIso_toKanHomotopyCategory_map_of_anodyneExtensions
+      (rightAnodyneExtensions_le_anodyneExtensions _ ht.rightAnodyneExtensions_point)
+  have hif : i ≫ f = 𝟙 _ := stdSimplex.isTerminalObj₀.hom_ext _ _
+  letI : IsIso (toKanHomotopyCategory.map i ≫ toKanHomotopyCategory.map f) := by
+    rw [← Functor.map_comp, hif, Functor.map_id]
+    infer_instance
+  exact IsIso.of_isIso_comp_left (toKanHomotopyCategory.map i) (toKanHomotopyCategory.map f)
 
 /-- `nerve (Discrete PUnit)` is isomorphic to `Δ[0]`. -/
 private def nerveDiscretePUnitIso : nerve (Discrete PUnit.{u + 2}) ≅ (Δ[0] : SSet.{u + 1}) where
