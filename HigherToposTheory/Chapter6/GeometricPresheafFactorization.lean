@@ -11,6 +11,8 @@ public import HigherToposTheory.Chapter5.RightExact
 public import Mathlib.AlgebraicTopology.SimplicialSet.FundamentalGroupoid.Homotopy
 import all HigherToposTheory.Chapter5.PresheafAmbient
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import HigherToposTheory.Chapter5.RightAdjointUniqueness
 import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
@@ -211,58 +213,15 @@ theorem inverseImage_comparison {C D : SSet.{u}} {X : SSet.{max (u+1) w}} [X.Qua
   simpa only [Category.assoc] using
     hgi.trans ((hi.symm.comp_left g).trans (hg.comp_right A))
 
-open AdjointFunctorCategories in
-set_option backward.isDefEq.respectTransparency false in
 /-- An equivalence of specified left adjoints induces the right mate
 between the two specified right adjoints. Both paired vertices keep their
 original functors, including when the inverse images agree. -/
 theorem rightAdjoint_comparison {X Y : SSet.{v}} [X.Quasicategory] [Y.Quasicategory]
     {L M : X ⟶ Y} {R S : Y ⟶ X} (hL : IsQuasicategoryLeftAdjoint L R)
     (hM : IsQuasicategoryLeftAdjoint M S) (h : AreHomotopic L M) : AreHomotopic S R := by
-  obtain ⟨p, hpL, hpR⟩ := lift_adjoint_pair hL
-  obtain ⟨q, hqL, hqR⟩ := lift_adjoint_pair hM
-  let P := leftEndpoint X Y
-  let Q := rightEndpoint X Y
-  let I := (FunLeft X Y).ι
-  let : (functorSimplicialSet X Y).Quasicategory := functorSimplicialSet_quasicategory _ _
-  let J := (FunRight Y X).ι
-  let a := HomotopyCategory.mk p
-  let b := HomotopyCategory.mk q
-  have hP : categoricalEquivalences P :=
-    categoricalEquivalence_of_rlp_monomorphisms TwistedAttachment.endpointFibrations.1
-  let : (mapHomotopyCategory P).IsEquivalence :=
-    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences P hP).isEquivalence_mapHomotopyCategory
-  let F := mapHomotopyCategory I
-  obtain ⟨hI⟩ : Nonempty (mapHomotopyCategory I).FullyFaithful :=
-    (isFullyFaithful_fullSubcategory_ι _).ordinary
-  let : F.Full := hI.full
-  let : F.Faithful := hI.faithful
-  have hLeft {f : X ⟶ Y} (z : (Paired X Y) _⦋0⦌)
-      (hz : z.val.left ≫ I = embed f) :
-      F.obj ((mapHomotopyCategory P).obj (HomotopyCategory.mk z)) =
-        HomotopyCategory.mk ((functorSimplicialSetVertexEquiv X Y).symm f) := by
-    apply congrArg HomotopyCategory.mk
-    change I.app (op ⦋0⦌) (SSet.yonedaEquiv z.val.left) = _
-    rw [← SSet.yonedaEquiv_comp, hz]
-    exact (functorSimplicialSetVertexEquiv X Y).symm_apply_eq.2 (vert_embed f)
-  obtain ⟨e⟩ := h
-  let e' := F.preimageIso (eqToIso (hLeft p hpL) ≪≫ e ≪≫ (eqToIso (hLeft q hqL)).symm)
-  let e'' : a ≅ b := (mapHomotopyCategory P).preimageIso e'
-  let O := homotopyCategoryToOp ((FunRight Y X : SSet).op)
-  let K := mapHomotopyCategory ((SSet.opFunctorCompOpFunctorIso.app
-    (FunRight Y X : SSet)).hom ≫ J)
-  have hRight {f : X ⟶ Y} {g : Y ⟶ X} (hfg : IsQuasicategoryLeftAdjoint f g)
-      (z : (Paired X Y) _⦋0⦌) (hz : z.val.right = rightPoint hfg) :
-      K.obj (unop (O.obj ((mapHomotopyCategory Q).obj (HomotopyCategory.mk z)))) =
-        HomotopyCategory.mk ((functorSimplicialSetVertexEquiv Y X).symm g) := by
-    change K.obj (unop (O.obj (HomotopyCategory.mk (SSet.yonedaEquiv z.val.right)))) = _
-    rw [homotopyCategoryToOp_obj_mk, unop_op]
-    apply congrArg HomotopyCategory.mk
-    change J.app (op ⦋0⦌) (SSet.opObjEquiv (SSet.yonedaEquiv z.val.right)) = _
-    rw [hz, rightPoint_vertex, ← SSet.yonedaEquiv_comp, rightPointUnop_inclusion]
-    exact (functorSimplicialSetVertexEquiv Y X).symm_apply_eq.2 (vert_embed g)
-  let eRight := K.mapIso (O.mapIso ((mapHomotopyCategory Q).mapIso e'')).unop
-  exact ⟨(eqToIso (hRight hM q hqR)).symm ≪≫ eRight ≪≫ eqToIso (hRight hL p hpR)⟩
+  -- Transport the left adjoint without changing either specified right adjoint.
+  have hM' : IsQuasicategoryLeftAdjoint L S := hM.of_areHomotopic_left h.symm
+  exact hM'.areHomotopic_rightAdjoint hL
 
 set_option backward.isDefEq.respectTransparency false in
 private def catEdge {A B : SmallQuasicategory.{v}} (f : A.val ⟶ B.val) :
