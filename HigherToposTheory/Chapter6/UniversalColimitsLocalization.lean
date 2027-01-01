@@ -204,33 +204,11 @@ private theorem colimitDiagram_iff_of_equivalenceCylinder {K C : SSet.{u}} [C.Qu
 
 private theorem limitDiagram_iff_of_equivalenceCylinder {K C : SSet.{u}} [C.Quasicategory]
     (H : simplicialLeftCone K ⊗ (Δ[1] : SSet.{u}) ⟶ C) (hH : IsEquivalenceCylinder H) :
-    IsLimitDiagram (SSet.ι₀ ≫ H) ↔ IsLimitDiagram (SSet.ι₁ ≫ H) := by
-  obtain ⟨E, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq
-    (functionSpaceIsoClass_eq_of_cylinder H fun t ↦
-      (isIso_homMk_iff_nonempty_invStruct _).1 ((isEquivalenceCylinder_iff H).1 hH t))
-  let J : SSet.{u} := SSet.coherentIso.{u}
-  let e : simplicialLeftCone K ⟶ (ihom J).obj C := curry ((β_ J (simplicialLeftCone K)).hom ≫ E)
-  let ev (x : J _⦋0⦌) : (ihom J).obj C ⟶ C :=
-    (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C ≫ (pointIhomIso C).hom
-  have he (x : J _⦋0⦌) :
-      e ≫ ev x = lift (𝟙 (simplicialLeftCone K)) (SSet.const x) ≫ E := by
-    change curry ((β_ J (simplicialLeftCone K)).hom ≫ E) ≫
-      (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C ≫ (pointIhomIso C).hom = _
-    rw [← Category.assoc]
-    dsimp only [pointIhomIso]
-    change lift (stdSimplex.isTerminalObj₀.from (simplicialLeftCone K)) (𝟙 (simplicialLeftCone K)) ≫
-      uncurry (curry ((β_ J (simplicialLeftCone K)).hom ≫ E) ≫
-        (pre (SSet.const x : (Δ[0] : SSet.{u}) ⟶ J)).app C) = _
-    rw [uncurry_pre_app, uncurry_curry, ← Category.assoc, ← Category.assoc]
-    congr 1
-  have hEv (x : J _⦋0⦌) : SSet.categoricalEquivalences (ev x) :=
-    SSet.categoricalEquivalences.comp_mem _ _
-      ((SSet.categoricalEquivalences_iff_pre (SSet.const x)).1
-        (coherentIso_endpoint_categoricalEquivalence x) C)
-      (SSet.categoricalEquivalences.of_isIso _)
-  rw [← (he SSet.coherentIso.x₀).trans h₀, ← (he SSet.coherentIso.x₁).trans h₁]
-  exact (isLimitDiagram_comp_iff_of_categoricalEquivalences (hEv SSet.coherentIso.x₀) e).trans
-    (isLimitDiagram_comp_iff_of_categoricalEquivalences (hEv SSet.coherentIso.x₁) e).symm
+    IsLimitDiagram (SSet.ι₀ ≫ H) ↔ IsLimitDiagram (SSet.ι₁ ≫ H) :=
+  isLimitDiagram_iff_of_areHomotopic
+    ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2
+      (functionSpaceIsoClass_eq_of_cylinder H fun t ↦
+        (isIso_homMk_iff_nonempty_invStruct _).1 ((isEquivalenceCylinder_iff H).1 hH t)))
 
 private theorem cospanLimits_of_leftExactLocalization {X Y : SSet.{u}}
     [X.Quasicategory] [Y.Quasicategory] {L : X ⟶ Y} {G : Y ⟶ X}
