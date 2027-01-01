@@ -175,17 +175,7 @@ omit [ModelCategory V] [(weakEquivalences V).IsMonoidal] [ModelCategory (Enriche
 /-- A functor out of the point is determined by its object. -/
 theorem point_hom_ext {C : EnrichedCat.{w,u,w} V} {G G' : point.{w} V ⟶ C}
     (h : G.obj PUnit.unit = G'.obj PUnit.unit) : G = G' := by
-  have hm (K : point.{w} V ⟶ C) : K.map PUnit.unit PUnit.unit = eId V (K.obj PUnit.unit) := by
-    have := K.map_id PUnit.unit
-    exact (Category.id_comp _).symm.trans this
-  refine EnrichedFunctor.ext _ (fun ⟨⟩ ↦ h) ?_
-  have key : ∀ (a b : C) (_ : a = b) (p : (a ⟶[V] a) = (b ⟶[V] b)),
-      eId V a ≫ eqToHom p = eId V b := by
-    rintro a _ rfl p
-    simp
-  rintro ⟨⟩ ⟨⟩
-  rw [hm, hm]
-  exact key _ _ h _
+  exact point_ext' h
 
 omit [ModelCategory V] [(weakEquivalences V).IsMonoidal] [ModelCategory (EnrichedCat.{w,u,w} V)]
   [HasInitial V] [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
