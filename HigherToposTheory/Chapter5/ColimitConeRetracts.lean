@@ -68,23 +68,9 @@ private theorem sectionsInKanHomotopy_isIso {X C : SSet.{u}} (π : X ⟶ C)
 /-- The section functor turns a square of original shape maps into the
 corresponding square of restriction maps. -/
 private def restrictionArrows {X C : SSet.{u}} (π : X ⟶ C)
-    (hπ : rightFibrations π) : (Arrow (Over C))ᵒᵖ ⥤ Arrow KanHomotopyCategory.{u} where
-  obj A := Arrow.mk ((sectionsInKanHomotopy π hπ).map A.unop.hom.op)
-  map f := Arrow.homMk ((sectionsInKanHomotopy π hπ).map f.unop.right.op)
-    ((sectionsInKanHomotopy π hπ).map f.unop.left.op) (by
-      change (sectionsInKanHomotopy π hπ).map f.unop.right.op ≫
-        (sectionsInKanHomotopy π hπ).map _ =
-        (sectionsInKanHomotopy π hπ).map _ ≫
-          (sectionsInKanHomotopy π hπ).map f.unop.left.op
-      rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, f.unop.w])
-  map_id A := by
-    apply Arrow.hom_ext
-    · exact (sectionsInKanHomotopy π hπ).map_id (op A.unop.right)
-    · exact (sectionsInKanHomotopy π hπ).map_id (op A.unop.left)
-  map_comp f g := by
-    apply Arrow.hom_ext
-    · exact (sectionsInKanHomotopy π hπ).map_comp f.unop.right.op g.unop.right.op
-    · exact (sectionsInKanHomotopy π hπ).map_comp f.unop.left.op g.unop.left.op
+    (hπ : rightFibrations π) : (Arrow (Over C))ᵒᵖ ⥤ Arrow KanHomotopyCategory.{u} :=
+  (Comma.opFunctor (𝟭 (Over C)) (𝟭 (Over C))).leftOp ⋙
+    (sectionsInKanHomotopy π hπ).mapArrow
 
 private theorem restrictionArrows_isIso {X C : SSet.{u}} (π : X ⟶ C)
     (hπ : rightFibrations π) {A B : Arrow (Over C)} (f : A ⟶ B)
