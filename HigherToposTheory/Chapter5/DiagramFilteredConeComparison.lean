@@ -4,18 +4,18 @@ public import HigherToposTheory.Chapter5.FilteredFibrationalPullbacks
 public import HigherToposTheory.Chapter1.HomotopyPullback
 public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 public import Mathlib.CategoryTheory.WithTerminal.Basic
-import HigherToposTheory.Chapter5.FilteredGeometricWeakEquivalences
-import HigherToposTheory.Chapter5.CompatibleKanFibrationReplacement
-import LeanFormalizations.Quasicategories.FilteredColimitMonoLifting
-import LeanFormalizations.Quasicategories.KanPullbackCospans
+import HigherToposTheory.Chapter5.FilteredHomotopyPullbackColimits
 
 /-! The filtered comparison at the original apex of an ordinary cocone,
-using the pointwise Kan cospan calculation of HTT 5.4.5.6. -/
+using the pointwise Kan cospan calculation of HTT 5.4.5.6.
+
+The cocone below has the same legs by definition as the one in
+`FilteredHomotopyPullbackColimits`. This lets us use its strict comparison and
+coherent replacement directly, while testing the given square at each vertex. -/
 
 public section
 
 open CategoryTheory Limits HomotopicalAlgebra MorphismProperty SSet
-open LeanFormalizations.Quasicategories
 open scoped SSet.modelCategoryQuillen
 
 universe u v w
@@ -54,22 +54,8 @@ theorem ι_withTerminalComparison (F : WithTerminal J ⥤ SSet.{u}) (j : J) :
 @[reassoc]
 theorem withTerminalComparison_naturality {F G : WithTerminal J ⥤ SSet.{u}} (η : F ⟶ G) :
     colimMap (Functor.whiskerLeft WithTerminal.incl η) ≫ withTerminalComparison G =
-      withTerminalComparison F ≫ η.app WithTerminal.star := by
-  apply colimit.hom_ext
-  intro j
-  rw [ι_colimMap_assoc, ι_withTerminalComparison, ι_withTerminalComparison_assoc]
-  exact (η.naturality (WithTerminal.homFrom j)).symm
-
-private theorem geometricWeakEquivalence_iff_of_comparison
-    {A B A' B' : SSet.{u}} {f : A ⟶ B} {f' : A' ⟶ B'}
-    {i : A ⟶ A'} {j : B ⟶ B'} (h : i ≫ f' = f ≫ j)
-    (hi : simplicialGeometricWeakEquivalences i) (hj : simplicialGeometricWeakEquivalences j) :
-    simplicialGeometricWeakEquivalences f ↔ simplicialGeometricWeakEquivalences f' := by
-  simp only [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map] at hi hj ⊢
-  have e := congrArg toKanHomotopyCategory.map h
-  simp only [Functor.map_comp] at e
-  rw [← isIso_comp_right_iff _ (toKanHomotopyCategory.map j), ← e,
-    isIso_comp_left_iff]
+      withTerminalComparison F ≫ η.app WithTerminal.star :=
+  HigherToposTheory.withTerminalComparison_naturality η
 
 /-- The original comparison is a weak equivalence exactly when the comparison
 of a pointwise weakly equivalent cone is. -/
@@ -78,25 +64,7 @@ theorem withTerminalComparison_weakEquivalence_iff [IsFiltered J]
     (hη : ∀ j, simplicialGeometricWeakEquivalences (η.app j)) :
     simplicialGeometricWeakEquivalences (withTerminalComparison F) ↔
       simplicialGeometricWeakEquivalences (withTerminalComparison G) :=
-  geometricWeakEquivalence_iff_of_comparison (withTerminalComparison_naturality η)
-    (simplicialGeometricWeakEquivalences_colimMap_of_filtered _
-      (fun j ↦ hη (WithTerminal.of j))) (hη WithTerminal.star)
-
-private theorem hasSimplicialHomotopyInverse_of_geometric {X Y : SSet.{u}}
-    [X.KanComplex] [Y.KanComplex] (f : X ⟶ Y) (h : simplicialGeometricWeakEquivalences f) :
-    HasSimplicialHomotopyInverse f :=
-  (isIso_toKanHomotopyCategory_map_iff_of_kan f).1
-    ((simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map f).1 h)
-
-private theorem geometric_of_hasSimplicialHomotopyInverse {X Y : SSet.{u}}
-    [X.KanComplex] [Y.KanComplex] (f : X ⟶ Y) (h : HasSimplicialHomotopyInverse f) :
-    simplicialGeometricWeakEquivalences f :=
-  (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map f).2
-    ((isIso_toKanHomotopyCategory_map_iff_of_kan f).2 h)
-
-private theorem geometric_of_iso {X Y : SSet.{u}} (f : X ⟶ Y) [IsIso f] :
-    simplicialGeometricWeakEquivalences f :=
-  (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map f).2 inferInstance
+  HigherToposTheory.withTerminalComparison_weakEquivalence_iff η hη
 
 /-- For a strict pullback of cone diagrams of Kan complexes along a pointwise
 Kan fibration, the fourth comparison follows from the other three. -/
@@ -108,62 +76,8 @@ theorem withTerminalComparison_weakEquivalence_of_isPullback [IsFiltered J]
     (hAc : simplicialGeometricWeakEquivalences (withTerminalComparison A))
     (hBc : simplicialGeometricWeakEquivalences (withTerminalComparison B))
     (hSc : simplicialGeometricWeakEquivalences (withTerminalComparison S)) :
-    simplicialGeometricWeakEquivalences (withTerminalComparison P) := by
-  let j := WithTerminal.star (C := J)
-  let R := (Functor.whiskeringLeft J (WithTerminal J) SSet.{u}).obj WithTerminal.incl
-  let pb₀ := isPullback_colimMap_of_filtered (pb.map R)
-  let pb₁ := pb.map ((evaluation (WithTerminal J) SSet.{u}).obj j)
-  let f₀ := colimMap (R.map f)
-  let g₀ := colimMap (R.map g)
-  let f₁ := f.app j
-  let g₁ := g.app j
-  have hfc : f₀ ≫ withTerminalComparison S = withTerminalComparison A ≫ f₁ :=
-    withTerminalComparison_naturality f
-  have hgc : g₀ ≫ withTerminalComparison S = withTerminalComparison B ≫ g₁ :=
-    withTerminalComparison_naturality g
-  let m := pullback.map f₀ g₀ f₁ g₁ (withTerminalComparison A) (withTerminalComparison B)
-    (withTerminalComparison S) hfc hgc
-  have hm : pb₀.isoPullback.hom ≫ m = withTerminalComparison P ≫ pb₁.isoPullback.hom := by
-    apply pullback.hom_ext
-    · simp only [m, Category.assoc, pullback.map, pullback.lift_fst]
-      rw [← Category.assoc pb₀.isoPullback.hom,
-        show pb₀.isoPullback.hom ≫ pullback.fst f₀ g₀ = colimMap (R.map a) from
-          pb₀.isoPullback_hom_fst,
-        show pb₁.isoPullback.hom ≫ pullback.fst f₁ g₁ = a.app j from pb₁.isoPullback_hom_fst]
-      exact withTerminalComparison_naturality a
-    · simp only [m, Category.assoc, pullback.map, pullback.lift_snd]
-      rw [← Category.assoc pb₀.isoPullback.hom,
-        show pb₀.isoPullback.hom ≫ pullback.snd f₀ g₀ = colimMap (R.map b) from
-          pb₀.isoPullback_hom_snd,
-        show pb₁.isoPullback.hom ≫ pullback.snd f₁ g₁ = b.app j from pb₁.isoPullback_hom_snd]
-      exact withTerminalComparison_naturality b
-  let := hA j
-  let := hB j
-  let := hS j
-  let hA₀ : (colimit (WithTerminal.incl ⋙ A)).KanComplex :=
-    kanComplex_colimit_of_filtered _ (fun i ↦ hA (.of i))
-  let : (colimit (R.obj A)).KanComplex := hA₀
-  let hB₀ : (colimit (WithTerminal.incl ⋙ B)).KanComplex :=
-    kanComplex_colimit_of_filtered _ (fun i ↦ hB (.of i))
-  let : (colimit (R.obj B)).KanComplex := hB₀
-  let hS₀ : (colimit (WithTerminal.incl ⋙ S)).KanComplex :=
-    kanComplex_colimit_of_filtered _ (fun i ↦ hS (.of i))
-  let : (colimit (R.obj S)).KanComplex := hS₀
-  let : Fibration f₀ := SSet.fibration_colimMap_of_filtered _ (fun i ↦ hf (.of i))
-  let : Fibration f₁ := hf j
-  let : Fibration (pullback.snd f₀ g₀) := kanFibration_pullback_snd f₀ g₀
-  let : Fibration (pullback.snd f₁ g₁) := kanFibration_pullback_snd f₁ g₁
-  let : (pullback f₀ g₀).KanComplex := isFibrant_of_fibration (pullback.snd f₀ g₀)
-  let : (pullback f₁ g₁).KanComplex := isFibrant_of_fibration (pullback.snd f₁ g₁)
-  apply (geometricWeakEquivalence_iff_of_comparison hm
-    (geometric_of_iso pb₀.isoPullback.hom) (geometric_of_iso pb₁.isoPullback.hom)).2
-  apply geometric_of_hasSimplicialHomotopyInverse
-  exact hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans
-    (withTerminalComparison B) (withTerminalComparison A) (withTerminalComparison S)
-    hgc.symm hfc.symm
-    (hasSimplicialHomotopyInverse_of_geometric _ hBc)
-    (hasSimplicialHomotopyInverse_of_geometric _ hAc)
-    (hasSimplicialHomotopyInverse_of_geometric _ hSc)
+    simplicialGeometricWeakEquivalences (withTerminalComparison P) :=
+  HigherToposTheory.withTerminalComparison_weakEquivalence_of_isPullback pb hA hB hS hf hAc hBc hSc
 
 /-- The base model for the projective morphism classes. -/
 abbrev simplicialGeometricModelCategory : ModelCategory SSet.{u} := kanQuillenModelCategory
@@ -221,46 +135,9 @@ theorem exists_anodyne (f : A ⟶ S) (g : B ⟶ S) :
     ∃ D : KanDiagramCospanReplacement f g, ∀ i,
       anodyneExtensions (D.leftUnit.app i) ∧ anodyneExtensions (D.rightUnit.app i) ∧
         anodyneExtensions (D.baseUnit.app i) := by
-  let K := filteredColimitKanReplacement.{u}
-  let η := filteredColimitKanReplacementUnit.{u}
-  have hK (F : I ⥤ SSet.{u}) (i : I) : ((F ⋙ K).obj i).KanComplex :=
-    kanComplex_filteredColimitKanReplacement (F.obj i)
-  obtain ⟨A', a', p, hp, hA⟩ :=
-    exists_compatibleKanFibrationReplacement (Functor.whiskerRight f K) (hK A) (hK S)
-  obtain ⟨B', b', q, hq, hB⟩ :=
-    exists_compatibleKanFibrationReplacement (Functor.whiskerRight g K) (hK B) (hK S)
-  have hη (F : I ⥤ SSet.{u}) (i : I) :
-      anodyneExtensions ((Functor.whiskerLeft F η).app i) :=
-    anodyneExtensions_filteredColimitKanReplacementUnit (F.obj i)
-  have h₁ (i : I) : anodyneExtensions ((Functor.whiskerLeft A η ≫ a').app i) :=
-    anodyneExtensions.comp_mem _ _ (hη A i) (hA i).2.1
-  have h₂ (i : I) : anodyneExtensions ((Functor.whiskerLeft B η ≫ b').app i) :=
-    anodyneExtensions.comp_mem _ _ (hη B i) (hB i).2.1
-  refine ⟨{
-    left := A'
-    right := B'
-    base := S ⋙ K
-    leftLeg := p
-    rightLeg := q
-    leftUnit := Functor.whiskerLeft A η ≫ a'
-    rightUnit := Functor.whiskerLeft B η ≫ b'
-    baseUnit := Functor.whiskerLeft S η
-    left_comm := ?_
-    right_comm := ?_
-    kan_base := hK S
-    fibration_left := fun i ↦ (hA i).2.2.2
-    fibration_right := fun i ↦ (hB i).2.2.2
-    weak_left := fun i ↦ simplicialGeometricWeakEquivalences_of_anodyneExtensions (h₁ i)
-    weak_right := fun i ↦ simplicialGeometricWeakEquivalences_of_anodyneExtensions (h₂ i)
-    weak_base := fun i ↦ simplicialGeometricWeakEquivalences_of_anodyneExtensions (hη S i)
-  }, fun i ↦ ⟨h₁ i, h₂ i, hη S i⟩⟩
-  · rw [Category.assoc, hp]
-    ext i : 2
-    exact (η.naturality (f.app i)).symm
-  · rw [Category.assoc, hq]
-    ext i : 2
-    exact (η.naturality (g.app i)).symm
-
+  obtain ⟨D, hD⟩ := HigherToposTheory.KanDiagramCospanReplacement.exists_anodyne f g
+  -- Copy the same cospan, including all three units and both commutativities.
+  exact ⟨{ __ := D }, hD⟩
 
 end KanDiagramCospanReplacement
 end Diagram
