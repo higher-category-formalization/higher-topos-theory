@@ -22,6 +22,7 @@ import HigherToposTheory.Chapter7.PosetConeCofinality
 import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 import HigherToposTheory.Chapter7.ProductWedgeComparison
 import HigherToposTheory.Chapter7.SheafLimits
+import LeanFormalizations.Quasicategories.ArrowHomotopyComparison
 import Mathlib.Topology.UrysohnsLemma
 import all HigherToposTheory.Chapter5.FilteredSpaceColimits
 import all HigherToposTheory.Chapter5.StrictArrowDiagrams
@@ -443,67 +444,30 @@ private theorem exists_commSq_of_areHomotopic_edge {C : SSet.{u + 1}} [C.Quasica
     ∃ (e₀ : HomotopyCategory.mk x ≅ HomotopyCategory.mk x')
       (e₁ : HomotopyCategory.mk y ≅ HomotopyCategory.mk y'),
       homMk f ≫ e₁.hom = e₀.hom ≫ homMk g := by
-  obtain ⟨θ⟩ := h.nonempty_mapHomotopyCategory_iso
-  have h0f : (SSet.yonedaEquiv.symm f.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = x := by
-    have := congrArg SSet.yonedaEquiv f.δ_one_yonedaEquiv_symm
-    rw [stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.yonedaEquiv_const,
-      Equiv.apply_symm_apply] at this
-    exact this
-  have h1f : (SSet.yonedaEquiv.symm f.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = y := by
-    have := congrArg SSet.yonedaEquiv f.δ_zero_yonedaEquiv_symm
-    rw [stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.yonedaEquiv_const,
-      Equiv.apply_symm_apply] at this
-    exact this
-  have h0g : (SSet.yonedaEquiv.symm g.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = x' := by
-    have := congrArg SSet.yonedaEquiv g.δ_one_yonedaEquiv_symm
-    rw [stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.yonedaEquiv_const,
-      Equiv.apply_symm_apply] at this
-    exact this
-  have h1g : (SSet.yonedaEquiv.symm g.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = y' := by
-    have := congrArg SSet.yonedaEquiv g.δ_zero_yonedaEquiv_symm
-    rw [stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.yonedaEquiv_const,
-      Equiv.apply_symm_apply] at this
-    exact this
-  let e₀ : HomotopyCategory.mk x ≅ HomotopyCategory.mk x' :=
-    eqToIso (congrArg HomotopyCategory.mk h0f.symm) ≪≫
-      θ.app (HomotopyCategory.mk (stdSimplex.obj₀Equiv.symm 0)) ≪≫
-      eqToIso (congrArg HomotopyCategory.mk h0g)
-  let e₁ : HomotopyCategory.mk y ≅ HomotopyCategory.mk y' :=
-    eqToIso (congrArg HomotopyCategory.mk h1f.symm) ≪≫
-      θ.app (HomotopyCategory.mk (stdSimplex.obj₀Equiv.symm 1)) ≪≫
-      eqToIso (congrArg HomotopyCategory.mk h1g)
-  refine ⟨e₀, e₁, ?_⟩
-  have hkey : ∀ {a b a' b' : C _⦋0⦌} (ha : a = a') (hb : b = b') (u : Edge a b) (v : Edge a' b'),
-      u.edge = v.edge →
-      eqToHom (congrArg HomotopyCategory.mk ha.symm) ≫ homMk u ≫
-        eqToHom (congrArg HomotopyCategory.mk hb) = homMk v := by
-    rintro _ _ _ _ rfl rfl u v huv; obtain rfl := Edge.ext huv; simp
-  have hf_map : eqToHom (congrArg HomotopyCategory.mk h0f.symm) ≫
-      homMk (stdIntervalIdEdge.map (SSet.yonedaEquiv.symm f.edge)) ≫
-      eqToHom (congrArg HomotopyCategory.mk h1f) = homMk f := by
-    refine hkey h0f h1f (stdIntervalIdEdge.map (SSet.yonedaEquiv.symm f.edge)) f ?_
-    change ((SSet.yonedaEquiv.symm f.edge).app (op ⦋1⦌)) (SSet.yonedaEquiv (𝟙 Δ[1])) = f.edge
-    rw [← SSet.yonedaEquiv_comp, Category.id_comp, Equiv.apply_symm_apply]
-  have hg_map : eqToHom (congrArg HomotopyCategory.mk h0g.symm) ≫
-      homMk (stdIntervalIdEdge.map (SSet.yonedaEquiv.symm g.edge)) ≫
-      eqToHom (congrArg HomotopyCategory.mk h1g) = homMk g := by
-    refine hkey h0g h1g (stdIntervalIdEdge.map (SSet.yonedaEquiv.symm g.edge)) g ?_
-    change ((SSet.yonedaEquiv.symm g.edge).app (op ⦋1⦌)) (SSet.yonedaEquiv (𝟙 Δ[1])) = g.edge
-    rw [← SSet.yonedaEquiv_comp, Category.id_comp, Equiv.apply_symm_apply]
-  have hnat : homMk (stdIntervalIdEdge.map (SSet.yonedaEquiv.symm f.edge)) ≫
-      θ.hom.app (HomotopyCategory.mk (stdSimplex.obj₀Equiv.symm 1)) =
-      θ.hom.app (HomotopyCategory.mk (stdSimplex.obj₀Equiv.symm 0)) ≫
-      homMk (stdIntervalIdEdge.map (SSet.yonedaEquiv.symm g.edge)) :=
-    θ.hom.naturality (homMk stdIntervalIdEdge)
-  change homMk f ≫ (eqToHom (congrArg HomotopyCategory.mk h1f.symm) ≫
-      θ.hom.app (HomotopyCategory.mk (stdSimplex.obj₀Equiv.symm 1)) ≫
-      eqToHom (congrArg HomotopyCategory.mk h1g)) =
-    (eqToHom (congrArg HomotopyCategory.mk h0f.symm) ≫
-      θ.hom.app (HomotopyCategory.mk (stdSimplex.obj₀Equiv.symm 0)) ≫
-      eqToHom (congrArg HomotopyCategory.mk h0g)) ≫ homMk g
-  rw [← hf_map, ← hg_map]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  exact congrArg (eqToHom _ ≫ ·) (by rw [reassoc_of% hnat])
+  rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+    functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv] at h
+  obtain ⟨θ⟩ := h
+  let F := LeanFormalizations.Quasicategories.ArrowHomotopyComparison.comparison C
+  have hEdge {a b a' b' : C _⦋0⦌} (e : Edge a b) (e' : Edge a' b') (he : e.edge = e'.edge) :
+      Arrow.mk (homMk e) = Arrow.mk (homMk e') := by
+    have ha : a = a' := e.src_eq.symm.trans ((congrArg (C.δ 1) he).trans e'.src_eq)
+    have hb : b = b' := e.tgt_eq.symm.trans ((congrArg (C.δ 0) he).trans e'.tgt_eq)
+    subst a' b'
+    rw [Edge.ext he]
+  have hObj {a b : C _⦋0⦌} (e : Edge a b) :
+      (LeanFormalizations.Quasicategories.ArrowHomotopyComparison.comparison C).obj
+        (HomotopyCategory.mk (SSet.functionSpaceVertexEquiv (Δ[1] : SSet.{u + 1}) C
+          (SSet.yonedaEquiv.symm e.edge))) = Arrow.mk (homMk e) := by
+    rw [LeanFormalizations.Quasicategories.ArrowHomotopyComparison.comparison_obj_mk]
+    apply hEdge
+    rw [LeanFormalizations.Quasicategories.ArrowHomotopyComparison.evaluatedEdge_edge_uncurry]
+    change SSet.yonedaEquiv (uncurry' ((SSet.unitHomEquiv _).symm
+      (SSet.unitHomEquiv _ (curry' (SSet.yonedaEquiv.symm e.edge))))) = e.edge
+    rw [Equiv.symm_apply_apply, uncurry'_curry', Equiv.apply_symm_apply]
+  let I : Arrow.mk (homMk f) ≅ Arrow.mk (homMk g) :=
+    (eqToIso (hObj f)).symm ≪≫ F.mapIso θ ≪≫ eqToIso (hObj g)
+  refine ⟨Arrow.leftFunc.mapIso I, Arrow.rightFunc.mapIso I, ?_⟩
+  exact (Arrow.w_mk I.hom).symm
 
 /-- The natural transformation `sheafGlobalSections (ULift X) spaces ⟶ germFunctor Y`
 induced by the edge from `⊤` to the cone vertex of `spaceColimitCone`. -/
