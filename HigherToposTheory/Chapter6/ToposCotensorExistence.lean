@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter5.LocalizationUniversalProperty
 public import HigherToposTheory.Chapter6.PresheafToposCotensorExistence
 public import HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
+import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import HigherToposTheory.Chapter5.AccessibleQuasicategoryComparison
 import HigherToposTheory.Chapter5.AccessibleSmallSetLocalization
@@ -186,39 +187,20 @@ private theorem isEquivalenceEdge_uliftStdMapEquiv_iff {A : SSet.{u}} [A.Quasica
     (f : (Δ[1] : SSet.{u}) ⟶ A) :
     IsEquivalenceEdge (uliftStdMapEquiv.{u, v} ⦋1⦌ A f) ↔ IsEquivalenceEdge f := by
   let U := SSet.uliftFunctor.{v, u}
-  let : (U.obj A).Quasicategory := (quasicategory_ulift_iff A).2 inferInstance
-  let downEdge {x y : A _⦋0⦌} (e : (U.obj A).Edge (ULift.up x) (ULift.up y)) : A.Edge x y :=
-    SSet.Edge.mk e.edge.down (congrArg ULift.down e.src_eq) (congrArg ULift.down e.tgt_eq)
-  let upEdge {x y : A _⦋0⦌} (e : A.Edge x y) : (U.obj A).Edge (ULift.up x) (ULift.up y) :=
-    SSet.Edge.mk (ULift.up e.edge) (congrArg ULift.up e.src_eq) (congrArg ULift.up e.tgt_eq)
   unfold IsEquivalenceEdge
   let eA : A.Edge _ _ := Edge.mk' (SSet.yonedaEquiv f)
   let eU : (U.obj A).Edge (ULift.up _) (ULift.up _) :=
     Edge.mk' (SSet.yonedaEquiv (uliftStdMapEquiv.{u, v} ⦋1⦌ A f))
+  have hDown : edgeULiftDown eU = eA := by
+    apply Edge.ext
+    change (SSet.yonedaEquiv (uliftStdMapEquiv.{u, v} ⦋1⦌ A f)).down =
+      SSet.yonedaEquiv f
+    rw [uliftStdMapEquiv_apply, SSet.yonedaEquiv_comp]
+    rfl
   change IsIso (HomotopyCategory.homMk eU) ↔ IsIso (HomotopyCategory.homMk eA)
-  constructor
-  · intro h
-    obtain ⟨inv⟩ := (isIso_homMk_iff_nonempty_invStruct eU).1 h
-    have hc1 : SSet.Edge.CompStruct eA (downEdge inv.inv) (SSet.Edge.id _) :=
-      SSet.Edge.CompStruct.mk inv.homInvId.simplex.down (congrArg ULift.down inv.homInvId.d₂)
-        (congrArg ULift.down inv.homInvId.d₀) (congrArg ULift.down inv.homInvId.d₁)
-    have hc2 : SSet.Edge.CompStruct (downEdge inv.inv) eA (SSet.Edge.id _) :=
-      SSet.Edge.CompStruct.mk inv.invHomId.simplex.down (congrArg ULift.down inv.invHomId.d₂)
-        (congrArg ULift.down inv.invHomId.d₀) (congrArg ULift.down inv.invHomId.d₁)
-    refine ⟨⟨HomotopyCategory.homMk (downEdge inv.inv), ?_, ?_⟩⟩
-    · rw [HomotopyCategory.homMk_comp_homMk hc1, HomotopyCategory.homMk_id]
-    · rw [HomotopyCategory.homMk_comp_homMk hc2, HomotopyCategory.homMk_id]; rfl
-  · intro h
-    obtain ⟨inv⟩ := (isIso_homMk_iff_nonempty_invStruct eA).1 h
-    have hc1 : SSet.Edge.CompStruct eU (upEdge inv.inv) (SSet.Edge.id _) :=
-      SSet.Edge.CompStruct.mk (ULift.up inv.homInvId.simplex) (congrArg ULift.up inv.homInvId.d₂)
-        (congrArg ULift.up inv.homInvId.d₀) (congrArg ULift.up inv.homInvId.d₁)
-    have hc2 : SSet.Edge.CompStruct (upEdge inv.inv) eU (SSet.Edge.id _) :=
-      SSet.Edge.CompStruct.mk (ULift.up inv.invHomId.simplex) (congrArg ULift.up inv.invHomId.d₂)
-        (congrArg ULift.up inv.invHomId.d₀) (congrArg ULift.up inv.invHomId.d₁)
-    refine ⟨⟨HomotopyCategory.homMk (upEdge inv.inv), ?_, ?_⟩⟩
-    · rw [HomotopyCategory.homMk_comp_homMk hc1, HomotopyCategory.homMk_id]
-    · rw [HomotopyCategory.homMk_comp_homMk hc2, HomotopyCategory.homMk_id]; rfl
+  rw [← hDown, ← homotopyCategoryULiftDown_map]
+  exact (isIso_iff_of_reflects_iso (HomotopyCategory.homMk eU)
+    (homotopyCategoryULiftDown.{v} A)).symm
 
 private theorem uliftStdMapEquiv_comp_map {A B : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ A)
     (F : A ⟶ B) :

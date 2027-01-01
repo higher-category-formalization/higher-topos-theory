@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter6.PresheafToposCotensors
 public import HigherToposTheory.Chapter6.PresheafRightAdjoints
 import HigherToposTheory.Chapter6.ColimitCompletion
+import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 import HigherToposTheory.Chapter6.ToposFibrations
 import all HigherToposTheory.Chapter6.AlgebraicMorphismCategories
@@ -97,56 +98,8 @@ theorem areHomotopic_of_comp_fullSubcategory_ι {A B : SSet.{w}} [B.Quasicategor
     (P : ObjectProperty B.HomotopyCategory) {u v : A ⟶ (fullSubcategory B P : SSet.{w})}
     (h : AreHomotopic (u ≫ (fullSubcategory B P).ι) (v ≫ (fullSubcategory B P).ι)) :
     AreHomotopic u v := by
-  let S := fullSubcategory B P
-  let : (S : SSet.{w}).Quasicategory := fullSubcategory_quasicategory P
-  let : ((ihom A).obj B).Quasicategory := functorSimplicialSet_quasicategory _ _
-  let : ((ihom A).obj (S : SSet.{w})).Quasicategory := functorSimplicialSet_quasicategory _ _
-  let i : (ihom A).obj (S : SSet.{w}) ⟶ (ihom A).obj B := (ihom A).map S.ι
-  have hi_ff : SimplicialMap.IsFullyFaithful i := by
-    let Q := fullSubcategory ((ihom A).obj B) (fun w ↦ ∀ a : A _⦋0⦌, P (HomotopyCategory.mk
-      (((functionSpaceVertexEquiv A B).symm (HomotopyCategory.objEquiv w)).app (op ⦋0⦌) a)))
-    let φ : (ihom A).obj (S : SSet.{w}) ⟶ (Q : SSet.{w}) :=
-      Subcomplex.lift i (range_le_fullSubcategory_of_vertices _ i fun f ↦ by
-        intro a
-        let g := (functionSpaceVertexEquiv A (S : SSet.{w})).symm f
-        have hf : f = functionSpaceVertexEquiv A _ g := (Equiv.apply_symm_apply _ _).symm
-        have hiapp : i.app (op ⦋0⦌) f = functionSpaceVertexEquiv A B (g ≫ S.ι) := by
-          rw [hf]
-          exact functionSpaceVertexEquiv_post g S.ι
-        change P (HomotopyCategory.mk
-          (((functionSpaceVertexEquiv A B).symm (i.app (op ⦋0⦌) f)).app (op ⦋0⦌) a))
-        rw [hiapp, Equiv.symm_apply_apply]
-        exact (mem_fullSubcategory_obj_zero P _).1 (g.app (op ⦋0⦌) a).property)
-    have hφ_ι : φ ≫ Q.ι = i := Subcomplex.lift_ι _ _
-    let ψ : (Q : SSet.{w}) ⟶ (ihom A).obj (S : SSet.{w}) :=
-      curry (Subcomplex.lift (uncurry Q.ι) (range_le_fullSubcategory_of_vertices P _ fun ⟨a, q⟩ ↦ by
-        have hq := (mem_fullSubcategory_obj_zero _ _).1 q.property a
-        change P (HomotopyCategory.mk ((uncurry Q.ι).app (op ⦋0⦌) (a, q)))
-        rw [uncurry_app_vertex]
-        exact hq))
-    have hψ_ι : ψ ≫ i = Q.ι := by
-      dsimp only [ψ, i]
-      rw [← curry_natural_right, Subcomplex.lift_ι, curry_uncurry]
-    have : IsIso φ := ⟨ψ, by
-      apply (cancel_mono i).1
-      rw [Category.assoc, hψ_ι, hφ_ι, Category.id_comp], by
-      apply (cancel_mono Q.ι).1
-      rw [Category.assoc, hφ_ι, hψ_ι, Category.id_comp]⟩
-    rw [← hφ_ι]
-    exact isFullyFaithful_comp_of φ Q.ι
-      ((SimplicialMap.isGeometricEquivalence_iff φ).1
-        (SimplicialMap.IsCategoricalEquivalence.of_isIso φ)).1
-      (isFullyFaithful_fullSubcategory_ι _)
-  obtain ⟨ff⟩ := hi_ff.ordinary
-  rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
-    functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv] at h ⊢
-  obtain ⟨e⟩ := h
-  have hu : i.app (op ⦋0⦌) (functionSpaceVertexEquiv A (S : SSet.{w}) u) =
-      functionSpaceVertexEquiv A B (u ≫ S.ι) := functionSpaceVertexEquiv_post u S.ι
-  have hv : i.app (op ⦋0⦌) (functionSpaceVertexEquiv A (S : SSet.{w}) v) =
-      functionSpaceVertexEquiv A B (v ≫ S.ι) := functionSpaceVertexEquiv_post v S.ι
-  exact ⟨ff.preimageIso (eqToIso (congrArg HomotopyCategory.mk hu) ≪≫ e ≪≫
-    eqToIso (congrArg HomotopyCategory.mk hv.symm))⟩
+  exact HigherToposTheory.SliceClassification.areHomotopic_of_comp_fullSubcategory_ι
+    (A := fullSubcategory B P) (f := u) (g := v) ⟨P, rfl⟩ h
 
 /-- A map into a full subcategory is a categorical equivalence if its composite with the
 inclusion is fully faithful with essential image exactly the vertices of the full subcategory. -/
