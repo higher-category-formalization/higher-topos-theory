@@ -427,18 +427,16 @@ theorem isRelativelyKappaCompact_of_compactEndpoints {X B : SSet.{u + 1}}
     rfl
   rwa [← hApexEq]
 
-/-- **Simultaneous relative-compactness rank for any small arrow diagram**: in a presentable
-quasicategory `X : SSet.{u + 1}`, given any cutoff `κ₀ : Cardinal.{u}` and any `u`-small diagram
-`d : K ⟶ Fun(Δ¹, X)`, there exists a single uncountable regular cardinal `τ ≥ κ₀` at which `X` is
-`τ`-accessible and every vertex arrow of `d` lies in `relativelyKappaCompactArrows X τ`. -/
-theorem exists_common_relativelyKappaCompact_rank {X K : SSet.{u + 1}}
+/-- In a `κ`-accessible quasicategory `X : SSet.{u + 1}`, for every cutoff `σ` and every `u`-small
+diagram `d : K ⟶ Fun(Δ¹, X)`, there is an uncountable regular cardinal `τ ≥ σ`, sharply larger
+than `κ`, at which every arrow of `d` is relatively `τ`-compact. -/
+theorem exists_sharp_relativelyKappaCompact_rank {X K : SSet.{u + 1}}
     [X.Quasicategory] [FunctorToTypes.Small.{u} K]
-    (hPres : IsPresentableQuasicategoryAtSuccessor.{u} X)
-    (κ₀ : Cardinal.{u}) (d : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X) :
-    ∃ τ : Cardinal.{u}, τ.IsRegular ∧ κ₀ ≤ τ ∧ Cardinal.aleph0 < τ ∧
-      IsKappaAccessibleQuasicategory.{u + 1, u, u} X τ ∧
+    {κ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
+    (σ : Cardinal.{u}) (d : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X) :
+    ∃ τ : Cardinal.{u}, τ.IsRegular ∧ Cardinal.aleph0 < τ ∧ σ ≤ τ ∧
+      HasSharpCardinalBound κ τ ∧
       ∀ k : K _⦋0⦌, arrowVertexEquiv X (d.app (op ⦋0⦌) k) ∈ relativelyKappaCompactArrows X τ := by
-  obtain ⟨_, ρ, hAcc⟩ := hPres
   have hAcc' := hAcc
   obtain ⟨hCol, B, hBq, hSmallB, g, hg, hComp, hGen⟩ := hAcc'
   let : B.Quasicategory := hBq
@@ -456,7 +454,7 @@ theorem exists_common_relativelyKappaCompact_rank {X K : SSet.{u + 1}}
     ⨆ s : Shrink.{u} (K _⦋0⦌),
       max (rSrc ((equivShrink.{u} (K _⦋0⦌)).symm s))
         (rTgt ((equivShrink.{u} (K _⦋0⦌)).symm s))
-  let μ : Cardinal.{u} := max Cardinal.aleph0 (max κ₀ (max ρ (max σB supK)))
+  let μ : Cardinal.{u} := max Cardinal.aleph0 (max σ (max κ (max σB supK)))
   let τ : Cardinal.{u} := Order.succ (2 ^ μ)
   have hμ₀ : Cardinal.aleph0 ≤ μ := le_max_left _ _
   have hμτ : μ ≤ τ := le_trans (Cardinal.cantor μ).le (Order.le_succ _)
@@ -464,11 +462,11 @@ theorem exists_common_relativelyKappaCompact_rank {X K : SSet.{u + 1}}
     Cardinal.isRegular_succ (le_trans hμ₀ (Cardinal.cantor μ).le)
   have hτ₀ : Cardinal.aleph0 < τ :=
     lt_of_le_of_lt (le_trans hμ₀ (Cardinal.cantor μ).le) (Order.lt_succ _)
-  have hκ₀τ : κ₀ ≤ τ :=
+  have hστ : σ ≤ τ :=
     le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hμτ
-  have hρμ : ρ ≤ μ :=
+  have hκμ : κ ≤ μ :=
     le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))
-  have hρτ : HasSharpCardinalBound ρ τ := hasSharpCardinalBound_succ_two_pow hρμ hμ₀
+  have hκτ : HasSharpCardinalBound κ τ := hasSharpCardinalBound_succ_two_pow hκμ hμ₀
   have hσBτ : σB ≤ τ :=
     le_trans
       (le_trans (le_max_left _ _)
@@ -480,7 +478,7 @@ theorem exists_common_relativelyKappaCompact_rank {X K : SSet.{u + 1}}
       (le_trans (le_max_right _ _)
         (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
       hμτ
-  refine ⟨τ, hτReg, hκ₀τ, hτ₀, hAcc.of_hasSharpCardinalBound hτReg hρτ, fun k ↦ ?_⟩
+  refine ⟨τ, hτReg, hτ₀, hστ, hκτ, fun k ↦ ?_⟩
   have hkEq : k = (equivShrink.{u} (K _⦋0⦌)).symm (equivShrink.{u} (K _⦋0⦌) k) :=
     ((equivShrink.{u} (K _⦋0⦌)).symm_apply_apply k).symm
   have hMaxLe : max (rSrc k) (rTgt k) ≤ supK := by
@@ -495,7 +493,23 @@ theorem exists_common_relativelyKappaCompact_rank {X K : SSet.{u + 1}}
     (hTgtRank k).choose_spec.2.2.of_le hτReg
       (le_trans (le_trans (le_max_right _ _) hMaxLe) hsupKτ)
   exact isRelativelyKappaCompact_of_compactEndpoints
-    hCol hτReg hτ₀ hρτ hBτ g hg hComp hGen (fk k) hSrcτ hTgtτ
+    hCol hτReg hτ₀ hκτ hBτ g hg hComp hGen (fk k) hSrcτ hTgtτ
+
+/-- **Simultaneous relative-compactness rank for any small arrow diagram**: in a presentable
+quasicategory `X : SSet.{u + 1}`, given any cutoff `κ₀ : Cardinal.{u}` and any `u`-small diagram
+`d : K ⟶ Fun(Δ¹, X)`, there exists a single uncountable regular cardinal `τ ≥ κ₀` at which `X` is
+`τ`-accessible and every vertex arrow of `d` lies in `relativelyKappaCompactArrows X τ`. -/
+theorem exists_common_relativelyKappaCompact_rank {X K : SSet.{u + 1}}
+    [X.Quasicategory] [FunctorToTypes.Small.{u} K]
+    (hPres : IsPresentableQuasicategoryAtSuccessor.{u} X)
+    (κ₀ : Cardinal.{u}) (d : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X) :
+    ∃ τ : Cardinal.{u}, τ.IsRegular ∧ κ₀ ≤ τ ∧ Cardinal.aleph0 < τ ∧
+      IsKappaAccessibleQuasicategory.{u + 1, u, u} X τ ∧
+      ∀ k : K _⦋0⦌, arrowVertexEquiv X (d.app (op ⦋0⦌) k) ∈ relativelyKappaCompactArrows X τ := by
+  obtain ⟨_, ρ, hAcc⟩ := hPres
+  obtain ⟨τ, hτReg, hτ₀, hκ₀τ, hρτ, hdτ⟩ :=
+    exists_sharp_relativelyKappaCompact_rank hAcc κ₀ d
+  exact ⟨τ, hτReg, hκ₀τ, hτ₀, hAcc.of_hasSharpCardinalBound hτReg hρτ, hdτ⟩
 
 /-! ### 3. Classifier-to-Cartesian-cone receiver and apex-edge cancellation -/
 

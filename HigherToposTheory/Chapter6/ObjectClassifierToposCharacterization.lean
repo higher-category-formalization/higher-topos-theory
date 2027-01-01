@@ -73,75 +73,11 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-! ### 1. A common sharp rank for a small diagram of arrows -/
+/-! ### 1. A common sharp rank for a small diagram of arrows
 
-/-- In a `κ`-accessible quasicategory `X : SSet.{u + 1}`, for every cutoff `σ` and every `u`-small
-diagram `d : K ⟶ Fun(Δ¹, X)`, there is an uncountable regular cardinal `τ ≥ σ`, sharply larger
-than `κ`, at which every arrow of `d` is relatively `τ`-compact. -/
-theorem exists_sharp_relativelyKappaCompact_rank {X K : SSet.{u + 1}}
-    [X.Quasicategory] [FunctorToTypes.Small.{u} K]
-    {κ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
-    (σ : Cardinal.{u}) (d : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X) :
-    ∃ τ : Cardinal.{u}, τ.IsRegular ∧ Cardinal.aleph0 < τ ∧ σ ≤ τ ∧
-      HasSharpCardinalBound κ τ ∧
-      ∀ k : K _⦋0⦌, arrowVertexEquiv X (d.app (op ⦋0⦌) k) ∈ relativelyKappaCompactArrows X τ := by
-  have hAcc' := hAcc
-  obtain ⟨hCol, B, hBq, hSmallB, g, hg, hComp, hGen⟩ := hAcc'
-  let : B.Quasicategory := hBq
-  let : FunctorToTypes.Small.{u} B := hSmallB
-  let : Small.{u} (K _⦋0⦌) := inferInstanceAs (Small.{u} (K.obj (op ⦋0⦌)))
-  obtain ⟨σB, _, _, hBsmall⟩ := exists_isKappaSmall_of_small B
-  let fk (k : K _⦋0⦌) : (Δ[1] : SSet.{u + 1}) ⟶ X := arrowVertexEquiv X (d.app (op ⦋0⦌) k)
-  have hSrcRank (k : K _⦋0⦌) :=
-    hAcc.exists_compact_rank ((fk k).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))
-  have hTgtRank (k : K _⦋0⦌) :=
-    hAcc.exists_compact_rank ((fk k).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))
-  let rSrc (k : K _⦋0⦌) : Cardinal.{u} := (hSrcRank k).choose
-  let rTgt (k : K _⦋0⦌) : Cardinal.{u} := (hTgtRank k).choose
-  let supK : Cardinal.{u} :=
-    ⨆ s : Shrink.{u} (K _⦋0⦌),
-      max (rSrc ((equivShrink.{u} (K _⦋0⦌)).symm s))
-        (rTgt ((equivShrink.{u} (K _⦋0⦌)).symm s))
-  let μ : Cardinal.{u} := max Cardinal.aleph0 (max σ (max κ (max σB supK)))
-  let τ : Cardinal.{u} := Order.succ (2 ^ μ)
-  have hμ₀ : Cardinal.aleph0 ≤ μ := le_max_left _ _
-  have hμτ : μ ≤ τ := le_trans (Cardinal.cantor μ).le (Order.le_succ _)
-  have hτReg : τ.IsRegular :=
-    Cardinal.isRegular_succ (le_trans hμ₀ (Cardinal.cantor μ).le)
-  have hτ₀ : Cardinal.aleph0 < τ :=
-    lt_of_le_of_lt (le_trans hμ₀ (Cardinal.cantor μ).le) (Order.lt_succ _)
-  have hστ : σ ≤ τ :=
-    le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hμτ
-  have hκμ : κ ≤ μ :=
-    le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))
-  have hκτ : HasSharpCardinalBound κ τ := hasSharpCardinalBound_succ_two_pow hκμ hμ₀
-  have hσBτ : σB ≤ τ :=
-    le_trans
-      (le_trans (le_max_left _ _)
-        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
-      hμτ
-  have hBτ : IsKappaSmall B τ := lt_of_lt_of_le hBsmall (Cardinal.lift_le.2 hσBτ)
-  have hsupKτ : supK ≤ τ :=
-    le_trans
-      (le_trans (le_max_right _ _)
-        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
-      hμτ
-  refine ⟨τ, hτReg, hτ₀, hστ, hκτ, fun k ↦ ?_⟩
-  have hkEq : k = (equivShrink.{u} (K _⦋0⦌)).symm (equivShrink.{u} (K _⦋0⦌) k) :=
-    ((equivShrink.{u} (K _⦋0⦌)).symm_apply_apply k).symm
-  have hMaxLe : max (rSrc k) (rTgt k) ≤ supK := by
-    conv_lhs => rw [hkEq]
-    exact le_ciSup Cardinal.bddAbove_of_small (equivShrink.{u} (K _⦋0⦌) k)
-  have hSrcτ : IsKappaCompactObject.{u + 1, u, u} τ
-      ((fk k).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) :=
-    (hSrcRank k).choose_spec.2.2.of_le hτReg
-      (le_trans (le_trans (le_max_left _ _) hMaxLe) hsupKτ)
-  have hTgtτ : IsKappaCompactObject.{u + 1, u, u} τ
-      ((fk k).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) :=
-    (hTgtRank k).choose_spec.2.2.of_le hτReg
-      (le_trans (le_trans (le_max_right _ _) hMaxLe) hsupKτ)
-  exact isRelativelyKappaCompact_of_compactEndpoints
-    hCol hτReg hτ₀ hκτ hBτ g hg hComp hGen (fk k) hSrcτ hTgtτ
+The common sharp-rank bound `exists_sharp_relativelyKappaCompact_rank` is provided by
+`RelativeCompactClassifierDescent`, re-exported through `CompactLocalClassifiers`.
+-/
 
 /-! ### 2. Descent from classifiers at the sharply larger ranks -/
 
