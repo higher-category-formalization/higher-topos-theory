@@ -104,70 +104,36 @@ private theorem exists_finite_net {X : Type u} [MetricSpace X] [CompactSpace X]
     obtain ⟨p, hp, hxp⟩ := mem_iUnion₂.mp (hF (mem_univ x))
     exact ⟨p, hp, hxp⟩⟩
 
-/-- Normalize finitely many real metric tent functions, aggregating all tents with the same cover
-label before normalizing. This yields a continuous barycentric map into `Skeleton m n` subordinate
-to any finite open cover of order `≤ n + 1`. -/
+/-- A partition of unity indexed by the given cover yields a continuous barycentric map into
+`Skeleton m n`. Subordination preserves the original labels, so the given cover order bounds
+the number of nonzero coordinates. -/
 theorem barycentric_subordinate {X : Type u} [MetricSpace X] [CompactSpace X] {m n : ℕ}
     (V : Fin m → Set X) (hVo : ∀ i, IsOpen (V i)) (hVcov : (⋃ i, V i) = univ)
     (hVord : HasCoverOrderLE V n) :
     ∃ f : C(X, Skeleton m n), ∀ i, f ⁻¹' star i ⊆ V i := by
   classical
-  obtain ⟨δ, hδ, hBalls⟩ := lebesgue_number_lemma_of_metric isCompact_univ hVo hVcov.ge
-  choose label hSub using fun x : X ↦ hBalls x (mem_univ x)
-  obtain ⟨F, hNet⟩ := exists_finite_net (X := X) δ hδ
-  let tent (p : F) (i : Fin m) (x : X) : ℝ :=
-    if label p.val = i then max (δ - dist x p.val) 0 else 0
-  have hTentCont (p : F) (i : Fin m) : Continuous (tent p i) := by
-    dsimp only [tent]
-    split <;> fun_prop
-  have hTentNonneg (p : F) (i : Fin m) (x : X) : 0 ≤ tent p i x := by
-    dsimp only [tent]
-    split <;> simp
-  let w (i : Fin m) (x : X) : ℝ := ∑ p : F, tent p i x
-  have hWCont (i : Fin m) : Continuous (w i) :=
-    continuous_finsetSum _ fun p _ ↦ hTentCont p i
-  have hWNonneg (i : Fin m) (x : X) : 0 ≤ w i x :=
-    Finset.sum_nonneg fun p _ ↦ hTentNonneg p i x
-  have hWSub (i : Fin m) {x : X} (hPos : 0 < w i x) : x ∈ V i := by
-    by_contra hOut
-    have hZero (p : F) : tent p i x = 0 := by
-      by_cases hp : label p.val = i
-      · have hLe : δ ≤ dist x p.val :=
-          le_of_not_gt fun hLt ↦ hOut (hp ▸ hSub p.val hLt)
-        simp [tent, hp, sub_nonpos.mpr hLe]
-      · simp [tent, hp]
-    simp [w, hZero] at hPos
-  let D (x : X) : ℝ := ∑ i, w i x
-  have hDCont : Continuous D := continuous_finsetSum _ fun i _ ↦ hWCont i
-  have hDPos (x : X) : 0 < D x := by
-    obtain ⟨p, hp, hDist⟩ := hNet x
-    refine Finset.sum_pos' (fun i _ ↦ hWNonneg i x) ⟨label p, Finset.mem_univ _, ?_⟩
-    refine Finset.sum_pos' (fun q _ ↦ hTentNonneg q _ x) ⟨⟨p, hp⟩, Finset.mem_univ _, ?_⟩
-    dsimp only [tent]
-    simp [sub_pos.mpr hDist]
+  obtain ⟨φ, hφ⟩ := PartitionOfUnity.exists_isSubordinate_of_locallyFinite
+    isClosed_univ V hVo (locallyFinite_of_finite V) hVcov.ge
   let f (x : X) : StdSimplex ℝ (Fin m) :=
-    { weights := Finsupp.equivFunOnFinite.symm (fun i ↦ w i x / D x)
-      nonneg i := by simpa using div_nonneg (hWNonneg i x) (hDPos x).le
+    { weights := Finsupp.equivFunOnFinite.symm (fun i ↦ φ i x)
+      nonneg i := by simpa using (φ.nonneg i x)
       total := by
         rw [Finsupp.sum_fintype _ _ (by simp)]
-        change ∑ i, w i x / D x = 1
-        simp only [div_eq_mul_inv, ← Finset.sum_mul]
-        exact mul_inv_cancel₀ (hDPos x).ne' }
-  have hFEq (x : X) (i : Fin m) : (f x).weights i = w i x / D x := by
+        change ∑ i, φ i x = 1
+        simpa only [finsum_eq_sum_of_fintype] using φ.sum_eq_one (mem_univ x) }
+  have hFEq (x : X) (i : Fin m) : (f x).weights i = φ i x := by
     simp [f]
   have hFCont : Continuous f :=
     (StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin m)).continuous_iff.mpr
       (continuous_pi fun i ↦ by
-        have hSame : (fun x ↦ (f x).weights i) = w i / D := funext fun x ↦ hFEq x i
+        have hSame : (fun x ↦ (f x).weights i) = (fun x ↦ φ i x) := funext fun x ↦ hFEq x i
         change Continuous (fun x ↦ (f x).weights i)
         rw [hSame]
-        exact (hWCont i).div hDCont fun x ↦ (hDPos x).ne')
+        exact (φ i).continuous)
   have hSubV {x : X} {i : Fin m} (hi : i ∈ (f x).weights.support) : x ∈ V i := by
-    apply hWSub i
     have hNe := Finsupp.mem_support_iff.mp hi
     rw [hFEq] at hNe
-    by_contra! hLe
-    exact hNe (by simp [le_antisymm hLe (hWNonneg i x)])
+    exact hφ i (subset_tsupport (φ i) hNe)
   have hCard (x : X) : (f x).weights.support.card ≤ n + 1 := by
     by_contra! hGt
     let e := (Fintype.equivFin ↥(f x).weights.support).symm
