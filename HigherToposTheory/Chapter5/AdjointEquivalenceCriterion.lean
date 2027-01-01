@@ -127,15 +127,10 @@ private theorem bijective_comp_component (η : AdjunctionUnitTransformation f g)
       (postHom_component η x y)).trans ((Category.assoc _ _ _).symm.trans ?_))
     exact congrArg (· ≫ k) ((homEnrichedEquiv_map f φ).trans
       (congrArg (ForgetEnrichment.homTo H) hE).symm)
-  refine ⟨fun φ ψ h ↦ E.injective ?_, fun χ ↦ ?_⟩
-  · have h' := congrArg (ForgetEnrichment.homTo H) h
-    dsimp only at h'
-    rw [key, key] at h'
-    exact (cancel_mono k).1 h'
-  · refine ⟨E.symm (ForgetEnrichment.homOf H (ForgetEnrichment.homTo H χ ≫ inv k)), ?_⟩
-    change ForgetEnrichment.homTo H (_ ≫ eEdge (η.component y)) = ForgetEnrichment.homTo H χ
-    rw [key, Equiv.apply_symm_apply, ForgetEnrichment.homTo_homOf, Category.assoc,
-      IsIso.inv_hom_id, Category.comp_id]
+  have hkey : (fun φ : eVertex C x ⟶ eVertex C y ↦ φ ≫ eEdge (η.component y)) =
+      ((asIso k).homToEquiv (Z := 𝟙_ H)) ∘ E := funext key
+  rw [hkey]
+  exact ((asIso k).homToEquiv (Z := 𝟙_ H)).bijective.comp E.bijective
 
 /-- If `hf` is fully faithful, then the components of the unit of an adjunction `f ⊣ g` are
 invertible. -/
@@ -195,16 +190,13 @@ theorem AdjunctionUnitTransformation.bijective_component_comp (η : AdjunctionUn
   have : IsIso k := η.isIso_geometricHomMap hη x y
   let e := homEnrichedEquiv (f.app (op ⦋0⦌) x) y
   let d := homEnrichedEquiv x (g.app (op ⦋0⦌) y)
-  refine ⟨fun φ ψ h ↦ e.injective ?_, fun χ ↦ ?_⟩
-  · have h' := congrArg (fun a ↦ ForgetEnrichment.homTo H (d a)) h
-    exact (cancel_mono k).1 ((homTo_comp_geometricHomMap η x y φ).trans
-      (h'.trans (homTo_comp_geometricHomMap η x y ψ).symm))
-  · refine ⟨e.symm (ForgetEnrichment.homOf H (ForgetEnrichment.homTo H (d χ) ≫ inv k)), ?_⟩
-    apply d.injective
-    refine (homTo_comp_geometricHomMap η x y _).symm.trans ?_
-    change ForgetEnrichment.homTo H (e _) ≫ k = ForgetEnrichment.homTo H (d χ)
-    rw [Equiv.apply_symm_apply, ForgetEnrichment.homTo_homOf, Category.assoc, IsIso.inv_hom_id,
-      Category.comp_id]
+  have hkey : d ∘ (fun φ : HomotopyCategory.mk (f.app (op ⦋0⦌) x) ⟶ HomotopyCategory.mk y ↦
+      ho (η.component x) ≫ (mapHomotopyCategory g).map φ) =
+      ((asIso k).homToEquiv (Z := 𝟙_ H)) ∘ e :=
+    funext fun φ ↦ (homTo_comp_geometricHomMap η x y φ).symm
+  apply (Function.Bijective.of_comp_iff' d.bijective _).1
+  rw [hkey]
+  exact ((asIso k).homToEquiv (Z := 𝟙_ H)).bijective.comp e.bijective
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Units are detected on homotopy categories.** Suppose that `f` is left adjoint to `g`. A
