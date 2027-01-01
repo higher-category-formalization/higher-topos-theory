@@ -512,33 +512,7 @@ private theorem compactLeftFibrationTestCone_reindex {J K C : SSet.{u}} (f : J �
     compactLeftFibrationTestCone P (simplicialRightConeFunctor.map f ≫ c) =
       simplicialRightConeFunctor.map ((SSet.uliftFunctor.{u + 1, u}).map f) ≫
         compactLeftFibrationTestCone P c := by
-  let L := SSet.uliftFunctor.{u + 1, u}
-  have h : L.map (simplicialRightConeFunctor.map f) ≫ (uliftJoinStdIso.{u, u + 1} K ⦋0⦌).hom =
-      (uliftJoinStdIso.{u, u + 1} J ⦋0⦌).hom ≫ simplicialRightConeFunctor.map (L.map f) := by
-    change L.map (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-      (f ×ₘ 𝟙 (Δ[0] : SSet.{u}))) ≫ _ = _ ≫
-      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-        (L.map f ×ₘ 𝟙 (Δ[0] : SSet.{u + 1}))
-    simp only [uliftJoinStdIso, Iso.trans_hom, Functor.mapIso_hom]
-    have hj := uliftJoinIso_naturality.{u, u + 1} f (𝟙 (Δ[0] : SSet.{u}))
-    rw [← Category.assoc,
-      show L.map (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-        (f ×ₘ 𝟙 (Δ[0] : SSet.{u}))) ≫ (uliftJoinIso K Δ[0]).hom = _ from hj,
-      Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
-    apply congrArg ((uliftJoinIso.{u, u + 1} J Δ[0]).hom ≫ ·)
-    apply congrArg LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-    change (L.map f ≫ 𝟙 _ ×ₘ L.map (𝟙 (Δ[0] : SSet.{u})) ≫ (uliftStdIso ⦋0⦌).hom) =
-      (𝟙 _ ≫ L.map f ×ₘ (uliftStdIso ⦋0⦌).hom ≫ 𝟙 _)
-    rw [Category.comp_id, Category.id_comp, Category.comp_id,
-      show L.map (𝟙 (Δ[0] : SSet.{u})) = 𝟙 _ from L.map_id _, Category.id_comp]
-  let e := uliftJoinStdIso.{u, u + 1} J ⦋0⦌
-  let e' := uliftJoinStdIso.{u, u + 1} K ⦋0⦌
-  have hinv : e.inv ≫ L.map (simplicialRightConeFunctor.map f) =
-      simplicialRightConeFunctor.map (L.map f) ≫ e'.inv := by
-    apply (cancel_mono e'.hom).1
-    rw [Category.assoc, h, Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  simp only [compactLeftFibrationTestCone, Functor.map_comp, Category.assoc]
-  exact congrArg (· ≫ L.map c ≫ smallLeftFibrationDiagram P.hom) hinv
+  exact compactLeftFibrationTestCone_reindex_eq f P c
 
 private theorem restrictionGeometric_pullback_reindex_iff {J K C : SSet.{u}}
     {i : J ⟶ K} (hi : IsCofinal i) (P : Over C) (hP : leftFibrations P.hom)

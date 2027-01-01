@@ -94,9 +94,15 @@ example : ¬ Mono f ∧
     (stdSimplex.δ (1 : Fin 2) ≫ emptyToPointDiagram ≠ stdSimplex.δ (0 : Fin 2) ≫ emptyToPointDiagram) ∧
     (∃ c : simplicialRightCone (Δ[1] : SSet.{1}) ⟶ C,
       simplicialRightConeDiagram.app _ ≫ c = emptyToPointDiagram ∧
-      IsColimitDiagram c ∧ IsColimitDiagram (compactLeftFibrationTestCone pullbackP c)) := by
+      IsColimitDiagram c ∧ IsColimitDiagram (compactLeftFibrationTestCone pullbackP c) ∧
+      ∀ v : Fin 2,
+        compactLeftFibrationTestCone pullbackP
+          (simplicialRightConeFunctor.map (stdSimplex.δ v) ≫ c) =
+        simplicialRightConeFunctor.map ((SSet.uliftFunctor.{2, 1}).map (stdSimplex.δ v)) ≫
+          compactLeftFibrationTestCone pullbackP c) := by
   obtain ⟨c, hbase, hc⟩ := exists_colimitDiagram_spaces emptyToPointDiagram
-  exact ⟨f_not_mono, emptyToPoint_distinct_vertices, c, hbase, hc, pullbackP_completelyCompact.2 c hc⟩
+  exact ⟨f_not_mono, emptyToPoint_distinct_vertices, c, hbase, hc, pullbackP_completelyCompact.2 c hc,
+    fun v ↦ compactLeftFibrationTestCone_reindex_eq (stdSimplex.δ v) pullbackP c⟩
 
 end
 
