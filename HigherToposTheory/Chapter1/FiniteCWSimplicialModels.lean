@@ -10,6 +10,7 @@ public import HigherToposTheory.Chapter1.SingularEvaluationComparison
 public import HigherToposTheory.Chapter1.HomotopyGroupBasepointPaths
 public import Mathlib.Topology.CWComplex.Classical.Finite
 public import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
+import Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant
 
 /-!
 # Finite simplicial models of finite CW complexes
@@ -342,15 +343,8 @@ private theorem isIso_step_of_isEmpty {X : TopCat.{u}} (c : TopCat.CWComplex X) 
     · apply ConcreteCategory.hom_ext; intro x; exact isEmptyElim (e₁.hom x)
     · apply ConcreteCategory.hom_ext; intro y; exact isEmptyElim (e₂.hom y)
   have hpush : IsPushout a.g₁ a.m (c.F.map (homOfLE (Order.le_succ k))) a.g₂ := a.isPushout
-  let invF : c.F.obj (Order.succ k) ⟶ c.F.obj k :=
-    hpush.desc (𝟙 _) (inv a.m ≫ a.g₁) (by simp)
   change IsIso (c.F.map (homOfLE (Order.le_succ k)))
-  refine ⟨invF, ?_, ?_⟩
-  · exact hpush.inl_desc _ _ _
-  · apply hpush.hom_ext
-    · rw [← Category.assoc, hpush.inl_desc, Category.id_comp, Category.comp_id]
-    · rw [← Category.assoc, hpush.inr_desc, Category.assoc, hpush.w,
-        ← Category.assoc, IsIso.inv_hom_id, Category.id_comp, Category.comp_id]
+  exact hpush.isIso_inl_of_isIso hm
 
 private theorem isIso_incl_of_eventually_isEmpty {X : TopCat.{u}} (c : TopCat.CWComplex X) (N : ℕ)
     (hN : ∀ k ≥ N, IsEmpty (c.attachCells k (not_isMax k)).ι) :
@@ -370,50 +364,12 @@ private theorem isIso_incl_of_eventually_isEmpty {X : TopCat.{u}} (c : TopCat.CW
       have _ := ih
       have _ := hStep k hk
       infer_instance
-  let coc : Cocone c.F :=
-    { pt := c.F.obj N
-      ι :=
-        { app := fun m =>
-            if h : m ≤ N then c.F.map (homOfLE h)
-            else @inv _ _ _ _ (c.F.map (homOfLE (le_of_not_ge h))) (hGe m (le_of_not_ge h))
-          naturality := fun m₁ m₂ f => by
-            dsimp only [Functor.const_obj_obj, Functor.const_obj_map]
-            rw [Category.comp_id]
-            have h12 : m₁ ≤ m₂ := leOfHom f
-            by_cases h₂ : m₂ ≤ N
-            · have h₁ : m₁ ≤ N := h12.trans h₂
-              rw [dite_eq_left h₂, dite_eq_left h₁, ← CategoryTheory.Functor.map_comp]
-              rfl
-            · rw [dite_eq_right h₂]
-              have _ := hGe m₂ (le_of_not_ge h₂)
-              by_cases h₁ : m₁ ≤ N
-              · rw [dite_eq_left h₁]
-                rw [IsIso.comp_inv_eq]
-                rw [← CategoryTheory.Functor.map_comp]
-                rfl
-              · rw [dite_eq_right h₁]
-                have _ := hGe m₁ (le_of_not_ge h₁)
-                rw [IsIso.comp_inv_eq, IsIso.eq_inv_comp, ← CategoryTheory.Functor.map_comp]
-                rfl } }
-  let g : X ⟶ c.F.obj N := c.isColimit.desc coc
-  refine ⟨g, ?_, ?_⟩
-  · have h := c.isColimit.fac coc N
-    change c.incl.app N ≫ g = coc.ι.app N at h
-    rw [h]
-    simp [coc]
-  · apply c.isColimit.hom_ext
-    intro m
-    dsimp only [Functor.const_obj_obj]
-    rw [Category.comp_id, ← Category.assoc]
-    have hfac : c.incl.app m ≫ g = coc.ι.app m := c.isColimit.fac coc m
-    rw [hfac]
-    by_cases hm : m ≤ N
-    · simp only [coc, dite_eq_left hm]
-      exact c.incl.naturality (homOfLE hm)
-    · simp only [coc, dite_eq_right hm]
-      have _ := hGe m (le_of_not_ge hm)
-      rw [IsIso.inv_comp_eq]
-      exact (c.incl.naturality (homOfLE (le_of_not_ge hm))).symm
+  -- The original colimit is reached at the eventually constant stage N.
+  have hEventually : c.F.IsEventuallyConstantFrom N := by
+    intro m f
+    rw [show f = homOfLE (leOfHom f) from Subsingleton.elim _ _]
+    exact hGe m (leOfHom f)
+  exact hEventually.isIso_ι_of_isColimit c.isColimit
 
 /-- Every abstract `TopCat.CWComplex` with finitely many cells is homotopy equivalent
 to the realization of the nerve of a finite partial order. -/
