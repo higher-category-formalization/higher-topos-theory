@@ -3,10 +3,12 @@ module
 public import HigherToposTheory.Chapter6.ConnectivityBaseChange
 public import HigherToposTheory.Chapter7.SpacesPointClasses
 
+import HigherToposTheory.Chapter6.SelfProductSquares
 import HigherToposTheory.Chapter7.LocalSurjectivityOnSections
 import all HigherToposTheory.Chapter7.PullbackSquareFibres
 import HigherToposTheory.Chapter7.SheafPullbackSections
 import all HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
+import LeanFormalizations.Quasicategories.CylinderMappingComponents
 
 /-!
 # Connective maps of spaces
@@ -236,57 +238,24 @@ private theorem exists_isIso_homMk_of_isPullbackSquare {C : SSet.{u}} [C.Quasica
     {b' : C _⦋0⦌} {bc' : Edge b' c} {xa' : Edge x' a} {xb' : Edge x' b'}
     (h : IsSquareWithSides s xa xb ac bc) (h' : IsSquareWithSides s' xa' xb' ac bc')
     (hbc : bc.edge = bc'.edge) : ∃ e : Edge x x', IsIso (homMk e) := by
-  have : InnerFibration (arrowEndpoint C 1) := arrowTarget_innerFibration
-  obtain ⟨v₀, v₁, F₁, hF₁, h₁₀, -, h₁₂, h₁₃⟩ := exists_edge_of_square h.left h.top h.bottom h.right
-  obtain ⟨w₀, w₁, F₂, hF₂, h₂₀, -, h₂₂, h₂₃⟩ :=
-    exists_edge_of_square h'.left h'.top h'.bottom h'.right
-  obtain rfl : v₁ = w₁ := arrowVertex_ext (h₁₃.symm.trans (hbc.trans h₂₃))
-  have hE : IsCartesianEdge (arrowEndpoint C 1) (SSet.yonedaEquiv.symm F₁.edge) := by
-    rw [hF₁, isCartesianEdge_arrowTarget_iff_isPullbackSquare, uncurry_curry]
-    exact hs
-  have hE' : IsCartesianEdge (arrowEndpoint C 1) (SSet.yonedaEquiv.symm F₂.edge) := by
-    rw [hF₂, isCartesianEdge_arrowTarget_iff_isPullbackSquare, uncurry_curry]
-    exact hs'
-  have hedge {v w : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌} (F : Edge v w) (i : Fin 2) :
-      SSet.yonedaEquiv.symm F.edge ≫ arrowEndpoint C i =
-        SSet.yonedaEquiv.symm (F.map (arrowEndpoint C i)).edge :=
-    SSet.yonedaEquiv_symm_comp _ _
-  obtain ⟨τ, hτ₀, hτ₁, hτt⟩ := exists_triangle_of_isCartesianEdge (arrowEndpoint C 1) hE'
-    (e := SSet.yonedaEquiv.symm F₁.edge)
-    (by rw [F₁.δ_zero_yonedaEquiv_symm, F₂.δ_zero_yonedaEquiv_symm])
-    (by rw [hedge, hedge, ← h₁₂, ← h₂₂])
-  have key := isPCartesianEdge_first_iff_long_of_isPCartesianEdge_last (arrowEndpoint C 1) τ
-    (by rw [hτ₀]; exact hE')
-  let D := stdSimplex.δ (2 : Fin 3) ≫ τ
-  have hDc : IsCartesianEdge (arrowEndpoint C 1) D := key.2 (by rw [hτ₁]; exact hE)
-  have hDt : IsEquivalenceEdge (D ≫ arrowEndpoint C 1) := by
-    dsimp only [D]
-    rw [Category.assoc, hτt, ← Category.assoc, stdSimplex_δ_two_comp_σ_zero, Category.assoc]
-    exact isEquivalenceEdge_comp_const (stdSimplex.σ 0) _
-  have hsrc : stdSimplex.δ 1 ≫ D = SSet.yonedaEquiv.symm v₀ := by
-    dsimp only [D]
-    rw [← Category.assoc, stdSimplex_δ_one_δ_two, Category.assoc, hτ₁,
-      F₁.δ_one_yonedaEquiv_symm]
-  have htgt : stdSimplex.δ 0 ≫ D = SSet.yonedaEquiv.symm w₀ := by
-    dsimp only [D]
-    rw [← Category.assoc, stdSimplex_δ_zero_δ_two, Category.assoc, hτ₀,
-      F₂.δ_one_yonedaEquiv_symm]
-  let DE : Edge v₀ w₀ := Edge.mk (SSet.yonedaEquiv D)
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, hsrc, Equiv.apply_symm_apply])
-    (by rw [← stdSimplex.yonedaEquiv_δ_comp, htgt, Equiv.apply_symm_apply])
-  have hD : IsIso (homMk DE) := by
-    refine (isIso_homMk_iff_isPCartesianEdge_and_isIso_homMk_map (arrowEndpoint C 1) DE).2 ⟨?_, ?_⟩
-    · change IsCartesianEdge _ (SSet.yonedaEquiv.symm (SSet.yonedaEquiv D))
-      rwa [Equiv.symm_apply_apply]
-    · exact isIso_homMk_of_edge_eq _ _ (SSet.yonedaEquiv_comp _ _) hDt
-  have hs₀ : IsIso (homMk (DE.map (arrowEndpoint C 0))) :=
-    Functor.map_isIso (SSet.hoFunctor.map (arrowEndpoint C 0)).toFunctor (homMk DE)
-  have hx : x = (arrowEndpoint C 0).app (op ⦋0⦌) v₀ := xa.src_eq.symm.trans
-    ((congrArg (C.δ 1) h₁₀).trans (arrowVertexEdge v₀).src_eq)
-  have hx' : x' = (arrowEndpoint C 0).app (op ⦋0⦌) w₀ := xa'.src_eq.symm.trans
-    ((congrArg (C.δ 1) h₂₀).trans (arrowVertexEdge w₀).src_eq)
-  subst hx hx'
-  exact ⟨_, hs₀⟩
+  have hb : b = b' := bc.src_eq.symm.trans ((congrArg (C.δ 1) hbc).trans bc'.src_eq)
+  subst b'
+  obtain rfl : bc = bc' := Edge.ext hbc
+  have hh := hs.areHomotopic_left hs' h h'
+  rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+    functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv] at hh
+  have hv {y z : C _⦋0⦌} (e : Edge y z) :
+      SSet.functionSpaceVertexEquiv (Δ[1] : SSet.{u}) C (SSet.yonedaEquiv.symm e.edge) =
+        LeanFormalizations.Quasicategories.arrowVertexOfEdge e :=
+    (LeanFormalizations.Quasicategories.arrowVertexOfEdge_eq e).symm
+  rw [hv xa, hv xa'] at hh
+  obtain ⟨i⟩ := hh
+  obtain ⟨j⟩ : Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk x') := by
+    simpa only [SSet.mapHomotopyCategory_obj_mk,
+      LeanFormalizations.Quasicategories.arrowVertexOfEdge_endpoint_zero] using
+      (Nonempty.intro ((SSet.mapHomotopyCategory (arrowEndpoint C 0)).mapIso i))
+  obtain ⟨e, he⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom j.hom
+  exact ⟨e, by rw [he]; infer_instance⟩
 
 /-- A map of Kan complexes which is an equivalence in `spaces` is a homotopy equivalence. The
 converse is `isIso_homMk_spacesEdgeOfHom`. -/
