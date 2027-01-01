@@ -890,39 +890,8 @@ private theorem exists_compact_cover_pair {X : Type u} [TopologicalSpace X] [T2S
     (K : CompactSubsets X) {W₁ W₂ : Set X} (hW₁ : IsOpen W₁) (hW₂ : IsOpen W₂)
     (hSub : K.1 ⊆ W₁ ∪ W₂) :
     ∃ K₁ K₂ : CompactSubsets X, K₁.1 ⊆ W₁ ∧ K₂.1 ⊆ W₂ ∧ K₁.1 ∪ K₂.1 = K.1 := by
-  let : CompactSpace K.1 := isCompact_iff_compactSpace.1 K.2
-  let : T2Space K.1 := inferInstance
-  let : NormalSpace K.1 := inferInstance
-  let A : Set K.1 := ((↑) : K.1 → X) ⁻¹' W₁ᶜ
-  let B : Set K.1 := ((↑) : K.1 → X) ⁻¹' W₂ᶜ
-  have hA : IsClosed A := hW₁.isClosed_compl.preimage continuous_subtype_val
-  have hB : IsClosed B := hW₂.isClosed_compl.preimage continuous_subtype_val
-  have hDisj : Disjoint A B := by
-    rw [Set.disjoint_left]
-    intro x hxA hxB
-    rcases hSub x.2 with h1 | h2
-    · exact hxA h1
-    · exact hxB h2
-  obtain ⟨U, V, hU, hV, hAU, hBV, hUV⟩ := normal_separation hA hB hDisj
-  let K₁set : Set X := ((↑) : K.1 → X) '' Uᶜ
-  let K₂set : Set X := ((↑) : K.1 → X) '' closure U
-  have hK₁ : IsCompact K₁set := (hU.isClosed_compl.isCompact).image continuous_subtype_val
-  have hK₂ : IsCompact K₂set := (isClosed_closure.isCompact).image continuous_subtype_val
-  refine ⟨⟨K₁set, hK₁⟩, ⟨K₂set, hK₂⟩, ?_, ?_, ?_⟩
-  · rintro _ ⟨x, hxU, rfl⟩
-    by_contra hxW₁
-    exact hxU (hAU hxW₁)
-  · rintro _ ⟨x, hxCl, rfl⟩
-    have hSubV : closure U ⊆ Vᶜ := hV.isClosed_compl.closure_subset_iff.2 hUV.subset_compl_right
-    by_contra hxW₂
-    exact hSubV hxCl (hBV hxW₂)
-  · ext y
-    constructor
-    · rintro (⟨x, _, rfl⟩ | ⟨x, _, rfl⟩) <;> exact x.2
-    · intro hy
-      by_cases hx : (⟨y, hy⟩ : K.1) ∈ U
-      · exact Or.inr ⟨⟨y, hy⟩, subset_closure hx, rfl⟩
-      · exact Or.inl ⟨⟨y, hy⟩, hx, rfl⟩
+  obtain ⟨K₁, K₂, hK₁, hK₂, h₁, h₂, hU⟩ := K.2.binary_compact_cover hW₁ hW₂ hSub
+  exact ⟨⟨K₁, hK₁⟩, ⟨K₂, hK₂⟩, h₁, h₂, hU.symm⟩
 
 /-- The subposet `{ K' ∈ K(X) : K' ⊆ K }` of compact subsets of `K`. -/
 private abbrev DownCompact {X : Type u} [TopologicalSpace X] (K : CompactSubsets X) : Type u :=
