@@ -118,39 +118,27 @@ private theorem exists_monomorphism_retract_pullback {X : SSet.{u}} [X.Quasicate
       IntervalCorrespondence.intervalEdge vm ≫ P.square
     have hLim : IsLimitDiagram (arrowCoherentSquare F) :=
       (isCartesianEdge_arrowTarget_iff_isLimitDiagram F).1 (P.isCartesianEdge_square vm)
+    -- Read both endpoints from the horizontal sides of the same object pullback square.
+    have hSide (i j : Fin 2)
+        (hδ : stdSimplex.δ i =
+          (SSet.const (stdSimplex.obj₀Equiv.symm j) : (Δ[0] : SSet.{u}) ⟶ Δ[1])) :
+        (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j))).edge =
+          SSet.yonedaEquiv
+            (lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm j)) ≫
+              P.objectSquare vm) := by
+      have hv : F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j) =
+          SSet.yonedaEquiv (stdSimplex.δ i ≫ F) := by
+        rw [hδ, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
+      rw [hv, arrowVertexEdge_edge_eq, arrowVertexEquiv_δ_comp, hδ, SSet.comp_const] <;> rfl
     have hTgtEdge : (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))).edge =
         m.edge := by
-      have h1 : F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) =
-          (overcategoryArrow (SSet.const x)).app (op ⦋0⦌) vm := by
-        apply SSet.yonedaEquiv.symm.injective
-        rw [← SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero, ← stdSimplex.δ_zero_eq_const]
-        dsimp only [F]
-        have hδ : stdSimplex.δ (0 : Fin 2) ≫ IntervalCorrespondence.intervalEdge vm =
-            SSet.const vm ≫ SSet.ι₁ := by
-          apply SSet.yonedaEquiv.injective
-          apply Prod.ext
-          · rfl
-          · apply stdSimplex.obj₀Equiv.injective; rfl
-        rw [← Category.assoc, hδ, Category.assoc, P.square_one, SSet.const_comp,
-          SSet.yonedaEquiv_symm_zero]
-      rw [h1, arrowVertexEdge_overcategoryArrow, overVertexEdgeStruct_overcategoryVertex]
+      rw [hSide 0 1 stdSimplex.δ_zero_eq_const,
+        ← P.yonedaEquiv_symm_overVertexEdgeStruct vm, Equiv.apply_symm_apply] <;>
+        exact overVertexEdgeStruct_overcategoryVertex m
     have hSrcEdge : (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))).edge =
         m'.edge := by
-      have h0 : F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
-          (overcategoryArrow (SSet.const y)).app (op ⦋0⦌) vm' := by
-        apply SSet.yonedaEquiv.symm.injective
-        rw [← SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero, ← stdSimplex.δ_one_eq_const]
-        dsimp only [F]
-        have hδ : stdSimplex.δ (1 : Fin 2) ≫ IntervalCorrespondence.intervalEdge vm =
-            SSet.const vm ≫ SSet.ι₀ := by
-          apply SSet.yonedaEquiv.injective
-          apply Prod.ext
-          · rfl
-          · apply stdSimplex.obj₀Equiv.injective; rfl
-        rw [← Category.assoc, hδ, Category.assoc, P.square_zero, SSet.const_comp,
-          SSet.yonedaEquiv_symm_zero]
-        rfl
-      rw [h0, arrowVertexEdge_overcategoryArrow]
+      rw [hSide 1 0 stdSimplex.δ_one_eq_const,
+        ← P.yonedaEquiv_symm_overVertexEdgeStruct_functor vm, Equiv.apply_symm_apply] <;> rfl
     have hTgtMono : IsMonomorphism (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) :=
       isMonomorphism_of_edge_eq hTgtEdge.symm hm
     have hSrcMono : IsMonomorphism (arrowVertexEdge (F.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))) :=
