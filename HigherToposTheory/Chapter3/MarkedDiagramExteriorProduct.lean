@@ -22,6 +22,7 @@ import HigherToposTheory.Chapter2.JoyalModelCategory
 import HigherToposTheory.Chapter3.CartesianEquivalenceBaseIso
 import HigherToposTheory.Chapter3.CartesianEquivalenceSaturation
 import Mathlib.CategoryTheory.Adjunction.Unique
+import Mathlib.CategoryTheory.Limits.Comma
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 
@@ -374,42 +375,9 @@ private def isColimit_mapArrow_of_preserves {C D J : Type*} [Category C] [Catego
     isColimitOfPreserves G (isColimitOfPreserves Arrow.leftFunc hc)
   have hcR : IsColimit (G.mapCocone (Arrow.rightFunc.mapCocone c)) :=
     isColimitOfPreserves G (isColimitOfPreserves Arrow.rightFunc hc)
-  let mkL (s : Cocone (F ⋙ G.mapArrow)) : Cocone (F ⋙ Arrow.leftFunc ⋙ G) :=
-    { pt := s.pt.left
-      ι :=
-        { app := fun j ↦ (s.ι.app j).left
-          naturality := fun {j k} f ↦ by
-            have h := congrArg CommaMorphism.left (s.ι.naturality f)
-            simpa using h } }
-  let mkR (s : Cocone (F ⋙ G.mapArrow)) : Cocone (F ⋙ Arrow.rightFunc ⋙ G) :=
-    { pt := s.pt.right
-      ι :=
-        { app := fun j ↦ (s.ι.app j).right
-          naturality := fun {j k} f ↦ by
-            have h := congrArg CommaMorphism.right (s.ι.naturality f)
-            simpa using h } }
-  refine
-    { desc := fun s ↦ Arrow.homMk (hcL.desc (mkL s)) (hcR.desc (mkR s)) (by
-        apply hcL.hom_ext
-        intro j
-        have hL : G.map (c.ι.app j).left ≫ hcL.desc (mkL s) = (s.ι.app j).left :=
-          hcL.fac (mkL s) j
-        have hR : G.map (c.ι.app j).right ≫ hcR.desc (mkR s) = (s.ι.app j).right :=
-          hcR.fac (mkR s) j
-        have hw : (s.ι.app j).left ≫ s.pt.hom = G.map (F.obj j).hom ≫ (s.ι.app j).right :=
-          Arrow.w (s.ι.app j)
-        have hcw : G.map (c.ι.app j).left ≫ G.map c.pt.hom =
-            G.map (F.obj j).hom ≫ G.map (c.ι.app j).right := by
-          have h := congrArg G.map (Arrow.w (c.ι.app j))
-          simpa only [Functor.map_comp, Functor.const_obj_obj] using h
-        change G.map (c.ι.app j).left ≫ hcL.desc (mkL s) ≫ s.pt.hom =
-          G.map (c.ι.app j).left ≫ G.map c.pt.hom ≫ hcR.desc (mkR s)
-        rw [← Category.assoc, hL, ← Category.assoc, hcw, Category.assoc, hR]
-        exact hw)
-      fac := fun s j ↦ Arrow.hom_ext _ _ (hcL.fac (mkL s) j) (hcR.fac (mkR s) j)
-      uniq := fun s m hm ↦ Arrow.hom_ext _ _
-        (hcL.uniq (mkL s) m.left fun j ↦ congrArg CommaMorphism.left (hm j))
-        (hcR.uniq (mkR s) m.right fun j ↦ congrArg CommaMorphism.right (hm j)) }
+  -- An arrow is a comma object for the two identity functors.
+  -- Its source and target projections jointly reflect colimits.
+  exact Comma.fstSndJointlyReflectColimit hcL hcR
 
 private theorem categoricalEquivalences_map_of_isColimit_filtered
     {C : Type*} [Category C] {J : Type u} [SmallCategory J] [CategoryTheory.IsFiltered J]
