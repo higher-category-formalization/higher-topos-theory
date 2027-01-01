@@ -107,12 +107,8 @@ theorem isQuillenAdjunction_coherentStraightening_id : IsQuillenAdjunction (adj)
 include hFib in
 private theorem rightFibrations_of_isFibrant (P : Over S) [IsFibrant P] : rightFibrations P.hom := by
   let t : P ⟶ Over.mk (𝟙 S) := Over.mkIdTerminal.from P
-  have : Fibration t := by
-    let e := terminalIsTerminal.uniqueUpToIso (Over.mkIdTerminal (X := S))
-    have he : t = terminal.from P ≫ e.hom := Over.mkIdTerminal.hom_ext _ _
-    rw [he]
-    infer_instance
-  have ht := (fibration_iff t).1 inferInstance
+  have ht := (fibration_iff t).1
+    ((isFibrant_iff_of_isTerminal t (Over.mkIdTerminal (X := S))).1 (inferInstance : IsFibrant P))
   rw [hFib] at ht
   exact (isRightFibration_iff_rightFibrations _).1 (isRightFibration_hom_of_contravariantHFibrations t ht)
 
@@ -121,23 +117,15 @@ private theorem projectiveFibrant_value_kanComplex
     (F : SimplicialPresheafDiagram (coherentRealization.obj S)) [IsFibrant F]
     (b : coherentRealization.obj S) : (F.presheaf.value b).KanComplex := by
   let t := SimplicialPresheafDiagram.toTerminalDiagram F
-  have : Fibration t := by
-    let hT := SimplicialPresheafDiagram.terminalDiagramIsTerminal (coherentRealization.obj S)
-    let e := terminalIsTerminal.uniqueUpToIso hT
-    have he : t = terminal.from F ≫ e.hom := hT.hom_ext _ _
-    rw [he]
-    infer_instance
+  let hT := SimplicialPresheafDiagram.terminalDiagramIsTerminal (coherentRealization.obj S)
   have ht : SimplicialPresheafDiagram.projectiveFibrations _ t :=
-    (fibration_iff t).1 inferInstance
-  have : Fibration (SimplicialPresheafDiagram.component t b) :=
+    (fibration_iff t).1 ((isFibrant_iff_of_isTerminal t hT).1 (inferInstance : IsFibrant F))
+  have hb : Fibration (SimplicialPresheafDiagram.component t b) :=
     (SSet.modelCategoryQuillen.fibration_iff _).2 (ht b)
-  have : ((SimplicialPresheafDiagram.terminalDiagram
-      (coherentRealization.obj S)).presheaf.value b).KanComplex := by
-    change (𝟙_ SSet.{u}).KanComplex
-    let hT := CartesianMonoidalCategory.isTerminalTensorUnit (C := SSet.{u})
-    have : IsIso (terminal.from (𝟙_ SSet.{u})) := isIso_of_isTerminal hT terminalIsTerminal _
-    infer_instance
-  exact isFibrant_of_fibration (SimplicialPresheafDiagram.component t b)
+  let hB : IsTerminal ((SimplicialPresheafDiagram.terminalDiagram
+      (coherentRealization.obj S)).presheaf.value b) :=
+    CartesianMonoidalCategory.isTerminalTensorUnit (C := SSet.{u})
+  exact (isFibrant_iff_of_isTerminal (SimplicialPresheafDiagram.component t b) hB).2 hb
 
 /-- The actual coherent straightening adjunction satisfies the Quillen equivalence
 criterion over every simplicial set. -/
