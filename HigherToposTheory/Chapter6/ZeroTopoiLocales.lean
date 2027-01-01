@@ -1243,20 +1243,17 @@ def simplicialOvercategoryNervePosetIso {K : SSet.{u}} {U : Type u} [PartialOrde
 /-- Transport `IsInitial` along an isomorphism of simplicial sets. -/
 private theorem isInitial_iff_of_iso_sset {X Y : SSet.{u}} (e : X ≅ Y) (x : X _⦋0⦌) :
     LeanFormalizations.Quasicategories.IsInitial X x ↔
-      LeanFormalizations.Quasicategories.IsInitial Y (e.hom.app (op ⦋0⦌) x) := by
-  have hT : trivialKanFibrations e.hom := by
-    rw [trivialKanFibrations, ← SSet.rlp_monomorphisms]
-    exact MorphismProperty.rlp_of_isIso _ _
-  exact isInitial_iff_of_trivialKanFibrations hT x
+      LeanFormalizations.Quasicategories.IsInitial Y (e.hom.app (op ⦋0⦌) x) :=
+  isInitial_iff_of_iso e x
 
 /-- Transport `IsFinal` along an isomorphism of simplicial sets. -/
 private theorem isFinal_iff_of_iso_sset {X Y : SSet.{u}} (e : X ≅ Y) (x : X _⦋0⦌) :
     LeanFormalizations.Quasicategories.IsFinal X x ↔
       LeanFormalizations.Quasicategories.IsFinal Y (e.hom.app (op ⦋0⦌) x) := by
-  have hT : trivialKanFibrations e.hom := by
-    rw [trivialKanFibrations, ← SSet.rlp_monomorphisms]
-    exact MorphismProperty.rlp_of_isIso _ _
-  exact Chapter5.ArrowLimits.isFinal_iff_of_trivialKanFibrations e.hom hT x
+  refine ⟨fun h ↦ h.map_iso e, fun h ↦ ?_⟩
+  have h' := h.map_iso e.symm
+  change LeanFormalizations.Quasicategories.IsFinal X ((e.hom ≫ e.inv).app (op ⦋0⦌) x) at h'
+  rwa [e.hom_inv_id] at h'
 
 /-- The cone point of a right cone `f : K ⋆ Δ[0] ⟶ nerve U`. -/
 @[expose]
@@ -1608,97 +1605,17 @@ private def nerveOrderDualIso (U : Type u) [PartialOrder U] :
 postcomposing with an isomorphism `e : X ≅ Y` along `hq : p ≫ e.hom = q`. -/
 private def simplicialUndercategoryPostcompIso {K X Y : SSet.{u}}
     {p : K ⟶ X} {q : K ⟶ Y} (e : X ≅ Y) (hq : p ≫ e.hom = q) :
-    simplicialUndercategory p ≅ simplicialUndercategory q := by
-  let toApp (d : SimplexCategoryᵒᵖ) (x : (simplicialUndercategory p).obj d) :
-      (simplicialUndercategory q).obj d :=
-    let g := simplicialUndercategoryHomEquiv p Δ[d.unop.len] (SSet.yonedaEquiv.symm x)
-    SSet.yonedaEquiv ((simplicialUndercategoryHomEquiv q Δ[d.unop.len]).symm
-      ⟨g.1 ≫ e.hom, by rw [← Category.assoc, g.2, hq]⟩)
-  let invApp (d : SimplexCategoryᵒᵖ) (y : (simplicialUndercategory q).obj d) :
-      (simplicialUndercategory p).obj d :=
-    let g := simplicialUndercategoryHomEquiv q Δ[d.unop.len] (SSet.yonedaEquiv.symm y)
-    SSet.yonedaEquiv ((simplicialUndercategoryHomEquiv p Δ[d.unop.len]).symm
-      ⟨g.1 ≫ e.inv, by rw [← Category.assoc, g.2, ← hq, Category.assoc, e.hom_inv_id, Category.comp_id]⟩)
-  refine NatIso.ofComponents (fun d ↦ Equiv.toIso
-    { toFun := toApp d
-      invFun := invApp d
-      left_inv := fun x ↦ by
-        apply SSet.yonedaEquiv.symm.injective
-        apply (simplicialUndercategoryHomEquiv p Δ[d.unop.len]).injective
-        apply Subtype.ext
-        dsimp only [invApp, toApp]
-        simp only [Equiv.symm_apply_apply, Equiv.apply_symm_apply, Category.assoc, e.hom_inv_id,
-          Category.comp_id]
-      right_inv := fun y ↦ by
-        apply SSet.yonedaEquiv.symm.injective
-        apply (simplicialUndercategoryHomEquiv q Δ[d.unop.len]).injective
-        apply Subtype.ext
-        dsimp only [invApp, toApp]
-        simp only [Equiv.symm_apply_apply, Equiv.apply_symm_apply, Category.assoc, e.inv_hom_id,
-          Category.comp_id] })
-    (fun {d₁ d₂} α ↦ by
-      ext x
-      apply SSet.yonedaEquiv.symm.injective
-      apply (simplicialUndercategoryHomEquiv q Δ[d₂.unop.len]).injective
-      apply Subtype.ext
-      change ((simplicialUndercategoryHomEquiv q Δ[d₂.unop.len])
-          (SSet.yonedaEquiv.symm (toApp d₂ ((simplicialUndercategory p).map α x)))).1 =
-        ((simplicialUndercategoryHomEquiv q Δ[d₂.unop.len])
-          (SSet.yonedaEquiv.symm ((simplicialUndercategory q).map α (toApp d₁ x)))).1
-      rw [yonedaEquiv_symm_map α (toApp d₁ x), simplicialUndercategoryHomEquiv_naturality]
-      dsimp only [toApp]
-      rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
-        Equiv.apply_symm_apply]
-      dsimp only
-      rw [yonedaEquiv_symm_map α x, simplicialUndercategoryHomEquiv_naturality, Category.assoc])
+    simplicialUndercategory p ≅ simplicialUndercategory q :=
+  Functor.isoWhiskerLeft (SSet.stdSimplex ⋙ simplicialJoinUnderLeft K).op
+    (CategoryTheory.yoneda.mapIso (Under.isoMk e hq))
 
 /-- Canonical isomorphism `simplicialOvercategory p ≅ simplicialOvercategory q` induced by
 postcomposing with an isomorphism `e : X ≅ Y` along `hq : p ≫ e.hom = q`. -/
 private def simplicialOvercategoryPostcompIso {K X Y : SSet.{u}}
     {p : K ⟶ X} {q : K ⟶ Y} (e : X ≅ Y) (hq : p ≫ e.hom = q) :
-    simplicialOvercategory p ≅ simplicialOvercategory q := by
-  let toApp (d : SimplexCategoryᵒᵖ) (x : (simplicialOvercategory p).obj d) :
-      (simplicialOvercategory q).obj d :=
-    let g := simplicialOvercategoryHomEquiv p Δ[d.unop.len] (SSet.yonedaEquiv.symm x)
-    SSet.yonedaEquiv ((simplicialOvercategoryHomEquiv q Δ[d.unop.len]).symm
-      ⟨g.1 ≫ e.hom, by rw [← Category.assoc, g.2, hq]⟩)
-  let invApp (d : SimplexCategoryᵒᵖ) (y : (simplicialOvercategory q).obj d) :
-      (simplicialOvercategory p).obj d :=
-    let g := simplicialOvercategoryHomEquiv q Δ[d.unop.len] (SSet.yonedaEquiv.symm y)
-    SSet.yonedaEquiv ((simplicialOvercategoryHomEquiv p Δ[d.unop.len]).symm
-      ⟨g.1 ≫ e.inv, by rw [← Category.assoc, g.2, ← hq, Category.assoc, e.hom_inv_id, Category.comp_id]⟩)
-  refine NatIso.ofComponents (fun d ↦ Equiv.toIso
-    { toFun := toApp d
-      invFun := invApp d
-      left_inv := fun x ↦ by
-        apply SSet.yonedaEquiv.symm.injective
-        apply (simplicialOvercategoryHomEquiv p Δ[d.unop.len]).injective
-        apply Subtype.ext
-        dsimp only [invApp, toApp]
-        simp only [Equiv.symm_apply_apply, Equiv.apply_symm_apply, Category.assoc, e.hom_inv_id,
-          Category.comp_id]
-      right_inv := fun y ↦ by
-        apply SSet.yonedaEquiv.symm.injective
-        apply (simplicialOvercategoryHomEquiv q Δ[d.unop.len]).injective
-        apply Subtype.ext
-        dsimp only [invApp, toApp]
-        simp only [Equiv.symm_apply_apply, Equiv.apply_symm_apply, Category.assoc, e.inv_hom_id,
-          Category.comp_id] })
-    (fun {d₁ d₂} α ↦ by
-      ext x
-      apply SSet.yonedaEquiv.symm.injective
-      apply (simplicialOvercategoryHomEquiv q Δ[d₂.unop.len]).injective
-      apply Subtype.ext
-      change ((simplicialOvercategoryHomEquiv q Δ[d₂.unop.len])
-          (SSet.yonedaEquiv.symm (toApp d₂ ((simplicialOvercategory p).map α x)))).1 =
-        ((simplicialOvercategoryHomEquiv q Δ[d₂.unop.len])
-          (SSet.yonedaEquiv.symm ((simplicialOvercategory q).map α (toApp d₁ x)))).1
-      rw [yonedaEquiv_symm_map α (toApp d₁ x), simplicialOvercategoryHomEquiv_naturality]
-      dsimp only [toApp]
-      rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
-        Equiv.apply_symm_apply]
-      dsimp only
-      rw [yonedaEquiv_symm_map α x, simplicialOvercategoryHomEquiv_naturality, Category.assoc])
+    simplicialOvercategory p ≅ simplicialOvercategory q :=
+  Functor.isoWhiskerLeft (SSet.stdSimplex ⋙ simplicialJoinUnderRight K).op
+    (CategoryTheory.yoneda.mapIso (Under.isoMk e hq))
 
 /-- Invariance of `IsColimitDiagram` under postcomposition with an isomorphism. -/
 private theorem isColimitDiagram_postcomp_iso_iff {K X Y : SSet.{u}} (e : X ≅ Y)
@@ -1712,14 +1629,14 @@ private theorem isColimitDiagram_postcomp_iso_iff {K X Y : SSet.{u}} (e : X ≅ 
       (simplicialUndercategoryVertexEquiv q).symm ⟨f ≫ e.hom, rfl⟩ := by
     apply (simplicialUndercategoryVertexEquiv q).injective
     apply Subtype.ext
-    rw [Equiv.apply_symm_apply, simplicialUndercategoryVertexEquiv_apply_val]
-    change ((simplicialUndercategoryHomEquiv q Δ[0])
-      (SSet.yonedaEquiv.symm (SSet.yonedaEquiv ((simplicialUndercategoryHomEquiv q Δ[0]).symm
-        ⟨(simplicialUndercategoryHomEquiv p Δ[0] (SSet.yonedaEquiv.symm
-          ((simplicialUndercategoryVertexEquiv p).symm ⟨f, rfl⟩))).1 ≫ e.hom, _⟩)))).1 = f ≫ e.hom
-    rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply]
-    dsimp only
-    rw [simplicialUndercategoryVertexEquiv_symm_apply, Equiv.symm_apply_apply, Equiv.apply_symm_apply]
+    have vertex {Z : SSet.{u}} {p : K ⟶ Z} (x : (simplicialUndercategory p) _⦋0⦌) :
+        (simplicialUndercategoryVertexEquiv p x).val = x.right := by
+      rw [simplicialUndercategoryVertexEquiv_apply_val, simplicialUndercategoryHomEquiv_stdSimplex_right,
+        Equiv.apply_symm_apply]
+    rw [Equiv.apply_symm_apply, vertex]
+    change ((simplicialUndercategoryVertexEquiv p).symm ⟨f, rfl⟩).right ≫ e.hom = f ≫ e.hom
+    rw [← vertex, Equiv.apply_symm_apply]
+    rfl
   change LeanFormalizations.Quasicategories.IsInitial (simplicialUndercategory q) _ ↔
     LeanFormalizations.Quasicategories.IsInitial (simplicialUndercategory p) _
   rw [← hV]
@@ -1737,14 +1654,15 @@ private theorem isLimitDiagram_postcomp_iso_iff {K X Y : SSet.{u}} (e : X ≅ Y)
       (simplicialOvercategoryVertexEquiv q).symm ⟨f ≫ e.hom, rfl⟩ := by
     apply (simplicialOvercategoryVertexEquiv q).injective
     apply Subtype.ext
-    rw [Equiv.apply_symm_apply, simplicialOvercategoryVertexEquiv_apply_val]
-    change ((simplicialOvercategoryHomEquiv q Δ[0])
-      (SSet.yonedaEquiv.symm (SSet.yonedaEquiv ((simplicialOvercategoryHomEquiv q Δ[0]).symm
-        ⟨(simplicialOvercategoryHomEquiv p Δ[0] (SSet.yonedaEquiv.symm
-          ((simplicialOvercategoryVertexEquiv p).symm ⟨f, rfl⟩))).1 ≫ e.hom, _⟩)))).1 = f ≫ e.hom
-    rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply]
-    dsimp only
-    rw [simplicialOvercategoryVertexEquiv_symm_apply, Equiv.symm_apply_apply, Equiv.apply_symm_apply]
+    have vertex {Z : SSet.{u}} {p : K ⟶ Z} (x : (simplicialOvercategory p) _⦋0⦌) :
+        (simplicialOvercategoryVertexEquiv p x).val = x.right := by
+      rw [simplicialOvercategoryVertexEquiv_apply_val, simplicialOvercategoryHomEquiv_stdSimplex]
+      simp only [simplicialOvercategoryStdHomEquiv, Equiv.trans_apply, Equiv.apply_symm_apply]
+      rfl
+    rw [Equiv.apply_symm_apply, vertex]
+    change ((simplicialOvercategoryVertexEquiv p).symm ⟨f, rfl⟩).right ≫ e.hom = f ≫ e.hom
+    rw [← vertex, Equiv.apply_symm_apply]
+    rfl
   change LeanFormalizations.Quasicategories.IsFinal (simplicialOvercategory q) _ ↔
     LeanFormalizations.Quasicategories.IsFinal (simplicialOvercategory p) _
   rw [← hV]
