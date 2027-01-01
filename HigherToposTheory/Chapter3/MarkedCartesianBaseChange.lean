@@ -51,19 +51,9 @@ theorem isPullback_naturalHom_of_isPullback (h : IsPullback q p' p g)
     (hp : IsCartesianFibration p) :
     IsPullback (naturalBaseChangeMap h hp)
       (naturalHom p' (isCartesianFibration_of_isPullback h hp)) (naturalHom p hp) (sharp.map g) := by
-  refine IsPullback.of_isLimit' ⟨hom_ext h.w⟩ (PullbackCone.isLimitAux' _ fun s ↦ ?_)
-  have hs : s.fst.hom ≫ p = s.snd.hom ≫ g := congrArg Hom.hom s.condition
-  let lift : s.pt ⟶ natural p' (isCartesianFibration_of_isPullback h hp) :=
-    { hom := h.lift s.fst.hom s.snd.hom hs
-      map_mem := fun {e} he ↦ by
-        apply (mem_natural_baseChange_iff h hp (e ≫ h.lift _ _ hs)).2
-        have heq : (e ≫ h.lift s.fst.hom s.snd.hom hs) ≫ q = e ≫ s.fst.hom :=
-          (Category.assoc _ _ _).trans (congrArg (e ≫ ·) (h.lift_fst _ _ hs))
-        exact heq.symm ▸ s.fst.map_mem he }
-  refine ⟨lift, hom_ext (h.lift_fst _ _ _), hom_ext (h.lift_snd _ _ _), ?_⟩
-  intro m hm₁ hm₂
-  apply hom_ext
-  exact h.hom_ext ((congrArg Hom.hom hm₁).trans (h.lift_fst _ _ _).symm)
-    ((congrArg Hom.hom hm₂).trans (h.lift_snd _ _ _).symm)
+  apply MarkedSSet.isPullback_of_marked_iff h
+  intro e
+  exact ⟨fun he ↦ ⟨(mem_natural_baseChange_iff h hp e).1 he, mem_sharp_marked _ _⟩,
+    fun he ↦ (mem_natural_baseChange_iff h hp e).2 he.1⟩
 
 end HigherToposTheory.MarkedSSet
