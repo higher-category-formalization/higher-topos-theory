@@ -105,6 +105,16 @@ private theorem map_homEquiv_comp_counit {P : 𝒞 ⥤ 𝒟} {E : 𝒟 ⥤ 𝒞}
   have h := (adj.homEquiv X Y).symm_apply_apply f
   rwa [adj.homEquiv_counit] at h
 
+private theorem rightMateApp_eq_mateEquiv_app {P₁ : 𝒞 ⥤ 𝒟} {E₁ : 𝒟 ⥤ 𝒞}
+    {P₂ : ℰ ⥤ ℱ} {E₂ : ℱ ⥤ ℰ} {F : 𝒟 ⥤ ℱ} {F' : 𝒞 ⥤ ℰ}
+    (adj₁ : P₁ ⊣ E₁) (adj₂ : P₂ ⊣ E₂) (α : F' ⋙ P₂ ⟶ P₁ ⋙ F) (M : 𝒟) :
+    adj₂.homEquiv (F'.obj (E₁.obj M)) (F.obj M)
+      (α.app (E₁.obj M) ≫ F.map (adj₁.counit.app M)) =
+        (mateEquiv adj₁ adj₂ (TwoSquare.mk F' P₁ P₂ F α)).app M := by
+  apply (adj₂.homEquiv _ _).symm.injective
+  rw [Equiv.symm_apply_apply, adj₂.homEquiv_counit]
+  exact (mateEquiv_counit adj₁ adj₂ (TwoSquare.mk F' P₁ P₂ F α) M).symm
+
 /-- The right-adjoint mate `E₁ ⋙ F' ⟶ F ⋙ E₂` associated to a natural transformation
 `α : F' ⋙ P₂ ⟶ P₁ ⋙ F` and adjunctions `adj₁ : P₁ ⊣ E₁`, `adj₂ : P₂ ⊣ E₂`.
 Explicitly, at `M : 𝒟`, it is the `adj₂`-transpose of `α.app (E₁.obj M) ≫ F.map (adj₁.counit.app M)`. -/
@@ -115,45 +125,10 @@ def rightMate {P₁ : 𝒞 ⥤ 𝒟} {E₁ : 𝒟 ⥤ 𝒞} {P₂ : ℰ ⥤ ℱ}
   app M := adj₂.homEquiv (F'.obj (E₁.obj M)) (F.obj M)
     (α.app (E₁.obj M) ≫ F.map (adj₁.counit.app M))
   naturality M N f := by
-    apply (adj₂.homEquiv _ _).symm.injective
     dsimp only [Functor.comp_obj, Functor.comp_map]
-    rw [adj₂.homEquiv_counit, adj₂.homEquiv_counit,
-      P₂.map_comp, P₂.map_comp, Category.assoc, Category.assoc]
-    have hL : P₂.map (adj₂.homEquiv (F'.obj (E₁.obj N)) (F.obj N)
-        (α.app (E₁.obj N) ≫ F.map (adj₁.counit.app N))) ≫ adj₂.counit.app (F.obj N) =
-        α.app (E₁.obj N) ≫ F.map (adj₁.counit.app N) :=
-      map_homEquiv_comp_counit adj₂ (α.app (E₁.obj N) ≫ F.map (adj₁.counit.app N))
-    have hR : P₂.map (adj₂.homEquiv (F'.obj (E₁.obj M)) (F.obj M)
-        (α.app (E₁.obj M) ≫ F.map (adj₁.counit.app M))) ≫ adj₂.counit.app (F.obj M) =
-        α.app (E₁.obj M) ≫ F.map (adj₁.counit.app M) :=
-      map_homEquiv_comp_counit adj₂ (α.app (E₁.obj M) ≫ F.map (adj₁.counit.app M))
-    have hnat₁ : P₂.map (F'.map (E₁.map f)) ≫ α.app (E₁.obj N) =
-        α.app (E₁.obj M) ≫ F.map (P₁.map (E₁.map f)) :=
-      α.naturality (E₁.map f)
-    have hnat₂ : P₂.map (E₂.map (F.map f)) ≫ adj₂.counit.app (F.obj N) =
-        adj₂.counit.app (F.obj M) ≫ F.map f :=
-      adj₂.counit.naturality (F.map f)
-    have hnatC₁ : P₁.map (E₁.map f) ≫ adj₁.counit.app N = adj₁.counit.app M ≫ f :=
-      adj₁.counit.naturality f
-    calc
-      P₂.map (F'.map (E₁.map f)) ≫
-          P₂.map ((adj₂.homEquiv (F'.obj (E₁.obj N)) (F.obj N))
-            (α.app (E₁.obj N) ≫ F.map (adj₁.counit.app N))) ≫
-          adj₂.counit.app (F.obj N)
-        = P₂.map (F'.map (E₁.map f)) ≫ α.app (E₁.obj N) ≫ F.map (adj₁.counit.app N) := by
-          rw [hL]
-      _ = α.app (E₁.obj M) ≫ F.map (P₁.map (E₁.map f) ≫ adj₁.counit.app N) := by
-          rw [← Category.assoc, hnat₁, Category.assoc, ← F.map_comp]
-      _ = (α.app (E₁.obj M) ≫ F.map (adj₁.counit.app M)) ≫ F.map f := by
-          rw [hnatC₁, F.map_comp, Category.assoc]
-      _ = P₂.map ((adj₂.homEquiv (F'.obj (E₁.obj M)) (F.obj M))
-            (α.app (E₁.obj M) ≫ F.map (adj₁.counit.app M))) ≫
-          adj₂.counit.app (F.obj M) ≫ F.map f := by
-          rw [← Category.assoc, hR]
-      _ = P₂.map ((adj₂.homEquiv (F'.obj (E₁.obj M)) (F.obj M))
-            (α.app (E₁.obj M) ≫ F.map (adj₁.counit.app M))) ≫
-          P₂.map (E₂.map (F.map f)) ≫ adj₂.counit.app (F.obj N) := by
-          rw [hnat₂]
+    rw [rightMateApp_eq_mateEquiv_app adj₁ adj₂ α N,
+      rightMateApp_eq_mateEquiv_app adj₁ adj₂ α M]
+    exact (mateEquiv adj₁ adj₂ (TwoSquare.mk F' P₁ P₂ F α)).naturality f
 
 theorem adj_homEquiv_symm_rightMate {P₁ : 𝒞 ⥤ 𝒟} {E₁ : 𝒟 ⥤ 𝒞} {P₂ : ℰ ⥤ ℱ} {E₂ : ℱ ⥤ ℰ}
     {F : 𝒟 ⥤ ℱ} {F' : 𝒞 ⥤ ℰ}
@@ -168,6 +143,13 @@ theorem map_rightMate_comp_counit {P₁ : 𝒞 ⥤ 𝒟} {E₁ : 𝒟 ⥤ 𝒞} 
     P₂.map ((rightMate adj₁ adj₂ α).app M) ≫ adj₂.counit.app (F.obj M) =
       α.app (E₁.obj M) ≫ F.map (adj₁.counit.app M) :=
   map_homEquiv_comp_counit adj₂ _
+
+private theorem rightMate_eq_mateEquiv {P₁ : 𝒞 ⥤ 𝒟} {E₁ : 𝒟 ⥤ 𝒞}
+    {P₂ : ℰ ⥤ ℱ} {E₂ : ℱ ⥤ ℰ} {F : 𝒟 ⥤ ℱ} {F' : 𝒞 ⥤ ℰ}
+    (adj₁ : P₁ ⊣ E₁) (adj₂ : P₂ ⊣ E₂) (α : F' ⋙ P₂ ⟶ P₁ ⋙ F) :
+    rightMate adj₁ adj₂ α = mateEquiv adj₁ adj₂ (TwoSquare.mk F' P₁ P₂ F α) := by
+  ext M
+  exact rightMateApp_eq_mateEquiv_app adj₁ adj₂ α M
 
 /-- Vertical pasting of right mates along a composition of adjunctions. -/
 private theorem rightMate_comp {𝒢 ℋ : Type*} [Category 𝒢] [Category ℋ]
@@ -186,87 +168,17 @@ private theorem rightMate_comp {𝒢 ℋ : Type*} [Category 𝒢] [Category ℋ]
         (Functor.associator _ _ _).inv ≫
         Functor.whiskerRight (rightMate adj₁' adj₂' β) E₂ ≫
         (Functor.associator _ _ _).hom := by
-  ext M
-  apply ((adj₂.comp adj₂').homEquiv (F_C.obj ((E₁' ⋙ E₁).obj M)) (F_G.obj M)).symm.injective
-  have hL := adj_homEquiv_symm_rightMate (adj₁.comp adj₁') (adj₂.comp adj₂')
-    ((Functor.associator _ _ _).inv ≫ Functor.whiskerRight α P₂' ≫
-      (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft P₁ β ≫
-      (Functor.associator _ _ _).inv) M
-  rw [hL, (adj₂.comp adj₂').homEquiv_counit]
-  dsimp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
-    Functor.associator_hom_app, Functor.associator_inv_app, Functor.comp_obj, Functor.comp_map]
-  simp only [Category.id_comp, Category.comp_id, P₂.map_comp, P₂'.map_comp, Category.assoc]
-  rw [Adjunction.comp_counit_app, Adjunction.comp_counit_app]
-  have h1 : P₂.map (E₂.map ((rightMate adj₁' adj₂' β).app M)) ≫
-      adj₂.counit.app (E₂'.obj (F_G.obj M)) =
-      adj₂.counit.app (F_D.obj (E₁'.obj M)) ≫ (rightMate adj₁' adj₂' β).app M :=
-    adj₂.counit.naturality ((rightMate adj₁' adj₂' β).app M)
-  have h2 := map_rightMate_comp_counit adj₁ adj₂ α (E₁'.obj M)
-  have h3 := map_rightMate_comp_counit adj₁' adj₂' β M
-  have hnat : P₂'.map (F_D.map (adj₁.counit.app (E₁'.obj M))) ≫ β.app (E₁'.obj M) =
-      β.app (P₁.obj (E₁.obj (E₁'.obj M))) ≫ F_G.map (P₁'.map (adj₁.counit.app (E₁'.obj M))) :=
-    β.naturality (adj₁.counit.app (E₁'.obj M))
-  symm
-  dsimp only [Functor.comp_obj, Functor.id_obj]
-  calc
-    P₂'.map (P₂.map ((rightMate adj₁ adj₂ α).app (E₁'.obj M))) ≫
-        P₂'.map (P₂.map (E₂.map ((rightMate adj₁' adj₂' β).app M))) ≫
-        P₂'.map (adj₂.counit.app (E₂'.obj (F_G.obj M))) ≫ adj₂'.counit.app (F_G.obj M)
-      = P₂'.map (P₂.map ((rightMate adj₁ adj₂ α).app (E₁'.obj M))) ≫
-          P₂'.map (P₂.map (E₂.map ((rightMate adj₁' adj₂' β).app M)) ≫
-            adj₂.counit.app (E₂'.obj (F_G.obj M))) ≫
-          adj₂'.counit.app (F_G.obj M) := by
-        rw [P₂'.map_comp, Category.assoc]
-    _ = P₂'.map (P₂.map ((rightMate adj₁ adj₂ α).app (E₁'.obj M)) ≫
-          adj₂.counit.app (F_D.obj (E₁'.obj M))) ≫
-          P₂'.map ((rightMate adj₁' adj₂' β).app M) ≫ adj₂'.counit.app (F_G.obj M) := by
-        rw [h1, P₂'.map_comp, P₂'.map_comp, Category.assoc, Category.assoc]
-    _ = P₂'.map (α.app (E₁.obj (E₁'.obj M))) ≫
-          (P₂'.map (F_D.map (adj₁.counit.app (E₁'.obj M))) ≫ β.app (E₁'.obj M)) ≫
-          F_G.map (adj₁'.counit.app M) := by
-        rw [h2, h3, P₂'.map_comp, Category.assoc, Category.assoc]
-    _ = P₂'.map (α.app (E₁.obj (E₁'.obj M))) ≫
-          β.app (P₁.obj (E₁.obj (E₁'.obj M))) ≫
-          F_G.map (P₁'.map (adj₁.counit.app (E₁'.obj M))) ≫ F_G.map (adj₁'.counit.app M) := by
-        rw [hnat, Category.assoc]
-    _ = P₂'.map (α.app (E₁.obj (E₁'.obj M))) ≫
-          β.app (P₁.obj (E₁.obj (E₁'.obj M))) ≫
-          F_G.map (P₁'.map (adj₁.counit.app (E₁'.obj M)) ≫ adj₁'.counit.app M) := by
-        rw [F_G.map_comp]
+  simpa only [rightMate_eq_mateEquiv, TwoSquare.vComp, TwoSquare.hComp] using
+    mateEquiv_hcomp adj₁ adj₂ adj₁' adj₂'
+      (TwoSquare.mk F_C P₁ P₂ F_D α) (TwoSquare.mk F_D P₁' P₂' F_G β)
 
 /-- `rightMate adj₁ adj₂` is the left inverse of `pushPullTransform adj₂ adj₁`. -/
 private theorem rightMate_pushPullTransform {P₁ : 𝒞 ⥤ 𝒟} {E₁ : 𝒟 ⥤ 𝒞} {P₂ : ℰ ⥤ ℱ} {E₂ : ℱ ⥤ ℰ}
     {F : 𝒟 ⥤ ℱ} {F' : 𝒞 ⥤ ℰ}
     (adj₁ : P₁ ⊣ E₁) (adj₂ : P₂ ⊣ E₂) (η : E₁ ⋙ F' ⟶ F ⋙ E₂) :
     rightMate adj₁ adj₂ (pushPullTransform adj₂ adj₁ η) = η := by
-  ext M
-  apply (adj₂.homEquiv (F'.obj (E₁.obj M)) (F.obj M)).symm.injective
-  rw [adj_homEquiv_symm_rightMate, pushPullTransform_app, adj₂.homEquiv_counit]
-  dsimp only [Functor.comp_obj, Functor.comp_map]
-  simp only [Category.assoc]
-  have hnatC : adj₂.counit.app (F.obj (P₁.obj (E₁.obj M))) ≫ F.map (adj₁.counit.app M) =
-      P₂.map (E₂.map (F.map (adj₁.counit.app M))) ≫ adj₂.counit.app (F.obj M) :=
-    (adj₂.counit.naturality (F.map (adj₁.counit.app M))).symm
-  have hnatEta : η.app (P₁.obj (E₁.obj M)) ≫ E₂.map (F.map (adj₁.counit.app M)) =
-      F'.map (E₁.map (adj₁.counit.app M)) ≫ η.app M :=
-    (η.naturality (adj₁.counit.app M)).symm
-  calc
-    P₂.map (F'.map (adj₁.unit.app (E₁.obj M))) ≫
-        P₂.map (η.app (P₁.obj (E₁.obj M))) ≫
-        adj₂.counit.app (F.obj (P₁.obj (E₁.obj M))) ≫ F.map (adj₁.counit.app M)
-      = P₂.map (F'.map (adj₁.unit.app (E₁.obj M))) ≫
-          P₂.map (η.app (P₁.obj (E₁.obj M)) ≫ E₂.map (F.map (adj₁.counit.app M))) ≫
-          adj₂.counit.app (F.obj M) := by
-        rw [hnatC, P₂.map_comp, Category.assoc]
-    _ = P₂.map (F'.map (adj₁.unit.app (E₁.obj M) ≫ E₁.map (adj₁.counit.app M))) ≫
-          P₂.map (η.app M) ≫ adj₂.counit.app (F.obj M) := by
-        rw [hnatEta, P₂.map_comp, Category.assoc, F'.map_comp, P₂.map_comp, Category.assoc]
-    _ = P₂.map (η.app M) ≫ adj₂.counit.app (F.obj M) := by
-        have htri : adj₁.unit.app (E₁.obj M) ≫ E₁.map (adj₁.counit.app M) = 𝟙 (E₁.obj M) :=
-          adj₁.right_triangle_components M
-        rw [htri]
-        dsimp only [Functor.id_obj]
-        rw [F'.map_id, P₂.map_id, Category.id_comp]
+  rw [rightMate_eq_mateEquiv, pushPullTransform_eq_mateEquiv_symm]
+  exact (mateEquiv adj₁ adj₂).apply_symm_apply (TwoSquare.mk E₁ F F' E₂ η)
 
 /-- `rightMate` is invariant under replacing the left/right adjoints by naturally isomorphic
 functors. -/
