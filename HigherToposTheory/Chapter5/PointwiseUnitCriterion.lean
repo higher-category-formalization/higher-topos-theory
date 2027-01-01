@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter5.AdjunctionUnit
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
+import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
 import HigherToposTheory.Chapter5.AdjunctionIntervalMappingProjection
 import HigherToposTheory.Chapter5.AdjunctionOppositeInterval
@@ -68,29 +69,8 @@ theorem AdjunctionUnitTransformation.isPointwiseUnit_component [C.Quasicategory]
 open CartesianIntervalCorrespondence
 
 private theorem intervalEndomorphism_cases (b : (Δ[1] : SSet.{u}) ⟶ Δ[1]) :
-    b = 𝟙 _ ∨ ∃ i : Fin 2, b = SSet.const (stdSimplex.obj₀Equiv.symm i) := by
-  let d := stdSimplex.fullyFaithful.preimage b
-  have hd : stdSimplex.map d = b := stdSimplex.fullyFaithful.map_preimage b
-  have hFin : ∀ j : Fin 2, j = 0 ∨ j = 1 := by decide
-  have hm : d.toOrderHom 0 ≤ d.toOrderHom 1 := d.toOrderHom.monotone (by decide)
-  have hext (e : ⦋1⦌ ⟶ ⦋1⦌) (h0 : d.toOrderHom 0 = e.toOrderHom 0)
-      (h1 : d.toOrderHom 1 = e.toOrderHom 1) : d = e := by
-    apply SimplexCategory.Hom.ext _ _; apply OrderHom.ext; funext i; fin_cases i
-    · exact h0
-    · exact h1
-  have hconst (i : Fin 2) (h : d = SimplexCategory.const ⦋1⦌ ⦋1⦌ i) :
-      b = SSet.const (stdSimplex.obj₀Equiv.symm i) := by
-    rw [← hd, h]
-    apply SSet.hom_ext; rintro ⟨⟨n⟩⟩; apply ConcreteCategory.hom_ext; intro x
-    apply stdSimplex.ext; intro j; rfl
-  rcases hFin (d.toOrderHom 0) with h0 | h0 <;> rcases hFin (d.toOrderHom 1) with h1 | h1
-  · exact Or.inr ⟨0, hconst 0 (hext _ h0 h1)⟩
-  · left
-    have h : d = 𝟙 ⦋1⦌ := hext _ h0 h1
-    rw [← hd, h, CategoryTheory.Functor.map_id]
-  · rw [h0, h1] at hm
-    exact False.elim ((by decide : ¬ ((1 : Fin 2) ≤ 0)) hm)
-  · exact Or.inr ⟨1, hconst 1 (hext _ h0 h1)⟩
+    b = 𝟙 _ ∨ ∃ i : Fin 2, b = SSet.const (stdSimplex.obj₀Equiv.symm i) :=
+  stdSimplex_one_edge_eq_id_or_const b
 
 private def finalVertexOfId :
     (Δ[0] : SSet.{u}) ⟶ (colored (Over.mk (𝟙 (Δ[1] : SSet.{u}))) : SSet.{u}) :=
