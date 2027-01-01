@@ -3,7 +3,8 @@ module
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 public import Mathlib.CategoryTheory.Limits.Final
 import HigherToposTheory.Chapter1.SimplicialGeometricComponents
-import all HigherToposTheory.Chapter5.DiagramsIntoTruncated
+import all HigherToposTheory.Chapter2.NCategories
+import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-! A cofinal simplicial map into a quasicategory gives a final functor on
 ordinary homotopy categories. The comparison of comma objects only needs to
@@ -36,7 +37,12 @@ private theorem nerveUnit_lift_edge {B : SSet.{u}} [B.Quasicategory]
   refine ⟨SSet.yonedaEquiv.symm g.edge, ?_⟩
   apply SSet.yonedaEquiv.injective
   rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-  exact (unit_edge g).trans hf.symm
+  have hEdge : (nerveAdjunction.unit.app B).app (op ⦋1⦌) g.edge =
+      ComposableArrows.mk₁ (HomotopyCategory.homMk g) :=
+    (nerveAdjunction_unit_edge _).trans (ComposableArrows.arrowEquiv.injective
+      (Truncated.HomotopyCategory.congr_arrowMk_homMk (Edge.mk' g.edge).toTruncated
+        g.toTruncated rfl))
+  exact hEdge.trans hf.symm
 
 private theorem connected_of_contractible_vertex_cover {A : SSet.{u}} {C : Type u} [SmallCategory C]
     (hA : IsWeaklyContractible A) (f : A ⟶ nerve C)
@@ -49,12 +55,15 @@ private theorem connected_of_contractible_vertex_cover {A : SSet.{u}} {C : Type 
     exact congrArg π₀.mk (stdSimplex.obj₀Equiv.injective
       ((Fin.eq_zero (stdSimplex.obj₀Equiv x)).trans (Fin.eq_zero (stdSimplex.obj₀Equiv y)).symm))
   let q := stdSimplex.isTerminalObj₀.from A
-  have hq : Function.Injective (mapπ₀ q) :=
-    ((isIso_iff_bijective (π₀Functor.map q)).1
+  have hq : Function.Bijective (mapπ₀ q) :=
+    (isIso_iff_bijective (π₀Functor.map q)).1
       (simplicialGeometricWeakEquivalences_invertedBy_components _
         (simplicialGeometricWeakEquivalences_of_isWeaklyContractible q hA
-          (isWeaklyContractible_stdSimplex ⦋0⦌)))).injective
-  let : Nonempty C := hA.nonempty.map fun a ↦ nerveEquiv (f.app (op ⦋0⦌) a)
+          (isWeaklyContractible_stdSimplex ⦋0⦌)))
+  -- Surjectivity on components also supplies an actual vertex of the cover.
+  obtain ⟨z, -⟩ := hq.surjective (π₀.mk (stdSimplex.obj₀Equiv.symm (0 : Fin 1)))
+  obtain ⟨a₀, -⟩ := π₀.mk_surjective z
+  let : Nonempty C := ⟨nerveEquiv (f.app (op ⦋0⦌) a₀)⟩
   apply IsConnected.of_constant_of_preserves_morphisms
   intro Z g hg x y
   let v (a : A _⦋0⦌) := g (nerveEquiv (f.app (op ⦋0⦌) a))
@@ -70,7 +79,7 @@ private theorem connected_of_contractible_vertex_cover {A : SSet.{u}} {C : Type 
     exact (congrArg g h₀).trans ((hg r).trans (congrArg g h₁).symm)
   obtain ⟨a, ha⟩ := hf (nerveVertex x)
   obtain ⟨b, hb⟩ := hf (nerveVertex y)
-  have hp : π₀.mk a = π₀.mk b := hq (hpt.elim _ _)
+  have hp : π₀.mk a = π₀.mk b := hq.injective (hpt.elim _ _)
   have h : v a = v b := congrArg (π₀.lift v hv) hp
   change g (nerveEquiv (f.app (op ⦋0⦌) a)) = g (nerveEquiv (f.app (op ⦋0⦌) b)) at h
   rw [ha, hb] at h
