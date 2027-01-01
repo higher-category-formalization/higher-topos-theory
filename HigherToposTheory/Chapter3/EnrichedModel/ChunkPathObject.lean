@@ -70,31 +70,14 @@ theorem weakEquivalence_of_isPullback_of_fibrant {P X B Y : C}
 
 private theorem isPullback_prodMap_id_left {X X' : C} (f : X ⟶ X') (Y : C) :
     IsPullback (prod.map f (𝟙 Y)) prod.fst prod.fst f :=
-  IsPullback.of_isLimit' ⟨by simp⟩ (PullbackCone.IsLimit.mk _
-    (fun s ↦ prod.lift s.snd (s.fst ≫ prod.snd))
-    (fun s ↦ by
-      apply prod.hom_ext
-      · simp [s.condition]
-      · simp)
-    (fun s ↦ by simp)
-    (fun s m h₁ h₂ ↦ by
-      apply prod.hom_ext
-      · simpa using h₂
-      · simpa using congrArg (· ≫ prod.snd) h₁))
+  (IsPullback.of_prod_fst_with_id f Y).flip
 
 private theorem isPullback_prodMap_id_right (X : C) {Y Y' : C} (g : Y ⟶ Y') :
-    IsPullback (prod.map (𝟙 X) g) prod.snd prod.snd g :=
-  IsPullback.of_isLimit' ⟨by simp⟩ (PullbackCone.IsLimit.mk _
-    (fun s ↦ prod.lift (s.fst ≫ prod.fst) s.snd)
-    (fun s ↦ by
-      apply prod.hom_ext
-      · simp
-      · simp [s.condition])
-    (fun s ↦ by simp)
-    (fun s m h₁ h₂ ↦ by
-      apply prod.hom_ext
-      · simpa using congrArg (· ≫ prod.fst) h₁
-      · simpa using h₂))
+    IsPullback (prod.map (𝟙 X) g) prod.snd prod.snd g := by
+  refine IsPullback.of_right (h₁₂ := (prod.fst : X ⨯ Y' ⟶ X))
+    (h₂₂ := terminal.from Y') (v₁₃ := terminal.from X) ?_ (by simp)
+    (IsPullback.of_hasBinaryProduct' X Y')
+  simpa using (IsPullback.of_hasBinaryProduct' X Y)
 
 /-- A product of two weak equivalences between fibrant objects is a weak equivalence. -/
 theorem weakEquivalence_prodMap {X X' Y Y' : C} [IsFibrant X] [IsFibrant X'] [IsFibrant Y]
