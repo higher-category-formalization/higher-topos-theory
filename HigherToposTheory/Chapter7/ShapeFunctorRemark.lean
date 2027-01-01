@@ -200,65 +200,25 @@ private theorem mem_rTop_twoSimplex_of_faces
     (hd0 : (largeCatInfinity.{u}).δ 0 σ ∈ rTop.{u}.obj (op ⦋1⦌))
     (hd1 : (largeCatInfinity.{u}).δ 1 σ ∈ rTop.{u}.obj (op ⦋1⦌)) :
     σ ∈ rTop.{u}.obj (op ⦋2⦌) := by
-  have hcomp {a b c : SimplexCategory} (f : a ⟶ b) (g : b ⟶ c)
-      (z : (largeCatInfinity.{u}).obj (op c)) :
-      (largeCatInfinity.{u}).map f.op ((largeCatInfinity.{u}).map g.op z) =
-        (largeCatInfinity.{u}).map (f ≫ g).op z := by
-    rw [← ConcreteCategory.comp_apply, ← (largeCatInfinity.{u}).map_comp, ← op_comp]
-  have hid {a : SimplexCategory} (z : (largeCatInfinity.{u}).obj (op a)) :
-      (largeCatInfinity.{u}).map (𝟙 a).op z = z := by
-    rw [op_id, (largeCatInfinity.{u}).map_id]; rfl
-  have hvert : ∀ k : Fin 3, IsInfinityTopos.{u, u + 1}
-      (vertexCarrier ((largeCatInfinity.{u}).map (SimplexCategory.const ⦋0⦌ ⦋2⦌ k).op σ)) := by
-    intro k
-    fin_cases k
-    · have hc : SimplexCategory.const ⦋0⦌ ⦋2⦌ (0 : Fin 3) =
-          SimplexCategory.const ⦋0⦌ ⦋1⦌ 0 ≫ SimplexCategory.δ (2 : Fin 3) := by
-        ext t; fin_cases t; rfl
-      change IsInfinityTopos.{u, u + 1}
-        (vertexCarrier ((largeCatInfinity.{u}).map (SimplexCategory.const ⦋0⦌ ⦋2⦌ (0 : Fin 3)).op σ))
-      rw [hc, ← hcomp]
-      exact hd2.1 0
-    · have hc : SimplexCategory.const ⦋0⦌ ⦋2⦌ (1 : Fin 3) =
-          SimplexCategory.const ⦋0⦌ ⦋1⦌ 1 ≫ SimplexCategory.δ (2 : Fin 3) := by
-        ext t; fin_cases t; rfl
-      change IsInfinityTopos.{u, u + 1}
-        (vertexCarrier ((largeCatInfinity.{u}).map (SimplexCategory.const ⦋0⦌ ⦋2⦌ (1 : Fin 3)).op σ))
-      rw [hc, ← hcomp]
-      exact hd2.1 1
-    · have hc : SimplexCategory.const ⦋0⦌ ⦋2⦌ (2 : Fin 3) =
-          SimplexCategory.const ⦋0⦌ ⦋1⦌ 1 ≫ SimplexCategory.δ (0 : Fin 3) := by
-        ext t; fin_cases t; rfl
-      change IsInfinityTopos.{u, u + 1}
-        (vertexCarrier ((largeCatInfinity.{u}).map (SimplexCategory.const ⦋0⦌ ⦋2⦌ (2 : Fin 3)).op σ))
-      rw [hc, ← hcomp]
-      exact hd0.1 1
-  refine ⟨hvert, fun α ↦ ?_⟩
-  by_cases hdeg : α.toOrderHom 0 = α.toOrderHom 1
-  · have hfac : α = SimplexCategory.σ (0 : Fin 1) ≫
-        SimplexCategory.const ⦋0⦌ ⦋2⦌ (α.toOrderHom 0) := by
-      ext t; fin_cases t
-      · rfl
-      · exact congrArg Fin.val hdeg.symm
-    rw [hfac, ← hcomp]
-    let v : (rTop.{u} : SSet.{u + 2}) _⦋0⦌ :=
-      ⟨(largeCatInfinity.{u}).map (SimplexCategory.const ⦋0⦌ ⦋2⦌ (α.toOrderHom 0)).op σ,
-        (mem_rTop_vertex_iff _).2 (hvert (α.toOrderHom 0))⟩
-    exact isGeometricMorphismEdge_of_mem_rTop ((rTop.{u} : SSet.{u + 2}).σ 0 v)
-  · have hlt : α.toOrderHom 0 < α.toOrderHom 1 :=
-      lt_of_le_of_ne (α.toOrderHom.monotone (by decide)) hdeg
-    have hcases : α = SimplexCategory.δ (2 : Fin 3) ∨
-        α = SimplexCategory.δ (0 : Fin 3) ∨ α = SimplexCategory.δ (1 : Fin 3) := by
-      generalize ha : α.toOrderHom 0 = a at hlt
-      generalize hb : α.toOrderHom 1 = b at hlt
-      fin_cases a <;> fin_cases b <;> simp_all
-      · left; ext t; fin_cases t; exact congrArg Fin.val ha; exact congrArg Fin.val hb
-      · right; right; ext t; fin_cases t; exact congrArg Fin.val ha; exact congrArg Fin.val hb
-      · right; left; ext t; fin_cases t; exact congrArg Fin.val ha; exact congrArg Fin.val hb
-    rcases hcases with rfl | rfl | rfl
-    · have := hd2.2 (𝟙 ⦋1⦌); rwa [hid] at this
-    · have := hd0.2 (𝟙 ⦋1⦌); rwa [hid] at this
-    · have := hd1.2 (𝟙 ⦋1⦌); rwa [hid] at this
+  -- Every vertex or edge of Δ[2] factors through a coface.
+  have hfaces (j : Fin 3) :
+      (largeCatInfinity.{u}).δ j σ ∈ rTop.{u}.obj (op ⦋1⦌) := by
+    fin_cases j
+    · exact hd0
+    · exact hd1
+    · exact hd2
+  have hrestrict {n : ℕ} (hn : n < 2) (α : ⦋n⦌ ⟶ ⦋2⦌) :
+      (largeCatInfinity.{u}).map α.op σ ∈ rTop.{u}.obj (op ⦋n⦌) := by
+    have hnot : ¬ Function.Surjective α.toOrderHom := by
+      intro hs
+      letI : Epi α := SimplexCategory.epi_iff_surjective.2 hs
+      exact (not_le_of_gt hn) (SimplexCategory.le_of_epi α)
+    obtain ⟨j, θ, rfl⟩ := SimplexCategory.eq_comp_δ_of_not_surjective α hnot
+    rw [op_comp, Functor.map_comp_apply]
+    exact (rTop.{u}).map θ.op (hfaces j)
+  refine ⟨fun k ↦ (mem_rTop_vertex_iff _).1
+    (hrestrict (by decide) (SimplexCategory.const ⦋0⦌ ⦋2⦌ k)), fun α ↦ ?_⟩
+  exact isGeometricMorphismEdge_of_mem_rTop ⟨_, hrestrict (by decide) α⟩
 
 /-- Parallel edges of `rTop.{u}` determine the same morphism in `rTop.{u}.HomotopyCategory` if and
 only if their underlying pushforward functors are homotopic. -/
