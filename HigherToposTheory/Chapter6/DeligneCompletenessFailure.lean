@@ -216,20 +216,8 @@ private theorem isIso_homMk_map_iff_of_areHomotopic {Y Z : SSet.{u + 1}} [Z.Quas
     {f g : Y ⟶ Z} (h : AreHomotopic f g) {a b : Y _⦋0⦌} (e : Edge a b) :
     IsIso (homMk (e.map f)) ↔ IsIso (homMk (e.map g)) := by
   obtain ⟨α⟩ := h.nonempty_mapHomotopyCategory_iso
-  have hnat := α.hom.naturality (homMk e)
-  have hiff : IsIso ((mapHomotopyCategory f).map (homMk e)) ↔
-      IsIso ((mapHomotopyCategory g).map (homMk e)) := by
-    constructor
-    · intro _
-      have : IsIso (α.hom.app (HomotopyCategory.mk a) ≫ (mapHomotopyCategory g).map (homMk e)) :=
-        hnat ▸ inferInstance
-      exact IsIso.of_isIso_comp_left (α.hom.app (HomotopyCategory.mk a)) _
-    · intro _
-      have : IsIso ((mapHomotopyCategory f).map (homMk e) ≫ α.hom.app (HomotopyCategory.mk b)) :=
-        hnat.symm ▸ inferInstance
-      exact IsIso.of_isIso_comp_right _ (α.hom.app (HomotopyCategory.mk b))
-  rw [SSet.mapHomotopyCategory_map_homMk, SSet.mapHomotopyCategory_map_homMk] at hiff
-  exact hiff
+  simpa only [SSet.mapHomotopyCategory_map_homMk] using
+    (NatIso.isIso_map_iff α (homMk e))
 
 /-- Points of an ∞-topos `X` with homotopic direct images have homotopic stalks and therefore
 detect the exact same equivalences in `X`. -/
@@ -331,16 +319,8 @@ private theorem isIso_homMk_map_iff_of_categoricalEquivalence
   have : (mapHomotopyCategory e).IsEquivalence :=
     ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences e).2
       he).isEquivalence_mapHomotopyCategory
-  constructor
-  · intro h
-    have h' : IsIso ((mapHomotopyCategory e).map (homMk f)) := by
-      rw [SSet.mapHomotopyCategory_map_homMk]
-      exact h
-    exact isIso_of_reflects_iso (homMk f) (mapHomotopyCategory e)
-  · intro h
-    have h' : IsIso ((mapHomotopyCategory e).map (homMk f)) := inferInstance
-    rw [SSet.mapHomotopyCategory_map_homMk] at h'
-    exact h'
+  simpa only [SSet.mapHomotopyCategory_map_homMk] using
+    (isIso_iff_of_reflects_iso (homMk f) (mapHomotopyCategory e))
 
 private theorem isIso_homMk_map_comp_iff_of_categoricalEquivalence
     {A B C : SSet.{u + 1}} [B.Quasicategory] [C.Quasicategory]
