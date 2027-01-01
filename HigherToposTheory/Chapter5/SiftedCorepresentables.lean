@@ -11,6 +11,7 @@ import all HigherToposTheory.Chapter5.ProductPreservingLocalization
 import all HigherToposTheory.Chapter5.PrintedYonedaLimits
 import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
 import HigherToposTheory.Chapter5.ColimitConeRetracts
+import HigherToposTheory.Chapter5.CompactObjectRetracts
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import HigherToposTheory.Chapter5.HomotopyReflection
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
@@ -312,32 +313,7 @@ theorem isColimitDiagram_compactTestCone_of_retract {K C : SSet.{u}} [C.Quasicat
     {x y : C _⦋0⦌} (h : Retract (HomotopyCategory.mk x) (HomotopyCategory.mk y))
     {c : simplicialRightCone K ⟶ C} (hy : IsColimitDiagram (compactTestCone y c)) :
     IsColimitDiagram (compactTestCone x c) := by
-  obtain ⟨(i : C.Edge x y), hi⟩ := exists_edge_of_homotopyCategory_hom h.i
-  obtain ⟨(r : C.Edge y x), hr⟩ := exists_edge_of_homotopyCategory_hom h.r
-  have hComp : HomotopyCategory.homMk i ≫ HomotopyCategory.homMk r =
-      HomotopyCategory.homMk (Edge.id x) :=
-    (congrArg₂ (· ≫ ·) hi hr).trans (h.retract.trans (HomotopyCategory.homMk_id x).symm)
-  obtain ⟨t⟩ :=
-    LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hComp
-  let f := testConeFamily c
-  let up {z w : C.op _⦋0⦌} (e : C.op.Edge z w) : (U.obj C.op).Edge (ULift.up z) (ULift.up w) :=
-    Edge.mk (ULift.up e.edge) (ULift.ext e.src_eq) (ULift.ext e.tgt_eq)
-  let t' : Edge.CompStruct (up (opEdge r)) (up (opEdge i)) (up (opEdge (Edge.id x))) :=
-    ⟨ULift.up (opTriangle t).simplex, ULift.ext (opTriangle t).d₂,
-      ULift.ext (opTriangle t).d₀, ULift.ext (opTriangle t).d₁⟩
-  have hid : up (opEdge (Edge.id x)) =
-      Edge.id (X := U.obj C.op) (ULift.up (opObjEquiv.symm x)) := by
-    rw [opEdge_id]
-    exact Edge.ext rfl
-  have hret := HomotopyCategory.homMk_comp_homMk (t'.map f)
-  rw [hid, Edge.map_id, HomotopyCategory.homMk_id] at hret
-  have ht : Nonempty (Retract
-      (HomotopyCategory.mk (f.app (op ⦋0⦌) (ULift.up (opObjEquiv.symm x))))
-      (HomotopyCategory.mk (f.app (op ⦋0⦌) (ULift.up (opObjEquiv.symm y))))) :=
-    ⟨⟨HomotopyCategory.homMk ((up (opEdge r)).map f),
-      HomotopyCategory.homMk ((up (opEdge i)).map f), hret⟩⟩
-  rw [testConeFamily_vertex, testConeFamily_vertex] at ht
-  exact isColimitDiagram_of_functorRetract ht hy
+  exact IsColimitDiagram.compactTestCone_of_retract h hy
 
 /-- Whether the functor corepresented by `x` carries a cone to a colimit cone of spaces depends only
 on the cone up to homotopy. -/
