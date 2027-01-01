@@ -31,22 +31,7 @@ private theorem hasFactorization_inverseImage_equivalence
     {C : Type u} [Category.{v} C] {D : Type r} [Category.{s} D]
     (F : C ⥤ D) [F.IsEquivalence] (L R : MorphismProperty D)
     [L.RespectsIso] [R.RespectsIso] [HasFactorization L R] :
-    HasFactorization (L.inverseImage F) (R.inverseImage F) := by
-  constructor
-  intro A B f
-  let d := factorizationData L R (F.map f)
-  let e := F.asEquivalence.counitIso.app d.Z
-  let i := F.preimage (d.i ≫ e.inv)
-  let p := F.preimage (e.hom ≫ d.p)
-  have hi : F.map i = d.i ≫ e.inv := F.map_preimage _
-  have hp : F.map p = e.hom ≫ d.p := F.map_preimage _
-  refine ⟨⟨F.asEquivalence.inverse.obj d.Z, i, p, F.map_injective ?_, ?_, ?_⟩⟩
-  · rw [F.map_comp, hi, hp, Category.assoc, Iso.inv_hom_id_assoc]
-    exact d.fac
-  · change L (F.map i)
-    exact hi.symm ▸ (L.cancel_right_of_respectsIso _ _).2 d.hi
-  · change R (F.map p)
-    exact hp.symm ▸ (R.cancel_left_of_respectsIso _ _).2 d.hp
+    HasFactorization (L.inverseImage F) (R.inverseImage F) := inferInstance
 
 private theorem isWeakFactorizationSystem_inverseImage_equivalence
     {C : Type u} [Category.{v} C] {D : Type r} [Category.{s} D]
