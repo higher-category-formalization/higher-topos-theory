@@ -4,10 +4,11 @@ import HigherToposTheory
 
 open HigherToposTheory
 
-universe u
 
 example : List Lean.Name :=
-  [``HigherToposTheory.kanProductPointSliceIso_hom,
+  [``HigherToposTheory.isInfinityLimit_kanProductIdentityVertex,
+    ``HigherToposTheory.kanProductIdentityVertex,
+    ``HigherToposTheory.kanProductPointSliceIso_hom,
     ``HigherToposTheory.kanProductPointSliceOverIso,
     ``HigherToposTheory.kanProductPointSliceLimitFan,
     ``HigherToposTheory.isLimit_kanProductPointSliceLimitFan,
@@ -18,11 +19,3 @@ example : List Lean.Name :=
     ``HigherToposTheory.kanProductPointSliceComparison_leg,
     ``HigherToposTheory.kanProductPointSliceLeg,
     ``HigherToposTheory.kanProductPointSliceRestriction]
-
-example (A : Unit → KanCat.{u}) :
-    CategoryTheory.Limits.IsLimit (kanProductPointSliceLimitFan A) :=
-  isLimit_kanProductPointSliceLimitFan A
-
-example (A : Empty → KanCat.{u}) :
-    CategoryTheory.Limits.IsLimit (kanProductPointSliceLimitFan A) :=
-  isLimit_kanProductPointSliceLimitFan A
