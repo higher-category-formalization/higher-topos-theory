@@ -678,61 +678,35 @@ theorem sameComponent_of_relFiber_pairBoundary_nonempty {S : SSet.{v}} [S.KanCom
     SSet.π₀.mk (SSet.yonedaEquiv a) = SSet.π₀.mk (SSet.yonedaEquiv b) := by
   obtain ⟨v0⟩ := hne
   obtain ⟨e, he⟩ := relFiberVertexEquiv (boundary 1).ι (pairBoundary a b) (SSet.yonedaEquiv.symm v0)
-  have hEdge : Nonempty (S.Edge (SSet.yonedaEquiv a) (SSet.yonedaEquiv b)) := by
-    refine ⟨⟨SSet.yonedaEquiv e, ?_, ?_⟩⟩
-    · -- `src = d₁ e = a`
-      have h1 : stdSimplex.δ (1 : Fin 2) ≫ e = a := by
-        let i1 : (Δ[0] : SSet.{v}) ⟶ (∂Δ[1] : SSet.{v}) :=
-          SSet.Subcomplex.lift (stdSimplex.δ (1 : Fin 2)) (by
-            rintro n _ ⟨y, rfl⟩
-            rw [boundary_eq_iSup, Subfunctor.iSup_obj, Set.mem_iUnion]
-            refine ⟨1, ?_⟩
-            rw [stdSimplex.mem_face_iff]
-            intro j
-            exact Finset.mem_compl.mpr (Finset.notMem_singleton.mpr (Fin.succAbove_ne (1 : Fin 2) _)))
-        have hi1 : i1 ≫ (boundary 1).ι = stdSimplex.δ (1 : Fin 2) := SSet.Subcomplex.lift_ι _ _
-        rw [← hi1, Category.assoc, he]
-        apply NatTrans.ext; funext n; apply ConcreteCategory.hom_ext; intro y
-        have hy : y = stdSimplex.const 0 0 n := by
-          apply stdSimplex.ext; intro j; exact Fin.eq_zero _
-        subst hy
-        change (if (stdSimplex.objEquiv ((stdSimplex.δ.{v} (1 : Fin 2)).app n
-            (stdSimplex.const.{v} 0 0 n))).toOrderHom 0 = 0 then
-              (a.app n) (stdSimplex.const.{v} 0 0 n)
-            else (b.app n) (stdSimplex.const.{v} 0 0 n)) = (a.app n) (stdSimplex.const.{v} 0 0 n)
-        have hz : (stdSimplex.objEquiv ((stdSimplex.δ.{v} (1 : Fin 2)).app n
-            (stdSimplex.const.{v} 0 0 n))).toOrderHom (0 : Fin (n.unop.len + 1)) = 0 := rfl
-        exact ite_eq_left_iff.mpr fun h ↦ (h hz).elim
-      change S.δ (1 : Fin 2) (SSet.yonedaEquiv e) = SSet.yonedaEquiv a
-      rw [← yonedaEquiv_delta_comp (1 : Fin 2) e, h1]
-    · -- `tgt = d₀ e = b`
-      have h0 : stdSimplex.δ (0 : Fin 2) ≫ e = b := by
-        let i0 : (Δ[0] : SSet.{v}) ⟶ (∂Δ[1] : SSet.{v}) :=
-          SSet.Subcomplex.lift (stdSimplex.δ (0 : Fin 2)) (by
-            rintro n _ ⟨y, rfl⟩
-            rw [boundary_eq_iSup, Subfunctor.iSup_obj, Set.mem_iUnion]
-            refine ⟨0, ?_⟩
-            rw [stdSimplex.mem_face_iff]
-            intro j
-            exact Finset.mem_compl.mpr (Finset.notMem_singleton.mpr (Fin.succAbove_ne (0 : Fin 2) _)))
-        have hi0 : i0 ≫ (boundary 1).ι = stdSimplex.δ (0 : Fin 2) := SSet.Subcomplex.lift_ι _ _
-        rw [← hi0, Category.assoc, he]
-        apply NatTrans.ext; funext n; apply ConcreteCategory.hom_ext; intro y
-        have hy : y = stdSimplex.const 0 0 n := by
-          apply stdSimplex.ext; intro j; exact Fin.eq_zero _
-        subst hy
-        change (if (stdSimplex.objEquiv ((stdSimplex.δ.{v} (0 : Fin 2)).app n
-            (stdSimplex.const.{v} 0 0 n))).toOrderHom 0 = 0 then
-              (a.app n) (stdSimplex.const.{v} 0 0 n)
-            else (b.app n) (stdSimplex.const.{v} 0 0 n)) = (b.app n) (stdSimplex.const.{v} 0 0 n)
-        have hnz : (stdSimplex.objEquiv ((stdSimplex.δ.{v} (0 : Fin 2)).app n
-            (stdSimplex.const.{v} 0 0 n))).toOrderHom (0 : Fin (n.unop.len + 1)) ≠ 0 := by
-          intro h
-          exact Fin.succAbove_ne (0 : Fin 2) 0 h
-        exact ite_eq_right_iff.mpr fun h ↦ (hnz h).elim
-      change S.δ (0 : Fin 2) (SSet.yonedaEquiv e) = SSet.yonedaEquiv b
-      rw [← yonedaEquiv_delta_comp (0 : Fin 2) e, h0]
-  exact (piZero_mk_eq_iff_nonempty_edge _ _).2 hEdge
+  have hface (i : Fin 2) :
+      (SSet.yonedaEquiv (boundary.ι.{v} i)).val = SSet.yonedaEquiv (stdSimplex.δ i) := by
+    rw [← boundary.ι_ι i, SSet.yonedaEquiv_comp] <;> rfl
+  have hEnd (i : Fin 2) :
+      (stdSimplex.objEquiv (SSet.yonedaEquiv (boundary.ι.{v} i)).val).toOrderHom 0 = i.rev := by
+    rw [hface]
+    fin_cases i
+    · rw [stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_const] <;> rfl
+    · rw [stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_const] <;> rfl
+  have hstd : SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{v})) =
+      stdSimplex.const.{v} 0 0 (op ⦋0⦌) := by
+    apply stdSimplex.ext; intro j; exact Fin.eq_zero _
+  have heval (f : (Δ[0] : SSet.{v}) ⟶ S) :
+      f.app (op ⦋0⦌) (stdSimplex.const.{v} 0 0 (op ⦋0⦌)) = SSet.yonedaEquiv f := by
+    simpa only [Category.id_comp, hstd] using
+      (SSet.yonedaEquiv_comp (𝟙 (Δ[0] : SSet.{v})) f).symm
+  refine (piZero_mk_eq_iff_nonempty_edge _ _).2 ⟨⟨SSet.yonedaEquiv e, ?_, ?_⟩⟩
+  · change S.δ (1 : Fin 2) (SSet.yonedaEquiv e) = SSet.yonedaEquiv a
+    rw [← yonedaEquiv_delta_comp (1 : Fin 2) e, ← boundary.ι_ι (1 : Fin 2), Category.assoc, he,
+      SSet.yonedaEquiv_comp]
+    change (if (stdSimplex.objEquiv (SSet.yonedaEquiv (boundary.ι.{v} (1 : Fin 2))).val).toOrderHom
+      0 = 0 then _ else _) = _
+    simpa only [hEnd, if_pos (show (1 : Fin 2).rev = 0 from rfl)] using heval a
+  · change S.δ (0 : Fin 2) (SSet.yonedaEquiv e) = SSet.yonedaEquiv b
+    rw [← yonedaEquiv_delta_comp (0 : Fin 2) e, ← boundary.ι_ι (0 : Fin 2), Category.assoc, he,
+      SSet.yonedaEquiv_comp]
+    change (if (stdSimplex.objEquiv (SSet.yonedaEquiv (boundary.ι.{v} (0 : Fin 2))).val).toOrderHom
+      0 = 0 then _ else _) = _
+    simpa only [hEnd, if_neg (show (0 : Fin 2).rev ≠ 0 by decide)] using heval b
 
 /-! ### Section 4: The Nisnevich Vanishing Theorem -/
 
