@@ -160,18 +160,10 @@ component with the map of correspondences, and the base component
 with the opposite nerve of the ordinary functor. -/
 def ordinaryOppositeUnstraighteningReindex (Q : D ⥤ C) (F : C ⥤ SSet.{u}) :
     (ordinaryOppositeUnstraightening (Q ⋙ F)).left ⟶ (ordinaryOppositeUnstraightening F).left :=
-  pullback.lift (pullback.fst (simplicialOvercategoryProjection (apexPoint (Q ⋙ F)))
-    (baseLabelMap (Q ⋙ F)) ≫ sliceReindex Q F)
-    ((ordinaryOppositeUnstraightening (Q ⋙ F)).hom ≫ opFunctor.map (nerveMap Q)) (by
-      let p := simplicialOvercategoryProjection (apexPoint (Q ⋙ F))
-      let b := baseLabelMap (Q ⋙ F)
-      change (pullback.fst p b ≫ sliceReindex Q F) ≫ simplicialOvercategoryProjection (apexPoint F) =
-        (pullback.snd p b ≫ opFunctor.map (nerveMap Q)) ≫ baseLabelMap F
-      have h : pullback.fst p b ≫ p = pullback.snd p b ≫ b := pullback.condition
-      exact (Category.assoc _ _ _).trans ((congrArg (pullback.fst p b ≫ ·) (sliceReindex_projection Q F)).trans
-        ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ reindexNerveMap Q F) h).trans
-          ((Category.assoc _ _ _).trans ((congrArg (pullback.snd p b ≫ ·) (baseLabelMap_reindex Q F)).trans
-            (Category.assoc _ _ _).symm))))))
+  pullback.map (simplicialOvercategoryProjection (apexPoint (Q ⋙ F))) (baseLabelMap (Q ⋙ F))
+    (simplicialOvercategoryProjection (apexPoint F)) (baseLabelMap F)
+    (sliceReindex Q F) (opFunctor.map (nerveMap Q)) (reindexNerveMap Q F)
+    (sliceReindex_projection Q F).symm (baseLabelMap_reindex Q F)
 
 @[reassoc]
 theorem ordinaryOppositeUnstraighteningReindex_projection (Q : D ⥤ C) (F : C ⥤ SSet.{u}) :
