@@ -27,14 +27,7 @@ theorem originalKanHomGap {A B X Y : SSet.{u}} (i : A ⟶ B) (p : X ⟶ Y)
     Fibration sq.π ∧ ((WeakEquivalence i ∨ WeakEquivalence p) → (monomorphisms SSet.{u}).rlp sq.π) := by
   let : Mono i := (SSet.modelCategoryQuillen.cofibration_iff _).1 inferInstance
   refine ⟨?_, ?_⟩
-  · apply (SSet.modelCategoryQuillen.fibration_iff _).2
-    intro M N j hj
-    simp only [SSet.modelCategoryQuillen.J, iSup_iff] at hj
-    obtain ⟨n, ⟨k⟩⟩ := hj
-    let H := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet) i (SSet.horn (n + 1) k).ι
-    apply (internalHomAdjunction₂.hasLiftingProperty_iff H sq).1
-    exact anodyneExtensions_pushoutObjObjι H (anodyneExtensions.horn_ι k)
-      p ((fibration_iff p).1 inferInstance)
+  · exact SSet.fibration_pullbackObjObjπ sq
   · rintro (hi | hp)
     · have hai : anodyneExtensions i :=
         (anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences i).2
