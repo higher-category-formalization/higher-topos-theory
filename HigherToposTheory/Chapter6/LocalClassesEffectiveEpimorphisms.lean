@@ -182,17 +182,8 @@ private theorem exists_eq_discreteNerveVertex {I : Type w} (x : nerve (Discrete 
   exact ⟨(F.obj 0).as, hF.trans h.symm⟩
 
 private theorem small_simplexCategoryNerve_op :
-    FunctorToTypes.Small.{u} (simplexCategoryNerve.{w}).op := by
-  intro d
-  change Small.{u} (ComposableArrows (AsSmall.{w} SimplexCategory)
-    (SimplexCategory.rev.obj d.unop).len)
-  let e : ComposableArrows (AsSmall.{w} SimplexCategory) (SimplexCategory.rev.obj d.unop).len ≃
-      ComposableArrows SimplexCategory (SimplexCategory.rev.obj d.unop).len :=
-    { toFun := fun F ↦ F ⋙ AsSmall.down
-      invFun := fun G ↦ G ⋙ AsSmall.up
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }
-  exact small_of_injective e.injective
+    FunctorToTypes.Small.{u} (simplexCategoryNerve.{w}).op :=
+  HigherToposTheory.small_simplexCategoryNerve_op.{u, w}
 
 /-- The base of a square in `Fun(Δ¹, X)` with Cartesian edges out of the initial corner. -/
 private theorem isCartesianTransformation_hornBase {X : SSet.{w}} [X.Quasicategory]
