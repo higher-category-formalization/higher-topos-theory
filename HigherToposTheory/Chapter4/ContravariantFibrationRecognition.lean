@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter2.ContravariantSimplicialModel
 import HigherToposTheory.Chapter4.ContravariantRightFibrationRecognition
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
+import LeanFormalizations.Quasicategories.RightFibrationRelativeLift
 import all LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 
 /-!
@@ -121,28 +122,12 @@ private theorem exists_relativeLift_from_terminal
     (h₀ : ι₀ ≫ H = b) (h₁ : ι₁ ≫ H = l ≫ f)
     (hA : (j ▷ Δ[1]) ≫ H = fst A Δ[1] ≫ a ≫ f) :
     ∃ k : B ⟶ X, j ≫ k = a ∧ k ≫ f = b := by
-  let g := stdSimplex.δ (0 : Fin 2)
-  let P := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) j g
-  let top := P.isPushout.desc (fst B Δ[0] ≫ l) (fst A Δ[1] ≫ a) (by
-    change (j ▷ Δ[0]) ≫ fst B Δ[0] ≫ l = (A ◁ g) ≫ fst A Δ[1] ≫ a
-    rw [CartesianMonoidalCategory.whiskerRight_fst_assoc,
-      CartesianMonoidalCategory.whiskerLeft_fst_assoc, hl])
-  let sq : CommSq top P.ι f H := ⟨by
-    apply P.isPushout.hom_ext
-    · rw [← Category.assoc, P.isPushout.inl_desc, ← Category.assoc P.inl, P.inl_ι]
-      change (fst B Δ[0] ≫ l) ≫ f = (B ◁ g) ≫ H
-      rw [terminalEndpoint_whisker, Category.assoc (fst B Δ[0]) ι₁ H, h₁, Category.assoc]
-    · rw [← Category.assoc, P.isPushout.inr_desc, ← Category.assoc P.inr, P.inr_ι]
-      change (fst A Δ[1] ≫ a) ≫ f = (j ▷ Δ[1]) ≫ H
-      rw [hA, Category.assoc]⟩
-  have hP : rightAnodyneExtensions P.ι :=
-    rightAnodyneExtensions_cartesianPushoutProduct rightAnodyneExtensions_terminalEndpoint P
-  obtain ⟨E⟩ := ((hP _ hf).sq_hasLift sq).exists_lift
-  have hside : (j ▷ Δ[1]) ≫ E.l = fst A Δ[1] ≫ a := by
-    change ((curriedTensor SSet.{u}).map j).app Δ[1] ≫ E.l = _
-    rw [← P.inr_ι, Category.assoc, E.fac_left, P.isPushout.inr_desc]
-  exact ⟨ι₀ ≫ E.l, by rw [← ι₀_comp_assoc, hside, ι₀_fst_assoc],
-    by rw [Category.assoc, E.fac_right, h₀]⟩
+  obtain ⟨K, hside, _, hbase⟩ :=
+    exists_relativeCylinderLift_of_rightFibrations j f hf (fst A Δ[1] ≫ a) l H
+      (by rw [ι₁_fst_assoc, hl])
+      (by rw [hA, Category.assoc]) h₁.symm
+  exact ⟨ι₀ ≫ K, by rw [← ι₀_comp_assoc, hside, ι₀_fst_assoc],
+    by rw [Category.assoc, hbase, h₀]⟩
 
 open HomotopicalAlgebra in
 /-- HTT Corollary 2.2.3.14. Between right fibrations, the contravariant
