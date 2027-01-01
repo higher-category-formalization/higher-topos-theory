@@ -243,26 +243,7 @@ private theorem ulift_pre_comp_presheavesValueLift {A B : SSet.{u + 1}} (f : A �
         simplicialULiftExpComparison.{u + 1, u + 2} A.op spaces.{u} =
       simplicialULiftExpComparison.{u + 1, u + 2} B.op spaces.{u} ≫
         (pre (U.map (opFunctor.map f))).app (U.obj spaces.{u}) := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_pre_app]
-    unfold simplicialULiftExpComparison
-    rw [uncurry_curry, uncurry_curry, ← Category.assoc, ← Category.assoc]
-    have hμ : (U.obj A.op ◁ U.map ((pre (opFunctor.map f)).app spaces.{u})) ≫
-          Functor.LaxMonoidal.μ U A.op ((ihom A.op).obj spaces.{u}) =
-        Functor.LaxMonoidal.μ U A.op ((ihom B.op).obj spaces.{u}) ≫
-          U.map (A.op ◁ (pre (opFunctor.map f)).app spaces.{u}) :=
-      Functor.LaxMonoidal.μ_natural_right U _ _
-    have hμ' : (U.map (opFunctor.map f) ▷ U.obj ((ihom B.op).obj spaces.{u})) ≫
-          Functor.LaxMonoidal.μ U B.op ((ihom B.op).obj spaces.{u}) =
-        Functor.LaxMonoidal.μ U A.op ((ihom B.op).obj spaces.{u}) ≫
-          U.map (opFunctor.map f ▷ (ihom B.op).obj spaces.{u}) :=
-      Functor.LaxMonoidal.μ_natural_left U _ _
-    rw [hμ, Category.assoc, ← U.map_comp,
-      show A.op ◁ (pre (opFunctor.map f)).app spaces.{u} ≫ (ihom.ev A.op).app spaces.{u} =
-        opFunctor.map f ▷ (ihom B.op).obj spaces.{u} ≫ (ihom.ev B.op).app spaces.{u} by
-          have := uncurry_pre_app (opFunctor.map f) (𝟙 ((ihom B.op).obj spaces.{u}))
-          simp,
-      U.map_comp, ← Category.assoc, ← hμ', Category.assoc]
+    exact simplicialULiftExpComparison_pre.{u + 1, u + 2} (opFunctor.map f) spaces.{u}
   calc
     U.map ((pre (opFunctor.map f)).app spaces.{u}) ≫ presheavesValueLift A
       = (U.map ((pre (opFunctor.map f)).app spaces.{u}) ≫
