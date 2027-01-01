@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter4.ColimitSectionCriterion
 import HigherToposTheory.Chapter1.GeometricKanComparison
 import LeanFormalizations.Quasicategories.RightMappingSpacePostcomposition
 import LeanFormalizations.Quasicategories.TriangleSectionFamilies
+import LeanFormalizations.Quasicategories.SectionSpaceFunctorOver
 
 /-!
 # Detecting limit cones by representable sections
@@ -83,17 +84,13 @@ private def sectionSpacePostcomposeIso {E E' S B : SSet.{u}} {p : E ⟶ S}
   hom := sectionSpacePostcompose p p' e.hom he b
   inv := sectionSpacePostcompose p' p e.inv (by rw [← he, Iso.inv_hom_id_assoc]) b
   hom_inv_id := by
-    apply pullback.hom_ext
-    · simp only [sectionSpacePostcompose, Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc,
-        ← Functor.map_comp, Iso.hom_inv_id, Category.id_comp]
-      rw [(CategoryTheory.ihom B).map_id _, Category.comp_id]
-    · simp [sectionSpacePostcompose]
+    have heInv : e.inv ≫ p = p' := by rw [← he, Iso.inv_hom_id_assoc]
+    simpa only [Iso.hom_inv_id, sectionSpacePostcompose_id] using
+      sectionSpacePostcompose_comp p p' p e.hom e.inv he heInv (by simp) b
   inv_hom_id := by
-    apply pullback.hom_ext
-    · simp only [sectionSpacePostcompose, Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc,
-        ← Functor.map_comp, Iso.inv_hom_id, Category.id_comp]
-      rw [(CategoryTheory.ihom B).map_id _, Category.comp_id]
-    · simp [sectionSpacePostcompose]
+    have heInv : e.inv ≫ p = p' := by rw [← he, Iso.inv_hom_id_assoc]
+    simpa only [Iso.inv_hom_id, sectionSpacePostcompose_id] using
+      sectionSpacePostcompose_comp p' p p' e.inv e.hom heInv he (by simp) b
 
 private theorem geometric_sectionSpaceRestriction_iff_of_targetIso {E E' S A B : SSet.{u}}
     {p : E ⟶ S} {p' : E' ⟶ S} (e : E ≅ E') (he : e.hom ≫ p' = p) (b : B ⟶ S) (i : A ⟶ B) :
@@ -102,16 +99,9 @@ private theorem geometric_sectionSpaceRestriction_iff_of_targetIso {E E' S A B :
   let eA := sectionSpacePostcomposeIso e he (i ≫ b)
   let eB := sectionSpacePostcomposeIso e he b
   have h : sectionSpaceRestriction i p b ≫ eA.hom = eB.hom ≫ sectionSpaceRestriction i p' b := by
-    let T := sectionSpace p b
-    apply (sectionSpaceHomEquiv p' (i ≫ b) T).injective
-    apply Subtype.ext
-    change ((sectionSpaceHomEquiv p' (i ≫ b) T)
-      (sectionSpaceRestriction i p b ≫ sectionSpacePostcompose p p' e.hom he (i ≫ b))).val =
-        ((sectionSpaceHomEquiv p' (i ≫ b) T)
-          (sectionSpacePostcompose p p' e.hom he b ≫ sectionSpaceRestriction i p' b)).val
-    rw [sectionSpaceHomEquiv_comp_postcompose, ← Category.id_comp (sectionSpaceRestriction i p b),
-      sectionSpaceHomEquiv_comp_restriction, ← Category.id_comp (sectionSpacePostcompose p p' e.hom he b),
-      sectionSpaceHomEquiv_comp_restriction, sectionSpaceHomEquiv_comp_postcompose, Category.assoc]
+    change sectionSpaceRestriction i p b ≫ sectionSpacePostcompose p p' e.hom he (i ≫ b) =
+      sectionSpacePostcompose p p' e.hom he b ≫ sectionSpaceRestriction i p' b
+    exact sectionSpaceRestriction_postcompose (Over.homMk e.hom he : Over.mk p ⟶ Over.mk p') b i
   rw [← simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _ eA.hom,
     h, simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso]
 
