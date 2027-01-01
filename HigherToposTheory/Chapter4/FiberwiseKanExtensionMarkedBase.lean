@@ -455,30 +455,22 @@ private abbrev spatialFiberTime {X S : SSet.{u}} (r : X ⟶ S ⊗ Interval) (s :
 
 private theorem isPullback_spatialFiber {X S : SSet.{u}} (r : X ⟶ S ⊗ Interval) (s : Point ⟶ S) :
     IsPullback (spatialFiberIn r s) (spatialFiberTime r s) r (spatialSection s) := by
-  refine IsPullback.of_isLimit' ⟨?_⟩ (PullbackCone.isLimitAux' _ (fun c ↦ ?_))
-  · apply CartesianMonoidalCategory.hom_ext
-    · simp only [spatialSection, Category.assoc, lift_fst]
-      rw [pullback.condition]
-      have h := stdSimplex.isTerminalObj₀.hom_ext (pullback.snd (r ≫ fst S Interval) s)
-        (spatialFiberTime r s ≫ stdSimplex.isTerminalObj₀.from Interval)
-      simpa only [Category.assoc] using congrArg (· ≫ s) h
+  let t : IsTerminal (Point : SSet.{u}) := stdSimplex.isTerminalObj₀
+  have hProd : IsPullback (snd S Interval) (fst S Interval) (t.from Interval) (t.from S) :=
+    (IsPullback.of_is_product' (tensorProductIsBinaryProduct S Interval) t).flip
+  have hS : IsPullback (spatialSection s) (t.from Interval) (fst S Interval) s := by
+    refine IsPullback.of_right ?_ ?_ hProd
+    · rw [spatialSection, lift_snd, t.hom_ext (s ≫ t.from S) (𝟙 Point)]
+      exact IsPullback.id_horiz (t.from Interval)
     · simp [spatialSection]
-  · have hFst : c.fst ≫ r ≫ fst S Interval = stdSimplex.isTerminalObj₀.from c.pt ≫ s := by
-      have h := congrArg (· ≫ fst S Interval) c.condition
-      simp only [Category.assoc, spatialSection, lift_fst] at h
-      rw [h, ← Category.assoc _ _ s]
-      exact congrArg (· ≫ s) (stdSimplex.isTerminalObj₀.hom_ext _ _)
-    let a : c.pt ⟶ spatialFiber r s := pullback.lift c.fst (stdSimplex.isTerminalObj₀.from _) hFst
-    refine ⟨a, pullback.lift_fst _ _ _, ?_, ?_⟩
-    · change a ≫ spatialFiberIn r s ≫ r ≫ snd S Interval = c.snd
-      have hA : a ≫ spatialFiberIn r s = c.fst := pullback.lift_fst _ _ _
-      rw [reassoc_of% hA]
-      have h := congrArg (· ≫ snd S Interval) c.condition
-      simpa only [Category.assoc, spatialSection, lift_snd, Category.comp_id] using h
-    · intro m hm _
-      exact @pullback.hom_ext SSet.{u} _ X Point S (r ≫ fst S Interval) s _ c.pt m a
-        (hm.trans (pullback.lift_fst _ _ _).symm)
-        (stdSimplex.isTerminalObj₀.hom_ext _ _)
+  have hO : IsPullback (spatialFiberIn r s) (spatialFiberTime r s ≫ t.from Interval)
+      (r ≫ fst S Interval) s := by
+    rw [t.hom_ext (spatialFiberTime r s ≫ t.from Interval) (pullback.snd (r ≫ fst S Interval) s)]
+    exact IsPullback.of_hasPullback _ _
+  refine hO.of_bot ?_ hS
+  apply CartesianMonoidalCategory.hom_ext
+  · simpa only [spatialSection, Category.assoc, lift_fst] using hO.w
+  · simp [spatialSection]
 
 private theorem spatialSection_natural {S T : SSet.{u}} (i : S ⟶ T) (s : Point ⟶ S) :
     spatialSection s ≫ (i ▷ Interval) = spatialSection (s ≫ i) := by
