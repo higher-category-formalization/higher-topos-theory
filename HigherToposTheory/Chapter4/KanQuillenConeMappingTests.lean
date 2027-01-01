@@ -42,89 +42,18 @@ section TensorCompatibility
 variable {A : Type v} [Category.{w} A] [EnrichedOrdinaryCategory SSet.{u} A]
   (T : EnrichedTensors SSet.{u} A) (S : EnrichedCotensors SSet.{u} A)
 
-private theorem tensorAdjunction_apply (X Y : A) (K : SSet.{u}) (f : T.tensor X K ⟶ Y) :
-    (T.tensorParameterAdjunction X).homEquiv K Y f = T.homEquiv X K Y f := by
-  unfold EnrichedTensors.tensorParameterAdjunction Adjunction.adjunctionOfEquivLeft
-  erw [Adjunction.mkOfHomEquiv_homEquiv]
-  rfl
-
-private def tensorHomAdjunction : T.tensorBifunctor ⊣₂ eHomFunctor SSet.{u} A :=
-  ParametrizedAdjunction.mk' T.tensorParameterAdjunction (by
-    intro X Y f K Z g
-    change (T.tensorParameterAdjunction X).homEquiv K Z (T.coefficientMap f K ≫ g) =
-      (T.tensorParameterAdjunction Y).homEquiv K Z g ≫ eHomWhiskerRight SSet.{u} f Z
-    rw [tensorAdjunction_apply, tensorAdjunction_apply, T.homEquiv_apply, T.homEquiv_apply,
-      eHomWhiskerLeft_comp, T.unit_coefficientMap_assoc, ← eHom_whisker_exchange, assoc])
-
-private theorem tensorHom_unit (X : A) (K : SSet.{u}) :
-    ((tensorHomAdjunction T).adj X).unit.app K = T.unit X K := by
-  change (T.tensorParameterAdjunction X).unit.app K = _
-  have h := tensorAdjunction_apply T X (T.tensor X K) K (𝟙 _)
-  erw [Adjunction.homEquiv_unit, CategoryTheory.Functor.map_id, comp_id, T.homEquiv_apply,
-    eHomWhiskerLeft_id, comp_id] at h
-  exact h
-
-private theorem cotensor_evaluation (Y : A) (K : SSet.{u}) :
-    (tensorHomAdjunction T).homEquiv
-      (((S.tensorCotensorBifunctorAdjunction T).adj K).counit.app Y) = S.counit Y K := by
-  let X := S.cotensor Y K
-  let f := (S.tensorCotensorAdjunction T K).counit.app Y
-  change (T.tensorParameterAdjunction X).homEquiv K Y f = _
-  rw [tensorAdjunction_apply]
-  have h : S.tensorCotensorHomEquiv T K X Y f = 𝟙 X := by
-    rw [← S.tensorCotensorAdjunction_homEquiv]
-    erw [← Equiv.eq_symm_apply, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, id_comp]
-  have he := congrArg (fun g : X ⟶ X ↦ S.homEquiv Y K (op X) g.op) h
-  change S.homEquiv Y K (op X) ((S.homEquiv Y K (op X)).symm (T.homEquiv X K Y f)) = _ at he
-  rw [Equiv.apply_symm_apply, S.homEquiv_apply, Quiver.Hom.unop_op, eHomWhiskerRight_id, comp_id] at he
-  exact he
-
-private def simplicialTensorData : SimplicialTensorCotensor (C := A) where
-  tensor := T.tensorBifunctor
-  cotensor := S.cotensorBifunctor T
-  tensorHom := tensorHomAdjunction T
-  tensorCotensor := S.tensorCotensorBifunctorAdjunction T
-  isIso_tensor X Y K := by
-    rw [tensorHom_unit]
-    change IsIso (curry ((T.unit X K ⊗ₘ 𝟙 (T.tensor X K ⟶[SSet.{u}] Y)) ≫ eComp SSet.{u} X (T.tensor X K) Y))
-    apply isIso_of_yoneda_map_bijective
-    intro L
-    let e := (T.equiv X (K := K) (L := L) (Y := Y)).trans
-      ((ihom.adjunction K).homEquiv L (X ⟶[SSet.{u}] Y))
-    convert e.bijective using 1
-    funext f
-    rw [← curry_natural_left, ← id_tensorHom, tensorHom_comp_tensorHom_assoc, id_comp, comp_id]
-    rfl
-  isIso_cotensor X Y K := by
-    rw [cotensor_evaluation]
-    change IsIso (curry ((β_ K (X ⟶[SSet.{u}] S.cotensor Y K)).hom ≫
-      (X ⟶[SSet.{u}] S.cotensor Y K) ◁ S.counit Y K ≫ eComp SSet.{u} X (S.cotensor Y K) Y))
-    apply isIso_of_yoneda_map_bijective
-    intro L
-    let e := (Equiv.ofBijective _ (S.represents Y X K L)).trans
-      (((β_ L K).homCongr (Iso.refl _)).trans ((ihom.adjunction K).homEquiv L (X ⟶[SSet.{u}] Y)))
-    convert e.bijective using 1
-    funext f
-    rw [← curry_natural_left, BraidedCategory.braiding_naturality_right_assoc,
-      ← tensorHom_id, ← id_tensorHom, tensorHom_comp_tensorHom_assoc, comp_id, id_comp]
-    change _ = curry ((β_ L K).inv ≫ _ ≫ 𝟙 _)
-    rw [comp_id, SymmetricCategory.braiding_swap_eq_inv_braiding]
-    rfl
+private def simplicialTensorData : SimplicialTensorCotensor (C := A) :=
+  SimplicialTensorCotensor.ofEnriched T S
 
 /-- Enriched tensors satisfying the model pushout-product axiom and the
 corresponding enriched cotensors provide the SM7 input of the cone tests. -/
 theorem isSimplicialModelCategory_of_enrichedTensors [ModelCategory A]
     (h : T.IsModelCompatible) (S : EnrichedCotensors SSet.{u} A) :
     IsSimplicialModelCategory.{u} A := by
-  refine ⟨simplicialTensorData T S, ?_, ?_⟩
-  · intro X Y K L i j hi hj
-    exact (cofibration_iff _).2 (h i j (Functor.PushoutObjObj.ofHasPushout T.tensorBifunctor i j)
-      ((cofibration_iff _).1 hi) ((cofibration_iff _).1 ((modelCategoryQuillen.cofibration_iff j).2 hj))).1
-  · intro X Y K L i j hi hj hw
-    have hp := h i j (Functor.PushoutObjObj.ofHasPushout T.tensorBifunctor i j)
-      ((cofibration_iff _).1 hi) ((cofibration_iff _).1 ((modelCategoryQuillen.cofibration_iff j).2 hj))
-    exact ⟨hp.1, hp.2 (hw.imp ((weakEquivalence_iff i).1) (fun hj' ↦
-      ((anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences j).1 hj').2))⟩
+  refine ⟨simplicialTensorData T S,
+    (SimplicialTensorCotensor.isModelCompatible_iff_pushoutProductModelAxiom _).2 ?_⟩
+  change PushoutProductModelAxiom T.tensorBifunctor
+  exact (T.isModelCompatible_iff).1 h
 
 end TensorCompatibility
 
