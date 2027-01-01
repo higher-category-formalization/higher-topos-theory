@@ -836,30 +836,10 @@ private theorem isKappaFiltered_and_isCofinal_intersectionSlice
       dsimp only [g]
       rw [pullback.condition, Category.assoc]
   have hMonoJ : Mono j := by
-    constructor
-    intro Z a b hab
-    apply pullback.hom_ext
-    · have h1 := congrArg (· ≫ pullback.fst (simplicialOvercategoryProjection (SSet.const x))
-        (fullSubcategory C Q).ι) hab
-      simpa only [Category.assoc, hjfst] using h1
-    · apply (cancel_mono (fullSubcategory C QAll).ι).1
-      have h1 : a ≫ pullback.fst (simplicialOvercategoryProjection (SSet.const x))
-            (fullSubcategory C QAll).ι =
-          b ≫ pullback.fst (simplicialOvercategoryProjection (SSet.const x))
-            (fullSubcategory C QAll).ι := by
-        have h := congrArg (· ≫ pullback.fst (simplicialOvercategoryProjection (SSet.const x))
-          (fullSubcategory C Q).ι) hab
-        simpa only [Category.assoc, hjfst] using h
-      calc
-        (a ≫ pullback.snd _ _) ≫ (fullSubcategory C QAll).ι
-          = a ≫ pullback.fst _ _ ≫ simplicialOvercategoryProjection (SSet.const x) := by
-            rw [Category.assoc, ← pullback.condition]
-        _ = (a ≫ pullback.fst _ _) ≫ simplicialOvercategoryProjection (SSet.const x) := by
-            rw [Category.assoc]
-        _ = (b ≫ pullback.fst _ _) ≫ simplicialOvercategoryProjection (SSet.const x) :=
-            congrArg (· ≫ _) h1
-        _ = (b ≫ pullback.snd _ _) ≫ (fullSubcategory C QAll).ι := by
-            rw [Category.assoc, pullback.condition, ← Category.assoc]
+    let : Mono (pullback.fst (simplicialOvercategoryProjection (SSet.const x))
+        (fullSubcategory C QAll).ι) :=
+      (IsPullback.of_hasPullback _ _).mono_fst_of_mono
+    exact mono_of_mono_fac hjfst
   have hYAllfilt : IsKappaFiltered YAll τ := by
     refine ⟨hYAllq, hτ, fun {L} hL p ↦ ?_⟩
     obtain ⟨q, hqbase, hqpt⟩ := hExt hL (p ≫ j)
