@@ -282,18 +282,9 @@ private theorem symm_curry_app {A T : SSet.{u}} (φ : A ⊗ T ⟶ X)
 
 private theorem uncurry_const (K T : SSet.{u}) (f : K ⟶ X) :
     uncurry (SSet.const (functionSpaceVertexEquiv K X f) : T ⟶ (ihom K).obj X) = fst K T ≫ f := by
-  let e := CartesianMonoidalCategory.isTerminalTensorUnit.uniqueUpToIso
-    SSet.stdSimplex.isTerminalObj₀.{u}
-  have h : (SSet.const (SSet.functionSpaceVertexEquiv K X f) : (Δ[0] : SSet.{u}) ⟶ _) =
-      e.inv ≫ curry' f := by
-    rw [← SSet.yonedaEquiv_symm_zero]
-    simp [SSet.functionSpaceVertexEquiv, e]
-  let t := SSet.stdSimplex.isTerminalObj₀.from T
-  have ht : (SSet.const (SSet.functionSpaceVertexEquiv K X f) : T ⟶ _) =
-      t ≫ SSet.const (SSet.functionSpaceVertexEquiv K X f) := (SSet.comp_const _ _).symm
-  rw [ht, h, uncurry_natural_left, uncurry_natural_left, curry', uncurry_curry,
-    ← Category.assoc, ← Category.assoc]
-  congr 1
+  rw [← LeanFormalizations.Quasicategories.uncurry_functionSpaceDiagramPoint f T,
+    LeanFormalizations.Quasicategories.functionSpaceDiagramPoint,
+    SSet.yonedaEquiv_symm_zero, SSet.comp_const]
 
 private theorem const_ofSimplex_ι (K : SSet.{u}) (x : X _⦋0⦌) :
     (SSet.const ⟨x, Subcomplex.mem_ofSimplex_obj x⟩ : K ⟶ Subcomplex.ofSimplex x) ≫
