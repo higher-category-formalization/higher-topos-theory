@@ -246,27 +246,18 @@ private theorem weaklyContractible_of_all_boundary_extensions {K : SSet.{u}} [K.
     (hfill : ∀ m : ℕ, ∀ a : (∂Δ[m] : SSet.{u}) ⟶ K,
       ∃ b : (Δ[m] : SSet.{u}) ⟶ K, (boundary m).ι ≫ b = a) :
     IsWeaklyContractible K := by
-  have h₀ : IsInitial (∂Δ[0] : SSet.{u}) := by
-    rw [boundary_zero]
-    exact Subcomplex.isInitialBot
-  obtain ⟨v, _⟩ := hfill 0 (h₀.to K)
-  let : Nonempty (ZerothHomotopy |K|) := ⟨ZerothHomotopy.mk (realizedVertex (yonedaEquiv v))⟩
-  let := components_subsingleton_of_boundary_extensions (hfill 1)
-  let P := (Δ[0] : SSet.{u})
-  let p := stdSimplex.isTerminalObj₀.from K
-  change IsWeakHomotopyEquivalence (toTop.map p).hom
-  refine ⟨?_, fun x d ↦ ?_⟩
-  · let : Nonempty (ZerothHomotopy |P|) :=
-      ⟨ZerothHomotopy.mk ((toTop.map p) (realizedVertex (yonedaEquiv v)))⟩
-    let : Subsingleton (ZerothHomotopy |P|) := ZerothHomotopy.mk_surjective.subsingleton
-    exact Function.bijective_of_subsingleton' _
-  · let := subsingleton_homotopyGroup_of_boundary_extensions (d + 1) x (hfill (d + 2))
-    let : Subsingleton (π_ (d + 1) |P| ((toTop.map p) x)) := by
-      constructor
-      intro a b
-      exact Quotient.inductionOn₂ a b fun q r ↦
-        congrArg (fun t ↦ ⟦t⟧) (GenLoop.ext q r fun _ ↦ Subsingleton.elim _ _)
-    exact Function.bijective_of_subsingleton' _
+  let p : K ⟶ (Δ[0] : SSet.{u}) := stdSimplex.isTerminalObj₀.from K
+  -- Filling every boundary, including the empty boundary, gives a trivial fibration to the point.
+  have hp : (MorphismProperty.monomorphisms SSet.{u}).rlp p := by
+    rw [SSet.rlp_monomorphisms]
+    rintro _ _ _ ⟨m⟩
+    constructor
+    intro a b _
+    obtain ⟨l, hl⟩ := hfill m a
+    exact ⟨⟨l, hl, stdSimplex.isTerminalObj₀.hom_ext _ _⟩⟩
+  change simplicialGeometricWeakEquivalences p
+  exact simplicialGeometricWeakEquivalences_of_homotopyInverse
+    (LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_rlp_monomorphisms p hp)
 
 /-- A Kan complex is `k`-truncated precisely when every standard boundary
 in dimension `m > k + 1` has a strict extension. The contractible convention
