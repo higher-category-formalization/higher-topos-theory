@@ -81,39 +81,17 @@ private theorem exists_pointYoneda_map {S : SSet.{u}} [S.Quasicategory] (R : Ove
     (hR : rightFibrations R.hom) (y : S _⦋0⦌) (d : Over.mk (pointMap y) ⟶ R) :
     ∃ f : Over.mk (simplicialOvercategoryProjection (pointMap y)) ⟶ R,
       actualPointOvercategoryIdentity y ≫ f.left = d.left := by
-  let p := pointMap y
-  let A := leftJoinExtensions p
-  let a := leftJoinExtensionsProjection p
-  let i : (Δ[0] : SSet.{u}) ⟶ A := SSet.const (pointOvercategoryIdentity y)
-  let ev := pointOvercategorySectionEvaluation R.hom y
-  let v : (Δ[0] : SSet.{u}) ⟶ pullback R.hom p :=
-    pullback.lift d.left (𝟙 _) (d.w.trans (Category.id_comp _).symm)
-  let j := ((⊥ : (Δ[0] : SSet.{u}).Subcomplex)).ι
-  let sq : CommSq (Subcomplex.isInitialBot.to (sectionSpace R.hom a)) j ev v :=
-    ⟨Subcomplex.isInitialBot.hom_ext _ _⟩
-  have hlift := (rlp_monomorphisms_pointOvercategorySectionEvaluation R.hom hR y) j
-    (show Mono j from inferInstance)
-  obtain ⟨r⟩ := (hlift.sq_hasLift sq).exists_lift
-  let g := sectionSpaceHomEquiv R.hom a Δ[0] r.l
-  let u : A ⟶ A ⊗ (Δ[0] : SSet.{u}) := lift (𝟙 A) (SSet.stdSimplex.isTerminalObj₀.from A)
-  let e := simplicialOvercategoryIsoShared p
-  have hf : (u ≫ g.val) ≫ R.hom = a := by
-    rw [Category.assoc, g.property, lift_fst_assoc, Category.id_comp]
-  have he : e.hom ≫ a = simplicialOvercategoryProjection p := simplicialOvercategoryIsoShared_projection p
-  refine ⟨Over.homMk (e.hom ≫ u ≫ g.val) ((Category.assoc _ _ _).trans
-    ((congrArg (e.hom ≫ ·) hf).trans he)), ?_⟩
-  have hv := pointOvercategorySectionEvaluation_fst_eq_family R.hom y r.l
-  change r.l ≫ ev ≫ pullback.fst R.hom p =
-    lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 Δ[0]) ≫ i ▷ Δ[0] ≫ g.val at hv
-  rw [← Category.assoc r.l, r.fac_right, pullback.lift_fst] at hv
-  have hi : i ≫ u = lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 Δ[0]) ≫ i ▷ Δ[0] := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp only [u, Category.assoc, lift_fst, Category.comp_id]
-      exact (Category.id_comp i).symm.trans (congrArg (· ≫ i) (SSet.stdSimplex.isTerminalObj₀.hom_ext
-        (𝟙 (Δ[0] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 0))))
-    · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
-  change (i ≫ e.inv) ≫ e.hom ≫ u ≫ g.val = d.left
-  rw [Category.assoc, Iso.inv_hom_id_assoc, ← Category.assoc i, hi, Category.assoc, hv]
+  -- The representable identity is final; its inclusion into the actual point slice is right anodyne.
+  have hi : rightAnodyneExtensions (actualPointOvercategoryIdentity y) := by
+    unfold actualPointOvercategoryIdentity
+    exact rightFibrations.llp.comp_mem _ _
+      (isFinal_pointOvercategoryIdentity y).rightAnodyneExtensions_point
+      (rightFibrations.llp.of_isIso (simplicialOvercategoryIsoShared (pointMap y)).inv)
+  let sq : CommSq d.left (actualPointOvercategoryIdentity y) R.hom
+      (simplicialOvercategoryProjection (pointMap y)) :=
+    ⟨d.w.trans (actualPointOvercategoryIdentity_projection y).symm⟩
+  let : HasLiftingProperty (actualPointOvercategoryIdentity y) R.hom := hi _ hR
+  exact ⟨Over.homMk sq.lift sq.fac_right, sq.fac_left⟩
 
 /-- A section of right Yoneda evaluation through the prescribed point in
 the strict fibre. Its value at the representable identity is fixed. -/
