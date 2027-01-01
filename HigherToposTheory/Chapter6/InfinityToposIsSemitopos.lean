@@ -17,6 +17,7 @@ import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 import HigherToposTheory.Chapter6.CechShiftedSquares
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
+import HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.UniversalColimitsLocalization
@@ -250,55 +251,7 @@ private theorem isColimitDiagram_outer_of_inner_of_apexEquivalence {K C : SSet.{
     (hApex : IsEquivalenceEdge (CechTruncation.apexEdge Ψ)) :
     IsColimitDiagram
       (simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Ψ) := by
-  let a : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ≅
-      simplicialJoin K (simplicialJoin (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u})) :=
-    LeanFormalizations.Quasicategories.simplicialJoinAssociator K (Δ[0] : SSet.{u}) Δ[0]
-  have a₁ : simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] ≫ a.hom =
-      simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0]) :=
-    LeanFormalizations.Quasicategories.simplicialJoinInl_comp_associator K Δ[0] Δ[0]
-  have a₂ : simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-      a.hom = simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0]) :=
-    LeanFormalizations.Quasicategories.simplicialJoinMapInl_comp_associator K Δ[0] Δ[0]
-  have a₃ : simplicialJoinBifunctor.map (simplicialJoinInr K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-      a.hom = simplicialJoinInr K (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) :=
-    LeanFormalizations.Quasicategories.simplicialJoinMapInr_comp_associator K Δ[0] Δ[0]
-  let Q : simplicialJoin K (Δ[1] : SSet.{u}) ⟶ C :=
-    simplicialJoinBifunctor.map (𝟙 K ×ₘ (simplicialJoinStdIso 0 0).inv) ≫ a.inv ≫ Ψ
-  have hδ₁ : stdSimplex.δ (1 : Fin 2) ≫ (simplicialJoinStdIso.{u} 0 0).inv =
-      simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] := by
-    apply (cancel_mono (simplicialJoinStdIso.{u} 0 0).hom).1
-    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, simplicialJoinStdIso_inl,
-      CosimplicialObject.δ]
-    congr 1; ext i : 3; fin_cases i; rfl
-  have hδ₀ : stdSimplex.δ (0 : Fin 2) ≫ (simplicialJoinStdIso.{u} 0 0).inv =
-      simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] := by
-    apply (cancel_mono (simplicialJoinStdIso.{u} 0 0).hom).1
-    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, simplicialJoinStdIso_inr,
-      CosimplicialObject.δ]
-    congr 1; ext i : 3; fin_cases i; rfl
-  have hQ₀ : joinIntervalConeInclusion K 0 ≫ Q =
-      simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] ≫ Ψ := by
-    change simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (1 : Fin 2)) ≫ Q = _
-    dsimp only [Q]
-    rw [← Category.assoc, ← Functor.map_comp, prod_comp, Category.id_comp, hδ₁, ← a₁,
-      Category.assoc, Iso.hom_inv_id_assoc]
-  have hQ₁ : joinIntervalConeInclusion K 1 ≫ Q =
-      simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Ψ := by
-    change simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (0 : Fin 2)) ≫ Q = _
-    dsimp only [Q]
-    rw [← Category.assoc, ← Functor.map_comp, prod_comp, Category.id_comp, hδ₀, ← a₂,
-      Category.assoc, Iso.hom_inv_id_assoc]
-  have hQr : simplicialJoinInr K (Δ[1] : SSet.{u}) ≫ Q = CechTruncation.apexEdge Ψ := by
-    dsimp only [Q, CechTruncation.apexEdge]
-    rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc, ← a₃, Category.assoc,
-      Iso.hom_inv_id_assoc]
-  have hIso : IsIso (SSet.HomotopyCategory.homMk
-      (SSet.Edge.mk' (SSet.yonedaEquiv (simplicialJoinInr K (Δ[1] : SSet.{u}) ≫ Q)))) := by
-    rw [hQr]
-    exact hApex
-  have hiff := colimitCones_iff_of_apexEquivalence Q hIso
-  rw [hQ₀, hQ₁] at hiff
-  exact hiff.1 h₀
+  exact (CechTruncation.isColimitDiagram_outer_iff_isEquivalenceEdge_apexEdge (Ψ := Ψ) h₀).2 hApex
 
 /-- **Effectiveness of Čech nerves from universal `N(Δ)ᵒᵖ`-colimits.**
 In any quasicategory `C` admitting `N(Δ)ᵒᵖ`-indexed colimits and universal `N(Δ)ᵒᵖ`-indexed
