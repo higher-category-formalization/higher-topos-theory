@@ -95,43 +95,8 @@ the category on the given colimit shape. This applies to coproducts and to
 the countable skeletal filtration with its original inclusions. -/
 def isLimit_diagramCategories_of_isColimit {J : Type v} [Category.{w} J]
     {F : J ⥤ SSet.{u}} {c : Cocone F} (hc : IsColimit c) (C : SSet.{u}) :
-    IsLimit ((diagramCategories C).mapCone c.op) := by
-  let cocone (s : Cone (F.op ⋙ diagramCategories C)) : Cocone (F ⋙ tensorRight s.pt) :=
-      { pt := C
-        ι :=
-          { app j := uncurry (s.π.app (op j))
-            naturality j k f := by
-              let m : s.pt ⟶ (ihom (F.obj k)).obj C := s.π.app (op k)
-              let n : s.pt ⟶ (ihom (F.obj j)).obj C := s.π.app (op j)
-              have h : m ≫ (pre (F.map f)).app C = n := s.w f.op
-              change (F.map f ▷ s.pt) ≫ uncurry m = uncurry n ≫ 𝟙 C
-              rw [Category.comp_id]
-              have hu : uncurry (m ≫ (pre (F.map f)).app C) = (F.map f ▷ s.pt) ≫ uncurry m := by
-                rw [uncurry_pre_app]
-              exact hu.symm.trans (congrArg uncurry h) } }
-  let extend (s : Cone (F.op ⋙ diagramCategories C)) : s.pt ⟶ (ihom c.pt).obj C :=
-    curry ((isColimitOfPreserves (tensorRight s.pt) hc).desc (cocone s))
-  refine IsLimit.mk extend ?_ ?_
-  · intro s j
-    apply uncurry_injective
-    change uncurry (extend s ≫ (pre (c.ι.app j.unop)).app C) = _
-    rw [uncurry_pre_app]
-    dsimp only [extend]
-    rw [uncurry_curry]
-    exact (isColimitOfPreserves (tensorRight s.pt) hc).fac (cocone s) j.unop
-  · intro s m hm
-    change s.pt ⟶ (ihom c.pt).obj C at m
-    apply uncurry_injective
-    apply (isColimitOfPreserves (tensorRight s.pt) hc).hom_ext
-    intro j
-    change (c.ι.app j ▷ s.pt) ≫ uncurry m = (c.ι.app j ▷ s.pt) ≫ uncurry (extend s)
-    rw [← uncurry_pre_app, ← uncurry_pre_app]
-    have he : m ≫ (pre (c.ι.app j)).app C = s.π.app (op j) := hm (op j)
-    rw [he, uncurry_pre_app]
-    dsimp only [extend]
-    rw [uncurry_curry]
-    exact ((isColimitOfPreserves (tensorRight s.pt) hc).fac (cocone s) j).symm
-
+    IsLimit ((diagramCategories C).mapCone c.op) :=
+  isLimitOfPreserves (diagramCategories C) hc.op
 
 /-- The actual skeletal filtration of a diagram shape starts with the
 empty subcomplex and attaches all nondegenerate simplices one degree at a time. -/
