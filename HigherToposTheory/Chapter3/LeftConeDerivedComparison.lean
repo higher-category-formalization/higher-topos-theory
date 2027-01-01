@@ -1176,44 +1176,7 @@ private theorem isGeometricEquivalence_of_iso {B D : SmallSimplicialCategory.{u}
     SimplicialFunctor.IsGeometricEquivalence e.hom := by
   rw [← JoyalBergner.bergnerWeakEquivalences_iff]
   refine ⟨fun x y ↦ ?_, ⟨fun y ↦ ?_⟩⟩
-  · have hx₁ : e.inv.obj (e.hom.obj x) = x :=
-      congrArg (fun k : B ⟶ B ↦ k.obj x) e.hom_inv_id
-    have hy₁ : e.inv.obj (e.hom.obj y) = y :=
-      congrArg (fun k : B ⟶ B ↦ k.obj y) e.hom_inv_id
-    have hx₂ : e.hom.obj (e.inv.obj (e.hom.obj x)) = e.hom.obj x :=
-      congrArg (fun k : D ⟶ D ↦ k.obj (e.hom.obj x)) e.inv_hom_id
-    have hy₂ : e.hom.obj (e.inv.obj (e.hom.obj y)) = e.hom.obj y :=
-      congrArg (fun k : D ⟶ D ↦ k.obj (e.hom.obj y)) e.inv_hom_id
-    have hcomp_hom_inv : ∀ (F G : B ⟶ B) (h : F = G) (a b : B),
-        F.map a b = G.map a b ≫ eqToHom (congrArg₂ (fun u v : B ↦ u ⟶[SSet.{u}] v)
-          (congrArg (fun k : B ⟶ B ↦ k.obj a) h.symm) (congrArg (fun k : B ⟶ B ↦ k.obj b) h.symm)) := by
-      rintro F _ rfl a b; simp
-    have hcomp_inv_hom : ∀ (F G : D ⟶ D) (h : F = G) (a b : D),
-        F.map a b = G.map a b ≫ eqToHom (congrArg₂ (fun u v : D ↦ u ⟶[SSet.{u}] v)
-          (congrArg (fun k : D ⟶ D ↦ k.obj a) h.symm) (congrArg (fun k : D ⟶ D ↦ k.obj b) h.symm)) := by
-      rintro F _ rfl a b; simp
-    have : IsIso (e.hom.map x y) :=
-      ⟨e.inv.map (e.hom.obj x) (e.hom.obj y) ≫
-          eqToHom (congrArg₂ (fun a b : B ↦ a ⟶[SSet.{u}] b) hx₁ hy₁),
-        by
-          have h := hcomp_hom_inv (e.hom ≫ e.inv) (𝟙 B) e.hom_inv_id x y
-          change e.hom.map x y ≫ e.inv.map (e.hom.obj x) (e.hom.obj y) =
-            𝟙 _ ≫ eqToHom _ at h
-          rw [← Category.assoc, h, Category.id_comp, eqToHom_trans, eqToHom_refl],
-        by
-          have h := hcomp_inv_hom (e.inv ≫ e.hom) (𝟙 D) e.inv_hom_id (e.hom.obj x) (e.hom.obj y)
-          change e.inv.map (e.hom.obj x) (e.hom.obj y) ≫
-              e.hom.map (e.inv.obj (e.hom.obj x)) (e.inv.obj (e.hom.obj y)) =
-            𝟙 _ ≫ eqToHom _ at h
-          have heq : eqToHom (congrArg₂ (fun a b : B ↦ a ⟶[SSet.{u}] b) hx₁ hy₁) ≫ e.hom.map x y =
-              e.hom.map (e.inv.obj (e.hom.obj x)) (e.inv.obj (e.hom.obj y)) ≫
-                eqToHom (congrArg₂ (fun a b : D ↦ a ⟶[SSet.{u}] b) hx₂ hy₂) := by
-            generalize e.inv.obj (e.hom.obj x) = x' at hx₁ hx₂
-            generalize e.inv.obj (e.hom.obj y) = y' at hy₁ hy₂
-            subst hx₁ hy₁
-            simp
-          rw [Category.assoc, heq, ← Category.assoc, h, Category.id_comp, eqToHom_trans,
-            eqToHom_refl]⟩
+  · have : IsIso (e.hom.map x y) := EndpointChain.homMap_isIso e x y
     exact simplicialGeometricWeakEquivalences.of_isIso (e.hom.map x y)
   · refine ⟨SimplicialComponents.of (e.inv.obj y), ⟨eqToIso ?_⟩⟩
     exact congrArg SimplicialComponents.of (congrArg (fun k : D ⟶ D ↦ k.obj y) e.inv_hom_id)
