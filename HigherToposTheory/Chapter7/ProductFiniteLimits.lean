@@ -21,6 +21,7 @@ import all HigherToposTheory.Chapter6.ArrowPullbacks
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import LeanFormalizations.Quasicategories.InitialVertexLeftAnodyne
 import LeanFormalizations.Quasicategories.SubcomplexRangePushout
+import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexColimits
@@ -306,78 +307,19 @@ private def twoDiscreteIsoNerveBool :
       subst hi
       rfl
 
+private theorem twoDiscreteIsoNerveBool_inl :
+    (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete) ≫ twoDiscreteIsoNerveBool.hom =
+      SSet.const (nerveVertex (Discrete.mk (ULift.up false))) := by
+  exact coprod.inl_desc _ _
+
+private theorem twoDiscreteIsoNerveBool_inr :
+    (coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete) ≫ twoDiscreteIsoNerveBool.hom =
+      SSet.const (nerveVertex (Discrete.mk (ULift.up true))) := by
+  exact coprod.inr_desc _ _
+
 instance : SSet.Finite twoDiscrete.{u} := by
-  have hN : Finite (SSet.N twoDiscrete.{u}) := by
-    refine Finite.of_injective
-      (fun x : SSet.N twoDiscrete.{u} ↦
-        ((twoDiscreteIsoNerveBool.hom.app (op ⦋x.dim⦌) x.simplex).obj 0).as.down) ?_
-    intro x₁ x₂ hEq
-    have hdeg_of_pos : ∀ (x : SSet.N twoDiscrete.{u}), x.dim = 0 := by
-      intro x
-      cases x with
-      | mk d v =>
-        cases d with
-        | zero => rfl
-        | succ m =>
-          exfalso
-          let y := twoDiscreteIsoNerveBool.hom.app (op ⦋m + 1⦌) v.val
-          have hy_deg : y ∈ (nerve (Discrete (ULift.{u} Bool))).degenerate (m + 1) := by
-            rw [SSet.mem_degenerate_iff]
-            let f : ⦋m + 1⦌ ⟶ ⦋0⦌ := SimplexCategory.const ⦋m + 1⦌ ⦋0⦌ 0
-            have hf : Epi f := by
-              rw [SimplexCategory.epi_iff_surjective]
-              intro b
-              exact ⟨0, Subsingleton.elim (α := Fin 1) _ _⟩
-            refine ⟨0, Nat.zero_lt_succ m, f, hf, nerveVertex (y.obj 0), ?_⟩
-            refine CategoryTheory.Functor.ext (fun i ↦ ?_) (fun _ _ _ ↦ Subsingleton.elim _ _)
-            exact Discrete.ext (Discrete.eq_of_hom
-              (show Discrete.mk (y.obj 0).as ⟶ Discrete.mk (y.obj i).as from
-                y.map (homOfLE (Fin.zero_le i))))
-          have hv_deg : v.val ∈ twoDiscrete.{u}.degenerate (m + 1) := by
-            rw [SSet.mem_degenerate_iff] at hy_deg ⊢
-            obtain ⟨k, hk, f, hf, y₀, hy₀⟩ := hy_deg
-            refine ⟨k, hk, f, hf, twoDiscreteIsoNerveBool.inv.app (op ⦋k⦌) y₀, ?_⟩
-            have hnat := ConcreteCategory.congr_hom
-              (twoDiscreteIsoNerveBool.inv.naturality f.op) y₀
-            have hinv := ConcreteCategory.congr_hom
-              (NatTrans.congr_app twoDiscreteIsoNerveBool.hom_inv_id (op ⦋m + 1⦌)) v.val
-            change (twoDiscreteIsoNerveBool.inv.app (op ⦋k⦌) ≫ twoDiscrete.map f.op) y₀ = v.val
-            rw [← hnat]
-            change twoDiscreteIsoNerveBool.inv.app (op ⦋m + 1⦌)
-              ((nerve (Discrete (ULift.{u} Bool))).map f.op y₀) = v.val
-            rw [hy₀]
-            exact hinv
-          exact v.property hv_deg
-    have h1 : x₁.dim = 0 := hdeg_of_pos x₁
-    have h2 : x₂.dim = 0 := hdeg_of_pos x₂
-    cases x₁ with
-    | mk d₁ v₁ =>
-      cases x₂ with
-      | mk d₂ v₂ =>
-        simp only [SSet.N.mk_dim] at h1 h2
-        subst h1; subst h2
-        change ((twoDiscreteIsoNerveBool.hom.app (op ⦋0⦌) v₁.val).obj 0).as.down =
-          ((twoDiscreteIsoNerveBool.hom.app (op ⦋0⦌) v₂.val).obj 0).as.down at hEq
-        have hv : twoDiscreteIsoNerveBool.hom.app (op ⦋0⦌) v₁.val =
-            twoDiscreteIsoNerveBool.hom.app (op ⦋0⦌) v₂.val := by
-          apply ComposableArrows.ext₀
-          rcases h1x : (twoDiscreteIsoNerveBool.hom.app (op ⦋0⦌) v₁.val).obj 0 with ⟨⟨b₁⟩⟩
-          rcases h2x : (twoDiscreteIsoNerveBool.hom.app (op ⦋0⦌) v₂.val).obj 0 with ⟨⟨b₂⟩⟩
-          rw [h1x, h2x] at hEq
-          dsimp only at hEq
-          subst hEq
-          exact h1x
-        have hv' : v₁ = v₂ := by
-          apply Subtype.ext
-          have hinv1 := ConcreteCategory.congr_hom
-            (NatTrans.congr_app twoDiscreteIsoNerveBool.hom_inv_id (op ⦋0⦌)) v₁.val
-          have hinv2 := ConcreteCategory.congr_hom
-            (NatTrans.congr_app twoDiscreteIsoNerveBool.hom_inv_id (op ⦋0⦌)) v₂.val
-          have := congrArg (twoDiscreteIsoNerveBool.inv.app (op ⦋0⦌)) hv
-          simpa [hinv1, hinv2] using this
-        subst hv'
-        rfl
-  exact ⟨hN⟩
+  unfold twoDiscrete
+  infer_instance
 
 /-- `Δ[0] ≅ nerve (Discrete PUnit)`. -/
 private def stdZeroIsoNervePUnit :
@@ -540,7 +482,7 @@ private theorem twoDiscreteJoinZeroIsoHorn22_inl :
         ← Category.assoc (simplicialJoinInl (nerve _) (nerve _)),
         hinl, ← Category.assoc (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete)]
       congr 1
-      exact coprod.inl_desc _ _
+      exact twoDiscreteIsoNerveBool_inl
     have hL : (SSet.yonedaEquiv
         ((coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete) ≫
           (simplicialJoinInl twoDiscrete.{u} Δ[0] ≫ twoDiscreteJoinZeroIsoHorn22.hom) ≫
@@ -572,7 +514,7 @@ private theorem twoDiscreteJoinZeroIsoHorn22_inl :
         ← Category.assoc (simplicialJoinInl (nerve _) (nerve _)),
         hinl, ← Category.assoc (coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete)]
       congr 1
-      exact coprod.inr_desc _ _
+      exact twoDiscreteIsoNerveBool_inr
     have hL : (SSet.yonedaEquiv
         ((coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete) ≫
           (simplicialJoinInl twoDiscrete.{u} Δ[0] ≫ twoDiscreteJoinZeroIsoHorn22.hom) ≫
@@ -1779,14 +1721,14 @@ private theorem isPushout_simplicialJoin_coprod (X A B : SSet.{u}) :
       dsimp only [detBool, det]
       rw [← Category.assoc, coprod.inl_desc, Category.assoc]
       congr 1
-      exact coprod.inl_desc _ _
+      exact twoDiscreteIsoNerveBool_inl
     have h2 : (coprod.inr : B ⟶ A ⨿ B) ≫ detBool =
         stdSimplex.isTerminalObj₀.from B ≫
           SSet.const (nerveVertex (Discrete.mk (ULift.up true))) := by
       dsimp only [detBool, det]
       rw [← Category.assoc, coprod.inr_desc, Category.assoc]
       congr 1
-      exact coprod.inr_desc _ _
+      exact twoDiscreteIsoNerveBool_inr
     have hval := congrArg (fun z ↦ (detBool.app (op ⦋k⦌) z).obj 0) heq
     have hv1 : ((coprod.inl ≫ detBool).app (op ⦋k⦌) a).obj 0 = Discrete.mk (ULift.up false) := by
       rw [h1]; rfl
