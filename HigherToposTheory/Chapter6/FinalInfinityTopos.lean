@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter6.LTopCoherentNerve
 public import HigherToposTheory.Chapter7.InfinityToposPoints
 public import HigherToposTheory.Chapter7.RTopMembership
 
+import HigherToposTheory.Chapter1.GeometricRealizationUniverse
 import HigherToposTheory.Chapter1.OppositeTerminal
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
@@ -977,36 +978,13 @@ private theorem weakEquivalence_toPoint_ulift_core_of_contractible {K : SSet.{u 
     simplicialGeometricWeakEquivalences
       (stdSimplex.isTerminalObj₀.from
         ((SSet.uliftFunctor.{u + 2, u + 1}).obj (equivalenceCore K : SSet.{u + 1}))) := by
-  have : IsIso (equivalenceCore K).ι := isIso_equivalenceCore_ι_of_kanComplex K
-  have hCore : simplicialGeometricWeakEquivalences
-      (stdSimplex.isTerminalObj₀.from (equivalenceCore K : SSet.{u + 1})) := by
-    have hfac : stdSimplex.isTerminalObj₀.from (equivalenceCore K : SSet.{u + 1}) =
-        (equivalenceCore K).ι ≫ stdSimplex.isTerminalObj₀.from K :=
-      stdSimplex.isTerminalObj₀.hom_ext _ _
-    rw [hfac]
-    exact (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
+  letI : IsIso (equivalenceCore K).ι := isIso_equivalenceCore_ι_of_kanComplex K
+  have hCore : IsWeaklyContractible (equivalenceCore K : SSet.{u + 1}) :=
+    (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
       (simplicialGeometricWeakEquivalences.of_isIso (equivalenceCore K).ι)).2 hK
-  have hLift : IsIso (LeanFormalizations.Quasicategories.toKanHomotopyCategory.map
-      ((SSet.uliftFunctor.{u + 2, u + 1}).map
-        (stdSimplex.isTerminalObj₀.from (equivalenceCore K : SSet.{u + 1})))) :=
-    (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1
-      ((simplicialGeometricWeakEquivalences_uliftFunctor_map_iff.{u + 1, u + 2} _).2 hCore)
-  let ePt : (SSet.uliftFunctor.{u + 2, u + 1}).obj (Δ[0] : SSet.{u + 1}) ≅ (Δ[0] : SSet.{u + 2}) :=
-    (IsTerminal.ofUniqueHom
-      (fun _ ↦ SSet.const (ULift.up (stdSimplex.obj₀Equiv.symm 0)))
-      (fun _ _ ↦ by
-        ext n x
-        apply ULift.ext
-        exact stdSimplex.objEquiv.injective (by ext; simp))).uniqueUpToIso
-      stdSimplex.isTerminalObj₀
-  have hEq : stdSimplex.isTerminalObj₀.from
-      ((SSet.uliftFunctor.{u + 2, u + 1}).obj (equivalenceCore K : SSet.{u + 1})) =
-      (SSet.uliftFunctor.{u + 2, u + 1}).map
-        (stdSimplex.isTerminalObj₀.from (equivalenceCore K : SSet.{u + 1})) ≫ ePt.hom :=
-    stdSimplex.isTerminalObj₀.hom_ext _ _
-  rw [hEq, simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map,
-    Functor.map_comp]
-  exact @IsIso.comp_isIso _ _ _ _ _ _ _ hLift (Functor.map_isIso _ ePt.hom)
+  change IsWeaklyContractible
+    ((SSet.uliftFunctor.{u + 2, u + 1}).obj (equivalenceCore K : SSet.{u + 1}))
+  exact (isWeaklyContractible_ulift_iff.{u + 1, u + 2} _).2 hCore
 
 /-- The vertex of `ProperGeometricMorphisms.rTop.{u}` representing the ∞-topos `spaces.{u}`. -/
 abbrev spacesRTopVertex : (ProperGeometricMorphisms.rTop.{u} : SSet.{u + 2}) _⦋0⦌ :=
