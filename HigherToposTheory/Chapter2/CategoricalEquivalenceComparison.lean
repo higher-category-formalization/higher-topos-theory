@@ -1,5 +1,5 @@
 /-
-The proof of `HigherToposTheory.rlp_monomorphisms_rightMappingSpaceMap` follows the proof of
+The original proof of `HigherToposTheory.rlp_monomorphisms_rightMappingSpaceMap` followed the proof of
 `rightFibrations_rightMappingSpaceMap` in
 LeanFormalizations/Quasicategories/RightMappingSpaceFibrations.lean at
 8ee304188d38b22d3972836a7a7f75c9c4a04c41, with boundary inclusions in place of horns. The
@@ -25,8 +25,10 @@ import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 import all LeanFormalizations.Quasicategories.JoinExtensions
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import LeanFormalizations.Quasicategories.QuasicategoryReplacement
+import LeanFormalizations.Quasicategories.SimplicialJoinSubcomplexPushout
 import LeanFormalizations.Quasicategories.SuffixPointJoinBoundaryPushout
 import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexColimits
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackObjObj
 
 /-!
 # Shared categorical equivalences are categorical equivalences, given Proposition 2.2.4.1
@@ -54,9 +56,10 @@ shared Brown factorization suffice.
 
 * **Right mapping spaces (unconditional).** A map with the right lifting property against all
   monomorphisms induces maps with the same property on right mapping spaces. A lifting problem
-  for a boundary inclusion of right mapping spaces becomes a boundary lifting problem one
-  dimension up in the ambient simplicial sets. The vertex case lifts an edge with both endpoints
-  prescribed.
+  along a monomorphism `A ⟶ B` becomes one along the joined pushout comparison
+  `(B ⋆ ∅) ⨿_{A ⋆ ∅} (A ⋆ Δ[0]) ⟶ B ⋆ Δ[0]`, monic by
+  `Quasicategories.mono_of_isPushout_join`. This keeps both prescribed vertices even when `A`
+  is empty.
 * **Trivial fibrations.** Such a map is surjective on vertices, hence essentially surjective.
   For full faithfulness, the induced map of right mapping spaces is a geometric weak
   equivalence. So is its Q-realization, by naturality of the projection of Proposition 2.2.2.7.
@@ -101,127 +104,101 @@ theorem exists_extension_iff_of_categoricalEquivalence
 
 noncomputable section
 
-/-- The vertex case: an edge of the target with lifted endpoints lifts. -/
-private theorem rightMappingSpaceMap_vertexLift {X Y : SSet.{u}} {p : X ⟶ Y}
-    (hp : (monomorphisms SSet.{u}).rlp p) (x y : X _⦋0⦌)
-    (g : (Δ[0] : SSet.{u}) ⟶
-      Quasicategories.rightMappingSpace (p.app (op ⦋0⦌) x) (p.app (op ⦋0⦌) y)) :
-    ∃ h : (Δ[0] : SSet.{u}) ⟶ Quasicategories.rightMappingSpace x y,
-      h ≫ Quasicategories.rightMappingSpaceMap p x y = g := by
-  let P := (Δ[0] : SSet.{u})
-  let e := Quasicategories.simplicialJoinStdIso.{u} 0 0
-  let gJ := Quasicategories.rightMappingSpaceHomEquiv P _ _ g
-  obtain ⟨s, hs₁, hs₀⟩ := boundaryOneDesc (SSet.const x) (SSet.const y)
-  let t := e.inv ≫ gJ.val
-  have rel : CommSq s (boundary 1).ι p t := ⟨by
-    apply boundary.hom_ext
-    intro i
-    fin_cases i
-    · change boundary.ι (0 : Fin 2) ≫ s ≫ p = boundary.ι (0 : Fin 2) ≫ (boundary 1).ι ≫ t
-      rw [← Category.assoc, hs₀, SSet.const_comp, ← Category.assoc, boundary.ι_ι,
-        ← Quasicategories.joinPoints_inr, Category.assoc, Iso.hom_inv_id_assoc]
-      exact gJ.property.2.symm
-    · change boundary.ι (1 : Fin 2) ≫ s ≫ p = boundary.ι (1 : Fin 2) ≫ (boundary 1).ι ≫ t
-      rw [← Category.assoc, hs₁, SSet.const_comp, ← Category.assoc, boundary.ι_ι,
-        ← Quasicategories.joinPoints_inl, Category.assoc, Iso.hom_inv_id_assoc]
-      exact gJ.property.1.symm⟩
-  obtain ⟨lift⟩ := ((hp _ (monomorphisms.infer_property _)).sq_hasLift rel).exists_lift
-  let l := e.hom ≫ lift.l
-  have hBase : Quasicategories.simplicialJoinInl P P ≫ l = SSet.const x := by
-    change Quasicategories.simplicialJoinInl P P ≫ e.hom ≫ lift.l = _
-    rw [← Category.assoc, Quasicategories.joinPoints_inl, ← boundary.ι_ι, Category.assoc,
-      lift.fac_left, hs₁]
-  have hTarget : Quasicategories.simplicialJoinInr P P ≫ l = SSet.const y := by
-    change Quasicategories.simplicialJoinInr P P ≫ e.hom ≫ lift.l = _
-    rw [← Category.assoc, Quasicategories.joinPoints_inr, ← boundary.ι_ι, Category.assoc,
-      lift.fac_left, hs₀]
-  have hDown : l ≫ p = gJ.val := by
-    simp [l, lift.fac_right, t]
-  let lJ : { m : Quasicategories.simplicialJoin P P ⟶ X //
-      Quasicategories.simplicialJoinInl P P ≫ m = SSet.const x ∧
-        Quasicategories.simplicialJoinInr P P ≫ m = SSet.const y } := ⟨l, hBase, hTarget⟩
-  let h := (Quasicategories.rightMappingSpaceHomEquiv P x y).symm lJ
-  have hh : Quasicategories.rightMappingSpaceHomEquiv P x y h = lJ := Equiv.apply_symm_apply _ _
-  refine ⟨h, (Quasicategories.rightMappingSpaceHomEquiv P _ _).injective (Subtype.ext ?_)⟩
-  rw [Quasicategories.rightMappingSpaceMap_homEquiv, hh]
-  exact hDown
-
 /-- The shared form of the next result, in the shared right mapping spaces. -/
 private theorem rlp_monomorphisms_sharedRightMappingSpaceMap {X Y : SSet.{u}} {p : X ⟶ Y}
     (hp : (monomorphisms SSet.{u}).rlp p) (x y : X _⦋0⦌) :
     (monomorphisms SSet.{u}).rlp (Quasicategories.rightMappingSpaceMap p x y) := by
-  rw [SSet.rlp_monomorphisms]
-  rintro _ _ _ ⟨n⟩
+  intro A B j hj
+  let : Mono j := hj
   refine ⟨fun {f g} sq ↦ ?_⟩
-  cases n with
-  | zero =>
-    obtain ⟨h, hh⟩ := rightMappingSpaceMap_vertexLift hp x y g
-    exact CommSq.HasLift.mk' ⟨h, boundary.hom_ext₀, hh⟩
-  | succ n =>
-    let H := (∂Δ[n + 1] : SSet.{u})
-    let D := (Δ[n + 1] : SSet.{u})
-    let P := (Δ[0] : SSet.{u})
-    let ι : H ⟶ D := (boundary (n + 1)).ι
-    let J := Quasicategories.simplicialJoinBifunctor.map (ι ×ₘ 𝟙 P)
-    let e := Quasicategories.simplicialJoinStdIso.{u} (n + 1) 0
-    let a := Quasicategories.suffixPointJoinBoundaryToBoundary.{u} n
-    let b := Quasicategories.suffixPointJoinBaseToBoundary.{u} n
-    let k := (boundary (n + 2)).ι
-    let pushout := Quasicategories.suffixPointJoinBoundary_isPushout.{u} n
-    let x' := p.app (op ⦋0⦌) x
-    let y' := p.app (op ⦋0⦌) y
-    let fJ := Quasicategories.rightMappingSpaceHomEquiv H x y f
-    let gJ := Quasicategories.rightMappingSpaceHomEquiv D x' y' g
-    have agree : Quasicategories.simplicialJoinInl H P ≫ fJ.val =
-        ι ≫ (SSet.const x : D ⟶ _) :=
-      fJ.property.1.trans (SSet.comp_const ι x).symm
-    let s := pushout.desc fJ.val (SSet.const x) agree
-    let t := e.inv ≫ gJ.val
-    have hj : a ≫ k = J ≫ e.hom := Quasicategories.suffixPointJoinBoundaryToBoundary_ι n
-    have hb : b ≫ k = Quasicategories.simplicialJoinInl D P ≫ e.hom :=
-      (Quasicategories.suffixPointJoinBaseToBoundary_ι n).trans
-        (Quasicategories.suffixPointJoinStdIso_base (n + 1)).symm
-    have hmap : fJ.val ≫ p = J ≫ gJ.val := by
-      have h := congrArg (fun m ↦ (Quasicategories.rightMappingSpaceHomEquiv H x' y' m).val) sq.w
-      rw [Quasicategories.rightMappingSpaceMap_homEquiv,
-        Quasicategories.rightMappingSpaceHomEquiv_naturality] at h
-      exact h
-    have rel : CommSq s k p t := ⟨by
-      apply pushout.hom_ext
-      · rw [← Category.assoc a, pushout.inl_desc, hmap, ← Category.assoc a, hj]
-        simp [t]
-      · rw [← Category.assoc b, pushout.inr_desc, ← Category.assoc b, hb, SSet.const_comp]
-        simpa [t] using gJ.property.1.symm⟩
-    obtain ⟨lift⟩ := ((hp k (monomorphisms.infer_property _)).sq_hasLift rel).exists_lift
-    let l := e.hom ≫ lift.l
-    have hBase : Quasicategories.simplicialJoinInl D P ≫ l = SSet.const x := by
-      rw [← Category.assoc, ← hb, Category.assoc, lift.fac_left]
-      exact pushout.inr_desc _ _ _
-    have hJoin : J ≫ l = fJ.val := by
-      rw [← Category.assoc, ← hj, Category.assoc, lift.fac_left]
-      exact pushout.inl_desc _ _ _
-    have hTarget : Quasicategories.simplicialJoinInr D P ≫ l = SSet.const y := by
-      have h := Quasicategories.simplicialJoinInr_naturality ι (𝟙 P)
-      rw [Category.id_comp] at h
-      rw [← h, Category.assoc, hJoin]
-      exact fJ.property.2
-    have hDown : l ≫ p = gJ.val := by
-      simp [l, lift.fac_right, t]
-    let lJ : { m : Quasicategories.simplicialJoin D P ⟶ _ //
-        Quasicategories.simplicialJoinInl D P ≫ m = SSet.const x ∧
-          Quasicategories.simplicialJoinInr D P ≫ m = SSet.const y } := ⟨l, hBase, hTarget⟩
-    let h := (Quasicategories.rightMappingSpaceHomEquiv D x y).symm lJ
-    have hh : Quasicategories.rightMappingSpaceHomEquiv D x y h = lJ :=
-      Equiv.apply_symm_apply _ _
-    refine CommSq.HasLift.mk' ⟨h, ?_, ?_⟩
-    · apply (Quasicategories.rightMappingSpaceHomEquiv H x y).injective
-      apply Subtype.ext
-      rw [Quasicategories.rightMappingSpaceHomEquiv_naturality, hh]
-      exact hJoin
-    · apply (Quasicategories.rightMappingSpaceHomEquiv D x' y').injective
-      apply Subtype.ext
-      rw [Quasicategories.rightMappingSpaceMap_homEquiv, hh]
-      exact hDown
+  let I := (⊥_ SSet.{u})
+  let P := (Δ[0] : SSet.{u})
+  let k : I ⟶ P := initial.to _
+  let : Mono k := by
+    apply (NatTrans.mono_iff_mono_app k).2
+    intro d
+    apply (CategoryTheory.mono_iff_injective _).2
+    have ini : IsInitial ((⊥_ SSet.{u}).obj d) :=
+      IsInitial.isInitialObj ((evaluation _ (Type u)).obj d) _ initialIsInitial
+    have empty := (Types.initial_iff_empty _).1 ⟨ini⟩
+    exact fun a _ _ ↦ (empty.false a).elim
+  let : IsIso (Quasicategories.simplicialJoinInl A I) :=
+    Quasicategories.isIso_simplicialJoinInl_initial A
+  let : IsIso (Quasicategories.simplicialJoinInl B I) :=
+    Quasicategories.isIso_simplicialJoinInl_initial B
+  let Q := Functor.PushoutObjObj.ofHasPushout
+    (Functor.curry.obj Quasicategories.simplicialJoinBifunctor) j k
+  have hMono : Mono Q.ι :=
+    Quasicategories.mono_of_isPushout_join j k Q.isPushout.flip Q.inr_ι Q.inl_ι
+  let J := Quasicategories.simplicialJoinBifunctor.map (j ×ₘ 𝟙 P)
+  let M := Quasicategories.simplicialJoinBifunctor.map (𝟙 B ×ₘ k)
+  let x' := p.app (op ⦋0⦌) x
+  let y' := p.app (op ⦋0⦌) y
+  let fJ := Quasicategories.rightMappingSpaceHomEquiv A x y f
+  let gJ := Quasicategories.rightMappingSpaceHomEquiv B x' y' g
+  -- The two prescribed maps agree on A ⋆ ∅, which is just A.
+  have agree : Quasicategories.simplicialJoinBifunctor.map (j ×ₘ 𝟙 I) ≫
+      (SSet.const x : Quasicategories.simplicialJoin B I ⟶ X) =
+      Quasicategories.simplicialJoinBifunctor.map (𝟙 A ×ₘ k) ≫ fJ.val := by
+    apply (cancel_epi (Quasicategories.simplicialJoinInl A I)).1
+    calc
+      _ = SSet.const x := by simp only [SSet.comp_const]
+      _ = _ := by
+        rw [← Category.assoc, Quasicategories.simplicialJoinInl_naturality,
+          Category.id_comp, fJ.property.1]
+  let s := Q.isPushout.desc (SSet.const x) fJ.val agree
+  have hMap : fJ.val ≫ p = J ≫ gJ.val := by
+    have h := congrArg (fun m ↦ (Quasicategories.rightMappingSpaceHomEquiv A x' y' m).val) sq.w
+    rw [Quasicategories.rightMappingSpaceMap_homEquiv,
+      Quasicategories.rightMappingSpaceHomEquiv_naturality] at h
+    exact h
+  have hBottom : M ≫ gJ.val = SSet.const x' := by
+    apply (cancel_epi (Quasicategories.simplicialJoinInl B I)).1
+    rw [← Category.assoc, Quasicategories.simplicialJoinInl_naturality, Category.id_comp,
+      gJ.property.1, SSet.comp_const]
+  -- The joined pushout inclusion is monic, so lift the actual glued square.
+  have rel : CommSq s Q.ι p gJ.val := ⟨by
+    apply Q.isPushout.hom_ext
+    · rw [← Category.assoc Q.inl, Q.isPushout.inl_desc, SSet.const_comp,
+        ← Category.assoc Q.inl, Q.inl_ι]
+      exact hBottom.symm
+    · rw [← Category.assoc Q.inr, Q.isPushout.inr_desc, ← Category.assoc Q.inr, Q.inr_ι]
+      exact hMap⟩
+  obtain ⟨lift⟩ := ((hp Q.ι hMono).sq_hasLift rel).exists_lift
+  let l := lift.l
+  have hJoin : J ≫ l = fJ.val := by
+    calc
+      _ = Q.inr ≫ (Q.ι ≫ l) := by rw [← Category.assoc, Q.inr_ι]
+      _ = _ := by rw [lift.fac_left, Q.isPushout.inr_desc]
+  have hConstant : M ≫ l = SSet.const x := by
+    calc
+      _ = Q.inl ≫ (Q.ι ≫ l) := by rw [← Category.assoc, Q.inl_ι]
+      _ = _ := by rw [lift.fac_left, Q.isPushout.inl_desc]
+  have hBase : Quasicategories.simplicialJoinInl B P ≫ l = SSet.const x := by
+    have h := Quasicategories.simplicialJoinInl_naturality (𝟙 B) k
+    rw [Category.id_comp] at h
+    rw [← h, Category.assoc, hConstant, SSet.comp_const]
+  have hTarget : Quasicategories.simplicialJoinInr B P ≫ l = SSet.const y := by
+    have h := Quasicategories.simplicialJoinInr_naturality j (𝟙 P)
+    rw [Category.id_comp] at h
+    rw [← h, Category.assoc, hJoin]
+    exact fJ.property.2
+  have hDown : l ≫ p = gJ.val := lift.fac_right
+  let lJ : { m : Quasicategories.simplicialJoin B P ⟶ X //
+      Quasicategories.simplicialJoinInl B P ≫ m = SSet.const x ∧
+        Quasicategories.simplicialJoinInr B P ≫ m = SSet.const y } := ⟨l, hBase, hTarget⟩
+  let h := (Quasicategories.rightMappingSpaceHomEquiv B x y).symm lJ
+  have hh : Quasicategories.rightMappingSpaceHomEquiv B x y h = lJ :=
+    Equiv.apply_symm_apply _ _
+  refine CommSq.HasLift.mk' ⟨h, ?_, ?_⟩
+  · apply (Quasicategories.rightMappingSpaceHomEquiv A x y).injective
+    apply Subtype.ext
+    rw [Quasicategories.rightMappingSpaceHomEquiv_naturality, hh]
+    exact hJoin
+  · apply (Quasicategories.rightMappingSpaceHomEquiv B x' y').injective
+    apply Subtype.ext
+    rw [Quasicategories.rightMappingSpaceMap_homEquiv, hh]
+    exact hDown
 
 /-- **Trivial fibrations of right mapping spaces.** A map with the right lifting property
 against all monomorphisms induces maps with the same property on the Book right mapping
