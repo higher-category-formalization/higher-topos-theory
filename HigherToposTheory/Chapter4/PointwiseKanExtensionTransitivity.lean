@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter4.PointwiseKanExtensionIncludedVertexComma
 import HigherToposTheory.Chapter4.RelativeColimitInvariance
 import HigherToposTheory.Chapter4.RelativeColimits
 import LeanFormalizations.Quasicategories.RightConeAnodyne
+import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
 
 /-!
 # Transitivity of pointwise relative left Kan extensions
@@ -32,15 +33,6 @@ private abbrev pullProperty {X Y : SSet.{u}} (f : X ⟶ Y)
     (P : ObjectProperty Y.HomotopyCategory) : ObjectProperty X.HomotopyCategory :=
   P.inverseImage (SSet.mapHomotopyCategory f)
 
-private theorem pullProperty_range {T X Y : SSet.{u}} (f : X ⟶ Y)
-    (P : ObjectProperty Y.HomotopyCategory) (k : T ⟶ X)
-    (h : SSet.Subcomplex.range (k ≫ f) ≤ fullSubcategory Y P) :
-    SSet.Subcomplex.range k ≤ fullSubcategory X (pullProperty f P) := by
-  apply range_le_fullSubcategory_of_vertices
-  intro x
-  rw [pullProperty, ObjectProperty.prop_inverseImage_iff, SSet.mapHomotopyCategory_obj_mk]
-  exact (mem_fullSubcategory_obj_zero P _).1 (h _ ⟨x, rfl⟩)
-
 private def pullPropertyMap {X Y : SSet.{u}} (f : X ⟶ Y)
     (P : ObjectProperty Y.HomotopyCategory) :
     (fullSubcategory X (pullProperty f P) : SSet.{u}) ⟶ (fullSubcategory Y P : SSet.{u}) :=
@@ -59,19 +51,17 @@ private theorem isPullback_pullProperty {X Y : SSet.{u}} (f : X ⟶ Y)
     (P : ObjectProperty Y.HomotopyCategory) :
     IsPullback (fullSubcategory X (pullProperty f P)).ι (pullPropertyMap f P)
       f (fullSubcategory Y P).ι := by
-  let lift (s : PullbackCone f (fullSubcategory Y P).ι) :
-      s.pt ⟶ (fullSubcategory X (pullProperty f P) : SSet.{u}) :=
-    SSet.Subcomplex.lift s.fst (pullProperty_range f P s.fst (by
-      rw [s.condition]
-      rintro d _ ⟨x, rfl⟩
-      exact (s.snd.app d x).property))
-  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk (pullPropertyMap_ι f P).symm
-    lift (fun _ ↦ rfl) ?_ ?_)
-  · intro s
-    apply (cancel_mono (fullSubcategory Y P).ι).1
-    rw [Category.assoc, pullPropertyMap_ι, ← Category.assoc, SSet.Subcomplex.lift_ι, s.condition]
-  · intro s m hm _
-    exact (cancel_mono (fullSubcategory X (pullProperty f P)).ι).1 hm
+  have he : (fullSubcategory Y P).preimage f = fullSubcategory X (pullProperty f P) := by
+    ext d x
+    change f.app d x ∈ (fullSubcategory Y P).obj d ↔ _
+    simp only [pullProperty, mem_fullSubcategory_obj, ObjectProperty.prop_inverseImage_iff,
+      SSet.mapHomotopyCategory_obj_mk, NatTrans.naturality_apply]
+  let e := SSet.Subcomplex.eqToIso he.symm ≪≫ (fullSubcategory Y P).preimageIsoPullback f
+  refine IsPullback.of_iso_pullback ⟨(pullPropertyMap_ι f P).symm⟩ e ?_ ?_
+  · simp [e, SSet.Subcomplex.eqToIso]
+  · apply (cancel_mono (fullSubcategory Y P).ι).1
+    rw [Category.assoc, pullPropertyMap_ι]
+    simp [e, SSet.Subcomplex.eqToIso, SSet.Subcomplex.fromPreimage_ι, Category.assoc]
 
 private def nestedSubcategoryIso {B : SSet.{u}} {P₀ P₁ : ObjectProperty B.HomotopyCategory}
     (h : P₀ ≤ P₁) :
