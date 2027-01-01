@@ -204,31 +204,10 @@ set_option backward.isDefEq.respectTransparency false in
       (mem_colimitPreservingFunctors_zero x.val).1 x.property
     have hEq : (functionSpaceVertexEquiv C D').symm (((ihom C).map g).app (op ⦋0⦌) x.val) =
         (functionSpaceVertexEquiv C D).symm x.val ≫ g := by
-      have h1 : (((ihom C).map g).app (op ⦋0⦌) x.val) =
-          functionSpaceVertexEquiv C D' ((functionSpaceVertexEquiv C D).symm x.val ≫ g) := by
-        apply SSet.yonedaEquiv.symm.injective
-        have hcomp : SSet.yonedaEquiv.symm (((ihom C).map g).app (op ⦋0⦌) x.val) =
-            SSet.yonedaEquiv.symm x.val ≫ (ihom C).map g := by
-          apply SSet.yonedaEquiv.injective
-          rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-        rw [hcomp]
-        apply uncurry_injective
-        rw [uncurry_natural_right]
-        have hSymm : ∀ {Y : SSet.{v}} (k : C ⟶ Y),
-            uncurry (SSet.yonedaEquiv.symm (functionSpaceVertexEquiv C Y k)) =
-              CartesianMonoidalCategory.fst C (Δ[0] : SSet.{v}) ≫ k := by
-          intro Y k
-          let e0 := CartesianMonoidalCategory.isTerminalTensorUnit.{v}.uniqueUpToIso
-            stdSimplex.isTerminalObj₀.{v}
-          have hdef : SSet.yonedaEquiv.symm (functionSpaceVertexEquiv C Y k) =
-              e0.inv ≫ curry' k := by
-            change SSet.yonedaEquiv.symm (SSet.yonedaEquiv (e0.inv ≫ curry' k ≫ 𝟙 _)) = _
-            rw [Equiv.symm_apply_apply, Category.comp_id]
-          rw [hdef, uncurry_natural_left, curry', uncurry_curry]
-          change C ◁ e0.inv ≫ CartesianMonoidalCategory.fst C (𝟙_ SSet.{v}) ≫ k = _
-          rw [CartesianMonoidalCategory.whiskerLeft_fst_assoc]
-        rw [hSymm, ← Category.assoc, ← hSymm, Equiv.apply_symm_apply]
-      rw [h1, Equiv.symm_apply_apply]
+      have h := functionSpaceVertexEquiv_post
+        ((functionSpaceVertexEquiv C D).symm x.val) g
+      rw [Equiv.apply_symm_apply] at h
+      rw [h, Equiv.symm_apply_apply]
     rw [hEq]
     intro K _ q hq
     rw [← Category.assoc]
@@ -336,28 +315,8 @@ theorem categoricalEquivalences_postcomp {C D D' : SSet.{v}}
       | mk x =>
         have hPostVert : ((ihom C).map e).app (op ⦋0⦌) x =
             functionSpaceVertexEquiv C D' ((functionSpaceVertexEquiv C D).symm x ≫ e) := by
-          apply SSet.yonedaEquiv.symm.injective
-          have hcomp : SSet.yonedaEquiv.symm (((ihom C).map e).app (op ⦋0⦌) x) =
-              SSet.yonedaEquiv.symm x ≫ (ihom C).map e := by
-            apply SSet.yonedaEquiv.injective
-            rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-          rw [hcomp]
-          apply uncurry_injective
-          rw [uncurry_natural_right]
-          have hSymm : ∀ {Y : SSet.{v}} (k : C ⟶ Y),
-              uncurry (SSet.yonedaEquiv.symm (functionSpaceVertexEquiv C Y k)) =
-                CartesianMonoidalCategory.fst C (Δ[0] : SSet.{v}) ≫ k := by
-            intro Y k
-            let e0 := CartesianMonoidalCategory.isTerminalTensorUnit.{v}.uniqueUpToIso
-              stdSimplex.isTerminalObj₀.{v}
-            have hdef : SSet.yonedaEquiv.symm (functionSpaceVertexEquiv C Y k) =
-                e0.inv ≫ curry' k := by
-              change SSet.yonedaEquiv.symm (SSet.yonedaEquiv (e0.inv ≫ curry' k ≫ 𝟙 _)) = _
-              rw [Equiv.symm_apply_apply, Category.comp_id]
-            rw [hdef, uncurry_natural_left, curry', uncurry_curry]
-            change C ◁ e0.inv ≫ CartesianMonoidalCategory.fst C (𝟙_ SSet.{v}) ≫ k = _
-            rw [CartesianMonoidalCategory.whiskerLeft_fst_assoc]
-          rw [hSymm, ← Category.assoc, ← hSymm, Equiv.apply_symm_apply]
+          simpa only [Equiv.apply_symm_apply] using
+            (functionSpaceVertexEquiv_post ((functionSpaceVertexEquiv C D).symm x) e)
         have hHom : AreHomotopic
             (𝟙 C ≫ (functionSpaceVertexEquiv C D').symm y.val)
             ((functionSpaceVertexEquiv C D).symm x ≫ e) := by
