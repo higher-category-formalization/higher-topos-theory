@@ -26,6 +26,7 @@ import all HigherToposTheory.Chapter6.UniversalColimitsLocalization
 import LeanFormalizations.InfinityCosmos.CoherentEndpointPushoutProduct
 import LeanFormalizations.Quasicategories.ArrowHomotopyComparison
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
+import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
 import all HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import all HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 import all HigherToposTheory.Chapter6.RelativelyCompactMonomorphisms
@@ -706,44 +707,11 @@ private theorem exists_coherentIso_of_iso {X : SSet.{u + 1}} [X.Quasicategory]
         SSet.const x ∧
       (SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{u + 1}) ⟶ SSet.coherentIso.{u + 1}) ≫ H =
         SSet.const y := by
-  have hHom : AreHomotopic (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X) (SSet.const y) := by
-    rw [areHomotopic_iff_functionSpaceIsoClass_eq]
-    apply Quotient.sound
-    let ev0 := (evalZeroIso X).hom
-    have hev : SimplicialMap.IsCategoricalEquivalence ev0 :=
-      SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
-        (categoricalEquivalences.of_isIso (evalZeroIso X).hom)
-    let : (SSet.mapHomotopyCategory ev0).IsEquivalence := hev.isEquivalence_mapHomotopyCategory
-    have hEval (z : X _⦋0⦌) :
-        (SSet.mapHomotopyCategory ev0).obj
-          (HomotopyCategory.mk (SSet.functionSpaceVertexEquiv (Δ[0] : SSet.{u + 1}) X
-            (SSet.const z))) = HomotopyCategory.mk z :=
-      congrArg HomotopyCategory.mk ((evaluation_point_vertex (SSet.const z)).trans
-        (SSet.yonedaEquiv_const z))
-    exact ⟨(SSet.mapHomotopyCategory ev0).preimageIso
-      (eqToIso (hEval x) ≪≫ e ≪≫ eqToIso (hEval y).symm)⟩
-  obtain ⟨H0, hH0, hH1⟩ :=
-    LeanFormalizations.Quasicategories.exists_coherentCylinder_of_functionSpaceIsoClass_eq
-      ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 hHom)
-  refine ⟨CartesianMonoidalCategory.lift (stdSimplex.isTerminalObj₀.from _) (𝟙 _) ≫ H0, ?_, ?_⟩
-  · rw [← Category.assoc]
-    have h0 : (SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{u + 1}) ⟶ SSet.coherentIso.{u + 1}) ≫
-        CartesianMonoidalCategory.lift (stdSimplex.isTerminalObj₀.from SSet.coherentIso.{u + 1})
-          (𝟙 _) =
-        CartesianMonoidalCategory.lift (𝟙 (Δ[0] : SSet.{u + 1})) (SSet.const SSet.coherentIso.x₀) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-      · simp
-    rw [h0, hH0]
-  · rw [← Category.assoc]
-    have h1 : (SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{u + 1}) ⟶ SSet.coherentIso.{u + 1}) ≫
-        CartesianMonoidalCategory.lift (stdSimplex.isTerminalObj₀.from SSet.coherentIso.{u + 1})
-          (𝟙 _) =
-        CartesianMonoidalCategory.lift (𝟙 (Δ[0] : SSet.{u + 1})) (SSet.const SSet.coherentIso.x₁) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-      · simp
-    rw [h1, hH1]
+  obtain ⟨H, h₀, h₁⟩ :=
+    LeanFormalizations.Quasicategories.exists_coherentIso_of_isomorphic_vertices e
+  refine ⟨H, ?_, ?_⟩
+  · rw [SSet.const_comp, h₀]
+  · rw [SSet.const_comp, h₁]
 
 private def coproductDegreeIso {I : Type (u + 1)} (K : I → SSet.{u + 1}) (d : SimplexCategoryᵒᵖ) :
     (∐ K).obj d ≅ (Σ i : I, (K i).obj d) :=
