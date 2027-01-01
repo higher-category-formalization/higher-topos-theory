@@ -258,24 +258,7 @@ theorem coherentFirstFiberComparison_ordinal {n : ℕ} {X : SSet.{u}} (p : X ⟶
   exact ordinalMarkedAt_transport p r (ordinalFinalFace_firstVertex r)
     ((ordinalFinalFace_firstVertex r).trans (stdSimplex_map_vertex r).symm)
 
-/-- The actual Q-to-straightening map at the original ordinal label is
-geometrically a weak equivalence for a right fibration. -/
-theorem coherentFirstFiberComparison_ordinal_geometricWeakEquivalence {n : ℕ} {X : SSet.{u}}
-    (p : X ⟶ Δ[n]) (hp : rightFibrations p) (r : Fin (n + 1)) :
-    simplicialGeometricWeakEquivalences
-      (coherentFirstFiberComparison p (coherentRealizationOrdinalAugmentation n) (SSet.stdSimplex.obj₀Equiv.symm r)) := by
-  let c := coherentFirstFiberComparison p (coherentRealizationOrdinalAugmentation n) (ordinalPoint r)
-  let i := rightMappingRealization.map (pullback.congrHom (rfl : p = p) (ordinalFinalFace_firstVertex r)).hom
-  let j := (coherentStraighteningOrdinalValueIso p r).hom
-  have hi := isWeakHomotopyEquivalence_of_isIso (toTop.map i)
-  have hj := isWeakHomotopyEquivalence_of_isIso (toTop.map j)
-  have h := ordinalFiberToStraightening_geometricWeakEquivalence p hp r
-  rw [← coherentFirstFiberComparison_ordinal p r] at h
-  change IsWeakHomotopyEquivalence (toTop.map (i ≫ c ≫ j)).hom at h
-  simp only [Functor.map_comp, TopCat.hom_comp] at h
-  exact (hj.comp_left_iff _).mp ((hi.comp_right_iff _).mp h)
-
-/-- The same actual ordinal comparison is invertible in the ordinary Kan
+/-- The actual ordinal comparison is invertible in the ordinary Kan
 homotopy category. -/
 theorem coherentFirstFiberComparison_ordinal_isIso_kanClass {n : ℕ} {X : SSet.{u}}
     (p : X ⟶ Δ[n]) (hp : rightFibrations p) (r : Fin (n + 1)) :
@@ -285,6 +268,15 @@ theorem coherentFirstFiberComparison_ordinal_isIso_kanClass {n : ℕ} {X : SSet.
   rw [← coherentFirstFiberComparison_ordinal p r, Functor.map_comp, Functor.map_comp,
     isIso_comp_left_iff, isIso_comp_right_iff] at h
   exact h
+
+/-- The actual Q-to-straightening map at the original ordinal label is
+geometrically a weak equivalence for a right fibration. -/
+theorem coherentFirstFiberComparison_ordinal_geometricWeakEquivalence {n : ℕ} {X : SSet.{u}}
+    (p : X ⟶ Δ[n]) (hp : rightFibrations p) (r : Fin (n + 1)) :
+    simplicialGeometricWeakEquivalences
+      (coherentFirstFiberComparison p (coherentRealizationOrdinalAugmentation n) (SSet.stdSimplex.obj₀Equiv.symm r)) := by
+  exact simplicialGeometricWeakEquivalences_of_isIso_toKanHomotopyCategory_map _
+    (coherentFirstFiberComparison_ordinal_isIso_kanClass p hp r)
 
 /-- The strict fiber of the original ordinal adjoint is geometrically a weak
 equivalence under the original geometric weak-equivalence hypothesis on the diagram component. -/
