@@ -325,21 +325,8 @@ theorem isUniversalLTopSheafMorphism_colimitLeg
       IsUniversalLTopSheafMorphism.{u} (e ≫ simplicialRightConeDiagram.app K ≫ p))
     (v : K _⦋0⦌) :
     IsUniversalLTopSheafMorphism.{u} (colimitLeg p v) := by
-  rw [← isUniversal_lTopBaseChangeFamily_iff]
-  refine isUniversal_colimitLeg.{u + 1} lTopBaseChangeFamily.{u}
-    (fun j ↦ hasSmallColimitDescent_largeSheaves.{u} j.morphism.sourceTopos)
-    (fun j ↦ by
-      dsimp only [lTopBaseChangeFamily]
-      rw [lTopBaseChangeTransformation_sourceFunctor]
-      intro L _ q hq
-      rw [← Category.assoc]
-      exact preservesSmallColimits_largeGeometricMorphism_inverseImage j.morphism _
-        (hRestr j.morphism.targetTopos q hq))
-    (fun j ↦ by
-      dsimp only [lTopBaseChangeFamily]
-      rw [lTopBaseChangeTransformation_targetFunctor]
-      exact hRestr j.morphism.sourceTopos)
-    p hp (fun e ↦ (isUniversal_lTopBaseChangeFamily_iff _).2 (hEdges e)) v
+  exact isUniversalLTopSheafMorphism_colimitLeg_of_restrictions_colimit p
+    (fun hZ ↦ hRestr hZ p hp) hEdges v
 
 /-- **`u`-small specialization of HTT Remark 6.3.5.24 on mounted `lTopSheaves.{u}`** (partial —
 parametrized ONLY by `u`-small colimit preservation of `lTopSheafRestriction hZ`). -/
