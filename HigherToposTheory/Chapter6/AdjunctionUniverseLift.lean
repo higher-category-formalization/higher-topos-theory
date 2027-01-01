@@ -85,61 +85,35 @@ theorem isCartesianEdge_ulift {X Y : SSet.{v}} (p : X ⟶ Y) (e : (Δ[1] : SSet.
   · rw [Category.assoc, ← Functor.map_comp, k.fac_right, ff.map_preimage, B.inv_hom_id_assoc]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem isCocartesianEdge_comp_iso_iff {X S T : SSet.{v}} (p : X ⟶ S) (e : S ≅ T)
-    (u : (Δ[1] : SSet.{v}) ⟶ X) :
-    IsCocartesianEdge (p ≫ e.hom) u ↔ IsCocartesianEdge p u := by
-  simp only [isCocartesianEdge_iff_hasLift_firstOuterHorn]
-  constructor
-  · intro h n d c sq hu
-    have sq' : CommSq d (horn (0 + n + 2) 0).ι (p ≫ e.hom) (c ≫ e.hom) :=
-      ⟨by rw [← Category.assoc, sq.w, Category.assoc]⟩
-    obtain ⟨l⟩ := (h n sq' hu).exists_lift
-    refine CommSq.HasLift.mk' ⟨l.l, l.fac_left, ?_⟩
-    apply (cancel_mono e.hom).1
-    rw [Category.assoc]; exact l.fac_right
-  · intro h n d c sq hu
-    have sq' : CommSq d (horn (0 + n + 2) 0).ι p (c ≫ e.inv) :=
-      ⟨by apply (cancel_mono e.hom).1; simp only [Category.assoc, e.inv_hom_id, Category.comp_id]
-          exact sq.w⟩
-    obtain ⟨l⟩ := (h n sq' hu).exists_lift
-    refine CommSq.HasLift.mk' ⟨l.l, l.fac_left, ?_⟩
-    rw [← Category.assoc, l.fac_right, Category.assoc, e.inv_hom_id, Category.comp_id]
-
-set_option backward.isDefEq.respectTransparency false in
 private theorem isCartesianEdge_comp_iso_iff {X S T : SSet.{v}} (p : X ⟶ S) (e : S ≅ T)
     (u : (Δ[1] : SSet.{v}) ⟶ X) :
     IsCartesianEdge (p ≫ e.hom) u ↔ IsCartesianEdge p u := by
-  simp only [isCartesianEdge_iff_hasLift_lastOuterHorn]
+  have h₁ : IsPullback (𝟙 X) p (p ≫ e.hom) e.hom :=
+    IsPullback.of_horiz_isIso ⟨by simp⟩
+  have h₂ : IsPullback (𝟙 X) (p ≫ e.hom) p e.inv :=
+    IsPullback.of_horiz_isIso ⟨by simp [Category.assoc]⟩
   constructor
-  · intro h n d c sq hu
-    have sq' : CommSq d (horn (0 + n + 2) (Fin.last (0 + n + 2))).ι (p ≫ e.hom) (c ≫ e.hom) :=
-      ⟨by rw [← Category.assoc, sq.w, Category.assoc]⟩
-    obtain ⟨l⟩ := (h n sq' hu).exists_lift
-    refine CommSq.HasLift.mk' ⟨l.l, l.fac_left, ?_⟩
-    apply (cancel_mono e.hom).1
-    rw [Category.assoc]; exact l.fac_right
-  · intro h n d c sq hu
-    have sq' : CommSq d (horn (0 + n + 2) (Fin.last (0 + n + 2))).ι p (c ≫ e.inv) :=
-      ⟨by apply (cancel_mono e.hom).1; simp only [Category.assoc, e.inv_hom_id, Category.comp_id]
-          exact sq.w⟩
-    obtain ⟨l⟩ := (h n sq' hu).exists_lift
-    refine CommSq.HasLift.mk' ⟨l.l, l.fac_left, ?_⟩
-    rw [← Category.assoc, l.fac_right, Category.assoc, e.inv_hom_id, Category.comp_id]
+  · intro h
+    exact isCartesianEdge_of_isPullback h₁ u (by simpa only [Category.comp_id] using h)
+  · intro h
+    exact isCartesianEdge_of_isPullback h₂ u (by simpa only [Category.comp_id] using h)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem isCocartesianEdge_comp_iso_iff {X S T : SSet.{v}} (p : X ⟶ S) (e : S ≅ T)
+    (u : (Δ[1] : SSet.{v}) ⟶ X) :
+    IsCocartesianEdge (p ≫ e.hom) u ↔ IsCocartesianEdge p u := by
+  change IsCartesianEdge (SSet.opFunctor.map (p ≫ e.hom))
+      (LeanFormalizations.Quasicategories.opEdgeMap u) ↔
+    IsCartesianEdge (SSet.opFunctor.map p) (LeanFormalizations.Quasicategories.opEdgeMap u)
+  rw [SSet.opFunctor.map_comp]
+  exact isCartesianEdge_comp_iso_iff (SSet.opFunctor.map p) (SSet.opFunctor.mapIso e) _
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem isCartesianFibration_comp_iso {X S T : SSet.{v}} (p : X ⟶ S) (e : S ≅ T)
-    (hp : IsCartesianFibration p) : IsCartesianFibration (p ≫ e.hom) := by
-  have hInner : InnerFibration (p ≫ e.hom) := by
-    rw [SSet.innerFibration_iff]
-    exact innerFibrations.comp_mem _ _ ((SSet.innerFibration_iff p).1 hp.1)
-      (innerFibrations.of_isIso e.hom)
-  refine ⟨hInner, fun g y hy ↦ ?_⟩
-  obtain ⟨u, hu₀, hup, huCart⟩ := hp.2 (g ≫ e.inv) y (by
-    apply (cancel_mono e.hom).1
-    rw [Category.assoc, Category.assoc, Category.assoc, e.inv_hom_id, Category.comp_id]
-    exact hy)
-  refine ⟨u, hu₀, ?_, (isCartesianEdge_comp_iso_iff p e u).2 huCart⟩
-  rw [← Category.assoc, hup, Category.assoc, e.inv_hom_id, Category.comp_id]
+    (hp : IsCartesianFibration p) : IsCartesianFibration (p ≫ e.hom) :=
+  isCartesianFibration_of_isPullback
+    (IsPullback.of_horiz_isIso (show CommSq (𝟙 X) (p ≫ e.hom) p e.inv from
+      ⟨by simp [Category.assoc]⟩)) hp
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The degreewise lift of a Cartesian fibration is a Cartesian fibration. -/
