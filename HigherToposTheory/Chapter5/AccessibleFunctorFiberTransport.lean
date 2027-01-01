@@ -44,28 +44,17 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem isPullback_endpointFamily :
     IsPullback (arrow i F) (endpointFamily i F)
       (lift (arrowEndpoint C 1) (arrowEndpoint C 0)) (F ⊗ₘ i) := by
-  have w : arrow i F ≫ lift (arrowEndpoint C 1) (arrowEndpoint C 0) =
-      endpointFamily i F ≫ (F ⊗ₘ i) := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp only [Category.assoc, lift_fst, tensorHom_fst, lift_fst_assoc, arrow_target]
-    · simp only [Category.assoc, lift_snd, tensorHom_snd, lift_snd_assoc, arrow_source]
-  let l (s : PullbackCone (lift (arrowEndpoint C 1) (arrowEndpoint C 0)) (F ⊗ₘ i)) :=
-    familyLift i F s.fst (s.snd ≫ snd K D) (s.snd ≫ fst K D)
-      (by simpa only [Category.assoc, lift_snd, tensorHom_snd] using
-        congrArg (· ≫ snd C C) s.condition)
-      (by simpa only [Category.assoc, lift_fst, tensorHom_fst] using
-        congrArg (· ≫ fst C C) s.condition)
-  have hl₀ s : l s ≫ arrow i F = s.fst := by simp [l]
-  have hl₁ s : l s ≫ endpointFamily i F = s.snd := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp only [Category.assoc, lift_fst, l, familyLift_projection]
-    · simp only [Category.assoc, lift_snd, l, familyLift_source]
-  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk w l hl₀ hl₁ ?_)
-  intro s g hg₀ hg₁
-  apply family_hom_ext
-  · rw [hg₀, hl₀]
-  · simpa only [Category.assoc, lift_snd, l, familyLift_source] using congrArg (· ≫ snd K D) hg₁
-  · simpa only [Category.assoc, lift_fst, l, familyLift_projection] using congrArg (· ≫ fst K D) hg₁
+  -- Reorder both endpoint products in the original pullback.
+  refine (IsPullback.of_hasPullback
+      (LeanFormalizations.Quasicategories.arrowEndpoints C)
+      (lift (fst D K ≫ i) (snd D K ≫ F))).of_iso
+        (Iso.refl _) (Iso.refl _) (β_ D K) (β_ C C) ?_ ?_ ?_ ?_
+  · simp only [arrow, Iso.refl_hom, Category.id_comp, Category.comp_id]
+  · rw [Iso.refl_hom, Category.id_comp, endpointFamily, projection, source,
+      ← comp_lift, lift_snd_fst]
+  · rw [Iso.refl_hom, Category.id_comp, LeanFormalizations.Quasicategories.arrowEndpoints,
+      lift_braiding_hom]
+  · rw [lift_braiding_hom, lift_snd_comp_fst_comp]
 
 private theorem isBifibration_op_endpointFamily [C.Quasicategory] :
     IsBifibration (bifibrationOp (endpointFamily i F)) :=
