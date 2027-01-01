@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter1.LocallyFibrantRepresentedKan
 public import HigherToposTheory.Chapter1.TrivialModelStructure
 public import HigherToposTheory.Chapter3.EnrichedModel.BifibrantFullSubcategories
 import HigherToposTheory.Chapter3.EnrichedModel.TrivialExcellentModelCategory
+import Mathlib.AlgebraicTopology.ModelCategory.BrownLemma
 import Mathlib.CategoryTheory.Presentable.Adjunction
 
 /-!
@@ -899,60 +900,16 @@ private theorem weakEquivalence_eHomWhiskerRight_of_cofibrant
     have hTriv := (hPull j (terminal.from b) P hjC hFib).2 (Or.inl hjW)
     exact ((mem_trivialFibrations_iff P.π).1 hTriv).2
   let d := factorizationData (cofibrations A) (trivialFibrations A) (coprod.desc f (𝟙 X'))
-  have hi : Cofibration d.i := (cofibration_iff _).2 d.hi
-  obtain ⟨hpF, hpW⟩ := (mem_trivialFibrations_iff d.p).1 d.hp
-  have _ : Fibration d.p := hpF
-  have _ : WeakEquivalence d.p := hpW
-  have hInl : Cofibration (coprod.inl : X ⟶ X ⨿ X') := by
-    rw [cofibration_iff, ← trivialFibrations_llp]
-    intro U W p hp
-    obtain ⟨hp1, hp2⟩ := (mem_trivialFibrations_iff p).1 hp
-    have _ : Fibration p := hp1
-    have _ : WeakEquivalence p := hp2
-    constructor
-    intro u v sq
-    let sq' : CommSq (initial.to U) (initial.to X') p (coprod.inr ≫ v) :=
-      ⟨initialIsInitial.hom_ext _ _⟩
-    exact ⟨⟨{ l := coprod.desc u sq'.lift
-              fac_left := coprod.inl_desc _ _
-              fac_right := coprod.hom_ext
-                (by rw [coprod.inl_desc_assoc, sq.w])
-                (by rw [coprod.inr_desc_assoc, sq'.fac_right]) }⟩⟩
-  have hInr : Cofibration (coprod.inr : X' ⟶ X ⨿ X') := by
-    rw [cofibration_iff, ← trivialFibrations_llp]
-    intro U W p hp
-    obtain ⟨hp1, hp2⟩ := (mem_trivialFibrations_iff p).1 hp
-    have _ : Fibration p := hp1
-    have _ : WeakEquivalence p := hp2
-    constructor
-    intro u v sq
-    let sq' : CommSq (initial.to U) (initial.to X) p (coprod.inl ≫ v) :=
-      ⟨initialIsInitial.hom_ext _ _⟩
-    exact ⟨⟨{ l := coprod.desc sq'.lift u
-              fac_left := coprod.inr_desc _ _
-              fac_right := coprod.hom_ext
-                (by rw [coprod.inl_desc_assoc, sq'.fac_right])
-                (by rw [coprod.inr_desc_assoc, sq.w]) }⟩⟩
-  let i₁ : X ⟶ d.Z := coprod.inl ≫ d.i
-  let i₂ : X' ⟶ d.Z := coprod.inr ≫ d.i
-  have hi₁C : Cofibration i₁ := inferInstance
-  have hi₂C : Cofibration i₂ := inferInstance
-  have hfac₁ : i₁ ≫ d.p = f := by
-    change (coprod.inl ≫ d.i) ≫ d.p = f
-    rw [Category.assoc, d.fac, coprod.inl_desc]
-  have hfac₂ : i₂ ≫ d.p = 𝟙 X' := by
-    change (coprod.inr ≫ d.i) ≫ d.p = 𝟙 X'
-    rw [Category.assoc, d.fac, coprod.inr_desc]
-  have hi₁W : WeakEquivalence i₁ := weakEquivalence_of_postcomp_of_fac hfac₁
-  have hi₂W : WeakEquivalence i₂ := weakEquivalence_of_postcomp_of_fac hfac₂
-  have hw₁ : WeakEquivalence (eHomWhiskerRight V i₁ b) := hTrivCof i₁ hi₁C hi₁W
-  have hw₂ : WeakEquivalence (eHomWhiskerRight V i₂ b) := hTrivCof i₂ hi₂C hi₂W
-  have hComp₂ : eHomWhiskerRight V d.p b ≫ eHomWhiskerRight V i₂ b = 𝟙 (X' ⟶[V] b) := by
-    rw [← eHomWhiskerRight_comp, hfac₂, eHomWhiskerRight_id]
-  have hwP : WeakEquivalence (eHomWhiskerRight V d.p b) :=
+  let F := CofibrantBrownFactorization.mk' f d
+  have hFi : Cofibration F.i := (cofibration_iff _).2 F.hi
+  have hw₁ : WeakEquivalence (eHomWhiskerRight V F.i b) := hTrivCof F.i hFi inferInstance
+  have hw₂ : WeakEquivalence (eHomWhiskerRight V F.s b) := hTrivCof F.s inferInstance inferInstance
+  have hComp₂ : eHomWhiskerRight V F.p b ≫ eHomWhiskerRight V F.s b = 𝟙 (X' ⟶[V] b) := by
+    rw [← eHomWhiskerRight_comp, F.s_p, eHomWhiskerRight_id]
+  have hwP : WeakEquivalence (eHomWhiskerRight V F.p b) :=
     weakEquivalence_of_postcomp_of_fac hComp₂
-  have hComp₁ : eHomWhiskerRight V d.p b ≫ eHomWhiskerRight V i₁ b = eHomWhiskerRight V f b := by
-    rw [← eHomWhiskerRight_comp, hfac₁]
+  have hComp₁ : eHomWhiskerRight V F.p b ≫ eHomWhiskerRight V F.i b = eHomWhiskerRight V f b := by
+    rw [← eHomWhiskerRight_comp, F.fac]
   rw [← hComp₁]
   infer_instance
 
