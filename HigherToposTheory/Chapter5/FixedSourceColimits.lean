@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter4.FatUndercategoryFibres
 import HigherToposTheory.Chapter4.InitialObjectDuality
 import HigherToposTheory.Chapter4.FatUndercategoryEquivalence
 import HigherToposTheory.Chapter4.InfinityColimitComparison
+import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
 # Colimits in functor categories and initial objects of `T ×_Y Y^{x/}`
@@ -202,18 +203,7 @@ private theorem fatUndercategoryCommaEquiv_projection (θ : K ⊗ W ⟶ D) {L : 
 private theorem exists_homMk_eq {X : SSet.{u}} [X.Quasicategory] {x y : X _⦋0⦌}
     (f : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) :
     ∃ g : SSet.Edge x y, HomotopyCategory.homMk g = f := by
-  suffices h : ∀ {a b : X.HomotopyCategory} (m : a ⟶ b),
-      ∃ g : SSet.Edge (HomotopyCategory.objEquiv a) (HomotopyCategory.objEquiv b),
-        HomotopyCategory.homMk g = m from h f
-  intro a b m
-  induction m using SSet.HomotopyCategory.hom_rec with
-  | homMk g => exact ⟨g, rfl⟩
-  | comp m₁ m₂ hm₁ hm₂ =>
-    obtain ⟨g₁, rfl⟩ := hm₁
-    obtain ⟨g₂, rfl⟩ := hm₂
-    obtain ⟨⟨g, hg⟩⟩ := Truncated.Quasicategory₂.fill21 g₁.toTruncated g₂.toTruncated
-    exact ⟨Edge.ofTruncated g,
-      (HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.ofTruncated hg)).symm⟩
+  exact LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom f
 
 /-- An initial vertex of the undercategory `C^{d/}` over the vertex `y` of `C` gives a colimit
 diagram of `d` with cone point exactly `y`. -/
