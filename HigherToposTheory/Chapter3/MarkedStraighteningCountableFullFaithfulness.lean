@@ -66,45 +66,8 @@ private theorem originalDerivedCounit_isIso_of_sharpEnd {S : SSet.{u}}
     letI := M.slice; letI := M.projective; IsIso M.adjunction.derivedAdjunction.counit := by
   let := M.slice
   let := M.projective
-  let q := M.adjunction
-  let E := markedAdj (S := S)
-  let Q := (weakEquivalences (Diagram S)).Q
-  have atBifibrant (F : Diagram S) [IsCofibrant F] [IsFibrant F] :
-      IsIso (q.derivedAdjunction.counit.app (Q.obj F)) := by
-    let X := (markedUn (S := S)).obj F
-    let := M.slice_allCofibrant X
-    have hWeak : WeakEquivalence (E.counit.app F) :=
-      (originalSharpEnd_equivalences_iff_counit q M.slice_cofibrations M.slice_weak
-        M.projective_cofibrations M.projective_weak M.projective_fibrations M.slice_allCofibrant F).1
-        (fun G _ _ ↦ hSharp F G)
-    have hTranspose : E.homEquiv X F (E.counit.app F) = 𝟙 X := by
-      rw [Adjunction.homEquiv_unit, E.right_triangle_components]
-    have h := q.derived_homEquiv (E.counit.app F)
-    change (q.derivedAdjunction.homEquiv _ _)
-        (q.leftComparison.app X ≫ Q.map (E.counit.app F)) =
-      (weakEquivalences (MarkedSSetOver S)).Q.map (E.homEquiv X F (E.counit.app F)) ≫
-        q.rightComparison.app F at h
-    rw [hTranspose, CategoryTheory.Functor.map_id, Category.id_comp] at h
-    have hCounit := congrArg (q.derivedAdjunction.homEquiv _ _).symm h
-    rw [Equiv.symm_apply_apply, Adjunction.homEquiv_counit] at hCounit
-    change _ = q.leftDerived.map (q.rightComparison.app F) ≫
-      q.derivedAdjunction.counit.app (Q.obj F) at hCounit
-    have : IsIso (Q.map (E.counit.app F)) := Localization.inverts Q _ _ (mem_weakEquivalences _)
-    exact (isIso_comp_left_iff (q.leftDerived.map (q.rightComparison.app F)) _).1
-      (by rw [← hCounit]; infer_instance)
-  have atObject (Y : (weakEquivalences (Diagram S)).Localization) :
-      IsIso (q.derivedAdjunction.counit.app Y) := by
-    let F := Q.objPreimage Y
-    let G := FibrantObject.HoCat.resolutionObj F
-    let H := CofibrantObject.HoCat.resolutionObj G
-    let i := FibrantObject.HoCat.iResolutionObj F
-    let p := CofibrantObject.HoCat.pResolutionObj G
-    let : IsFibrant H := isFibrant_of_fibration p
-    have : IsIso (Q.map i) := Localization.inverts Q _ i (mem_weakEquivalences i)
-    have : IsIso (Q.map p) := Localization.inverts Q _ p (mem_weakEquivalences p)
-    let e := asIso (Q.map p) ≪≫ (asIso (Q.map i)).symm ≪≫ Q.objObjPreimageIso Y
-    exact (NatTrans.isIso_app_iff_of_iso _ e).1 (atBifibrant H)
-  exact NatIso.isIso_of_isIso_app _
+  exact markedOriginalDerivedCounit_isIso_of_sharpEnd M
+    (fun F G _ _ _ _ ↦ hSharp F G)
 
 private theorem originalRightFullyFaithful_of_skeletalCriteria {S : SSet.{u}}
     (M : MarkedOriginalSharpModels S)
