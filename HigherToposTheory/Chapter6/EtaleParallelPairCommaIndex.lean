@@ -130,50 +130,46 @@ theorem cut_ne_const {n : ℕ} (j : Fin n) (e : Fin 2) :
 /-- A monotone map to `[1]` is either constant or a cut. -/
 theorem eq_const_or_cut {n : ℕ} (c : ⦋n⦌ ⟶ ⦋1⦌) :
     (∃ e, c = SimplexCategory.const ⦋n⦌ ⦋1⦌ e) ∨ ∃ j, c = cut j := by
-  classical
-  let zeros : Finset (Fin (n + 1)) := Finset.univ.filter fun i => c.toOrderHom i = 0
-  by_cases h : zeros.Nonempty
-  · let i := zeros.max' h
-    have memZeros (k : Fin (n + 1)) : k ∈ zeros ↔ c.toOrderHom k = 0 := by
-      simp [zeros]
-    have hi : c.toOrderHom i = 0 := (memZeros i).1 (zeros.max'_mem h)
-    have isZero (k : Fin (n + 1)) : c.toOrderHom k = 0 ↔ k ≤ i := by
-      constructor
-      · intro hk
-        exact Finset.le_max' _ _ ((memZeros k).2 hk)
-      · intro hk
-        have hle := c.toOrderHom.monotone hk
-        rw [hi] at hle
-        exact le_antisymm hle (Fin.zero_le _)
-    by_cases hlast : i.val < n
-    · right
-      refine ⟨⟨i, hlast⟩, ?_⟩
-      apply SimplexCategory.Hom.ext
-      apply OrderHom.ext
-      funext k
-      rw [cut_apply]
-      by_cases hk : k.val ≤ i.val
-      · rw [ite_eq_left hk]
-        exact (isZero k).2 hk
-      · rw [ite_eq_right hk]
-        have hne : c.toOrderHom k ≠ 0 := fun e => hk ((isZero k).1 e)
-        exact Fin.eq_one_of_ne_zero _ hne
-    · left
-      refine ⟨0, ?_⟩
-      apply SimplexCategory.Hom.ext
-      apply OrderHom.ext
-      funext k
-      have hklt : k.val < n + 1 := k.isLt
-      exact (isZero k).2 (show k.val ≤ i.val by omega)
+  let A : AugmentedSimplexCategory := .of ⦋0⦌
+  let f : (.of ⦋n⦌ : AugmentedSimplexCategory) ⟶ .of ⦋1⦌ := WithInitial.incl.map c
+  let k : Fin (n + 2) := augmentedOrdinalCut (a := A) (b := A) f
+  have hk (i : Fin (n + 1)) : (c.toOrderHom i).val < 1 ↔ i.val < k.val :=
+    augmentedOrdinalCut_spec (a := A) (b := A) f i
+  have hVal (i : Fin (n + 1)) : c.toOrderHom i = if i.val < k.val then 0 else 1 := by
+    by_cases hi : i.val < k.val
+    · rw [if_pos hi]
+      apply Fin.ext
+      have h := (hk i).2 hi
+      change (c.toOrderHom i).val = 0
+      omega
+    · rw [if_neg hi]
+      exact Fin.eq_one_of_ne_zero _ (fun h ↦ hi ((hk i).1 (by simp [h])))
+  by_cases h₀ : k.val = 0
   · left
     refine ⟨1, ?_⟩
     apply SimplexCategory.Hom.ext
     apply OrderHom.ext
-    funext k
-    change c.toOrderHom k = 1
-    have hne : c.toOrderHom k ≠ 0 := fun e =>
-      h ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_univ _, e⟩⟩
-    exact Fin.eq_one_of_ne_zero _ hne
+    funext i
+    change c.toOrderHom i = 1
+    exact (hVal i).trans (if_neg (by omega))
+  by_cases h₁ : k.val = n + 1
+  · left
+    refine ⟨0, ?_⟩
+    apply SimplexCategory.Hom.ext
+    apply OrderHom.ext
+    funext i
+    change c.toOrderHom i = 0
+    exact (hVal i).trans (if_pos (h₁.symm ▸ i.isLt))
+  · right
+    let j : Fin n := ⟨k.val - 1, by have := k.isLt; omega⟩
+    refine ⟨j, ?_⟩
+    apply SimplexCategory.Hom.ext
+    apply OrderHom.ext
+    funext i
+    have hcut : i.val < k.val ↔ i.val ≤ j.val := by
+      change i.val < k.val ↔ i.val ≤ k.val - 1
+      omega
+    rw [hVal, cut_apply, hcut]
 
 /-- The last-zero index of a cut is unique. -/
 theorem cut_injective {n : ℕ} : Function.Injective (cut (n := n)) := by
