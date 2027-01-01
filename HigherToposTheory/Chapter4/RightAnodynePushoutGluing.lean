@@ -61,71 +61,6 @@ noncomputable section
 
 /-! ### Pointwise monomorphism criterion for pushout comparison maps -/
 
-private def monoPushoutType {X X' : Type u} (u : X ⟶ X') (X'' : Type u) : Type u :=
-  {x' : X' // x' ∉ Set.range u} ⊕ X''
-
-private def monoPushoutInl {X X' X'' : Type u} (u : X ⟶ X') (a : X ⟶ X'') :
-    X' ⟶ monoPushoutType u X'' :=
-  open Classical in
-  TypeCat.ofHom fun x' ↦
-    if h : x' ∈ Set.range u then Sum.inr (a h.choose) else Sum.inl ⟨x', h⟩
-
-private def monoPushoutInr {X X' : Type u} (u : X ⟶ X') (X'' : Type u) :
-    X'' ⟶ monoPushoutType u X'' :=
-  TypeCat.ofHom Sum.inr
-
-private lemma monoPushoutInl_apply_of_mem {X X' X'' : Type u} (u : X ⟶ X') (a : X ⟶ X'')
-    {x' : X'} (h : x' ∈ Set.range u) :
-    monoPushoutInl u a x' = Sum.inr (a h.choose) := by
-  classical
-  simp only [monoPushoutInl, TypeCat.ofHom_apply, h, ↓reduceDIte]
-  rfl
-
-private lemma monoPushoutInl_apply_of_not_mem {X X' X'' : Type u} (u : X ⟶ X') (a : X ⟶ X'')
-    {x' : X'} (h : x' ∉ Set.range u) :
-    monoPushoutInl u a x' = Sum.inl ⟨x', h⟩ := by
-  classical
-  simp only [monoPushoutInl, TypeCat.ofHom_apply, h, ↓reduceDIte]
-  rfl
-
-private theorem isPushout_monoPushoutType {X X' X'' : Type u}
-    (u : X ⟶ X') (a : X ⟶ X'') (hu : Function.Injective u) :
-    IsPushout u a (monoPushoutInl u a) (monoPushoutInr u X'') := by
-  have hw : u ≫ monoPushoutInl u a = a ≫ monoPushoutInr u X'' := by
-    ext x
-    have hx : u x ∈ Set.range u := ⟨x, rfl⟩
-    change monoPushoutInl u a (u x) = Sum.inr (a x)
-    rw [monoPushoutInl_apply_of_mem u a hx]
-    exact congrArg (fun t ↦ Sum.inr (a t)) (hu hx.choose_spec)
-  refine ⟨⟨hw⟩, ⟨PushoutCocone.IsColimit.mk _ (fun s ↦ TypeCat.ofHom fun q ↦
-      match q with
-      | Sum.inl y => s.inl y.1
-      | Sum.inr x'' => s.inr x'')
-    (fun s ↦ by
-      ext x'
-      by_cases h : x' ∈ Set.range u
-      · change (match monoPushoutInl u a x' with
-          | Sum.inl y => s.inl y.1
-          | Sum.inr y => s.inr y) = s.inl x'
-        rw [monoPushoutInl_apply_of_mem u a h]
-        have hcond := ConcreteCategory.congr_hom s.condition h.choose
-        exact hcond.symm.trans (congrArg s.inl h.choose_spec)
-      · change (match monoPushoutInl u a x' with
-          | Sum.inl y => s.inl y.1
-          | Sum.inr y => s.inr y) = s.inl x'
-        rw [monoPushoutInl_apply_of_not_mem u a h])
-    (fun s ↦ by ext x''; rfl)
-    (fun s m hm1 hm2 ↦ by
-      ext q
-      rcases q with ⟨x', hx'⟩ | x''
-      · have h1 := ConcreteCategory.congr_hom hm1 x'
-        have hlx : monoPushoutInl u a x' = Sum.inl ⟨x', hx'⟩ :=
-          monoPushoutInl_apply_of_not_mem u a hx'
-        change m (Sum.inl ⟨x', hx'⟩) = s.inl x'
-        rw [← hlx]
-        exact h1
-      · exact ConcreteCategory.congr_hom hm2 x'')⟩⟩
-
 private theorem mono_of_isPushout_of_isPullback_type
     {A A' A'' PA B B' B'' PB : Type u}
     {u : A ⟶ A'} {a : A ⟶ A''} {lA : A' ⟶ PA} {rA : A'' ⟶ PA} (hA : IsPushout u a lA rA)
@@ -135,81 +70,34 @@ private theorem mono_of_isPushout_of_isPullback_type
     (hpb : IsPullback u f f' v) (ha : a ≫ f'' = f ≫ b)
     (hl : lA ≫ φ = f' ≫ lB) (hr : rA ≫ φ = f'' ≫ rB) :
     Mono φ := by
-  have hu_inj : Function.Injective u := (mono_iff_injective u).1 inferInstance
-  have hv_inj : Function.Injective v := (mono_iff_injective v).1 inferInstance
-  have hf'_inj : Function.Injective f' := (mono_iff_injective f').1 inferInstance
-  have hf''_inj : Function.Injective f'' := (mono_iff_injective f'').1 inferInstance
-  have hQA := isPushout_monoPushoutType u a hu_inj
-  have hQB := isPushout_monoPushoutType v b hv_inj
-  let eA : PA ≅ monoPushoutType u A'' := hA.isColimit.coconePointUniqueUpToIso hQA.isColimit
-  let eB : PB ≅ monoPushoutType v B'' := hB.isColimit.coconePointUniqueUpToIso hQB.isColimit
-  have heA_l : lA ≫ eA.hom = monoPushoutInl u a :=
-    hA.isColimit.comp_coconePointUniqueUpToIso_hom hQA.isColimit WalkingSpan.left
-  have heA_r : rA ≫ eA.hom = monoPushoutInr u A'' :=
-    hA.isColimit.comp_coconePointUniqueUpToIso_hom hQA.isColimit WalkingSpan.right
-  have heB_l : lB ≫ eB.hom = monoPushoutInl v b :=
-    hB.isColimit.comp_coconePointUniqueUpToIso_hom hQB.isColimit WalkingSpan.left
-  have heB_r : rB ≫ eB.hom = monoPushoutInr v B'' :=
-    hB.isColimit.comp_coconePointUniqueUpToIso_hom hQB.isColimit WalkingSpan.right
-  have hf'_not_mem : ∀ {x' : A'}, x' ∉ Set.range u → f' x' ∉ Set.range v := by
-    intro x' hx' ⟨y, hy⟩
-    let c : PullbackCone f' v :=
-      PullbackCone.mk (TypeCat.ofHom fun (_ : PUnit.{u + 1}) ↦ x')
-        (TypeCat.ofHom fun (_ : PUnit.{u + 1}) ↦ y) (by ext _; exact hy.symm)
-    let liftMap : PUnit.{u + 1} ⟶ A := hpb.isLimit.lift c
-    have hfst := ConcreteCategory.congr_hom (hpb.isLimit.fac c WalkingCospan.left) PUnit.unit
-    exact hx' ⟨liftMap PUnit.unit, hfst⟩
-  let ψ : monoPushoutType u A'' ⟶ monoPushoutType v B'' :=
-    TypeCat.ofHom fun q ↦
-      match q with
-      | Sum.inl y => Sum.inl ⟨f' y.1, hf'_not_mem y.2⟩
-      | Sum.inr x'' => Sum.inr (f'' x'')
-  have hψ_inj : Function.Injective ψ := by
-    intro q₁ q₂ hq
-    rcases q₁ with ⟨x₁, hx₁⟩ | x₁ <;> rcases q₂ with ⟨x₂, hx₂⟩ | x₂
-    · have hq' : (Sum.inl ⟨f' x₁, hf'_not_mem hx₁⟩ : monoPushoutType v B'') =
-          Sum.inl ⟨f' x₂, hf'_not_mem hx₂⟩ := hq
-      have h1 : f' x₁ = f' x₂ := congrArg Subtype.val (Sum.inl.inj hq')
-      exact congrArg Sum.inl (Subtype.ext (hf'_inj h1))
-    · have hq' : (Sum.inl ⟨f' x₁, hf'_not_mem hx₁⟩ : monoPushoutType v B'') =
-          Sum.inr (f'' x₂) := hq
-      exact nomatch hq'
-    · have hq' : (Sum.inr (f'' x₁) : monoPushoutType v B'') =
-          Sum.inl ⟨f' x₂, hf'_not_mem hx₂⟩ := hq
-      exact nomatch hq'
-    · have hq' : (Sum.inr (f'' x₁) : monoPushoutType v B'') = Sum.inr (f'' x₂) := hq
-      exact congrArg Sum.inr (hf''_inj (Sum.inr.inj hq'))
-  have hψ_mono : Mono ψ := (mono_iff_injective ψ).2 hψ_inj
-  have hψ_l : monoPushoutInl u a ≫ ψ = f' ≫ monoPushoutInl v b := by
-    ext x'
-    by_cases h : x' ∈ Set.range u
-    · obtain ⟨x, rfl⟩ := h
-      have hx : u x ∈ Set.range u := ⟨x, rfl⟩
-      have hvx : f' (u x) ∈ Set.range v :=
-        ⟨f x, (ConcreteCategory.congr_hom hpb.w x).symm⟩
-      change ψ (monoPushoutInl u a (u x)) = monoPushoutInl v b (f' (u x))
-      rw [monoPushoutInl_apply_of_mem u a hx, monoPushoutInl_apply_of_mem v b hvx]
-      change Sum.inr (f'' (a hx.choose)) = Sum.inr (b hvx.choose)
-      congr 1
-      have h1 : hx.choose = x := hu_inj hx.choose_spec
-      have h2 : hvx.choose = f x :=
-        hv_inj (hvx.choose_spec.trans (ConcreteCategory.congr_hom hpb.w x))
-      rw [h1, h2]
-      exact ConcreteCategory.congr_hom ha x
-    · have hvx : f' x' ∉ Set.range v := hf'_not_mem h
-      change ψ (monoPushoutInl u a x') = monoPushoutInl v b (f' x')
-      rw [monoPushoutInl_apply_of_not_mem u a h, monoPushoutInl_apply_of_not_mem v b hvx]
-      rfl
-  have hψ_r : monoPushoutInr u A'' ≫ ψ = f'' ≫ monoPushoutInr v B'' := by
-    ext x''; rfl
-  have hconj : φ ≫ eB.hom = eA.hom ≫ ψ := by
-    apply hA.hom_ext
-    · rw [← Category.assoc, hl, Category.assoc, heB_l, ← Category.assoc, heA_l, hψ_l]
-    · rw [← Category.assoc, hr, Category.assoc, heB_r, ← Category.assoc, heA_r, hψ_r]
-  have hφ_eq : φ = eA.hom ≫ ψ ≫ eB.inv := by
-    rw [← Category.assoc, ← hconj, Category.assoc, eB.hom_inv_id, Category.comp_id]
-  rw [hφ_eq]
-  exact mono_comp _ _
+  -- Paste the left square with the target pushout, then cancel the mono f''.
+  have h := hpb.paste_vert (Types.isPullback_of_isPushout hB
+    ((mono_iff_injective v).1 inferInstance))
+  have outer : IsPullback a u (f'' ≫ rB) (f' ≫ lB) := by
+    rw [Types.isPullback_iff]
+    refine ⟨by rw [← Category.assoc, ha, ← h.w], ?_, ?_⟩
+    · exact fun _ _ hc ↦ (mono_iff_injective u).1 inferInstance hc.2
+    · intro x y e
+      obtain ⟨z, hzy, hzx⟩ := Types.exists_of_isPullback h y (f'' x) e.symm
+      exact ⟨z, (mono_iff_injective f'').1 inferInstance
+        ((ConcreteCategory.congr_hom ha z).trans hzx), hzy⟩
+  have : Mono rB := Types.pushoutCocone_inr_mono_of_isColimit hB.isColimit
+  refine Types.mono_of_isPushout_of_isPullback hA.flip outer hr hl ?_
+  intro x y hx _ eq
+  -- Outside the attaching locus, lB cannot identify f' x with a distinct point.
+  have hnot : f' x ∉ Set.range v := by
+    rintro ⟨z, hz⟩
+    obtain ⟨w, hw, _⟩ := Types.exists_of_isPullback hpb x z hz.symm
+    exact hx ⟨w, hw⟩
+  let d := hB.desc (Types.Pushout.inl v b) (Types.Pushout.inr v b) (Types.Pushout.condition v b)
+  have he := congrArg (fun z ↦ d z) eq
+  change (lB ≫ d) (f' x) = (lB ≫ d) (f' y) at he
+  rw [show lB ≫ d = Types.Pushout.inl v b from hB.inl_desc _ _ _] at he
+  have rel := (Types.Pushout.quot_mk_eq_iff v b (Sum.inl (f' x)) (Sum.inl (f' y))).1 he
+  rw [Types.Pushout.inl_rel'_inl_iff] at rel
+  rcases rel with heq | ⟨z, _, _, hz, _⟩
+  · exact (mono_iff_injective f').1 inferInstance heq
+  · exact (hnot ⟨z, hz.symm⟩).elim
 
 /-- **Pullback-square monomorphism criterion for pushouts of simplicial sets.**
 Given pushouts `P_A = A' ⨿_A A''` and `P_B = B' ⨿_B B''` in `SSet.{u}` with monomorphisms
