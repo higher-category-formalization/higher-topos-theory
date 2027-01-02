@@ -21,6 +21,8 @@ example : List Lean.Name := [
   ``cyclicReductionVertexFiberIso,
   ``cyclicClassifyingNerveOneIso,
   ``cyclicClassifyingNerveZeroIso,
+  ``hasSimplicialHomotopyInverse_pre_of_surjective_of_kerEquiv,
+  ``simplicialGeometricWeakEquivalences_pre_of_surjective_of_kerDiagonal,
   ``simplicialGeometricWeakEquivalences_pre_cyclicReductionMap,
   ``simplicialGeometricWeakEquivalences_constantDiagramMap_cyclicPrimePower,
   ``simplicialGeometricWeakEquivalences_constantDiagramMap_cyclicPrimePower_of_one

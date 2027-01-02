@@ -17,7 +17,7 @@ left fibration whose literal strict vertex fiber over every vertex of
 
 Specializing to the standard surjective cyclic prime-power reductions
 `ZMod (p ^ (r + 1)) → ZMod (p ^ r)`, the kernel is cyclic of order `p`.
-Applying `simplicialGeometricWeakEquivalences_pre_of_isLeftFibration_of_fiberDiagonal`
+Applying `hasSimplicialHomotopyInverse_pre_of_surjective_of_kerEquiv`
 inductively reduces the constant-diagram geometric weak equivalence for
 `nerve (SingleObj (Multiplicative (ZMod (p ^ d))))` (all `d : ℕ`) to the
 prime-order case `nerve (SingleObj (Multiplicative (ZMod p)))`.
@@ -371,6 +371,39 @@ private theorem constantDiagramMap_comp_pre {A B X : SSet.{u}} (q : A ⟶ B) :
   rw [uncurry_pre_app, constantDiagramMap, constantDiagramMap, uncurry_curry, uncurry_curry,
     whiskerRight_snd]
 
+/-- A model `K` of the kernel of a group surjection suffices to test the
+fiber diagonal. The resulting map `Map(BH, X) → Map(BG, X)` has a simplicial
+homotopy inverse. -/
+theorem hasSimplicialHomotopyInverse_pre_of_surjective_of_kerEquiv
+    {G H K : Type u} [Group G] [Group H] [Group K]
+    (f : G →* H) (hf : Function.Surjective f) (i : K ≃* f.ker)
+    {X : SSet.{u}} [X.KanComplex]
+    (hK : simplicialGeometricWeakEquivalences (constantDiagramMap (nerve (SingleObj K)) X)) :
+    HasSimplicialHomotopyInverse ((pre (nerveMap (SingleObj.mapHom G H f))).app X) := by
+  apply hasSimplicialHomotopyInverse_pre_of_leftFibrations_of_fiberDiagonal _
+    (leftFibrations_nerveMap_singleObj_mapHom f hf)
+  intro v
+  let e := nerveSingleObjVertexFiberIso f v ≪≫ (nerveSingleObjIsoOfMulEquiv i).symm
+  have hnat : constantDiagramMap (nerve (SingleObj K)) X ≫ (pre e.hom).app X =
+      curry (snd (pullback v (nerveMap (SingleObj.mapHom G H f))) X) :=
+    constantDiagramMap_comp_pre e.hom
+  have : IsIso ((pre e.hom).app X) := by
+    change IsIso ((MonoidalClosed.internalHom.map e.hom.op).app X)
+    infer_instance
+  rw [← hnat]
+  exact (simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _
+    ((pre e.hom).app X)).2 hK
+
+/-- Precomposition by the classifying map of a group surjection is a weak
+equivalence if the constant diagonal for its kernel is a weak equivalence. -/
+theorem simplicialGeometricWeakEquivalences_pre_of_surjective_of_kerDiagonal
+    {G H : Type u} [Group G] [Group H] (f : G →* H) (hf : Function.Surjective f)
+    {X : SSet.{u}} [X.KanComplex]
+    (hK : simplicialGeometricWeakEquivalences (constantDiagramMap (nerve (SingleObj f.ker)) X)) :
+    simplicialGeometricWeakEquivalences ((pre (nerveMap (SingleObj.mapHom G H f))).app X) :=
+  simplicialGeometricWeakEquivalences_of_homotopyInverse
+    (hasSimplicialHomotopyInverse_pre_of_surjective_of_kerEquiv f hf (MulEquiv.refl _) hK)
+
 /-- Under the prime-order constant diagonal weak equivalence hypothesis for a
 Kan complex `X`, every standard cyclic prime-power reduction induces a
 geometric weak equivalence on internal mapping spaces into `X`. -/
@@ -380,19 +413,9 @@ theorem simplicialGeometricWeakEquivalences_pre_cyclicReductionMap
       (constantDiagramMap (nerve (SingleObj (Multiplicative (ZMod p)))) X))
     (r : ℕ) :
     simplicialGeometricWeakEquivalences ((pre (cyclicReductionMap p r)).app X) := by
-  apply simplicialGeometricWeakEquivalences_pre_of_isLeftFibration_of_fiberDiagonal
-    (cyclicReductionMap p r) (isLeftFibration_cyclicReductionMap p r)
-  intro v
-  let e := cyclicReductionVertexFiberIso p r v
-  have hnat : constantDiagramMap (nerve (SingleObj (Multiplicative (ZMod p)))) X ≫
-      (pre e.hom).app X = curry (snd (pullback v (cyclicReductionMap p r)) X) :=
-    constantDiagramMap_comp_pre e.hom
-  rw [← hnat]
-  have : IsIso ((pre e.hom).app X) := by
-    refine ⟨(pre e.inv).app X, ?_, ?_⟩
-    · rw [← NatTrans.comp_app, ← pre_map, Iso.inv_hom_id, pre_id]; rfl
-    · rw [← NatTrans.comp_app, ← pre_map, Iso.hom_inv_id, pre_id]; rfl
-  exact (simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _ ((pre e.hom).app X)).2 h1
+  exact simplicialGeometricWeakEquivalences_of_homotopyInverse
+    (hasSimplicialHomotopyInverse_pre_of_surjective_of_kerEquiv (cyclicReductionHom p r)
+      (cyclicReductionHom_surjective p r) (cyclicReductionKernelMulEquiv p r) h1)
 
 /-- Conditional cyclic prime-power induction: for a prime `p` and a Kan complex
 `X`, if the constant diagonal `X ⟶ Map(B(Z/pZ), X)` is a geometric weak
