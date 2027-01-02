@@ -3465,24 +3465,6 @@ private theorem joinStdIso_one_zero_δ_castSucc (i : Fin 2) :
   rw [CategoryTheory.Functor.map_id, hi] at hn
   exact hn
 
-private theorem joinStdIso_one_zero_inl :
-    LeanFormalizations.Quasicategories.simplicialJoinInl (Δ[1] : SSet.{u + 1}) Δ[0] ≫
-        (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 1 0).hom =
-      stdSimplex.δ (2 : Fin 3) := by
-  rw [LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl]
-  exact congrArg stdSimplex.map
-    (by decide : AugmentedSimplexCategory.inl' ⦋1⦌ ⦋0⦌ = SimplexCategory.δ (2 : Fin 3))
-
-private theorem joinStdIso_one_zero_inr :
-    LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[1] : SSet.{u + 1}) Δ[0] ≫
-        (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 1 0).hom =
-      stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) := by
-  rw [LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr,
-    CosimplicialObject.δ, CosimplicialObject.δ, ← stdSimplex.map_comp]
-  exact congrArg stdSimplex.map
-    (by decide : AugmentedSimplexCategory.inr' ⦋1⦌ ⦋0⦌ =
-      SimplexCategory.δ (0 : Fin 2) ≫ SimplexCategory.δ (0 : Fin 3))
-
 private theorem sharedOvercategoryVertex_simplexEquiv_val_aux {C : SSet.{u + 1}}
     {c d : C _⦋0⦌} (f : Edge c d) :
     ((LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv
@@ -3492,74 +3474,6 @@ private theorem sharedOvercategoryVertex_simplexEquiv_val_aux {C : SSet.{u + 1}}
   congrArg Subtype.val
     ((LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv
       (SSet.const d : (Δ[0] : SSet.{u + 1}) ⟶ C) ⦋0⦌).apply_symm_apply _)
-
-/-- Every 2-simplex `σ : h.CompStruct g f` in `C` lifts to an edge in `C_{/d}` from
-`overcategoryVertex f` to `overcategoryVertex g` whose image under the slice projection is `h`. -/
-private theorem exists_overcategoryEdge_of_compStruct {C : SSet.{u + 1}}
-    {a b d : C _⦋0⦌} {f : Edge a d} {g : Edge b d} {h : Edge a b}
-    (σ : h.CompStruct g f) :
-    ∃ e : Edge (overcategoryVertex f) (overcategoryVertex g),
-      (e.map (simplicialOvercategoryProjection
-        (SSet.const d : (Δ[0] : SSet.{u + 1}) ⟶ C))).edge = h.edge := by
-  let p : (Δ[0] : SSet.{u + 1}) ⟶ C := SSet.const d
-  let Φ : LeanFormalizations.Quasicategories.simplicialJoin (Δ[1] : SSet.{u + 1}) Δ[0] ⟶ C :=
-    (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 1 0).hom ≫
-      SSet.yonedaEquiv.symm σ.simplex
-  have hΦ_inr : LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[1] : SSet.{u + 1}) Δ[0] ≫
-      Φ = p := by
-    dsimp only [Φ, p]
-    rw [← Category.assoc, joinStdIso_one_zero_inr, Category.assoc]
-    have hd0 : stdSimplex.δ (0 : Fin 3) ≫ SSet.yonedaEquiv.symm σ.simplex =
-        SSet.yonedaEquiv.symm g.edge := by
-      apply SSet.yonedaEquiv.injective
-      rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, σ.d₀]
-    rw [hd0, g.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
-  let eSharedSimplex : (LeanFormalizations.Quasicategories.leftJoinExtensions p) _⦋1⦌ :=
-    (LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv p ⦋1⦌).symm ⟨Φ, hΦ_inr⟩
-  have hFace (i : Fin 2) (k : Edge (if i = 0 then b else a) d)
-      (hk : stdSimplex.δ i.castSucc ≫ SSet.yonedaEquiv.symm σ.simplex =
-        SSet.yonedaEquiv.symm k.edge) :
-      (LeanFormalizations.Quasicategories.leftJoinExtensions p).δ i eSharedSimplex =
-        sharedOvercategoryVertex k := by
-    apply (LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv p ⦋0⦌).injective
-    apply Subtype.ext
-    rw [sharedOvercategoryVertex_simplexEquiv_val_aux]
-    change LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-        (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫
-      ((LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv p ⦋1⦌)
-        eSharedSimplex).val = _
-    rw [Equiv.apply_symm_apply]
-    dsimp only [Φ]
-    rw [← Category.assoc, joinStdIso_one_zero_δ_castSucc, Category.assoc, hk]
-  have hd1 : stdSimplex.δ (1 : Fin 3) ≫ SSet.yonedaEquiv.symm σ.simplex =
-      SSet.yonedaEquiv.symm f.edge := by
-    apply SSet.yonedaEquiv.injective
-    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, σ.d₁]
-  have hd0 : stdSimplex.δ (0 : Fin 3) ≫ SSet.yonedaEquiv.symm σ.simplex =
-      SSet.yonedaEquiv.symm g.edge := by
-    apply SSet.yonedaEquiv.injective
-    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, σ.d₀]
-  let eShared : Edge (sharedOvercategoryVertex f) (sharedOvercategoryVertex g) :=
-    Edge.mk eSharedSimplex (hFace 1 f hd1) (hFace 0 g hd0)
-  let e : Edge (overcategoryVertex f) (overcategoryVertex g) :=
-    eShared.map (simplicialOvercategoryIsoShared p).inv
-  refine ⟨e, ?_⟩
-  have hProjComp : (simplicialOvercategoryIsoShared p).inv ≫ simplicialOvercategoryProjection p =
-      LeanFormalizations.Quasicategories.leftJoinExtensionsProjection p := by
-    rw [← simplicialOvercategoryIsoShared_projection p, ← Category.assoc, Iso.inv_hom_id,
-      Category.id_comp]
-  rw [Edge.map_edge]
-  change ((simplicialOvercategoryIsoShared p).inv ≫ simplicialOvercategoryProjection p).app (op ⦋1⦌)
-    eSharedSimplex = h.edge
-  rw [hProjComp]
-  change SSet.yonedaEquiv (LeanFormalizations.Quasicategories.simplicialJoinInl
-      (Δ[1] : SSet.{u + 1}) Δ[0] ≫
-    ((LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv p ⦋1⦌)
-      eSharedSimplex).val) = h.edge
-  rw [Equiv.apply_symm_apply]
-  dsimp only [Φ]
-  rw [← Category.assoc, joinStdIso_one_zero_inl, stdSimplex.yonedaEquiv_δ_comp,
-    Equiv.apply_symm_apply, σ.d₂]
 
 /-- Every edge `e : overcategoryVertex f ⟶ overcategoryVertex g` in `C_{/d}` yields a 2-simplex
 `h.CompStruct g f` in `C` whose first edge `h` is the projection of `e`. -/
@@ -3641,45 +3555,6 @@ private theorem exists_compStruct_of_overcategoryEdge {C : SSet.{u + 1}}
       change C.δ 0 (C.δ 2 σ) = C.δ 1 (C.δ 0 σ) at h02
       rw [h02, hd0, g.src_eq])
   exact ⟨h, ⟨Edge.CompStruct.mk σ rfl hd0 hd1⟩⟩
-
-/-- Every vertex of `C_{/d}` is of the form `overcategoryVertex f` for some edge `f : c ⟶ d`. -/
-private theorem exists_overcategoryVertex_eq_aux {C : SSet.{u + 1}} (d : C _⦋0⦌)
-    (v : (simplicialOvercategory (SSet.const d : (Δ[0] : SSet.{u + 1}) ⟶ C)) _⦋0⦌) :
-    ∃ (c : C _⦋0⦌) (f : Edge c d), overcategoryVertex f = v := by
-  let p : (Δ[0] : SSet.{u + 1}) ⟶ C := SSet.const d
-  let vS := (simplicialOvercategoryIsoShared p).hom.app (op ⦋0⦌) v
-  let Ψ := (LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv p ⦋0⦌) vS
-  let eMap : (Δ[1] : SSet.{u + 1}) ⟶ C :=
-    (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 0 0).inv ≫ Ψ.val
-  have hTgt : C.δ 0 (SSet.yonedaEquiv eMap) = d := by
-    rw [← stdSimplex.yonedaEquiv_δ_comp]
-    have h0 : stdSimplex.δ (0 : Fin 2) ≫
-        (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 0 0).inv =
-        LeanFormalizations.Quasicategories.simplicialJoinInr (Δ[0] : SSet.{u + 1}) Δ[0] := by
-      apply (cancel_mono
-        (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 0 0).hom).1
-      rw [Category.assoc, Iso.inv_hom_id, Category.comp_id,
-        LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr]
-      exact congrArg stdSimplex.map
-        (by decide : SimplexCategory.δ (0 : Fin 2) = AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌)
-    dsimp only [eMap]
-    rw [← Category.assoc, h0, Ψ.property, SSet.yonedaEquiv_const]
-  let f : Edge (C.δ 1 (SSet.yonedaEquiv eMap)) d := Edge.mk (SSet.yonedaEquiv eMap) rfl hTgt
-  refine ⟨C.δ 1 (SSet.yonedaEquiv eMap), f, ?_⟩
-  have hShared : sharedOvercategoryVertex f = vS := by
-    apply (LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv p ⦋0⦌).injective
-    apply Subtype.ext
-    rw [sharedOvercategoryVertex_simplexEquiv_val_aux]
-    change (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u + 1} 0 0).hom ≫
-      SSet.yonedaEquiv.symm (SSet.yonedaEquiv eMap) = Ψ.val
-    rw [Equiv.symm_apply_apply]
-    dsimp only [eMap]
-    rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-  dsimp only [overcategoryVertex]
-  rw [hShared]
-  change ((simplicialOvercategoryIsoShared p).hom ≫
-    (simplicialOvercategoryIsoShared p).inv).app (op ⦋0⦌) v = v
-  rw [Iso.hom_inv_id]; rfl
 
 private def spacesLabelOfSet {Y : SSet.{u}} (S : Set (π₀ Y)) :
     Y ⟶ (discreteKan (ULift.{u} Bool)).obj :=
@@ -3814,7 +3689,7 @@ private theorem spacesSliceSubterminalOfSet_le_iff (K : spaces.{u} _⦋0⦌)
       rfl
     let σ : (spacesEdge inc).CompStruct e₂ e₁ :=
       Edge.CompStruct.mk σRaw.simplex σRaw.d₂ σRaw.d₀ hσ1
-    obtain ⟨eOver, -⟩ := exists_overcategoryEdge_of_compStruct σ
+    obtain ⟨eOver, -⟩ := HigherToposTheory.exists_edge_overcategoryVertex_of_compStruct σ
     exact ⟨eOver⟩
 
 private theorem spacesSliceSubterminalOfSet_surjective (K : spaces.{u} _⦋0⦌) :
@@ -3825,7 +3700,7 @@ private theorem spacesSliceSubterminalOfSet_surjective (K : spaces.{u} _⦋0⦌)
   intro u
   induction u using Quotient.inductionOn with
   | h v =>
-    obtain ⟨x, f, hfEq⟩ := exists_overcategoryVertex_eq_aux K v.1
+    obtain ⟨x, f, hfEq⟩ := HigherToposTheory.exists_overcategoryVertex_eq (x := K) v.1
     have hfMono : IsMonomorphism f :=
       (isTruncatedMorphism_iff_isTruncatedObject_overcategory (-1) f).2 (hfEq.symm ▸ v.2)
     let X := (spaces.vertexEquiv x).obj
@@ -3867,7 +3742,7 @@ private theorem spacesSliceSubterminalOfSet_surjective (K : spaces.{u} _⦋0⦌)
       rw [σRaw.d₁, hg', hφ]
       rfl
     let σ : gEdge.CompStruct eS f := Edge.CompStruct.mk σRaw.simplex σRaw.d₂ σRaw.d₀ hσ1
-    obtain ⟨eOver, heOver⟩ := exists_overcategoryEdge_of_compStruct σ
+    obtain ⟨eOver, heOver⟩ := HigherToposTheory.exists_edge_overcategoryVertex_of_compStruct σ
     have hIsoProj : IsIso (HomotopyCategory.homMk
         (eOver.map (simplicialOvercategoryProjection
           (SSet.const K : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})))) := by
