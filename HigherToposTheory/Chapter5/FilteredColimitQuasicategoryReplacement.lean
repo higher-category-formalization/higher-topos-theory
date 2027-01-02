@@ -8,6 +8,7 @@ Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 module
 
 public import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
+import HigherToposTheory.Chapter1.TypesPushouts
 import all LeanFormalizations.CategoryTheory.FilteredColimitCellAttachment
 import all LeanFormalizations.CategoryTheory.FilteredColimitTerminalCellReplacement
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
@@ -144,43 +145,17 @@ private theorem isPullback_coproduct_reindex {I J : Type u} (A B : J → SSet.{u
 private theorem isPullback_cancel_mono {P A X Y Z : SSet.{u}}
     {l : P ⟶ A} {t : P ⟶ X} {g : X ⟶ Y} {r : A ⟶ Z} {b : Y ⟶ Z} [Mono g]
     (h : IsPullback l (t ≫ g) r b) : IsPullback l t r (g ≫ b) := by
-  have w : l ≫ r = t ≫ g ≫ b := by simpa only [Category.assoc] using h.w
-  let lift (s : PullbackCone r (g ≫ b)) : s.pt ⟶ P :=
-    h.lift s.fst (s.snd ≫ g) (by simpa only [Category.assoc] using s.condition)
-  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk w lift ?_ ?_ ?_)
-  · intro s
-    exact h.lift_fst _ _ _
-  · intro s
-    apply (cancel_mono g).1
-    rw [Category.assoc]
-    exact h.lift_snd _ _ _
-  · intro s m hm hn
-    apply h.hom_ext
-    · rw [hm]
-      exact (h.lift_fst _ _ _).symm
-    · rw [← Category.assoc, hn]
-      exact (h.lift_snd _ _ _).symm
+  have hm : IsPullback t (𝟙 P) g (t ≫ g) :=
+    IsPullback.of_vert_isIso_mono ⟨by simp⟩
+  simpa only [Category.id_comp] using (hm.paste_vert h.flip).flip
 
 -- Simplices outside the attaching boundary survive as distinct simplices.
 private theorem injectiveOn_pushout_complement {A X B P : Type u}
     {t : A ⟶ X} {l : A ⟶ B} {r : X ⟶ P} {b : B ⟶ P} (h : IsPushout t l r b) :
     Set.InjOn b (Set.range l)ᶜ := by
-  classical
-  let old : X ⟶ Option B := ↾fun _ ↦ none
-  let cells : B ⟶ Option B := ↾fun x ↦ if x ∈ Set.range l then none else some x
-  have w : t ≫ old = l ≫ cells := by
-    ext a
-    simp [old, cells]
-  intro x hx y hy eq
+  intro x hx y _hy eq
   change x ∉ Set.range l at hx
-  change y ∉ Set.range l at hy
-  have e := congrArg (fun z ↦ h.desc old cells w z) eq
-  have e' : cells x = cells y := by
-    simpa only [← comp_apply, h.inr_desc] using e
-  change (if x ∈ Set.range l then none else some x) =
-    (if y ∈ Set.range l then none else some y) at e'
-  rw [ite_eq_right hx, ite_eq_right hy] at e'
-  exact Option.some.inj e'
+  exact eq_of_isPushout_of_notMem_range h.flip hx eq
 
 open SmallObject in
 -- The pushout of the old cells maps injectively into the new attachment. The
