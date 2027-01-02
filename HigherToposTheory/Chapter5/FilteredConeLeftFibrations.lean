@@ -282,29 +282,17 @@ private def strictFamilyFiberToStage (E U : Over T) (v : (Δ[0] : SSet.{u}) ⟶ 
 private theorem strictFamilyFiberToStage_weak (E U : Over T) (v : (Δ[0] : SSet.{u}) ⟶ U.left)
     (hE : leftFibrations E.hom) (hv : IsCofinal v) :
     simplicialGeometricWeakEquivalences (strictFamilyFiberToStage E U v) := by
-  let V := Over.mk (v ≫ U.hom)
-  let i : V ⟶ U := Over.homMk v rfl
-  let e := pullbackSymmetry E.hom V.hom
-  let m := ((Over.pullback E.hom).map i).left
+  have hs : IsPullback (pullback.snd E.hom (v ≫ U.hom))
+      (strictFamilyFiberToStage E U v) v (pullback.fst U.hom E.hom) := by
+    apply IsPullback.of_bot _ (pullback.lift_fst _ _ _).symm
+      (IsPullback.of_hasPullback U.hom E.hom)
+    rw [show strictFamilyFiberToStage E U v ≫ pullback.snd U.hom E.hom =
+      pullback.fst E.hom (v ≫ U.hom) from pullback.lift_snd _ _ _]
+    exact (IsPullback.of_hasPullback E.hom (v ≫ U.hom)).flip
   have hproj := leftFibrations.pullback_fst U.hom E.hom hE
-  have hm := hv.of_isPullback_isSmooth (isPullback_overPullbackMap E.hom i).flip
-    (isSmooth_of_isLeftFibration ((isLeftFibration_iff_leftFibrations _).2 hproj))
-  have he : strictFamilyFiberToStage E U v = e.hom ≫ m := by
-    apply pullback.hom_ext
-    · change pullback.lift _ _ _ ≫ pullback.fst U.hom E.hom = _
-      have h := baseMap_fst E i
-      exact (pullback.lift_fst _ _ _).trans
-        ((Category.assoc _ _ _).trans
-          ((congrArg (e.hom ≫ ·) h).trans
-            ((Category.assoc _ _ _).symm.trans
-              (congrArg (· ≫ v) (pullback.lift_fst _ _ _))))).symm
-    · change pullback.lift _ _ _ ≫ pullback.snd U.hom E.hom = _
-      exact (pullback.lift_snd _ _ _).trans
-        ((Category.assoc _ _ _).trans
-          ((congrArg (e.hom ≫ ·) (baseMap_snd E i)).trans
-            (pullback.lift_snd _ _ _))).symm
-  rw [he]
-  exact simplicialGeometricWeakEquivalences_of_isCofinal ((isCofinal_of_isIso _).comp hm)
+  exact simplicialGeometricWeakEquivalences_of_isCofinal
+    (hv.of_isPullback_isSmooth hs
+      (isSmooth_of_isLeftFibration ((isLeftFibration_iff_leftFibrations _).2 hproj)))
 
 private theorem strictFamilyFiberToStage_naturality {E E' U : Over T} (m : E ⟶ E')
     (v : (Δ[0] : SSet.{u}) ⟶ U.left) :
