@@ -490,25 +490,16 @@ variable [ModelCategory (EnrichedFunctorCategory V C A)]
 private theorem quillen_same_right {B E : Type*} [Category* B] [Category* E]
     [ModelCategory B] [ModelCategory E] {L L' : B ⥤ E} {G : E ⥤ B}
     {adj : L ⊣ G} (adj' : L' ⊣ G) (hq : IsQuillenAdjunction adj) :
-    IsQuillenAdjunction adj' where
-  map_cofibration := by
-    intro X Y i hi
-    rw [← trivialFibrations_llp]
-    intro U W p hp
-    apply (adj'.hasLiftingProperty_iff i p).2
-    apply (adj.hasLiftingProperty_iff i p).1
-    have hm := hq.map_cofibration i hi
-    rw [← trivialFibrations_llp] at hm
-    exact hm p hp
-  map_trivialCofibration := by
-    intro X Y i hi
-    rw [← fibrations_llp]
-    intro U W p hp
-    apply (adj'.hasLiftingProperty_iff i p).2
-    apply (adj.hasLiftingProperty_iff i p).1
-    have hm := hq.map_trivialCofibration i hi
-    rw [← fibrations_llp] at hm
-    exact hm p hp
+    IsQuillenAdjunction adj' := by
+  -- The two left adjoints are canonically isomorphic, as mates of the identity of G.
+  let e : L' ≅ L := (conjugateIsoEquiv adj adj').symm (Iso.refl G)
+  constructor
+  · intro X Y i hi
+    exact ((cofibrations E).arrow_mk_iso_iff
+      (Arrow.isoOfNatIso e (Arrow.mk i))).2 (hq.map_cofibration i hi)
+  · intro X Y i hi
+    exact ((trivialCofibrations E).arrow_mk_iso_iff
+      (Arrow.isoOfNatIso e (Arrow.mk i))).2 (hq.map_trivialCofibration i hi)
 
 private theorem pointwiseTensorHomAdjunction_isQuillen
     (T : EnrichedTensors V A) (M : EnrichedModelTensors V A) (a : A) [IsCofibrant a]
