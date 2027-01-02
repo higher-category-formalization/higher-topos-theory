@@ -416,16 +416,9 @@ theorem groupSectionSpacePostcompose_weak {F H : SingleObj G ⥤ SSet.{0}}
       (relativeNerveMap η) (relativeNerveMap_projection η) (SSet.const (nerveEquiv.symm c))
     change HasSimplicialHomotopyInverse a
     have hn : i.inv ≫ a = η.app c ≫ j.inv := by
-      apply pullback.hom_ext
-      · dsimp only [a, vertexFiberMap]
-        rw [Category.assoc, pullback.lift_fst, Category.assoc]
-        change (isPullback_relativeNerveFiber F c).isoPullback.hom ≫
-            pullback.fst _ _ ≫ relativeNerveMap η =
-          η.app c ≫ (isPullback_relativeNerveFiber H c).isoPullback.hom ≫ pullback.fst _ _
-        rw [(isPullback_relativeNerveFiber F c).isoPullback_hom_fst_assoc,
-          (isPullback_relativeNerveFiber H c).isoPullback_hom_fst]
-        exact (relativeNerveFiberInclusion_naturality η c).symm
-      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+      exact relativeNerveFiberIso_inv_naturality η c a (by
+        dsimp only [a, vertexFiberMap]
+        exact pullback.lift_fst _ _ _)
     have ha : simplicialGeometricWeakEquivalences a := by
       apply simplicialGeometricWeakEquivalences.of_precomp i.inv a (simplicialGeometricWeakEquivalences.of_isIso _)
       rw [hn]
