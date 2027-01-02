@@ -549,22 +549,7 @@ theorem isKappaAccessibleQuasicategory_printedPresheaves (S : SSet.{u})
     have hk : nerveEquiv.symm a = k := Equiv.symm_apply_apply nerveEquiv k
     obtain ⟨M, ⟨eM⟩⟩ := exists_iso_rawBoundedSSet hκ a.down.property
     have hMN : HasCardinalLT M.toSSet.N κ :=
-      a.down.property.of_injective
-        (fun s ↦ SSet.N.mk (eM.inv.app (op ⦋s.dim⦌) s.simplex)
-          ((SSet.nonDegenerate_iff_of_mono eM.inv s.simplex).2 s.nonDegenerate))
-        (fun s t h ↦ by
-          have hS : SSet.S.map eM.inv s.toS = SSet.S.map eM.inv t.toS :=
-            (SSet.N.ext_iff _ _).1 h
-          have hId (z : M.toSSet.S) : SSet.S.map eM.hom (SSet.S.map eM.inv z) = z := by
-            obtain ⟨n, x, rfl⟩ := z.mk_surjective
-            change SSet.S.mk (eM.hom.app (op ⦋n⦌) (eM.inv.app (op ⦋n⦌) x)) = SSet.S.mk x
-            have hx : eM.hom.app (op ⦋n⦌) (eM.inv.app (op ⦋n⦌) x) = x := by
-              have hcomp := ConcreteCategory.congr_hom (NatTrans.congr_app eM.inv_hom_id (op ⦋n⦌)) x
-              simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply, NatTrans.id_app,
-                ConcreteCategory.id_apply] using hcomp
-            rw [hx]
-          exact (SSet.N.ext_iff s t).2 (by
-            rw [← hId s.toS, ← hId t.toS, hS]))
+      LeanFormalizations.Quasicategories.IsKappaSmall.of_mono a.down.property eM.inv
     let t : Idx := ⟨⟨M, eM.inv ≫ a.down.val.ι ≫ p₀⟩, hMN⟩
     let eStage : L.obj M.toSSet ≅ (F.obj a).left :=
       L.mapIso eM.symm ≪≫ uliftSubcomplexIso.{u, u + 1} a.down.val
