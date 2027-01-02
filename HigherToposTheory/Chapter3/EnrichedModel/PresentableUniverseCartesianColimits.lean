@@ -7,6 +7,7 @@ import HigherToposTheory.Chapter1.DiagramWeakSaturation
 import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.CategoryTheory.Presentable.CardinalDirectedPoset
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-!
 # Colimit preservation for the Cartesian product on continuous presheaves
@@ -372,81 +373,23 @@ private theorem preservesColimit_of_colimit_presentation
     (Φ : I ⥤ K ⥤ E) (cΦ : Cocone Φ) (hcΦ : IsColimit cΦ)
     (hΦ : ∀ i : I, PreservesColimit (Φ.obj i) F) :
     PreservesColimit cΦ.pt F := by
-  have hcolim_cΦ : IsColimit (F.mapCocone (colim.mapCocone cΦ)) :=
-    isColimitOfPreserves (colim ⋙ F) hcΦ
-  have heval_cΦ (k : K) : IsColimit (F.mapCocone (((evaluation K E).obj k).mapCocone cΦ)) :=
-    isColimitOfPreserves (((evaluation K E).obj k) ⋙ F) hcΦ
-  have hΦF (i : I) : IsColimit (F.mapCocone (colimit.cocone (Φ.obj i))) := by
-    let := hΦ i
-    exact isColimitOfPreserves F (colimit.isColimit (Φ.obj i))
-  refine preservesColimit_of_preserves_colimit_cocone (colimit.isColimit cΦ.pt) ?_
-  let coconeFor (s : Cocone (cΦ.pt ⋙ F)) (i : I) : Cocone (Φ.obj i ⋙ F) :=
-    { pt := s.pt
-      ι :=
-        { app := fun k ↦ F.map ((cΦ.ι.app i).app k) ≫ s.ι.app k
-          naturality := fun {k₁ k₂} f ↦ by
-            dsimp only [Functor.comp_obj, Functor.comp_map, Functor.const_obj_obj,
-              Functor.const_obj_map]
-            rw [Category.comp_id, ← Category.assoc, ← F.map_comp,
-              (cΦ.ι.app i).naturality f, F.map_comp, Category.assoc]
-            exact congrArg (F.map ((cΦ.ι.app i).app k₁) ≫ ·) (s.w f) } }
-  let outerCocone (s : Cocone (cΦ.pt ⋙ F)) : Cocone ((Φ ⋙ colim) ⋙ F) :=
-    { pt := s.pt
-      ι :=
-        { app := fun i ↦ (hΦF i).desc (coconeFor s i)
-          naturality := fun {i₁ i₂} g ↦ by
-            dsimp only [Functor.comp_obj, Functor.comp_map, Functor.const_obj_obj,
-              Functor.const_obj_map]
-            rw [Category.comp_id]
-            refine (hΦF i₁).hom_ext fun k ↦ ?_
-            have h1 : F.map (colimit.ι (Φ.obj i₁) k) ≫ F.map (colim.map (Φ.map g)) ≫
-                (hΦF i₂).desc (coconeFor s i₂) =
-                F.map ((Φ.map g).app k) ≫ F.map (colimit.ι (Φ.obj i₂) k) ≫
-                  (hΦF i₂).desc (coconeFor s i₂) := by
-              rw [← Category.assoc, ← F.map_comp]
-              have hι : colimit.ι (Φ.obj i₁) k ≫ colim.map (Φ.map g) =
-                  (Φ.map g).app k ≫ colimit.ι (Φ.obj i₂) k := ι_colimMap (Φ.map g) k
-              rw [hι, F.map_comp, Category.assoc]
-            change F.map (colimit.ι (Φ.obj i₁) k) ≫ F.map (colim.map (Φ.map g)) ≫
-                (hΦF i₂).desc (coconeFor s i₂) =
-                F.map (colimit.ι (Φ.obj i₁) k) ≫ (hΦF i₁).desc (coconeFor s i₁)
-            have hf2 : F.map (colimit.ι (Φ.obj i₂) k) ≫ (hΦF i₂).desc (coconeFor s i₂) =
-                F.map ((cΦ.ι.app i₂).app k) ≫ s.ι.app k := (hΦF i₂).fac (coconeFor s i₂) k
-            have hf1 : F.map (colimit.ι (Φ.obj i₁) k) ≫ (hΦF i₁).desc (coconeFor s i₁) =
-                F.map ((cΦ.ι.app i₁).app k) ≫ s.ι.app k := (hΦF i₁).fac (coconeFor s i₁) k
-            rw [h1, hf2, hf1, ← Category.assoc, ← F.map_comp]
-            exact congrArg (fun t ↦ F.map t ≫ s.ι.app k) (NatTrans.congr_app (cΦ.w g) k) } }
-  refine
-    { desc := fun s ↦ hcolim_cΦ.desc (outerCocone s)
-      fac := fun s k ↦ by
-        refine (heval_cΦ k).hom_ext fun i ↦ ?_
-        change F.map ((cΦ.ι.app i).app k) ≫ F.map (colimit.ι cΦ.pt k) ≫
-            hcolim_cΦ.desc (outerCocone s) =
-          F.map ((cΦ.ι.app i).app k) ≫ s.ι.app k
-        have hnat : (cΦ.ι.app i).app k ≫ colimit.ι cΦ.pt k =
-            colimit.ι (Φ.obj i) k ≫ colim.map (cΦ.ι.app i) := (ι_colimMap (cΦ.ι.app i) k).symm
-        rw [← Category.assoc, ← F.map_comp, hnat, F.map_comp, Category.assoc]
-        have hfac : F.map (colim.map (cΦ.ι.app i)) ≫ hcolim_cΦ.desc (outerCocone s) =
-            (hΦF i).desc (coconeFor s i) := hcolim_cΦ.fac (outerCocone s) i
-        rw [hfac]
-        exact (hΦF i).fac (coconeFor s i) k
-      uniq := fun s m hm ↦ by
-        refine hcolim_cΦ.hom_ext fun i ↦ ?_
-        have hfac : F.map (colim.map (cΦ.ι.app i)) ≫ hcolim_cΦ.desc (outerCocone s) =
-            (hΦF i).desc (coconeFor s i) := hcolim_cΦ.fac (outerCocone s) i
-        change F.map (colim.map (cΦ.ι.app i)) ≫ m =
-            F.map (colim.map (cΦ.ι.app i)) ≫ hcolim_cΦ.desc (outerCocone s)
-        rw [hfac]
-        refine (hΦF i).hom_ext fun k ↦ ?_
-        have hf : F.map (colimit.ι (Φ.obj i) k) ≫ (hΦF i).desc (coconeFor s i) =
-            F.map ((cΦ.ι.app i).app k) ≫ s.ι.app k := (hΦF i).fac (coconeFor s i) k
-        change F.map (colimit.ι (Φ.obj i) k) ≫ F.map (colim.map (cΦ.ι.app i)) ≫ m =
-            F.map (colimit.ι (Φ.obj i) k) ≫ (hΦF i).desc (coconeFor s i)
-        rw [hf, ← Category.assoc, ← F.map_comp]
-        have hι : colimit.ι (Φ.obj i) k ≫ colim.map (cΦ.ι.app i) =
-            (cΦ.ι.app i).app k ≫ colimit.ι cΦ.pt k := ι_colimMap (cΦ.ι.app i) k
-        rw [hι, F.map_comp, Category.assoc]
-        exact congrArg (F.map ((cΦ.ι.app i).app k) ≫ ·) (hm k) }
+  let τ : (Functor.whiskeringRight K E E).obj F ⋙ colim ⟶ colim ⋙ F := {
+    app D := colimit.post D F
+    naturality {D D'} f := by
+      apply colimit.hom_ext
+      intro k
+      change colimit.ι (D ⋙ F) k ≫ colimMap (Functor.whiskerRight f F) ≫ colimit.post D' F =
+        colimit.ι (D ⋙ F) k ≫ colimit.post D F ≫ F.map (colimMap f)
+      rw [ι_colimMap_assoc, colimit.ι_post, colimit.ι_post_assoc,
+        Functor.whiskerRight_app, ← F.map_comp, ← F.map_comp, ι_colimMap] }
+  letI (i : I) : IsIso ((Functor.whiskerLeft Φ τ).app i) := by
+    change IsIso (colimit.post (Φ.obj i) F)
+    letI := hΦ i
+    infer_instance
+  letI : IsIso (Functor.whiskerLeft Φ τ) := NatIso.isIso_of_isIso_app _
+  letI : IsIso (colimit.post cΦ.pt F) :=
+    isIso_app_coconePt_of_preservesColimit Φ τ cΦ hcΦ
+  exact preservesColimit_of_isIso_post F cΦ.pt
 
 /-- For any `w`-small indexing category `K` with fewer than `κ` arrows, if `tensorLeft A` preserves
 `K`-shaped colimits in `C`, then `tensorLeft (J.obj A)` preserves all `K`-shaped colimits in the
