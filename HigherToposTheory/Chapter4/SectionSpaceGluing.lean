@@ -12,6 +12,7 @@ module
 
 public import LeanFormalizations.Quasicategories.Cofinality
 public import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
+import LeanFormalizations.Quasicategories.KanProductComparison
 import LeanFormalizations.Quasicategories.CofinalComposition
 import LeanFormalizations.Quasicategories.KanTowerHomotopyEquivalence
 import LeanFormalizations.Quasicategories.OneSidedFibrationsKanBase
@@ -460,28 +461,14 @@ theorem hasSimplicialHomotopyInverse_of_isLimit_of_isDiscrete {K : Type v} [Cate
     {cG : Cone G} (hG : IsLimit cG) (φ : cF.pt ⟶ cG.pt)
     (hφ : ∀ k, φ ≫ cG.π.app k = cF.π.app k ≫ α.app k)
     (hα : ∀ k, HasSimplicialHomotopyInverse (α.app k)) : HasSimplicialHomotopyInverse φ := by
-  choose t ht₁ ht₂ using hα
-  let H₁ (k : K) : SSet.Homotopy (α.app k ≫ t k) (𝟙 _) := (ht₁ k).some
-  let H₂ (k : K) : SSet.Homotopy (t k ≫ α.app k) (𝟙 _) := (ht₂ k).some
-  let τ : cG.pt ⟶ cF.pt := hF.lift (discreteCone _ fun k ↦ cG.π.app k ≫ t k)
-  have hτ (k : K) : τ ≫ cF.π.app k = cG.π.app k ≫ t k := hF.fac _ k
-  let K₁ : cF.pt ⊗ Δ[1] ⟶ cF.pt :=
-    hF.lift (discreteCone _ fun k ↦ cF.π.app k ▷ Δ[1] ≫ (H₁ k).h)
-  have hK₁ (k : K) : K₁ ≫ cF.π.app k = cF.π.app k ▷ Δ[1] ≫ (H₁ k).h := hF.fac _ k
-  let K₂ : cG.pt ⊗ Δ[1] ⟶ cG.pt :=
-    hG.lift (discreteCone _ fun k ↦ cG.π.app k ▷ Δ[1] ≫ (H₂ k).h)
-  have hK₂ (k : K) : K₂ ≫ cG.π.app k = cG.π.app k ▷ Δ[1] ≫ (H₂ k).h := hG.fac _ k
-  refine ⟨τ, ⟨simplicialHomotopyOfCylinder K₁ ?_ ?_⟩, ⟨simplicialHomotopyOfCylinder K₂ ?_ ?_⟩⟩
-  · refine hF.hom_ext fun k ↦ ?_
-    rw [Category.assoc, hK₁, SSet.ι₀_comp_assoc, (H₁ k).h₀, Category.assoc, hτ,
-      ← Category.assoc φ, hφ, Category.assoc]
-  · refine hF.hom_ext fun k ↦ ?_
-    rw [Category.assoc, hK₁, SSet.ι₁_comp_assoc, (H₁ k).h₁, Category.comp_id, Category.id_comp]
-  · refine hG.hom_ext fun k ↦ ?_
-    rw [Category.assoc, hK₂, SSet.ι₀_comp_assoc, (H₂ k).h₀, Category.assoc, hφ,
-      ← Category.assoc τ, hτ, Category.assoc]
-  · refine hG.hom_ext fun k ↦ ?_
-    rw [Category.assoc, hK₂, SSet.ι₁_comp_assoc, (H₂ k).h₁, Category.comp_id, Category.id_comp]
+  have asFan {D : K ⥤ SSet.{u}} {c : Cone D} (hc : IsLimit c) :
+      IsLimit (Fan.mk c.pt c.π.app) :=
+    Fan.IsLimit.mk _ (fun s ↦ hc.lift (discreteCone s.pt s.proj))
+      (fun s k ↦ hc.fac (discreteCone s.pt s.proj) k)
+      (fun s m hm ↦ hc.hom_ext fun k ↦
+        (hm k).trans (hc.fac (discreteCone s.pt s.proj) k).symm)
+  exact LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_limit_fans
+    (asFan hF) (asFan hG) φ α.app hφ hα
 
 /-- A product of maps with simplicial homotopy inverses has a simplicial homotopy inverse.
 
