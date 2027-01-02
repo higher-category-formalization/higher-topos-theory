@@ -195,16 +195,11 @@ theorem incl_restrictFun (g : C(E, PartialClassifier W)) (x : domain g) :
 
 theorem continuous_restrictFun (g : C(E, PartialClassifier W)) :
     Continuous (restrictFun g) := by
-  apply continuous_iff_isClosed.2
-  intro s hs
-  have eq : restrictFun g ⁻¹' s = (fun x : domain g => g x.val) ⁻¹' (incl '' s) := by
-    ext x
-    change restrictFun g x ∈ s ↔ g x.val ∈ incl '' s
-    rw [← incl_restrictFun g x]
-    exact ⟨fun hx => ⟨_, hx, rfl⟩,
-      fun ⟨y, hy, h⟩ => incl_injective h ▸ hy⟩
-  rw [eq]
-  exact (isClosed_incl_image hs).preimage (g.continuous.comp continuous_subtype_val)
+  apply isClosedEmbedding_incl.isEmbedding.continuous_iff.2
+  have h : (@incl W) ∘ restrictFun g = fun x : domain g ↦ g x.val :=
+    funext (incl_restrictFun g)
+  rw [h]
+  exact g.continuous.comp continuous_subtype_val
 
 /-- The restriction of a partial map to its closed domain. -/
 noncomputable def restriction (g : C(E, PartialClassifier W)) : C(domain g, W) :=
@@ -242,15 +237,13 @@ theorem mapFun_incl (f : C(W, V)) (x : W) : mapFun f (incl x) = incl (f x) := rf
 theorem mapFun_outside (f : C(W, V)) : mapFun f outside = outside := rfl
 
 theorem mapFun_id (z : PartialClassifier W) : mapFun (ContinuousMap.id W) z = z := by
-  rcases cases_point z with h | ⟨x, rfl⟩
-  · rw [h]; rfl
-  · rfl
+  change Option.map id z = z
+  exact Option.map_id_apply
 
 theorem mapFun_comp {U : Type*} [TopologicalSpace U] (f : C(W, V)) (g : C(V, U))
     (z : PartialClassifier W) : mapFun (g.comp f) z = mapFun g (mapFun f z) := by
-  rcases cases_point z with h | ⟨x, rfl⟩
-  · rw [h]; rfl
-  · rfl
+  change Option.map (g ∘ f) z = Option.map g (Option.map f z)
+  exact Option.comp_map g f z
 
 theorem continuous_mapFun (f : C(W, V)) : Continuous (mapFun f) := by
   apply continuous_iff_isClosed.2
