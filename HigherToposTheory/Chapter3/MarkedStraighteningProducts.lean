@@ -1514,22 +1514,20 @@ private theorem isIso_of_isPushout_cube {C : Type*} [Category C]
     [IsIso a] [IsIso b] [IsIso c]
     (h1 : f₁ ≫ b = a ≫ f₂) (h2 : g₁ ≫ c = a ≫ g₂)
     (h3 : i₁ ≫ d = b ≫ i₂) (h4 : j₁ ≫ d = c ≫ j₂) : IsIso d := by
-  let invD : P₂ ⟶ P₁ := hpo₂.desc (inv b ≫ i₁) (inv c ≫ j₁) (by
-    apply (cancel_epi a).1
-    rw [← Category.assoc, ← h1, Category.assoc, IsIso.hom_inv_id_assoc,
-      ← Category.assoc, ← h2, Category.assoc, IsIso.hom_inv_id_assoc]
-    exact hpo₁.w)
-  refine ⟨⟨invD, ?_, ?_⟩⟩
-  · apply hpo₁.hom_ext
-    · rw [Category.comp_id, ← Category.assoc, h3, Category.assoc, hpo₂.inl_desc,
-        IsIso.hom_inv_id_assoc]
-    · rw [Category.comp_id, ← Category.assoc, h4, Category.assoc, hpo₂.inr_desc,
-        IsIso.hom_inv_id_assoc]
-  · apply hpo₂.hom_ext
-    · rw [Category.comp_id, ← Category.assoc, hpo₂.inl_desc, Category.assoc, h3,
-        IsIso.inv_hom_id_assoc]
-    · rw [Category.comp_id, ← Category.assoc, hpo₂.inr_desc, Category.assoc, h4,
-        IsIso.inv_hom_id_assoc]
+  have hp : IsPushout f₁ g₁ (i₁ ≫ d) (j₁ ≫ d) :=
+    hpo₂.of_iso' (asIso a) (asIso b) (asIso c) (Iso.refl _) h1.symm h2.symm
+      (by
+        change b ≫ i₂ = (i₁ ≫ d) ≫ 𝟙 _
+        rw [Category.comp_id, h3])
+      (by
+        change c ≫ j₂ = (j₁ ≫ d) ≫ 𝟙 _
+        rw [Category.comp_id, h4])
+  let e := hpo₁.isoIsPushout _ _ hp
+  have hd : d = e.hom :=
+    hpo₁.hom_ext (hpo₁.inl_isoIsPushout_hom _ _ hp).symm
+      (hpo₁.inr_isoIsPushout_hom _ _ hp).symm
+  rw [hd]
+  infer_instance
 
 /-- Helper: the unit of `extendAdjunction δI` on `St⁺_{idI}(Δ[1]♭)` at `v₀` is an isomorphism. -/
 private theorem isIso_extendAdjunction_unit_interval_v₀ :

@@ -2536,18 +2536,7 @@ private theorem isPushout_markedOver_flat_attach_mono {S U X : SSet.{u}} (e : U 
 private theorem isIso_inr_of_isPushout_top {C : Type*} [Category C]
     {W X Y Z : C} {f : W ⟶ X} {g : W ⟶ Y} {inl : X ⟶ Z} {inr : Y ⟶ Z}
     (h : IsPushout f g inl inr) [IsIso f] : IsIso inr :=
-  ⟨⟨h.desc (inv f ≫ g) (𝟙 Y) (by simp),
-    h.inr_desc _ _ _,
-    h.hom_ext
-      (by
-        have h1 := h.inl_desc (inv f ≫ g) (𝟙 Y) (by simp)
-        conv_rhs => rw [Category.comp_id]
-        rw [← Category.assoc, h1]
-        exact (Category.assoc _ _ _).trans ((IsIso.inv_comp_eq f).mpr h.w.symm))
-      (by
-        have h2 := h.inr_desc (inv f ≫ g) (𝟙 Y) (by simp)
-        conv_rhs => rw [Category.comp_id]
-        rw [← Category.assoc, h2, Category.id_comp])⟩⟩
+  h.isIso_inr_of_isIso
 
 /-- **General cosieve invariance in `MarkedSSetOver S`**: if `i : A ⟶ M` is a monomorphism in
 `MarkedSSetOver S` such that every simplex of `M` not in the image of `i`, and every marked edge
