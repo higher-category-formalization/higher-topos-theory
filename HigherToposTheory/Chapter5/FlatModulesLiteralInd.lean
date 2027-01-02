@@ -156,16 +156,8 @@ private instance : (IndFree R).Quasicategory := fullSubcategory_quasicategory _
 /-- The nerve of an equivalence of categories is a categorical equivalence. -/
 private theorem isCategoricalEquivalence_nerveMap_equiv {A B : Type (u + 1)} [SmallCategory A]
     [SmallCategory B] (F : A ⥤ B) [F.IsEquivalence] :
-    SimplicialMap.IsCategoricalEquivalence (nerveMap F) := by
-  refine (SimplicialMap.isGeometricEquivalence_iff _).2
-    ⟨isFullyFaithful_nerveMap (.ofFullyFaithful F), ⟨fun Y ↦ ?_⟩⟩
-  let eA := Cat.equivOfIso (asIso (nerveAdjunction.counit.app (Cat.of A)))
-  let eB := Cat.equivOfIso (asIso (nerveAdjunction.counit.app (Cat.of B)))
-  have h : eA.functor ⋙ F = SSet.mapHomotopyCategory (nerveMap F) ⋙ eB.functor :=
-    congrArg Cat.Hom.toFunctor (nerveAdjunction.counit.naturality F.toCatHom).symm
-  let x := eA.inverse.obj (F.objPreimage (eB.functor.obj Y))
-  exact ⟨x, ⟨eB.functor.preimageIso (eqToIso (congrArg (·.obj x) h).symm ≪≫
-    F.mapIso (eA.counitIso.app _) ≪≫ F.objObjPreimageIso (eB.functor.obj Y))⟩⟩
+    SimplicialMap.IsCategoricalEquivalence (nerveMap F) :=
+  isCategoricalEquivalence_nerve_of_functorEquivalence F
 
 /-- Raising morphism universes leaves the nerve of a locally `u`-small category isomorphic. -/
 private def nerveRaiseHomsIso (D : Type (u + 1)) [Category.{u} D] :

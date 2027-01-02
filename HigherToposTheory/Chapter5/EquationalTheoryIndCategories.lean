@@ -50,16 +50,8 @@ noncomputable section
 /-- The nerve of an equivalence of categories is a categorical equivalence. -/
 private theorem isCategoricalEquivalence_nerveMap_equivalence {A B : Type u} [SmallCategory A]
     [SmallCategory B] (F : A ⥤ B) [F.IsEquivalence] :
-    SimplicialMap.IsCategoricalEquivalence (nerveMap F) := by
-  refine (SimplicialMap.isGeometricEquivalence_iff _).2
-    ⟨isFullyFaithful_nerveMap (.ofFullyFaithful F), ⟨fun Y ↦ ?_⟩⟩
-  let eA := Cat.equivOfIso (asIso (nerveAdjunction.counit.app (Cat.of A)))
-  let eB := Cat.equivOfIso (asIso (nerveAdjunction.counit.app (Cat.of B)))
-  have h : eA.functor ⋙ F = SSet.mapHomotopyCategory (nerveMap F) ⋙ eB.functor :=
-    congrArg Cat.Hom.toFunctor (nerveAdjunction.counit.naturality F.toCatHom).symm
-  let x := eA.inverse.obj (F.objPreimage (eB.functor.obj Y))
-  exact ⟨x, ⟨eB.functor.preimageIso (eqToIso (congrArg (·.obj x) h).symm ≪≫
-    F.mapIso (eA.counitIso.app _) ≪≫ F.objObjPreimageIso (eB.functor.obj Y))⟩⟩
+    SimplicialMap.IsCategoricalEquivalence (nerveMap F) :=
+  isCategoricalEquivalence_nerve_of_functorEquivalence F
 
 /-- Raising the universe of the morphisms does not change the nerve of a large category. -/
 private def nerveAsSmallIso (D : Type (u + 1)) [Category.{u} D] :

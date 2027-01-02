@@ -633,14 +633,8 @@ private theorem isHomotopyTruncated_indNerve (F G : (IndNerve I) _⦋0⦌) :
 /-- The nerve of an equivalence of categories is a categorical equivalence. -/
 private theorem isCategoricalEquivalence_nerveMap {A B : Type u} [SmallCategory A]
     [SmallCategory B] (F : A ⥤ B) [F.IsEquivalence] :
-    SimplicialMap.IsCategoricalEquivalence (nerveMap F) := by
-  refine (SimplicialMap.isGeometricEquivalence_iff _).2
-    ⟨isFullyFaithful_nerveMap (.ofFullyFaithful F), ?_⟩
-  refine ⟨fun Y ↦ ?_⟩
-  let N := toNerveHomotopyCategory B
-  let a := F.objPreimage (N.objPreimage Y)
-  exact ⟨(toNerveHomotopyCategory A).obj a, ⟨eqToIso (congrArg HomotopyCategory.mk
-    (nerveMap_app_mk₀ F a)) ≪≫ N.mapIso (F.objObjPreimageIso _) ≪≫ N.objObjPreimageIso Y⟩⟩
+    SimplicialMap.IsCategoricalEquivalence (nerveMap F) :=
+  isCategoricalEquivalence_nerve_of_functorEquivalence F
 
 /-- If the mapping spaces of a quasicategory are `0`-truncated, then it is equivalent to the nerve
 of its homotopy category. -/
