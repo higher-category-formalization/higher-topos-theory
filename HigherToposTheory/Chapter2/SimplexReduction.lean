@@ -7,6 +7,7 @@ public import Mathlib.CategoryTheory.Filtered.Basic
 import HigherToposTheory.Chapter2.SimplicialSetInduction
 import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 import Mathlib.AlgebraicTopology.SimplicialSet.NonDegenerateSimplices
+import Mathlib.AlgebraicTopology.SimplicialSet.Nonempty
 import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexEvaluation
 import Mathlib.CategoryTheory.Limits.Preorder
 import Mathlib.SetTheory.Cardinal.Finite
@@ -58,11 +59,7 @@ open SSet.relativeCellComplexOfMono
 /-- A simplicial set of dimension `< 0` is initial. -/
 private theorem nonempty_isInitial_of_hasDimensionLT_zero (X : SSet.{u}) [X.HasDimensionLT 0] :
     Nonempty (IsInitial X) := by
-  have h : (⊤ : X.Subcomplex) = ⊥ := by
-    refine le_bot_iff.1 ((Subcomplex.le_iff_contains_nonDegenerate _ _).2 fun n x _ ↦ ?_)
-    exact (Set.eq_empty_iff_forall_notMem.1 (X.nonDegenerate_eq_empty_of_hasDimensionLT 0 n)
-      x.1 x.2).elim
-  exact ⟨Subcomplex.isInitialBot.ofIso ((Subcomplex.eqToIso h).symm ≪≫ Subcomplex.topIso X)⟩
+  exact ⟨SSet.isInitialOfNotNonempty ((SSet.notNonempty_iff_hasDimensionLT_zero X).2 inferInstance)⟩
 
 /-- The single-cell step. Let `X` have dimension `≤ d`, let `x` be a nondegenerate
 `d`-simplex of `X`, and let `A` be a subcomplex that contains every nondegenerate simplex

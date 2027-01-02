@@ -22,6 +22,7 @@ import HigherToposTheory.Chapter4.UndercategoryVertexChange
 public import LeanFormalizations.Quasicategories.PointUndercategoryInitial
 import LeanFormalizations.Quasicategories.PointOvercategoryFinal
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
+import Mathlib.AlgebraicTopology.SimplicialSet.Nonempty
 
 /-!
 # Pushout decomposition of colimits and finite colimits in ∞-categories
@@ -2098,17 +2099,7 @@ theorem isColimitDiagram_postcomp_of_isPushout
 
 private def isInitial_of_hasDimensionLT_zero {K : SSet.{u}} [K.HasDimensionLT 0] :
     Limits.IsInitial K := by
-  have hempty : ∀ n, IsEmpty (K.obj n) := fun ⟨n⟩ ↦ by
-    induction n using SimplexCategory.rec with | _ n
-    refine ⟨fun x ↦ ?_⟩
-    obtain ⟨m, _, _, y, _⟩ := K.exists_nonDegenerate x
-    have := K.dim_lt_of_nonDegenerate y 0
-    omega
-  exact Limits.IsInitial.ofUniqueHom
-    (fun Y ↦
-      { app := fun n ↦ TypeCat.ofHom fun x ↦ (hempty n).elim x
-        naturality := fun _ _ _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦ (hempty _).elim x })
-    (fun Y f ↦ SSet.hom_ext fun n ↦ ConcreteCategory.hom_ext _ _ fun x ↦ (hempty n).elim x)
+  exact SSet.isInitialOfNotNonempty ((SSet.notNonempty_iff_hasDimensionLT_zero K).2 inferInstance)
 
 private instance hasDimensionLT_skeleton (K : SSet.{u}) (d : ℕ) :
     SSet.HasDimensionLT (K.skeleton d) d where
