@@ -178,20 +178,12 @@ private def comparisonCofanIsColimit (X : Type v) :
     IsColimit (Cofan.mk (F.obj X) (fun x ↦ ε F ≫ F.map (typePoint X x))) := by
   let h := isColimitCofanMkObjOfIsColimit F (fun _ : X ↦ 𝟙_ (Type v)) (typePoint X)
     (typePointCoproduct X)
-  refine Cofan.IsColimit.mk _ (fun s ↦ h.desc (Cofan.mk _ fun x ↦ inv (ε F) ≫ s.inj x)) ?_ ?_
-  · intro s x
-    change (ε F ≫ F.map (typePoint X x)) ≫ h.desc _ = _
-    rw [Category.assoc]
-    erw [h.fac]
-    exact IsIso.hom_inv_id_assoc _ _
-  · intro s g hg
-    apply h.hom_ext
-    rintro ⟨x⟩
-    erw [h.fac]
-    change F.map (typePoint X x) ≫ g = inv (ε F) ≫ s.inj x
-    apply (cancel_epi (ε F)).1
-    rw [← Category.assoc, IsIso.hom_inv_id_assoc]
-    exact hg x
+  let e : Discrete.functor (fun _ : X ↦ 𝟙_ V) ≅
+      Discrete.functor (fun _ : X ↦ F.obj (𝟙_ (Type v))) :=
+    Discrete.natIso (fun _ ↦ Functor.Monoidal.εIso F)
+  change IsColimit ((Cocone.precompose e.hom).obj
+    (Cofan.mk (F.obj X) (fun x ↦ F.map (typePoint X x))))
+  exact (IsColimit.precomposeHomEquiv e _).symm h
 
 /-- The canonical isomorphism from unit copowers to any
 colimit-preserving strong monoidal functor on sets. Its summand maps are
