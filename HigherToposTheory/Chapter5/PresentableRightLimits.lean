@@ -23,6 +23,7 @@ import HigherToposTheory.Chapter4.Idempotents
 import HigherToposTheory.Chapter4.FiniteColimits
 import HigherToposTheory.Chapter6.UniversalColimits
 import LeanFormalizations.Quasicategories.OvercategoryOpposite
+import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 import LeanFormalizations.Quasicategories.SimplicialJoinOpposite
 import LeanFormalizations.CompleteSegalSpaces.OrdinalGroupoidHorns
 
@@ -389,30 +390,14 @@ private theorem app_edge_eq_yonedaEquiv {X : SSet.{u}} (a : (Δ[1] : SSet.{u}) �
 set_option backward.isDefEq.respectTransparency false in
 private theorem δ_zero_comp_opIso_inv {X : SSet.{u}} (g : (Δ[1] : SSet.{u}) ⟶ X) :
     stdSimplex.δ (0 : Fin 2) ≫ (stdSimplex.opIso ⦋1⦌).inv ≫ opFunctor.map g =
-      (stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ (1 : Fin 2) ≫ g) := by
-  have hNat := stdSimplex_opIso_inv_naturality.{u} (SimplexCategory.δ (0 : Fin 2))
-  have hRev : SimplexCategory.rev.map (SimplexCategory.δ (0 : Fin 2)) =
-      SimplexCategory.δ (1 : Fin 2) := by
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j; fin_cases j; rfl
-  rw [hRev] at hNat
-  change (stdSimplex.map (SimplexCategory.δ (0 : Fin 2)) ≫ (stdSimplex.opIso ⦋1⦌).inv) ≫
-    opFunctor.map g = _
-  rw [hNat, Category.assoc, ← Functor.map_comp]
-  rfl
+      (stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ (1 : Fin 2) ≫ g) :=
+  opEdgeMap_endpoint g 0
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem δ_one_comp_opIso_inv {X : SSet.{u}} (g : (Δ[1] : SSet.{u}) ⟶ X) :
     stdSimplex.δ (1 : Fin 2) ≫ (stdSimplex.opIso ⦋1⦌).inv ≫ opFunctor.map g =
-      (stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ (0 : Fin 2) ≫ g) := by
-  have hNat := stdSimplex_opIso_inv_naturality.{u} (SimplexCategory.δ (1 : Fin 2))
-  have hRev : SimplexCategory.rev.map (SimplexCategory.δ (1 : Fin 2)) =
-      SimplexCategory.δ (0 : Fin 2) := by
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j; fin_cases j; rfl
-  rw [hRev] at hNat
-  change (stdSimplex.map (SimplexCategory.δ (1 : Fin 2)) ≫ (stdSimplex.opIso ⦋1⦌).inv) ≫
-    opFunctor.map g = _
-  rw [hNat, Category.assoc, ← Functor.map_comp]
-  rfl
+      (stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ (0 : Fin 2) ≫ g) :=
+  opEdgeMap_endpoint g 1
 
 private theorem opIso_inv_comp_const {X : SSet.{u}} (k : X _⦋0⦌) :
     (stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (SSet.const k : (Δ[0] : SSet.{u}) ⟶ X) =
@@ -642,12 +627,8 @@ private theorem rightAnodyneExtensions_opJoin_vertex {K : SSet.{u}} :
       simplicialJoinBifunctor.mapIso ((Iso.refl K.op).prod (stdSimplex.opIso ⦋1⦌))
   have h0 : stdSimplex.δ (0 : Fin 2) ≫ (stdSimplex.opIso ⦋1⦌).inv =
       (stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ (1 : Fin 2)) := by
-    have hNat := stdSimplex_opIso_inv_naturality.{u} (SimplexCategory.δ (0 : Fin 2))
-    have hRev : SimplexCategory.rev.map (SimplexCategory.δ (0 : Fin 2)) =
-        SimplexCategory.δ (1 : Fin 2) := by
-      apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j; fin_cases j; rfl
-    rw [hRev] at hNat
-    exact hNat
+    simpa only [Functor.map_id, Category.comp_id] using
+      δ_zero_comp_opIso_inv (𝟙 (Δ[1] : SSet.{u}))
   have hδ : ((stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ (1 : Fin 2))) ≫
       (stdSimplex.opIso ⦋1⦌).hom = stdSimplex.δ (0 : Fin 2) := by
     rw [← h0, Category.assoc, Iso.inv_hom_id, Category.comp_id]
