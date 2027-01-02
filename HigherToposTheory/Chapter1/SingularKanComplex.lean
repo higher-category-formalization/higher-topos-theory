@@ -257,14 +257,14 @@ theorem exists_parametrized_singular_hornFiller {A : Type v} [TopologicalSpace A
     exact ⟨⟨j, hji⟩, hj⟩
   let localMap (j : {j : Fin (n + 2) // j ≠ i}) (z : cover j) : X :=
     singularSimplexEquiv X n (f z.1.1 j j.2) (deleteFace j (retractToHorn i z.1.2) z.2)
-  let glued (z : A × Barycentric (n + 2)) : X :=
-    localMap (cover_all z).choose ⟨z, (cover_all z).choose_spec⟩
-  have glued_eq (j) (z) (hz : z ∈ cover j) : glued z = localMap j ⟨z, hz⟩ :=
-    singularFaceEquiv_agrees X (hf z.1) (cover_all z).choose.2 j.2
-      (cover_all z).choose_spec hz
+  have hcover : ⋃ j, cover j = Set.univ :=
+    Set.eq_univ_of_forall (fun z ↦ Set.mem_iUnion.2 (cover_all z))
+  let glued : A × Barycentric (n + 2) → X :=
+    Set.liftCover cover localMap
+      (fun j k z hj hk ↦ singularFaceEquiv_agrees X (hf z.1) j.2 k.2 hj hk) hcover
   have hglued : Continuous glued := by
     apply (locallyFinite_of_finite cover).continuous
-    · exact Set.eq_univ_of_forall (fun z ↦ Set.mem_iUnion.2 (cover_all z))
+    · exact hcover
     · intro j
       have h : Continuous (fun z : A × Barycentric (n + 2) ↦
           (retractToHorn i z.2).weights j) :=
@@ -279,16 +279,13 @@ theorem exists_parametrized_singular_hornFiller {A : Type v} [TopologicalSpace A
           (fun z : cover j ↦ z.2)
       let domainMap (z : cover j) : A × Barycentric (n + 1) :=
         (z.1.1, deleteFace j.1 (retractToHorn i z.1.2) z.2)
-      have hdom : Continuous domainMap := by
-        have hleft : Continuous (fun z : cover j ↦ z.1.1) :=
-          continuous_fst.comp continuous_subtype_val
-        have hright : Continuous (fun z : cover j ↦ (domainMap z).2) :=
-          (continuous_deleteFace j.1).comp hrestr
-        exact hleft.prodMk hright
-      have hlocal := (hcontinuous j.1 j.2).comp hdom
-      refine hlocal.congr ?_
+      have hdom : Continuous domainMap :=
+        (continuous_fst.comp continuous_subtype_val).prodMk
+          ((continuous_deleteFace j.1).comp hrestr)
+      refine ((hcontinuous j.1 j.2).comp hdom).congr ?_
       intro z
-      exact (glued_eq j z.1 z.2).symm
+      change localMap j z = glued z.1
+      exact (Set.liftCover_of_mem z.2).symm
   refine ⟨⟨glued, hglued⟩, ?_, ?_⟩
   · intro a j hji t
     have hfixed : retractToHorn i (insertFace j t) = insertFace j t :=
@@ -297,16 +294,18 @@ theorem exists_parametrized_singular_hornFiller {A : Type v} [TopologicalSpace A
       change (retractToHorn i (insertFace j t)).weights j = 0
       rw [hfixed, insertFace_zero]
     change glued (a, insertFace j t) = _
-    rw [glued_eq ⟨j, hji⟩ _ hmem]
+    rw [show glued (a, insertFace j t) = localMap ⟨j, hji⟩ ⟨_, hmem⟩ from
+      Set.liftCover_of_mem hmem]
     change singularSimplexEquiv X n (f a j hji)
       (deleteFace j (retractToHorn i (insertFace j t)) hmem) = _
     congr 1
     ext k
     rw [deleteFace_weight, hfixed, insertFace_weight]
   · intro a t
-    let j := (cover_all (a, t)).choose
-    let hj := (cover_all (a, t)).choose_spec
-    exact ⟨j.1, j.2, deleteFace j (retractToHorn i t) hj, rfl⟩
+    obtain ⟨j, hj⟩ := cover_all (a, t)
+    refine ⟨j.1, j.2, deleteFace j (retractToHorn i t) hj, ?_⟩
+    change glued (a, t) = localMap j ⟨_, hj⟩
+    exact Set.liftCover_of_mem hj
 
 /-- The singular simplicial set of any topological space is a Kan complex
 (HTT Example 1.1.2.5). -/
