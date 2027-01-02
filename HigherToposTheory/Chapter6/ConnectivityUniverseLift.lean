@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter5.FactorizationSystemUniverseLift
 public import HigherToposTheory.Chapter5.IndAmbientCones
 public import HigherToposTheory.Chapter6.SliceConnectivity
 public import HigherToposTheory.Chapter6.GrothendieckTopologies
+import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 import all HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 import all HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 import all HigherToposTheory.Chapter6.RealizationLocalization
@@ -388,51 +389,14 @@ theorem truncationUnit_liftEdge_iff {C : SSet.{u}} [C.Quasicategory] (k : ℤ)
 
 open LeanFormalizations.Quasicategories (IsFinal uliftLeftJoinExtensionsIso uliftStdJoinIso_inr)
 
-private theorem limit_iff_shared {K C : SSet.{u}} (p : K ⟶ C)
-    (q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C) (h : simplicialJoinInr _ _ ≫ q = p) :
-    IsLimitDiagram q ↔ IsFinal (leftJoinExtensions p) (Under.homMk q h) := by
-  subst p
-  let p := simplicialJoinInr _ _ ≫ q
-  let v := (simplicialOvercategoryVertexEquiv p).symm ⟨q, rfl⟩
-  let e := simplicialOvercategoryIsoShared p
-  have he : e.hom.app (op ⦋0⦌) v = Under.homMk q rfl := by
-    apply Under.UnderMorphism.ext
-    rw [sharedOvercategoryVertex_right, Equiv.apply_symm_apply]
-    rfl
-  rw [← he]
-  refine ⟨fun hf ↦ IsFinal.map_iso hf e, fun hf ↦ ?_⟩
-  have hi : e.inv.app (op ⦋0⦌) (e.hom.app (op ⦋0⦌) v) = v :=
-    ConcreteCategory.congr_hom (NatTrans.congr_app e.hom_inv_id (op ⦋0⦌)) _
-  have ht := IsFinal.map_iso hf e.symm
-  rw [Iso.symm_hom, hi] at ht
-  exact ht
-
 set_option backward.isDefEq.respectTransparency false in
 /-- Universe change on an arbitrary specified left cone preserves and reflects limits. -/
 private theorem isLimitDiagram_lift_iff {K C : SSet.{u}} (q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C) :
     IsLimitDiagram ((uliftStdJoinIso.{u,v} ⦋0⦌ K).inv ≫ lift.map q) ↔ IsLimitDiagram q := by
-  let p := simplicialJoinInr _ _ ≫ q
-  let x : (leftJoinExtensions p) _⦋0⦌ := Under.homMk q rfl
-  let e := uliftLeftJoinExtensionsIso.{u,v} p
-  let r := (uliftStdJoinIso.{u,v} ⦋0⦌ K).inv ≫ lift.map q
-  have hr : simplicialJoinInr _ _ ≫ r = lift.map p := by
-    rw [← Category.assoc, show simplicialJoinInr Δ[0] (lift.{u,v}.obj K) ≫
-      (uliftStdJoinIso.{u,v} ⦋0⦌ K).inv = lift.map (simplicialJoinInr Δ[0] K) from
-        (Iso.comp_inv_eq _).2 (uliftStdJoinIso_inr.{u,v} ⦋0⦌ K).symm, ← Functor.map_comp]
-  have he : e.hom.app (op ⦋0⦌) (ULift.up x) = Under.homMk r hr := by
-    apply Under.UnderMorphism.ext
-    simp only [e, uliftLeftJoinExtensionsIso, NatIso.ofComponents_hom_app]
-    exact Category.comp_id r
-  rw [limit_iff_shared _ _ hr, limit_iff_shared p q rfl, ← he]
-  have hx : IsFinal (lift.{u,v}.obj (leftJoinExtensions p)) (ULift.up x) ↔
-      IsFinal (leftJoinExtensions p) x := forall_congr' (fillsLast_lift_iff x)
-  refine Iff.trans ?_ hx
-  refine ⟨fun h ↦ ?_, fun h ↦ IsFinal.map_iso h e⟩
-  have hi : e.inv.app (op ⦋0⦌) (e.hom.app (op ⦋0⦌) (ULift.up x)) = ULift.up x :=
-    ConcreteCategory.congr_hom (NatTrans.congr_app e.hom_inv_id (op ⦋0⦌)) _
-  have ht := IsFinal.map_iso h e.symm
-  rw [Iso.symm_hom, hi] at ht
-  exact ht
+  have hIso : uliftStdJoinIso.{u,v} ⦋0⦌ K = HigherToposTheory.uliftLeftConeIso.{u,v} K :=
+    (HigherToposTheory.uliftLeftConeIso_eq.{u,v} K).symm
+  rw [hIso]
+  exact HigherToposTheory.isLimitDiagram_ulift_iff.{u,v} q
 
 /-- Transport of the entire left cone, with an explicit change of the lifted index. -/
 def liftLeftConeIso {K : SSet.{u}} {L : SSet.{max u v}} (e : lift.{u,v}.obj K ≅ L) :
