@@ -27,18 +27,14 @@ variable {f : X ⟶ Y} {g : X ⟶ Z} {i : Y ⟶ P} {j : Z ⟶ P}
 
 private def restrictSubsets (w : f ≫ i = g ≫ j) (S : Set P) :
     PushoutCompatibleSubsets f g :=
-  ⟨(i ⁻¹' S, j ⁻¹' S), by
-    ext x
-    change i (f x) ∈ S ↔ j (g x) ∈ S
-    exact Iff.of_eq (congrArg (fun a => a ∈ S) (congrArg (fun k : X ⟶ P => k x) w))⟩
+  ⟨(i ⁻¹' S, j ⁻¹' S), congrArg (fun k : X ⟶ P => k ⁻¹' S) w⟩
 
 private def membershipMap {A : Type u} (S : Set A) : A ⟶ ULift.{u} Prop :=
   ↾fun a => ⟨a ∈ S⟩
 
 private theorem membershipMap_agree (p : PushoutCompatibleSubsets f g) :
-    f ≫ membershipMap p.val.1 = g ≫ membershipMap p.val.2 := by
-  ext x
-  exact Iff.of_eq (congrArg (fun S : Set X => x ∈ S) p.property)
+    f ≫ membershipMap p.val.1 = g ≫ membershipMap p.val.2 :=
+  congrArg (membershipMap (A := X)) p.property
 
 private noncomputable def glueSubsets (h : IsPushout f g i j)
     (p : PushoutCompatibleSubsets f g) : Set P :=
@@ -63,7 +59,7 @@ private theorem restrictSubsets_le_iff (h : IsPushout f g i j) {S T : Set P} :
     · exact hST.1 hp
     · exact hST.2 hp
   · intro hST
-    exact ⟨fun _ hy => hST hy, fun _ hz => hST hz⟩
+    exact ⟨Set.preimage_mono hST, Set.preimage_mono hST⟩
 
 /-- **HTT Fact 6.4.4.1.** In any pushout of sets, inverse image along the two
 original pushout legs is an order isomorphism onto the compatible pairs.
@@ -72,10 +68,9 @@ noncomputable def pushoutSubsetsOrderIso (h : IsPushout f g i j) :
     Set P ≃o PushoutCompatibleSubsets f g where
   toFun := restrictSubsets h.w
   invFun := glueSubsets h
-  left_inv S := by
-    have hEq := restrict_glueSubsets h (restrictSubsets h.w S)
-    exact le_antisymm ((restrictSubsets_le_iff h).mp hEq.le)
-      ((restrictSubsets_le_iff h).mp hEq.ge)
+  left_inv S :=
+    (OrderEmbedding.ofMapLEIff (restrictSubsets h.w) (fun _ _ ↦ restrictSubsets_le_iff h)).injective
+      (restrict_glueSubsets h (restrictSubsets h.w S))
   right_inv := restrict_glueSubsets h
   map_rel_iff' := restrictSubsets_le_iff h
 
