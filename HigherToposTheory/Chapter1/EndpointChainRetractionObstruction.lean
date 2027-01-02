@@ -681,22 +681,17 @@ def constEdgeCoherentHom (h : a ≤ b) :
 
 theorem finiteToAllNerve_comp_constEdgeFinite (h : a ≤ b) :
     finiteToAllNerve a b ≫ constEdgeFinite h = SSet.const (nerveEquiv.symm (edge h)) := by
-  apply NatTrans.ext
-  funext n
-  apply ConcreteCategory.hom_ext
-  intro σ
-  rfl
+  exact SSet.comp_const _ _
 
 theorem constEdgeFinite_comp_finiteToAllNerve (h : a ≤ b) :
     constEdgeFinite h ≫ finiteToAllNerve a b =
       SSet.const (nerveEquiv.symm (AllEndpointChain.edge h)) := by
-  apply NatTrans.ext
-  funext n
-  apply ConcreteCategory.hom_ext
-  intro σ
-  apply nerve.ext_of_isThin
-  funext i
-  exact AllEndpointChain.ofFinite_edge h
+  calc
+    _ = SSet.const ((finiteToAllNerve a b).app _ (nerveEquiv.symm (edge h))) :=
+      SSet.const_comp _ _
+    _ = _ := by
+      apply congrArg (SSet.const (X := nerve (AllEndpointChain a b)))
+      exact ComposableArrows.ext₀ (AllEndpointChain.ofFinite_edge h)
 
 /-- Explicit `Δ[1]` directed contraction cylinder on `nerve (EndpointChain a b)` using the
 literal minimum endpoint chain `edge h = {a, b}`. -/
@@ -755,39 +750,25 @@ def coherentHomCylinder (h : a ≤ b) :
 `coherentHomToAllNerve a b ≫ constEdgeCoherentHom h`. -/
 theorem coherentHomCylinder_ι₀ (h : a ≤ b) :
     SSet.ι₀ ≫ coherentHomCylinder h = coherentHomToAllNerve a b ≫ constEdgeCoherentHom h := by
-  have hι : SSet.ι₀ ≫ ((homIso a b).hom ⊗ₘ 𝟙 (Δ[1] : SSet.{u})) =
-      (homIso a b).hom ≫ SSet.ι₀ := by
-    simp [SSet.ι₀]
   calc
-    SSet.ι₀ ≫ coherentHomCylinder h
-        = (SSet.ι₀ ≫ ((homIso a b).hom ⊗ₘ 𝟙 (Δ[1] : SSet.{u}))) ≫
-            finiteCylinder h ≫ (homIso a b).inv := by
-              simp [coherentHomCylinder, Category.assoc]
-    _ = (homIso a b).hom ≫ (SSet.ι₀ ≫ finiteCylinder h) ≫ (homIso a b).inv := by
-              rw [hι, Category.assoc, Category.assoc]
-    _ = (homIso a b).hom ≫ (finiteToAllNerve a b ≫ constEdgeFinite h) ≫ (homIso a b).inv := by
-              rw [finiteCylinder_ι₀]
+    SSet.ι₀ ≫ coherentHomCylinder h =
+        (homIso a b).hom ≫ (SSet.ι₀ ≫ finiteCylinder h) ≫ (homIso a b).inv := by
+      simp only [coherentHomCylinder, MonoidalCategory.tensorHom_id, Category.assoc,
+        SSet.ι₀_comp_assoc]
     _ = coherentHomToAllNerve a b ≫ constEdgeCoherentHom h := by
-              simp [coherentHomToAllNerve, constEdgeCoherentHom, Category.assoc]
+      simp only [finiteCylinder_ι₀, coherentHomToAllNerve, constEdgeCoherentHom, Category.assoc]
 
 /-- Endpoint cut of `coherentHomCylinder h` at `SSet.ι₁`: the identity on the actual
 coherent realization hom. -/
 theorem coherentHomCylinder_ι₁ (h : a ≤ b) :
     SSet.ι₁ ≫ coherentHomCylinder h = 𝟙 (endpoint a ⟶[SSet.{u}] endpoint b) := by
-  have hι : SSet.ι₁ ≫ ((homIso a b).hom ⊗ₘ 𝟙 (Δ[1] : SSet.{u})) =
-      (homIso a b).hom ≫ SSet.ι₁ := by
-    simp [SSet.ι₁]
   calc
-    SSet.ι₁ ≫ coherentHomCylinder h
-        = (SSet.ι₁ ≫ ((homIso a b).hom ⊗ₘ 𝟙 (Δ[1] : SSet.{u}))) ≫
-            finiteCylinder h ≫ (homIso a b).inv := by
-              simp [coherentHomCylinder, Category.assoc]
-    _ = (homIso a b).hom ≫ (SSet.ι₁ ≫ finiteCylinder h) ≫ (homIso a b).inv := by
-              rw [hι, Category.assoc, Category.assoc]
-    _ = (homIso a b).hom ≫ 𝟙 _ ≫ (homIso a b).inv := by
-              rw [finiteCylinder_ι₁]
+    SSet.ι₁ ≫ coherentHomCylinder h =
+        (homIso a b).hom ≫ (SSet.ι₁ ≫ finiteCylinder h) ≫ (homIso a b).inv := by
+      simp only [coherentHomCylinder, MonoidalCategory.tensorHom_id, Category.assoc,
+        SSet.ι₁_comp_assoc]
     _ = 𝟙 (endpoint a ⟶[SSet.{u}] endpoint b) := by
-              simp
+      simp only [finiteCylinder_ι₁, Category.id_comp, Iso.hom_inv_id]
 
 /-- The `SSet.ι₀` cut of `allCylinder h` also equals the coherent-Hom round trip
 `constEdgeCoherentHom h ≫ coherentHomToAllNerve a b`. -/
@@ -828,12 +809,10 @@ theorem finiteContractible_to_point (h : a ≤ b) :
       SSet.ι₀ ≫ finiteCylinder h = toPt ≫ fromPt ∧
       SSet.ι₁ ≫ finiteCylinder h = 𝟙 (nerve (EndpointChain a b)) := by
   refine ⟨SSet.stdSimplex.isTerminalObj₀.hom_ext _ _, ?_, finiteCylinder_ι₁ h⟩
-  rw [finiteCylinder_ι₀, finiteToAllNerve_comp_constEdgeFinite]
-  apply NatTrans.ext
-  funext n
-  apply ConcreteCategory.hom_ext
-  intro σ
-  rfl
+  exact (finiteCylinder_ι₀ h).trans
+    ((finiteToAllNerve_comp_constEdgeFinite h).trans
+      (SSet.comp_const (SSet.stdSimplex.isTerminalObj₀.from (nerve (EndpointChain a b)))
+        (nerveEquiv.symm (edge h))).symm)
 
 /-- Directed contractibility to `Δ[0]` for the printed unrestricted-chain nerve
 `nerve (AllEndpointChain a b)`. -/
@@ -846,12 +825,10 @@ theorem allContractible_to_point (h : a ≤ b) :
       SSet.ι₀ ≫ allCylinder h = toPt ≫ fromPt ∧
       SSet.ι₁ ≫ allCylinder h = 𝟙 (nerve (AllEndpointChain a b)) := by
   refine ⟨SSet.stdSimplex.isTerminalObj₀.hom_ext _ _, ?_, allCylinder_ι₁ h⟩
-  rw [allCylinder_ι₀, constEdgeFinite_comp_finiteToAllNerve]
-  apply NatTrans.ext
-  funext n
-  apply ConcreteCategory.hom_ext
-  intro σ
-  rfl
+  exact (allCylinder_ι₀ h).trans
+    ((constEdgeFinite_comp_finiteToAllNerve h).trans
+      (SSet.comp_const (SSet.stdSimplex.isTerminalObj₀.from (nerve (AllEndpointChain a b)))
+        (nerveEquiv.symm (AllEndpointChain.edge h))).symm)
 
 end
 
