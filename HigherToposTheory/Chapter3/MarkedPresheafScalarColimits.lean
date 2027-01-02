@@ -64,18 +64,10 @@ def isColimit_markedScalarFunctor {J : Type v} [Category.{w} J] [HasColimitsOfSh
   apply isColimit_of_markedEvaluation
   intro x
   let E := evaluate x
-  let S := markedScalarFunctor (C := B) W
-  let T := E ⋙ tensorLeft W
   letI : E.IsLeftAdjoint := (cofreeMarkedEvaluationAdjunction x).isLeftAdjoint
-  let α := Functor.isoWhiskerLeft F (markedScalarEvaluationIso W x)
-  let d := T.mapCocone c
-  let e : E.mapCocone (S.mapCocone c) ≅ (Cocone.precompose α.hom).obj d :=
-    Cocone.ext (Iso.refl _) (fun j ↦ by
-      change component (markedScalarMap W (c.ι.app j)) x ≫ 𝟙 _ =
-        𝟙 _ ≫ W ◁ component (c.ι.app j) x
-      rw [Category.comp_id, Category.id_comp, markedScalarMap_component])
-  exact (IsColimit.equivIsoColimit e).symm
-    ((IsColimit.precomposeHomEquiv α d).symm (isColimitOfPreserves T hc))
+  exact (IsColimit.mapCoconeEquiv (markedScalarEvaluationIso W x).symm
+    (isColimitOfPreserves (E ⋙ tensorLeft W) hc)).ofIsoColimit
+      (Functor.mapCoconeMapCocone c).symm
 
 end
 
