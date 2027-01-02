@@ -82,14 +82,10 @@ theorem modelCategoryAxioms_of_modelCategory
   cofibrationsRetracts := inferInstance
   fibrationsRetracts := inferInstance
   weakEquivalencesRetracts := inferInstance
-  liftCofibration i p hi hp := by
-    have := (cofibration_iff i).mpr hi
-    obtain ⟨_, _⟩ := (mem_trivialFibrations_iff p).mp hp
-    infer_instance
-  liftTrivialCofibration i p hi hp := by
-    obtain ⟨_, _⟩ := (mem_trivialCofibrations_iff i).mp hi
-    have := (fibration_iff p).mpr hp
-    infer_instance
+  liftCofibration i p hi hp :=
+    MorphismProperty.hasLiftingProperty_of_wfs i p hi hp
+  liftTrivialCofibration i p hi hp :=
+    MorphismProperty.hasLiftingProperty_of_wfs i p hi hp
   factorCofibration := inferInstance
   factorTrivialCofibration := inferInstance
 
