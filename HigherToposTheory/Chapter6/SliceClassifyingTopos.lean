@@ -37,10 +37,10 @@ the functor `(a ⟶ U) ↦ φ(a) ×_{φ(U)} 1`; see `SliceInverseImages`. In the
 `α₀` starts at `1_U` and has target `U`, not the final object of `X`.
 
 The printed corollary says that the composition with `π*` itself is a left fibration. This can fail
-for every choice of `π*`, which is only determined up to equivalence. Let `U` be the empty space in
-the ∞-category `X` of spaces. Its slice is a point, so every `π*` is constant and identifies all
-objects of `X`, and the lifts of a left fibration do not exist for a contractible `Z` with two
-objects. This example is not formalized. The statement here holds for every choice of `π*`.
+for every choice of `π*`, which is only determined up to equivalence. Let `U` be an empty space in
+the ∞-category `X` of spaces. Parallel edges of its slice are equal, so no `π*` is a monomorphism of
+simplicial sets, and then the composition with `π*` is not a left fibration for a suitable `Z`. This
+is proved in `SliceLeftFibrationCounterexample`. The statement here holds for every choice of `π*`.
 -/
 
 public section
