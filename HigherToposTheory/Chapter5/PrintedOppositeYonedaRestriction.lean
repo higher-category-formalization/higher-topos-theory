@@ -1743,40 +1743,7 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem classifierZigzag_lift {K : SSet.{u+1}} {P Q : Over K}
     (h : LeftFibrationCovariantZigzag P Q) :
     LeftFibrationCovariantZigzag ((Over.post V.{u}).obj P) ((Over.post V.{u}).obj Q) := by
-  induction h with
-  | refl => exact Relation.EqvGen.refl _
-  | symm _ _ _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans _ _ _ _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
-  | rel P Q r =>
-    obtain ⟨hp, hq, g, hg⟩ := r
-    refine LeftFibrationCovariantZigzag.of_vertexFibres ((Over.post V.{u}).map g)
-      (leftFibrations_liftClassifier hp) (leftFibrations_liftClassifier hq) fun w ↦ ?_
-    let v := (fullyFaithfulSSetULift.{u+1,u+2}).preimage ((uliftStdIso.{u+1,u+2} ⦋0⦌).hom ≫ w)
-    have hw : liftedClassifierPoint v = w := by
-      unfold liftedClassifierPoint v
-      rw [Functor.FullyFaithful.map_preimage, Iso.inv_hom_id_assoc]
-    rw [← hw]
-    let a := classifierFiber_lift P v
-    let b := classifierFiber_lift Q v
-    let g₀ := ((Over.pullback v).map g).left
-    let g₁ := ((Over.pullback (liftedClassifierPoint v)).map ((Over.post V.{u}).map g)).left
-    have hgLift : a.isoPullback.hom ≫ g₁ = V.{u}.map g₀ ≫ b.isoPullback.hom := by
-      apply pullback.hom_ext
-      · simp only [g₁, Over.pullback_map_left, pullback.lift_fst,
-          Category.assoc, IsPullback.isoPullback_hom_fst_assoc, IsPullback.isoPullback_hom_fst]
-        change V.{u}.map (pullback.fst P.hom v) ≫ V.{u}.map g.left =
-          V.{u}.map g₀ ≫ V.{u}.map (pullback.fst Q.hom v)
-        simp [g₀, ← Functor.map_comp, Over.pullback_map_left]
-      · simp only [g₁, Over.pullback_map_left, pullback.lift_snd, Category.assoc,
-          IsPullback.isoPullback_hom_snd]
-        change V.{u}.map (pullback.snd P.hom v) ≫ _ =
-          V.{u}.map g₀ ≫ V.{u}.map (pullback.snd Q.hom v) ≫ _
-        simp [g₀, ← Functor.map_comp_assoc, Over.pullback_map_left]
-    change simplicialGeometricWeakEquivalences g₁
-    rw [← simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso a.isoPullback.hom, hgLift,
-      simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso]
-    exact (simplicialGeometricWeakEquivalences_uliftFunctor_map_iff _).2
-      (simplicialGeometricWeakEquivalences_pullback_of_covariantHEquivalences g hp hq hg v)
+  exact LeftFibrationCovariantZigzag.ulift h
 
 private def liftedPointUnderIso {K : SSet.{u+1}} (x : K _⦋0⦌) :
     V.{u}.obj (pointUnderFamily x).left ≅ (pointUnderFamily (C := V.{u}.obj K) (ULift.up x)).left :=

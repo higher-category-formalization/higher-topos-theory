@@ -123,5 +123,14 @@ theorem compactYonedaWalkingArrow :
     exact ⟨printedYonedaIdentity (endpoint 1)⟩
   · exact printedIndYoneda_isKappaCompact Cardinal.isRegular_aleph0 (endpoint 1) hI c hc
 
+-- Both original vertices of the walking arrow give the actual lifted classifier comparison.
+example (i : Fin 2) :
+    LeftFibrationCovariantZigzag
+      (Over.mk (Limits.pullback.snd pointedSpacesProjection
+        (printedIndCorepresentable (κ := κ) Cardinal.isRegular_aleph0 (endpoint i))))
+      (Over.mk (Limits.pullback.snd pointedSpacesProjection
+        ((SSet.uliftFunctor.{2, 1}).map (printedIndEvaluation κ (endpoint i)) ≫ spacesValueUniverseLift))) :=
+  printedIndCorepresentable_equivalent_evaluation (κ := κ) Cardinal.isRegular_aleph0 (endpoint i)
+
 end
 end HigherToposTheory.Examples.CompactYonedaInInd
