@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter6.NativeRealizationArrow
 import all HigherToposTheory.Chapter6.SpacesSliceChart
 import HigherToposTheory.Chapter2.EnrichedCartesianSquares
 import HigherToposTheory.Chapter5.SimplicialModelUniverseTransport
+import HigherToposTheory.Chapter5.SpacesEdgeTransport
 
 /-!
 # Realization of an arrow-category diagram
@@ -32,35 +33,21 @@ theorem exists_spacesEdge {x y : spaces.{u} _⦋0⦌} (e : SSet.Edge x y) :
     ∃ f : (spaces.vertexEquiv x).obj ⟶ (spaces.vertexEquiv y).obj,
       SSet.yonedaEquiv.symm e.edge = SSet.yonedaEquiv.symm
         (@spacesEdge _ _ (spaces.vertexEquiv x).property (spaces.vertexEquiv y).property f).edge := by
-  let D := simplicialEnrichmentULift.{u,u+1} KanCat.{u}
-  let i := simplicialNerveEnrichmentULiftIso.{u,u+1} KanCat.{u}
   let X := spaces.vertexEquiv x
   let Y := spaces.vertexEquiv y
-  have h (z : spaces.{u} _⦋0⦌) :
-      coherentNerveVertexEquiv D (i.inv.app _ z) = spaces.vertexEquiv z := by
-    apply (coherentNerveVertexEquiv D).symm.injective
-    rw [Equiv.symm_apply_apply]
-    apply (ConcreteCategory.bijective_of_isIso (i.hom.app _)).injective
-    rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Iso.inv_hom_id,
-      simplicialNerveEnrichmentULiftIso_ofObjects]
-    exact (spaces.ofKan_vertexEquiv z).symm
-  let a : CoherentNerveEdge (C := D) X Y := ⟨SSet.yonedaEquiv.symm e.edge ≫ i.inv, by
-    constructor
-    · change coherentNerveVertexEquiv D (SSet.yonedaEquiv (stdSimplex.δ 1 ≫ _)) = _
-      rw [← Category.assoc, e.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-      exact h x
-    · change coherentNerveVertexEquiv D (SSet.yonedaEquiv (stdSimplex.δ 0 ≫ _)) = _
-      rw [← Category.assoc, e.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-      exact h y⟩
-  let E := (eHomEquiv SSet.{u} (X := X) (Y := Y)).trans
-    ((SplitUniverseQuillen.liftPointEquiv.{u,u+1} _).trans (SSet.unitHomEquiv _))
-  let g : X ⟶ Y := E.symm (coherentNerveEdgeEquiv (C := D) X Y a)
+  let a : SSet.Edge (spaces.ofKan X) (spaces.ofKan Y) :=
+    e.ofEq (spaces.ofKan_vertexEquiv x).symm (spaces.ofKan_vertexEquiv y).symm
+  let g : X ⟶ Y := spacesHom a
+  letI : X.obj.KanComplex := X.property
+  letI : Y.obj.KanComplex := Y.property
   refine ⟨g.hom, ?_⟩
-  rw [spacesEdge_eq_coherentNerveEdgeOfPoint, coherentNerveEdgeOfPoint_eq]
-  change _ = ((coherentNerveEdgeEquiv (C := D) X Y).symm (E g)).val ≫ i.hom
-  rw [show E g = _ from E.apply_symm_apply _, Equiv.symm_apply_apply]
-  dsimp only [a]
-  rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  have hg : @spacesEdge _ _ X.property Y.property g.hom = a :=
+    (spacesEdge_eq_spacesEdgeOfHom g.hom).trans
+      (spacesEdgeOfHom_spacesHom (X := X) (Y := Y) a)
+  calc
+    SSet.yonedaEquiv.symm e.edge = SSet.yonedaEquiv.symm a.edge := by
+      simp only [a, SSet.Edge.ofEq_edge]
+    _ = _ := congrArg (fun b ↦ SSet.yonedaEquiv.symm b.edge) hg.symm
 
 variable {K : SSet.{u+1}}
   (α : simplicialRightCone K ⟶ (ihom Δ[1]).obj spaces.{u})
