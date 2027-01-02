@@ -18,7 +18,7 @@ public import HigherToposTheory.Chapter1.RealizedKanComparison
 public import LeanFormalizations.Quasicategories.KanPushoutGluing
 import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 import all LeanFormalizations.Quasicategories.KanSequentialGluing
-import all LeanFormalizations.Quasicategories.PullbackRelativeDeformation
+import LeanFormalizations.Quasicategories.PullbackRelativeDeformation
 import LeanFormalizations.Quasicategories.KanPullbackCospans
 import LeanFormalizations.Quasicategories.BoundaryFactorization
 import LeanFormalizations.Quasicategories.FunctionSpaceVertices
@@ -633,7 +633,7 @@ private theorem vertexLifting_iff_surjective {X Y : SSet.{u}} (p : X ⟶ Y) :
 
 private theorem endpoint_isAnodyne (i : Fin 2) : anodyneExtensions (stdSimplex.δ.{u} i) := by
   fin_cases i
-  · exact anodyneExtensions_terminalVertexStdSimplexOne
+  · exact rightAnodyneExtensions_le_anodyneExtensions _ rightAnodyneExtensions_terminalEndpoint
   · exact leftAnodyneExtensions_le_anodyneExtensions _ leftAnodyneExtensions_initialEndpoint
 
 private theorem endpoint_lift_of_fibration {X Y : SSet.{u}} (p : X ⟶ Y) [Fibration p]
