@@ -362,46 +362,15 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem isColimitDiagram_precomp_iso_local {K L C : SSet.{v}} [C.Quasicategory]
     (e : K ≅ L) (g : simplicialJoin L (Δ[0] : SSet.{v}) ⟶ C) (h : IsColimitDiagram g) :
     IsColimitDiagram (simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{v})) ≫ g) := by
-  let p := simplicialJoinInl L Δ[0] ≫ g
-  let t := (simplicialUndercategoryHomEquiv p Δ[0]).symm ⟨g, rfl⟩
-  let c := SSet.yonedaEquiv t
-  let f := simplicialUndercategoryChange (r := e.hom ≫ p) p e.hom (𝟙 C) (by simp)
-  have hc0 : IsInfinityColimit p c := by
-    rw [isInfinityColimit_iff_isColimitDiagram]
-    have hVal : (simplicialUndercategoryVertexEquiv p c).val = g := by
-      rw [simplicialUndercategoryVertexEquiv_apply_val]
-      dsimp only [c, t]
-      rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply]
-    rwa [hVal]
-  have hc := ((isCofinal_of_isIso e.hom).isInitial_simplicialUndercategoryRestrict_iff p c).1 hc0
-  change IsInfinityColimit (e.hom ≫ p) (f.app (op ⦋0⦌) c) at hc
-  have h' := (isInfinityColimit_iff_isColimitDiagram _ _).1 hc
-  have hEq : (simplicialUndercategoryVertexEquiv (e.hom ≫ p) (f.app (op ⦋0⦌) c)).val =
-      simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{v})) ≫ g := by
-    rw [simplicialUndercategoryVertexEquiv_apply_val]
-    have h1 := simplicialUndercategoryHomEquiv_change (r := e.hom ≫ p) p e.hom (𝟙 C) (by simp) t
-    have ht : (simplicialUndercategoryHomEquiv p Δ[0] t).val = g := by
-      dsimp only [t]; rw [Equiv.apply_symm_apply]
-    have hcEq : SSet.yonedaEquiv.symm (f.app (op ⦋0⦌) c) = t ≫ f := by
-      dsimp only [c]
-      rw [← SSet.yonedaEquiv_comp, Equiv.symm_apply_apply]
-    rw [hcEq, h1, ht, Category.comp_id]
-  rwa [hEq] at h'
+  exact (isColimitDiagram_restrict_iff (isCofinal_of_isIso e.hom) g).1 h
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem isColimitDiagram_precomp_iso_iff_local {K L C : SSet.{v}} [C.Quasicategory]
     (e : K ≅ L) (g : simplicialRightCone L ⟶ C) :
     IsColimitDiagram (simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{v})) ≫ g) ↔
       IsColimitDiagram g := by
-  refine ⟨fun h ↦ ?_, isColimitDiagram_precomp_iso_local e g⟩
-  have h' := isColimitDiagram_precomp_iso_local e.symm _ h
-  have hComp : simplicialJoinBifunctor.map (e.symm.hom ×ₘ 𝟙 (Δ[0] : SSet.{v})) ≫
-      (simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{v})) ≫ g) = g := by
-    rw [← Category.assoc, ← Functor.map_comp]
-    have hid : (e.symm.hom ×ₘ 𝟙 (Δ[0] : SSet.{v})) ≫ (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{v})) = 𝟙 _ := by
-      rw [prod_comp, Iso.symm_hom, Iso.inv_hom_id, Category.id_comp]; rfl
-    rw [hid, CategoryTheory.Functor.map_id, Category.id_comp]
-  rwa [hComp] at h'
+  exact ⟨(isColimitDiagram_restrict_iff (isCofinal_of_isIso e.hom) g).2,
+    isColimitDiagram_precomp_iso_local e g⟩
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem hasSmallKappaFilteredColimits_ulift_iff_local (C : SSet.{max u v})
