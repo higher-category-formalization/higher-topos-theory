@@ -119,30 +119,7 @@ private theorem restrictionDiagram_eq
   let θ := SimplexCategory.const n.unop ⦋0⦌ 0
   let α := (SimplicialThickening.functor θ.toOrderHom.uliftMap).comp V p
   change evaluate C P (bifibrantObjects ⊤) h α β = β.comp V (attachBifibrancy _ (h F))
-  refine EnrichedFunctor.ext _ (fun _ ↦ rfl) (fun i j ↦ ?_)
-  simp only [eqToHom_refl, Category.comp_id, EnrichedFunctor.comp]
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  intro t
-  rw [evaluate_map_app]
-  change compAt ((diagramEnrichedHomProjection F.obj.toEnrichedFunctor
-      F.obj.toEnrichedFunctor (β.obj i)).app d ((α.map i j).app d t)) _ = _
-  have he : (α.map i j).app d t = (eId V F).app d PUnit.unit := by
-    let z : SimplicialThickening (ULift.{u} (Fin 1)) := ⟨⟨0⟩⟩
-    change (p.map z z).app d _ = _
-    have hconst := SimplicialThickening.hom_ext_of_subsingleton (i := z) (j := z)
-      ((SimplicialThickening.functor θ.toOrderHom.uliftMap).map i j)
-      (CartesianMonoidalCategory.toUnit _ ≫ eId V z)
-    exact (congrArg (fun a ↦ (p.map z z).app d a) (congr($(hconst).app d t))).trans
-      (congr($(p.map_id z).app d PUnit.unit))
-  rw [he]
-  have hπ := congr($(diagram_eId_π F.obj (β.obj i)).app d PUnit.unit)
-  change (diagramEnrichedHomProjection F.obj.toEnrichedFunctor F.obj.toEnrichedFunctor
-      (β.obj i)).app d ((eId V F).app d PUnit.unit) =
-    StrictSimplicialDiagrams.idAt d (F.obj.toEnrichedFunctor.obj (β.obj i)) at hπ
-  rw [hπ]
-  exact StrictSimplicialDiagrams.idAt_comp _
+  exact evaluate_constVertex (C := C) P (bifibrantObjects ⊤) h n p β
 
 private theorem coefficient_after_wholeNerveIso
     (g : EnrichedFunctor V (realizationSingularCategory K) D)

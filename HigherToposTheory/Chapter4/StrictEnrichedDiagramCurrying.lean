@@ -44,6 +44,51 @@ private theorem idAt_comp' {B : Type*} [EnrichedCategory SSet.{s} B]
     compAt (idAt n x) f = f :=
   congr($(e_id_comp SSet.{s} x y).app n f)
 
+/-- Evaluating a constant diagram vertex at an original index simplex is composition with
+the original enriched diagram, lifted to the full subcategory of allowed values. -/
+theorem evaluate_constVertex
+    (P : ObjectProperty (EnrichedFunctorCategory SSet.{s} C A)) (Q : ObjectProperty A)
+    (hPQ : ∀ (F : P.FullSubcategory) (X : C), Q (F.obj.toEnrichedFunctor.obj X))
+    (n : SimplexCategoryᵒᵖ) (p : (enrichedNerve P.FullSubcategory).obj (op ⦋0⦌))
+    (β : EnrichedFunctor SSet.{s} (SimplicialThickening (ULift.{s} (Fin (n.unop.len + 1)))) C) :
+    let F := p.obj ⟨⟨0⟩⟩
+    let θ := SimplexCategory.const n.unop ⦋0⦌ 0
+    let α := (SimplicialThickening.functor θ.toOrderHom.uliftMap).comp SSet.{s} p
+    let G : EnrichedFunctor SSet.{s} C Q.FullSubcategory := {
+      obj X := ⟨F.obj.toEnrichedFunctor.obj X, hPQ F X⟩
+      map := F.obj.toEnrichedFunctor.map
+      map_id := F.obj.toEnrichedFunctor.map_id
+      map_comp := F.obj.toEnrichedFunctor.map_comp }
+    evaluate C P Q hPQ α β = β.comp SSet.{s} G := by
+  let F := p.obj ⟨⟨0⟩⟩
+  let θ := SimplexCategory.const n.unop ⦋0⦌ 0
+  let α := (SimplicialThickening.functor θ.toOrderHom.uliftMap).comp SSet.{s} p
+  change evaluate C P Q hPQ α β = _
+  refine EnrichedFunctor.ext _ (fun _ ↦ rfl) (fun i j ↦ ?_)
+  simp only [eqToHom_refl, Category.comp_id, EnrichedFunctor.comp]
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  intro t
+  rw [evaluate_map_app]
+  change compAt ((diagramEnrichedHomProjection F.obj.toEnrichedFunctor
+      F.obj.toEnrichedFunctor (β.obj i)).app d ((α.map i j).app d t)) _ = _
+  have he : (α.map i j).app d t = (eId SSet.{s} F).app d PUnit.unit := by
+    let z : SimplicialThickening (ULift.{s} (Fin 1)) := ⟨⟨0⟩⟩
+    change (p.map z z).app d _ = _
+    have hconst := SimplicialThickening.hom_ext_of_subsingleton (i := z) (j := z)
+      ((SimplicialThickening.functor θ.toOrderHom.uliftMap).map i j)
+      (CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{s} z)
+    exact (congrArg (fun a ↦ (p.map z z).app d a) (congr($(hconst).app d t))).trans
+      (congr($(p.map_id z).app d PUnit.unit))
+  rw [he]
+  have hπ := congr($(diagram_eId_π F.obj (β.obj i)).app d PUnit.unit)
+  change (diagramEnrichedHomProjection F.obj.toEnrichedFunctor F.obj.toEnrichedFunctor
+      (β.obj i)).app d ((eId SSet.{s} F).app d PUnit.unit) =
+    idAt d (F.obj.toEnrichedFunctor.obj (β.obj i)) at hπ
+  rw [hπ]
+  exact idAt_comp' _
+
 variable (F : EnrichedFunctor SSet.{s} (SimplicialCategoryProduct.obj C D) A)
 
 private theorem map_product_comp {n : SimplexCategoryᵒᵖ}
