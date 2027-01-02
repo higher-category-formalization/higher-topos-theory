@@ -7,6 +7,7 @@ import HigherToposTheory.Chapter6.GeometricMorphismComposition
 import HigherToposTheory.Chapter6.LeftExactPresheafExtensions
 import HigherToposTheory.Chapter4.PointwiseKanExtensionIncludedVertexComma
 import HigherToposTheory.Chapter7.SheafKSheafEquivalence
+import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
 
 /-!
 # Reduction of HTT Lemma 7.3.3.5 to the boundary restriction
@@ -57,23 +58,12 @@ theorem range_preimage_ι_comp_le {A B : SSet.{u}} (f : A ⟶ B) (L : B.Subcompl
 theorem isPullback_preimage_lift {A B : SSet.{u}} (f : A ⟶ B) (L : B.Subcomplex) :
     IsPullback (L.preimage f).ι (Subcomplex.lift ((L.preimage f).ι ≫ f) (range_preimage_ι_comp_le f L))
       f L.ι := by
-  have hcomm : (L.preimage f).ι ≫ f =
-      Subcomplex.lift ((L.preimage f).ι ≫ f) (range_preimage_ι_comp_le f L) ≫ L.ι :=
-    (Subcomplex.lift_ι _ _).symm
-  refine IsPullback.of_isLimit (PullbackCone.isLimitAux' (PullbackCone.mk _ _ hcomm) fun s ↦ ?_)
-  let l : s.pt ⟶ (L.preimage f : SSet.{u}) := Subcomplex.lift s.fst (by
-    rintro n _ ⟨z, rfl⟩
-    change f.app n (s.fst.app n z) ∈ L.obj n
-    rw [← NatTrans.comp_app_apply, s.condition]
-    exact (s.snd.app n z).2)
-  have hl : l ≫ (L.preimage f).ι = s.fst := Subcomplex.lift_ι _ _
-  refine ⟨l, hl, ?_, fun {m} hm _ ↦ ?_⟩
-  · apply (cancel_mono L.ι).1
-    change (l ≫ Subcomplex.lift ((L.preimage f).ι ≫ f) (range_preimage_ι_comp_le f L)) ≫ L.ι = _
-    rw [Category.assoc, Subcomplex.lift_ι, ← Category.assoc, hl, s.condition]
-  · apply (cancel_mono (L.preimage f).ι).1
-    simp only [PullbackCone.mk_fst] at hm
-    rw [hm, hl]
+  have h : Subcomplex.lift ((L.preimage f).ι ≫ f) (range_preimage_ι_comp_le f L) =
+      L.fromPreimage f := by
+    apply (cancel_mono L.ι).1
+    rw [Subcomplex.lift_ι, Subcomplex.fromPreimage_ι]
+  rw [h]
+  exact (L.isPullback_fromPreimage f).flip
 
 /-- In a contractible simplicial set every vertex is final. -/
 theorem isFinal_of_trivialKanFibrations {E : SSet.{u}} (h : trivialKanFibrations (terminal.from E))
