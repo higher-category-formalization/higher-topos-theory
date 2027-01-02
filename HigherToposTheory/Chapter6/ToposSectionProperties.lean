@@ -658,15 +658,12 @@ private def ihomEssentialImageIso {K P : SSet.{w}} [P.Quasicategory]
         have heval : (evalAtVertex k₀ P).app (op ⦋0⦌) (((ihom K).obj P).map i₀.op x) =
             P.map j.op (f.app (op m) p) := by
           have h1 : SSet.yonedaEquiv.symm (((ihom K).obj P).map i₀.op x) =
-              stdSimplex.map i₀ ≫ SSet.yonedaEquiv.symm x := by
-            apply SSet.yonedaEquiv.injective
-            rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
-            exact (ConcreteCategory.congr_hom ((SSet.yonedaEquiv.symm x).naturality i₀.op)
-              (stdSimplex.objEquiv.symm (𝟙 n))).symm
+              stdSimplex.map i₀ ≫ SSet.yonedaEquiv.symm x :=
+            (SSet.yonedaEquiv_symm_naturality_left i₀ x).symm
           have h2 : SSet.yonedaEquiv.symm (P.map j.op (f.app (op m) p)) =
               SSet.yonedaEquiv.symm p₀ ≫ f := by
-            apply SSet.yonedaEquiv.injective
-            rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+            rw [SSet.yonedaEquiv_symm_comp]
+            congr 1
             simpa only [ConcreteCategory.comp_apply] using
               (ConcreteCategory.congr_hom (f.naturality j.op) p).symm
           apply SSet.yonedaEquiv.symm.injective
@@ -685,8 +682,7 @@ private def ihomEssentialImageIso {K P : SSet.{w}} [P.Quasicategory]
             rw [comp_evalAtVertex, uncurry_natural_left, ← Category.assoc]
             congr 1
           rw [h3, ← h1]
-          apply SSet.yonedaEquiv.injective
-          rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+          exact (SSet.yonedaEquiv_symm_comp _ _).symm
         rwa [← heval]
       let g : K ⊗ stdSimplex.obj n ⟶ (essentialImageSubcategory M : SSet.{w}) :=
         Subcomplex.lift f hf
@@ -694,8 +690,7 @@ private def ihomEssentialImageIso {K P : SSet.{w}} [P.Quasicategory]
       apply SSet.yonedaEquiv.symm.injective
       have hcomp : SSet.yonedaEquiv.symm (((ihom K).map (essentialImageSubcategory M).ι).app (op n)
           (SSet.yonedaEquiv (curry g))) = curry g ≫ (ihom K).map (essentialImageSubcategory M).ι := by
-        apply SSet.yonedaEquiv.injective
-        rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
+        rw [← SSet.yonedaEquiv_symm_comp, Equiv.symm_apply_apply]
       rw [hcomp]
       apply uncurry_injective
       rw [uncurry_natural_right, uncurry_curry]
@@ -970,27 +965,12 @@ theorem isColimitDiagram_pi_iff_small {ι : Type u} {K : SSet.{u + 1}} {C : ι �
     simpa only [Category.assoc, hπ] using h i
 
 private theorem yonedaEquiv_symm_δ {X : SSet.{w}} {n : ℕ} (i : Fin (n + 2)) (x : X _⦋n + 1⦌) :
-    SSet.yonedaEquiv.symm (X.δ i x) = stdSimplex.δ i ≫ SSet.yonedaEquiv.symm x := by
-  apply SSet.yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply, SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+    SSet.yonedaEquiv.symm (X.δ i x) = stdSimplex.δ i ≫ SSet.yonedaEquiv.symm x :=
+  (SSet.stdSimplex.δ_comp_yonedaEquiv_symm x i).symm
 
 private theorem yonedaEquiv_symm_σ_zero {X : SSet.{w}} (x : X _⦋0⦌) :
-    SSet.yonedaEquiv.symm (X.σ (0 : Fin 1) x) = stdSimplex.σ (0 : Fin 1) ≫ SSet.yonedaEquiv.symm x := by
-  apply SSet.yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
-  have hx : (SSet.yonedaEquiv.symm x).app (op ⦋0⦌) (stdSimplex.objEquiv.symm (𝟙 ⦋0⦌)) = x :=
-    Equiv.apply_symm_apply SSet.yonedaEquiv x
-  have hσ : (Δ[0] : SSet.{w}).map (SimplexCategory.σ (0 : Fin 1)).op (stdSimplex.objEquiv.symm (𝟙 ⦋0⦌)) =
-      SSet.yonedaEquiv (stdSimplex.σ (0 : Fin 1)) := rfl
-  have hnat : X.map (SimplexCategory.σ (0 : Fin 1)).op
-      ((SSet.yonedaEquiv.symm x).app (op ⦋0⦌) (stdSimplex.objEquiv.symm (𝟙 ⦋0⦌))) =
-      (SSet.yonedaEquiv.symm x).app (op ⦋0 + 1⦌)
-        ((Δ[0] : SSet.{w}).map (SimplexCategory.σ (0 : Fin 1)).op (stdSimplex.objEquiv.symm (𝟙 ⦋0⦌))) := by
-    simpa only [ConcreteCategory.comp_apply] using
-      (ConcreteCategory.congr_hom ((SSet.yonedaEquiv.symm x).naturality (SimplexCategory.σ (0 : Fin 1)).op)
-        (stdSimplex.objEquiv.symm (𝟙 ⦋0⦌))).symm
-  rw [hx, hσ] at hnat
-  exact hnat
+    SSet.yonedaEquiv.symm (X.σ (0 : Fin 1) x) = stdSimplex.σ (0 : Fin 1) ≫ SSet.yonedaEquiv.symm x :=
+  (SSet.stdSimplex.σ_comp_yonedaEquiv_symm x (0 : Fin 1)).symm
 
 /-- An edge in a product of quasicategories is an equivalence iff each
 projection is an equivalence. -/
