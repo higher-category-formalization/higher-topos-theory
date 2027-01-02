@@ -1087,52 +1087,35 @@ theorem quillenTrivialFibrations_eq_rlp :
     exact (hasLiftingProperty_walkingArrowMap_iff F _).1 (h _ (Or.inr ⟨n⟩)) x y
 
 /-- Every morphism in `quillenTrivialFibrations` is surjective on objects and on every hom
-space (the latter deduced from lifting against `|∂Δ[0]| ↪ |Δ[0]|`). -/
+space: each singular hom map lifts against the initial inclusion, hence is split epic
+and in particular surjective on vertices. -/
 theorem quillenTrivialFibrations_objHomOnto {C D : TopologicalCategory.{0, 0}} (F : C ⟶ D)
     (hF : quillenTrivialFibrations F) : ObjHomOnto F := by
-  rw [quillenTrivialFibrations_eq_rlp] at hF
-  refine ⟨(hasLiftingProperty_addObject_iff F).1 (hF _ (Or.inl ⟨()⟩)), fun x y d ↦ ?_⟩
-  have hCG : HasLiftingProperty (cgGeometricRealization.map (SSet.boundary.{0} 0).ι) (F.map x y) :=
-    (hasLiftingProperty_walkingArrowMap_iff F _).1 (hF _ (Or.inr ⟨0⟩)) x y
-  have _ : HasLiftingProperty (toTop.map (SSet.boundary.{0} 0).ι)
-      (cgForgetToTop.map (F.map x y)) := by
-    constructor
-    intro f g sq
-    let f' : cgForgetToTop.obj (cgGeometricRealization.obj (SSet.boundary.{0} 0 : SSet.{0})) ⟶
-        cgForgetToTop.obj (x ⟶[CompactlyGeneratedWeakHausdorff.{0}] y) := f
-    let g' : cgForgetToTop.obj
-        (cgGeometricRealization.obj (SSet.stdSimplex.obj (SimplexCategory.mk 0))) ⟶
-        cgForgetToTop.obj (F.obj x ⟶[CompactlyGeneratedWeakHausdorff.{0}] F.obj y) := g
-    have sqCG : CommSq (cgForgetToTopFullyFaithful.preimage f')
-        (cgGeometricRealization.map (SSet.boundary.{0} 0).ι) (F.map x y)
-        (cgForgetToTopFullyFaithful.preimage g') :=
-      ⟨cgForgetToTopFullyFaithful.map_injective (by
-        rw [cgForgetToTop.map_comp, cgForgetToTop.map_comp,
-          cgForgetToTopFullyFaithful.map_preimage, cgForgetToTopFullyFaithful.map_preimage]
-        exact sq.w)⟩
-    obtain ⟨lift⟩ := (hCG.sq_hasLift sqCG).exists_lift
-    refine ⟨⟨⟨cgForgetToTop.map lift.l, ?_, ?_⟩⟩⟩
-    · change cgForgetToTop.map (cgGeometricRealization.map (SSet.boundary.{0} 0).ι) ≫
-        cgForgetToTop.map lift.l = f'
-      rw [← cgForgetToTop.map_comp, lift.fac_left, cgForgetToTopFullyFaithful.map_preimage]
-    · change cgForgetToTop.map lift.l ≫ cgForgetToTop.map (F.map x y) = g'
-      rw [← cgForgetToTop.map_comp, lift.fac_right, cgForgetToTopFullyFaithful.map_preimage]
-  have hDisk0 : HasLiftingProperty (TopCat.diskBoundaryInclusion.{0} 0)
-      (cgForgetToTop.map (F.map x y)) :=
-    HasLiftingProperty.of_arrow_iso_left (RealizedSimplex.boundaryArrowIso.{0} 0) _
-  have hEmpty : IsEmpty (TopCat.diskBoundary.{0} 0) :=
-    ⟨fun u ↦ by simpa [Subsingleton.elim u.down.1 0] using u.down.2⟩
-  let f : TopCat.diskBoundary.{0} 0 ⟶
-      cgForgetToTop.obj (x ⟶[CompactlyGeneratedWeakHausdorff.{0}] y) :=
-    TopCat.ofHom ⟨fun u ↦ hEmpty.elim u, continuous_of_discreteTopology⟩
-  let g : TopCat.disk.{0} 0 ⟶
-      cgForgetToTop.obj (F.obj x ⟶[CompactlyGeneratedWeakHausdorff.{0}] F.obj y) :=
-    TopCat.ofHom (ContinuousMap.const _ d)
-  have sq : CommSq f (TopCat.diskBoundaryInclusion.{0} 0) (cgForgetToTop.map (F.map x y)) g :=
-    ⟨ConcreteCategory.hom_ext _ _ fun u ↦ hEmpty.elim u⟩
-  obtain ⟨lift⟩ := (hDisk0.sq_hasLift sq).exists_lift
-  let z₀ : TopCat.disk.{0} 0 := ULift.up ⟨0, by simp⟩
-  exact ⟨lift.l z₀, ConcreteCategory.congr_hom lift.fac_right z₀⟩
+  refine ⟨hF.1, fun x y d ↦ ?_⟩
+  let X := x ⟶[CompactlyGeneratedWeakHausdorff.{0}] y
+  let Y := F.obj x ⟶[CompactlyGeneratedWeakHausdorff.{0}] F.obj y
+  let p := cgSingular.map (F.map x y)
+  have hr : (monomorphisms SSet.{0}).rlp p := by
+    rw [← SSet.modelCategoryQuillen.cofibrations_eq, cofibrations_rlp]
+    exact hF.2 x y
+  have sq : CommSq (initial.to (cgSingular.obj X))
+      (initial.to (cgSingular.obj Y)) p (𝟙 _) := ⟨initial.hom_ext _ _⟩
+  have hlp : HasLiftingProperty (initial.to (cgSingular.obj Y)) p :=
+    hr _ (show Mono (initial.to (cgSingular.obj Y)) from inferInstance)
+  obtain ⟨lift⟩ := (hlp.sq_hasLift sq).exists_lift
+  let k := Opposite.op (SimplexCategory.mk 0)
+  let vertexEquiv (Z : CompactlyGeneratedWeakHausdorff.{0}) :
+      (cgSingular.obj Z).obj k ≃ Z.obj :=
+    ((cgSingularIso.app Z).app k).toEquiv.trans TopCat.toSSetObj₀Equiv
+  let b := (vertexEquiv Y).symm d
+  let a := lift.l.app k b
+  have ha : p.app k a = b :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app lift.fac_right k) b
+  have hv : vertexEquiv Y (p.app k a) = cgContinuousMap (F.map x y) (vertexEquiv X a) :=
+    congrArg TopCat.toSSetObj₀Equiv
+      (ConcreteCategory.congr_hom (NatTrans.congr_app (cgSingularIso.hom.naturality (F.map x y)) k) a)
+  exact ⟨vertexEquiv X a, hv.symm.trans
+    ((congrArg (vertexEquiv Y) ha).trans ((vertexEquiv Y).apply_symm_apply d))⟩
 
 /-- Every morphism in `quillenTrivialFibrations` is a weak equivalence of topological categories
 in the sense of HTT Definition 1.1.3.6. -/
