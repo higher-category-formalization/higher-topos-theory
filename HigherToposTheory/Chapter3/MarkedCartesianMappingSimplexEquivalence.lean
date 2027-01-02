@@ -240,29 +240,9 @@ private theorem fullSubcategory_homotopyIso {A : SSet.{u}} [A.Quasicategory]
     {x y : (fullSubcategory A P : SSet.{u}) _⦋0⦌}
     (i : HomotopyCategory.mk x.val ≅ HomotopyCategory.mk y.val) :
     Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk y) := by
-  obtain ⟨a, h₀, h₁⟩ := exists_coherentIso_of_isomorphic_vertices i
-  have hs : Subcomplex.range a ≤ fullSubcategory A P := by
-    apply range_le_fullSubcategory_of_vertices
-    intro z
-    have hz : z = coherentIso.x₀ ∨ z = coherentIso.x₁ := by
-      have hCases : ∀ w : WalkingIso.{u}, w = WalkingIso.zero ∨ w = WalkingIso.one := by
-        rintro ⟨⟨b⟩⟩
-        cases b
-        · exact Or.inl rfl
-        · exact Or.inr rfl
-      rcases hCases (nerveEquiv z) with h | h
-      · exact Or.inl (nerveEquiv.injective h)
-      · exact Or.inr (nerveEquiv.injective h)
-    rcases hz with rfl | rfl
-    · rw [h₀]
-      exact (mem_fullSubcategory_obj_zero _ _).1 x.property
-    · rw [h₁]
-      exact (mem_fullSubcategory_obj_zero _ _).1 y.property
-  let b := Subcomplex.lift a hs
-  let edge := (coherentIso.hom.map b).ofEq (Subtype.ext h₀) (Subtype.ext h₁)
-  have hIso : IsIso (HomotopyCategory.homMk edge) :=
-    (isIso_homMk_iff_nonempty_invStruct _).2 ⟨(coherentIso.invStructHom.map b).ofEq rfl⟩
-  exact ⟨@asIso _ _ _ _ _ hIso⟩
+  obtain ⟨ff⟩ := (isFullyFaithful_fullSubcategory_ι P).ordinary
+  refine ⟨ff.preimageIso ?_⟩
+  simpa only [SSet.mapHomotopyCategory_obj_mk] using i
 
 private theorem categoricalEquivalence_of_fullSubcategory_square
     {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
