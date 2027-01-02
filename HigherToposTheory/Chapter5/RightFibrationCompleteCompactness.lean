@@ -3,8 +3,8 @@ module
 public import HigherToposTheory.Chapter5.CompletelyCompactPresheaves
 public import HigherToposTheory.Chapter4.RightAnodyneJoins
 
-import all HigherToposTheory.Chapter5.OvercategoryCompleteCompactness
-import HigherToposTheory.Chapter5.PrintedPresheafEvaluation
+import all HigherToposTheory.Chapter5.CompletelyCompactPresheaves
+import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
 import HigherToposTheory.Chapter1.KanModelStructure
 import HigherToposTheory.Chapter1.ProperModelCategories
 
@@ -19,8 +19,8 @@ along Kan fibrations, so `y` is completely compact as soon as `q y` is and `q` p
 colimits.
 
 For the projection of an overcategory this is
-[HTT Lemma 5.1.6.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=348), which
-`IsCompletelyCompact.overcategory` proves by a different comparison.
+[HTT Lemma 5.1.6.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=348), as
+specialized by `IsCompletelyCompact.overcategory`.
 -/
 
 public section
@@ -35,6 +35,14 @@ namespace HigherToposTheory
 noncomputable section
 
 private local instance : ModelCategory SSet.{v} := kanQuillenModelCategory
+
+private theorem geometric_counit_iff {B T : SSet.{v}} {P Q : Over B}
+    (h : LeftFibrationCovariantZigzag P Q) (i : T ⟶ B) :
+    simplicialGeometricWeakEquivalences (pullback.fst P.hom i) ↔
+      simplicialGeometricWeakEquivalences (pullback.fst Q.hom i) := by
+  have hh := h.geometric_restriction_iff i
+  rw [Over.mapPullbackAdj_counit_app, Over.mapPullbackAdj_counit_app] at hh
+  exact hh
 
 /-- The undercategory of a diagram in the source of a map, as an object over the pullback of the
 undercategory of the image diagram. -/
