@@ -69,36 +69,27 @@ private theorem cut_split_exists {n : SimplexCategory} (cut : n ⟶ ⦋1⦌)
     ∃ a b : ℕ, a + b + 1 = n.len ∧
       (∀ i : Fin (n.len + 1), i.val ≤ a → cut.toOrderHom i = 0) ∧
       (∀ i : Fin (n.len + 1), a < i.val → cut.toOrderHom i = 1) := by
-  have hzero : cut.toOrderHom 0 = 0 := by
-    rcases fin2_eq_zero_or_one_cyl (cut.toOrderHom 0) with hc | hc
-    · exact hc
-    · exfalso; apply h1; intro i
-      exact le_antisymm (Fin.le_last _) (hc ▸ cut.toOrderHom.monotone (Fin.zero_le i))
-  have hone : cut.toOrderHom (Fin.last n.len) = 1 := by
-    rcases fin2_eq_zero_or_one_cyl (cut.toOrderHom (Fin.last n.len)) with hc | hc
-    · exfalso; apply h0; intro i
-      exact le_antisymm (hc ▸ cut.toOrderHom.monotone (Fin.le_last i)) (Fin.zero_le _)
-    · exact hc
-  let S : Finset (Fin (n.len + 1)) := Finset.univ.filter (fun i ↦ cut.toOrderHom i = 0)
-  have hS : S.Nonempty := ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzero⟩⟩
-  let m : Fin (n.len + 1) := S.max' hS
-  have hm0 : cut.toOrderHom m = 0 := (Finset.mem_filter.mp (Finset.max'_mem S hS)).2
-  have hm_lt : m.val < n.len := by
-    by_contra hge
-    have hmeq : m = Fin.last n.len := Fin.ext (by have := m.isLt; simp only [Fin.val_last]; omega)
-    rw [hmeq, hone] at hm0
-    exact absurd hm0 (by decide)
-  refine ⟨m.val, n.len - 1 - m.val, by omega, ?_, ?_⟩
-  · intro i hi
-    have hle : i ≤ m := hi
-    exact le_antisymm (hm0 ▸ cut.toOrderHom.monotone hle) (Fin.zero_le _)
-  · intro i hi
-    rcases fin2_eq_zero_or_one_cyl (cut.toOrderHom i) with hc | hc
-    · exfalso
-      have hmem : i ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hc⟩
-      have hle : i ≤ m := Finset.le_max' S i hmem
-      exact absurd hle (not_le_of_gt hi)
-    · exact hc
+  let f : Fin (n.len + 1) →o Fin (1 + 1) := cut.toOrderHom
+  let c := (LeanFormalizations.Quasicategories.OrdinalSum.cut (a := 1) (b := 1) f).val
+  have hc (i : Fin (n.len + 1)) : i.val < c ↔ cut.toOrderHom i = 0 := by
+    change i.val < (LeanFormalizations.Quasicategories.OrdinalSum.cut (a := 1) (b := 1) f).val ↔ f i = 0
+    rw [LeanFormalizations.Quasicategories.OrdinalSum.cut_spec, Fin.ext_iff]
+    change (f i).val < 1 ↔ (f i).val = 0
+    omega
+  obtain ⟨i, hi⟩ := not_forall.mp h1
+  have hi0 := (hc i).2 ((fin2_eq_zero_or_one_cyl _).resolve_right hi)
+  obtain ⟨j, hj⟩ := not_forall.mp h0
+  have hj0 : ¬ j.val < c := fun h ↦ hj ((hc j).1 h)
+  have hpos : 0 < c := by omega
+  have hle : c ≤ n.len := by have := j.isLt; omega
+  refine ⟨c - 1, n.len - c, by omega, ?_, ?_⟩
+  · intro k hk
+    exact (hc k).1 (by omega)
+  · intro k hk
+    rcases fin2_eq_zero_or_one_cyl (cut.toOrderHom k) with h | h
+    · have := (hc k).2 h
+      omega
+    · exact h
 
 private theorem eqToHom_simplex_toOrderHom {m n : SimplexCategory} (h : m = n)
     (i : Fin (m.len + 1)) :
@@ -399,52 +390,33 @@ private theorem joinOpIso_stdSimplex_stdIso_ab (a b : ℕ) :
     rw [hinl', reassoc_of% (joinOpIso_inl (Δ[a] : SSet.{u}) Δ[b]),
       reassoc_of% (simplicialJoinInr_naturality (SSet.stdSimplex.opIso ⦋b⦌).hom (SSet.stdSimplex.opIso ⦋a⦌).hom),
       Iso.inv_hom_id_assoc, simplicialJoinStdIso_inr]
-  apply stdSimplex_hom_ext_eval
-  intro i
-  have hcomp_eval : ∀ {m : SimplexCategory} (α : m ⟶ ⦋a + b + 1⦌)
-      (ψ : (Δ[a + b + 1] : SSet.{u}) ⟶ Δ[b + a + 1]) (j : Fin (m.len + 1)),
-      (SSet.stdSimplex.objEquiv (SSet.yonedaEquiv (SSet.stdSimplex.map α ≫ ψ))).toOrderHom j =
-      (SSet.stdSimplex.objEquiv (SSet.yonedaEquiv ψ)).toOrderHom (α.toOrderHom j) := by
-    intro m α ψ j
-    rw [← SSet.yonedaEquiv_naturality]
-    rfl
-  by_cases hi : i.val ≤ b
-  · let i' : Fin (b + 1) := ⟨i.val, Nat.lt_succ_of_le hi⟩
-    have hi_eq : i = (AugmentedSimplexCategory.inl' ⦋b⦌ ⦋a⦌ ≫ eqToHom heq_ab.symm).toOrderHom i' := by
-      apply Fin.ext
-      change i.val = ((eqToHom heq_ab.symm).toOrderHom
-        ((AugmentedSimplexCategory.inl' ⦋b⦌ ⦋a⦌).toOrderHom i')).val
-      rw [eqToHom_simplex_toOrderHom heq_ab.symm, inl'_toOrderHom_val]
-    rw [hi_eq, ← hcomp_eval]
-    have h := congrArg (fun φ ↦ (SSet.stdSimplex.objEquiv (SSet.yonedaEquiv φ)).toOrderHom i') hinl
-    refine h.trans (Fin.ext ?_)
-    have hR : ((SSet.stdSimplex.objEquiv (SSet.yonedaEquiv
-        (SSet.stdSimplex.{u}.map (eqToHom heq_ab)))).toOrderHom
-          ((AugmentedSimplexCategory.inl' ⦋b⦌ ⦋a⦌ ≫ eqToHom heq_ab.symm).toOrderHom i')).val =
-        ((AugmentedSimplexCategory.inl' ⦋b⦌ ⦋a⦌).toOrderHom i').val := by
-      change ((eqToHom heq_ab).toOrderHom ((eqToHom heq_ab.symm).toOrderHom
-        ((AugmentedSimplexCategory.inl' ⦋b⦌ ⦋a⦌).toOrderHom i'))).val = _
-      rw [eqToHom_simplex_toOrderHom heq_ab, eqToHom_simplex_toOrderHom heq_ab.symm]
-    exact hR.symm
-  · let i' : Fin (a + 1) := ⟨i.val - (b + 1), by have hi_lt : i.val < a + b + 2 := i.isLt; omega⟩
-    have hi_eq : i = (AugmentedSimplexCategory.inr' ⦋b⦌ ⦋a⦌ ≫ eqToHom heq_ab.symm).toOrderHom i' := by
-      apply Fin.ext
-      change i.val = ((eqToHom heq_ab.symm).toOrderHom
-        ((AugmentedSimplexCategory.inr' ⦋b⦌ ⦋a⦌).toOrderHom i')).val
-      rw [eqToHom_simplex_toOrderHom heq_ab.symm, inr'_toOrderHom_val]
-      dsimp only [i']
-      omega
-    rw [hi_eq, ← hcomp_eval]
-    have h := congrArg (fun φ ↦ (SSet.stdSimplex.objEquiv (SSet.yonedaEquiv φ)).toOrderHom i') hinr
-    refine h.trans (Fin.ext ?_)
-    have hR : ((SSet.stdSimplex.objEquiv (SSet.yonedaEquiv
-        (SSet.stdSimplex.{u}.map (eqToHom heq_ab)))).toOrderHom
-          ((AugmentedSimplexCategory.inr' ⦋b⦌ ⦋a⦌ ≫ eqToHom heq_ab.symm).toOrderHom i')).val =
-        ((AugmentedSimplexCategory.inr' ⦋b⦌ ⦋a⦌).toOrderHom i').val := by
-      change ((eqToHom heq_ab).toOrderHom ((eqToHom heq_ab.symm).toOrderHom
-        ((AugmentedSimplexCategory.inr' ⦋b⦌ ⦋a⦌).toOrderHom i'))).val = _
-      rw [eqToHom_simplex_toOrderHom heq_ab, eqToHom_simplex_toOrderHom heq_ab.symm]
-    exact hR.symm
+  let τ : (Δ[a + b + 1] : SSet.{u}) ⟶ Δ[b + a + 1] :=
+    (SSet.stdSimplex.opIso ⦋a + b + 1⦌).inv ≫
+      SSet.opFunctor.map (simplicialJoinStdIso.{u} a b).inv ≫
+      (joinOpIso _ _).hom ≫
+      simplicialJoinBifunctor.map ((SSet.stdSimplex.opIso ⦋b⦌).hom ×ₘ
+        (SSet.stdSimplex.opIso ⦋a⦌).hom) ≫ (simplicialJoinStdIso.{u} b a).hom
+  change τ = SSet.stdSimplex.map (eqToHom heq_ab)
+  have hcast : SSet.stdSimplex.{u}.map (eqToHom heq_ab.symm) ≫
+      SSet.stdSimplex.map (eqToHom heq_ab) = 𝟙 (Δ[b + a + 1] : SSet.{u}) := by
+    rw [← Functor.map_comp, eqToHom_trans, eqToHom_refl, Functor.map_id]
+  apply (cancel_epi (SSet.stdSimplex.{u}.map (eqToHom heq_ab.symm))).1
+  rw [hcast]
+  apply (cancel_epi (simplicialJoinStdIso.{u} b a).hom).1
+  rw [Category.comp_id]
+  apply LeanFormalizations.Quasicategories.simplicialJoinStd_hom_ext
+  · calc
+      _ = SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋b⦌ ⦋a⦌ ≫
+            eqToHom heq_ab.symm) ≫ τ := by
+          simp only [← Category.assoc, simplicialJoinStdIso_inl, Functor.map_comp]
+      _ = SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋b⦌ ⦋a⦌) := hinl
+      _ = _ := (simplicialJoinStdIso_inl b a).symm
+  · calc
+      _ = SSet.stdSimplex.map (AugmentedSimplexCategory.inr' ⦋b⦌ ⦋a⦌ ≫
+            eqToHom heq_ab.symm) ≫ τ := by
+          simp only [← Category.assoc, simplicialJoinStdIso_inr, Functor.map_comp]
+      _ = SSet.stdSimplex.map (AugmentedSimplexCategory.inr' ⦋b⦌ ⦋a⦌) := hinr
+      _ = _ := (simplicialJoinStdIso_inr b a).symm
 
 private theorem joinOpIso_stdSimplex_stdIso (n : ℕ) :
     (joinOpIso (Δ[n] : SSet.{u}) Δ[n]).hom ≫
