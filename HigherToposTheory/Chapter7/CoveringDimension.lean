@@ -550,14 +550,7 @@ private theorem hasCoveringDimLE_countable_of_finite {X : Type u} [TopologicalSp
   let s : ℕ → X → ℝ := fun m x ↦ ∑ i ∈ Finset.range (m + 1), ψ i x
   let t : ℕ → X → ℝ := fun m x ↦ max (0 : ℝ) (1 - 2 * s m x)
   have hsCont (m : ℕ) : Continuous (s m) := by
-    have hAux : ∀ F : Finset ℕ, Continuous (fun x ↦ ∑ i ∈ F, ψ i x) := fun F ↦ by
-      classical
-      induction F using Finset.induction_on with
-      | empty => simpa only [Finset.sum_empty] using continuous_const
-      | @insert a F' ha ih =>
-        simp_rw [Finset.sum_insert ha]
-        exact (ψ a).continuous.add ih
-    exact hAux (Finset.range (m + 1))
+    exact continuous_finsetSum (Finset.range (m + 1)) (fun i _ ↦ (ψ i).continuous)
   have htCont (m : ℕ) : Continuous (t m) :=
     continuous_const.max (continuous_const.sub (continuous_const.mul (hsCont m)))
   have htNonneg (m : ℕ) (x : X) : 0 ≤ t m x := le_max_left 0 _
@@ -1085,14 +1078,7 @@ private theorem iInter_closure_stoneCechUnit_eq_empty {X : Type u} [TopologicalS
     continuous_subtype_val.comp (continuous_stoneCechExtend (f i).continuous)
   let sumExt : StoneCech X → ℝ := fun z ↦ ∑ i : Fin k, (fExt i z : ℝ)
   have hSumCont : Continuous sumExt := by
-    have hAux : ∀ F : Finset (Fin k), Continuous (fun z ↦ ∑ i ∈ F, (fExt i z : ℝ)) := fun F ↦ by
-      classical
-      induction F using Finset.induction_on with
-      | empty => simpa only [Finset.sum_empty] using continuous_const
-      | @insert a F' ha ih =>
-        simp_rw [Finset.sum_insert ha]
-        exact (hfExtCont a).add ih
-    exact hAux Finset.univ
+    exact continuous_finsetSum Finset.univ (fun i _ ↦ hfExtCont i)
   have hSumGeOne : ∀ z : StoneCech X, (1 : ℝ) ≤ sumExt z := by
     have hClosed : IsClosed { z : StoneCech X | (1 : ℝ) ≤ sumExt z } :=
       isClosed_le continuous_const hSumCont
