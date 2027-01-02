@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.CartesianInitialObjects
 import HigherToposTheory.Chapter2.CartesianFiberSequences
+import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 
 /-!
 # Cartesian boundary lifting at a fiber-initial vertex
@@ -24,14 +25,8 @@ open LeanFormalizations.Quasicategories (boundaryFirstVertex)
 
 private theorem isInitial_map_iso {A B : SSet.{u}} (e : A ≅ B) {x : A _⦋0⦌}
     (hx : LeanFormalizations.Quasicategories.IsInitial A x) :
-    LeanFormalizations.Quasicategories.IsInitial B (e.hom.app (op ⦋0⦌) x) := by
-  apply LeanFormalizations.Quasicategories.isInitial_iff_boundary.2
-  intro n f hf
-  have h : (f ≫ e.inv).app (op ⦋0⦌) (boundaryFirstVertex n) = x := by
-    change e.inv.app (op ⦋0⦌) (f.app (op ⦋0⦌) (boundaryFirstVertex n)) = x
-    rw [hf, Iso.hom_inv_id_app_apply]
-  obtain ⟨g, hg⟩ := (LeanFormalizations.Quasicategories.isInitial_iff_boundary.1 hx) n _ h
-  exact ⟨g ≫ e.hom, by rw [← Category.assoc, hg, Category.assoc, e.inv_hom_id, Category.comp_id]⟩
+    LeanFormalizations.Quasicategories.IsInitial B (e.hom.app (op ⦋0⦌) x) :=
+  LeanFormalizations.Quasicategories.IsFinal.map_iso hx (SSet.opFunctor.mapIso e)
 
 private theorem isInitial_firstStdSimplexVertex (n : ℕ) :
     LeanFormalizations.Quasicategories.IsInitial (Δ[n] : SSet.{u}) (stdSimplex.obj₀Equiv.symm 0) := by
@@ -93,23 +88,11 @@ theorem IsCartesianFibration.hasLift_boundary_of_isInitial_strictFiber {X S : SS
   -- An endomorphism of a standard simplex is determined by its vertices,
   -- all of which lie on this positive-dimensional boundary.
   have hlq : l ≫ q = 𝟙 _ := by
-    obtain ⟨θ, hθ⟩ := stdSimplex.map_surjective (l ≫ q)
-    rw [← hθ, ← stdSimplex.map_id]
-    apply congrArg stdSimplex.map
-    apply SimplexCategory.Hom.ext
-    apply DFunLike.ext
-    intro i
-    let y : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌ := ⟨stdSimplex.obj₀Equiv.symm i, by
-      rw [boundary_obj_eq_univ 0 (n + 1) (Nat.succ_pos n)]
-      trivial⟩
-    have hy := ConcreteCategory.congr_hom (congr_app (congrArg (· ≫ q) hl) (op ⦋0⦌)) y
-    have hι : (∂Δ[n + 1]).ι.app (op ⦋0⦌) y = stdSimplex.obj₀Equiv.symm i := rfl
-    have hv : (l ≫ q).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i) =
-        stdSimplex.obj₀Equiv.symm i := by
-      simpa only [Category.assoc, f₁, q, pullback.lift_snd, NatTrans.comp_app,
-        ConcreteCategory.comp_apply, hι] using hy
-    rw [← hθ] at hv
-    exact congrArg (fun s : (Δ[n + 1] : SSet.{u}) _⦋0⦌ ↦ s 0) hv
+    apply LeanFormalizations.Quasicategories.stdSimplex_hom_ext_of_surjective_vertices
+      (∂Δ[n + 1]).ι
+      (LeanFormalizations.Quasicategories.surjective_vertices_boundary_ι (Nat.succ_pos n))
+    rw [← Category.assoc, hl, Category.comp_id]
+    exact pullback.lift_snd f₀ ∂Δ[n + 1].ι sq.w
   refine CommSq.HasLift.mk' ⟨l ≫ pullback.fst p g, ?_, ?_⟩
   · rw [← Category.assoc, hl, pullback.lift_fst]
   · rw [Category.assoc, pullback.condition, ← Category.assoc]
