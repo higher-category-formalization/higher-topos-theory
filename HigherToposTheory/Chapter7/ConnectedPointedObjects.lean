@@ -12,6 +12,8 @@ import HigherToposTheory.Chapter6.LeftExactLocalizations.VerticalPullbackPrism
 import all HigherToposTheory.Chapter6.LimitsInSlices
 import HigherToposTheory.Chapter6.SelfProductSquares
 import HigherToposTheory.Chapter6.SquareShapeComparison
+import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
+import LeanFormalizations.Quasicategories.SuffixPointJoinBoundaryPushout
 import LeanFormalizations.Quasicategories.SuffixPointJoinHorn
 import all HigherToposTheory.Chapter5.TruncatedMorphisms
 import all HigherToposTheory.Chapter6.CechNerveFunctor
@@ -175,64 +177,14 @@ private theorem simplicialJoinAssociator_inv_inr_inr_lf (X Y Z : SSet.{u}) :
       LeanFormalizations.Quasicategories.simplicialJoinInr (LeanFormalizations.Quasicategories.simplicialJoin X Y) Z := by
   rw [simplicialJoinAssociator_inv_inr_lf, LeanFormalizations.Quasicategories.simplicialJoinInr_naturality, Category.id_comp]
 
-private theorem terminalAugmentation_boundary_mem_range_iff {n : ℕ}
-    (K : AugmentedSimplexCategoryᵒᵖ)
-    (z : (LeanFormalizations.Quasicategories.terminalAugmentation.{u}.obj (Δ[n + 1] : SSet.{u})).obj K) :
-    z ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map
-        (SSet.boundary.{u} (n + 1)).ι).app K) ↔
-      ∃ j : Fin (n + 2),
-        z ∈ Set.range ((LeanFormalizations.Quasicategories.terminalAugmentation.map
-          (stdSimplex.δ j)).app K) := by
-  rcases K with ⟨K⟩
-  cases K with
-  | star =>
-    constructor
-    · intro _; exact ⟨0, PUnit.unit, @Subsingleton.elim PUnit inferInstance _ _⟩
-    · intro _; exact ⟨PUnit.unit, @Subsingleton.elim PUnit inferInstance _ _⟩
-  | of K =>
-    let z' : (Δ[n + 1] : SSet.{u}).obj (op K) := z
-    change z' ∈ (SSet.Subcomplex.range (SSet.boundary.{u} (n + 1)).ι).obj (op K) ↔
-      ∃ j : Fin (n + 2), z' ∈ (SSet.Subcomplex.range (stdSimplex.δ j)).obj (op K)
-    simp only [Subfunctor.range_ι, SSet.boundary_eq_iSup, stdSimplex.range_δ, Subfunctor.iSup_obj,
-      Set.mem_iUnion]
-
 private theorem boundaryOne_join_point_range :
     SSet.Subcomplex.range
       (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map ((SSet.boundary.{u} 1).ι ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
         (LeanFormalizations.Quasicategories.simplicialJoinStdIso 1 0).hom) = SSet.horn 2 (2 : Fin 3) := by
-  have hrange : SSet.Subcomplex.range
-      (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map ((SSet.boundary.{u} 1).ι ×ₘ 𝟙 (Δ[0] : SSet.{u}))) =
-      ⨆ j : Fin 2, SSet.Subcomplex.range
-        (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (stdSimplex.δ j ×ₘ 𝟙 (Δ[0] : SSet.{u}))) := by
-    ext d z
-    obtain ⟨⟨c, p⟩, rfl⟩ := (LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv
-      (Δ[1] : SSet.{u}) Δ[0] d).surjective z
-    simp only [Subfunctor.iSup_obj, Set.mem_iUnion, Subfunctor.range_obj,
-      LeanFormalizations.Quasicategories.simplicialJoin_map_mem_range_iff]
-    constructor
-    · rintro ⟨h, hp⟩
-      rcases (terminalAugmentation_boundary_mem_range_iff (n := 0) _ p.1).1 h with ⟨j, hmem⟩
-      exact ⟨j, hmem, hp⟩
-    · rintro ⟨j, hmem, hp⟩
-      exact ⟨(terminalAugmentation_boundary_mem_range_iff (n := 0) _ p.1).2 ⟨j, hmem⟩, hp⟩
-  rw [SSet.Subcomplex.range_comp, hrange, SSet.Subcomplex.image_iSup]
-  have hface (j : Fin 2) :
-      SSet.Subcomplex.range (LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (stdSimplex.δ j ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-        (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u} 1 0).hom) = stdSimplex.face {j.castSucc}ᶜ := by
-    rw [LeanFormalizations.Quasicategories.suffixPointJoinStdIso_map_delta (n := 0) j,
-      SSet.Subcomplex.range_comp, SSet.Subcomplex.range_eq_top, SSet.Subcomplex.image_top,
-      stdSimplex.range_δ]
-  simp only [← SSet.Subcomplex.range_comp, hface]
-  apply le_antisymm
-  · refine iSup_le fun j ↦ SSet.face_le_horn j.castSucc (2 : Fin 3) ?_
-    fin_cases j <;> decide
-  · rw [SSet.horn_eq_iSup]
-    apply iSup_le
-    rintro ⟨j, hj⟩
-    fin_cases j
-    · exact le_iSup (fun t : Fin 2 ↦ stdSimplex.face.{u} {t.castSucc}ᶜ) 0
-    · exact le_iSup (fun t : Fin 2 ↦ stdSimplex.face.{u} {t.castSucc}ᶜ) 1
-    · exact (hj rfl).elim
+  change _ = SSet.horn 2 (Fin.last 2)
+  rw [← LeanFormalizations.Quasicategories.suffixPointJoinBoundaryIso_hom_ι.{u} 0,
+    SSet.Subcomplex.range_comp, SSet.Subcomplex.range_eq_top,
+    SSet.Subcomplex.image_top, Subfunctor.range_ι]
 
 /-- The right cone on `twoPoints` is isomorphic to the cospan horn `Λ[2, 2]`. -/
 def twoPointsRightConeIsoHorn22 :
@@ -331,19 +283,6 @@ private theorem twoPointsRightConeIsoHorn22_comp_cospanDiag {C : SSet.{u}}
     simpa using (hbase 1).symm
   · erw [horn₂₂_ι₁₂_comp_cospanDiag]
     simpa using (hbase 0).symm
-
-private theorem stdSimplex_hom_ext_of_vertices {B : SSet.{u}} {m : ℕ}
-    {f g : B ⟶ Δ[m]} (h : ∀ a : B _⦋0⦌, f.app (op ⦋0⦌) a = g.app (op ⦋0⦌) a) : f = g := by
-  apply SSet.hom_ext
-  rintro ⟨⟨n⟩⟩
-  apply ConcreteCategory.hom_ext
-  intro a
-  apply stdSimplex.ext
-  intro i
-  let v := (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op
-  have h' := (NatTrans.naturality_apply f v a).symm.trans
-    ((h (B.map v a)).trans (NatTrans.naturality_apply g v a))
-  exact congrArg (fun z : (Δ[m] : SSet.{u}) _⦋0⦌ ↦ z 0) h'
 
 set_option linter.unusedSimpArgs false in
 set_option backward.isDefEq.respectTransparency false in
@@ -459,7 +398,7 @@ private theorem simplicialJoin_collapse_eq_σ0_lf :
       rw [CosimplicialObject.δ, CosimplicialObject.δ, CosimplicialObject.σ,
         ← Functor.map_comp, ← Functor.map_comp]
       congr 1; ext a : 3; fin_cases a; rfl
-  apply stdSimplex_hom_ext_of_vertices
+  apply LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
   intro a
   have h := congrArg SSet.yonedaEquiv (hcomp_v (SSet.yonedaEquiv.symm a))
   simpa only [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using h
@@ -511,7 +450,7 @@ private theorem square_edge_hom_ext {f g : (Δ[1] : SSet.{u}) ⟶ (Δ[1] : SSet.
       rw [Equiv.apply_symm_apply]; rfl
   have key : ∀ (q : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ Δ[1]), f ≫ q = g ≫ q := by
     intro q
-    apply stdSimplex_hom_ext_of_vertices
+    apply LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
     intro a
     have hfa : (f ≫ q).app (op ⦋0⦌) a = SSet.yonedaEquiv (SSet.yonedaEquiv.symm a ≫ f ≫ q) := by
       rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
