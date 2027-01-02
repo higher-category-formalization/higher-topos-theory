@@ -21,6 +21,7 @@ module
 
 public import HigherToposTheory.Chapter4.FatJoinSimplices
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
+import HigherToposTheory.Chapter2.SimplicialSetInduction
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceSequential
@@ -237,13 +238,8 @@ private theorem categoricalEquivalences_app_skeleton
   | zero => exact h₀ _ (Subcomplex.isInitialBot.ofIso (SSet.relativeCellComplex X).isoBot.symm)
   | succ n ih =>
     let D := (∂Δ[n] : SSet.{u})
-    have ht : skeletonOfMono (emptyInclusion D) n = ⊤ := by
-      apply (Subcomplex.eq_top_iff_of_hasDimensionLT _ n).2
-      intro d hd a _
-      rw [skeletonOfMono_obj_eq_top _ hd]
-      exact Set.mem_univ a
     have hD := categoricalEquivalences_app_of_iso η
-      (Subcomplex.eqToIso ht ≪≫ Subcomplex.topIso D) (ih D)
+      (skeletonOfMonoIsoOfHasDimensionLT (emptyInclusion D) n) (ih D)
     have := hF n
     have := hG n
     exact categoricalEquivalences_app_of_isPushout η ∂Δ[n].ι
