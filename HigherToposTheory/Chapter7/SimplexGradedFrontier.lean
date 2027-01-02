@@ -19,13 +19,8 @@ theorem closedFace_isClosed (S : Finset I) : IsClosed (closedFace S) := by
   have h : closedFace S = ⋂ i ∈ (S : Set I)ᶜ, {y : StdSimplex ℝ I | y.weights i = 0} := by
     ext y
     simp only [closedFace,mem_ofPred_eq,mem_iInter,mem_compl_iff,Finset.mem_coe]
-    constructor
-    · intro h i hi
-      by_contra hn
-      exact hi (h (Finsupp.mem_support_iff.mpr hn))
-    · intro h i hi
-      by_contra hn
-      exact (Finsupp.mem_support_iff.mp hi) (h i hn)
+    simpa only [Finset.coe_subset, Finset.mem_coe] using
+      (Finsupp.support_subset_iff (s := (S : Set I)) (f := y.weights))
   rw [h]; exact isClosed_biInter fun i _ ↦ isClosed_eq (StdSimplex.continuous_weights_apply ℝ i) continuous_const
 
 theorem closure_openFace_subset (S : Finset I) :
@@ -40,16 +35,13 @@ theorem segment_support (x y : StdSimplex ℝ I) (h : x.weights.support ⊆ y.we
   classical
   have ht' : 0 < (t : ℝ) := ht
   have hn : 0 ≤ ((unitInterval.symm t : unitInterval) : ℝ) := (unitInterval.symm t).property.1
-  ext i
-  simp only [Finsupp.mem_support_iff,segment,StdSimplex.weights_convexCombPair,Finsupp.coe_add,
-    Finsupp.coe_smul,Pi.add_apply,Pi.smul_apply,smul_eq_mul]
-  constructor
-  · intro hw eq
-    have hx : x.weights i = 0 := by
-      by_contra nx
-      exact (Finsupp.mem_support_iff.mp (h (Finsupp.mem_support_iff.mpr nx))) eq
-    exact hw (by simp [eq,hx])
-  · intro hy
+  apply Finset.Subset.antisymm
+  · rw [segment, StdSimplex.weights_convexCombPair]
+    exact Finsupp.support_add.trans
+      (Finset.union_subset (Finsupp.support_smul.trans h) Finsupp.support_smul)
+  · intro i hy
+    simp only [Finsupp.mem_support_iff,segment,StdSimplex.weights_convexCombPair,Finsupp.coe_add,
+      Finsupp.coe_smul,Pi.add_apply,Pi.smul_apply,smul_eq_mul] at hy ⊢
     have hypos := lt_of_le_of_ne (y.nonneg i) (Ne.symm hy)
     exact ne_of_gt (add_pos_of_nonneg_of_pos (mul_nonneg hn (x.nonneg i)) (mul_pos ht' hypos))
 

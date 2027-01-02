@@ -15,19 +15,12 @@ def trace (K A : Set X) : Set X := Subtype.val '' frontier ((Subtype.val : K →
 theorem trace_eq (K A : Set X) : trace K A = K ∩ (closure (A ∩ K) ∩ closure (Aᶜ ∩ K)) := by
   have ei (Q : Set X) : (Subtype.val : K → X) '' (Subtype.val ⁻¹' Q) = Q ∩ K := by
     rw [image_preimage_eq_inter_range, Subtype.range_coe]
-  ext x
-  constructor
-  · rintro ⟨p,hp,rfl⟩
-    rw [frontier_eq_closure_inter_closure] at hp
-    refine ⟨p.2, ?_, ?_⟩
-    · simpa only [ei] using closure_subtype.mp hp.1
-    · simpa only [← preimage_compl, ei] using closure_subtype.mp hp.2
-  · rintro ⟨hK,h₁,h₂⟩
-    refine ⟨⟨x,hK⟩,?_,rfl⟩
-    rw [frontier_eq_closure_inter_closure]
-    constructor
-    · apply closure_subtype.mpr; simpa only [ei] using h₁
-    · apply closure_subtype.mpr; simpa only [← preimage_compl, ei] using h₂
+  have ecl (Q : Set X) : closure ((Subtype.val : K → X) ⁻¹' Q) =
+      (Subtype.val : K → X) ⁻¹' closure (Q ∩ K) := by
+    rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image, ei]
+  rw [trace, frontier_eq_closure_inter_closure, ← preimage_compl, ecl, ecl,
+    ← preimage_inter, ei]
+  exact inter_comm _ _
 
 def outer (S : Set X) : Set X := closure S \ S
 
