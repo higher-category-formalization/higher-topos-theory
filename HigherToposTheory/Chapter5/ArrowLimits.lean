@@ -2553,43 +2553,25 @@ private theorem mono_pushout_desc_of_injective {A B D W : SSet.{u}}
       NatTrans.congr_app (pushout.inr_desc f g w) d
     have hfInj : Function.Injective (f.app d) := (mono_iff_injective (f.app d)).1 inferInstance
     have hgInj : Function.Injective (g.app d) := (mono_iff_injective (g.app d)).1 inferInstance
-    let P := (pushout a b).obj d
-    by_cases hP : Nonempty P
-    · classical
-      let p₀ : P := Classical.arbitrary P
-      let ψ : W.obj d ⟶ P := TypeCat.ofHom fun u ↦
-        if hf : ∃ y, f.app d y = u then (pushout.inl a b).app d hf.choose
-        else if hg : ∃ z, g.app d z = u then (pushout.inr a b).app d hg.choose
-        else p₀
-      have hRet : descD ≫ ψ = 𝟙 P := by
-        apply hPo.hom_ext
-        · rw [Category.comp_id, ← Category.assoc, hInl]
-          ext y
-          change (if hf : ∃ y', f.app d y' = f.app d y then (pushout.inl a b).app d hf.choose
-            else if hg : ∃ z', g.app d z' = f.app d y then (pushout.inr a b).app d hg.choose
-            else p₀) = (pushout.inl a b).app d y
-          split_ifs with hEx
-          · exact congrArg ((pushout.inl a b).app d) (hfInj hEx.choose_spec)
-          · exact (hEx ⟨y, rfl⟩).elim
-          · exact (hEx ⟨y, rfl⟩).elim
-        · rw [Category.comp_id, ← Category.assoc, hInr]
-          ext z
-          change (if hf : ∃ y', f.app d y' = g.app d z then (pushout.inl a b).app d hf.choose
-            else if hg : ∃ z', g.app d z' = g.app d z then (pushout.inr a b).app d hg.choose
-            else p₀) = (pushout.inr a b).app d z
-          split_ifs with hEx hEx'
-          · obtain ⟨x, hx1, hx2⟩ := hInter d hEx.choose z hEx.choose_spec
-            rw [← hx1, ← hx2]
-            exact ConcreteCategory.congr_hom hPo.w x
-          · exact congrArg ((pushout.inr a b).app d) (hgInj hEx'.choose_spec)
-          · exact (hEx' ⟨z, rfl⟩).elim
-      intro p₁ p₂ hp
-      have h1 := ConcreteCategory.congr_hom hRet p₁
-      have h2 := ConcreteCategory.congr_hom hRet p₂
-      change ψ (descD p₁) = p₁ at h1
-      change ψ (descD p₂) = p₂ at h2
-      rw [← h1, ← h2, hp]
-    · intro p₁; exact (hP ⟨p₁⟩).elim
+    have hfApp (y : B.obj d) : descD ((pushout.inl a b).app d y) = f.app d y :=
+      ConcreteCategory.congr_hom hInl y
+    have hgApp (z : D.obj d) : descD ((pushout.inr a b).app d z) = g.app d z :=
+      ConcreteCategory.congr_hom hInr z
+    intro p₁ p₂ hp
+    obtain (⟨y₁, rfl⟩ | ⟨z₁, rfl⟩) := Types.eq_or_eq_of_isPushout hPo p₁ <;>
+      obtain (⟨y₂, rfl⟩ | ⟨z₂, rfl⟩) := Types.eq_or_eq_of_isPushout hPo p₂
+    · rw [hfApp, hfApp] at hp
+      exact congrArg ((pushout.inl a b).app d) (hfInj hp)
+    · rw [hfApp, hgApp] at hp
+      obtain ⟨x, hx, hy⟩ := hInter d y₁ z₂ hp
+      rw [← hx, ← hy]
+      exact ConcreteCategory.congr_hom hPo.w x
+    · rw [hgApp, hfApp] at hp
+      obtain ⟨x, hx, hy⟩ := hInter d y₂ z₁ hp.symm
+      rw [← hy, ← hx]
+      exact (ConcreteCategory.congr_hom hPo.w x).symm
+    · rw [hgApp, hgApp] at hp
+      exact congrArg ((pushout.inr a b).app d) (hgInj hp)
   exact NatTrans.mono_of_mono_app _
 
 /-- The corner object `Q(i) = (Δ¹ ⊗ A) ∪_A B` for `i : A ⟶ B` glued along `{1} ⊗ A`. -/
