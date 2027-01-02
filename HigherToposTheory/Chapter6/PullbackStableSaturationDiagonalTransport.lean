@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 import all LeanFormalizations.Quasicategories.ArrowHomotopyComparison
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
+import Mathlib.AlgebraicTopology.SimplicialSet.FundamentalGroupoid.Homotopy
 
 /-!
 # Naturality of the supplied diagonal in spaces
@@ -507,24 +508,7 @@ private theorem mapComponents_homotopy {X Y : SSet.{u}} {f g : X ⟶ Y} (h : SSe
   funext c
   obtain ⟨x, rfl⟩ := π₀.mk_surjective c
   simp only [mapπ₀_mk]
-  let a : (Δ[0] : SSet.{u}) ⟶ X := SSet.const x
-  let e : (Δ[1] : SSet.{u}) ⟶ Y :=
-    CartesianMonoidalCategory.lift (SSet.const x) (𝟙 _) ≫ h.h
-  have end₀ : stdSimplex.δ (1 : Fin 2) ≫ e = a ≫ f := by
-    have he : stdSimplex.δ (1 : Fin 2) ≫ CartesianMonoidalCategory.lift (SSet.const x) (𝟙 _) =
-        a ≫ (SSet.ι₀ : X ⟶ X ⊗ Δ[1]) := by
-      apply CartesianMonoidalCategory.hom_ext <;> simp [a, SSet.ι₀, stdSimplex.δ_one_eq_const]
-    dsimp only [e]
-    rw [← Category.assoc, he, Category.assoc, h.h₀]
-  have end₁ : stdSimplex.δ (0 : Fin 2) ≫ e = a ≫ g := by
-    have he : stdSimplex.δ (0 : Fin 2) ≫ CartesianMonoidalCategory.lift (SSet.const x) (𝟙 _) =
-        a ≫ (SSet.ι₁ : X ⟶ X ⊗ Δ[1]) := by
-      apply CartesianMonoidalCategory.hom_ext <;> simp [a, SSet.ι₁, stdSimplex.δ_zero_eq_const]
-    dsimp only [e]
-    rw [← Category.assoc, he, Category.assoc, h.h₁]
-  have b := π₀.sound (SSet.Edge.mk' (SSet.yonedaEquiv e))
-  change π₀.mk (Y.δ 1 (SSet.yonedaEquiv e)) = π₀.mk (Y.δ 0 (SSet.yonedaEquiv e)) at b
-  simpa only [← stdSimplex.yonedaEquiv_δ_comp, end₀, end₁, SSet.yonedaEquiv_comp, a, SSet.yonedaEquiv_const] using b
+  exact π₀.sound (SSet.Edge.ofSimplicialObjectHomotopy h.toSimplicialObjectHomotopy x)
 
 /-- Components descend to the Kan homotopy category. -/
 @[expose] def kanComponents : KanHomotopyCategory.{u} ⥤ Type u where
