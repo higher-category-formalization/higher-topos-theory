@@ -199,33 +199,19 @@ private theorem isHomotopyTruncated_zero_prod {A B : SSet.{v}} [A.KanComplex] [B
     Fan.mk DAB (Bool.rec
       ((Functor.const SimplexCategoryᵒᵖ).map (TypeCat.ofHom Prod.fst))
       ((Functor.const SimplexCategoryᵒᵖ).map (TypeCat.ofHom Prod.snd)))
-  let hG : IsLimit cG :=
-    Fan.IsLimit.mk _
-      (fun s ↦
-        { app := fun n ↦ TypeCat.ofHom fun x ↦ ((s.proj false).app n x, (s.proj true).app n x)
-          naturality := fun _ _ f ↦ by
-            ext x
-            exact Prod.ext
-              (by
-                have h := ConcreteCategory.congr_hom ((s.proj false).naturality f) x
-                dsimp only [NatTrans.comp_app, ConcreteCategory.comp_apply, DA] at h
-                exact h)
-              (by
-                have h := ConcreteCategory.congr_hom ((s.proj true).naturality f) x
-                dsimp only [NatTrans.comp_app, ConcreteCategory.comp_apply, DB] at h
-                exact h) })
-      (fun s b ↦ by cases b <;> rfl)
-      (fun s m hm ↦ by
-        refine NatTrans.ext (funext fun n ↦ ConcreteCategory.hom_ext _ _ fun x ↦ ?_)
-        exact Prod.ext
-          (by
-            have h := ConcreteCategory.congr_hom (congr_app (hm false) n) x
-            dsimp only [NatTrans.comp_app, ConcreteCategory.comp_apply, cG, Fan.mk_π_app] at h
-            exact h)
-          (by
-            have h := ConcreteCategory.congr_hom (congr_app (hm true) n) x
-            dsimp only [NatTrans.comp_app, ConcreteCategory.comp_apply, cG, Fan.mk_π_app] at h
-            exact h))
+  let hG : IsLimit cG := by
+    refine evaluationJointlyReflectsLimits cG fun n ↦ ?_
+    refine (isLimitMapConeFanMkEquiv ((evaluation SimplexCategoryᵒᵖ (Type v)).obj n)
+      (Bool.rec DA DB) (Bool.rec
+        ((Functor.const SimplexCategoryᵒᵖ).map (TypeCat.ofHom Prod.fst))
+        ((Functor.const SimplexCategoryᵒᵖ).map (TypeCat.ofHom Prod.snd)))).symm ?_
+    refine Fan.IsLimit.mk _ (fun s ↦ TypeCat.ofHom fun x ↦ (s.proj false x, s.proj true x))
+      (fun s b ↦ by cases b <;> rfl) ?_
+    intro s m hm
+    apply ConcreteCategory.hom_ext
+    intro x
+    exact Prod.ext (ConcreteCategory.congr_hom (hm false) x)
+      (ConcreteCategory.congr_hom (hm true) x)
   let φ : A ⊗ B ⟶ DAB :=
     { app := fun n ↦ TypeCat.ofHom fun p ↦
         ((componentLabel A).app n p.1, (componentLabel B).app n p.2)
