@@ -87,29 +87,27 @@ end Adjunction
 
 theorem isIso_of_bijective_precomp {k : A ⥤ A'} [k.EssSurj] {X Y : A'} (p : X ⟶ Y)
     (h : ∀ a, Function.Bijective fun φ : Y ⟶ k.obj a ↦ p ≫ φ) : IsIso p := by
-  have h' (Z : A') : Function.Bijective fun φ : Y ⟶ Z ↦ p ≫ φ := by
-    let e := k.objObjPreimageIso Z
-    have := h (k.objPreimage Z)
-    refine ⟨fun φ ψ hφ ↦ ?_, fun φ ↦ ?_⟩
-    · rw [← cancel_mono e.inv]
-      exact this.1 (by simpa using congrArg (· ≫ e.inv) hφ)
-    · obtain ⟨ψ, hψ⟩ := this.2 (φ ≫ e.inv)
-      exact ⟨ψ ≫ e.hom, by simpa using congrArg (· ≫ e.hom) hψ⟩
-  obtain ⟨q, hq⟩ := (h' X).2 (𝟙 X)
-  exact ⟨q, hq, (h' Y).1 (by simpa using congrArg (· ≫ p) hq)⟩
+  apply isIso_of_coyoneda_map_bijective p
+  intro Z
+  let e := k.objObjPreimageIso Z
+  have := h (k.objPreimage Z)
+  refine ⟨fun φ ψ hφ ↦ ?_, fun φ ↦ ?_⟩
+  · rw [← cancel_mono e.inv]
+    exact this.1 (by simpa using congrArg (· ≫ e.inv) hφ)
+  · obtain ⟨ψ, hψ⟩ := this.2 (φ ≫ e.inv)
+    exact ⟨ψ ≫ e.hom, by simpa using congrArg (· ≫ e.hom) hψ⟩
 
 theorem isIso_of_bijective_postcomp {k : A ⥤ A'} [k.EssSurj] {X Y : A'} (p : X ⟶ Y)
     (h : ∀ a, Function.Bijective fun φ : k.obj a ⟶ X ↦ φ ≫ p) : IsIso p := by
-  have h' (Z : A') : Function.Bijective fun φ : Z ⟶ X ↦ φ ≫ p := by
-    let e := k.objObjPreimageIso Z
-    have := h (k.objPreimage Z)
-    refine ⟨fun φ ψ hφ ↦ ?_, fun φ ↦ ?_⟩
-    · rw [← cancel_epi e.hom]
-      exact this.1 (by simpa using congrArg (e.hom ≫ ·) hφ)
-    · obtain ⟨ψ, hψ⟩ := this.2 (e.hom ≫ φ)
-      exact ⟨e.inv ≫ ψ, by simpa using congrArg (e.inv ≫ ·) hψ⟩
-  obtain ⟨q, hq⟩ := (h' Y).2 (𝟙 Y)
-  exact ⟨q, (h' X).1 (by simpa using congrArg (p ≫ ·) hq), hq⟩
+  apply isIso_of_yoneda_map_bijective p
+  intro Z
+  let e := k.objObjPreimageIso Z
+  have := h (k.objPreimage Z)
+  refine ⟨fun φ ψ hφ ↦ ?_, fun φ ↦ ?_⟩
+  · rw [← cancel_epi e.hom]
+    exact this.1 (by simpa using congrArg (e.hom ≫ ·) hφ)
+  · obtain ⟨ψ, hψ⟩ := this.2 (e.hom ≫ φ)
+    exact ⟨e.inv ≫ ψ, by simpa using congrArg (e.inv ≫ ·) hψ⟩
 
 section Comparison
 
@@ -119,14 +117,7 @@ variable {k : A ⥤ A'} {m : B ⥤ B'} {L : A' ⥤ B'} {R : B' ⥤ A'} {Ψ : M �
 /-- The comparison of `L` with a functor `f` which receives a transformation in the collage. -/
 def leftTrans (l : s ⟶ f ⋙ t) : k ⋙ L ⟶ f ⋙ m where
   app a := σ.hom.app a ≫ Ψ.map (l.app a) ≫ τ.hom.app (f.obj a)
-  naturality a a' φ := by
-    have h₁ := σ.hom.naturality φ
-    have h₂ := congrArg Ψ.map (l.naturality φ)
-    have h₃ := τ.hom.naturality (f.map φ)
-    dsimp only [Functor.comp_map, Functor.comp_obj] at h₁ h₂ h₃ ⊢
-    rw [Ψ.map_comp, Ψ.map_comp] at h₂
-    rw [reassoc_of% h₁, reassoc_of% h₂, h₃]
-    simp only [Category.assoc]
+  naturality _ _ φ := (σ.hom ≫ whiskerRight l Ψ ≫ whiskerLeft f τ.hom).naturality φ
 
 /-- The transpose of the comparison of `R` with a functor `g` which has a transformation in the
 collage. -/
@@ -135,13 +126,7 @@ def rightTransposed (r : g ⋙ s ⟶ t) (b : B) : L.obj (k.obj (g.obj b)) ⟶ m.
 
 theorem rightTransposed_naturality (r : g ⋙ s ⟶ t) {b b' : B} (φ : b ⟶ b') :
     L.map (k.map (g.map φ)) ≫ rightTransposed σ τ r b' = rightTransposed σ τ r b ≫ m.map φ := by
-  have h₁ := σ.hom.naturality (g.map φ)
-  have h₂ := congrArg Ψ.map (r.naturality φ)
-  have h₃ := τ.hom.naturality φ
-  dsimp only [Functor.comp_map, Functor.comp_obj, rightTransposed] at h₁ h₂ h₃ ⊢
-  rw [Ψ.map_comp, Ψ.map_comp] at h₂
-  rw [reassoc_of% h₁, reassoc_of% h₂, h₃]
-  simp only [Category.assoc]
+  exact (whiskerLeft g σ.hom ≫ whiskerRight r Ψ ≫ τ.hom).naturality φ
 
 /-- The comparison of `R` with `g`, transposed along the adjunction `L ⊣ R`. -/
 def rightTrans (adj : L ⊣ R) (r : g ⋙ s ⟶ t) : g ⋙ k ⟶ m ⋙ R where
