@@ -315,19 +315,15 @@ private theorem isIso_strictFiberMap_of_isPullback {p : E ⟶ B} {q : F ⟶ D}
     {a : E ⟶ F} {b : B ⟶ D} (h : IsPullback a p q b)
     (t : (Δ[0] : SSet.{s}) ⟶ B) :
     IsIso (strictFiberMap a b h.w (rfl : t ≫ b = t ≫ b)) := by
-  let m := strictFiberMap a b h.w (rfl : t ≫ b = t ≫ b)
-  let k := h.lift (pullback.fst q (t ≫ b)) (pullback.snd q (t ≫ b) ≫ t)
-    (by rw [Category.assoc, pullback.condition])
-  let n : pullback q (t ≫ b) ⟶ pullback p t :=
-    pullback.lift k (pullback.snd q (t ≫ b)) (h.lift_snd ..)
-  refine ⟨⟨n, ?_, ?_⟩⟩
-  · apply pullback.hom_ext
-    · simp only [n, Category.assoc, pullback.lift_fst, Category.id_comp]
-      apply h.hom_ext
-      · simp [k]
-      · rw [Category.assoc, h.lift_snd, strictFiberMap_snd_assoc, pullback.condition]
-    · simp [n]
-  · apply pullback.hom_ext <;> simp [n, k, Category.assoc]
+  let s := (IsPullback.of_hasPullback p t).paste_horiz h
+  let h' := IsPullback.of_hasPullback q (t ≫ b)
+  let e := s.isoIsPullback _ _ h'
+  have he : strictFiberMap a b h.w (rfl : t ≫ b = t ≫ b) = e.hom := by
+    apply h'.hom_ext
+    · exact (strictFiberMap_fst ..).trans (s.isoIsPullback_hom_fst _ _ h').symm
+    · exact (strictFiberMap_snd ..).trans (s.isoIsPullback_hom_snd _ _ h').symm
+  rw [he]
+  infer_instance
 
 private theorem fiberFibration {p : E ⟶ B} [Fibration p] (t : (Δ[0] : SSet.{s}) ⟶ B) :
     Fibration (terminal.from (pullback p t)) := by
