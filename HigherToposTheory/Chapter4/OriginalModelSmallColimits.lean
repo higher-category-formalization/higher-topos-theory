@@ -152,16 +152,11 @@ theorem exists_ordinary_limitDiagram_of_injectiveLimitNerveTest
         modelBifibrantNerve.{u,u+1,u} A,
       simplicialLeftConeDiagram.app _ ≫ q = d ∧ IsLimitDiagram q := by
   let : HasLimitsOfSize.{u,u} A := hasLimitsOfSize_of_isLocallyPresentable
-  have hInjectiveLe : injectiveFibrations I A ≤ projectiveFibrations I A := by
-    let P := projectiveDiagramModelCategory I A I₀ J₀ hI₀ hJ₀
-    let : ModelCategory (I ⥤ A) := P
-    obtain ⟨hF, hW, hC⟩ := projectiveDiagramModelCategory_classes I₀ J₀ hI₀ hJ₀ (J := I)
-    rw [← hF, ← trivialCofibrations_rlp, injectiveFibrations, trivialCofibrations, hC, hW]
-    exact antitone_rlp (inf_le_inf_right _ projectiveCofibrations_le_injectiveCofibrations)
   obtain ⟨M, _, _, _, _, hC, hW, hF, _, _, _⟩ :=
     exists_injectiveDiagramModelCategory I A I₀ J₀ hI₀ hJ₀
   let : ModelCategory (I ⥤ A) := M
-  have hPoint : fibrations (I ⥤ A) ≤ projectiveFibrations I A := hF ▸ hInjectiveLe
+  have hPoint : fibrations (I ⥤ A) ≤ projectiveFibrations I A :=
+    hF ▸ injectiveFibrations_le_projectiveFibrations I A
   obtain ⟨N⟩ := nonempty_injectiveOfSimplicialModel.{u,u+1} hA I₀ J₀ hI₀ hJ₀ hC hF hPoint
   exact exists_limitDiagram_of_injective_comparisons hA hC hF hW hPoint N
     (fun F _ _ c hc hl ↦ hTest I F (isInjectivelyFibrant_of_isFibrant hF F) _ c hc hl) d
