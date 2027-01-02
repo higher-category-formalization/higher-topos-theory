@@ -218,7 +218,8 @@ theorem sameUniverse_idem_relativeFreeCocompletion_nontrivial :
       IsRelativeFreeCocompletion (⊥ : ObjectProperty SSet.{0}) idemShape.{0} f ∧
       IsIdempotentCompletion f ∧
       ¬ categoricalEquivalences f := by
-  obtain ⟨P, f, hrel, hidem⟩ := exists_isRelativeFreeCocompletion_bot_idemShape Idem.{0}
+  obtain ⟨P, f, hrel, _⟩ := exists_isRelativeFreeCocompletion_bot_idemShape Idem.{0}
+  have hidem := ((isRelativeFreeCocompletion_bot_idemShape_iff_isIdempotentCompletion f).1 hrel).2
   let : P.Quasicategory := hrel.quasicategory
   exact ⟨P, f, hrel, hidem,
     not_categoricalEquivalence_of_not_complete not_isIdempotentComplete_idem.{0}

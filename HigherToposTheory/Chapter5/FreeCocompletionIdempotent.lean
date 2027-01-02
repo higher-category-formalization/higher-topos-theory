@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 public import HigherToposTheory.Chapter5.IdempotentCompletion
 
 import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
+import HigherToposTheory.Chapter5.FiniteCoproductObjects
 import HigherToposTheory.Chapter5.IdempotentCompletionUniversalProperty
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter5.SmallFilteredIdempotentCompleteness
@@ -360,54 +361,14 @@ private theorem vertex_iso_of_areHomotopic {K C : SSet.{v}} [C.Quasicategory] {f
     (h : AreHomotopic f g) (x : K _⦋0⦌) :
     Nonempty (HomotopyCategory.mk (f.app (op ⦋0⦌) x) ≅
       HomotopyCategory.mk (g.app (op ⦋0⦌) x)) := by
-  obtain ⟨e⟩ := (areHomotopic_iff_nonempty_iso f g).1 h
-  have he := (mapHomotopyCategory (evalAtVertex x C)).mapIso e
-  have h1 : (mapHomotopyCategory (evalAtVertex x C)).obj
-      (HomotopyCategory.mk (functionSpaceVertexEquiv K C f)) =
-      HomotopyCategory.mk (f.app (op ⦋0⦌) x) :=
-    congrArg HomotopyCategory.mk (evalAtVertex_app_functionSpaceVertexEquiv f x)
-  have h2 : (mapHomotopyCategory (evalAtVertex x C)).obj
-      (HomotopyCategory.mk (functionSpaceVertexEquiv K C g)) =
-      HomotopyCategory.mk (g.app (op ⦋0⦌) x) :=
-    congrArg HomotopyCategory.mk (evalAtVertex_app_functionSpaceVertexEquiv g x)
-  exact ⟨eqToIso h1.symm ≪≫ he ≪≫ eqToIso h2⟩
+  exact h.nonempty_vertex_iso x
 
 /-- `IsIdempotentCompletion` is invariant under homotopy of functors. -/
 theorem IsIdempotentCompletion.of_areHomotopic {C D : SSet.{v}}
     [C.Quasicategory] [D.Quasicategory]
     {f g : C ⟶ D} (h : AreHomotopic f g) (hf : IsIdempotentCompletion f) :
     IsIdempotentCompletion g where
-  isFullyFaithful := by
-    obtain ⟨H, h₀, h₁⟩ :=
-      LeanFormalizations.Quasicategories.exists_coherentCylinder_of_functionSpaceIsoClass_eq
-        ((areHomotopic_iff_functionSpaceIsoClass_eq f g).1 h)
-    let J : SSet.{v} := SSet.coherentIso.{v}
-    let H' : C ⟶ (ihom J).obj D := curry ((β_ J C).hom ≫ H)
-    let ev (x : J _⦋0⦌) : (ihom J).obj D ⟶ D :=
-      (pre (SSet.const x : (Δ[0] : SSet.{v}) ⟶ J)).app D ≫ (pointIhomIso D).hom
-    have hEvEq (x : J _⦋0⦌) : H' ≫ ev x = CartesianMonoidalCategory.lift (𝟙 C) (SSet.const x) ≫ H := by
-      change curry ((β_ J C).hom ≫ H) ≫
-        (pre (SSet.const x : (Δ[0] : SSet.{v}) ⟶ J)).app D ≫ (pointIhomIso D).hom = _
-      rw [← Category.assoc]
-      dsimp only [pointIhomIso]
-      change CartesianMonoidalCategory.lift (stdSimplex.isTerminalObj₀.from C) (𝟙 C) ≫
-        uncurry (curry ((β_ J C).hom ≫ H) ≫
-          (pre (SSet.const x : (Δ[0] : SSet.{v}) ⟶ J)).app D) = _
-      rw [uncurry_pre_app, uncurry_curry, ← Category.assoc, ← Category.assoc]
-      congr 1
-    have hEvCat (x : J _⦋0⦌) : SSet.categoricalEquivalences (ev x) :=
-      SSet.categoricalEquivalences.comp_mem _ _
-        ((SSet.categoricalEquivalences_iff_pre (SSet.const x)).1
-          (coherentIso_endpoint_categoricalEquivalence x) D)
-        (SSet.categoricalEquivalences.of_isIso _)
-    have e0 : H' ≫ ev SSet.coherentIso.x₀ = f := (hEvEq SSet.coherentIso.x₀).trans h₀
-    have e1 : H' ≫ ev SSet.coherentIso.x₁ = g := (hEvEq SSet.coherentIso.x₁).trans h₁
-    let : ((ihom J).obj D).Quasicategory := functorSimplicialSet_quasicategory J D
-    have h0 := (SimplicialMap.postcomp_geometricEquivalence_iff H' (ev SSet.coherentIso.x₀)
-      (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ (hEvCat _))).1
-    have h1 := (SimplicialMap.postcomp_geometricEquivalence_iff H' (ev SSet.coherentIso.x₁)
-      (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ (hEvCat _))).1
-    exact e1 ▸ h1.2 (h0.1 (e0.symm ▸ hf.isFullyFaithful))
+  isFullyFaithful := hf.isFullyFaithful.of_areHomotopic h
   isIdempotentComplete := hf.isIdempotentComplete
   retractDense y := by
     obtain ⟨x, ⟨r⟩⟩ := hf.retractDense y
