@@ -1264,6 +1264,57 @@ theorem simplicialGeometricWeakEquivalences_locallyFiniteMapSubcomplex_ι
 
 end OrderedSupportDataCompat
 
+/-! ### Section 6: The Corrected Form of HTT Lemma 7.1.5.2 -/
+
+section CorrectedLemma7152
+
+/-- **Corrected form of HTT Lemma 7.1.5.2** (April 9, 2017, printed pp. 704–705) on the literal
+basis `paracompactOpens Y` of open `F_σ` subsets: the full mapping space
+`Map_{Top/Y}(p, |F|_Y)` is a Kan complex and the inclusion
+`i : Map^0_{Top/Y}(p, |F|_Y) ↪ Map_{Top/Y}(p, |F|_Y)` of the printed support condition `(∗)` is a
+simplicial homotopy equivalence, hence a weak homotopy equivalence.
+
+The printed lemma also asserts that `Map^0` is a Kan complex. That clause is false
+(`BaseChangeRealization.not_kanComplex_locallyFiniteSliceMappingSpace`), and it is the only
+clause omitted here. No paracompactness or separation hypothesis on `p.left` or `Y` is used. -/
+theorem kanComplex_and_hasSimplicialHomotopyInverse_locallyFiniteSliceMappingSpace_ι
+    {Y : TopCat.{u}} {V : Type u} [LinearOrder V]
+    (U : Finset V → paracompactOpens Y)
+    (hAnti : ∀ {V₀ V₁ : Finset V}, V₀ ⊆ V₁ → U V₁ ≤ U V₀) (p : Over Y) :
+    (sliceMappingSpace p
+        (RelativeRealization.obj (cellularPresheafOfSupport U hAnti))).KanComplex ∧
+      HasSimplicialHomotopyInverse (locallyFiniteSliceMappingSpace U hAnti p).ι ∧
+      simplicialGeometricWeakEquivalences (locallyFiniteSliceMappingSpace U hAnti p).ι :=
+  ⟨sliceMappingSpace_kanComplex p _,
+    hasSimplicialHomotopyInverse_locallyFiniteSliceMappingSpace_ι U hAnti
+      paracompactOpens_inf_mem p,
+    simplicialGeometricWeakEquivalences_locallyFiniteSliceMappingSpace_ι U hAnti
+      paracompactOpens_inf_mem p⟩
+
+/-- **The Kan clause is the only failing clause of HTT Lemma 7.1.5.2.** There are paracompact
+Hausdorff `Y` and `p.left`, with `U(∅)` the whole space as in hypothesis (b), for which `Map^0`
+is not a Kan complex although, on the same data, `Map` is a Kan complex and the inclusion
+`Map^0 ↪ Map` is a simplicial homotopy equivalence. In particular the printed conclusion cannot
+be repaired by strengthening the comparison: it is the fibrancy of the source that fails. -/
+theorem exists_not_kanComplex_and_hasSimplicialHomotopyInverse_locallyFiniteSliceMappingSpace_ι :
+    ∃ (Y : TopCat.{u}) (_ : T2Space Y) (_ : ParacompactSpace Y)
+      (p : Over Y) (_ : T2Space p.left) (_ : ParacompactSpace p.left)
+      (V : Type u) (_ : LinearOrder V)
+      (U : Finset V → paracompactOpens Y)
+      (hAnti : ∀ {V₀ V₁ : Finset V}, V₀ ⊆ V₁ → U V₁ ≤ U V₀),
+      U ∅ = ⟨⊤, univ_mem_paracompactOpenBasis⟩ ∧
+      ¬ (locallyFiniteSliceMappingSpace U hAnti p : SSet.{u}).KanComplex ∧
+      (sliceMappingSpace p
+        (RelativeRealization.obj (cellularPresheafOfSupport U hAnti))).KanComplex ∧
+      HasSimplicialHomotopyInverse (locallyFiniteSliceMappingSpace U hAnti p).ι := by
+  obtain ⟨Y, hY₁, hY₂, p, hp₁, hp₂, V, hV, U, hAnti, hU, hKan⟩ :=
+    not_kanComplex_locallyFiniteSliceMappingSpace.{u}
+  have h := kanComplex_and_hasSimplicialHomotopyInverse_locallyFiniteSliceMappingSpace_ι
+    U hAnti p
+  exact ⟨Y, hY₁, hY₂, p, hp₁, hp₂, V, hV, U, hAnti, hU, hKan, h.1, h.2.1⟩
+
+end CorrectedLemma7152
+
 end
 
 end HigherToposTheory.LocallyFiniteSupportHomotopyEquivalence
