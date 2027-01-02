@@ -12,6 +12,7 @@ import HigherToposTheory.Chapter1.AccessibleGeometricEquivalences
 import HigherToposTheory.Chapter1.WeakSaturationMinimality
 import HigherToposTheory.Chapter3.MarkedCofibrations
 import HigherToposTheory.Chapter5.FilteredColimitQuasicategoryReplacement
+import HigherToposTheory.Chapter5.FilteredEquivalenceCores
 import HigherToposTheory.Chapter5.FilteredGeometricWeakEquivalences
 import LeanFormalizations.Quasicategories.BoundaryFactorization
 import LeanFormalizations.Quasicategories.CategoricalGluing
@@ -155,119 +156,13 @@ theorem categoricalEquivalences_iff_coreCotensorTests {X Y : SSet.{u}}
   rw [← d.fac]
   exact categoricalEquivalences.comp_mem _ _ hi (categoricalEquivalence_of_rlp_monomorphisms hp)
 
-private abbrev inverseSimplex : coherentIso.{u} _⦋3⦌ :=
-  ComposableArrows.mk₃ WalkingIso.iso.hom WalkingIso.iso.inv WalkingIso.iso.hom
-
-private abbrev inverseComplex : coherentIso.{u}.Subcomplex :=
-  Subcomplex.ofSimplex inverseSimplex
-
-private theorem homInv_mem_inverseComplex :
-    coherentIso.homInvId.{u}.simplex ∈ inverseComplex.obj (op ⦋2⦌) := by
-  apply (Subcomplex.mem_ofSimplex_obj_iff _ _).2
-  exact ⟨SimplexCategory.δ 3, ComposableArrows.ext₂ rfl rfl rfl rfl rfl⟩
-
-private theorem invHom_mem_inverseComplex :
-    coherentIso.invHomId.{u}.simplex ∈ inverseComplex.obj (op ⦋2⦌) := by
-  apply (Subcomplex.mem_ofSimplex_obj_iff _ _).2
-  exact ⟨SimplexCategory.δ 0, ComposableArrows.ext₂ rfl rfl rfl rfl rfl⟩
-
-private abbrev inverseComplexEdge :=
-  coherentIso.hom.{u}.toSubcomplex inverseComplex
-    (by rw [← coherentIso.homInvId.d₂]; exact inverseComplex.map _ homInv_mem_inverseComplex)
-
-private def inverseComplexInvStruct : inverseComplexEdge.{u}.InvStruct where
-  inv := coherentIso.inv.toSubcomplex inverseComplex
-    (by rw [← coherentIso.homInvId.d₀]; exact inverseComplex.map _ homInv_mem_inverseComplex)
-  homInvId := by
-    exact (coherentIso.homInvId.toSubcomplex inverseComplex homInv_mem_inverseComplex).ofEq
-      rfl rfl rfl
-  invHomId := by
-    exact (coherentIso.invHomId.toSubcomplex inverseComplex invHom_mem_inverseComplex).ofEq
-      rfl rfl rfl
-
--- The two triangles witnessing that an edge is invertible lie in the
--- subcomplex spanned by a single alternating 3-simplex of the coherent interval.
-private theorem exists_filtered_stage_with_inverse {J : Type u} [SmallCategory J]
-    [IsFiltered J] {F : J ⥤ SSet.{u}} {c : Cocone F} (hc : IsColimit c)
-    [c.pt.Quasicategory] (j : J) (x : (F.obj j) _⦋1⦌)
-    (hx : Nonempty (Edge.mk' ((c.ι.app j).app (op ⦋1⦌) x)).InvStruct) :
-    ∃ (k : J) (f : j ⟶ k), Nonempty (Edge.mk' ((F.map f).app (op ⦋1⦌) x)).InvStruct := by
-  let : Fact Cardinal.aleph0.{u}.IsRegular := Cardinal.fact_isRegular_aleph0
-  let : IsCardinalFiltered J Cardinal.aleph0.{u} := (isCardinalFiltered_aleph0_iff J).2 inferInstance
-  let edge : (Δ[1] : SSet.{u}) ⟶ (inverseComplex : SSet.{u}) :=
-    SSet.yonedaEquiv.symm inverseComplexEdge.edge
-  let d := SSet.yonedaEquiv.symm ((c.ι.app j).app (op ⦋1⦌) x)
-  have hd : Nonempty (Edge.mk' (SSet.yonedaEquiv d)).InvStruct := by
-    dsimp only [d]
-    rwa [Equiv.apply_symm_apply]
-  obtain ⟨g, hg⟩ := (nonempty_invStruct_iff_exists_coherentIso_extension (X := c.pt) d).mp hd
-  obtain ⟨k, a, ha⟩ := exists_factor_of_isKappaSmall hc
-    ((isKappaSmall_aleph0_iff (inverseComplex : SSet.{u})).2 inferInstance)
-    (inverseComplex.ι ≫ g)
-  let E := (evaluation SimplexCategoryᵒᵖ (Type u)).obj (op ⦋1⦌)
-  have hEq : (E.mapCocone c).ι.app j x = (E.mapCocone c).ι.app k (SSet.yonedaEquiv (edge ≫ a)) := by
-    change (c.ι.app j).app _ x = (c.ι.app k).app _ (SSet.yonedaEquiv (edge ≫ a))
-    rw [← SSet.yonedaEquiv_comp, Category.assoc, ha, ← Category.assoc]
-    have hEdge : edge ≫ inverseComplex.ι = SSet.yonedaEquiv.symm coherentIso.hom.edge := by
-      apply SSet.yonedaEquiv.injective
-      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-      rfl
-    rw [hEdge, hg]
-    change _ = SSet.yonedaEquiv d
-    rw [Equiv.apply_symm_apply]
-  obtain ⟨l, f, b, h⟩ :=
-    (Types.FilteredColimit.isColimit_eq_iff _ (isColimitOfPreserves E hc)).mp hEq
-  refine ⟨l, f, ⟨(inverseComplexInvStruct.map (a ≫ F.map b)).ofEq ?_⟩⟩
-  change (a ≫ F.map b).app _ inverseComplexEdge.edge = (F.map f).app _ x
-  change (F.map f).app _ x = (F.map b).app _ (SSet.yonedaEquiv (edge ≫ a)) at h
-  rw [h, SSet.yonedaEquiv_comp, show SSet.yonedaEquiv edge = _ from Equiv.apply_symm_apply _ _]
-  rfl
-
--- The proof follows the degreewise comparison in SmallFunctorCoreColimits.
--- Here the inverse witness above permits every small filtered indexing category.
+-- Filtered colimits preserve the literal equivalence core without a quasicategory
+-- hypothesis, by descending the two triangles of each specified inverse.
 private noncomputable def coreColimitOfFiltered {J : Type u} [SmallCategory J] [IsFiltered J]
     {F : J ⥤ SSet.{u}} {c : Cocone F} (hc : IsColimit c)
     (hF : ∀ j, (F.obj j).Quasicategory) : IsColimit (equivalenceCoreFunctor.mapCocone c) := by
-  let : c.pt.Quasicategory := quasicategory_of_filtered_isColimit hc hF
-  let : Fact Cardinal.aleph0.{u}.IsRegular := Cardinal.fact_isRegular_aleph0
-  let : IsCardinalFiltered J Cardinal.aleph0.{u} := (isCardinalFiltered_aleph0_iff J).2 inferInstance
-  apply evaluationJointlyReflectsColimits
-  intro n
-  let E := (evaluation SimplexCategoryᵒᵖ (Type u)).obj n
-  change IsColimit (E.mapCocone (equivalenceCoreFunctor.mapCocone c))
-  have hE := isColimitOfPreserves E hc
-  refine Types.FilteredColimit.isColimitOf _ _ ?_ ?_
-  · intro z
-    obtain ⟨j, y, hy⟩ := Types.jointly_surjective_of_isColimit hE z.val
-    change (c.ι.app j).app n y = z.val at hy
-    have edgeAtStage (θ : ⦋1⦌ ⟶ n.unop) :
-        ∃ (k : J) (f : j ⟶ k),
-          Nonempty (Edge.mk' ((F.map f).app (op ⦋1⦌) ((F.obj j).map θ.op y))).InvStruct := by
-      apply exists_filtered_stage_with_inverse hc
-      rw [NatTrans.naturality_apply, hy]
-      exact z.property θ
-    choose k f hf using edgeAtStage
-    obtain ⟨m, a, b, hb⟩ := IsCardinalFiltered.wideSpan f
-      (hasCardinalLT_of_finite _ Cardinal.aleph0.{u} le_rfl)
-    have hm (θ : ⦋1⦌ ⟶ n.unop) :
-        Nonempty (Edge.mk' ((F.obj m).map θ.op ((F.map b).app n y))).InvStruct := by
-      obtain ⟨t⟩ := hf θ
-      refine ⟨(t.map (F.map (a θ))).ofEq ?_⟩
-      change (F.map (a θ)).app _ ((F.map (f θ)).app _ ((F.obj j).map θ.op y)) = _
-      change _ = (F.obj m).map θ.op ((F.map b).app n y)
-      rw [← NatTrans.naturality_apply]
-      simpa only [Functor.map_comp, NatTrans.comp_app, types_comp_apply] using
-        congrArg (fun l : j ⟶ m ↦ (F.map l).app _ ((F.obj j).map θ.op y)) (hb θ)
-    refine ⟨m, ⟨(F.map b).app n y, hm⟩, ?_⟩
-    apply Subtype.ext
-    change z.val = (c.ι.app m).app n ((F.map b).app n y)
-    rw [← types_comp_apply, ← NatTrans.comp_app, c.w, hy]
-  · intro j k x y h
-    have h' : (E.mapCocone c).ι.app j x.val = (E.mapCocone c).ι.app k y.val :=
-      congrArg Subtype.val h
-    obtain ⟨l, f, g, he⟩ :=
-      (Types.FilteredColimit.isColimit_eq_iff _ hE).mp h'
-    exact ⟨l, f, g, Subtype.ext he⟩
+  let _ := hF
+  exact isColimit_filteredEquivalenceCoreMapCocone hc
 
 private noncomputable abbrev coreTest (K : SSet.{u}) : SSet.{u} ⥤ SSet.{u} :=
   filteredColimitQuasicategoryReplacement ⋙ ihom K ⋙ equivalenceCoreFunctor
