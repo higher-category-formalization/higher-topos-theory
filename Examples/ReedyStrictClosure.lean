@@ -154,6 +154,28 @@ example : ∃ X ∈ ({.y, .z} : Set Cospan), X = .y ∧
     have hEq := hmin .y hy (.single hrel)
     exact ((by decide : Cospan.y ≠ .z) hEq).elim
 
+/-- Moving input: the same strict x-to-z comparison survives an inserted identity at y. -/
+example : Relation.TransGen reedyCospan.oneStepRelation .x .z := by
+  have hxy : reedyCospan.oneStepRelation .x .y :=
+    reedyCospan.oneStepRelation_iff.2 (Or.inr step_xy)
+  have hyz : reedyCospan.oneStepRelation .y .z :=
+    reedyCospan.oneStepRelation_iff.2 (Or.inr step_yz)
+  exact ((Relation.TransGen.single hxy).tail
+    (reedyCospan.oneStepRelation_refl .y)).tail hyz
+
+example : Relation.TransGen reedyCospan.oneStepRelation .x .x :=
+  reedyCospan.transGen_oneStepRelation_iff.2 (Or.inl rfl)
+
+example : ¬ reedyStrictClosure reedyCospan.left reedyCospan.right .x .x :=
+  reedyStrictClosure_irrefl reedyCospan.wellFounded_step _
+
+example : ¬ Relation.TransGen reedyCospan.oneStepRelation .z .x := by
+  intro h
+  rcases reedyCospan.transGen_oneStepRelation_iff.1 h with e | hzx
+  · cases e
+  · exact reedyStrictClosure_irrefl reedyCospan.wellFounded_step .x
+      (reedyStrictClosure_trans (reedyStrictClosure_trans (.single step_xy) (.single step_yz)) hzx)
+
 end HigherToposTheory.Examples.ReedyStrictClosure
 
 namespace HigherToposTheory.Examples.ReedyOrderWithAutomorphisms
