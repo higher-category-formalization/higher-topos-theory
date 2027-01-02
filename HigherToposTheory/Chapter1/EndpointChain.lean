@@ -175,34 +175,19 @@ noncomputable def mapOrderHom (f : A →o B) (a b : A) :
 
 @[simp]
 theorem map_id (s : EndpointChain a b) : s.map (OrderHom.id : A →o A) = s := by
-  ext x
-  rw [mem_map]
-  change (∃ y, y ∈ s.chain.finset ∧ y = x) ↔ x ∈ s.chain.finset
-  simp
+  exact Subtype.ext (NonemptyFiniteChains.ext Finset.image_id)
 
 theorem map_map {C : Type*} [PartialOrder C] (f : A →o B) (g : B →o C)
     (s : EndpointChain a b) : (s.map f).map g = s.map (g.comp f) := by
-  ext x
-  rw [mem_map]
-  change (∃ z, z ∈ (s.map f).chain.finset ∧ g z = x) ↔
-    x ∈ (s.map (g.comp f)).chain.finset
-  rw [mem_map]
-  simp only [mem_map]
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    exact ⟨y, hy, rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨_, ⟨y, hy, rfl⟩, rfl⟩
+  exact Subtype.ext (NonemptyFiniteChains.ext Finset.image_image)
 
 @[simp]
 theorem map_single (f : A →o B) (a : A) : (single a).map f = single (f a) := by
-  ext x
-  simp [eq_comm]
+  exact Subtype.ext (NonemptyFiniteChains.ext (Finset.image_singleton f a))
 
 theorem map_comp (f : A →o B) (s : EndpointChain a b) (t : EndpointChain b c) :
     (s.comp t).map f = (s.map f).comp (t.map f) := by
-  ext x
-  simp only [mem_map, mem_comp, or_and_right, exists_or]
+  exact Subtype.ext (NonemptyFiniteChains.ext (Finset.image_union _ _))
 
 end EndpointChain
 end HigherToposTheory
