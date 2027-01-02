@@ -95,23 +95,7 @@ private theorem simplicialGeometricWeakEquivalences_of_left_comp {X Y Z : SSet.{
 private theorem trivialKanFibrations_op_of_trivialKanFibrations {X Y : SSet.{u}} {g : X ⟶ Y}
     (hg : trivialKanFibrations g) : trivialKanFibrations (SSet.opFunctor.map g) := by
   rw [trivialKanFibrations, ← SSet.rlp_monomorphisms] at hg ⊢
-  intro A B i hi
-  let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
-  have hi' : Mono (SSet.opFunctor.map i) := inferInstance
-  have hlift : HasLiftingProperty (SSet.opFunctor.map i) (SSet.opFunctor.map (SSet.opFunctor.map g)) :=
-    (HasLiftingProperty.iff_of_arrow_iso_right (SSet.opFunctor.map i)
-      (Arrow.isoOfNatIso SSet.opFunctorCompOpFunctorIso (Arrow.mk g))).2 (hg _ hi')
-  refine ⟨fun {u v} sq ↦ ?_⟩
-  have hsq : CommSq (SSet.opFunctor.map u) (SSet.opFunctor.map i)
-      (SSet.opFunctor.map (SSet.opFunctor.map g)) (SSet.opFunctor.map v) := sq.map SSet.opFunctor
-  let l : B ⟶ X.op := SSet.opFunctor.preimage hsq.lift
-  refine ⟨⟨{ l := l, fac_left := ?_, fac_right := ?_ }⟩⟩
-  · apply SSet.opFunctor.map_injective
-    rw [Functor.map_comp, Functor.map_preimage]
-    exact hsq.fac_left
-  · apply SSet.opFunctor.map_injective
-    rw [Functor.map_comp, Functor.map_preimage]
-    exact hsq.fac_right
+  exact (LeanFormalizations.Quasicategories.rlp_monomorphisms_op_iff g).2 hg
 
 private theorem isRightAnodyne_op_of_isLeftAnodyne {A B : SSet.{u}} {i : A ⟶ B}
     (hi : IsLeftAnodyne i) : IsRightAnodyne (SSet.opFunctor.map i) :=
