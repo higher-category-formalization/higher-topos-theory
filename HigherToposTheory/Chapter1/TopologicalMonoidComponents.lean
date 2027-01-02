@@ -58,17 +58,22 @@ theorem piZero_eq_of_homotopic {X Y : Type*} [TopologicalSpace X] [TopologicalSp
   induction q with | mk x => exact ZerothHomotopy.sound (h.some.evalAt x)
 
 theorem piZero_bijective {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    (e : X ≃ₕ Y) : Function.Bijective (zerothHomotopyMap e.toFun) := by
-  apply Function.bijective_iff_has_inverse.mpr
-  refine ⟨zerothHomotopyMap e.invFun, ?_, ?_⟩
-  · intro q
-    change (zerothHomotopyMap e.invFun ∘ zerothHomotopyMap e.toFun) q = q
-    rw [← zerothHomotopyMap_comp,
-      piZero_eq_of_homotopic e.left_inv, zerothHomotopyMap_id]
-  · intro q
-    change (zerothHomotopyMap e.toFun ∘ zerothHomotopyMap e.invFun) q = q
-    rw [← zerothHomotopyMap_comp,
-      piZero_eq_of_homotopic e.right_inv, zerothHomotopyMap_id]
+    (e : X ≃ₕ Y) : Function.Bijective (zerothHomotopyMap e.toFun) :=
+  (isWeakHomotopyEquivalence_of_homotopyInverse e.toFun e.invFun e.left_inv.some e.right_inv.some).1
+
+private theorem isUnit_cls_of_mulLeft_components_bijective (a : M)
+    (h : Function.Bijective (zerothHomotopyMap (ContinuousMap.mulLeft a))) : IsUnit (cls a) := by
+  apply IsUnit.isUnit_iff_mulLeft_bijective.mpr
+  have hmul : (fun c : Components M => cls a * c) = zerothHomotopyMap (.mulLeft a) := by
+    funext c; exact Quotient.inductionOn c fun _ => rfl
+  exact hmul.symm ▸ h
+
+private theorem isUnit_cls_of_mulRight_components_bijective (a : M)
+    (h : Function.Bijective (zerothHomotopyMap (ContinuousMap.mulRight a))) : IsUnit (cls a) := by
+  apply IsUnit.isUnit_iff_mulRight_bijective.mpr
+  have hmul : (fun c : Components M => c * cls a) = zerothHomotopyMap (.mulRight a) := by
+    funext c; exact Quotient.inductionOn c fun _ => rfl
+  exact hmul.symm ▸ h
 
 def leftHol {a b : M} (p : Path (b*a) 1) :
     (ContinuousMap.mulLeft b |>.comp (ContinuousMap.mulLeft a)).Homotopy (ContinuousMap.id M) where
@@ -93,10 +98,7 @@ theorem isUnit_cls_iff_left (a : M) :
   · rintro ⟨e,h⟩
     have hb := piZero_bijective e
     rw [h] at hb
-    apply IsUnit.isUnit_iff_mulLeft_bijective.mpr
-    have hmul : (fun c : Components M => cls a * c) = zerothHomotopyMap (.mulLeft a) := by
-      funext c; exact Quotient.inductionOn c fun _ => rfl
-    rwa [hmul]
+    exact isUnit_cls_of_mulLeft_components_bijective a hb
 
 theorem isUnit_cls_iff_right (a : M) :
     IsUnit (cls a) ↔ ∃ e : M ≃ₕ M, e.toFun = ContinuousMap.mulRight a := by
@@ -107,10 +109,7 @@ theorem isUnit_cls_iff_right (a : M) :
   · rintro ⟨e,h⟩
     have hb := piZero_bijective e
     rw [h] at hb
-    apply IsUnit.isUnit_iff_mulRight_bijective.mpr
-    have hmul : (fun c : Components M => c * cls a) = zerothHomotopyMap (.mulRight a) := by
-      funext c; exact Quotient.inductionOn c fun _ => rfl
-    rwa [hmul]
+    exact isUnit_cls_of_mulRight_components_bijective a hb
 
 
 /-- Passage to components is functorial for continuous monoid maps and
@@ -167,10 +166,7 @@ theorem left_weak_iff_isUnit (a : M) :
     IsWeakHomotopyEquivalence (ContinuousMap.mulLeft a) ↔ IsUnit (cls a) := by
   constructor
   · intro h
-    apply IsUnit.isUnit_iff_mulLeft_bijective.mpr
-    have hmul : (fun c : Components M => cls a * c) = zerothHomotopyMap (.mulLeft a) := by
-      funext c; exact Quotient.inductionOn c fun _ => rfl
-    exact hmul.symm ▸ h.1
+    exact isUnit_cls_of_mulLeft_components_bijective a h.1
   · intro h
     obtain ⟨e, he⟩ := (isUnit_cls_iff_left a).mp h
     rw [← he]
@@ -180,10 +176,7 @@ theorem right_weak_iff_isUnit (a : M) :
     IsWeakHomotopyEquivalence (ContinuousMap.mulRight a) ↔ IsUnit (cls a) := by
   constructor
   · intro h
-    apply IsUnit.isUnit_iff_mulRight_bijective.mpr
-    have hmul : (fun c : Components M => c * cls a) = zerothHomotopyMap (.mulRight a) := by
-      funext c; exact Quotient.inductionOn c fun _ => rfl
-    exact hmul.symm ▸ h.1
+    exact isUnit_cls_of_mulRight_components_bijective a h.1
   · intro h
     obtain ⟨e, he⟩ := (isUnit_cls_iff_right a).mp h
     rw [← he]
