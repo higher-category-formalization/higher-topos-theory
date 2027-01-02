@@ -19,6 +19,7 @@ import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter4.OrdinaryNerveCocones
+import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import all HigherToposTheory.Chapter6.CechMonomorphism
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
 import all HigherToposTheory.Chapter7.EilenbergMacLaneObjects
@@ -992,48 +993,7 @@ private theorem isLimitDiagram_postcomp_of_exists_same_base {K C D : SSet.{u}}
     (hbase : simplicialJoinInr Δ[0] K ≫ r = simplicialJoinInr Δ[0] K ≫ q)
     (hq : IsLimitDiagram q) (hr : IsLimitDiagram r) (hrF : IsLimitDiagram (r ≫ F)) :
     IsLimitDiagram (q ≫ F) := by
-  let p := simplicialJoinInr Δ[0] K ≫ q
-  let : (simplicialOvercategory p).Quasicategory := quasicategory_simplicialOvercategory p
-  let : (simplicialOvercategory (p ≫ F)).Quasicategory :=
-    quasicategory_simplicialOvercategory (p ≫ F)
-  let vq : (simplicialOvercategory p) _⦋0⦌ := (simplicialOvercategoryVertexEquiv p).symm ⟨q, rfl⟩
-  let vr : (simplicialOvercategory p) _⦋0⦌ := (simplicialOvercategoryVertexEquiv p).symm ⟨r, hbase⟩
-  have hvq : IsFinal (simplicialOvercategory p) vq := hq
-  have hvr_val : (simplicialOvercategoryVertexEquiv p vr).val = r :=
-    congrArg Subtype.val ((simplicialOvercategoryVertexEquiv p).apply_symm_apply ⟨r, hbase⟩)
-  have hvq_val : (simplicialOvercategoryVertexEquiv p vq).val = q :=
-    congrArg Subtype.val ((simplicialOvercategoryVertexEquiv p).apply_symm_apply ⟨q, rfl⟩)
-  have hvr : IsFinal (simplicialOvercategory p) vr := by
-    change IsInfinityLimit p vr
-    rw [isInfinityLimit_iff_isLimitDiagram, hvr_val]
-    exact hr
-  obtain ⟨htq⟩ := ((SimplicialMap.isHFinal_iff_isFinal vq).2 hvq).isTerminal_homotopyCategory
-  obtain ⟨htr⟩ := ((SimplicialMap.isHFinal_iff_isFinal vr).2 hvr).isTerminal_homotopyCategory
-  let e : HomotopyCategory.mk vr ≅ HomotopyCategory.mk vq := htr.uniqueUpToIso htq
-  let post : simplicialOvercategory p ⟶ simplicialOvercategory (p ≫ F) :=
-    simplicialOvercategoryPostcomp p F
-  let eF : HomotopyCategory.mk (post.app (op ⦋0⦌) vr) ≅
-      HomotopyCategory.mk (post.app (op ⦋0⦌) vq) :=
-    (mapHomotopyCategory post).mapIso e
-  have hpost_val (u : (simplicialOvercategory p) _⦋0⦌) :
-      (simplicialOvercategoryVertexEquiv (p ≫ F) (post.app (op ⦋0⦌) u)).val =
-        (simplicialOvercategoryVertexEquiv p u).val ≫ F := by
-    have h1 : SSet.yonedaEquiv.symm (post.app (op ⦋0⦌) u) = SSet.yonedaEquiv.symm u ≫ post := by
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-    rw [simplicialOvercategoryVertexEquiv_apply_val, simplicialOvercategoryVertexEquiv_apply_val,
-      h1, simplicialOvercategoryHomEquiv_postcomp]
-  have hvrF : IsFinal (simplicialOvercategory (p ≫ F)) (post.app (op ⦋0⦌) vr) := by
-    change IsInfinityLimit (p ≫ F) (post.app (op ⦋0⦌) vr)
-    rw [isInfinityLimit_iff_isLimitDiagram, hpost_val vr, hvr_val]
-    exact hrF
-  have hvqF : IsFinal (simplicialOvercategory (p ≫ F)) (post.app (op ⦋0⦌) vq) :=
-    (SimplicialMap.isHFinal_iff_isFinal _).1
-      ((SimplicialMap.isHFinal_iff_of_homotopyCategoryIso eF).1
-        ((SimplicialMap.isHFinal_iff_isFinal _).2 hvrF))
-  have hlim : IsInfinityLimit (p ≫ F) (post.app (op ⦋0⦌) vq) := hvqF
-  rw [isInfinityLimit_iff_isLimitDiagram, hpost_val vq, hvq_val] at hlim
-  exact hlim
+  exact HigherToposTheory.isLimitDiagram_comp_of_base_eq F hbase.symm hq hr hrF
 
 private theorem quasicategory_eilenbergMacLaneObjects (C : SSet.{u}) [C.Quasicategory] (n : ℕ) :
     (eilenbergMacLaneObjects C n : SSet.{u}).Quasicategory := by
