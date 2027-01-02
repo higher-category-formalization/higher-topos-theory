@@ -34,6 +34,7 @@ import HigherToposTheory.Chapter4.InfinityColimitComparison
 import HigherToposTheory.Chapter5.FactorizationSystems
 import HigherToposTheory.Chapter5.PresheafAmbient
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
+import HigherToposTheory.Chapter5.PointwiseColimitDiagrams
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
 
@@ -246,27 +247,8 @@ private theorem isColimitDiagram_comp_arrowsOf_ι {C K : SSet.{u}} [C.Quasicateg
   let p := simplicialRightConeDiagram.app K ≫ c
   obtain ⟨q, hbase, hq⟩ := admitsSmallColimits_arrows hC (K := K) (p ≫ D.ι)
   obtain ⟨d, hd, hdi, hcol⟩ := liftSmallColimit_arrowsOf hS ‹_› p hq hbase
-  let x := (simplicialUndercategoryVertexEquiv p).symm ⟨c, rfl⟩
-  let y := (simplicialUndercategoryVertexEquiv p).symm ⟨d, hd⟩
-  have hx : (simplicialUndercategoryVertexEquiv p x).val = c :=
-    congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-  have hy : (simplicialUndercategoryVertexEquiv p y).val = d :=
-    congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-  have hix : IsInfinityColimit p x := (isInfinityColimit_iff_isColimitDiagram p x).2 (by rwa [hx])
-  have hiy : IsInfinityColimit p y := (isInfinityColimit_iff_isColimitDiagram p y).2 (by rwa [hy])
-  obtain ⟨ix⟩ := hix.isHInitial.isInitial_homotopyCategory
-  obtain ⟨iy⟩ := hiy.isHInitial.isInitial_homotopyCategory
-  let m := simplicialUndercategoryPostcomp p D.ι
-  let : (simplicialUndercategory (p ≫ D.ι)).Quasicategory := quasicategory_simplicialUndercategory _
-  have hmy : IsInfinityColimit (p ≫ D.ι) (m.app (op ⦋0⦌) y) := by
-    rw [isInfinityColimit_iff_isColimitDiagram, simplicialUndercategoryVertexEquiv_postcomp, hy]
-    exact (congrArg (fun t : simplicialRightCone K ⟶ Arrows C ↦ IsColimitDiagram t) hdi).mpr hq
-  have hmx : IsInfinityColimit (p ≫ D.ι) (m.app (op ⦋0⦌) x) := by
-    apply (isInfinityColimit_iff_isHInitial _ _).2
-    let e : HomotopyCategory.mk (m.app (op ⦋0⦌) x) ≅ HomotopyCategory.mk (m.app (op ⦋0⦌) y) :=
-      (mapHomotopyCategory m).mapIso (ix.uniqueUpToIso iy)
-    exact (SimplicialMap.isHInitial_iff_of_homotopyCategoryIso e).2 hmy.isHInitial
-  rwa [isInfinityColimit_iff_isColimitDiagram, simplicialUndercategoryVertexEquiv_postcomp, hx] at hmx
+  exact isColimitDiagram_comp_of_base_eq D.ι hd.symm hc hcol
+    ((congrArg (fun t : simplicialRightCone K ⟶ Arrows C ↦ IsColimitDiagram t) hdi).mpr hq)
 
 /-- The chosen small family generates by literal colimit cones in the actual
 full subcategory. The apex condition retains each original edge. -/
@@ -698,27 +680,7 @@ private theorem isColimitDiagram_comp_of_same_diagram {B D K : SSet.{b}}
     {c d : simplicialRightCone K ⟶ B} (hc : IsColimitDiagram c) (hd : IsColimitDiagram d)
     (h : simplicialRightConeDiagram.app K ≫ c = simplicialRightConeDiagram.app K ≫ d)
     (hF : IsColimitDiagram (d ≫ F)) : IsColimitDiagram (c ≫ F) := by
-  let p := simplicialRightConeDiagram.app K ≫ c
-  let x := (simplicialUndercategoryVertexEquiv p).symm ⟨c, rfl⟩
-  let y := (simplicialUndercategoryVertexEquiv p).symm ⟨d, h.symm⟩
-  have hx : (simplicialUndercategoryVertexEquiv p x).val = c :=
-    congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-  have hy : (simplicialUndercategoryVertexEquiv p y).val = d :=
-    congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-  have hix : IsInfinityColimit p x := (isInfinityColimit_iff_isColimitDiagram p x).2 (by rwa [hx])
-  have hiy : IsInfinityColimit p y := (isInfinityColimit_iff_isColimitDiagram p y).2 (by rwa [hy])
-  obtain ⟨ix⟩ := hix.isHInitial.isInitial_homotopyCategory
-  obtain ⟨iy⟩ := hiy.isHInitial.isInitial_homotopyCategory
-  let m := simplicialUndercategoryPostcomp p F
-  let : (simplicialUndercategory (p ≫ F)).Quasicategory := quasicategory_simplicialUndercategory _
-  have hmy : IsInfinityColimit (p ≫ F) (m.app (op ⦋0⦌) y) := by
-    rwa [isInfinityColimit_iff_isColimitDiagram, simplicialUndercategoryVertexEquiv_postcomp, hy]
-  have hmx : IsInfinityColimit (p ≫ F) (m.app (op ⦋0⦌) x) := by
-    apply (isInfinityColimit_iff_isHInitial _ _).2
-    let e : HomotopyCategory.mk (m.app (op ⦋0⦌) x) ≅ HomotopyCategory.mk (m.app (op ⦋0⦌) y) :=
-      (mapHomotopyCategory m).mapIso (ix.uniqueUpToIso iy)
-    exact (SimplicialMap.isHInitial_iff_of_homotopyCategoryIso e).2 hmy.isHInitial
-  rwa [isInfinityColimit_iff_isColimitDiagram, simplicialUndercategoryVertexEquiv_postcomp, hx] at hmx
+  exact isColimitDiagram_comp_of_base_eq F h hc hd hF
 
 private theorem isColimitDiagram_iff_of_coneHomotopy {D K : SSet.{b}} [D.Quasicategory]
     {c d : simplicialRightCone K ⟶ D} (h : AreHomotopic c d) :
