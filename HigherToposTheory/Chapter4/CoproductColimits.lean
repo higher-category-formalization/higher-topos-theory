@@ -56,8 +56,7 @@ public section
 open CategoryTheory Limits MorphismProperty Opposite SSet
 open LeanFormalizations.Quasicategories
   (IsInitial IsFinal isInitial_iff_boundary boundaryFirstVertex
-   rightFibrations simplicialJoinOpIso simplicialJoinOpIso_inl simplicialJoinOpIso_inr
-   stdSimplex_opIso_inv_naturality)
+   rightFibrations)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -365,210 +364,22 @@ private theorem simplicialUndercategoryIsoOfIso_projection {K K' C : SSet.{u}}
   (simplicialUndercategoryChange_projection (r := e.hom ≫ p) p e.hom (𝟙 C)
     (by rw [Category.comp_id])).trans (Category.comp_id _)
 
-private def opOverJoinSimplexIso (K : SSet.{u}) (d : SimplexCategory) :
-    (simplicialJoin (SSet.stdSimplex.obj d) K).op ≅
-      simplicialJoin K.op (SSet.stdSimplex.obj d) :=
-  simplicialJoinOpIso (SSet.stdSimplex.obj d) K ≪≫
-    simplicialJoinBifunctor.mapIso ((Iso.refl K.op).prod (SSet.stdSimplex.opIso d))
-
-private theorem opOverJoinSimplexIso_fixed (K : SSet.{u}) (d : SimplexCategory) :
-    SSet.opFunctor.map (simplicialJoinInr (SSet.stdSimplex.obj d) K) ≫
-        (opOverJoinSimplexIso K d).hom =
-      simplicialJoinInl K.op (SSet.stdSimplex.obj d) := by
-  have h1 : SSet.opFunctor.map (simplicialJoinInr (SSet.stdSimplex.obj d) K) ≫
-      (simplicialJoinOpIso (SSet.stdSimplex.obj d) K).hom =
-      simplicialJoinInl K.op (SSet.stdSimplex.obj d).op :=
-    simplicialJoinOpIso_inr (SSet.stdSimplex.obj d) K
-  have h2 : simplicialJoinInl K.op (SSet.stdSimplex.obj d).op ≫
-      simplicialJoinBifunctor.map (𝟙 K.op ×ₘ (stdSimplex.opIso d).hom) =
-      simplicialJoinInl K.op (SSet.stdSimplex.obj d) := by
-    rw [simplicialJoinInl_naturality, Category.id_comp]
-  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h1).trans h2)
-
-private theorem opOverJoinSimplexIso_inv_inl (K : SSet.{u}) (d : SimplexCategory) :
-    simplicialJoinInl K.op (SSet.stdSimplex.obj d) ≫ (opOverJoinSimplexIso K d).inv =
-      SSet.opFunctor.map (simplicialJoinInr (SSet.stdSimplex.obj d) K) := by
-  rw [Iso.comp_inv_eq]
-  exact (opOverJoinSimplexIso_fixed K d).symm
-
-private theorem opOverJoinSimplexIso_inv_inr (K : SSet.{u}) (d : SimplexCategory) :
-    simplicialJoinInr K.op (SSet.stdSimplex.obj d) ≫ (opOverJoinSimplexIso K d).inv =
-      (SSet.stdSimplex.opIso d).inv ≫
-        SSet.opFunctor.map (simplicialJoinInl (SSet.stdSimplex.obj d) K) := by
-  rw [Iso.comp_inv_eq]
-  have h1 : SSet.opFunctor.map (simplicialJoinInl (SSet.stdSimplex.obj d) K) ≫
-      (simplicialJoinOpIso (SSet.stdSimplex.obj d) K).hom =
-      simplicialJoinInr K.op (SSet.stdSimplex.obj d).op :=
-    simplicialJoinOpIso_inl (SSet.stdSimplex.obj d) K
-  have h2 : simplicialJoinInr K.op (SSet.stdSimplex.obj d).op ≫
-      simplicialJoinBifunctor.map (𝟙 K.op ×ₘ (SSet.stdSimplex.opIso d).hom) =
-      (SSet.stdSimplex.opIso d).hom ≫ simplicialJoinInr K.op (SSet.stdSimplex.obj d) :=
-    simplicialJoinInr_naturality (𝟙 K.op) (SSet.stdSimplex.opIso d).hom
-  have h3 : SSet.opFunctor.map (simplicialJoinInl (SSet.stdSimplex.obj d) K) ≫
-      (opOverJoinSimplexIso K d).hom =
-      (SSet.stdSimplex.opIso d).hom ≫ simplicialJoinInr K.op (SSet.stdSimplex.obj d) :=
-    (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h1).trans h2)
-  rw [Category.assoc, h3, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-
-private def simplicialOvercategoryOpObjEquiv {K C : SSet.{u}} (p : K ⟶ C) (d : SimplexCategory) :
-    (simplicialOvercategory p).op.obj (op d) ≃
-      (simplicialUndercategory (SSet.opFunctor.map p)).obj (op d) :=
-  let opIso := opOverJoinSimplexIso K d
-  let opFF := SSet.opEquivalence.fullyFaithfulFunctor
-  let mid :
-      { g : simplicialJoin (SSet.stdSimplex.obj d) K ⟶ C //
-          simplicialJoinInr (SSet.stdSimplex.obj d) K ≫ g = p } ≃
-      { h : simplicialJoin K.op (SSet.stdSimplex.obj d) ⟶ C.op //
-          simplicialJoinInl K.op (SSet.stdSimplex.obj d) ≫ h = SSet.opFunctor.map p } :=
-    { toFun := fun ⟨g, hg⟩ ↦
-        ⟨opIso.inv ≫ SSet.opFunctor.map g, by
-          rw [← Category.assoc, opOverJoinSimplexIso_inv_inl, ← Functor.map_comp, hg]⟩
-      invFun := fun ⟨h, hh⟩ ↦
-        ⟨opFF.preimage (opIso.hom ≫ h), by
-          apply opFF.map_injective
-          rw [Functor.map_comp, opFF.map_preimage]
-          change SSet.opFunctor.map (simplicialJoinInr (SSet.stdSimplex.obj d) K) ≫
-              opIso.hom ≫ h = SSet.opFunctor.map p
-          rw [← Category.assoc, opOverJoinSimplexIso_fixed K d, hh]⟩
-      left_inv := fun ⟨g, _⟩ ↦ by
-        apply Subtype.ext
-        apply opFF.map_injective
-        rw [opFF.map_preimage]
-        change opIso.hom ≫ opIso.inv ≫ SSet.opFunctor.map g = SSet.opFunctor.map g
-        rw [Iso.hom_inv_id_assoc]
-      right_inv := fun ⟨h, _⟩ ↦ by
-        apply Subtype.ext
-        change opIso.inv ≫ SSet.opEquivalence.functor.map (opFF.preimage (opIso.hom ≫ h)) = h
-        rw [opFF.map_preimage]
-        change opIso.inv ≫ opIso.hom ≫ h = h
-        rw [Iso.inv_hom_id_assoc] }
-  SSet.opObjEquiv.trans <|
-    SSet.yonedaEquiv.symm.trans <|
-      (simplicialOvercategoryHomEquiv p (SSet.stdSimplex.obj d)).trans <|
-        mid.trans <|
-          (simplicialUndercategoryHomEquiv (SSet.opFunctor.map p) (SSet.stdSimplex.obj d)).symm.trans
-            SSet.yonedaEquiv
-
-private theorem simplicialOvercategoryOpObjEquiv_apply {K C : SSet.{u}} (p : K ⟶ C)
-    (d : SimplexCategory) (x : (simplicialOvercategory p).op.obj (op d)) :
-    (simplicialUndercategoryHomEquiv (SSet.opFunctor.map p) (SSet.stdSimplex.obj d)
-        (SSet.yonedaEquiv.symm (simplicialOvercategoryOpObjEquiv p d x))).val =
-      (opOverJoinSimplexIso K d).inv ≫ SSet.opFunctor.map
-        (simplicialOvercategoryHomEquiv p (SSet.stdSimplex.obj d)
-          (SSet.yonedaEquiv.symm (SSet.opObjEquiv x))).val := by
-  dsimp only [simplicialOvercategoryOpObjEquiv, Equiv.trans_apply, Equiv.coe_fn_mk]
-  rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply]
-
 private def simplicialOvercategoryOpIso {K C : SSet.{u}} (p : K ⟶ C) :
-    (simplicialOvercategory p).op ≅ simplicialUndercategory (SSet.opFunctor.map p) := by
-  refine NatIso.ofComponents (fun d ↦ Equiv.toIso (simplicialOvercategoryOpObjEquiv p d.unop)) ?_
-  intro d₁ d₂ α
-  ext x
-  apply SSet.yonedaEquiv.symm.injective
-  apply (simplicialUndercategoryHomEquiv (SSet.opFunctor.map p) (SSet.stdSimplex.obj d₂.unop)).injective
-  apply Subtype.ext
-  change (simplicialUndercategoryHomEquiv (SSet.opFunctor.map p) (SSet.stdSimplex.obj d₂.unop)
-      (SSet.yonedaEquiv.symm (simplicialOvercategoryOpObjEquiv p d₂.unop
-        ((simplicialOvercategory p).op.map α x)))).val =
-    (simplicialUndercategoryHomEquiv (SSet.opFunctor.map p) (SSet.stdSimplex.obj d₂.unop)
-      (SSet.yonedaEquiv.symm ((simplicialUndercategory (SSet.opFunctor.map p)).map α
-        (simplicialOvercategoryOpObjEquiv p d₁.unop x)))).val
-  have hR : SSet.yonedaEquiv.symm ((simplicialUndercategory (SSet.opFunctor.map p)).map α
-        (simplicialOvercategoryOpObjEquiv p d₁.unop x)) =
-      SSet.stdSimplex.map α.unop ≫
-        SSet.yonedaEquiv.symm (simplicialOvercategoryOpObjEquiv p d₁.unop x) := by
-    apply SSet.yonedaEquiv.injective
-    have h := SSet.yonedaEquiv_naturality α.unop
-      (SSet.yonedaEquiv.symm (simplicialOvercategoryOpObjEquiv p d₁.unop x))
-    rw [Quiver.Hom.op_unop] at h
-    simpa only [Equiv.apply_symm_apply] using h
-  rw [simplicialOvercategoryOpObjEquiv_apply, hR, simplicialUndercategoryHomEquiv_naturality,
-    simplicialOvercategoryOpObjEquiv_apply]
-  have hop : SSet.yonedaEquiv.symm (SSet.opObjEquiv ((simplicialOvercategory p).op.map α x)) =
-      SSet.stdSimplex.map (SimplexCategory.rev.map α.unop) ≫
-        SSet.yonedaEquiv.symm (SSet.opObjEquiv x) := by
-    apply SSet.yonedaEquiv.injective
-    have h := SSet.yonedaEquiv_naturality (SimplexCategory.rev.map α.unop)
-      (SSet.yonedaEquiv.symm (SSet.opObjEquiv x))
-    rw [Equiv.apply_symm_apply] at h ⊢
-    exact h
-  rw [hop, simplicialOvercategoryHomEquiv_naturality, Functor.map_comp,
-    ← Category.assoc, ← Category.assoc]
-  congr 1
-  let e₁ : (simplicialJoin (SSet.stdSimplex.obj d₁.unop) K).op ≅
-      simplicialJoin K.op (SSet.stdSimplex.obj d₁.unop).op :=
-    simplicialJoinOpIso (SSet.stdSimplex.obj d₁.unop) K
-  let e₂ : (simplicialJoin (SSet.stdSimplex.obj d₂.unop) K).op ≅
-      simplicialJoin K.op (SSet.stdSimplex.obj d₂.unop).op :=
-    simplicialJoinOpIso (SSet.stdSimplex.obj d₂.unop) K
-  have hn : SSet.opFunctor.map (simplicialJoinBifunctor.map
-        (SSet.stdSimplex.map (SimplexCategory.rev.map α.unop) ×ₘ 𝟙 K)) ≫ e₁.hom =
-      e₂.hom ≫ simplicialJoinBifunctor.map
-        (𝟙 K.op ×ₘ SSet.opFunctor.map (SSet.stdSimplex.map (SimplexCategory.rev.map α.unop))) := by
-    have h := LeanFormalizations.Quasicategories.simplicialJoinOpIso_naturality
-      (SSet.stdSimplex.map (SimplexCategory.rev.map α.unop)) (𝟙 K)
-    have hid : SSet.opFunctor.map (𝟙 K) = 𝟙 K.op := SSet.opFunctor.map_id _
-    rw [hid] at h
-    exact h
-  have hinv : e₂.inv ≫ SSet.opFunctor.map (simplicialJoinBifunctor.map
-        (SSet.stdSimplex.map (SimplexCategory.rev.map α.unop) ×ₘ 𝟙 K)) =
-      simplicialJoinBifunctor.map
-        (𝟙 K.op ×ₘ SSet.opFunctor.map (SSet.stdSimplex.map (SimplexCategory.rev.map α.unop))) ≫
-      e₁.inv := by
-    apply (cancel_mono e₁.hom).1
-    rw [Category.assoc, hn, Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  change (simplicialJoinBifunctor.map (𝟙 K.op ×ₘ (stdSimplex.opIso d₂.unop).inv) ≫ e₂.inv) ≫
-      SSet.opFunctor.map (simplicialJoinBifunctor.map
-        (SSet.stdSimplex.map (SimplexCategory.rev.map α.unop) ×ₘ 𝟙 K)) =
-    simplicialJoinBifunctor.map (𝟙 K.op ×ₘ SSet.stdSimplex.map α.unop) ≫
-      simplicialJoinBifunctor.map (𝟙 K.op ×ₘ (stdSimplex.opIso d₁.unop).inv) ≫ e₁.inv
-  rw [Category.assoc, hinv, ← Category.assoc, simplicialJoin_map_comp_map, Category.id_comp,
-    ← Category.assoc, simplicialJoin_map_comp_map, Category.id_comp,
-    stdSimplex_opIso_inv_naturality]
+    (simplicialOvercategory p).op ≅ simplicialUndercategory (SSet.opFunctor.map p) :=
+  SSet.opFunctor.mapIso (simplicialOvercategoryIsoShared p) ≪≫
+    LeanFormalizations.Quasicategories.leftJoinExtensionsOpIso p ≪≫
+      (simplicialUndercategoryIsoShared (SSet.opFunctor.map p)).symm
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem simplicialOvercategoryOpIso_projection {K C : SSet.{u}} (p : K ⟶ C) :
     (simplicialOvercategoryOpIso p).hom ≫
         simplicialUndercategoryProjection (SSet.opFunctor.map p) =
       SSet.opFunctor.map (simplicialOvercategoryProjection p) := by
-  ext d x
-  change (simplicialUndercategoryProjection (SSet.opFunctor.map p)).app d
-      (simplicialOvercategoryOpObjEquiv p d.unop x) = _
-  have h1 : (simplicialUndercategoryProjection (SSet.opFunctor.map p)).app d
-      (simplicialOvercategoryOpObjEquiv p d.unop x) =
-      SSet.yonedaEquiv
-        (simplicialJoinInr K.op (SSet.stdSimplex.obj d.unop) ≫
-          (opOverJoinSimplexIso K d.unop).inv ≫
-            SSet.opFunctor.map
-              (simplicialOvercategoryHomEquiv p (SSet.stdSimplex.obj d.unop)
-                (SSet.yonedaEquiv.symm (SSet.opObjEquiv x))).val) := by
-    have hproj := simplicialUndercategoryProjection_homEquiv (SSet.opFunctor.map p)
-      (SSet.yonedaEquiv.symm (simplicialOvercategoryOpObjEquiv p d.unop x))
-    have hleft : SSet.yonedaEquiv
-        (SSet.yonedaEquiv.symm (simplicialOvercategoryOpObjEquiv p d.unop x) ≫
-          simplicialUndercategoryProjection (SSet.opFunctor.map p)) =
-        (simplicialUndercategoryProjection (SSet.opFunctor.map p)).app d
-          (simplicialOvercategoryOpObjEquiv p d.unop x) := by
-      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-    rw [← hleft, hproj, simplicialOvercategoryOpObjEquiv_apply]
-  rw [h1, ← Category.assoc, opOverJoinSimplexIso_inv_inr, Category.assoc, ← Functor.map_comp,
-    ← simplicialOvercategoryProjection_homEquiv, Functor.map_comp, ← Category.assoc]
-  have hyon : SSet.yonedaEquiv ((SSet.stdSimplex.opIso d.unop).inv ≫
-      SSet.opFunctor.map (SSet.yonedaEquiv.symm (SSet.opObjEquiv x))) = x := by
-    apply SSet.opObjEquiv.injective
-    rw [SSet.yonedaEquiv_comp]
-    change (SSet.yonedaEquiv.symm (SSet.opObjEquiv x)).app d
-      (SSet.opObjEquiv ((SSet.stdSimplex.opIso d.unop).inv.app d
-        (stdSimplex.objEquiv.symm (𝟙 d.unop)))) = SSet.opObjEquiv x
-    have hid : SSet.opObjEquiv ((SSet.stdSimplex.opIso d.unop).inv.app d
-        (stdSimplex.objEquiv.symm (𝟙 d.unop))) = stdSimplex.objEquiv.symm (𝟙 d.unop) := by
-      apply stdSimplex.ext
-      intro i
-      change i.rev.rev = i
-      exact Fin.rev_rev i
-    rw [hid]
-    exact Equiv.apply_symm_apply SSet.yonedaEquiv (SSet.opObjEquiv x)
-  rw [SSet.yonedaEquiv_comp, hyon]
-  rfl
+  unfold simplicialOvercategoryOpIso
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Category.assoc]
+  rw [← simplicialUndercategoryIsoShared_projection (SSet.opFunctor.map p), Iso.inv_hom_id_assoc,
+    LeanFormalizations.Quasicategories.leftJoinExtensionsOpIso_projection,
+    ← Functor.map_comp, simplicialOvercategoryIsoShared_projection]
 
 private theorem op_app_zero_apply {X Y : SSet.{u}} (f : X ⟶ Y) (x : X _⦋0⦌) :
     (SSet.opFunctor.map f).app (op ⦋0⦌) (SSet.opObjEquiv.symm x) =
