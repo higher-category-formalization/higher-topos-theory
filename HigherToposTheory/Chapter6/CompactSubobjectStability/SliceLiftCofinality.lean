@@ -456,30 +456,10 @@ private theorem simplicialGeometricWeakEquivalences_rightMappingSpaceMap_coneRet
       stdSimplex.δ (1 : Fin 2) ≫ lam = SSet.const kv ∧
       stdSimplex.δ (0 : Fin 2) ≫ lam = simplicialRightConePoint.app K := by
     have hFin := isFinal_simplicialRightConeVertex (K := K)
-    have hTriv := (isFinal_iff_trivialKanFibrations_simplicialOvercategoryProjection apex).1 hFin
-    have hSurj : Function.Surjective
-        ((simplicialOvercategoryProjection
-          (SSet.const apex : (Δ[0] : SSet.{u}) ⟶ simplicialRightCone K)).app (op ⦋0⦌)) := by
-      intro x
-      let e0 : (SSet.boundary 0 : (Δ[0] : SSet.{u}).Subcomplex).toSSet ⟶
-          simplicialOvercategory (SSet.const apex : (Δ[0] : SSet.{u}) ⟶ simplicialRightCone K) :=
-        { app d := TypeCat.ofHom fun z ↦ False.elim (z.property (fun y ↦ ⟨0, Fin.ext (by omega)⟩))
-          naturality _ _ _ := by
-            apply ConcreteCategory.hom_ext; intro z
-            exact False.elim (z.property (fun y ↦ ⟨0, Fin.ext (by omega)⟩)) }
-      let sq : CommSq e0 (SSet.boundary 0).ι
-          (simplicialOvercategoryProjection
-            (SSet.const apex : (Δ[0] : SSet.{u}) ⟶ simplicialRightCone K))
-          (SSet.const x) :=
-        ⟨by apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro z
-            exact False.elim (z.property (fun y ↦ ⟨0, Fin.ext (by omega)⟩))⟩
-      obtain ⟨l⟩ := (((trivialKanFibrations_iff _).1 hTriv 0).sq_hasLift sq).exists_lift
-      exact ⟨SSet.yonedaEquiv l.l, by
-        rw [← SSet.yonedaEquiv_comp, l.fac_right, SSet.yonedaEquiv_const]⟩
-    obtain ⟨w, hw⟩ := hSurj kv
-    let edgeK := overVertexEdgeStruct apex w
+    obtain ⟨eK, heK₁, heK₀⟩ := hFin.exists_hom kv
+    let edgeK : (simplicialRightCone K).Edge kv apex := Edge.mk eK heK₁ heK₀
     refine ⟨SSet.yonedaEquiv.symm edgeK.edge, ?_, ?_⟩
-    · rw [Edge.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero, hw]
+    · rw [Edge.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
     · rw [Edge.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
       apply SSet.yonedaEquiv.injective
       rw [SSet.yonedaEquiv_const]
