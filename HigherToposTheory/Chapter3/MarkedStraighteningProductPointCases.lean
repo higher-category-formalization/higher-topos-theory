@@ -77,17 +77,9 @@ private theorem extendUnitComponent_naturality {C D : SmallSimplicialCategory.{u
 
 private theorem mono_component_of_isIso {F G : MarkedSimplicialPresheafDiagram B} (f : F ⟶ G)
     [IsIso f] (x : B) : Mono (SimplicialPresheafDiagram.component f.hom x) := by
-  have h1 : SimplicialPresheafDiagram.component f.hom x ≫
-      SimplicialPresheafDiagram.component (inv f).hom x = 𝟙 _ := by
-    rw [← SimplicialPresheafDiagram.component_comp, ← comp_hom, IsIso.hom_inv_id]
-    exact SimplicialPresheafDiagram.component_id _ _
-  have h2 : SimplicialPresheafDiagram.component (inv f).hom x ≫
-      SimplicialPresheafDiagram.component f.hom x = 𝟙 _ := by
-    rw [← SimplicialPresheafDiagram.component_comp, ← comp_hom, IsIso.inv_hom_id]
-    exact SimplicialPresheafDiagram.component_id _ _
-  have : IsIso (SimplicialPresheafDiagram.component f.hom x) :=
-    ⟨⟨SimplicialPresheafDiagram.component (inv f).hom x, h1, h2⟩⟩
-  infer_instance
+  have h : Mono ((evaluateAt x ⋙ MarkedSSet.forget).map f) := inferInstance
+  change Mono (component f x).hom at h
+  simpa only [component_hom] using h
 
 private theorem markedRestrict_component {C D : SmallSimplicialCategory.{u}} (i : C ⟶ D)
     {F G : MarkedSimplicialPresheafDiagram D} (a : F ⟶ G) (x : C) :
