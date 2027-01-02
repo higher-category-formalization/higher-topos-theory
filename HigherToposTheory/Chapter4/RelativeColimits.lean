@@ -773,23 +773,12 @@ private theorem isPullback_fiberMap {X Y Z W : SSet.{u}}
       (by rw [Category.assoc, pullback.condition])
   have hComm : pullback.fst (u ≫ v) w ≫ u = m ≫ pullback.fst v w := by
     simp only [m, pullback.lift_fst]
-  refine IsPullback.of_isLimit (PullbackCone.isLimitAux'
-    (PullbackCone.mk (pullback.fst (u ≫ v) w) m hComm) fun s ↦ ?_)
-  have hCond : s.fst ≫ u ≫ v = (s.snd ≫ pullback.snd v w) ≫ w := by
-    rw [← Category.assoc, s.condition, Category.assoc, pullback.condition, ← Category.assoc]
-  refine ⟨pullback.lift s.fst (s.snd ≫ pullback.snd v w) hCond, pullback.lift_fst _ _ _, ?_, ?_⟩
-  · dsimp only [PullbackCone.mk_π_app_right]
-    apply pullback.hom_ext
-    · simp only [m, Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc, s.condition]
-    · simp only [m, Category.assoc, pullback.lift_snd]
-  · intro k hk₁ hk₂
-    dsimp only [PullbackCone.mk_pt, PullbackCone.mk_π_app_left, PullbackCone.mk_π_app_right] at *
-    exact pullback.hom_ext
-      (hk₁.trans (pullback.lift_fst s.fst (s.snd ≫ pullback.snd v w) hCond).symm)
-      (by
-        have h := congrArg (· ≫ pullback.snd v w) hk₂
-        simp only [m, Category.assoc, pullback.lift_snd] at h
-        exact h.trans (pullback.lift_snd s.fst (s.snd ≫ pullback.snd v w) hCond).symm)
+  have hSnd : m ≫ pullback.snd v w = pullback.snd (u ≫ v) w := by
+    simp only [m, pullback.lift_snd]
+  have hOuter : IsPullback (pullback.fst (u ≫ v) w) (m ≫ pullback.snd v w) (u ≫ v) w := by
+    rw [hSnd]
+    exact IsPullback.of_hasPullback (u ≫ v) w
+  exact hOuter.of_bot hComm (IsPullback.of_hasPullback v w)
 
 /-- If `u : X ⟶ Y` is a left fibration, `v : Y ⟶ Z` is a trivial Kan fibration, and `u ≫ v`
 is a trivial Kan fibration, then `u` is a trivial Kan fibration. -/
