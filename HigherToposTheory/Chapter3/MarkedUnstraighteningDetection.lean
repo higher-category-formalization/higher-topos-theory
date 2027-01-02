@@ -281,19 +281,7 @@ private theorem markedAnodyne_sharpEndpointOne_whiskerRight (M : MarkedSSet.{u})
     rw [hEq]
     exact (MarkedSSet.markedAnodyne.cancel_left_of_respectsIso e.hom _).2
       MarkedSSet.markedAnodyne_terminalVertexToSharpEdge
-  have hM : MarkedSSet.cofibrations (initial.to M) := by
-    rw [MarkedSSet.cofibrations_iff]
-    let : PreservesColimits MarkedSSet.forget :=
-      MarkedSSet.sharpAdjunction.leftAdjoint_preservesColimits
-    let hInit : IsInitial (⊥_ MarkedSSet.{u}).obj :=
-      initialIsInitial.isInitialObj MarkedSSet.forget _
-    let e : (⊥_ MarkedSSet.{u}).obj ≅ ⊥_ SSet.{u} := hInit.uniqueUpToIso initialIsInitial
-    have hcomp : (initial.to M).hom = e.hom ≫ initial.to M.obj := hInit.hom_ext _ _
-    rw [hcomp]
-    infer_instance
-  let P := Functor.PushoutObjObj.ofIsInitialRight (MonoidalCategory.curriedTensor MarkedSSet.{u})
-    j (initial.to M) initialIsInitial
-  exact (MarkedSSet.markedAnodyne_pushoutProduct_iff P).1 (MarkedSSet.markedAnodyne_pushoutProduct hj hM)
+  exact MarkedSSet.markedAnodyne_whiskerRight hj M
 
 private theorem diagramVertexAction_edge_localization_eq [ModelCategory MarkedSSet.{u}]
     (hW : weakEquivalences MarkedSSet.{u} = MarkedSSet.absoluteCartesianEquivalences)
@@ -871,18 +859,8 @@ theorem absoluteCartesianEquivalences_vertexFiber_of_cartesianEquivalence
     have heq : baseChangeMap (r := g.left.hom) (congrArg MarkedSSet.Hom.hom (Over.w g)) (𝟙 _) ≫
         pullback.fst pY' (𝟙 _) = pullback.fst pX' (𝟙 _) ≫ g.left.hom :=
       baseChangeMap_fst _ _
-    have : IsIso (pullback.fst pX' (𝟙 _)) := ⟨⟨pullback.lift (𝟙 _) pX' (by simp),
-      by
-        apply pullback.hom_ext
-        · simp
-        · exact stdSimplex.isTerminalObj₀.hom_ext _ _,
-      by simp⟩⟩
-    have : IsIso (pullback.fst pY' (𝟙 _)) := ⟨⟨pullback.lift (𝟙 _) pY' (by simp),
-      by
-        apply pullback.hom_ext
-        · simp
-        · exact stdSimplex.isTerminalObj₀.hom_ext _ _,
-      by simp⟩⟩
+    have : IsIso (pullback.fst pX' (𝟙 _)) := pb₁.isIso_fst_of_isIso
+    have : IsIso (pullback.fst pY' (𝟙 _)) := pb₂.isIso_fst_of_isIso
     rw [SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences] at hfib ⊢
     have hcomp : SSet.categoricalEquivalences (pullback.fst pX' (𝟙 _) ≫ g.left.hom) :=
       SSet.categoricalEquivalences.comp_mem _ _ (SSet.categoricalEquivalences.of_isIso _)
