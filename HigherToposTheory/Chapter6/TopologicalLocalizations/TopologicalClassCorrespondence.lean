@@ -128,9 +128,7 @@ theorem presheaves_hasInitialObject (C : SSet.{u}) :
 private theorem δ_yonedaEquiv {X : SSet.{u}} {n : ℕ} (f : (Δ[n + 1] : SSet.{u}) ⟶ X)
     (i : Fin (n + 2)) :
     X.δ i (SSet.yonedaEquiv f) = SSet.yonedaEquiv (stdSimplex.δ i ≫ f) := by
-  have h := stdSimplex.δ_comp_yonedaEquiv_symm (SSet.yonedaEquiv f) i
-  rw [SSet.yonedaEquiv.symm_apply_apply] at h
-  exact (SSet.yonedaEquiv.apply_symm_apply _).symm.trans (congrArg SSet.yonedaEquiv h).symm
+  exact (stdSimplex.yonedaEquiv_δ_comp f i).symm
 
 /-- In a strongly saturated class `W` on `presheaves C`, membership of a representable subobject
 depends only on its equivalence class over `j(c)`. -/
@@ -202,39 +200,9 @@ theorem mem_iff_of_homotopySieve_eq {C : SSet.{u}} [C.Quasicategory] {c : C _⦋
 private theorem arrowEndpoint_one_vertex {X : SSet.{u}}
     (v : ((ihom (Δ[1] : SSet.{u})).obj X) _⦋0⦌) :
     (arrowEndpoint X 1).app (op ⦋0⦌) v = edgeTarget (arrowVertexEquiv X v) := by
-  let s : (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj X := SSet.const v
-  have hs0 : arrowVertexEquiv X (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ s)) = arrowVertexEquiv X v := by
-    rw [SSet.comp_const, SSet.yonedaEquiv_const]
-  have h1 : arrowVertexEquiv X v =
-      lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ uncurry s := by
-    rw [← hs0, arrowVertexEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.comp_const]
-  have hcyl : lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 (Δ[1] : SSet.{u})) =
-      leftCylinderEndpoint 1 (Δ[1] : SSet.{u}) := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp [leftCylinderEndpoint]
-  have h2 : lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 (Δ[1] : SSet.{u})) ≫ uncurry s =
-      s ≫ arrowEndpoint X 1 := by
-    rw [hcyl]
-    simpa only [curry_uncurry] using (curry_arrowEndpoint 1 (uncurry s)).symm
-  have h3 : stdSimplex.δ (0 : Fin 2) ≫ arrowVertexEquiv X v =
-      stdSimplex.δ (0 : Fin 2) ≫ (s ≫ arrowEndpoint X 1) := by
-    rw [h1, ← h2, ← Category.assoc, ← Category.assoc]
-    congr 1
-    apply CartesianMonoidalCategory.hom_ext
-    · simp only [Category.assoc, CartesianMonoidalCategory.lift_fst, Category.comp_id, SSet.comp_const]
-      exact stdSimplex.δ_zero_eq_const
-    · simp only [Category.assoc, CartesianMonoidalCategory.lift_snd, Category.comp_id, SSet.comp_const]
-      exact stdSimplex.δ_zero_eq_const.symm
-  have h4 := congrArg SSet.yonedaEquiv h3
-  have hL : SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ arrowVertexEquiv X v) =
-      edgeTarget (arrowVertexEquiv X v) := by
-    rw [SSet.yonedaEquiv_comp]
-    have hδ : SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) =
-        stdSimplex.obj₀Equiv.symm 1 := stdSimplex.obj₀Equiv.injective rfl
-    rw [hδ]
-  have hR : SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ (s ≫ arrowEndpoint X 1)) =
-      (arrowEndpoint X 1).app (op ⦋0⦌) v := by
-    rw [← Category.assoc, SSet.comp_const, SSet.const_comp, SSet.yonedaEquiv_const]
-  exact hR.symm.trans (h4.symm.trans hL)
+  change _ = edgeVertex (arrowVertexEquiv X v) 1
+  rw [← edge_δ_zero, ← arrowVertexEdge_edge_eq]
+  exact (arrowVertexEdge v).tgt_eq.symm
 
 /-- Pulling back a right cone `q : K^⊳ ⟶ X` along a Cartesian fibration `arrowEndpoint X 1`
 from a given arrow `f` over the cone apex yields a Cartesian transformation `α : K^⊳ ⟶ Fun(Δ¹, X)`. -/
@@ -497,25 +465,17 @@ topology on `C.HomotopyCategory` whose covering sieves `S` on `c` are those with
       simp [idEdge, edgeSource, SSet.const_app, SimplexCategory.const_eq_id]
     have hidTgt : edgeTarget idEdge = printedYonedaVertex c := by
       simp [idEdge, edgeTarget, SSet.const_app, SimplexCategory.const_eq_id]
+    have hidEdge : SSet.yonedaEquiv idEdge = (Edge.id (printedYonedaVertex c)).edge := by
+      change (SSet.const (printedYonedaVertex c) : (Δ[1] : SSet.{u + 1}) ⟶ presheaves C).app
+          (op ⦋1⦌) (SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u + 1}))) =
+        (presheaves C).σ 0 (printedYonedaVertex c)
+      simp only [SSet.const_app]
+      exact congrArg (fun α : ⦋1⦌ ⟶ ⦋0⦌ ↦ (presheaves C).map α.op (printedYonedaVertex c))
+        (Subsingleton.elim _ _)
     have hidEquiv : IsEquivalenceEdge idEdge := by
       change IsIso (homMk (Edge.mk' (SSet.yonedaEquiv idEdge)))
-      have heq : Edge.mk' (SSet.yonedaEquiv idEdge) =
-          (Edge.id (printedYonedaVertex c)).ofEq (edge_δ_one idEdge |>.trans hidSrc).symm
-            (edge_δ_zero idEdge |>.trans hidTgt).symm := by
-        apply Edge.ext
-        change (SSet.const (printedYonedaVertex c) : (Δ[1] : SSet.{u + 1}) ⟶ presheaves C).app
-            (op ⦋1⦌) (SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u + 1}))) =
-          (presheaves C).σ 0 (printedYonedaVertex c)
-        simp only [SSet.const_app]
-        exact congrArg (fun α : ⦋1⦌ ⟶ ⦋0⦌ ↦ (presheaves C).map α.op (printedYonedaVertex c))
-          (Subsingleton.elim _ _)
-      have hgen : ∀ {x y x' y' : presheaves C _⦋0⦌} (hx : x = x') (hy : y = y')
-          (a : (presheaves C).Edge x y) (b : (presheaves C).Edge x' y'),
-          a.edge = b.edge → IsIso (homMk a) → IsIso (homMk b) := by
-        rintro _ _ _ _ rfl rfl a b hab ha; rw [Edge.ext hab] at ha; exact ha
-      exact hgen (edge_δ_one idEdge |>.trans hidSrc).symm (edge_δ_zero idEdge |>.trans hidTgt).symm
-        (Edge.id (printedYonedaVertex c)) (Edge.mk' (SSet.yonedaEquiv idEdge))
-        (congrArg Edge.edge heq).symm (by rw [HomotopyCategory.homMk_id]; infer_instance)
+      exact isIso_homMk_of_edge_eq (Edge.id (printedYonedaVertex c)) _ hidEdge.symm
+        (by rw [HomotopyCategory.homMk_id]; infer_instance)
     have hidMono : IsMonomorphism (Edge.mk' (SSet.yonedaEquiv idEdge)) :=
       ((isTruncatedMorphism_neg_two_iff_isIso _).2 hidEquiv).mono (by omega : (-2 : ℤ) ≤ -1)
     have hidSieve : homotopySieveOfArrow idEdge hidTgt = ⊤ := by
@@ -526,20 +486,13 @@ topology on `C.HomotopyCategory` whose covering sieves `S` on `c` are those with
       have heq : eqToHom (congrArg HomotopyCategory.mk hidSrc.symm) ≫
           homMk (edgeOfMap idEdge) ≫ eqToHom (congrArg HomotopyCategory.mk hidTgt) =
           𝟙 (HomotopyCategory.mk (printedYonedaVertex c)) := by
-        have hedge : (edgeOfMap idEdge).edge = (Edge.id (printedYonedaVertex c)).edge := by
-          change (SSet.const (printedYonedaVertex c) : (Δ[1] : SSet.{u + 1}) ⟶ presheaves C).app
-              (op ⦋1⦌) (SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u + 1}))) =
-            (presheaves C).σ 0 (printedYonedaVertex c)
-          simp only [SSet.const_app]
-          exact congrArg (fun α : ⦋1⦌ ⟶ ⦋0⦌ ↦ (presheaves C).map α.op (printedYonedaVertex c))
-            (Subsingleton.elim _ _)
         have hgen : ∀ {x y : presheaves C _⦋0⦌} (hx : x = printedYonedaVertex c)
             (hy : y = printedYonedaVertex c) (a : (presheaves C).Edge x y),
             a.edge = (Edge.id (printedYonedaVertex c)).edge →
             eqToHom (congrArg HomotopyCategory.mk hx.symm) ≫ homMk a ≫
               eqToHom (congrArg HomotopyCategory.mk hy) = 𝟙 _ := by
           rintro _ _ rfl rfl a ha; rw [Edge.ext ha, HomotopyCategory.homMk_id]; simp
-        exact hgen hidSrc hidTgt (edgeOfMap idEdge) hedge
+        exact hgen hidSrc hidTgt (edgeOfMap idEdge) hidEdge
       rw [Category.assoc, heq]
       exact Category.comp_id ((printedYonedaHomotopyFunctor C).map f)
     have hidMem : idEdge ∈ W :=
