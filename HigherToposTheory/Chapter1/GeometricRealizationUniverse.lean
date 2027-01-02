@@ -3,6 +3,8 @@ module
 public import HigherToposTheory.Chapter1.WeakContractibility
 public import Mathlib.Topology.Category.TopCat.ULift
 
+import HigherToposTheory.Chapter1.HomotopyGroupBasepointPaths
+
 /-!
 # Geometric realization and universe lift
 
@@ -135,34 +137,9 @@ theorem geometricRealizationULiftIso_on_simplex {X : SSet.{u}} {n : SimplexCateg
 private theorem isWeakHomotopyEquivalence_homeomorph {X : Type u} {Y : Type v}
     [TopologicalSpace X] [TopologicalSpace Y] (e : X ≃ₜ Y) :
     IsWeakHomotopyEquivalence (e : C(X, Y)) := by
-  have hX : (e.symm : C(Y, X)).comp e = ContinuousMap.id X :=
-    e.symm_comp_toContinuousMap
-  have hY : (e : C(X, Y)).comp e.symm = ContinuousMap.id Y :=
-    e.toContinuousMap_comp_symm
-  refine ⟨⟨?_, ?_⟩, fun x n ↦ ⟨?_, ?_⟩⟩
-  · have h := (isWeakHomotopyEquivalence_id X).1.injective
-    rw [← hX, zerothHomotopyMap_comp] at h
-    exact h.of_comp
-  · have h := (isWeakHomotopyEquivalence_id Y).1.surjective
-    rw [← hY, zerothHomotopyMap_comp] at h
-    exact h.of_comp
-  · have h : Function.Injective (homotopyGroupMap
-        ((e.symm : C(Y, X)).comp e) x n) := by
-      rw [hX]
-      exact ((isWeakHomotopyEquivalence_id X).2 x n).injective
-    rw [homotopyGroupMap_comp] at h
-    exact Function.Injective.of_comp (g := homotopyGroupMap (e : C(X, Y)) x n) h
-  · have h (y : Y) : Function.Surjective (homotopyGroupMap (e : C(X, Y)) (e.symm y) n) := by
-      have h' : Function.Surjective (homotopyGroupMap
-          ((e : C(X, Y)).comp e.symm) y n) := by
-        rw [hY]
-        exact ((isWeakHomotopyEquivalence_id Y).2 y n).surjective
-      rw [homotopyGroupMap_comp] at h'
-      intro a
-      obtain ⟨b, hb⟩ := h' a
-      exact ⟨homotopyGroupMap (e.symm : C(Y, X)) y n b, hb⟩
-    exact (congrArg (fun z ↦ Function.Surjective (homotopyGroupMap (e : C(X, Y)) z n))
-      (e.symm_apply_apply x)).mp (h (e x))
+  let h := e.toHomotopyEquiv
+  exact isWeakHomotopyEquivalence_of_homotopyInverse h.toFun h.invFun
+    h.left_inv.some h.right_inv.some
 
 /-- A geometric realization and the realization of its simplicial universe lift
 are homeomorphic, with carriers in the original and the larger universe respectively. -/
