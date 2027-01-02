@@ -666,30 +666,13 @@ theorem isIso_extendExteriorProductComparison_of_isPushout_left (φ : C ⟶ B) (
     inferInstanceAs (PreservesColimitsOfSize.{0, 0} (F'.exteriorProductLeft ⋙ extend i))
   let : PreservesColimitsOfSize.{0, 0} R :=
     inferInstanceAs (PreservesColimitsOfSize.{0, 0} (extend φ ⋙ ((extend φ').obj F').exteriorProductLeft))
-  have hL : IsPushout (L.map f) (L.map g) (L.map inl) (L.map inr) := hpo.map L
-  have hR : IsPushout (R.map f) (R.map g) (R.map inl) (R.map inr) := hpo.map R
-  let e : L.obj F ≅ R.obj F :=
-    { hom := τ.app F
-      inv := hR.desc (inv (τ.app F₁) ≫ L.map inl) (inv (τ.app F₂) ≫ L.map inr) (by
-        rw [← Category.assoc, ← Category.assoc]
-        have h1 : R.map f ≫ inv (τ.app F₁) = inv (τ.app F₀) ≫ L.map f := by
-          rw [IsIso.comp_inv_eq, Category.assoc, τ.naturality f, IsIso.inv_hom_id_assoc]
-        have h2 : R.map g ≫ inv (τ.app F₂) = inv (τ.app F₀) ≫ L.map g := by
-          rw [IsIso.comp_inv_eq, Category.assoc, τ.naturality g, IsIso.inv_hom_id_assoc]
-        rw [h1, h2, Category.assoc, Category.assoc, hL.w])
-      hom_inv_id := by
-        apply hL.hom_ext
-        · rw [Category.comp_id, ← Category.assoc, τ.naturality inl, Category.assoc,
-            hR.inl_desc, IsIso.hom_inv_id_assoc]
-        · rw [Category.comp_id, ← Category.assoc, τ.naturality inr, Category.assoc,
-            hR.inr_desc, IsIso.hom_inv_id_assoc]
-      inv_hom_id := by
-        apply hR.hom_ext
-        · rw [Category.comp_id, ← Category.assoc, hR.inl_desc, Category.assoc,
-            τ.naturality inl, IsIso.inv_hom_id_assoc]
-        · rw [Category.comp_id, ← Category.assoc, hR.inr_desc, Category.assoc,
-            τ.naturality inr, IsIso.inv_hom_id_assoc] }
-  exact ⟨⟨e.inv, e.hom_inv_id, e.inv_hom_id⟩⟩
+  letI : IsIso (Functor.whiskerLeft (span f g) τ) := by
+    apply (NatTrans.isIso_iff_isIso_app _).2
+    rintro (_ | (_ | _))
+    · exact inferInstanceAs (IsIso (extendExteriorProductComparison φ φ' F₀ F'))
+    · exact inferInstanceAs (IsIso (extendExteriorProductComparison φ φ' F₁ F'))
+    · exact inferInstanceAs (IsIso (extendExteriorProductComparison φ φ' F₂ F'))
+  exact isIso_app_coconePt_of_preservesColimit (span f g) τ hpo.cocone hpo.isColimit
 
 /-- `extendExteriorProductComparison` preserves isomorphisms under pushouts in the right variable. -/
 theorem isIso_extendExteriorProductComparison_of_isPushout_right (φ : C ⟶ B) (φ' : C' ⟶ B')
@@ -719,30 +702,13 @@ theorem isIso_extendExteriorProductComparison_of_isPushout_right (φ : C ⟶ B) 
     inferInstanceAs (PreservesColimitsOfSize.{0, 0} (F.exteriorProductRight ⋙ extend i))
   let : PreservesColimitsOfSize.{0, 0} R :=
     inferInstanceAs (PreservesColimitsOfSize.{0, 0} (extend φ' ⋙ ((extend φ).obj F).exteriorProductRight))
-  have hL : IsPushout (L.map f) (L.map g) (L.map inl) (L.map inr) := hpo.map L
-  have hR : IsPushout (R.map f) (R.map g) (R.map inl) (R.map inr) := hpo.map R
-  let e : L.obj F' ≅ R.obj F' :=
-    { hom := τ.app F'
-      inv := hR.desc (inv (τ.app F₁') ≫ L.map inl) (inv (τ.app F₂') ≫ L.map inr) (by
-        rw [← Category.assoc, ← Category.assoc]
-        have h1 : R.map f ≫ inv (τ.app F₁') = inv (τ.app F₀') ≫ L.map f := by
-          rw [IsIso.comp_inv_eq, Category.assoc, τ.naturality f, IsIso.inv_hom_id_assoc]
-        have h2 : R.map g ≫ inv (τ.app F₂') = inv (τ.app F₀') ≫ L.map g := by
-          rw [IsIso.comp_inv_eq, Category.assoc, τ.naturality g, IsIso.inv_hom_id_assoc]
-        rw [h1, h2, Category.assoc, Category.assoc, hL.w])
-      hom_inv_id := by
-        apply hL.hom_ext
-        · rw [Category.comp_id, ← Category.assoc, τ.naturality inl, Category.assoc,
-            hR.inl_desc, IsIso.hom_inv_id_assoc]
-        · rw [Category.comp_id, ← Category.assoc, τ.naturality inr, Category.assoc,
-            hR.inr_desc, IsIso.hom_inv_id_assoc]
-      inv_hom_id := by
-        apply hR.hom_ext
-        · rw [Category.comp_id, ← Category.assoc, hR.inl_desc, Category.assoc,
-            τ.naturality inl, IsIso.inv_hom_id_assoc]
-        · rw [Category.comp_id, ← Category.assoc, hR.inr_desc, Category.assoc,
-            τ.naturality inr, IsIso.inv_hom_id_assoc] }
-  exact ⟨⟨e.inv, e.hom_inv_id, e.inv_hom_id⟩⟩
+  letI : IsIso (Functor.whiskerLeft (span f g) τ) := by
+    apply (NatTrans.isIso_iff_isIso_app _).2
+    rintro (_ | (_ | _))
+    · exact inferInstanceAs (IsIso (extendExteriorProductComparison φ φ' F F₀'))
+    · exact inferInstanceAs (IsIso (extendExteriorProductComparison φ φ' F F₁'))
+    · exact inferInstanceAs (IsIso (extendExteriorProductComparison φ φ' F F₂'))
+  exact isIso_app_coconePt_of_preservesColimit (span f g) τ hpo.cocone hpo.isColimit
 
 end MarkedSimplicialPresheafDiagram
 
