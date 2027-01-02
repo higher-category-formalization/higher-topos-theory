@@ -32,10 +32,14 @@ universe u v w a
 namespace HigherToposTheory.NisnevichFieldTests
 
 private theorem fieldMap_injective {K L : Type*} [Field K] [Field L] (f : K →+* L) :
-    Function.Injective f := by
-  intro k l h
-  apply sub_eq_zero.mp
-  exact (map_eq_zero f).mp (by rw [map_sub, h, sub_self])
+    Function.Injective f :=
+  (injective_iff_map_eq_zero' f).mpr fun _ ↦ map_eq_zero f
+
+/-- A retraction through a field map is already its two-sided inverse. -/
+private theorem fieldMap_bijective_of_retraction {K L : Type*} [Field K] [Field L]
+    (f : K →+* L) (r : L →+* K) (h : r.comp f = RingHom.id K) : Function.Bijective f := by
+  have hr : Function.LeftInverse (⇑r) (⇑f) := fun z ↦ DFunLike.congr_fun h z
+  exact ⟨hr.injective, (hr.rightInverse_of_injective (fieldMap_injective r)).surjective⟩
 
 variable {X : Type v} {I : Type w} {Y : I → Type a}
     (κ : X → Type u) [∀ x, Field (κ x)] (ky : ∀ i, Y i → Type u) [∀ i y, Field (ky i y)]
@@ -91,8 +95,7 @@ theorem residueIdentities_iff_trivialResidues :
     change (⟨p i y, b.comp (ρ i y)⟩ : Point κ (κ x)) = ⟨x, RingHom.id _⟩ at eq
     obtain ⟨rfl, he⟩ := Sigma.mk.inj_iff.mp eq
     have hb := eq_of_heq he
-    refine ⟨i, y, rfl, fieldMap_injective _, fun z ↦ ⟨b z, fieldMap_injective b ?_⟩⟩
-    exact DFunLike.congr_fun hb (b z)
+    exact ⟨i, y, rfl, fieldMap_bijective_of_retraction (ρ i y) b hb⟩
   · intro h x
     obtain ⟨i, y, rfl, bij⟩ := h x
     let e := RingEquiv.ofBijective (ρ i y) bij
@@ -135,7 +138,5 @@ theorem larger_test_is_not_identity_test {K L : Type u} [Field K] [Field L]
     (∃ b : L →+* L, b.comp f = f) ∧ ¬ ∃ r : L →+* K, r.comp f = RingHom.id K := by
   refine ⟨⟨RingHom.id L, RingHom.id_comp _⟩, ?_⟩
   rintro ⟨r, hr⟩
-  apply bad
-  intro l
-  exact ⟨r l, fieldMap_injective r (DFunLike.congr_fun hr (r l))⟩
+  exact bad (fieldMap_bijective_of_retraction f r hr).surjective
 end HigherToposTheory.NisnevichFieldTests
