@@ -66,7 +66,8 @@ example :
       baseVertex.{u} 0 ∈ Set.range (repeatedImage.{u}.app (op ⦋0⦌)) ∧
       baseVertex.{u} 1 ∈ Set.range (repeatedImage.{u}.app (op ⦋0⦌)) ∧
       baseVertex.{u} 2 ∉ Set.range (repeatedImage.{u}.app (op ⦋0⦌)) ∧
-      SimplicialMap.IsCategoricalEquivalence (toFullVertexImagePullback repeatedImage.{u}) := by
+      SimplicialMap.IsCategoricalEquivalence (toFullVertexImagePullback repeatedImage.{u}) ∧
+      SimplicialMap.IsFullyFaithful (repeatedImage.{u} ⊗ₘ oldInclusion.{u}) := by
   let : (Δ[2] : SSet.{u}).Quasicategory := quasicategory_stdSimplex 2
   let : InnerFibration oldInclusion.{u} := innerFibration_fullSubcategory_ι keep.{u}
   let : (twoVertices.{u} : SSet.{u}).Quasicategory :=
@@ -74,7 +75,9 @@ example :
   let : ((twoVertices.{u} : SSet.{u}) ⊗ coherentIso.{u}).Quasicategory :=
     SSet.quasicategory_of_innerFibration (snd (twoVertices.{u} : SSet.{u}) coherentIso.{u})
   refine ⟨?_, ⟨(included 0, coherentIso.x₀), rfl⟩, ⟨(included 1, coherentIso.x₀), rfl⟩, ?_,
-    (fullyFaithful_fullVertexImagePullbackFactorization repeatedImage_fullyFaithful).1⟩
+    (fullyFaithful_fullVertexImagePullbackFactorization repeatedImage_fullyFaithful).1,
+    SimplicialMap.IsFullyFaithful.tensorHom repeatedImage_fullyFaithful
+      (isFullyFaithful_fullSubcategory_ι keep.{u})⟩
   · intro h
     have he : (included.{u} 0, coherentIso.x₀.{u}) = (included 0, coherentIso.x₁) := h rfl
     exact coherentIso_x₀_ne_x₁ (congrArg Prod.snd he)
