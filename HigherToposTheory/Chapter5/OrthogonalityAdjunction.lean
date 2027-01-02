@@ -611,26 +611,10 @@ private theorem trivialKanTarget_iff_of_isIso {X Y : SSet.{u}} [X.Quasicategory]
     trivialKanFibrations (cartesianEdgeFiberSquareTop q (rightVertexUnder f)) ↔
       trivialKanFibrations (cartesianEdgeFiberSquareTop
         (q ≫ orthogonalitySourceSliceMap s f) (rightVertexUnder (f ≫ s))) := by
-  let : (Under (leftVertex f)).Quasicategory := quasicategory_simplicialUndercategory _
-  let : (Under (leftVertex (f ≫ s))).Quasicategory := quasicategory_simplicialUndercategory _
-  let p := cartesianEdgeFiberSquareTop q (rightVertexUnder f)
-  let q' := q ≫ orthogonalitySourceSliceMap s f
-  let p' := cartesianEdgeFiberSquareTop q' (rightVertexUnder (f ≫ s))
-  let b := orthogonalityTargetFiberMap s f q
-  constructor
-  · intro h
-    apply trivialKanFibrations_of_isRightFibration_of_contractibleFibers p'
-      (isRightFibration_simplicialOvercategoryFiberRestrict (stdSimplex.δ 0) rfl _)
-    intro t'
-    let t := t' ≫ inv b
-    have w : t ≫ b = t' := by rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
-    rw [← w]
-    exact (orthogonalityLiftingSpace_contractible_iff s f q t).1 (hasSimplicialHomotopyInverse_terminal_from_pullback_of_trivialKanFibrations h t)
-  · intro h
-    apply trivialKanFibrations_of_isRightFibration_of_contractibleFibers p
-      (isRightFibration_simplicialOvercategoryFiberRestrict (stdSimplex.δ 0) rfl _)
-    intro t
-    exact (orthogonalityLiftingSpace_contractible_iff s f q t).2 (hasSimplicialHomotopyInverse_terminal_from_pullback_of_trivialKanFibrations h (t ≫ b))
+  exact trivialKanFibrations.arrow_mk_iso_iff
+    (Arrow.isoMk (asIso (orthogonalityFiberMap s f q))
+      (asIso (orthogonalityTargetFiberMap s f q))
+      (orthogonalityFiberMap_target s f q))
 
 private abbrev OrthogonalityTestsAgree {X Y : SSet.{u}} (s : X ⟶ Y) (f : I ⟶ X) :=
   ∀ q : I ⟶ Under (leftVertex f),
