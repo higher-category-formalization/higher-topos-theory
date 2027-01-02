@@ -441,29 +441,8 @@ private theorem isRightAnodyne_whiskerLeft {X A B : SSet.{u}} {v : A ⟶ B}
   exact rightAnodyneExtensions_cartesianPushoutProduct hv sq
 
 private theorem isRightAnodyne_ι₁ (A : SSet.{u}) : IsRightAnodyne (SSet.ι₁ (X := A)) := by
-  have hδ0 : IsRightAnodyne (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
-    rw [stdSimplex.δ_zero_eq_const]
-    exact isRightAnodyne_const_stdSimplex_last 1
-  have h1 : IsRightAnodyne (A ◁ (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1])) :=
-    isRightAnodyne_whiskerLeft hδ0
-  let e : A ≅ A ⊗ (Δ[0] : SSet.{u}) :=
-    { hom := lift (𝟙 A) (stdSimplex.isTerminalObj₀.from A)
-      inv := fst A Δ[0]
-      hom_inv_id := CartesianMonoidalCategory.lift_fst _ _
-      inv_hom_id := by
-        apply CartesianMonoidalCategory.hom_ext
-        · rw [Category.assoc, CartesianMonoidalCategory.lift_fst, Category.comp_id, Category.id_comp]
-        · exact stdSimplex.isTerminalObj₀.hom_ext _ _ }
-  have hEq : SSet.ι₁ (X := A) = e.hom ≫ (A ◁ stdSimplex.δ (0 : Fin 2)) := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp [e, SSet.ι₁]
-    · simp [e, SSet.ι₁, stdSimplex.δ_zero_eq_const, SSet.comp_const]
-  rw [isRightAnodyne_iff_rightAnodyneExtensions, hEq]
-  rw [isRightAnodyne_iff_rightAnodyneExtensions] at h1
-  change LeanFormalizations.Quasicategories.rightFibrations.llp _
-  change LeanFormalizations.Quasicategories.rightFibrations.llp _ at h1
-  have : IsIso e.hom := Iso.isIso_hom e
-  exact MorphismProperty.comp_mem _ _ _ (MorphismProperty.of_isIso _ e.hom) h1
+  exact (isRightAnodyne_iff_rightAnodyneExtensions _).2
+    (LeanFormalizations.Quasicategories.rightAnodyneExtensions_terminalCylinderEndpoint A)
 
 private theorem trivialKanFibrations_pullback_fiberOne {X Y : SSet.{u}} {pX : X ⟶ Δ[1]}
     {pY : Y ⟶ Δ[1]} {φ : X ⟶ Y} (hφ : φ ≫ pY = pX) (htriv : trivialKanFibrations φ) :
