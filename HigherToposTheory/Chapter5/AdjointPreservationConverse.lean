@@ -127,32 +127,21 @@ private theorem le_iff_nonempty_homMk_nerve {A : Type v} [PartialOrder A] (a b :
       HomotopyCategory.mk (X := nerve A) (nerveObj b)) := by
   constructor
   · intro h
-    let f : (nerve A) _⦋1⦌ := ComposableArrows.mk₁ (homOfLE h)
-    refine ⟨HomotopyCategory.homMk (X := nerve A) (SSet.Edge.mk f ?_ ?_)⟩
-    · apply ComposableArrows.ext₀; rfl
-    · apply ComposableArrows.ext₀; rfl
+    exact ⟨HomotopyCategory.homMk (X := nerve A) (nerve.edgeMk (homOfLE h))⟩
   · rintro ⟨φ⟩
     obtain ⟨e, -⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom φ
-    have h0 : e.edge.obj 0 = a := congrArg (fun z : (nerve A) _⦋0⦌ ↦ z.obj 0) e.src_eq
-    have h1 : e.edge.obj 1 = b := congrArg (fun z : (nerve A) _⦋0⦌ ↦ z.obj 0) e.tgt_eq
-    exact (le_of_eq h0.symm).trans ((leOfHom (e.edge.map' 0 1)).trans (le_of_eq h1))
+    simpa only [nerveObj, Equiv.apply_symm_apply] using
+      leOfHom (nerve.homEquiv e)
 
 private theorem exists_orderHom_of_nerve_map {A B : Type v} [PartialOrder A] [PartialOrder B]
     (F : nerve A ⟶ nerve B) :
     ∃ f : A →o B, F = nerveMap f.monotone.functor := by
-  have hmono : Monotone (fun a : A ↦ nerveEquiv (F.app (op ⦋0⦌) (nerveObj a))) := by
-    intro a₁ a₂ h
-    obtain ⟨φ⟩ := (le_iff_nonempty_homMk_nerve a₁ a₂).1 h
-    have hMap := (mapHomotopyCategory F).map φ
-    rw [SSet.mapHomotopyCategory_obj_mk, SSet.mapHomotopyCategory_obj_mk] at hMap
-    rw [nerveObj_eq_of_nerveEquiv (F.app (op ⦋0⦌) (nerveObj a₁)),
-      nerveObj_eq_of_nerveEquiv (F.app (op ⦋0⦌) (nerveObj a₂))] at hMap
-    exact (le_iff_nonempty_homMk_nerve _ _).2 ⟨hMap⟩
-  let f : A →o B := OrderHom.mk (fun a ↦ nerveEquiv (F.app (op ⦋0⦌) (nerveObj a))) hmono
-  refine ⟨f, nerve_hom_ext_of_obj₀ fun k ↦ ?_⟩
-  rw [nerveObj_eq_of_nerveEquiv k]
-  apply ComposableArrows.ext₀
-  rfl
+  let E : (A →o B) ≃ (nerve A ⟶ nerve B) :=
+    OrderHom.equivFunctor.trans
+      ((Functor.equivCatHom A B).trans nerveFunctor.fullyfaithful.homEquiv)
+  obtain ⟨f, hf⟩ := E.surjective F
+  change nerveMap f.monotone.functor = F at hf
+  exact ⟨f, hf.symm⟩
 
 /-- For monotone maps between posets, an ∞-categorical adjunction on their nerves is equivalent to a
 Galois connection. -/
