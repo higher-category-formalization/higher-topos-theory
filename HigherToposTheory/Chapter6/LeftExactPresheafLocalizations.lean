@@ -145,32 +145,8 @@ private lemma isSheafFor_iff_bijective_functorInclusion_comp {C₀ : Type w} [Sm
   have hb₂ : Function.Bijective (fun g : shrinkYoneda.{w}.obj X ⟶ F => eY.inv ≫ g) :=
     ⟨fun a b h => (cancel_epi eY.inv).1 h, fun b => ⟨eY.hom ≫ b, by simp⟩⟩
   rw [hfn]
-  constructor
-  · intro h
-    have h1 : Function.Bijective ((fun g : yoneda.obj X ⟶ F => S.functorInclusion ≫ g) ∘
-        (fun g : shrinkYoneda.{w}.obj X ⟶ F => eY.inv ≫ g)) := by
-      have : (fun g : yoneda.obj X ⟶ F => S.functorInclusion ≫ g) ∘
-          (fun g : shrinkYoneda.{w}.obj X ⟶ F => eY.inv ≫ g) =
-          (Equiv.ofBijective _ hb₁).symm ∘
-            ((fun h : S.functor ⟶ F => eS.hom ≫ h) ∘
-              (fun g : yoneda.obj X ⟶ F => S.functorInclusion ≫ g) ∘
-              (fun g : shrinkYoneda.{w}.obj X ⟶ F => eY.inv ≫ g)) := by
-        funext g
-        exact ((Equiv.ofBijective _ hb₁).symm_apply_apply _).symm
-      rw [this]
-      exact (Equiv.ofBijective _ hb₁).symm.bijective.comp h
-    have : (fun g : yoneda.obj X ⟶ F => S.functorInclusion ≫ g) =
-        ((fun g : yoneda.obj X ⟶ F => S.functorInclusion ≫ g) ∘
-          (fun g : shrinkYoneda.{w}.obj X ⟶ F => eY.inv ≫ g)) ∘
-          (Equiv.ofBijective _ hb₂).symm := by
-      funext g
-      change S.functorInclusion ≫ g = S.functorInclusion ≫
-        (Equiv.ofBijective _ hb₂) ((Equiv.ofBijective _ hb₂).symm g)
-      rw [Equiv.apply_symm_apply]
-    rw [this]
-    exact h1.comp (Equiv.ofBijective _ hb₂).symm.bijective
-  · intro h
-    exact hb₁.comp (h.comp hb₂)
+  exact (Function.Bijective.of_comp_iff' hb₁ _).trans
+    (Function.Bijective.of_comp_iff _ hb₂)
 
 /-! ### Part 2: (B) ⇒ (A) -/
 
@@ -464,27 +440,11 @@ private lemma isIso_map_inf_le_left (adj : L ⊣ R) [PreservesFiniteLimits L]
       simp only [Category.assoc, hsq]
       rw [pullback.condition_assoc])
   have hk_pb : IsPullback (pullback.fst e' e') k j (pullback.fst e e) := by
-    refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk (by simp)
-      (fun s =>
-        let b₂ : s.pt ⟶ P := s.snd ≫ pullback.snd e e
-        have hb₂ : b₂ ≫ e = (s.fst ≫ e') ≫ inc := by
-          dsimp [b₂]
-          rw [Category.assoc, ← pullback.condition, ← Category.assoc, ← s.condition,
-            Category.assoc, hsq, Category.assoc]
-        let a₂ : s.pt ⟶ P' := hpb_j.lift b₂ (s.fst ≫ e') hb₂
-        pullback.lift s.fst a₂ (hpb_j.lift_snd b₂ (s.fst ≫ e') hb₂).symm)
-      (fun s => by simp)
-      (fun s => by
-        apply pullback.hom_ext
-        · simp [s.condition]
-        · simp [hpb_j.lift_fst])
-      (fun s m hm₁ hm₂ => by
-        apply pullback.hom_ext
-        · simpa using hm₁
-        · rw [pullback.lift_snd]
-          rw [← cancel_mono j, hpb_j.lift_fst]
-          have := congrArg (· ≫ pullback.snd e e) hm₂
-          simpa [k] using this))
+    have hOuter := (IsPullback.of_hasPullback e' e').paste_vert hpb_j.flip
+    have hk_fst : k ≫ pullback.fst e e = pullback.fst e' e' ≫ j := by simp [k]
+    have hk_snd : k ≫ pullback.snd e e = pullback.snd e' e' ≫ j := by simp [k]
+    rw [← hk_snd, ← hsq] at hOuter
+    exact IsPullback.of_bot hOuter hk_fst.symm (IsPullback.of_hasPullback e e)
   have hLk : IsIso (L.map k) := (hk_pb.map L).isIso_snd_of_isIso
   -- Both `L.map e'` and `L.map e` are coequalizers of their mapped kernel pairs.
   have hw' : L.map (pullback.fst e' e') ≫ L.map e' = L.map (pullback.snd e' e') ≫ L.map e' := by

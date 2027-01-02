@@ -126,6 +126,10 @@ theorem isLeftExactPresheafLocalization_denseSheaf :
     IsLeftExactPresheafLocalization.{0} (Sheaf denseTopology (Type 0)) :=
   isOrdinaryTopos_iff_isLeftExactPresheafLocalization.1 isOrdinaryTopos_denseSheaf
 
+example : IsEquivSheafCategory.{0} (Sheaf denseTopology (Type 0)) :=
+  isEquivSheafCategory_of_isLeftExactPresheafLocalization
+    isLeftExactPresheafLocalization_denseSheaf
+
 theorem satisfiesGiraudAxioms_denseSheaf :
     SatisfiesGiraudAxioms.{0} (Sheaf denseTopology (Type 0)) :=
   isOrdinaryTopos_iff_satisfiesGiraudAxioms.1 isOrdinaryTopos_denseSheaf
