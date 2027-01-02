@@ -216,39 +216,36 @@ theorem toSimplex_surjective (d : ℕ) : Function.Surjective (toSimplex d) := by
       w.weights_nonneg _, w.weights_apply_le_one _⟩
     have hsum : ∑ i : Fin (d + 1), w.weights i.castSucc = 1 - (a : ℝ) :=
       eq_sub_of_add_eq (by rw [← Fin.sum_univ_castSucc]; exact w.total_of_fintype)
-    by_cases ha : (a : ℝ) = 1
-    · refine ⟨Fin.snoc (fun _ => 0) a, ?_⟩
+    -- Both branches use the same final-coordinate extension of the earlier cube.
+    have hsnoc (x : Fin d → I)
+        (hw : ∀ i : Fin (d + 1), weight x i * (1 - (a : ℝ)) = w.weights i.castSucc) :
+        toSimplex (d + 1) (Fin.snoc x a) = w := by
       apply StdSimplex.ext
       ext i
       induction i using Fin.lastCases with
       | last => simp [weight_last, a]
       | cast i =>
-        have hi : w.weights i.castSucc = 0 := by
-          refine le_antisymm ?_ (w.weights_nonneg _)
-          calc
-            _ ≤ ∑ j : Fin (d + 1), w.weights j.castSucc :=
-              Finset.single_le_sum (fun j _ => w.weights_nonneg j.castSucc)
-                (Finset.mem_univ i)
-            _ = 0 := by rw [hsum, ha, sub_self]
-        simp [weight_castSucc, ha, hi]
+        simpa only [toSimplex_weights, weight_castSucc, Fin.snoc_last,
+          Fin.snoc_comp_castSucc] using hw i
+    by_cases ha : (a : ℝ) = 1
+    · have hzero : (fun i : Fin (d + 1) => w.weights i.castSucc) = 0 :=
+        (Fintype.sum_eq_zero_iff_of_nonneg
+          (f := fun i : Fin (d + 1) => w.weights i.castSucc)
+          (fun i => w.weights_nonneg i.castSucc)).mp
+          (hsum.trans (by rw [ha, sub_self]))
+      refine ⟨Fin.snoc (fun _ => 0) a, hsnoc _ (fun i => ?_)⟩
+      simp only [ha, sub_self, mul_zero, congrFun hzero i, Pi.zero_apply]
     · have hp : 0 < 1 - (a : ℝ) := sub_pos.mpr (lt_of_le_of_ne a.2.2 ha)
       let v := simplexOfWeights (fun i => w.weights i.castSucc / (1 - (a : ℝ)))
         (fun i => div_nonneg (w.weights_nonneg _) hp.le)
         (by simp only [div_eq_mul_inv]; rw [← Finset.sum_mul, hsum, mul_inv_cancel₀ hp.ne'])
       obtain ⟨x, hx⟩ := ih v
-      refine ⟨Fin.snoc x a, ?_⟩
-      apply StdSimplex.ext
-      ext i
-      induction i using Fin.lastCases with
-      | last => simp [weight_last, a]
-      | cast i =>
-        have hw : weight x i = w.weights i.castSucc / (1 - (a : ℝ)) := by
-          change weight x i = v.weights i
-          simpa only [toSimplex_weights] using
-            congrArg (fun w : StdSimplex ℝ _ => w.weights i) hx
-        simp only [toSimplex_weights, weight_castSucc, Fin.snoc_last]
-        rw [show Fin.snoc x a ∘ Fin.castSucc = x by funext j; simp, hw,
-          div_mul_cancel₀ _ hp.ne']
+      refine ⟨Fin.snoc x a, hsnoc x (fun i => ?_)⟩
+      have hw : weight x i = w.weights i.castSucc / (1 - (a : ℝ)) := by
+        change weight x i = v.weights i
+        simpa only [toSimplex_weights] using
+          congrArg (fun w : StdSimplex ℝ _ => w.weights i) hx
+      rw [hw, div_mul_cancel₀ _ hp.ne']
 
 /-- The boundary of the barycentric simplex consists of the points with a zero weight. -/
 @[expose] def simplexBoundary (d : ℕ) : Set (StdSimplex ℝ (Fin (d + 1))) :=
