@@ -80,38 +80,7 @@ def linearOrderToIdemMap (A : Type u) [LinearOrder A] : nerve A ⟶ (Idem : SSet
 private theorem nerve_linearOrder_mem_nonDegenerate_iff {A : Type u} [LinearOrder A] {n : ℕ}
     (s : (nerve A) _⦋n⦌) :
     s ∈ (nerve A).nonDegenerate n ↔ StrictMono s.obj := by
-  cases n with
-  | zero =>
-    simp only [SSet.nonDegenerate_zero, Set.mem_univ, true_iff]
-    intro a b hab
-    have : a = b := Fin.ext (by omega)
-    exact (lt_irrefl a (this ▸ hab)).elim
-  | succ n =>
-    change s ∉ (nerve A).degenerate (n + 1) ↔ StrictMono s.obj
-    rw [SSet.degenerate_eq_iUnion_range_σ, Set.mem_iUnion]
-    constructor
-    · intro hnot
-      refine Fin.strictMono_iff_lt_succ.2 fun i ↦ ?_
-      have hle : s.obj i.castSucc ≤ s.obj i.succ := leOfHom (s.map (homOfLE (Fin.castSucc_le_succ i)))
-      apply lt_of_le_of_ne hle
-      intro heq
-      apply hnot
-      refine ⟨i, (nerve A).δ i.castSucc s, ?_⟩
-      change (nerve A).map (SimplexCategory.σ i).op ((nerve A).map (SimplexCategory.δ i.castSucc).op s) = s
-      refine CategoryTheory.Functor.ext (fun k ↦ ?_) (fun _ _ _ ↦ Subsingleton.elim _ _)
-      change s.obj (i.castSucc.succAbove (i.predAbove k)) = s.obj k
-      by_cases hk : k = i.castSucc
-      · subst hk
-        simp only [Fin.predAbove_castSucc_self, Fin.succAbove_castSucc_self]
-        exact heq.symm
-      · rw [Fin.succAbove_predAbove hk]
-    · rintro hmono ⟨i, t, rfl⟩
-      have hlt : ((nerve A).σ i t).obj i.castSucc < ((nerve A).σ i t).obj i.succ :=
-        hmono (Fin.castSucc_lt_succ (i := i))
-      have heq : ((nerve A).σ i t).obj i.castSucc = ((nerve A).σ i t).obj i.succ := by
-        change t.obj (i.predAbove i.castSucc) = t.obj (i.predAbove i.succ)
-        simp
-      exact lt_irrefl _ (heq ▸ hlt)
+  exact PartialOrder.mem_nerve_nonDegenerate_iff_strictMono s
 
 /-- `linearOrderToIdemMap A` carries every nondegenerate simplex of `N(A)` to the unique
 nondegenerate simplex `idemChainE n` of `Idem`. -/
