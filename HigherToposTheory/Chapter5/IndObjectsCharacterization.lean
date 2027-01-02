@@ -12,7 +12,7 @@ import all HigherToposTheory.Chapter5.PrintedYonedaLimits
 import all HigherToposTheory.Chapter5.PrintedYonedaMapping
 import HigherToposTheory.Chapter5.CorepresentableDiagramComparison
 import all HigherToposTheory.Chapter2.InfinityColimits
-import all HigherToposTheory.Chapter4.LimitSectionCriterion
+import HigherToposTheory.Chapter4.LimitSectionCriterion
 import HigherToposTheory.Chapter5.SmallLimitsOpposite
 
 /-!
@@ -178,7 +178,7 @@ private theorem exists_classifier_rightCone {S K : SSet.{u + 1}} (b : S ⟶ spac
   let π := pointedSpacesProjection.{u}
   let e := simplicialUndercategoryOpIso z
   let π' := simplicialOvercategoryProjection (O.map z)
-  have he : e.hom ≫ π' = O.map π := simplicialUndercategoryOpIso_projection z
+  have he : e.hom ≫ π' = O.map π := simplicialUndercategoryOpIso_hom_projection z
   let a := O.map (s ≫ pullback.fst π b) ≫ e.hom
   let g₀ := oppositeLimitConeDiagram q
   have hg₀ : simplicialRightConeDiagram.app K.op ≫ g₀ = O.map (simplicialLeftConeDiagram.app K ≫ q) := by

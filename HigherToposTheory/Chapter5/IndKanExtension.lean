@@ -72,11 +72,8 @@ set_option backward.isDefEq.respectTransparency false
 
 private theorem simplicialUndercategoryOpIso_projection {K X : SSet.{u}} (p : K ⟶ X) :
     (simplicialUndercategoryOpIso p).hom ≫ simplicialOvercategoryProjection (SSet.opFunctor.map p) =
-      SSet.opFunctor.map (simplicialUndercategoryProjection p) := by
-  unfold simplicialUndercategoryOpIso
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Category.assoc]
-  rw [← simplicialOvercategoryIsoShared_projection (SSet.opFunctor.map p), Iso.inv_hom_id_assoc,
-    joinExtensionsOpIso_projection, ← Functor.map_comp, simplicialUndercategoryIsoShared_projection]
+      SSet.opFunctor.map (simplicialUndercategoryProjection p) :=
+  simplicialUndercategoryOpIso_hom_projection p
 
 private def simplicialOvercategoryChangeIso {K L X Y : SSet.{u}}
     {p : K ⟶ X} {q : L ⟶ Y} (eK : L ≅ K) (eX : X ≅ Y)

@@ -26,6 +26,12 @@ example :
     (simplicialUndercategoryVertexEquiv (pairDiagram False True)
       (disjunctionCocone False True)).property
 
+example :
+    (simplicialUndercategoryOpIso (pairDiagram False True)).hom ≫
+      simplicialOvercategoryProjection (opFunctor.map (pairDiagram False True)) =
+        opFunctor.map (simplicialUndercategoryProjection (pairDiagram False True)) :=
+  simplicialUndercategoryOpIso_hom_projection _
+
 private noncomputable abbrev falseCoconeWithTrueApex :=
   (simplicialUndercategoryVertexEquiv (pairDiagram False False)
     (coconeAt (pairDiagram False False) True fun _ _ ↦ trivial)).val

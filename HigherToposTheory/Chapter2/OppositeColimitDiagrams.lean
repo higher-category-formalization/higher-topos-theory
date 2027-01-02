@@ -34,6 +34,17 @@ noncomputable def simplicialUndercategoryOpIso (p : K ⟶ X) :
   opFunctor.mapIso (simplicialUndercategoryIsoShared p) ≪≫
     joinExtensionsOpIso p ≪≫ (simplicialOvercategoryIsoShared (opFunctor.map p)).symm
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The opposite slice isomorphism commutes with the actual projection to the ambient opposite. -/
+theorem simplicialUndercategoryOpIso_hom_projection (p : K ⟶ X) :
+    (simplicialUndercategoryOpIso p).hom ≫ simplicialOvercategoryProjection (opFunctor.map p) =
+      opFunctor.map (simplicialUndercategoryProjection p) := by
+  unfold simplicialUndercategoryOpIso
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Category.assoc]
+  rw [← simplicialOvercategoryIsoShared_projection (opFunctor.map p), Iso.inv_hom_id_assoc,
+    LeanFormalizations.Quasicategories.joinExtensionsOpIso_projection,
+    ← Functor.map_comp, simplicialUndercategoryIsoShared_projection]
+
 /-- The actual opposite cone of a joined cocone, with the point as the left factor. -/
 noncomputable def oppositeCoconeDiagram (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ X) :
     simplicialJoin (Δ[0] : SSet.{u}) K.op ⟶ X.op :=

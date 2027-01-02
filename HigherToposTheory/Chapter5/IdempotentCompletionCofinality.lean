@@ -68,11 +68,8 @@ private theorem nonempty_retract_of_map_op {X Y : SSet.{u}} (g : X ⟶ Y.op)
 
 private theorem simplicialUndercategoryOpIso_projection {K D : SSet.{u}} (p : K ⟶ D) :
     (simplicialUndercategoryOpIso p).hom ≫ simplicialOvercategoryProjection (opFunctor.map p) =
-      opFunctor.map (simplicialUndercategoryProjection p) := by
-  rw [simplicialUndercategoryOpIso, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc,
-    ← simplicialOvercategoryIsoShared_projection (opFunctor.map p),
-    Iso.symm_hom, Iso.inv_hom_id_assoc, joinExtensionsOpIso_projection,
-    Functor.mapIso_hom, ← Functor.map_comp, simplicialUndercategoryIsoShared_projection]
+      opFunctor.map (simplicialUndercategoryProjection p) :=
+  simplicialUndercategoryOpIso_hom_projection p
 
 private theorem retractDense_undercategoryPullback {K C D : SSet.{u}} [D.Quasicategory]
     (f : C ⟶ D) (p : K ⟶ D)
