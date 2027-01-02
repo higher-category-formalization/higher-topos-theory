@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter6.ClassifyingObjects
 public import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 public import HigherToposTheory.Chapter6.MonomorphismCriteria
 import HigherToposTheory.Chapter6.ConnectiveTruncatedFactorizationSystem
+import HigherToposTheory.Chapter2.CartesianMorphisms
 
 import HigherToposTheory.Chapter2.BifibrationOpposite
 import HigherToposTheory.Chapter2.ArrowBifibrations
@@ -82,25 +83,8 @@ theorem IsCartesianHom.exists_factor {a b c : E _⦋0⦌}
   obtain ⟨F, rfl, hF⟩ := hφ
   obtain ⟨Q, rfl⟩ := exists_homMk_eq ρ
   obtain ⟨J, rfl⟩ := exists_homMk_eq j
-  obtain ⟨s⟩ := compStruct_of_homMk_comp_eq (e := J) (f := F.map p) (g := Q.map p) h.symm
-  obtain ⟨σ, h₀, h₁, hσ⟩ := hF.exists_triangle (SSet.yonedaEquiv.symm Q.edge)
-    (by rw [Q.δ_zero_yonedaEquiv_symm, F.δ_zero_yonedaEquiv_symm])
-    (SSet.yonedaEquiv.symm s.simplex)
-    (by rw [stdSimplex.δ_comp_yonedaEquiv_symm, s.d₀, SSet.yonedaEquiv_symm_comp]; rfl)
-    (by rw [stdSimplex.δ_comp_yonedaEquiv_symm, s.d₁, SSet.yonedaEquiv_symm_comp]; rfl)
-  let t := SSet.yonedaEquiv σ
-  have h₀' : E.δ (0 : Fin 3) t = F.edge := by
-    rw [← stdSimplex.yonedaEquiv_δ_comp, h₀, Equiv.apply_symm_apply]
-  have h₁' : E.δ (1 : Fin 3) t = Q.edge := by
-    rw [← stdSimplex.yonedaEquiv_δ_comp, h₁, Equiv.apply_symm_apply]
-  let P : Edge a b := Edge.mk (E.δ (2 : Fin 3) t)
-    ((E.δ_comp_δ_apply (show (1 : Fin 2) ≤ 1 by decide) t).trans ((congrArg _ h₁').trans Q.src_eq))
-    ((E.δ_comp_δ_apply (show (0 : Fin 2) ≤ 1 by decide) t).trans ((congrArg _ h₀').trans F.src_eq))
-  refine ⟨homMk P, HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.mk t rfl h₀' h₁'), ?_⟩
-  refine congrArg homMk (Edge.ext ?_)
-  change p.app (op ⦋1⦌) (E.δ (2 : Fin 3) t) = J.edge
-  rw [← s.d₂, ← stdSimplex.yonedaEquiv_δ_comp, ← SSet.yonedaEquiv_comp, Category.assoc, hσ,
-    stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+  obtain ⟨P, hP, hPp⟩ := hF.exists_edge_factorization Q J h.symm
+  exact ⟨homMk P, hP, congrArg homMk hPp⟩
 
 end Factor
 
