@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 public import Mathlib.CategoryTheory.Presentable.IsCardinalFiltered
 import HigherToposTheory.Chapter1.EnrichedDiagramPresentable
 import HigherToposTheory.Chapter1.KanComplexes
+import HigherToposTheory.Chapter1.SimplicialModelMappingComponents
 import LeanFormalizations.Quasicategories.SimplicialNerve.Quasicategory
 import Mathlib.CategoryTheory.Adjunction.Limits
 
@@ -38,21 +39,7 @@ fibrant object is a Kan complex. -/
 theorem SimplicialTensorCotensor.kanComplex_hom [ModelCategory A] (T : SimplicialTensorCotensor (C := A))
     (hT : T.IsModelCompatible) (X Y : A) [IsCofibrant X] [IsFibrant Y] :
     (X ⟶[SSet.{s}] Y).KanComplex := by
-  apply (kanComplex_iff_hornFilling _).2
-  intro n i f
-  let j := (SSet.horn (n + 1) i : (Δ[n + 1] : SSet.{s}).Subcomplex).ι
-  let R := (eHomFunctor SSet.{s} A).obj (op X)
-  let p := terminal.from Y
-  let : R.IsRightAdjoint := (T.tensorHom.adj X).isRightAdjoint
-  let hterm : IsTerminal (R.obj (⊤_ A)) := IsTerminal.isTerminalObj R _ terminalIsTerminal
-  have h := T.trivialCofibration_tensorAnodyne hT.1 X
-    (T.weakEquivalence_simplexProjection hT X) j (anodyneExtensions.horn_ι i)
-  have ⟨hi, hw⟩ := (mem_trivialCofibrations_iff _).1 h
-  have hp : HasLiftingProperty j (R.map p) :=
-    (Adjunction.hasLiftingProperty_iff (T.tensorHom.adj X) j p).1 (ModelCategory.cm4a _ _)
-  let sq : CommSq f j (R.map p) (hterm.from _) := ⟨hterm.hom_ext _ _⟩
-  let : sq.HasLift := hp.sq_hasLift sq
-  exact ⟨sq.lift, sq.fac_left⟩
+  exact T.mappingKanComplex hT X Y
 
 namespace StrictSimplicialDiagrams
 
