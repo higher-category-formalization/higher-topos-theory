@@ -5,6 +5,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 
 import all HigherToposTheory.Chapter1.RealizedStandardProducts
 import HigherToposTheory.Chapter1.RealizedBooleanCube
+import HigherToposTheory.Chapter1.WeakHausdorffImages
 import Mathlib.Topology.LocalAtTarget
 
 /-!
@@ -281,23 +282,14 @@ private theorem realizationPoint_positive_of_eq {X : SSet.{u}} {n : ℕ}
 -- characteristic simplex closed in the realization.
 private theorem isClosedMap_realizationPoint {X : SSet.{u}} {n : ℕ} (x : X _⦋n⦌) :
     IsClosedMap (realizationPoint x) := by
-  intro A hA
   let : T2Space (StdSimplex ℝ (Fin (n + 1))) :=
     (StdSimplex.isEmbedding_toFun_comp_weights ℝ _).t2Space
-  let : CompactSpace A := isCompact_iff_compactSpace.1 hA.isCompact
-  let K : CompHaus.{u} := CompHaus.of (ULift.{u} A)
+  let K : CompHaus.{u} := CompHaus.of (ULift.{u} (StdSimplex ℝ (Fin (n + 1))))
   let f : C(K, |X|) :=
-    ⟨fun a ↦ realizationPoint x a.down.val,
-      (continuous_realizationPoint x).comp (continuous_subtype_val.comp continuous_uliftDown)⟩
-  have h := isWeakHausdorff_realization X K f
-  have e : Set.range f = realizationPoint x '' A := by
-    ext z
-    constructor
-    · rintro ⟨a, rfl⟩
-      exact ⟨a.down.val, a.down.property, rfl⟩
-    · rintro ⟨a, ha, rfl⟩
-      exact ⟨ULift.up ⟨a, ha⟩, rfl⟩
-  exact e ▸ h
+    ⟨fun a ↦ realizationPoint x a.down,
+      (continuous_realizationPoint x).comp continuous_uliftDown⟩
+  let e : StdSimplex ℝ (Fin (n + 1)) ≃ₜ K := Homeomorph.ulift.symm
+  exact ((isWeakHausdorff_realization X).isClosedMap K f).comp e.isClosedMap
 
 /-- The characteristic map of a nondegenerate simplex embeds the positive
 barycentric vectors as a subspace of the actual realization. -/
