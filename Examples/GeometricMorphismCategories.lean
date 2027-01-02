@@ -210,6 +210,26 @@ example :
   · obtain ⟨G, hG, hpt, _⟩ := exists_funGeometricMorphisms_antiequivalence_at π
     exact ⟨G, hG, hpt⟩
 
+-- The actual slice comparison is canonical for independently supplied sections
+-- of each of the two geometric-morphism projections.
+example
+    {s₁ s₂ : (funInverseImages.{0, 1} spaces.{0} sliceEmpty : SSet) ⟶
+      (pairedGeometricMorphisms.{0, 1} sliceEmpty spaces.{0} : SSet)}
+    {t₁ t₂ : (funGeometricMorphisms.{0, 1} sliceEmpty spaces.{0} : SSet).op ⟶
+      (pairedGeometricMorphisms.{0, 1} sliceEmpty spaces.{0} : SSet)}
+    (hs₁ : s₁ ≫ pairedGeometricMorphismsLeft.{0, 1} sliceEmpty spaces.{0} = 𝟙 _)
+    (hs₂ : s₂ ≫ pairedGeometricMorphismsLeft.{0, 1} sliceEmpty spaces.{0} = 𝟙 _)
+    (ht₁ : t₁ ≫ pairedGeometricMorphismsRight.{0, 1} sliceEmpty spaces.{0} = 𝟙 _)
+    (ht₂ : t₂ ≫ pairedGeometricMorphismsRight.{0, 1} sliceEmpty spaces.{0} = 𝟙 _) :
+    AreHomotopic (s₁ ≫ pairedGeometricMorphismsRight.{0, 1} sliceEmpty spaces.{0})
+      (s₂ ≫ pairedGeometricMorphismsRight.{0, 1} sliceEmpty spaces.{0}) ∧
+    AreHomotopic (t₁ ≫ pairedGeometricMorphismsLeft.{0, 1} sliceEmpty spaces.{0})
+      (t₂ ≫ pairedGeometricMorphismsLeft.{0, 1} sliceEmpty spaces.{0}) := by
+  letI : spaces.{0}.Quasicategory := spacesTopos.quasicategory_ambient
+  letI : sliceEmpty.Quasicategory := quasicategory_simplicialOvercategory _
+  exact ⟨areHomotopic_of_sections_pairedGeometricMorphismsLeft hs₁ hs₂,
+    areHomotopic_of_sections_pairedGeometricMorphismsRight ht₁ ht₂⟩
+
 /-! ### 3. Functors excluded from the geometric direct images -/
 
 -- The constant functor `Δ[0] ⟶ spaces` picking out `∅` is not in `Fun_*(Δ[0], spaces)`,
