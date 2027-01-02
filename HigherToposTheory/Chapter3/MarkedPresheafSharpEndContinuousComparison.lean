@@ -54,31 +54,11 @@ theorem fibration_matchingMap_markedSharpEnd [HasInitial MD] [HasTerminal MD]
     Fibration (matchingMap (F.op ⋙ markedSharpEndSourceFunctor Y) j) := by
   let L := F.op ⋙ markedSharpEndSourceFunctor Y
   change Fibration (matchingMap L j)
-  by_cases hj : IsSuccLimit j
-  · let : IsIso (matchingMap L j) := isIso_matchingMap_sharpEnd_of_limit F j hj Y
-    infer_instance
-  · rcases not_isSuccLimit_iff.1 hj with hmin | hsucc
-    · let : IsEmpty (Set.Iio j)ᵒᵖ :=
-        ⟨fun a ↦ not_lt_of_ge (hmin a.unop.property.le) a.unop.property⟩
-      let t : IsTerminal (matchingObject L j) :=
-        (isLimitEquivIsTerminalOfIsEmpty SSet.{u} (J := (Set.Iio j)ᵒᵖ)
-          (limit.cone (InverseLimitMatching.restrict L (Set.Iio j)))).1 (limit.isLimit _)
-      have hK : (L.obj (op j)).KanComplex :=
-        kanComplex_markedSharpDiagramEnd (hc j) Y hY
-      exact (isFibrant_iff_of_isTerminal _ t).1 hK
-    · obtain ⟨i, hi⟩ : ∃ i, i ⋖ j := by simpa only [IsSuccPrelimit, not_forall, not_not] using hsucc
-      let k : Set.Iio j := ⟨i, hi.lt⟩
-      let t : IsInitial (op k) := IsInitial.ofUniqueHom (fun x ↦
-        (homOfLE (show x.unop ≤ k from le_of_not_gt (fun h ↦ hi.2 h x.unop.property))).op)
-        (fun _ _ ↦ Subsingleton.elim _ _)
-      let q := limit.π (InverseLimitMatching.restrict L (Set.Iio j)) (op k)
-      let : IsIso q := (limit.isLimit _).isIso_π_app_of_isInitial _ t
-      have w : matchingMap L j ≫ q = L.map (homOfLE hi.lt.le).op := matchingMap_π L j (op k)
-      have hf : Fibration (L.map (homOfLE hi.lt.le).op) :=
-        fibration_markedSharpEndPrecomp _ (hF hi) Y hY
-      exact (SSet.modelCategoryQuillen.fibration_iff _).2
-        ((SSet.modelCategoryQuillen.J.rlp.cancel_right_of_respectsIso _ q).1
-          ((SSet.modelCategoryQuillen.fibration_iff _).1 (w.symm ▸ hf)))
+  apply fibration_matchingMap_of_cases L j
+  · exact fun hj ↦ isIso_matchingMap_sharpEnd_of_limit F j hj Y
+  · exact fun _ ↦ kanComplex_markedSharpDiagramEnd (hc j) Y hY
+  · intro i hi
+    exact fibration_markedSharpEndPrecomp _ (hF hi) Y hY
 
 end
 
