@@ -69,15 +69,10 @@ theorem ofHoms_smallGeneratorFamily (K : MorphismProperty D) [IsSmall.{w} K] :
     ofHoms (smallGeneratorFamily K) = K := by
   calc
     _ = ofHoms K.homFamily := by
-      apply le_antisymm
-      · rintro _ _ _ ⟨j⟩
-        exact ofHoms.mk _
-      · rintro _ _ _ ⟨j⟩
-        have hj := ofHoms.mk (f := smallGeneratorFamily K) (equivShrink K.toSet j)
-        change ofHoms (smallGeneratorFamily K)
-          (K.homFamily ((equivShrink K.toSet).symm (equivShrink K.toSet j))) at hj
-        erw [Equiv.symm_apply_apply] at hj
-        exact hj
+      ext X Y f
+      rw [ofHoms_iff, ofHoms_iff]
+      exact (equivShrink K.toSet).symm.exists_congr_right
+        (q := fun j ↦ Arrow.mk f = Arrow.mk (K.homFamily j))
     _ = K := K.ofHoms_homFamily
 
 include R in
