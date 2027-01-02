@@ -24,6 +24,7 @@ import all HigherToposTheory.Chapter5.AdjointColimitPreservation
 import all HigherToposTheory.Chapter5.CoherentCovariantYoneda
 import all HigherToposTheory.Chapter5.IndAmbientCones
 import all HigherToposTheory.Chapter5.RealizationSingularYoneda
+import HigherToposTheory.Chapter4.SectionSpaceGluing
 import LeanFormalizations.InfinityCosmos.SimultaneousPrescribedExtensions
 import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
 import LeanFormalizations.Quasicategories.KappaRightExactUniverse
@@ -479,92 +480,26 @@ def strictProductPosetDiagram {I : Type v} (A : I → SSet.{v}) :
 private def sectionSpace_discreteNerveIso {I : Type v} {E S : SSet.{v}} (p : E ⟶ S)
     (b : nerve (Discrete I) ⟶ S) :
     sectionSpace p b ≅ ∏ᶜ (fun i : I ↦ sectionSpace p (discreteNerveVertex I i ≫ b)) := by
-  let e := discreteNerveIsoCoproduct I
-  let F : Discrete I ⥤ SSet.{v} := Discrete.functor (fun _ : I ↦ (Δ[0] : SSet.{v}))
-  let P := ∏ᶜ (fun i : I ↦ sectionSpace p (discreteNerveVertex I i ≫ b))
-  let toProd : sectionSpace p b ⟶ P :=
+  let c : Cofan (fun _ : I ↦ (Δ[0] : SSet.{v})) :=
+    Cofan.mk (nerve (Discrete I)) (discreteNerveVertex I)
+  have hc : IsColimit c :=
+    (coproductIsCoproduct fun _ : I ↦ (Δ[0] : SSet.{v})).ofIsoColimit
+      (Cofan.ext (discreteNerveIsoCoproduct I).symm fun i ↦
+        discreteNerveIsoCoproduct_inv_comp_ι I i)
+  let F := fun i : I ↦ sectionSpace p (discreteNerveVertex I i ≫ b)
+  let toProd : sectionSpace p b ⟶ ∏ᶜ F :=
     Pi.lift (fun i ↦ sectionSpaceRestriction (discreteNerveVertex I i) p b)
-  let fromProd : P ⟶ sectionSpace p b := by
-    refine (sectionSpaceHomEquiv p b P).symm ⟨?_, ?_⟩
-    · let g : (∐ fun _ : I ↦ (Δ[0] : SSet.{v})) ⊗ P ⟶ E :=
-        (preservesColimitIso (tensorRight P) F).hom ≫
-          colimit.desc (F ⋙ tensorRight P)
-            (Cocone.mk E
-              { app := fun i ↦ (sectionSpaceHomEquiv p (discreteNerveVertex I i.as ≫ b) P (Pi.π _ i.as)).val
-                naturality := fun i j f ↦ by
-                  have h : i = j := Discrete.ext (Discrete.eq_of_hom f); subst h; simp })
-      exact (e.hom ▷ P) ≫ g
-    · apply (cancel_epi (e.inv ▷ P)).1
-      dsimp only
-      rw [Category.assoc, ← Category.assoc (e.inv ▷ P), ← comp_whiskerRight, e.inv_hom_id,
-        id_whiskerRight, Category.id_comp]
-      apply (cancel_epi (preservesColimitIso (tensorRight P) F).inv).1
-      apply colimit.hom_ext
-      rintro ⟨i⟩
-      rw [Category.assoc, Iso.inv_hom_id_assoc, ← Category.assoc (colimit.ι (F ⋙ tensorRight P) ⟨i⟩),
-        colimit.ι_desc]
-      have hprop := (sectionSpaceHomEquiv p (discreteNerveVertex I i ≫ b) P (Pi.π _ i)).property
-      rw [hprop]
-      have hi : (colimit.ι F ⟨i⟩ ▷ P) ≫ (e.inv ▷ P) = (discreteNerveVertex I i) ▷ P := by
-        rw [← comp_whiskerRight]
-        congr 1
-        exact discreteNerveIsoCoproduct_inv_comp_ι I i
-      have hInv : colimit.ι (F ⋙ tensorRight P) ⟨i⟩ ≫ (preservesColimitIso (tensorRight P) F).inv =
-          colimit.ι F ⟨i⟩ ▷ P := by
-        rw [Iso.comp_inv_eq]
-        exact (ι_preservesColimitIso_hom (tensorRight P) F ⟨i⟩).symm
-      rw [← Category.assoc, ← Category.assoc, hInv, ← Category.assoc, hi, ← Category.assoc,
-        CartesianMonoidalCategory.whiskerRight_fst, Category.assoc]
-  refine ⟨toProd, fromProd, ?_, ?_⟩
-  · apply sectionSpace_hom_ext
-    apply (cancel_epi (e.inv ▷ sectionSpace p b)).1
-    apply (cancel_epi (preservesColimitIso (tensorRight (sectionSpace p b)) F).inv).1
-    apply colimit.hom_ext
-    rintro ⟨i⟩
-    rw [sectionSpaceHomEquiv_comp_parameter]
-    dsimp only [fromProd, toProd]
-    rw [Equiv.apply_symm_apply]
-    have hInv : colimit.ι (F ⋙ tensorRight (sectionSpace p b)) ⟨i⟩ ≫
-        (preservesColimitIso (tensorRight (sectionSpace p b)) F).inv =
-        colimit.ι F ⟨i⟩ ▷ sectionSpace p b := by
-      rw [Iso.comp_inv_eq]
-      exact (ι_preservesColimitIso_hom (tensorRight (sectionSpace p b)) F ⟨i⟩).symm
-    have hi : (colimit.ι F ⟨i⟩ ▷ sectionSpace p b) ≫
-        (e.inv ▷ sectionSpace p b) = (discreteNerveVertex I i) ▷ sectionSpace p b := by
-      rw [← comp_whiskerRight]; congr 1; exact discreteNerveIsoCoproduct_inv_comp_ι I i
-    have hi' : (discreteNerveVertex I i ▷ P) ≫ (e.hom ▷ P) = (colimit.ι F ⟨i⟩ ▷ P) := by
-      rw [← comp_whiskerRight]; congr 1
-      rw [← discreteNerveIsoCoproduct_inv_comp_ι I i, Category.assoc, e.inv_hom_id, Category.comp_id]
-    have hHom : (colimit.ι F ⟨i⟩ ▷ P) ≫ (preservesColimitIso (tensorRight P) F).hom =
-        colimit.ι (F ⋙ tensorRight P) ⟨i⟩ :=
-      ι_preservesColimitIso_hom (tensorRight P) F ⟨i⟩
-    rw [← Category.assoc (colimit.ι (F ⋙ tensorRight (sectionSpace p b)) ⟨i⟩), hInv,
-      ← Category.assoc (colimit.ι F ⟨i⟩ ▷ sectionSpace p b), hi]
-    rw [← Category.assoc (discreteNerveVertex I i ▷ sectionSpace p b),
-      ← whisker_exchange (discreteNerveVertex I i) toProd,
-      Category.assoc ((Δ[0] : SSet.{v}) ◁ toProd),
-      ← Category.assoc (discreteNerveVertex I i ▷ P), hi',
-      ← Category.assoc (colimit.ι F ⟨i⟩ ▷ P), hHom, colimit.ι_desc]
-    rw [← sectionSpaceHomEquiv_comp_parameter, Pi.lift_comp_π,
-      ← Category.id_comp (sectionSpaceRestriction (discreteNerveVertex I i) p b),
-      sectionSpaceHomEquiv_comp_restriction,
-      ← Category.assoc (colimit.ι (F ⋙ tensorRight (sectionSpace p b)) ⟨i⟩), hInv,
-      ← Category.assoc (colimit.ι F ⟨i⟩ ▷ sectionSpace p b), hi]
-  · apply Pi.hom_ext
+  let hL := isLimitSectionSpaceFan hc p b
+  let e : sectionSpace p b ≅ ∏ᶜ F := hL.conePointUniqueUpToIso (productIsProduct F)
+  have he : e.hom = toProd := by
+    apply Pi.hom_ext
     intro i
-    rw [Category.assoc, Pi.lift_comp_π, Category.id_comp]
-    apply sectionSpace_hom_ext
-    rw [sectionSpaceHomEquiv_comp_restriction]
-    dsimp only [fromProd]
-    rw [Equiv.apply_symm_apply]
-    have hi : (discreteNerveVertex I i ▷ P) ≫ (e.hom ▷ P) = (colimit.ι F ⟨i⟩ ▷ P) := by
-      rw [← comp_whiskerRight]
-      congr 1
-      rw [← discreteNerveIsoCoproduct_inv_comp_ι I i, Category.assoc, e.inv_hom_id, Category.comp_id]
-    have hHom : (colimit.ι F ⟨i⟩ ▷ P) ≫ (preservesColimitIso (tensorRight P) F).hom =
-        colimit.ι (F ⋙ tensorRight P) ⟨i⟩ :=
-      ι_preservesColimitIso_hom (tensorRight P) F ⟨i⟩
-    rw [← Category.assoc, hi, ← Category.assoc, hHom, colimit.ι_desc]
+    rw [show toProd ≫ Pi.π F i = sectionSpaceRestriction (discreteNerveVertex I i) p b
+      from Pi.lift_comp_π _ _]
+    exact hL.conePointUniqueUpToIso_hom_comp (productIsProduct F) (Discrete.mk i)
+  refine ⟨toProd, e.inv, ?_, ?_⟩
+  · rw [← he, e.hom_inv_id]
+  · rw [← he, e.inv_hom_id]
 
 private theorem sectionSpace_discreteNerveIso_hom_π {I : Type v} {E S : SSet.{v}} (p : E ⟶ S)
     (b : nerve (Discrete I) ⟶ S) (i : I) :
