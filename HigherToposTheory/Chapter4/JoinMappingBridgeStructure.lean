@@ -1431,21 +1431,14 @@ private theorem isRightAnodyne_of_iso_comp {A B C : SSet.{u}} {i : A ⟶ B} (hi 
 private theorem isRightAnodyne_range_ι_of_mono {A B : SSet.{u}} (j : A ⟶ B) [Mono j]
     (hj : IsRightAnodyne j) :
     IsRightAnodyne (SSet.Subcomplex.range j).ι := by
-  let S := SSet.Subcomplex.range j
-  let liftJ : A ⟶ (S : SSet.{u}) := S.lift j le_rfl
-  have hlift : liftJ ≫ S.ι = j := SSet.Subcomplex.lift_ι j le_rfl
-  have : Mono liftJ := mono_of_mono_fac hlift
-  have : Epi liftJ := by
-    apply (NatTrans.epi_iff_epi_app _).2
-    intro d
-    rw [epi_iff_surjective]
-    rintro ⟨y, x, rfl⟩
-    exact ⟨x, Subtype.ext rfl⟩
-  have : IsIso liftJ := isIso_of_mono_of_epi liftJ
+  let liftJ := SSet.Subcomplex.toRange j
+  have hlift : liftJ ≫ (SSet.Subcomplex.range j).ι = j :=
+    SSet.Subcomplex.toRange_ι j
+  let : IsIso liftJ := inferInstanceAs (IsIso (SSet.Subcomplex.toRange j))
   rw [isRightAnodyne_iff_rightAnodyneExtensions] at hj ⊢
   intro X Y g hg
   have : HasLiftingProperty j g := hj g hg
-  have hfac : inv liftJ ≫ j = S.ι := by
+  have hfac : inv liftJ ≫ j = (SSet.Subcomplex.range j).ι := by
     rw [← hlift, IsIso.inv_hom_id_assoc]
   rw [← hfac]
   have : HasLiftingProperty (inv liftJ) g := inferInstance
@@ -1453,14 +1446,7 @@ private theorem isRightAnodyne_range_ι_of_mono {A B : SSet.{u}} (j : A ⟶ B) [
 
 private theorem range_comp_of_epi {X Y Z : SSet.{u}} (e : X ⟶ Y) [Epi e] (f : Y ⟶ Z) :
     SSet.Subcomplex.range (e ≫ f) = SSet.Subcomplex.range f := by
-  ext d z
-  change z ∈ Set.range ((e ≫ f).app d) ↔ z ∈ Set.range (f.app d)
-  constructor
-  · rintro ⟨x, rfl⟩; exact ⟨e.app d x, rfl⟩
-  · rintro ⟨y, rfl⟩
-    obtain ⟨x, rfl⟩ := (epi_iff_surjective (e.app d)).1
-      ((NatTrans.epi_iff_epi_app e).1 inferInstance d) y
-    exact ⟨x, rfl⟩
+  rw [SSet.Subcomplex.range_comp, SSet.Subcomplex.range_eq_top, SSet.Subcomplex.image_top]
 
 private theorem innerAnodyneExtensions_cutJoinDomain_horn_union {n a b : ℕ} {i : Fin (n + 3)}
     (h0 : 0 < i) (hn : i < Fin.last (n + 2))
@@ -1501,36 +1487,30 @@ private theorem innerAnodyneExtensions_cutJoinDomain_horn_union {n a b : ℕ} {i
   let L0 := K ⊗ (cutLeftFiber.{u} cut : SSet.{u})
   have hrangeA : SSet.Subcomplex.range (simplicialJoinBifunctor.map (A.ι ×ₘ 𝟙 R)) =
       SSet.Subcomplex.range (simplicialJoinBifunctor.map (jL ×ₘ 𝟙 R)) := by
-    have hfac : A.lift jL le_rfl ≫ A.ι = jL := SSet.Subcomplex.lift_ι jL le_rfl
-    have : Mono (A.lift jL le_rfl) := mono_of_mono_fac hfac
-    have : Epi (A.lift jL le_rfl) := by
-      apply (NatTrans.epi_iff_epi_app _).2; intro d; rw [epi_iff_surjective]
-      rintro ⟨y, x, rfl⟩; exact ⟨x, Subtype.ext rfl⟩
-    have : IsIso (A.lift jL le_rfl) := isIso_of_mono_of_epi _
+    have hfac : SSet.Subcomplex.toRange jL ≫ A.ι = jL := SSet.Subcomplex.toRange_ι jL
     have hmap : simplicialJoinBifunctor.map (jL ×ₘ 𝟙 R) =
-        simplicialJoinBifunctor.map (A.lift jL le_rfl ×ₘ 𝟙 R) ≫
+        simplicialJoinBifunctor.map (SSet.Subcomplex.toRange jL ×ₘ 𝟙 R) ≫
           simplicialJoinBifunctor.map (A.ι ×ₘ 𝟙 R) := by
-      rw [← Functor.map_comp]; congr 1
-    have : IsIso (simplicialJoinBifunctor.map (A.lift jL le_rfl ×ₘ 𝟙 R)) := by
-      have : IsIso (A.lift jL le_rfl ×ₘ 𝟙 R) :=
-        ⟨⟨inv (A.lift jL le_rfl) ×ₘ 𝟙 R, by ext <;> simp, by ext <;> simp⟩⟩
+      rw [← Functor.map_comp]
+      exact congrArg simplicialJoinBifunctor.map
+        (CategoryTheory.Prod.hom_ext hfac.symm (Category.comp_id _).symm)
+    have : IsIso (simplicialJoinBifunctor.map (SSet.Subcomplex.toRange jL ×ₘ 𝟙 R)) := by
+      have : IsIso (SSet.Subcomplex.toRange jL ×ₘ 𝟙 R) :=
+        ((asIso (SSet.Subcomplex.toRange jL)).prod (Iso.refl R)).isIso_hom
       exact Functor.map_isIso simplicialJoinBifunctor _
     rw [hmap, range_comp_of_epi]
   have hrangeB : SSet.Subcomplex.range (simplicialJoinBifunctor.map (𝟙 L0 ×ₘ B.ι)) =
       SSet.Subcomplex.range (simplicialJoinBifunctor.map (𝟙 L0 ×ₘ jR)) := by
-    have hfac : B.lift jR le_rfl ≫ B.ι = jR := SSet.Subcomplex.lift_ι jR le_rfl
-    have : Mono (B.lift jR le_rfl) := mono_of_mono_fac hfac
-    have : Epi (B.lift jR le_rfl) := by
-      apply (NatTrans.epi_iff_epi_app _).2; intro d; rw [epi_iff_surjective]
-      rintro ⟨y, x, rfl⟩; exact ⟨x, Subtype.ext rfl⟩
-    have : IsIso (B.lift jR le_rfl) := isIso_of_mono_of_epi _
+    have hfac : SSet.Subcomplex.toRange jR ≫ B.ι = jR := SSet.Subcomplex.toRange_ι jR
     have hmap : simplicialJoinBifunctor.map (𝟙 L0 ×ₘ jR) =
-        simplicialJoinBifunctor.map (𝟙 L0 ×ₘ B.lift jR le_rfl) ≫
+        simplicialJoinBifunctor.map (𝟙 L0 ×ₘ SSet.Subcomplex.toRange jR) ≫
           simplicialJoinBifunctor.map (𝟙 L0 ×ₘ B.ι) := by
-      rw [← Functor.map_comp]; congr 1
-    have : IsIso (simplicialJoinBifunctor.map (𝟙 L0 ×ₘ B.lift jR le_rfl)) := by
-      have : IsIso (𝟙 L0 ×ₘ B.lift jR le_rfl) :=
-        ⟨⟨𝟙 L0 ×ₘ inv (B.lift jR le_rfl), by ext <;> simp, by ext <;> simp⟩⟩
+      rw [← Functor.map_comp]
+      exact congrArg simplicialJoinBifunctor.map
+        (CategoryTheory.Prod.hom_ext (Category.comp_id _).symm hfac.symm)
+    have : IsIso (simplicialJoinBifunctor.map (𝟙 L0 ×ₘ SSet.Subcomplex.toRange jR)) := by
+      have : IsIso (𝟙 L0 ×ₘ SSet.Subcomplex.toRange jR) :=
+        ((Iso.refl L0).prod (asIso (SSet.Subcomplex.toRange jR))).isIso_hom
       exact Functor.map_isIso simplicialJoinBifunctor _
     rw [hmap, range_comp_of_epi]
   let Q := ⨆ (u : Fin (n + 3)) (_ : u ≠ i),
