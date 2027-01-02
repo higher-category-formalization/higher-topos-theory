@@ -266,19 +266,7 @@ theorem coheight_le_topologicalKrullDim {X : Scheme.{u}} (x : X) :
     refine lt_of_le_not_ge hle fun hge ↦ hab.not_ge ?_
     have hba : a ⤳ b := specializes_iff_mem_closure.mpr (hge (subset_closure rfl))
     exact Scheme.le_iff_specializes.mpr hba
-  have htop : ∀ p : LTSeries X, ((p.length : ℕ∞) : WithBot ℕ∞) ≤ topologicalKrullDim X := fun p ↦ by
-    let q : LTSeries (IrreducibleCloseds X) := p.map _ hmap
-    have hq : ((q.length : ℕ∞) : WithBot ℕ∞) ≤ topologicalKrullDim X :=
-      le_iSup (fun s : LTSeries (IrreducibleCloseds X) ↦ (s.length : WithBot ℕ∞)) q
-    simpa [q] using hq
-  cases ht : topologicalKrullDim X with
-  | bot =>
-    have h0 := htop (RelSeries.singleton _ x)
-    rw [ht] at h0
-    exact absurd h0 (by simp)
-  | coe d =>
-    rw [WithBot.coe_le_coe, Order.coheight_eq_iSup_head_eq]
-    refine iSup₂_le fun p _ ↦ WithBot.coe_le_coe.mp (ht ▸ htop p)
+  exact (Order.coheight_le_krullDim x).trans (Order.krullDim_le_of_strictMono _ hmap)
 
 /-- If `topologicalKrullDim X ≤ d`, then every point of every `U ∈ EtaleQc X` has
 `Order.coheight x ≤ d`. -/
