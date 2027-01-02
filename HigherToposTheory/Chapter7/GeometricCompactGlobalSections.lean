@@ -34,6 +34,7 @@ import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter6.UniversalColimits
 import HigherToposTheory.Chapter7.DirectImageSheaves
+import HigherToposTheory.Chapter7.DirectedOpenSubterminalColimit
 import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import HigherToposTheory.Chapter7.LeftExactFilteredColimits
 import HigherToposTheory.Chapter7.SheafTopos
@@ -3412,53 +3413,6 @@ theorem isSmallKappaContinuous_sheafGlobalSections_geometric
     ((isColimitDiagram_comp_iff_of_categoricalEquivalences
       (SSet.categoricalEquivalences.of_isIso iso.hom) c).2 hc)
 
-/-- Strict Kan-valued functor `(Opens X)ᵒᵖ × ULift J ⥤ KanCat.{u}` representing the directed
-family of open subterminals `s ↦ openSubterminal (W s)` for `W : J →o Opens X`. -/
-private def openSubterminalFamilyFunctor {X : Type (u + 1)} [TopologicalSpace X]
-    {J : Type u} [PartialOrder J] (W : J →o Opens X) :
-    (Opens X)ᵒᵖ × ULift.{u + 1} J ⥤ KanCat.{u} := by
-  classical
-  let ptKan : KanCat.{u} := onePointSpace.{u}
-  let empKan : KanCat.{u} := presheaves.emptySpace
-  let empToPt : empKan.obj ⟶ ptKan.obj :=
-    { app := fun _ ↦ ↾fun x ↦ x.elim
-      naturality := fun _ _ _ ↦ by apply ConcreteCategory.hom_ext; intro x; exact x.elim }
-  let objFn : (Opens X)ᵒᵖ × ULift.{u + 1} J → KanCat.{u} :=
-    fun p ↦ if p.1.unop ≤ W p.2.down then ptKan else empKan
-  have hSubHom : ∀ {p q : (Opens X)ᵒᵖ × ULift.{u + 1} J} (f : p ⟶ q)
-      (u v : objFn p ⟶ objFn q), u = v := by
-    intro p q f u v
-    apply ObjectProperty.hom_ext
-    apply NatTrans.ext; funext m; apply ConcreteCategory.hom_ext; intro x
-    by_cases hq : q.1.unop ≤ W q.2.down
-    · have : Subsingleton ((objFn q).obj.obj m) := by
-        dsimp only [objFn]; simp only [hq, ↓reduceIte]
-        exact inferInstanceAs (Subsingleton PUnit.{u + 1})
-      exact Subsingleton.elim _ _
-    · have hp : ¬ p.1.unop ≤ W p.2.down := fun hp ↦
-        hq ((leOfHom f.1.unop).trans (hp.trans (W.monotone (ULift.up_le.{u + 1, u}.1 (leOfHom f.2)))))
-      have : IsEmpty ((objFn p).obj.obj m) := by
-        dsimp only [objFn]; simp only [hp, ↓reduceIte]
-        exact inferInstanceAs (IsEmpty PEmpty.{u + 1})
-      exact False.elim (IsEmpty.false x)
-  exact
-    { obj := objFn
-      map := fun {p q} f ↦ by
-        have h1 : q.1.unop ≤ p.1.unop := leOfHom f.1.unop
-        have h2 : p.2.down ≤ q.2.down := ULift.up_le.{u + 1, u}.1 (leOfHom f.2)
-        by_cases hp : p.1.unop ≤ W p.2.down
-        · have hq : q.1.unop ≤ W q.2.down := h1.trans (hp.trans (W.monotone h2))
-          exact eqToHom (by dsimp only [objFn]; simp only [hp, ↓reduceIte]) ≫ 𝟙 ptKan ≫
-            eqToHom (by dsimp only [objFn]; simp only [hq, ↓reduceIte])
-        · by_cases hq : q.1.unop ≤ W q.2.down
-          · exact eqToHom (by dsimp only [objFn]; simp only [hp, ↓reduceIte]) ≫
-              ObjectProperty.homMk empToPt ≫
-              eqToHom (by dsimp only [objFn]; simp only [hq, ↓reduceIte])
-          · exact eqToHom (by dsimp only [objFn]; simp only [hp, ↓reduceIte]) ≫ 𝟙 empKan ≫
-              eqToHom (by dsimp only [objFn]; simp only [hq, ↓reduceIte])
-      map_id := fun p ↦ hSubHom (𝟙 p) _ _
-      map_comp := fun f g ↦ hSubHom (f ≫ g) _ _ }
-
 /-- **Unconditional necessity of compactness (no separation assumption)**: if `X` is a small
 topological space and evaluation `F ↦ F(U)` on an open subset `U : Opens X` preserves small
 filtered colimits of sheaves of spaces, then `U` is compact. -/
@@ -3489,175 +3443,27 @@ theorem isCompact_of_isSmallKappaContinuous_sheafEvaluation
       have h := hidx x'
       rwa [Equiv.symm_apply_apply] at h
     exact Opens.mem_iSup.2 ⟨{x'}, Opens.mem_iSup.2 ⟨x', Opens.mem_iSup.2 ⟨Finset.mem_singleton_self x', hxV⟩⟩⟩
-  -- Build the directed diagram `J ⟶ Shv(X)` sending `s ↦ openSubterminal (W s)`.
+  -- The directed diagram `J ⟶ Shv(X)` sending `s ↦ openSubterminal (W s)`.
   let K : SSet.{u + 1} := nerve (ULift.{u + 1} J)
-  have hK_small : FunctorToTypes.Small.{u} K := by
-    rintro ⟨n⟩
-    induction n using SimplexCategory.rec with | _ n =>
-    change Small.{u} (ComposableArrows (ULift.{u + 1} J) n)
-    apply small_of_injective (f := fun (σ : ComposableArrows (ULift.{u + 1} J) n) (k : Fin (n + 1)) ↦
-      (σ.obj k).down)
-    intro a b h
-    exact ComposableArrows.ext (fun k ↦ ULift.ext (congrFun h k)) (by subsingleton)
-  have hJ_filt : CategoryTheory.IsFiltered J := inferInstance
+  have hK_small : FunctorToTypes.Small.{u} K := DirectedOpenSubterminalColimit.small_nerve_ulift J
   have hK_filt : IsKappaFiltered K Cardinal.aleph0.{v} := by
-    have : ((SSet.uliftFunctor.{u + 1, u}).obj (nerve J)).Quasicategory :=
-      (quasicategory_ulift_iff (nerve J)).2 inferInstance
-    have h1 : IsKappaFiltered (nerve J) Cardinal.aleph0.{u} :=
-      isFiltered_nerve_iff_ordinary.2 hJ_filt
-    have h2 : IsKappaFiltered ((SSet.uliftFunctor.{u + 1, u}).obj (nerve J)) Cardinal.aleph0.{u} :=
-      (isKappaFiltered_iff_shared _ _).2
-        ((LeanFormalizations.Quasicategories.isKappaFiltered_ulift_iff (nerve J) Cardinal.aleph0.{u}).2
-          ((isKappaFiltered_iff_shared _ _).1 h1))
-    let eK : (SSet.uliftFunctor.{u + 1, u}).obj (nerve J) ≅ K :=
-      NatIso.ofComponents (fun _ ↦ Equiv.toIso
-        { toFun := fun σ ↦ σ.down ⋙ (show Monotone (ULift.up : J → ULift.{u + 1} J) from fun _ _ h ↦ h).functor
-          invFun := fun σ ↦ ULift.up (σ ⋙ (show Monotone (ULift.down : ULift.{u + 1} J → J) from fun _ _ h ↦ h).functor)
-          left_inv := fun ⟨_⟩ ↦ rfl
-          right_inv := fun _ ↦ rfl })
-        (fun _ ↦ rfl)
     have h3 : IsKappaFiltered K Cardinal.aleph0.{u} :=
-      (isKappaFiltered_iff_of_categoricalEquivalence (SSet.categoricalEquivalences.of_isIso eK.hom)).1 h2
+      DirectedOpenSubterminalColimit.isKappaFiltered_nerve_ulift J
     have h4 := (isKappaFiltered_lift_iff.{u + 1, u, v} K Cardinal.aleph0).2 h3
     rw [Cardinal.lift_aleph0, ← Cardinal.lift_aleph0.{u, v}] at h4
     exact (isKappaFiltered_lift_iff.{u + 1, v, u} K Cardinal.aleph0).1 h4
-  let H := openSubterminalFamilyFunctor W
-  let diagMap : nerve (Opens X)ᵒᵖ ⊗ K ⟶ spaces.{u} :=
-    { app := fun _ ↦ ↾fun p ↦ ordinaryChainSimplex ((p.1.prod' p.2) ⋙ H)
-      naturality := fun {m n} f ↦ by
-        ext ⟨c, σ⟩
-        exact ConcreteCategory.congr_hom
-          ((ordinaryToSimplicialNerve KanCat.{u}).naturality f)
-          ((c.prod' σ) ⋙ H) }
-  let diagP : K ⟶ (ihom (nerve (Opens X)ᵒᵖ)).obj spaces.{u} := curry diagMap
-  have hDiagVert (s : J) :
-      let D := (functionSpaceVertexEquiv (nerve (Opens X)ᵒᵖ) spaces.{u}).symm
-        (diagP.app (op ⦋0⦌) (nerveEquiv.symm (ULift.up s)))
-      (∀ O ≤ W s, IsFinal spaces.{u} (D.app (op ⦋0⦌) (posetOpVertex O))) ∧
-      (∀ O, ¬ O ≤ W s → IsEmpty ((spaces.vertexEquiv (D.app (op ⦋0⦌) (posetOpVertex O))).obj _⦋0⦌)) := by
-    intro D
-    have hVal (O : Opens X) : D.app (op ⦋0⦌) (posetOpVertex O) =
-        spaces.ofKan (H.obj (op O, ULift.up s)) := by
-      apply spaces.vertexEquiv.injective
-      rw [spaces.vertexEquiv_ofKan]
-      dsimp only [D, diagP]
-      rw [curry_vertex]
-      rfl
-    constructor
-    · intro O hO
-      rw [hVal O]
-      dsimp only [H, openSubterminalFamilyFunctor]
-      simp only [hO, ↓reduceIte]
-      exact isFinal_onePointSpace
-    · intro O hO
-      rw [hVal O]
-      dsimp only [H, openSubterminalFamilyFunctor]
-      simp only [hO, ↓reduceIte, spaces.vertexEquiv_ofKan]
-      exact inferInstanceAs (IsEmpty PEmpty)
-  have hRange : Subcomplex.range diagP ≤ sheavesOfSpace X spaces.{u} := by
-    apply range_le_fullSubcategory_of_vertices
-    intro v
-    obtain ⟨⟨s⟩, rfl⟩ := nerveEquiv.symm.surjective v
-    have hmem : diagP.app (op ⦋0⦌) (nerveEquiv.symm (ULift.up s)) ∈
-        (sheavesOfSpace X spaces.{u}).obj (op ⦋0⦌) := by
-      rw [← Equiv.apply_symm_apply (functionSpaceVertexEquiv (nerve (Opens X)ᵒᵖ) spaces.{u})
-        (diagP.app (op ⦋0⦌) (nerveEquiv.symm (ULift.up s)))]
-      exact (mem_sheavesOfSpace_vertex _).2
-        (isSheaf_of_isFinal_of_isEmpty (hDiagVert s).1 (hDiagVert s).2)
-    exact (mem_fullSubcategory_obj_zero (sheafObjects X spaces.{u}) _).1 hmem
-  let diagShv : K ⟶ (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) := Subcomplex.lift diagP hRange
-  have hdiagShv_ι : diagShv ≫ (sheavesOfSpace X spaces.{u}).ι = diagP := Subcomplex.lift_ι _ _
-  -- Take a colimit cone `q` of `diagShv` in `Shv(X)`.
+  -- Take a colimit cone `q` of the diagram in `Shv(X)`.
   obtain ⟨q, hq_base, hq_colim⟩ :=
-    admitsSmallColimitsOfSize_of_isInfinityTopos (isInfinityTopos_sheavesOfSpace X) K diagShv
+    admitsSmallColimitsOfSize_of_isInfinityTopos (isInfinityTopos_sheavesOfSpace X) K
+      (DirectedOpenSubterminalColimit.openSubterminalDiagram W)
   let F := colimitConeApex q
-  -- By left exactness of filtered colimits in `Shv(X)`, `F` is `(-1)`-truncated.
-  have hF_trunc : IsTruncatedObject (-1) F := by
-    have hKu : HigherToposTheory.IsFiltered K := by
-      have h := (isKappaFiltered_lift_iff.{u + 1, v, u + 1} K Cardinal.aleph0).2 hK_filt
-      rw [Cardinal.lift_aleph0, ← Cardinal.lift_aleph0.{v, u + 1}] at h
-      exact (isKappaFiltered_lift_iff.{u + 1, u + 1, v} K Cardinal.aleph0).1 h
-    obtain ⟨L_ex⟩ := (IsInfinityTopos.hasLeftExactFilteredColimits
-      (isInfinityTopos_sheavesOfSpace X)) K hKu
-    have hFinLim : AdmitsFiniteColimits (sheavesOfSpace X spaces.{u} : SSet.{u + 1}).op :=
-      IsInfinityTopos.admitsFiniteColimits_op (isInfinityTopos_sheavesOfSpace X)
-    refine L_ex.isTruncatedObject_colimitConeApex hFinLim hq_colim fun v ↦ ?_
-    obtain ⟨⟨s⟩, rfl⟩ := nerveEquiv.symm.surjective v
-    rw [hq_base]
-    dsimp only [Functor.id_obj]
-    have hEq : (diagShv.app (op ⦋0⦌) (nerveEquiv.symm (ULift.up s))) =
-        sheafOfDiagram ((functionSpaceVertexEquiv _ spaces.{u}).symm
-          (diagP.app (op ⦋0⦌) (nerveEquiv.symm (ULift.up s))))
-          (isSheaf_of_isFinal_of_isEmpty (hDiagVert s).1 (hDiagVert s).2) := by
-      apply Subtype.ext
-      change ((diagShv ≫ (sheavesOfSpace X spaces.{u}).ι).app (op ⦋0⦌) _) =
-        functionSpaceVertexEquiv _ spaces.{u} ((functionSpaceVertexEquiv _ spaces.{u}).symm _)
-      rw [hdiagShv_ι, Equiv.apply_symm_apply]
-    rw [hEq]
-    refine IsTruncatedObject.of_fullSubcategory (isTruncatedObject_functionSpace_of_forall _ fun x ↦ ?_)
-    obtain ⟨O, rfl⟩ : ∃ O, posetOpVertex O = x := ⟨(nerveEquiv x).unop, ComposableArrows.ext₀ rfl⟩
-    by_cases hO : O ≤ W s
-    · exact ((isTruncatedObject_neg_two_iff_isFinal _).2 ((hDiagVert s).1 O hO)).mono (by decide)
-    · let val := (((functionSpaceVertexEquiv _ spaces.{u}).symm
-        (diagP.app (op ⦋0⦌) (nerveEquiv.symm (ULift.up s)))).app (op ⦋0⦌) (posetOpVertex O))
-      let : (spaces.vertexEquiv val).obj.KanComplex := (spaces.vertexEquiv val).property
-      have : IsEmpty ((spaces.vertexEquiv val).obj _⦋0⦌) := (hDiagVert s).2 O hO
-      change IsTruncatedObject (-1) val
-      rw [← spaces.ofKan_vertexEquiv val]
-      exact (isTruncatedObject_spaces_iff (-1) (spaces.vertexEquiv val).obj).2
-        (isHomotopyTruncated_of_isEmpty (by decide))
-  -- Every stage `W s` admits a section in `F`, so `U = ⨆ s, W s ≤ sectionSupport F`,
-  -- hence `F(U)` has a vertex!
+  -- The colimit is the subterminal sheaf of `U = ⨆ s, W s`, so `F(U)` has a vertex.
   have hFU_nonempty : Nonempty ((sheafSections F U) _⦋0⦌) := by
-    rw [SpaceSheafSubterminalOpens.nonempty_sheafSections_iff_le_support hF_trunc U, ← hSupW]
-    apply iSup_le
-    intro s
-    have hEdge : Nonempty (SSet.Edge (diagShv.app (op ⦋0⦌) (nerveEquiv.symm (ULift.up s))) F) := by
-      let leg : (Δ[1] : SSet.{u + 1}) ⟶ (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) :=
-        (simplicialJoinStdIso 0 0).inv ≫
-          simplicialJoinBifunctor.map
-            ((SSet.const (nerveEquiv.symm (ULift.up s)) : (Δ[0] : SSet.{u + 1}) ⟶ K),
-              𝟙 (Δ[0] : SSet.{u + 1})) ≫ q
-      refine ⟨SSet.Edge.mk (SSet.yonedaEquiv leg) ?_ ?_⟩
-      · rw [← stdSimplex.yonedaEquiv_δ_comp]
-        dsimp only [leg]
-        rw [← Category.assoc, ← Category.assoc]
-        have hδ1 : stdSimplex.δ (1 : Fin 2) ≫ (simplicialJoinStdIso.{u + 1} 0 0).inv =
-            simplicialJoinInl (Δ[0] : SSet.{u + 1}) Δ[0] := by
-          apply (cancel_mono (simplicialJoinStdIso.{u + 1} 0 0).hom).1
-          rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, simplicialJoinStdIso_inl,
-            CosimplicialObject.δ]
-          congr 1; ext i : 3; fin_cases i; rfl
-        rw [hδ1, simplicialJoinInl_naturality, Category.assoc]
-        change SSet.yonedaEquiv (SSet.const (nerveEquiv.symm (ULift.up s)) ≫
-          simplicialRightConeDiagram.app K ≫ q) = _
-        rw [hq_base, SSet.const_comp, SSet.yonedaEquiv_const]
-        rfl
-      · rw [← stdSimplex.yonedaEquiv_δ_comp]
-        dsimp only [leg]
-        rw [← Category.assoc, ← Category.assoc]
-        have hδ0 : stdSimplex.δ (0 : Fin 2) ≫ (simplicialJoinStdIso.{u + 1} 0 0).inv =
-            simplicialJoinInr (Δ[0] : SSet.{u + 1}) Δ[0] := by
-          apply (cancel_mono (simplicialJoinStdIso.{u + 1} 0 0).hom).1
-          rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, simplicialJoinStdIso_inr,
-            CosimplicialObject.δ]
-          congr 1; ext i : 3; fin_cases i; rfl
-        rw [hδ0, simplicialJoinInr_naturality, Category.id_comp]
-        rfl
-    obtain ⟨e⟩ := hEdge
-    have hWs : Nonempty ((sheafSections (diagShv.app (op ⦋0⦌) (nerveEquiv.symm (ULift.up s))) (W s)) _⦋0⦌) := by
-      have hEq : (diagShv.app (op ⦋0⦌) (nerveEquiv.symm (ULift.up s))) =
-          sheafOfDiagram ((functionSpaceVertexEquiv _ spaces.{u}).symm
-            (diagP.app (op ⦋0⦌) (nerveEquiv.symm (ULift.up s))))
-            (isSheaf_of_isFinal_of_isEmpty (hDiagVert s).1 (hDiagVert s).2) := by
-        apply Subtype.ext
-        change ((diagShv ≫ (sheavesOfSpace X spaces.{u}).ι).app (op ⦋0⦌) _) =
-          functionSpaceVertexEquiv _ spaces.{u} ((functionSpaceVertexEquiv _ spaces.{u}).symm _)
-        rw [hdiagShv_ι, Equiv.apply_symm_apply]
-      rw [hEq, sheafSections, sheafValue, sheafDiagram_sheafOfDiagram]
-      exact nonempty_vertex_of_isFinal_spaces ((hDiagVert s).1 (W s) le_rfl)
-    exact (SpaceSheafSubterminalOpens.nonempty_sheafSections_iff_le_support hF_trunc (W s)).1
-      (nonempty_sheafSections_of_edge e (W s) hWs)
+    obtain ⟨e⟩ := DirectedOpenSubterminalColimit.nonempty_iso_colimitConeApex_openSubterminalDiagram
+      W hq_base hq_colim
+    rw [hSupW] at e
+    obtain ⟨f⟩ := DirectedOpenSubterminalColimit.nonempty_edge_of_nonempty_iso ⟨e.symm⟩
+    exact nonempty_sheafSections_of_edge f U (nonempty_sheafSections_openSubterminal_iff.2 le_rfl)
   -- Suppose for contradiction that no finite subcover exists: then `U ≤ W s` is false for all `s`,
   -- so `diagShv ≫ sheafEvaluation spaces U` is constantly `presheaves.emptySpace`, contradicting `hFU_nonempty`!
   by_contra hNoFin
@@ -3673,46 +3479,8 @@ theorem isCompact_of_isSmallKappaContinuous_sheafEvaluation
   -- The base of `q ≫ sheafEvaluation spaces U` is the constant empty-space diagram.
   have hBaseEmpty : simplicialRightConeDiagram.app K ≫ q ≫ sheafEvaluation spaces.{u} U =
       SSet.const (spaces.ofKan presheaves.emptySpace) := by
-    rw [← Category.assoc, hq_base, sheafEvaluation, ← Category.assoc, hdiagShv_ι]
-    dsimp only [diagP]
-    rw [comp_evalAtVertex, uncurry_curry]
-    ext ⟨n⟩ σ
-    induction n using SimplexCategory.rec with | _ n => ?_
-    let σ' : K _⦋n⦌ := σ
-    have hConstEmp : (SSet.const (spaces.ofKan presheaves.emptySpace) : K ⟶ spaces.{u}).app (op ⦋n⦌) σ' =
-        ordinaryChainSimplex ((Functor.const (Fin (n + 1))).obj presheaves.emptySpace) := by
-      have h0 : (SSet.const (spaces.ofKan presheaves.emptySpace) : K ⟶ spaces.{u}) =
-          (stdSimplex.isTerminalObj₀.from K) ≫
-            (SSet.yonedaEquiv.symm (spaces.ofKan presheaves.emptySpace)) := rfl
-      rw [h0]
-      change (spaces.{u}.map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op)
-          (spaces.ofKan presheaves.emptySpace) =
-        ordinaryChainSimplex ((Functor.const (Fin (n + 1))).obj presheaves.emptySpace)
-      have hNat := ConcreteCategory.congr_hom
-        ((ordinaryToSimplicialNerve KanCat.{u}).naturality (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op)
-        (ComposableArrows.mk₀ presheaves.emptySpace)
-      have hEq0 : spaces.ofKan presheaves.emptySpace =
-          (ordinaryToSimplicialNerve KanCat.{u}).app (op ⦋0⦌)
-            (ComposableArrows.mk₀ presheaves.emptySpace) := by
-        apply spaces.vertexEquiv.injective; rw [spaces.vertexEquiv_ofKan]; rfl
-      rw [hEq0]
-      exact (ConcreteCategory.comp_apply _ _ _).symm.trans (hNat.symm.trans
-        (congrArg ordinaryChainSimplex (CategoryTheory.Functor.ext (fun _ ↦ rfl) fun _ _ _ ↦ by
-          simp only [eqToHom_refl, Category.id_comp, Category.comp_id]; rfl)))
-    change ordinaryChainSimplex ((((Functor.const (Fin (n + 1))).obj (op U)).prod' σ') ⋙ H) =
-      (SSet.const (spaces.ofKan presheaves.emptySpace) : K ⟶ spaces.{u}).app (op ⦋n⦌) σ'
-    rw [hConstEmp]
-    refine congrArg ordinaryChainSimplex (CategoryTheory.Functor.ext (fun k ↦ ?_) fun {i j} h ↦ ?_)
-    · change (if U ≤ W (σ'.obj k).down then onePointSpace.{u} else presheaves.emptySpace) =
-        presheaves.emptySpace
-      simp only [hNotLe _, ↓reduceIte]
-    · apply ObjectProperty.hom_ext
-      apply NatTrans.ext; funext m; apply ConcreteCategory.hom_ext; intro x
-      have hx : IsEmpty (((((Functor.const (Fin (n + 1))).obj (op U)).prod' σ' ⋙ H).obj i).obj.obj m) := by
-        change IsEmpty ((if U ≤ W (σ'.obj i).down then onePointSpace.{u} else presheaves.emptySpace).obj.obj m)
-        simp only [hNotLe _, ↓reduceIte]
-        exact inferInstanceAs (IsEmpty PEmpty)
-      exact False.elim (hx.false x)
+    rw [← Category.assoc, hq_base]
+    exact DirectedOpenSubterminalColimit.openSubterminalDiagram_comp_sheafEvaluation W hNotLe
   -- Since `q' := q ≫ sheafEvaluation spaces U` is a colimit cone with base `b`, it is initial in
   -- `simplicialUndercategory b` and therefore maps to the constant empty cone `cEmp`, yielding an
   -- edge `sheafValue F U ⟶ spaces.ofKan presheaves.emptySpace` and contradicting `hFU_nonempty`!
