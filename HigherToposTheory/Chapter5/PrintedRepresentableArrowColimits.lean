@@ -268,54 +268,33 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem isPullback_fiberFixedSource (hv : v ≫ i = SSet.const y) :
     IsPullback (fiberTarget (i := i) (q := q) v) (fiberFixedSource (q := q) v hv)
       q (fixedSourceArrowsTarget y) := by
-  let P := ((Over.pullback v).obj (arrowFamily i q)).left
-  let t := fiberTarget (i := i) (q := q) v
   let s := fiberFixedSource (q := q) v hv
-  let p := fixedSourceArrowsTarget y
+  let a := pullback.fst (arrowFamily i q).hom v ≫
+    pullback.fst (arrowTargetPullbackSource q) i
+  let b := pullback.fst (LeanFormalizations.Quasicategories.arrowEndpoint B 1) q
   let c := fixedSourceArrowsInclusion y
   let n : fixedSourceArrows y ⟶ Δ[0] := pullback.snd _ _
-  have ht : t ≫ q = s ≫ p := by
-    change (pullback.fst _ v ≫ pullback.fst _ i ≫ pullback.snd _ q) ≫ q =
-      s ≫ c ≫ LeanFormalizations.Quasicategories.arrowEndpoint B 1
-    rw [← Category.assoc s, show s ≫ c = fiberArrow (i := i) (q := q) v from pullback.lift_fst _ _ _]
-    simp only [fiberArrow, Category.assoc, pullback.condition]
-  refine IsPullback.mk' ht (fun X f g hf hg ↦ ?_) (fun X f g h ↦ ?_)
-  · apply pullback.hom_ext
-    · apply pullback.hom_ext
-      · apply pullback.hom_ext
-        · have he := congrArg (· ≫ c) hg
-          have hs : s ≫ c = fiberArrow (i := i) (q := q) v := pullback.lift_fst _ _ _
-          change (f ≫ s) ≫ c = (g ≫ s) ≫ c at he
-          rw [Category.assoc, hs, Category.assoc, hs] at he
-          exact he
-        · simpa only [t, fiberTarget, arrowFamilyTarget, Category.assoc] using hf
-      · have hpb : pullback.fst (arrowFamily i q).hom v ≫ (arrowFamily i q).hom =
-            pullback.snd _ v ≫ v := pullback.condition
-        change (f ≫ pullback.fst _ v) ≫ (arrowFamily i q).hom =
-          (g ≫ pullback.fst _ v) ≫ (arrowFamily i q).hom
-        rw [Category.assoc, hpb, Category.assoc, hpb, ← Category.assoc, ← Category.assoc]
-        exact congrArg (· ≫ v) (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
-    · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
-  · let e : X ⟶ arrowTargetPullback q :=
-      pullback.lift (g ≫ c) f (by rw [Category.assoc]; exact h.symm)
-    let d : X ⟶ (arrowFamily i q).left := pullback.lift e (g ≫ n ≫ v) (by
-      change e ≫ pullback.fst _ q ≫ LeanFormalizations.Quasicategories.arrowEndpoint B 0 = _
-      have hn : c ≫ LeanFormalizations.Quasicategories.arrowEndpoint B 0 = n ≫ SSet.const y :=
-        pullback.condition
-      rw [← Category.assoc, pullback.lift_fst, Category.assoc, hn, Category.assoc,
-        Category.assoc, hv])
-    let k : X ⟶ P := pullback.lift d (g ≫ n) (by
-      change d ≫ pullback.snd _ i = (g ≫ n) ≫ v
-      rw [pullback.lift_snd, Category.assoc])
-    refine ⟨k, ?_, ?_⟩
-    · change k ≫ pullback.fst _ v ≫ pullback.fst _ i ≫ pullback.snd _ q = f
-      rw [← Category.assoc k, pullback.lift_fst, ← Category.assoc d, pullback.lift_fst, pullback.lift_snd]
-    · apply pullback.hom_ext
-      · change k ≫ s ≫ c = g ≫ c
-        rw [show s ≫ c = fiberArrow (i := i) (q := q) v from pullback.lift_fst _ _ _]
-        change k ≫ pullback.fst _ v ≫ pullback.fst _ i ≫ pullback.fst _ q = _
-        rw [← Category.assoc k, pullback.lift_fst, ← Category.assoc d, pullback.lift_fst, pullback.lift_fst]
-      · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+  have hs₀ : s ≫ n = fiberPoint (i := i) (q := q) v := pullback.lift_snd _ _ _
+  have hs₁ : s ≫ c = fiberArrow (i := i) (q := q) v := pullback.lift_fst _ _ _
+  have hbase : IsPullback a (fiberPoint (i := i) (q := q) v)
+      (arrowTargetPullbackSource q) (v ≫ i) :=
+    (IsPullback.of_hasPullback (arrowFamily i q).hom v).paste_horiz
+      (IsPullback.of_hasPullback (arrowTargetPullbackSource q) i)
+  have hOuter : IsPullback a (s ≫ n)
+      (b ≫ LeanFormalizations.Quasicategories.arrowEndpoint B 0) (SSet.const y) := by
+    rw [hs₀, ← hv]
+    exact hbase
+  have hMiddle : IsPullback a s b c :=
+    hOuter.of_bot (by simpa only [a, b, fiberArrow, Category.assoc] using hs₁.symm)
+      (IsPullback.of_hasPullback (LeanFormalizations.Quasicategories.arrowEndpoint B 0)
+        (SSet.const y))
+  change IsPullback
+    (pullback.fst (arrowFamily i q).hom v ≫ pullback.fst (arrowTargetPullbackSource q) i ≫
+      pullback.snd (LeanFormalizations.Quasicategories.arrowEndpoint B 1) q)
+    s q (c ≫ LeanFormalizations.Quasicategories.arrowEndpoint B 1)
+  simpa only [a, Category.assoc] using
+    hMiddle.paste_horiz (IsPullback.of_hasPullback
+      (LeanFormalizations.Quasicategories.arrowEndpoint B 1) q).flip
 
 
 set_option backward.isDefEq.respectTransparency false in
