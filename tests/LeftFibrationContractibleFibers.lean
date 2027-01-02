@@ -129,6 +129,8 @@ run_cmd do
       `LeanFormalizations.Quasicategories.RightAnodyneCylinderEndpoint,
       `LeanFormalizations.Quasicategories.FirstOuterHornPrism] do
     checkNoModuleDependency deduction m
+  -- Its Kan step is the shared criterion for Kan fibrations.
+  checkDependency deduction ``rlp_monomorphisms_of_fibration_of_trivial_vertexFibers true
   -- Nor does it use the proof of Proposition 2.1.3.1.
   checkDependency deduction ``fibration_iff_isIso_leftFibrationTransport_map_homMk false
   checkDependency deduction ``fibration_iff_edgeTransport_homotopyInverse false

@@ -1,11 +1,8 @@
 /-
 The comparison through the point in `isIso_of_contractible` and the proof of
 `kanComplex_terminal` are adapted from `homotopyInverse_of_terminal_comparison` and the
-private `kanComplex_terminal` in LeanFormalizations/Quasicategories/BasedKanMappingLoops.lean.
-The prism lift that ends `hasLiftingProperty_boundary_of_fibration_of_trivial_vertexFibers`
-is adapted from the private `rlp_monomorphisms_of_fibration_of_fiberwiseHomotopy`,
-lines 229-265 of LeanFormalizations/Quasicategories/KanHomotopyInverse.lean.
-Both files are at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
+private `kanComplex_terminal` in LeanFormalizations/Quasicategories/BasedKanMappingLoops.lean
+at 8ee304188d38b22d3972836a7a7f75c9c4a04c41.
 Copyright (c) 2026 The lean-formalizations contributors.
 Used under Apache-2.0, see LICENSES/lean-formalizations-Apache-2.0.txt.
 -/
@@ -13,10 +10,8 @@ module
 
 public import HigherToposTheory.Chapter2.LeftFibrationTransport
 public import HigherToposTheory.Chapter2.SimplicialFactorizations
-import LeanFormalizations.CompleteSegalSpaces.OrdinalGroupoidHorns
-import LeanFormalizations.Quasicategories.StandardSimplexCylinderCollapse
-import all LeanFormalizations.Quasicategories.KanHomotopyInverse
-import all LeanFormalizations.Quasicategories.PullbackRelativeDeformation
+import LeanFormalizations.Quasicategories.KanHomotopyInverse
+import LeanFormalizations.Quasicategories.KanVertexFiberCriterion
 
 /-!
 # Lemma 2.1.3.4 from the Kan criterion
@@ -38,13 +33,15 @@ are contractible.
 3. A Kan fibration with contractible fibers is a trivial Kan fibration. The
    source leaves this step implicit. It is Lemma 2.1.3.4 for Kan fibrations, which
    are left fibrations by `kanFibrations_eq_left_inf_right`. So the deduction
-   reduces the one-sided case of Lemma 2.1.3.4 to the Kan case. We prove step 3 by
-   the contraction to the initial vertex from the source proof of Lemma 2.1.3.4,
-   with Kan lifts in place of its horn filling. Given a boundary square over a
-   simplex `g : Δ[n] ⟶ T`, contract `Δ[n]` to its initial vertex. A Kan lift moves
-   the boundary map into the fiber over that vertex. The fiber is contractible, so
-   the moved map extends over `Δ[n]` there. A second Kan lift carries the
-   extension back along the contraction.
+   reduces the one-sided case of Lemma 2.1.3.4 to the Kan case. Step 3 is the
+   shared `rlp_monomorphisms_of_fibration_of_trivial_vertexFibers`, which
+   contracts the base simplex to its initial vertex as in the source proof of
+   Lemma 2.1.3.4, with Kan lifts in place of its horn filling. Given a boundary
+   square over a simplex `g : Δ[n] ⟶ T`, the contraction of `Δ[n]` lifts to a
+   deformation of the pullback of `p` along `g`, which moves the boundary map
+   into the fiber over the initial vertex. The fiber is contractible, so the
+   moved map extends over `Δ[n]` there. A lift against the initial prism carries
+   the extension back along the contraction.
 
 Step 3 only lifts against anodyne extensions and uses the fiber over a single
 vertex. It does not use the one-sided vertex-fiber criterion
@@ -104,100 +101,16 @@ private theorem isIso_of_contractible {A B : KanHomotopyCategory.{u}} (f : A ⟶
 
 /-! ### Kan fibrations with contractible fibers -/
 
-/-- A Kan fibration whose strict vertex fibers are trivial Kan fibrations over the
-point lifts against every boundary inclusion. For a given square only the fiber
-over the initial vertex of the base simplex is used. The base simplex contracts to
-that vertex. A Kan lift moves the boundary map into the fiber, the trivial fiber
-extends it over the simplex, and a lift against the initial prism carries the
-extension back. -/
-private theorem hasLiftingProperty_boundary_of_fibration_of_trivial_vertexFibers
-    {X Y : SSet.{u}} (p : X ⟶ Y) [Fibration p]
-    (hv : ∀ v : (Δ[0] : SSet.{u}) ⟶ Y,
-      (monomorphisms SSet.{u}).rlp (terminal.from (pullback p v)))
-    (n : ℕ) : HasLiftingProperty (SSet.boundary.{u} n).ι p := by
-  have hp := (HomotopicalAlgebra.fibration_iff p).1 inferInstance
-  refine ⟨fun {a g} sq ↦ ?_⟩
-  let A : SSet.{u} := SSet.boundary.{u} n
-  let i : A ⟶ Δ[n] := (SSet.boundary.{u} n).ι
-  have : Mono i := inferInstanceAs (Mono (SSet.boundary.{u} n).ι)
-  have hsq : a ≫ p = i ≫ g := sq.w
-  let c : (Δ[n] : SSet.{u}) ⊗ Δ[1] ⟶ Δ[n] := standardSimplexCylinderCollapse.{u} n
-  let v : (Δ[0] : SSet.{u}) ⟶ Δ[n] := SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0)
-  have hc₀ : SSet.ι₀ ≫ c = SSet.stdSimplex.isTerminalObj₀.from _ ≫ v := by
-    rw [(standardSimplexCylinderCollapse_endpoints.{u} n).1, SSet.comp_const]
-  have hc₁ : SSet.ι₁ ≫ c = 𝟙 _ := (standardSimplexCylinderCollapse_endpoints.{u} n).2
-  -- Move the boundary map along the contraction, starting from its upper end.
-  let sq₁ : CommSq (fst A (Δ[0] : SSet.{u}) ≫ a) (A ◁ SSet.stdSimplex.δ (0 : Fin 2)) p
-      (i ▷ (Δ[1] : SSet.{u}) ≫ c ≫ g) := ⟨by
-    simp only [whiskerLeft_δ_target, Category.assoc, SSet.ι₁_comp_assoc, reassoc_of% hc₁, hsq]⟩
-  obtain ⟨fill₁⟩ := ((anodyneExtensions_terminalVertexStdSimplexOne.whiskerLeft A p hp).sq_hasLift
-    sq₁).exists_lift
-  let F : A ⊗ (Δ[1] : SSet.{u}) ⟶ X := fill₁.l
-  have hF : F ≫ p = i ▷ (Δ[1] : SSet.{u}) ≫ c ≫ g := fill₁.fac_right
-  have hF₁ : SSet.ι₁ ≫ F = a := by
-    have h : fst A (Δ[0] : SSet.{u}) ≫ SSet.ι₁ ≫ F = fst A (Δ[0] : SSet.{u}) ≫ a := by
-      rw [← Category.assoc, ← whiskerLeft_δ_target]
-      exact fill₁.fac_left
-    let e : A ⟶ A ⊗ (Δ[0] : SSet.{u}) := lift (𝟙 A) (SSet.stdSimplex.isTerminalObj₀.from A)
-    have he : e ≫ fst A (Δ[0] : SSet.{u}) = 𝟙 A := CartesianMonoidalCategory.lift_fst _ _
-    simpa only [← Category.assoc, he, Category.id_comp] using congrArg (e ≫ ·) h
-  -- Its lower end lies in the fiber over the initial vertex.
-  have hF₀ : (SSet.ι₀ ≫ F) ≫ p = SSet.stdSimplex.isTerminalObj₀.from A ≫ v ≫ g := by
-    rw [Category.assoc, hF, SSet.ι₀_comp_assoc, reassoc_of% hc₀, ← Category.assoc i,
-      SSet.stdSimplex.isTerminalObj₀.hom_ext (i ≫ _) (SSet.stdSimplex.isTerminalObj₀.from A)]
-  let φ : A ⟶ pullback p (v ≫ g) :=
-    pullback.lift (SSet.ι₀ ≫ F) (SSet.stdSimplex.isTerminalObj₀.from A) hF₀
-  -- The fiber is a trivial Kan fibration over the point, so `φ` extends over `Δ[n]`.
-  let sq₂ : CommSq φ i (terminal.from _) (terminal.from (Δ[n] : SSet.{u})) :=
-    ⟨terminal.hom_ext _ _⟩
-  obtain ⟨fill₂⟩ :=
-    ((hv (v ≫ g) i (monomorphisms.infer_property i)).sq_hasLift sq₂).exists_lift
-  let E : (Δ[n] : SSet.{u}) ⟶ X := fill₂.l ≫ pullback.fst p (v ≫ g)
-  have hE₁ : i ≫ E = SSet.ι₀ ≫ F := by
-    change i ≫ fill₂.l ≫ pullback.fst p (v ≫ g) = _
-    rw [← Category.assoc, fill₂.fac_left]
-    exact pullback.lift_fst _ _ _
-  have hE₂ : E ≫ p = SSet.ι₀ ≫ c ≫ g := by
-    change (fill₂.l ≫ pullback.fst p (v ≫ g)) ≫ p = _
-    rw [Category.assoc, pullback.condition, reassoc_of% hc₀, ← Category.assoc fill₂.l,
-      SSet.stdSimplex.isTerminalObj₀.hom_ext (fill₂.l ≫ _) (SSet.stdSimplex.isTerminalObj₀.from _)]
-  -- Carry the extension back along the contraction by a lift against the initial prism.
-  let j := SSet.stdSimplex.δ.{u} (1 : Fin 2)
-  let pp := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) i j
-  let lower := fst (Δ[n] : SSet.{u}) (Δ[0] : SSet.{u}) ≫ E
-  have compat : i ▷ (Δ[0] : SSet.{u}) ≫ lower = A ◁ j ≫ F := by
-    change i ▷ (Δ[0] : SSet.{u}) ≫ fst (Δ[n] : SSet.{u}) (Δ[0] : SSet.{u}) ≫ E =
-      A ◁ SSet.stdSimplex.δ (1 : Fin 2) ≫ F
-    rw [whiskerLeft_δ_source, ← Category.assoc (i ▷ _),
-      CartesianMonoidalCategory.whiskerRight_fst, Category.assoc, hE₁, Category.assoc]
-  let a' := pp.isPushout.desc lower F compat
-  let sq₃ : CommSq a' pp.ι p (c ≫ g) := ⟨by
-    apply pp.isPushout.hom_ext
-    · rw [← Category.assoc, pp.isPushout.inl_desc, ← Category.assoc pp.inl, pp.inl_ι]
-      change (fst (Δ[n] : SSet.{u}) (Δ[0] : SSet.{u}) ≫ E) ≫ p =
-        (Δ[n] : SSet.{u}) ◁ SSet.stdSimplex.δ (1 : Fin 2) ≫ c ≫ g
-      rw [whiskerLeft_δ_source, Category.assoc, hE₂, Category.assoc]
-    · rw [← Category.assoc, pp.isPushout.inr_desc, ← Category.assoc pp.inr, pp.inr_ι, hF]
-      rfl⟩
-  obtain ⟨fill₃⟩ := ((SSet.anodyneExtensions_pushoutObjObjι pp
-    LeanFormalizations.CompleteSegalSpaces.anodyneExtensions_initialVertexStdSimplexOne p
-    hp).sq_hasLift sq₃).exists_lift
-  refine CommSq.HasLift.mk' ⟨SSet.ι₁ ≫ fill₃.l, ?_, ?_⟩
-  · have hRight : pp.inr ≫ pp.ι = i ▷ (Δ[1] : SSet.{u}) := pp.inr_ι
-    have hDesc : pp.inr ≫ a' = F := pp.isPushout.inr_desc _ _ _
-    change i ≫ SSet.ι₁ ≫ fill₃.l = a
-    rw [← SSet.ι₁_comp_assoc, ← hRight, Category.assoc, fill₃.fac_left, hDesc, hF₁]
-  · rw [Category.assoc, fill₃.fac_right, reassoc_of% hc₁]
-
 /-- A Kan fibration whose strict fibers over all vertices are trivial Kan
-fibrations over the point is a trivial Kan fibration. -/
+fibrations over the point is a trivial Kan fibration. This is the shared
+`rlp_monomorphisms_of_fibration_of_trivial_vertexFibers` in the Book's form. -/
 private theorem trivialKanFibrations_of_fibration_of_trivial_vertexFibers
     {X Y : SSet.{u}} (p : X ⟶ Y) [Fibration p]
     (hv : ∀ v : (Δ[0] : SSet.{u}) ⟶ Y,
       (monomorphisms SSet.{u}).rlp (terminal.from (pullback p v))) :
-    trivialKanFibrations p :=
-  (trivialKanFibrations_iff p).2
-    (hasLiftingProperty_boundary_of_fibration_of_trivial_vertexFibers p hv)
+    trivialKanFibrations p := by
+  rw [trivialKanFibrations, ← SSet.rlp_monomorphisms]
+  exact rlp_monomorphisms_of_fibration_of_trivial_vertexFibers p hv
 
 /-! ### HTT Remark 2.1.3.5, first sentence -/
 
