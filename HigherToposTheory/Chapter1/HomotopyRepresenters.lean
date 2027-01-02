@@ -98,22 +98,15 @@ theorem colimit_representers_iso {x y : I} {F G : I ⥤ TopCat.{u}}
     (e' : Q ⋙ coyoneda.obj (op (Q.obj y)) ≅ G ⋙ components)
     (h : WeakZigzag F G) : Nonempty (Q.obj x ≅ Q.obj y) := by
   let a := e ≪≫ (components_iso_of_zigzag h).some ≪≫ e'.symm
-  -- Evaluation at x gives a map y → x and evaluation at y a map x → y.
-  let f := a.hom.app x (𝟙 (Q.obj x))
-  let g := a.inv.app y (𝟙 (Q.obj y))
-  have act {x' y' z' : I} (t : Q ⋙ coyoneda.obj (op (Q.obj x')) ⟶ Q ⋙ coyoneda.obj (op (Q.obj y')))
-      (k : Q.obj x' ⟶ Q.obj z') : t.app z' k = t.app x' (𝟙 _) ≫ k := by
-    obtain ⟨l, rfl⟩ := Q.map_surjective k
-    have ht := ConcreteCategory.congr_hom (t.naturality l) (𝟙 (Q.obj x'))
-    change t.app z' (𝟙 _ ≫ Q.map l) = t.app x' (𝟙 _) ≫ Q.map l at ht
-    simpa only [Category.id_comp] using ht
-  refine ⟨⟨g, f, ?_, ?_⟩⟩
-  · change a.inv.app y (𝟙 _) ≫ f = _
-    rw [← act a.inv f]
-    exact congrArg (fun k : (Q ⋙ coyoneda.obj (op (Q.obj x))).obj x ⟶ (Q ⋙ coyoneda.obj (op (Q.obj x))).obj x => k (𝟙 (Q.obj x))) (a.hom_inv_id_app x)
-  · change a.hom.app x (𝟙 _) ≫ g = _
-    rw [← act a.hom g]
-    exact congrArg (fun k : (Q ⋙ coyoneda.obj (op (Q.obj y))).obj y ⟶ (Q ⋙ coyoneda.obj (op (Q.obj y))).obj y => k (𝟙 (Q.obj y))) (a.inv_hom_id_app y)
+  let c (z : I) :
+      probes Q.op (op z) ≅ unopUnop I ⋙ (Q ⋙ coyoneda.obj (op (Q.obj z))) := by
+    change ((unopUnop I ⋙ Q) ⋙ (opOp H ⋙ yoneda.obj (op (Q.obj z)))) ≅
+      (unopUnop I ⋙ Q) ⋙ coyoneda.obj (op (Q.obj z))
+    exact Functor.isoWhiskerLeft (unopUnop I ⋙ Q)
+      ((Coyoneda.opIso (C := H)).app (op (Q.obj z)))
+  let b : probes Q.op (op x) ≅ probes Q.op (op y) :=
+    c x ≪≫ Functor.isoWhiskerLeft (unopUnop I) a ≪≫ (c y).symm
+  exact ⟨(isoOfProbeIso Q.op b).symm.unop⟩
 
 /- In a presentation of a topological category by its morphism spaces,
 naturality need only be checked on actual test arrows in I. The quotient
