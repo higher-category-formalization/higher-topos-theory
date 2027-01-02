@@ -99,17 +99,11 @@ theorem cylinderRetract (i : C(A, B)) (hi : HEP i) :
   exact (seam (axis A 0) i a).symm
 
 def mixI (s t u : I) : I :=
-  ⟨(1 - (s : ℝ)) * t + s * u, by
-    refine ⟨add_nonneg (mul_nonneg (sub_nonneg.mpr s.2.2) t.2.1) (mul_nonneg s.2.1 u.2.1), ?_⟩
-    calc
-      _ ≤ (1 - (s : ℝ)) * 1 + s * 1 :=
-        add_le_add (mul_le_mul_of_nonneg_left t.2.2 (sub_nonneg.mpr s.2.2))
-          (mul_le_mul_of_nonneg_left u.2.2 s.2.1)
-      _ = _ := by ring⟩
+  Set.Icc.convexComb t u s
 
-@[simp] theorem mixI_zero (t u : I) : mixI 0 t u = t := Subtype.ext (by simp [mixI])
-@[simp] theorem mixI_one (t u : I) : mixI 1 t u = u := Subtype.ext (by simp [mixI])
-@[simp] theorem mixI_same (s t : I) : mixI s t t = t := Subtype.ext (by dsimp [mixI]; ring)
+@[simp] theorem mixI_zero (t u : I) : mixI 0 t u = t := Set.Icc.convexComb_zero t u
+@[simp] theorem mixI_one (t u : I) : mixI 1 t u = u := Set.Icc.convexComb_one t u
+@[simp] theorem mixI_same (s t : I) : mixI s t t = t := Set.Icc.convexComb_eq t s
 
 section IntervalPushout
 
@@ -174,10 +168,10 @@ def slide : C(I × (I × B), I × B) where
     (R i e r (e (z.1 * e.symm z.2.1), z.2.2)).2)
   continuous_toFun := by
     apply Continuous.prodMk
-    · dsimp only [mixI]; apply Continuous.subtype_mk
-      have hv : Continuous (fun z : I × (I × B) => ((R i e r z.2).1 : ℝ)) :=
-        continuous_subtype_val.comp (((R i e r).continuous.comp continuous_snd).fst)
-      fun_prop
+    · have h : Continuous (fun z : I × (I × B) => (z.2.1, (R i e r z.2).1, z.1)) :=
+        (continuous_fst.comp continuous_snd).prodMk
+          ((((R i e r).continuous.comp continuous_snd).fst).prodMk continuous_fst)
+      exact (Set.Icc.continuous_convexComb_prod (a := 0) (b := 1)).comp h
     · apply Continuous.snd
       apply (R i e r).continuous.comp
       apply Continuous.prodMk
@@ -256,14 +250,10 @@ def round (e' : I ≃ₜ I) :
     (ContinuousMap.id _).HomotopyRel
       ((fromTo i H e' r ra e).comp (fromTo i H e r ra e'))
       (Set.range (left i (atT H (e 0)))) where
-  toFun z := retEnd i H e r ra (sdr i H e' r r0 ra (z.1, includeEnd i H (e 0) z.2))
-  continuous_toFun := (retEnd i H e r ra).continuous.comp
-    ((sdr i H e' r r0 ra).continuous.comp
-      (continuous_fst.prodMk ((includeEnd i H (e 0)).continuous.comp continuous_snd)))
-  map_zero_left z := by
-    rw [ContinuousMap.HomotopyWith.apply_zero]
-    exact DFunLike.congr_fun (ret_include i H e r r0 ra) z
-  map_one_left z := by rw [ContinuousMap.HomotopyWith.apply_one]; rfl
+  toHomotopy :=
+    ((ContinuousMap.Homotopy.refl (retEnd i H e r ra)).comp
+      ((sdr i H e' r r0 ra).toHomotopy.compContinuousMap (includeEnd i H (e 0)))).cast
+      (by simpa only [ContinuousMap.id_comp] using ret_include i H e r r0 ra) rfl
   prop' t _ := by
     rintro ⟨x, rfl⟩
     change retEnd i H e r ra (sdr i H e' r r0 ra (t, includeEnd i H (e 0) (left i _ x))) = _
@@ -326,10 +316,9 @@ theorem he_of_htpy {f f' : C(X, Y)} (h : f.Homotopic f') (hf : HE f) : HE f' := 
     (h.symm.comp (ContinuousMap.Homotopic.refl g)).trans hg'⟩
 
 theorem he_comp {f : C(X, Y)} {g : C(Y, Z)} (hf : HE f) (hg : HE g) : HE (g.comp f) := by
-  obtain ⟨l, hl, hl'⟩ := hf
-  obtain ⟨r, hr, hr'⟩ := hg
-  exact ⟨l.comp r, ((ContinuousMap.Homotopic.refl l).comp (hr.comp (.refl f))).trans hl,
-    ((ContinuousMap.Homotopic.refl g).comp (hl'.comp (.refl r))).trans hr'⟩
+  obtain ⟨e, rfl⟩ := (he_iff_nonempty_homotopyEquiv f).1 hf
+  obtain ⟨e', rfl⟩ := (he_iff_nonempty_homotopyEquiv g).1 hg
+  exact (he_iff_nonempty_homotopyEquiv _).2 ⟨e.trans e', rfl⟩
 
 theorem he_cancel {f : C(X, Y)} {g : C(Y, Z)} (hg : HE g) (hgf : HE (g.comp f)) : HE f := by
   obtain ⟨l, hl, hl'⟩ := hg
