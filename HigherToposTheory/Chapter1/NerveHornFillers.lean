@@ -56,16 +56,11 @@ theorem existsUnique_innerHornFiller_of_iso_nerve {C : Type u} [Category.{v} C]
     {n : ℕ} {i : Fin (n + 1)} (h₀ : 0 < i) (hₙ : i < Fin.last n)
     (f : (Λ[n, i] : SSet.{max u v}) ⟶ X) :
     ∃! g : Δ[n] ⟶ X, Λ[n, i].ι ≫ g = f := by
-  obtain ⟨g, hg, unique⟩ :=
-    strictSegal_existsUnique_innerHornFiller (Nerve.strictSegal C) h₀ hₙ (f ≫ e.hom)
-  refine ⟨g ≫ e.inv, ?_, ?_⟩
-  · simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using
-      congrArg (fun h ↦ h ≫ e.inv) hg
-  · intro g' hg'
-    have h : g' ≫ e.hom = g := unique _ (by
-      change Λ[n, i].ι ≫ (g' ≫ e.hom) = f ≫ e.hom
-      rw [← Category.assoc, hg'])
-    simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using
-      congrArg (fun h ↦ h ≫ e.inv) h
+  refine (e.homToEquiv.existsUnique_congr
+    (q := fun g => Λ[n, i].ι ≫ g = f ≫ e.hom) ?_).2
+      (strictSegal_existsUnique_innerHornFiller (Nerve.strictSegal C) h₀ hₙ (f ≫ e.hom))
+  intro g
+  change Λ[n, i].ι ≫ g = f ↔ Λ[n, i].ι ≫ (g ≫ e.hom) = f ≫ e.hom
+  rw [← Category.assoc, cancel_mono]
 
 end HigherToposTheory
