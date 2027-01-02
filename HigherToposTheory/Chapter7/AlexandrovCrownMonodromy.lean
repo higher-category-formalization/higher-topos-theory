@@ -112,10 +112,8 @@ theorem cover_principal {ι : Type*} (x : P) (s : ι → Set P)
 /-- Any continuous map from `P` to a `T₁` space identifies comparable points. -/
 theorem comparable_equal {T : Type*} [TopologicalSpace T] [T1Space T]
     {f : P → T} (hf : Continuous f) {x y : P} (h : x ≤ y) : f x = f y := by
-  by_contra hn
-  have U := (isClosed_singleton (X := T) (x := f y)).isOpen_compl.preimage hf
-  have hx : x ∈ f ⁻¹' ({f y}ᶜ : Set T) := hn
-  exact U h hx rfl
+  have hs : Specializes y x := specializes_iff_forall_open.mpr (fun U hU hx ↦ hU h hx)
+  exact (hs.map hf).eq.symm
 
 /-- Every continuous map from `P` to a `T₁` space is constant. -/
 theorem every_map_constant {T : Type*} [TopologicalSpace T] [T1Space T]
@@ -253,8 +251,8 @@ theorem norm_hom_eq {s t : Bool} (f : norm s ⟶ norm t) : s = t := by
   change (false ^^ C) = (B' ^^ false) at hbc
   change (s ^^ D) = (B' ^^ t) at hbd
   simp only [Bool.false_xor, Bool.xor_false] at hac had hbc
-  rw [had, ← hbc, hac] at hbd
-  cases s <;> cases t <;> cases A <;> simp_all
+  rw [had, ← hbc, hac, Bool.xor_comm A t] at hbd
+  exact Bool.xor_left_inj.mp hbd
 
 /-- Any natural transformation `F ⟶ G` preserves square monodromy parity. -/
 theorem parity_naturality {F G : P ⥤ B} (f : F ⟶ G) : parity (edges F) = parity (edges G) :=
@@ -306,12 +304,10 @@ theorem comparison_not_surjective {T : Type*} [TopologicalSpace T] [T1Space T]
     (comparison : Quot (@ContinuousMap.Homotopic P T _ _) → SSet.π₀ (nerve (P ⥤ B))) :
     ¬ Function.Surjective comparison := by
   intro H
-  have H' := components.surjective.comp H
-  obtain ⟨f, hf⟩ := H' false
-  obtain ⟨g, hg⟩ := H' true
-  have := (homotopy_classes_subsingleton (T := T)).elim f g
-  rw [this, hg] at hf
-  cases hf
+  let : Subsingleton (Quot (@ContinuousMap.Homotopic P T _ _)) :=
+    homotopy_classes_subsingleton
+  have hbool : Subsingleton Bool := (components.surjective.comp H).subsingleton
+  exact Bool.false_ne_true (hbool.elim false true)
 
 /-! ### Local-data (sheaf / torsor) interpretation on the topology of `P` -/
 
@@ -424,8 +420,11 @@ theorem principal_sheets_distinct (F : P ⥤ B) (x : P) :
   have nmove {y z : P} (f : y ⟶ z) : val ((norm false).map f) = false := by
     cases y <;> cases z <;> rfl
   have cancel (r q t : Bool) : ((r ^^ t) ^^ (q ^^ t)) = (r ^^ q) := by
-    cases r <;> cases q <;> cases t <;> rfl
+    rw [← Bool.xor_assoc, Bool.xor_right_comm r t q, Bool.xor_assoc, Bool.xor_self,
+      Bool.xor_false]
   have assoc' (r q t : Bool) : (r ^^ (q ^^ t)) = ((r ^^ q) ^^ t) := (Bool.xor_assoc ..).symm
+  have cancelSelf (r t : Bool) : ((r ^^ t) ^^ t) = r := by
+    rw [Bool.xor_assoc, Bool.xor_self, Bool.xor_false]
   exact {
     toFun := fun s ↦ {
       atPoint := fun z ↦ s.atPoint z ^^ g z
@@ -437,12 +436,8 @@ theorem principal_sheets_distinct (F : P ⥤ B) (x : P) :
       along := fun hy hz f ↦ by
         rw [s.along hy hz f, gmove hy hz f, nmove f, Bool.xor_false]
         exact assoc' .. }
-    left_inv := fun s ↦ Sections.ext (funext fun z ↦ by
-      change ((s.atPoint z ^^ g z) ^^ g z) = s.atPoint z
-      cases s.atPoint z <;> cases g z <;> rfl)
-    right_inv := fun s ↦ Sections.ext (funext fun z ↦ by
-      change ((s.atPoint z ^^ g z) ^^ g z) = s.atPoint z
-      cases s.atPoint z <;> cases g z <;> rfl) }
+    left_inv := fun s ↦ Sections.ext (funext fun z ↦ cancelSelf (s.atPoint z) (g z))
+    right_inv := fun s ↦ Sections.ext (funext fun z ↦ cancelSelf (s.atPoint z) (g z)) }
 
 /-- The principal-chart trivialization commutes with restriction along `W ⊆ V ⊆ Ici x`. -/
 theorem chart_natural {F : P ⥤ B} {x : P} {W V : Set P} (hv : V ⊆ Ici x) (hw : W ⊆ V)
