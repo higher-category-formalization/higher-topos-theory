@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter4.FatUndercategoryFibres
 public import HigherToposTheory.Chapter3.MarkedTriangleRestrictions
 public import HigherToposTheory.Chapter3.MarkedPushoutProducts
 public import HigherToposTheory.Chapter4.FatJoin
+import HigherToposTheory.Chapter3.MarkedMappingPushouts
 
 /-!
 # Cartesian transport along a cone
@@ -315,38 +316,7 @@ theorem isPullback_flatMapOverPrecomp {A B C P : MarkedSSetOver S} {f : A ⟶ B}
     {inl : B ⟶ P} {inr : C ⟶ P} (h : IsPushout f g inl inr) :
     IsPullback (flatMapOverPrecomp inl Y) (flatMapOverPrecomp inr Y)
       (flatMapOverPrecomp f Y) (flatMapOverPrecomp g Y) := by
-  have w : flatMapOverPrecomp inl Y ≫ flatMapOverPrecomp f Y =
-      flatMapOverPrecomp inr Y ≫ flatMapOverPrecomp g Y := by
-    rw [← flatMapOverPrecomp_comp, ← flatMapOverPrecomp_comp, h.w]
-  refine IsPullback.of_isLimit' ⟨w⟩ (PullbackCone.isLimitAux' _ fun s ↦ ?_)
-  let α := flatMapOverEquiv s.pt B Y s.fst
-  let β := flatMapOverEquiv s.pt C Y s.snd
-  have hαβ : flat.obj s.pt ◁ f.left ≫ α.1 = flat.obj s.pt ◁ g.left ≫ β.1 := by
-    rw [← flatMapOverEquiv_comp_precomp, ← flatMapOverEquiv_comp_precomp, s.condition]
-  have hpo : IsPushout (flat.obj s.pt ◁ f.left) (flat.obj s.pt ◁ g.left)
-      (flat.obj s.pt ◁ inl.left) (flat.obj s.pt ◁ inr.left) :=
-    (h.map (Over.forget _)).map (tensorLeft (flat.obj s.pt))
-  have hφ : hpo.desc α.1 β.1 hαβ ≫ Y.hom = snd _ _ ≫ P.hom := by
-    apply hpo.hom_ext
-    · rw [hpo.inl_desc_assoc, α.2, whiskerLeft_snd_assoc, Over.w inl]
-    · rw [hpo.inr_desc_assoc, β.2, whiskerLeft_snd_assoc, Over.w inr]
-  refine ⟨(flatMapOverEquiv s.pt P Y).symm ⟨_, hφ⟩, ?_, ?_, ?_⟩
-  · apply flatMapOver_hom_ext
-    change (flatMapOverEquiv s.pt B Y (_ ≫ flatMapOverPrecomp inl Y)).1 = _
-    rw [flatMapOverEquiv_comp_precomp, Equiv.apply_symm_apply]
-    exact hpo.inl_desc _ _ _
-  · apply flatMapOver_hom_ext
-    change (flatMapOverEquiv s.pt C Y (_ ≫ flatMapOverPrecomp inr Y)).1 = _
-    rw [flatMapOverEquiv_comp_precomp, Equiv.apply_symm_apply]
-    exact hpo.inr_desc _ _ _
-  · intro m hm₁ hm₂
-    apply flatMapOver_hom_ext
-    rw [Equiv.apply_symm_apply]
-    apply hpo.hom_ext
-    · rw [hpo.inl_desc, ← flatMapOverEquiv_comp_precomp]
-      exact congrArg (fun t ↦ (flatMapOverEquiv s.pt B Y t).1) hm₁
-    · rw [hpo.inr_desc, ← flatMapOverEquiv_comp_precomp]
-      exact congrArg (fun t ↦ (flatMapOverEquiv s.pt C Y t).1) hm₂
+  exact MarkedSSet.isPullback_flatMapOverPrecomp_of_isPushout h Y
 
 end MapOver
 
