@@ -851,42 +851,8 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem presheavesValueLift_evalAtVertex {B : SSet.{u + 1}} (x : B _⦋0⦌) :
     presheavesValueLift B ≫ evalAtVertex (printedYonedaEvaluationVertex x) spaces.{u + 1} =
       (SSet.uliftFunctor.{u + 2, u + 1}).map
-        (evalAtVertex (opObjEquiv.symm x) spaces.{u}) ≫ spacesValueUniverseLift.{u} := by
-  let U := SSet.uliftFunctor.{u + 2, u + 1}
-  unfold presheavesValueLift
-  rw [Category.assoc]
-  have hnat : (ihom (U.obj B.op)).map spacesValueUniverseLift.{u} ≫
-      evalAtVertex (printedYonedaEvaluationVertex x) spaces.{u + 1} =
-      evalAtVertex (printedYonedaEvaluationVertex x) (U.obj spaces.{u}) ≫
-        spacesValueUniverseLift.{u} := by
-    rw [comp_evalAtVertex, uncurry_eq, ihom.ev_naturality, ← Category.assoc]
-    rfl
-  rw [hnat, ← Category.assoc]
-  congr 1
-  rw [comp_evalAtVertex, simplicialULiftExpComparison, uncurry_curry]
-  have hLift : CartesianMonoidalCategory.lift (SSet.const (printedYonedaEvaluationVertex x))
-      (𝟙 (U.obj ((ihom B.op).obj spaces.{u}))) ≫
-      Functor.LaxMonoidal.μ U B.op ((ihom B.op).obj spaces.{u}) =
-      U.map (CartesianMonoidalCategory.lift (SSet.const (opObjEquiv.symm x))
-        (𝟙 ((ihom B.op).obj spaces.{u}))) := by
-    symm
-    rw [← IsIso.comp_inv_eq]
-    apply CartesianMonoidalCategory.hom_ext
-    · have hfst : inv (Functor.LaxMonoidal.μ U B.op ((ihom B.op).obj spaces.{u})) ≫
-          CartesianMonoidalCategory.fst _ _ = U.map (CartesianMonoidalCategory.fst _ _) := by
-        rw [IsIso.inv_comp_eq, Functor.Monoidal.μ_fst]
-      rw [Category.assoc, hfst, ← U.map_comp, CartesianMonoidalCategory.lift_fst,
-        CartesianMonoidalCategory.lift_fst]
-      apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro t; rfl
-    · have hsnd : inv (Functor.LaxMonoidal.μ U B.op ((ihom B.op).obj spaces.{u})) ≫
-          CartesianMonoidalCategory.snd _ _ = U.map (CartesianMonoidalCategory.snd _ _) := by
-        rw [IsIso.inv_comp_eq, Functor.Monoidal.μ_snd]
-      rw [Category.assoc, hsnd, ← U.map_comp, CartesianMonoidalCategory.lift_snd,
-        U.map_id, CartesianMonoidalCategory.lift_snd]
-  rw [← Category.assoc, hLift, ← U.map_comp]
-  exact congrArg U.map
-    ((comp_evalAtVertex (opObjEquiv.symm x) (𝟙 ((ihom B.op).obj spaces.{u}))).symm.trans
-      (Category.id_comp _))
+        (evalAtVertex (opObjEquiv.symm x) spaces.{u}) ≫ spacesValueUniverseLift.{u} :=
+  HigherToposTheory.presheavesValueLift_comp_evalAtVertex B (printedYonedaEvaluationVertex x)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Evaluating `locallySmallYonedaEmbedding X hLocal` at a `κ`-compact object `x₀` preserves all

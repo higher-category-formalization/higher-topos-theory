@@ -97,25 +97,8 @@ private theorem presheavesValueLift_evalAtVertex (D : SSet.{u + 1})
     (a : ((SSet.uliftFunctor.{u + 2, u + 1}).obj D.op) _⦋0⦌) :
     presheavesValueLift D ≫ evalAtVertex a spaces.{u + 1} =
       (SSet.uliftFunctor.{u + 2, u + 1}).map (evalAtVertex a.down spaces.{u}) ≫
-        spacesValueUniverseLift.{u} := by
-  let U := SSet.uliftFunctor.{u + 2, u + 1}
-  have h₁ : (ihom (U.obj D.op)).map spacesValueUniverseLift.{u} ≫ evalAtVertex a spaces.{u + 1} =
-      evalAtVertex a (U.obj spaces.{u}) ≫ spacesValueUniverseLift.{u} := by
-    rw [← Category.id_comp ((ihom (U.obj D.op)).map spacesValueUniverseLift.{u}),
-      comp_evalAtVertex, uncurry_natural_right, ← Category.assoc, ← comp_evalAtVertex,
-      Category.id_comp]
-  have h₂ : simplicialULiftExpComparison.{u + 1, u + 2} D.op spaces.{u} ≫
-      evalAtVertex a (U.obj spaces.{u}) = U.map (evalAtVertex a.down spaces.{u}) := by
-    rw [comp_evalAtVertex, ← Category.id_comp (evalAtVertex a.down spaces.{u}), comp_evalAtVertex,
-      uncurry_id_eq_ev, simplicialULiftExpComparison, uncurry_curry, Functor.map_comp,
-      ← Category.assoc]
-    congr 1
-    have h : lift (SSet.const a) (𝟙 (U.obj ((ihom D.op).obj spaces.{u}))) =
-        U.map (lift (SSet.const a.down) (𝟙 ((ihom D.op).obj spaces.{u}))) ≫
-          Functor.OplaxMonoidal.δ U D.op ((ihom D.op).obj spaces.{u}) := by
-      apply CartesianMonoidalCategory.hom_ext <;> rfl
-    rw [h, Category.assoc, Functor.Monoidal.δ_μ, Category.comp_id]
-  rw [presheavesValueLift, Category.assoc, h₁, ← Category.assoc, h₂]
+        spacesValueUniverseLift.{u} :=
+  HigherToposTheory.presheavesValueLift_comp_evalAtVertex D a
 
 /-- Every object of `LTop` corepresents a functor `LTop ⟶ Ŝ`. -/
 theorem exists_isCorepresentedBy (x : (LTop.{u} : SSet.{u + 2}) _⦋0⦌) :
