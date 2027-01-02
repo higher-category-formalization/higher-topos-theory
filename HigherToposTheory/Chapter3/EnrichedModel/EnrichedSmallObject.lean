@@ -258,15 +258,8 @@ variable (T : EnrichedTensors V D) (R : EnrichedCotensors V D)
 omit [EnrichedOrdinaryCategory V D] in
 theorem exists_generatorCardinal :
     ∃ (κ : Cardinal.{w}) (_ : Fact κ.IsRegular), ∀ j, IsCardinalPresentable (A j) κ := by
-  choose κ hκ hA using fun j ↦
-    Functor.IsAccessible.exists_cardinal.{w} (F := coyoneda.obj (Opposite.op (A j)))
-  obtain ⟨μ, hμ, h⟩ := HasCardinalLT.exists_regular_cardinal_forall (fun j ↦ (κ j).ord.ToType)
-  let : Fact μ.IsRegular := ⟨hμ⟩
-  refine ⟨μ, inferInstance, fun j ↦ ?_⟩
-  let := hκ j
-  have hj := h j
-  rw [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_toType, Cardinal.card_ord] at hj
-  exact isCardinalPresentable_monotone D hj.le _ (hA j)
+  obtain ⟨κ, hκ, hA⟩ := (ObjectProperty.ofObj A).le_isCardinalPresentable.{w}
+  exact ⟨κ, hκ, fun j ↦ hA _ (ObjectProperty.ofObj_apply A j)⟩
 
 /-- The weighted small object argument for a sized family of generators.
 Its left class is the ordinary left orthogonal of the original generators'
