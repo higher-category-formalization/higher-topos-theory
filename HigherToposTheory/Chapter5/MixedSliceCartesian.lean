@@ -297,18 +297,9 @@ private theorem projection_zero_of_point {S : SSet.{u}} (b : S ⟶ I) (s : P ⟶
 private theorem isPullback_postcomp_mono {A B C D Z : SSet.{u}}
     {a : A ⟶ B} {b : A ⟶ C} {f : B ⟶ D} {g : C ⟶ D} (h : IsPullback a b f g)
     (m : D ⟶ Z) [Mono m] : IsPullback a b (f ≫ m) (g ≫ m) := by
-  have w : a ≫ f ≫ m = b ≫ g ≫ m := by rw [← Category.assoc, h.w, Category.assoc]
-  let lift (s : PullbackCone (f ≫ m) (g ≫ m)) : s.pt ⟶ A :=
-    h.lift s.fst s.snd ((cancel_mono m).1 (by simpa only [Category.assoc] using s.condition))
-  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk w lift ?_ ?_ ?_)
-  · intro s
-    exact h.lift_fst _ _ _
-  · intro s
-    exact h.lift_snd _ _ _
-  · intro s l h₁ h₂
-    apply h.hom_ext
-    · exact h₁.trans (h.lift_fst _ _ _).symm
-    · exact h₂.trans (h.lift_snd _ _ _).symm
+  have hm : IsPullback g (𝟙 C) m (g ≫ m) :=
+    IsPullback.of_vert_isIso_mono ⟨(Category.id_comp _).symm⟩
+  simpa only [Category.comp_id] using h.paste_vert hm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The final-object criterion in the printed proof of HTT Lemma 5.2.4.1.
