@@ -824,22 +824,9 @@ private theorem edge_mem_fullSubcategory {A : SSet.{u + 1}}
     (hx : x ∈ (fullSubcategory A Q).obj (op ⦋0⦌))
     (hy : y ∈ (fullSubcategory A Q).obj (op ⦋0⦌)) :
     e.edge ∈ (fullSubcategory A Q).obj (op ⦋1⦌) := by
-  rw [mem_fullSubcategory_obj]
-  intro v
-  have hvCases : v = SimplexCategory.δ (n := 0) 1 ∨ v = SimplexCategory.δ (n := 0) 0 := by
-    have hv0 : v.toOrderHom 0 = 0 ∨ v.toOrderHom 0 = 1 := by
-      generalize v.toOrderHom 0 = i
-      fin_cases i
-      · exact .inl rfl
-      · exact .inr rfl
-    rcases hv0 with h0 | h1
-    · left; ext i; fin_cases i; exact congrArg Fin.val h0
-    · right; ext i; fin_cases i; exact congrArg Fin.val h1
-  rcases hvCases with rfl | rfl
-  · rw [show A.map (SimplexCategory.δ (n := 0) 1).op e.edge = x from e.src_eq]
-    exact (mem_fullSubcategory_obj_zero _ _).1 hx
-  · rw [show A.map (SimplexCategory.δ (n := 0) 0).op e.edge = y from e.tgt_eq]
-    exact (mem_fullSubcategory_obj_zero _ _).1 hy
+  exact (mem_fullSubcategory_obj_one Q e.edge).2
+    ⟨e.src_eq.symm ▸ (mem_fullSubcategory_obj_zero Q x).1 hx,
+      e.tgt_eq.symm ▸ (mem_fullSubcategory_obj_zero Q y).1 hy⟩
 
 /-- Lift an edge whose endpoints lie in a full subcategory to an edge of the full subcategory. -/
 private def liftEdgeToFullSubcategory {A : SSet.{u + 1}}

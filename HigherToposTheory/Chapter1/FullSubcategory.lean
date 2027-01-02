@@ -65,6 +65,33 @@ theorem mem_fullSubcategory_obj_zero {C : SSet.{u}} (P : ObjectProperty C.Homoto
       SimplexCategory.Hom.ext_zero_left _ _ (Subsingleton.elim (α := Fin 1) _ _)
     simpa [hv] using hx
 
+/-- A 1-simplex belongs to a full subcategory precisely when both of its endpoints
+satisfy the object predicate. -/
+theorem mem_fullSubcategory_obj_one {C : SSet.{u}} (P : ObjectProperty C.HomotopyCategory)
+    (e : C _⦋1⦌) :
+    e ∈ (fullSubcategory C P).obj (op ⦋1⦌) ↔
+      P (SSet.HomotopyCategory.mk (C.map (SimplexCategory.δ (1 : Fin 2)).op e)) ∧
+      P (SSet.HomotopyCategory.mk (C.map (SimplexCategory.δ (0 : Fin 2)).op e)) := by
+  rw [mem_fullSubcategory_obj]
+  constructor
+  · intro h
+    exact ⟨h (SimplexCategory.δ 1), h (SimplexCategory.δ 0)⟩
+  · rintro ⟨h₀, h₁⟩ v
+    obtain ⟨i, hi⟩ : ∃ i : Fin 2, v = SimplexCategory.const ⦋0⦌ ⦋1⦌ i :=
+      SimplexCategory.exists_eq_const_of_zero v
+    have hcases : i = 0 ∨ i = 1 := by omega
+    rcases hcases with h | h
+    · have hv : v = SimplexCategory.δ (1 : Fin 2) :=
+        hi.trans ((congrArg (SimplexCategory.const ⦋0⦌ ⦋1⦌) h).trans
+          SimplexCategory.δ_one_eq_const.symm)
+      exact Eq.mpr (congrArg
+        (fun w : ⦋0⦌ ⟶ ⦋1⦌ ↦ P (SSet.HomotopyCategory.mk (C.map w.op e))) hv) h₀
+    · have hv : v = SimplexCategory.δ (0 : Fin 2) :=
+        hi.trans ((congrArg (SimplexCategory.const ⦋0⦌ ⦋1⦌) h).trans
+          SimplexCategory.δ_zero_eq_const.symm)
+      exact Eq.mpr (congrArg
+        (fun w : ⦋0⦌ ⟶ ⦋1⦌ ↦ P (SSet.HomotopyCategory.mk (C.map w.op e))) hv) h₁
+
 /-- A map lands in a full subcomplex if its vertex map lands in that subcomplex. -/
 theorem range_le_fullSubcategory_of_vertices {K C : SSet.{u}}
     (P : ObjectProperty C.HomotopyCategory) (f : K ⟶ C)

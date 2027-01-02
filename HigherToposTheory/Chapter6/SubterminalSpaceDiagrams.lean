@@ -371,21 +371,10 @@ theorem nonempty_edge_fullSubcategory {C : SSet.{u}} {P : ObjectProperty C.Homot
     {x y : (fullSubcategory C P : SSet.{u}) _⦋0⦌} (h : Nonempty (SSet.Edge x.val y.val)) :
     Nonempty (SSet.Edge x y) := by
   obtain ⟨e⟩ := h
-  have he : e.edge ∈ (fullSubcategory C P).obj (op ⦋1⦌) := by
-    intro v
-    obtain ⟨i, rfl⟩ : ∃ i : Fin 2, v = SimplexCategory.const ⦋0⦌ ⦋1⦌ i :=
-      ⟨v.toOrderHom 0, SimplexCategory.eq_const_of_zero v⟩
-    fin_cases i
-    · have h₀ : SimplexCategory.const ⦋0⦌ ⦋1⦌ 0 = SimplexCategory.δ (1 : Fin 2) := by
-        ext i; fin_cases i; rfl
-      change P (HomotopyCategory.mk (C.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op e.edge))
-      rw [h₀]
-      exact e.src_eq.symm ▸ (mem_fullSubcategory_obj_zero P x.val).1 x.property
-    · have h₁ : SimplexCategory.const ⦋0⦌ ⦋1⦌ 1 = SimplexCategory.δ (0 : Fin 2) := by
-        ext i; fin_cases i; rfl
-      change P (HomotopyCategory.mk (C.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op e.edge))
-      rw [h₁]
-      exact e.tgt_eq.symm ▸ (mem_fullSubcategory_obj_zero P y.val).1 y.property
+  have he : e.edge ∈ (fullSubcategory C P).obj (op ⦋1⦌) :=
+    (mem_fullSubcategory_obj_one P e.edge).2
+      ⟨e.src_eq.symm ▸ (mem_fullSubcategory_obj_zero P x.val).1 x.property,
+        e.tgt_eq.symm ▸ (mem_fullSubcategory_obj_zero P y.val).1 y.property⟩
   exact ⟨SSet.Edge.mk ⟨e.edge, he⟩ (Subtype.ext e.src_eq) (Subtype.ext e.tgt_eq)⟩
 
 /-- **Maps out of the target of an effective epimorphism into a subterminal object.** Let
