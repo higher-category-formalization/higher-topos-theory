@@ -310,8 +310,8 @@ private theorem isIso_reverseEdgeTransport_of_trivialKanFibrations {E₁ E₂ S 
     (f : (Δ[1] : SSet.{u}) ⟶ S) :
     IsIso (KanHomotopyCategory.reverseEdgeTransport p₁ hp₁ f) ↔
       IsIso (KanHomotopyCategory.reverseEdgeTransport p₂ hp₂ f) := by
-  rw [← KanHomotopyCategory.isIso_localizedEdgeVertexInclusion_terminal_iff,
-    ← KanHomotopyCategory.isIso_localizedEdgeVertexInclusion_terminal_iff]
+  simp only [LocalEquivalences.isIso_reverseEdgeTransport_iff_geometric,
+    simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map]
   let m : pullback p₁ f ⟶ pullback p₂ f :=
     pullback.lift (pullback.fst p₁ f ≫ t) (pullback.snd p₁ f)
       (by rw [Category.assoc, htp, pullback.condition])
@@ -341,19 +341,6 @@ private theorem isIso_reverseEdgeTransport_of_trivialKanFibrations {E₁ E₂ S 
     isIso_toKanHomotopyCategory_map_of_trivialKanFibrations hm
   have hisoM₀ : IsIso (toKanHomotopyCategory.map m₀) :=
     isIso_toKanHomotopyCategory_map_of_trivialKanFibrations hm₀
-  have hloc (E : SSet.{u}) (p : E ⟶ S) (hp : rightFibrations p) :
-      IsIso (KanHomotopyCategory.localizedEdgeVertexInclusion p hp f 0) ↔
-        IsIso (toKanHomotopyCategory.map (edgeVertexFiberInclusion p f 0)) := by
-    rw [KanHomotopyCategory.localizedEdgeVertexInclusion_eq_map]
-    let A := KanHomotopyCategory.rightVertexFiber p hp (stdSimplex.δ (0 : Fin 2) ≫ f)
-    let : A.obj.KanComplex := A.isKan
-    have hunit : IsIso (KanHomotopyCategory.classOf (X := A)
-        (Y := replacementClassObj (pullback p (stdSimplex.δ (0 : Fin 2) ≫ f)))
-        (kanReplacementUnit.app (pullback p (stdSimplex.δ (0 : Fin 2) ≫ f)))) :=
-      (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse _).2
-        (hasSimplicialHomotopyInverse_kanReplacementUnit A.obj)
-    exact @isIso_comp_left_iff _ _ _ _ _ _ _ hunit
-  rw [hloc E₁ p₁ hp₁, hloc E₂ p₂ hp₂]
   rw [← isIso_comp_left_iff (toKanHomotopyCategory.map m₀), hmap, isIso_comp_right_iff]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -362,21 +349,8 @@ private theorem isIso_reverseEdgeTransport_pullback {E X Y : SSet.{u}}
     IsIso (KanHomotopyCategory.reverseEdgeTransport (pullback.snd p L)
         (rightFibrations.pullback_snd p L hp) f) ↔
       IsIso (KanHomotopyCategory.reverseEdgeTransport p hp (f ≫ L)) := by
-  rw [← KanHomotopyCategory.isIso_localizedEdgeVertexInclusion_terminal_iff,
-    ← KanHomotopyCategory.isIso_localizedEdgeVertexInclusion_terminal_iff]
-  have hloc {A B : SSet.{u}} (q : A ⟶ B) (hq : rightFibrations q) (g : (Δ[1] : SSet.{u}) ⟶ B) :
-      IsIso (KanHomotopyCategory.localizedEdgeVertexInclusion q hq g 0) ↔
-        IsIso (toKanHomotopyCategory.map (edgeVertexFiberInclusion q g 0)) := by
-    rw [KanHomotopyCategory.localizedEdgeVertexInclusion_eq_map]
-    let V := KanHomotopyCategory.rightVertexFiber q hq (stdSimplex.δ (0 : Fin 2) ≫ g)
-    let : V.obj.KanComplex := V.isKan
-    have hunit : IsIso (KanHomotopyCategory.classOf (X := V)
-        (Y := replacementClassObj (pullback q (stdSimplex.δ (0 : Fin 2) ≫ g)))
-        (kanReplacementUnit.app (pullback q (stdSimplex.δ (0 : Fin 2) ≫ g)))) :=
-      (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse _).2
-        (hasSimplicialHomotopyInverse_kanReplacementUnit V.obj)
-    exact @isIso_comp_left_iff _ _ _ _ _ _ _ hunit
-  rw [hloc, hloc]
+  simp only [LocalEquivalences.isIso_reverseEdgeTransport_iff_geometric,
+    simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map]
   let pb1 := (IsPullback.of_hasPullback (pullback.snd p L) f).paste_horiz
     (IsPullback.of_hasPullback p L)
   let pb0 : IsPullback
