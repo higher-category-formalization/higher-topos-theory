@@ -22,6 +22,7 @@ import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
 import HigherToposTheory.Chapter5.StronglySaturatedUndercategories
 import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherToposTheory.Chapter6.LeftExactLocalizations
+import HigherToposTheory.Chapter6.MapsToDiscreteObjects
 import HigherToposTheory.Chapter6.MonomorphismCriteria
 import HigherToposTheory.Chapter6.SelfProductSquares
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
@@ -1175,26 +1176,7 @@ variable {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
 private theorem exists_edge_coneVertex (K : SSet.{v}) (k : K _⦋0⦌) :
     Nonempty (Edge (X := simplicialRightCone K) ((simplicialRightConeDiagram.app K).app (op ⦋0⦌) k)
       (simplicialRightConeVertex K)) := by
-  let m := LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-    ((SSet.const k : (Δ[0] : SSet.{v}) ⟶ K) ×ₘ 𝟙 (Δ[0] : SSet.{v}))
-  let f : (Δ[1] : SSet.{v}) ⟶ simplicialRightCone K :=
-    (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{v} 0 0).inv ≫ m
-  have h₁ : stdSimplex.δ (1 : Fin 2) ≫ f = SSet.const k ≫ simplicialRightConeDiagram.app K := by
-    dsimp only [f]
-    rw [← LeanFormalizations.Quasicategories.simplicialJoinStdIso_zero_zero_inl, Category.assoc,
-      Iso.hom_inv_id_assoc]
-    exact LeanFormalizations.Quasicategories.simplicialJoinInl_naturality _ _
-  have h₀ : stdSimplex.δ (0 : Fin 2) ≫ f = simplicialJoinInr K Δ[0] := by
-    dsimp only [f]
-    rw [← LeanFormalizations.Quasicategories.simplicialJoinStdIso_zero_zero_inr, Category.assoc,
-      Iso.hom_inv_id_assoc]
-    exact (LeanFormalizations.Quasicategories.simplicialJoinInr_naturality _ _).trans
-      (Category.id_comp _)
-  refine ⟨Edge.mk (SSet.yonedaEquiv f) ?_ ?_⟩
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, h₁, SSet.const_comp, SSet.yonedaEquiv_const]
-    rfl
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, h₀]
-    rfl
+  exact ⟨HigherToposTheory.rightConeEdge k⟩
 
 include hX in
 /-- A colimit of objects trivial on `U` over a small weakly contractible simplicial set, in
