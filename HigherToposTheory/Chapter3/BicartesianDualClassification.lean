@@ -17,6 +17,7 @@ import HigherToposTheory.Chapter5.AssociatedFunctorClassification
 import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
 import HigherToposTheory.Chapter5.IntervalCorrespondenceOpposite
 import HigherToposTheory.Chapter5.RightAdjointUniqueness
+import HigherToposTheory.Chapter5.LocallySmallYoneda
 import HigherToposTheory.Chapter6.RightFibrationLocalizations
 import all HigherToposTheory.Chapter5.PresentableSubcategories
 import all HigherToposTheory.Chapter6.UniversalCartesianTransport
@@ -282,51 +283,10 @@ private theorem areHomotopic_ulift_iff {A B : SSet.{u}} [B.Quasicategory] {f g :
       AreHomotopic f g := by
   let L := SSet.uliftFunctor.{u + 1, u}
   let : (L.obj B).Quasicategory := (quasicategory_ulift_iff B).2 inferInstance
-  let ff := LeanFormalizations.Quasicategories.fullyFaithfulSSetULift.{u, u + 1}
   let cIso := uliftCoherentIso.{u}
   let μ := Functor.LaxMonoidal.μ L A coherentIso.{u}
   constructor
-  · intro h
-    obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq
-      ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h)
-    let H₀ : A ⊗ coherentIso.{u} ⟶ B :=
-      ff.preimage ((inv μ) ≫ (𝟙 (L.obj A) ⊗ₘ cIso.hom) ≫ H)
-    have hAt (v₀ : coherentIso.{u} _⦋0⦌) (v₁ : coherentIso.{u + 1} _⦋0⦌)
-        (hv : cIso.hom.app (op ⦋0⦌) (ULift.up v₀) = v₁) (k : A ⟶ B)
-        (hk : lift (𝟙 (L.obj A)) (SSet.const v₁) ≫ H = L.map k) :
-        lift (𝟙 A) (SSet.const v₀) ≫ H₀ = k := by
-      apply ff.map_injective
-      rw [Functor.map_comp, ff.map_preimage]
-      have hPre : L.map (lift (𝟙 A) (SSet.const v₀)) ≫ inv μ ≫ (𝟙 (L.obj A) ⊗ₘ cIso.hom) =
-          lift (𝟙 (L.obj A)) (SSet.const v₁) := by
-        apply CartesianMonoidalCategory.hom_ext
-        · have hinv : inv μ ≫ fst (L.obj A) (L.obj coherentIso.{u}) =
-              L.map (fst A coherentIso.{u}) := by
-            rw [IsIso.inv_comp_eq]; exact (Functor.Monoidal.μ_fst L A coherentIso.{u}).symm
-          rw [Category.assoc, Category.assoc, tensorHom_fst, Category.comp_id, hinv,
-            ← Functor.map_comp, lift_fst, L.map_id, lift_fst]
-        · have hinv : inv μ ≫ snd (L.obj A) (L.obj coherentIso.{u}) =
-              L.map (snd A coherentIso.{u}) := by
-            rw [IsIso.inv_comp_eq]; exact (Functor.Monoidal.μ_snd L A coherentIso.{u}).symm
-          rw [Category.assoc, Category.assoc, tensorHom_snd, ← Category.assoc (inv μ), hinv,
-            ← Category.assoc, ← Functor.map_comp, lift_snd, lift_snd]
-          apply SSet.hom_ext
-          intro d
-          apply ConcreteCategory.hom_ext
-          intro a
-          change cIso.hom.app d (ULift.up ((SSet.const v₀).app d a.down)) = (SSet.const v₁).app d a
-          have hNat := ConcreteCategory.congr_hom
-            (cIso.hom.naturality (SimplexCategory.const d.unop ⦋0⦌ 0).op)
-            (ULift.up.{u + 1} v₀ : (L.obj coherentIso.{u}) _⦋0⦌)
-          exact hNat.trans (congrArg (coherentIso.{u + 1}.map _) hv)
-      calc L.map (lift (𝟙 A) (SSet.const v₀)) ≫ inv μ ≫ (𝟙 (L.obj A) ⊗ₘ cIso.hom) ≫ H
-          = (L.map (lift (𝟙 A) (SSet.const v₀)) ≫ inv μ ≫ (𝟙 (L.obj A) ⊗ₘ cIso.hom)) ≫ H := by
-            simp only [Category.assoc]
-        _ = L.map k := by rw [hPre, hk]
-    exact (areHomotopic_iff_functionSpaceIsoClass_eq f g).2
-      (LeanFormalizations.Quasicategories.functionSpaceIsoClass_eq_of_coherentCylinder H₀
-        (hAt coherentIso.x₀ coherentIso.x₀ (by apply ComposableArrows.ext₀; rfl) f h₀)
-        (hAt coherentIso.x₁ coherentIso.x₁ (by apply ComposableArrows.ext₀; rfl) g h₁))
+  · exact HigherToposTheory.areHomotopic_of_uliftFunctor_map
   · intro h
     obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq
       ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h)
@@ -382,14 +342,7 @@ private theorem categoricalEquivalences_ulift_iff {A B : SSet.{u}}
       rw [L.map_comp, L.map_id, hg]
       exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hB'
   · intro hf
-    obtain ⟨g, hA, hB⟩ := (SSet.categoricalEquivalences_iff_exists_inverse f).1 hf
-    refine (SSet.categoricalEquivalences_iff_exists_inverse (L.map f)).2 ⟨L.map g, ?_, ?_⟩
-    · rw [← L.map_comp, ← L.map_id]
-      exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
-        (areHomotopic_ulift_iff.2 ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hA))
-    · rw [← L.map_comp, ← L.map_id]
-      exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
-        (areHomotopic_ulift_iff.2 ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hB))
+    exact HigherToposTheory.categoricalEquivalences_uliftFunctor_map hf
 
 private theorem categoricalEquivalences_iff_of_homotopy_square {A B C D : SSet.{u}}
     [A.Quasicategory] [B.Quasicategory] [C.Quasicategory] [D.Quasicategory]
