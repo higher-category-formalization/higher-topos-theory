@@ -147,18 +147,14 @@ where
 theorem leftUnitor_inv_tensorHom_tensorμ (A B : V) :
     ((λ_ A).inv ⊗ₘ (λ_ B).inv) ≫ tensorμ (𝟙_ V) A (𝟙_ V) B =
       (λ_ (A ⊗ B)).inv ≫ (λ_ (𝟙_ V)).inv ▷ (A ⊗ B) := by
-  have hβ : (β_ A (𝟙_ V)).hom = (ρ_ A).hom ≫ (λ_ A).inv := by
-    rw [← braiding_leftUnitor, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  simp only [tensorμ, hβ]
+  simp only [tensorμ, braiding_tensorUnit_right]
   monoidal
 
 @[reassoc]
 theorem rightUnitor_inv_tensorHom_tensorμ (A B : V) :
     ((ρ_ A).inv ⊗ₘ (ρ_ B).inv) ≫ tensorμ A (𝟙_ V) B (𝟙_ V) =
       (ρ_ (A ⊗ B)).inv ≫ (A ⊗ B) ◁ (λ_ (𝟙_ V)).inv := by
-  have hβ : (β_ (𝟙_ V) B).hom = (λ_ B).hom ≫ (ρ_ B).inv := by
-    rw [← braiding_rightUnitor, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  simp only [tensorμ, hβ]
+  simp only [tensorμ, braiding_tensorUnit_left]
   monoidal
 
 /-- The slice `{c} ⊗ D ⟶ C ⊗ D` at an object of the first factor. -/
