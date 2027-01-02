@@ -30,6 +30,7 @@ import HigherToposTheory.Chapter1.GeometricKanComparison
 import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 import LeanFormalizations.Quasicategories.FixedSourceArrows
 import LeanFormalizations.Quasicategories.EnrichedEquivalence
+import LeanFormalizations.Quasicategories.SectionSpaceFunctorOver
 import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 /-!
@@ -132,42 +133,20 @@ theorem isIso_geometricPrecompose_iff_representedEdge {C : SSet.{u}} [C.Quasicat
         sectionSpacePostcompose p q e.hom he (d ≫ f) =
         sectionSpacePostcompose p q e.hom he f ≫ sectionSpaceRestriction d q f :=
       sectionSpaceRestriction_postcompose (Over.homMk e.hom he : Over.mk p ⟶ Over.mk q) f d
-    let i1 : sectionSpace p f ≅ sectionSpace q f :=
-      { hom := sectionSpacePostcompose p q e.hom he f
-        inv := sectionSpacePostcompose q p e.inv (by rw [← he, Iso.inv_hom_id_assoc]) f
-        hom_inv_id := by
-          apply pullback.hom_ext
-          · simp only [sectionSpacePostcompose, Category.assoc, pullback.lift_fst,
-              pullback.lift_fst_assoc, ← Functor.map_comp, Iso.hom_inv_id, Category.id_comp]
-            rw [(CategoryTheory.ihom _).map_id _, Category.comp_id]
-          · simp [sectionSpacePostcompose]
-        inv_hom_id := by
-          apply pullback.hom_ext
-          · simp only [sectionSpacePostcompose, Category.assoc, pullback.lift_fst,
-              pullback.lift_fst_assoc, ← Functor.map_comp, Iso.inv_hom_id, Category.id_comp]
-            rw [(CategoryTheory.ihom _).map_id _, Category.comp_id]
-          · simp [sectionSpacePostcompose] }
-    let i2 : sectionSpace p (d ≫ f) ≅ sectionSpace q (d ≫ f) :=
-      { hom := sectionSpacePostcompose p q e.hom he (d ≫ f)
-        inv := sectionSpacePostcompose q p e.inv (by rw [← he, Iso.inv_hom_id_assoc]) (d ≫ f)
-        hom_inv_id := by
-          apply pullback.hom_ext
-          · simp only [sectionSpacePostcompose, Category.assoc, pullback.lift_fst,
-              pullback.lift_fst_assoc, ← Functor.map_comp, Iso.hom_inv_id, Category.id_comp]
-            rw [(CategoryTheory.ihom _).map_id _, Category.comp_id]
-          · simp [sectionSpacePostcompose]
-        inv_hom_id := by
-          apply pullback.hom_ext
-          · simp only [sectionSpacePostcompose, Category.assoc, pullback.lift_fst,
-              pullback.lift_fst_assoc, ← Functor.map_comp, Iso.inv_hom_id, Category.id_comp]
-            rw [(CategoryTheory.ihom _).map_id _, Category.comp_id]
-          · simp [sectionSpacePostcompose] }
-    have : IsIso i1.hom := i1.isIso_hom
-    have : IsIso i2.hom := i2.isIso_hom
+    let eOver : Over.mk p ≅ Over.mk q := Over.isoMk e he
+    have hPost {A : SSet.{u}} (g : A ⟶ C) :
+        IsIso (sectionSpacePostcompose p q e.hom he g) := by
+      have hMap : (strictSectionSpaceFunctor g).map eOver.hom =
+          sectionSpacePostcompose p q e.hom he g := by
+        simp only [strictSectionSpaceFunctor_map, eOver, Over.isoMk_hom_left]
+      rw [← hMap]
+      infer_instance
+    letI := hPost f
+    letI := hPost (d ≫ f)
     have hgeo : simplicialGeometricWeakEquivalences (sectionSpaceRestriction d p f) ↔
         simplicialGeometricWeakEquivalences (sectionSpaceRestriction d q f) := by
-      rw [← simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _ i2.hom,
-        show sectionSpaceRestriction d p f ≫ i2.hom = i1.hom ≫ sectionSpaceRestriction d q f from hcomm,
+      rw [← simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _
+          (sectionSpacePostcompose p q e.hom he (d ≫ f)), hcomm,
         simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso]
     exact (hasSimplicialHomotopyInverse_iff_geometric _).trans
       (hgeo.trans (hasSimplicialHomotopyInverse_iff_geometric _).symm)
