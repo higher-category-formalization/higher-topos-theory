@@ -217,14 +217,7 @@ theorem mono_ihom_map (K : SSet.{u}) {C A : SSet.{u}} (i : C ⟶ A) [Mono i] :
   ⟨fun {Z} g₁ g₂ h ↦ by
     apply uncurry_injective
     apply (cancel_mono i).1
-    have hId : uncurry ((ihom K).map i) = (ihom.ev K).app C ≫ i := by
-      simpa only [Category.id_comp, uncurry_id_eq_ev] using
-        uncurry_natural_right (𝟙 ((ihom K).obj C)) i
-    have h₁ : uncurry (g₁ ≫ (ihom K).map i) = uncurry g₁ ≫ i := by
-      rw [uncurry_natural_left, hId, ← Category.assoc, ← uncurry_eq]
-    have h₂ : uncurry (g₂ ≫ (ihom K).map i) = uncurry g₂ ≫ i := by
-      rw [uncurry_natural_left, hId, ← Category.assoc, ← uncurry_eq]
-    rw [← h₁, ← h₂, h]⟩
+    rw [← uncurry_natural_right g₁ i, ← uncurry_natural_right g₂ i, h]⟩
 
 /-- For any monomorphism `i : C ⟶ A`, the composite inclusion
 `Shv(X; C) ↪ Fun(N(Opens X)ᵒᵖ, C) → Fun(N(Opens X)ᵒᵖ, A)` is a monomorphism. -/
@@ -276,11 +269,7 @@ private theorem uncurry_yoneda_ihom_map {K C A : SSet.{u}} (i : C ⟶ A) {n : Si
       SSet.yonedaEquiv.symm τ ≫ (ihom K).map i := by
     apply SSet.yonedaEquiv.injective
     rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-  rw [hy, uncurry_natural_left]
-  have hId : uncurry ((ihom K).map i) = (ihom.ev K).app C ≫ i := by
-    simpa only [Category.id_comp, uncurry_id_eq_ev] using
-      uncurry_natural_right (𝟙 ((ihom K).obj C)) i
-  rw [hId, ← Category.assoc, ← uncurry_eq]
+  rw [hy, uncurry_natural_right]
 
 private theorem uncurry_yoneda_app_zero_eq_vertex_eval {K A : SSet.{u}} {n : SimplexCategory}
     (σ : ((ihom K).obj A).obj (op n)) (k : K _⦋0⦌) (v : ⦋0⦌ ⟶ n) :
@@ -726,16 +715,7 @@ theorem sheafCurryHom_comp_ihom_map_ι (X : Type u) [TopologicalSpace X] (D E : 
     sheafCurryHom X D E hLim ≫ (ihom D).map (sheavesOfSpace X E).ι =
       (sheavesOfSpace X ((ihom D).obj E)).ι ≫ (functorSwapIso (nerve (Opens X)ᵒᵖ) D E).hom := by
   apply uncurry_injective
-  have hNat : uncurry (sheafCurryHom X D E hLim ≫ (ihom D).map (sheavesOfSpace X E).ι) =
-      uncurry (sheafCurryHom X D E hLim) ≫ (sheavesOfSpace X E).ι := by
-    rw [uncurry_natural_left]
-    have hId : uncurry ((ihom D).map (sheavesOfSpace X E).ι) =
-        (ihom.ev D).app (sheavesOfSpace X E : SSet.{u}) ≫ (sheavesOfSpace X E).ι := by
-      simpa only [Category.id_comp, uncurry_id_eq_ev] using
-        uncurry_natural_right (𝟙 ((ihom D).obj (sheavesOfSpace X E : SSet.{u})))
-          (sheavesOfSpace X E).ι
-    rw [hId, ← Category.assoc, ← uncurry_eq]
-  rw [hNat]
+  rw [uncurry_natural_right]
   dsimp only [sheafCurryHom]
   rw [uncurry_curry, Subcomplex.lift_ι]
 
