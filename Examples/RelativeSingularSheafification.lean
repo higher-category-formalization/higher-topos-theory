@@ -1,6 +1,8 @@
 module
 
 import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
+import HigherToposTheory.Chapter7.RelativeSheafificationMappingSpace
+import HigherToposTheory.Chapter7.RelativeSingularPresheaf
 import HigherToposTheory.Chapter1.RealizedOpenCells
 import HigherToposTheory.Chapter1.SingularWeakEquivalences
 import all HigherToposTheory.Chapter7.CoveringNerveSheafCriterion
@@ -161,6 +163,17 @@ private theorem isCofibrant_F_cov :
     IsCofibrant F_cov := by
   let := basisOpensSemilatticeInf (intersection_mem_paracompactOpens X)
   exact isCofibrant_coveringNerve sTwo
+
+/-- Mapping from the actual two-open covering nerve into the relative singular presheaf of its
+realization is Kan. The nonconstant source is the same `F_cov` used in the negative control. -/
+theorem kanComplex_coveringNerve_to_relativeSingular :
+    (simplicialPresheafMappingSpace F_cov
+      (relativeSingularBasisPresheaf B (RelativeRealization.obj F_cov))).KanComplex := by
+  let := kanQuillenModelCategory.{0}
+  let := projectiveKanQuillenModelCategory Bᵒᵖ
+  have : IsCofibrant F_cov := isCofibrant_F_cov
+  exact HigherToposTheory.kanComplex_simplicialPresheafMappingSpace F_cov _
+    (fun W ↦ relativeSingularSet_kanComplex (RelativeRealization.obj F_cov) W.unop.1)
 
 /-- **Negative control for HTT Lemma 7.1.4.2**: `F_cov = N_{left, right}` is projectively
 cofibrant on `TwoPt`, yet `F_cov(⊤) = ∅` while `Sing_X(|F_cov|_X)(⊤)` has a global section;

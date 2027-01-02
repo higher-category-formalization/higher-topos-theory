@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter1.GeometricKanLifting
 import HigherToposTheory.Chapter1.KanModelStructure
 import HigherToposTheory.Chapter1.LocalizedKanMaps
 import HigherToposTheory.Chapter1.RealizationHausdorff
+import HigherToposTheory.Chapter1.SimplicialModelMappingComponents
 import HigherToposTheory.Chapter1.SingularKanComplex
 import HigherToposTheory.Chapter1.SingularWeakEquivalences
 import HigherToposTheory.Chapter4.Idempotents
@@ -1738,69 +1739,17 @@ private theorem kanComplex_simplicialPresheafMappingSpace {B : Type u} [Preorder
   let := kanQuillenModelCategory.{u}
   let := projectiveKanQuillenModelCategory Bᵒᵖ
   have : IsCofibrant P := hP
-  suffices hfib : Fibration (terminal.from (simplicialPresheafMappingSpace P F)) by
-    exact (modelCategoryQuillen.fibration_iff (terminal.from _)).2 ((fibration_iff (C := SSet.{u}) _).1 hfib)
-  rw [fibration_iff, ← trivialCofibrations_rlp]
-  intro K L u hu
-  have hu_cof : Cofibration u := ((mem_trivialCofibrations_iff u).1 hu).1
-  have hu_weq : WeakEquivalence u := ((mem_trivialCofibrations_iff u).1 hu).2
-  constructor
-  intro a b sq
-  -- Show `cotensorPrecomp u F : F ⋙ ihom L ⟶ F ⋙ ihom K` is a projective trivial fibration!
-  have htriv : trivialFibrations (Bᵒᵖ ⥤ SSet.{u}) (cotensorPrecomp u F) := by
-    have hpt : ∀ V, trivialFibrations SSet.{u} ((cotensorPrecomp u F).app V) := by
-      intro V
-      rw [← cofibrations_rlp]
-      intro X Y v hv
-      have hv_cof : Cofibration v := (cofibration_iff (C := SSet.{u}) v).2 hv
-      let Puv := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) u v
-      have hPuv_tc : trivialCofibrations SSet.{u} Puv.ι :=
-        (kanQuillen_cartesian_pushoutProduct Puv hu_cof hv_cof).2 (Or.inl hu_weq)
-      have hPuv_cof : Cofibration Puv.ι := ((mem_trivialCofibrations_iff _).1 hPuv_tc).1
-      have hPuv_weq : WeakEquivalence Puv.ι := ((mem_trivialCofibrations_iff _).1 hPuv_tc).2
-      have hFV_fib : Fibration (terminal.from (F.obj V)) :=
-        (fibration_iff (C := SSet.{u}) _).2 ((modelCategoryQuillen.fibration_iff _).1 (hF V))
-      constructor
-      intro f g sq'
-      have hcompat : (u ▷ X) ≫ uncurry f = (K ◁ v) ≫ uncurry g := by
-        dsimp only [cotensorPrecomp, Functor.whiskerLeft] at sq'
-        rw [← uncurry_pre_app, ← uncurry_natural_left, sq'.w]
-      let top : Puv.pt ⟶ F.obj V := Puv.isPushout.desc (uncurry f) (uncurry g) hcompat
-      have sqT : CommSq top Puv.ι (terminal.from (F.obj V)) (terminal.from _) :=
-        ⟨terminal.hom_ext _ _⟩
-      let l : L ⊗ Y ⟶ F.obj V := sqT.lift
-      refine ⟨⟨curry l, ?_, ?_⟩⟩
-      · apply uncurry_injective
-        rw [uncurry_natural_left, uncurry_curry]
-        have h := Puv.inl_ι_assoc l
-        rw [sqT.fac_left, Puv.isPushout.inl_desc] at h
-        exact h.symm
-      · apply uncurry_injective
-        dsimp only [cotensorPrecomp, Functor.whiskerLeft]
-        rw [uncurry_pre_app, uncurry_curry]
-        have h := Puv.inr_ι_assoc l
-        rw [sqT.fac_left, Puv.isPushout.inr_desc] at h
-        exact h.symm
-    refine ⟨?_, ?_⟩
-    · rw [projectiveKanQuillenModelCategory_fibrations_eq_hornRlp]
-      intro V
-      exact (modelCategoryQuillen.fibration_iff _).1 ((mem_trivialFibrations_iff _).1 (hpt V)).1
-    · rw [projectiveKanQuillenModelCategory_geometricWeakEquivalences]
-      intro V
-      exact (weakEquivalence_iff (C := SSet.{u}) _).1 ((mem_trivialFibrations_iff _).1 (hpt V)).2
-  have hllp : HasLiftingProperty (initial.to P) (cotensorPrecomp u F) := by
-    have hcof : cofibrations (Bᵒᵖ ⥤ SSet.{u}) (initial.to P) :=
-      (cofibration_iff (C := Bᵒᵖ ⥤ SSet.{u}) (initial.to P)).1 inferInstance
-    rw [← trivialFibrations_llp] at hcof
-    exact hcof _ htriv
-  have sqP : CommSq (initial.to _) (initial.to P) (cotensorPrecomp u F)
-      (mappingCotensorEquiv P F K a) :=
-    ⟨initial.hom_ext _ _⟩
-  let l := (mappingCotensorEquiv P F L).symm sqP.lift
-  refine ⟨⟨l, ?_, terminal.hom_ext _ _⟩⟩
-  apply (mappingCotensorEquiv P F K).injective
-  rw [mappingCotensorEquiv_parameter, Equiv.apply_symm_apply]
-  exact sqP.fac_right
+  let _ := HigherToposTheory.SpacesOverBaseModel.simplicialPresheafEnrichedOrdinaryCategory B
+  have : IsFibrant F := by
+    rw [isFibrant_iff, fibration_iff, projectiveKanQuillenModelCategory_fibrations_eq_hornRlp]
+    intro W
+    have hT : IsTerminal ((⊤_ (Bᵒᵖ ⥤ SSet.{u})).obj W) :=
+      terminalIsTerminal.isTerminalObj ((evaluation Bᵒᵖ SSet.{u}).obj W)
+    exact (((SSet.modelCategoryQuillen.fibration_iff ((terminal.from F).app W)).symm).trans
+      (isFibrant_iff_of_isTerminal _ hT).symm).2 (hF W)
+  obtain ⟨T, hT⟩ :=
+    HigherToposTheory.SpacesOverBaseModel.projectiveKanQuillen_isSimplicialModelCategory B
+  exact T.mappingKanComplex hT P F
 
 /-- Postcomposition along a projective trivial fibration yields a trivial Kan fibration on
 `simplicialPresheafMappingSpace P -` for any projectively cofibrant `P`. -/
