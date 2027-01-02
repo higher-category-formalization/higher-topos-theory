@@ -8,6 +8,7 @@ public import Mathlib.Topology.Compactness.Paracompact
 import HigherToposTheory.Chapter1.GeometricRealizationUniverse
 import HigherToposTheory.Chapter1.RealizationHausdorff
 import HigherToposTheory.Chapter1.SingularWeakEquivalences
+import HigherToposTheory.Chapter7.RelativeSingularPresheaf
 import all HigherToposTheory.Chapter7.SpacesOverBaseModel
 
 /-!
@@ -1023,49 +1024,16 @@ theorem isIso_relativeSingularPostcomp_baseChangeComparison_of_compactlyGenerate
     (F : (paracompactOpens B.toTop)ᵒᵖ ⥤ SSet.{u}) (U : Opens A.toTop) :
     IsIso (relativeSingularPostcomp (baseChangeComparison (TopCat.ofHom (kMap f)) F) U) := by
   let p : A.toTop ⟶ B.toTop := TopCat.ofHom (kMap f)
-  rw [← kBaseChangeRealizationIso_comp_kPullbackToTopPullback_eq hB f F,
-    relativeSingularPostcomp_comp, relativeSingularPostcomp_comp, relativeSingularPostcomp_comp]
-  have isIso_of_overIso : ∀ {P Q : Over A.toTop} (e : P ≅ Q),
-      IsIso (relativeSingularPostcomp e.hom U) := fun e ↦
-    ⟨relativeSingularPostcomp e.inv U, by
-      rw [← relativeSingularPostcomp_comp, e.hom_inv_id]
-      apply NatTrans.ext; funext n; apply ConcreteCategory.hom_ext; intro s
-      apply Subtype.ext; ext z; rfl, by
-      rw [← relativeSingularPostcomp_comp, e.inv_hom_id]
-      apply NatTrans.ext; funext n; apply ConcreteCategory.hom_ext; intro s
-      apply Subtype.ext; ext z; rfl⟩
-  have h0 : IsIso (relativeSingularPostcomp
-      ((kRelativeRealizationForgetIso A (paracompactOpens A.toTop)).inv.app
-        ((pullbackPresheaf p).obj F)) U) :=
-    isIso_of_overIso ((kRelativeRealizationForgetIso A (paracompactOpens A.toTop)).symm.app
-      ((pullbackPresheaf p).obj F))
-  have h1 : IsIso (relativeSingularPostcomp
-      ((kOverToTopOver A).map
-        ((kBaseChangeRealizationIso hB f (openFσPreimageOp p) (openFσPreimageOp_eq f)).hom.app F)) U) :=
-    isIso_of_overIso ((kOverToTopOver A).mapIso
-      ((kBaseChangeRealizationIso hB f (openFσPreimageOp p) (openFσPreimageOp_eq f)).app F))
-  have h2 : IsIso (relativeSingularPostcomp
-      (kPullbackToTopPullback hB f ((kRelativeRealization B (paracompactOpens B.toTop)).obj F)) U) :=
+  let S := relativeSingularPresheafFunctor A.toTop
+  -- In the same four-map factorization, only the middle comparison needs a separate proof.
+  change IsIso ((S.map (baseChangeComparison p F)).app (op U))
+  rw [← kBaseChangeRealizationIso_comp_kPullbackToTopPullback_eq hB f F]
+  simp only [Functor.map_comp, NatTrans.comp_app]
+  letI : IsIso ((S.map (kPullbackToTopPullback hB f
+      ((kRelativeRealization B (paracompactOpens B.toTop)).obj F))).app (op U)) :=
     kPullbackToTopPullback_isIso_relativeSingularPostcomp hB f
       ((kRelativeRealization B (paracompactOpens B.toTop)).obj F) U
-  have h3 : IsIso (relativeSingularPostcomp
-      ((pullbackOver p).map ((kRelativeRealizationForgetIso B (paracompactOpens B.toTop)).hom.app F)) U) :=
-    isIso_of_overIso ((pullbackOver p).mapIso
-      ((kRelativeRealizationForgetIso B (paracompactOpens B.toTop)).app F))
-  have h23 : IsIso (relativeSingularPostcomp
-      (kPullbackToTopPullback hB f ((kRelativeRealization B (paracompactOpens B.toTop)).obj F)) U ≫
-      relativeSingularPostcomp
-        ((pullbackOver p).map ((kRelativeRealizationForgetIso B (paracompactOpens B.toTop)).hom.app F)) U) :=
-    @IsIso.comp_isIso _ _ _ _ _ _ _ h2 h3
-  have h123 : IsIso (relativeSingularPostcomp
-      ((kOverToTopOver A).map
-        ((kBaseChangeRealizationIso hB f (openFσPreimageOp p) (openFσPreimageOp_eq f)).hom.app F)) U ≫
-      (relativeSingularPostcomp
-        (kPullbackToTopPullback hB f ((kRelativeRealization B (paracompactOpens B.toTop)).obj F)) U ≫
-        relativeSingularPostcomp
-          ((pullbackOver p).map ((kRelativeRealizationForgetIso B (paracompactOpens B.toTop)).hom.app F)) U)) :=
-    @IsIso.comp_isIso _ _ _ _ _ _ _ h1 h23
-  exact @IsIso.comp_isIso _ _ _ _ _ _ _ h0 h123
+  infer_instance
 
 include hB in
 /-- **HTT Remark 7.1.5.4 (Proposition 7.1.5.1 in the compactly generated case).**
