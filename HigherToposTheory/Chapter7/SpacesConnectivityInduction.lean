@@ -29,6 +29,7 @@ import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 import HigherToposTheory.Chapter7.SpacesPointClasses
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.BasedKanMappingLoops
+import LeanFormalizations.Quasicategories.CylinderEndpointInnerFibration
 import LeanFormalizations.Quasicategories.CylinderMappingFiber
 import LeanFormalizations.Quasicategories.KanFiberEquivalence
 import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
@@ -701,48 +702,7 @@ private theorem leftCylinderEndpoint_eq_of_boundaryOneMap {T X : SSet.{u}}
 complex `X`. -/
 private theorem fibration_arrowEndpoints (X : SSet.{u}) [X.KanComplex] :
     Fibration (arrowEndpoints X) := by
-  rw [HomotopicalAlgebra.fibration_iff]
-  intro A A' j hj
-  refine ⟨fun {u v} sq ↦ ?_⟩
-  let u' : (Δ[1] : SSet.{u}) ⊗ A ⟶ X := uncurry u
-  let v₀ : A' ⟶ X := v ≫ fst X X
-  let v₁ : A' ⟶ X := v ≫ snd X X
-  let w : (∂Δ[1] : SSet.{u}) ⊗ A' ⟶ X := boundaryOneMap v₀ v₁
-  have hcomm : ((SSet.boundary 1).ι ▷ A) ≫ u' = ((∂Δ[1] : SSet.{u}) ◁ j) ≫ w := by
-    rw [boundaryOneMap_natural_left, boundaryOneMap_eq_of_endpoints]
-    have h0 : j ≫ v₀ = LeanFormalizations.Quasicategories.leftCylinderEndpoint 0 A ≫ u' := by
-      rw [← LeanFormalizations.Quasicategories.curry_arrowEndpoint, curry_uncurry]
-      dsimp only [v₀]
-      rw [← Category.assoc, ← sq.w, Category.assoc, arrowEndpoints, lift_fst]
-    have h1 : j ≫ v₁ = LeanFormalizations.Quasicategories.leftCylinderEndpoint 1 A ≫ u' := by
-      rw [← LeanFormalizations.Quasicategories.curry_arrowEndpoint, curry_uncurry]
-      dsimp only [v₁]
-      rw [← Category.assoc, ← sq.w, Category.assoc, arrowEndpoints, lift_snd]
-    rw [h0, h1]
-  let pp := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) (SSet.boundary 1).ι j
-  let d : pp.pt ⟶ X := pp.isPushout.desc u' w hcomm
-  have hj_anod : anodyneExtensions j := by
-    rw [anodyneExtensions_eq_llp_rlp]
-    exact MorphismProperty.le_llp_rlp _ _ hj
-  have hpp : anodyneExtensions pp.ι := SSet.anodyneExtensions_pushoutObjObjι pp hj_anod
-  have hsq : CommSq d pp.ι (terminal.from X) (terminal.from _) := ⟨terminal.hom_ext _ _⟩
-  obtain ⟨⟨l⟩⟩ := (hpp (terminal.from X)
-    ((HomotopicalAlgebra.fibration_iff _).1 (inferInstance : Fibration (terminal.from X)))).sq_hasLift hsq
-  have hl_left : ((Δ[1] : SSet.{u}) ◁ j) ≫ l.l = u' := by
-    have h := congrArg (pp.inl ≫ ·) l.fac_left
-    change (((curriedTensor SSet.{u}).obj Δ[1]).map j) ≫ l.l = u'
-    simpa only [← Category.assoc, pp.inl_ι, d, pp.isPushout.inl_desc] using h
-  have hl_bdry : ((SSet.boundary 1).ι ▷ A') ≫ l.l = w := by
-    have h := congrArg (pp.inr ≫ ·) l.fac_left
-    change (((curriedTensor SSet.{u}).map (SSet.boundary 1).ι).app A') ≫ l.l = w
-    simpa only [← Category.assoc, pp.inr_ι, d, pp.isPushout.inr_desc] using h
-  have ⟨hl0, hl1⟩ := leftCylinderEndpoint_eq_of_boundaryOneMap hl_bdry
-  refine ⟨⟨{ l := curry l.l, fac_left := ?_, fac_right := ?_ }⟩⟩
-  · apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, hl_left]
-  · apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, arrowEndpoints, lift_fst, LeanFormalizations.Quasicategories.curry_arrowEndpoint, hl0]
-    · rw [Category.assoc, arrowEndpoints, lift_snd, LeanFormalizations.Quasicategories.curry_arrowEndpoint, hl1]
+  exact LeanFormalizations.Quasicategories.fibration_arrowEndpoints X
 
 /-- For a Kan fibration `p : E ⟶ B`, the induced map on fixed-endpoint path spaces is a Kan
 fibration. -/

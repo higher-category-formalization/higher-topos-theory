@@ -132,68 +132,30 @@ theorem interval_end_cases (f : (Δ[1] : SSet.{u}) ⟶ Δ[1]) :
 /-- Every edge of `Λ[2, 0]` is either constant, `horn₂₀.ι₀₁`, or `horn₂₀.ι₀₂`. -/
 theorem horn20_edge_cases (e : (Δ[1] : SSet.{u}) ⟶ (Λ[2, 0] : SSet.{u})) :
     (∃ v, e = SSet.const v) ∨ e = horn₂₀.ι₀₁ ∨ e = horn₂₀.ι₀₂ := by
-  let s : (Δ[2] : SSet.{u}) _⦋1⦌ :=
-    SSet.yonedaEquiv (e ≫ (Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).ι)
-  let f := stdSimplex.objEquiv s
-  have hle : f.toOrderHom 0 ≤ f.toOrderHom 1 := f.toOrderHom.monotone (by decide)
-  have hmem : s ∈ (Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).obj (op ⦋1⦌) := by
-    dsimp only [s]
-    rw [SSet.yonedaEquiv_comp]
-    exact (SSet.yonedaEquiv e).property
-  have hnot12 : ¬ (f.toOrderHom 0 = 1 ∧ f.toOrderHom 1 = 2) := by
-    rintro ⟨h0, h1⟩
-    rw [SSet.horn_eq_iSup, Subfunctor.iSup_obj, Set.mem_iUnion] at hmem
-    rcases hmem with ⟨⟨j, hj0⟩, hjmem⟩
-    have hjrange : j ∉ Set.range f.toOrderHom := by
-      simpa [SSet.stdSimplex.face_obj, f] using hjmem
-    fin_cases j
-    · exact hj0 rfl
-    · exact hjrange ⟨0, h0⟩
-    · exact hjrange ⟨1, h1⟩
-  have hExt (g : (Δ[1] : SSet.{u}) ⟶ (Λ[2, 0] : SSet.{u}))
-      (h0 : (stdSimplex.objEquiv (SSet.yonedaEquiv
-        (g ≫ (Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).ι))).toOrderHom 0 = f.toOrderHom 0)
-      (h1 : (stdSimplex.objEquiv (SSet.yonedaEquiv
-        (g ≫ (Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).ι))).toOrderHom 1 = f.toOrderHom 1) :
-      e = g := by
-    apply (cancel_mono (Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).ι).1
-    apply SSet.yonedaEquiv.injective; apply stdSimplex.objEquiv.injective; ext i
-    fin_cases i
-    · exact congrArg Fin.val h0.symm
-    · exact congrArg Fin.val h1.symm
-  have hConst (heq : f.toOrderHom 1 = f.toOrderHom 0) :
-      ∃ v, e = SSet.const v := by
-    let v := e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)
-    have hv : ∀ i : Fin 2, (stdSimplex.objEquiv (SSet.yonedaEquiv
-        (SSet.const v ≫ (Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).ι))).toOrderHom i =
-        f.toOrderHom 0 := fun i ↦ by
-      have hv0 : ((Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).ι.app (op ⦋0⦌) v) =
-          stdSimplex.obj₀Equiv.symm (f.toOrderHom 0) := by
-        have h1 : (stdSimplex.δ (1 : Fin 2) ≫ e ≫ (Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).ι) =
-            SSet.yonedaEquiv.symm ((Λ[2, 0] : (Δ[2] : SSet.{u}).Subcomplex).ι.app (op ⦋0⦌) v) := by
-          apply SSet.yonedaEquiv.injective
-          rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp,
-            show SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) =
-              stdSimplex.obj₀Equiv.symm 0 by apply stdSimplex.obj₀Equiv.injective; rfl]
-          rfl
-        have h2 := congrArg (fun g ↦ stdSimplex.obj₀Equiv (SSet.yonedaEquiv g)) h1
-        rw [Equiv.apply_symm_apply] at h2
-        apply stdSimplex.obj₀Equiv.injective
-        rw [Equiv.apply_symm_apply, ← h2, stdSimplex.yonedaEquiv_δ_comp]
-        rfl
-      rw [SSet.const_comp, hv0]
-      rfl
-    exact ⟨v, hExt (SSet.const v) (hv 0) ((hv 1).trans heq.symm)⟩
-  match ha : f.toOrderHom 0, hb : f.toOrderHom 1 with
-  | ⟨0, _⟩, ⟨0, _⟩ => exact Or.inl (hConst (hb.trans ha.symm))
-  | ⟨1, _⟩, ⟨1, _⟩ => exact Or.inl (hConst (hb.trans ha.symm))
-  | ⟨2, _⟩, ⟨2, _⟩ => exact Or.inl (hConst (hb.trans ha.symm))
-  | ⟨0, _⟩, ⟨1, _⟩ => exact Or.inr (Or.inl (hExt horn₂₀.ι₀₁ (by rw [ha]; rfl) (by rw [hb]; rfl)))
-  | ⟨0, _⟩, ⟨2, _⟩ => exact Or.inr (Or.inr (hExt horn₂₀.ι₀₂ (by rw [ha]; rfl) (by rw [hb]; rfl)))
-  | ⟨1, _⟩, ⟨2, _⟩ => exact (hnot12 ⟨ha, hb⟩).elim
-  | ⟨1, _⟩, ⟨0, _⟩ => simp [ha, hb] at hle
-  | ⟨2, _⟩, ⟨0, _⟩ => simp [ha, hb] at hle
-  | ⟨2, _⟩, ⟨1, _⟩ => simp [ha, hb] at hle
+  have h := horn₂₀.isPushout.{u}.map ((evaluation _ (Type u)).obj (op ⦋1⦌))
+  have classifyFactor (f : (Δ[1] : SSet.{u}) ⟶ Δ[1]) (g : (Δ[1] : SSet.{u}) ⟶ Λ[2, 0])
+      (hf : e = f ≫ g) : (∃ v, e = SSet.const v) ∨ e = g := by
+    rcases interval_end_cases f with h₀ | h₁ | hid
+    · exact Or.inl ⟨g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0), by
+        rw [hf, h₀, SSet.const_comp]⟩
+    · exact Or.inl ⟨g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1), by
+        rw [hf, h₁, SSet.const_comp]⟩
+    · exact Or.inr (by rw [hf, hid, Category.id_comp])
+  rcases Types.eq_or_eq_of_isPushout h (SSet.yonedaEquiv e) with ⟨z, hz⟩ | ⟨z, hz⟩
+  · have he : e = SSet.yonedaEquiv.symm z ≫ horn₂₀.ι₀₁ := by
+      apply SSet.yonedaEquiv.injective
+      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+      exact hz.symm
+    rcases classifyFactor _ _ he with hc | he'
+    · exact Or.inl hc
+    · exact Or.inr (Or.inl he')
+  · have he : e = SSet.yonedaEquiv.symm z ≫ horn₂₀.ι₀₂ := by
+      apply SSet.yonedaEquiv.injective
+      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+      exact hz.symm
+    rcases classifyFactor _ _ he with hc | he'
+    · exact Or.inl hc
+    · exact Or.inr (Or.inr he')
 
 /-- Every edge of `Δ[1] ⊗ Δ[1]` is constant, one of the four boundary edges, or the diagonal
 `lift (𝟙 Δ[1]) (𝟙 Δ[1])`. -/

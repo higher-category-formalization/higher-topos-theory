@@ -94,16 +94,10 @@ private theorem isIso_preHom_eEdge_iff {a b : C _⦋0⦌} (s : Edge a b) (z : C 
     IsIso (eHomWhiskerRight SimplicialGeometricHomotopyCategory (eEdge s)
       (eVertex C z)) ↔
       IsIso (nativePrecomposition z (SSet.yonedaEquiv.symm s.edge)) := by
-  have key (f : (Δ[1] : SSet.{u}) ⟶ C) {a b : C _⦋0⦌}
-      (ha : f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = a)
-      (hb : f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = b) (s : Edge a b)
-      (hs : s.edge = SSet.yonedaEquiv f) :
-      IsIso (eHomWhiskerRight SimplicialGeometricHomotopyCategory (eEdge s) (eVertex C z)) ↔
-        IsIso (nativePrecomposition z f) := by
-    subst ha hb
-    obtain rfl : s = edgeOfSimplicialMap f := Edge.ext hs
-    exact LocalizationMorphismColimits.isIso_preHom_iff z f
-  exact key _ (edgeMap_source s) (edgeMap_target s) s (Equiv.apply_symm_apply _ _).symm
+  change IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge s)
+    (SimplicialMap.homotopyEnrichmentVertex C z)) ↔ _
+  exact (isEquivalenceEdge_representedEdge_iff_isIso_homotopyHomPrecompose s z).symm.trans
+    (LocalEquivalences.isIso_nativePrecomposition_iff_representedEdge z _).symm
 
 /-- A left adjoint inverts an edge if and only if the values of the right adjoint see the edge as
 an equivalence. -/

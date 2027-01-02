@@ -242,16 +242,11 @@ theorem isIso_nativePrecomposition_of_boundary {w α β : D _⦋0⦌} (f : Edge 
       (isRightFibration_simplicialOvercategoryProjection c').exists_lift_of_comp_eq
         a (f.ofEq hA.symm rfl) hv
     refine ⟨e', h₁, h₂, ?_⟩
-    let e₀ : (⊥_ SSet.{u}) ≅ (∂Δ[0] : SSet.{u}) := initialIsInitial.uniqueUpToIso
-      (Subcomplex.isInitialBot.ofIso (Subcomplex.eqToIso boundary_zero.symm))
     have : IsIso (simplicialJoinInl (Δ[1] : SSet.{u}) (∂Δ[0] : SSet.{u})) := by
-      have h₁ :=
-        LeanFormalizations.Quasicategories.isIso_simplicialJoinInl_initial (Δ[1] : SSet.{u})
-      have h₂ : IsIso (simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u}) ×ₘ e₀.hom)) :=
-        (simplicialJoinBifunctor.mapIso ((Iso.refl (Δ[1] : SSet.{u})).prod e₀)).isIso_hom
-      rw [← Category.id_comp (simplicialJoinInl (Δ[1] : SSet.{u}) (∂Δ[0] : SSet.{u})),
-        ← simplicialJoinInl_naturality (𝟙 (Δ[1] : SSet.{u})) e₀.hom]
-      exact IsIso.comp_isIso' h₁ h₂
+      let hE : IsInitial (∂Δ[0] : SSet.{u}) :=
+        Subcomplex.isInitialBot.ofIso (Subcomplex.eqToIso boundary_zero.symm)
+      simpa only [simplicialJoinRightUnitIso_hom] using
+        (simplicialJoinRightUnitIso hE (Δ[1] : SSet.{u})).isIso_hom
     rw [← cancel_epi (simplicialJoinInl (Δ[1] : SSet.{u}) (∂Δ[0] : SSet.{u}))]
     refine Eq.trans ?_ T.property.1.symm
     rw [← Category.assoc, simplicialJoinInl_naturality, Category.id_comp,

@@ -81,34 +81,17 @@ private theorem fibration_matchingMap_sharpSourceHom
     Fibration (matchingMap (F.op ⋙ sharpSourceHom X Y) j) := by
   let L := F.op ⋙ sharpSourceHom X Y
   change Fibration (matchingMap L j)
-  by_cases hj : IsSuccLimit j
-  · let : IsIso (matchingMap L j) := isIso_matchingMap_sharpSourceHom_limit X Y F j hj
-    infer_instance
-  · rcases not_isSuccLimit_iff.1 hj with hmin | hsucc
-    · let : IsEmpty (Set.Iio j)ᵒᵖ :=
-        ⟨fun a ↦ not_lt_of_ge (hmin a.unop.property.le) a.unop.property⟩
-      let t : IsTerminal (matchingObject L j) :=
-        (isLimitEquivIsTerminalOfIsEmpty SSet.{u} (J := (Set.Iio j)ᵒᵖ)
-          (limit.cone (InverseLimitMatching.restrict L (Set.Iio j)))).1 (limit.isLimit _)
-      let W := (sharpMappingSource X).obj (F.obj j)
-      have hK : (L.obj (op j)).KanComplex := (isGreatest_kanSubcomplex_sharpMapOver W hY).1
-      exact (isFibrant_iff_of_isTerminal _ t).1 hK
-    · obtain ⟨i, hi⟩ : ∃ i, i ⋖ j := by simpa only [IsSuccPrelimit, not_forall, not_not] using hsucc
-      let k : Set.Iio j := ⟨i, hi.lt⟩
-      let t : IsInitial (op k) := IsInitial.ofUniqueHom (fun x ↦
-        (homOfLE (show x.unop ≤ k from le_of_not_gt (fun h ↦ hi.2 h x.unop.property))).op)
-        (fun _ _ ↦ Subsingleton.elim _ _)
-      let q := limit.π (InverseLimitMatching.restrict L (Set.Iio j)) (op k)
-      let : IsIso q := (limit.isLimit _).isIso_π_app_of_isInitial _ t
-      have w : matchingMap L j ≫ q = L.map (homOfLE hi.lt.le).op := matchingMap_π L j (op k)
-      let f := F.map (homOfLE hi.lt.le)
-      let g := (sharpMappingSource X).map f
-      have hg : Mono g.left := mono_sharpMappingSource_map_left X f (hF hi)
-      have hcof : cofibrations g.left := (cofibrations_iff _).2 ((forget.mono_map_iff_mono _).2 hg)
-      have hf : Fibration (L.map (homOfLE hi.lt.le).op) := fibration_sharpMapOverPrecomp g hcof hY
-      exact (SSet.modelCategoryQuillen.fibration_iff _).2
-        ((SSet.modelCategoryQuillen.J.rlp.cancel_right_of_respectsIso _ q).1
-          ((SSet.modelCategoryQuillen.fibration_iff _).1 (w.symm ▸ hf)))
+  apply fibration_matchingMap_of_cases L j
+  · exact fun hj ↦ isIso_matchingMap_sharpSourceHom_limit X Y F j hj
+  · intro _
+    let W := (sharpMappingSource X).obj (F.obj j)
+    exact (isGreatest_kanSubcomplex_sharpMapOver W hY).1
+  · intro i hi
+    let f := F.map (homOfLE hi.lt.le)
+    let g := (sharpMappingSource X).map f
+    have hg : Mono g.left := mono_sharpMappingSource_map_left X f (hF hi)
+    have hcof : cofibrations g.left := (cofibrations_iff _).2 ((forget.mono_map_iff_mono _).2 hg)
+    exact fibration_sharpMapOverPrecomp g hcof hY
 
 end
 end HigherToposTheory.MarkedSSet

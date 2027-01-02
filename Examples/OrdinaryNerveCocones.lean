@@ -70,6 +70,10 @@ example :
 
 private noncomputable abbrev enlargement := oppositeYonedaEnlargement (nerve (Fin 3))
 
+-- The actual enlargement used below is fully faithful.
+example : SimplicialMap.IsFullyFaithful enlargement :=
+  oppositeYonedaEnlargement_isFullyFaithful (nerve (Fin 3))
+
 -- The two original cocones still have different colimit behavior after the
 -- same opposite Yoneda embedding.
 example :

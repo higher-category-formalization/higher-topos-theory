@@ -10,6 +10,7 @@ module
 
 public import HigherToposTheory.Chapter4.ArbitraryBaseFirstFiber
 public import HigherToposTheory.Chapter2.CoherentDiagramColimits
+import HigherToposTheory.Chapter2.SimplicialSetInduction
 import all HigherToposTheory.Chapter4.ArbitraryBaseFirstFiber
 import HigherToposTheory.Chapter4.BifibrationProjectionSmooth
 import LeanFormalizations.Quasicategories.KanCoproductGluing
@@ -115,57 +116,42 @@ private theorem kanTestOver_skeleton
     (h : ∀ (n : ℕ) (v : (Δ[n] : SSet.{u}) ⟶ S), IsIso (toKanHomotopyCategory.map (η.app (Over.mk v))))
     (n : ℕ) {K : SSet.{u}} (v : K ⟶ S) :
     IsIso (toKanHomotopyCategory.map (η.app (Over.mk ((skeletonOfMono (emptyInclusion K) n).ι ≫ v)))) := by
-  induction n generalizing K with
-  | zero =>
-    have e := Subcomplex.isInitialBot.ofIso (SSet.relativeCellComplex K).isoBot.symm
-    let A := Over.mk ((skeletonOfMono (emptyInclusion K) 0).ι ≫ v)
+  refine simplicialSet_induction_over_skeletonOfMono
+    (fun _ p ↦ IsIso (toKanHomotopyCategory.map (η.app (Over.mk p)))) ?_ ?_ ?_ n v
+  · intro A B e p hP
+    let iso : Over.mk (e.hom ≫ p) ≅ Over.mk p := Over.isoMk e rfl
+    rw [← isIso_comp_left_iff (toKanHomotopyCategory.map (F.map iso.hom)),
+      ← Functor.map_comp, η.naturality, Functor.map_comp, isIso_comp_right_iff]
+    exact hP
+  · intro T e p
+    let A := Over.mk p
     have hA : IsInitial A := IsInitial.ofUniqueHom
       (fun B ↦ Over.homMk (e.to B.left) (e.hom_ext _ _))
       (fun B f ↦ Over.OverMorphism.ext (e.hom_ext _ _))
     let : IsIso (η.app A) := isIso_of_isInitial (hA.isInitialObj F) (hA.isInitialObj G) _
     exact inferInstanceAs (IsIso (toKanHomotopyCategory.map (η.app A)))
-  | succ n ih =>
-    let D := (∂Δ[n] : SSet.{u})
-    have ht : skeletonOfMono (emptyInclusion D) n = ⊤ := by
-      apply (Subcomplex.eq_top_iff_of_hasDimensionLT _ n).2
-      intro d hd a _
-      rw [skeletonOfMono_obj_eq_top _ hd]
-      exact Set.mem_univ a
-    let e := Subcomplex.eqToIso ht ≪≫ Subcomplex.topIso D
-    have hD (δ : D ⟶ S) : IsIso (toKanHomotopyCategory.map (η.app (Over.mk δ))) := by
-      have he : e.hom ≫ δ = (skeletonOfMono (emptyInclusion D) n).ι ≫ δ := by
-        dsimp only [e]
-        rw [Iso.trans_hom, Subcomplex.eqToIso_hom, Subcomplex.topIso_hom, Subcomplex.homOfLE_ι]
-      let iso : Over.mk ((skeletonOfMono (emptyInclusion D) n).ι ≫ δ) ≅ Over.mk δ := Over.isoMk e he
-      rw [← isIso_comp_left_iff (toKanHomotopyCategory.map (F.map iso.hom)),
-        ← Functor.map_comp, η.naturality, Functor.map_comp, isIso_comp_right_iff]
-      exact ih δ
-    let k := emptyInclusion K
-    let y := (skeletonOfMono k n).ι ≫ v
-    let z := (skeletonOfMono k (n + 1)).ι ≫ v
-    let b := b k n ≫ z
-    let a := l k n ≫ b
-    let hpo := isPushout k n
-    have hr : r k n ≫ z = y := by
-      dsimp only [z, y]
-      rw [← Category.assoc]
-      rfl
-    have ht' : t k n ≫ y = a := by
-      rw [← hr, ← Category.assoc, hpo.w]
-      simp only [a, b, Category.assoc]
-    let tOver : Over.mk a ⟶ Over.mk y := Over.homMk (t k n) ht'
-    let lOver : Over.mk a ⟶ Over.mk b := Over.homMk (l k n)
-    let bOver : Over.mk b ⟶ Over.mk z := Over.homMk (relativeCellComplexOfMono.b k n)
-    let rOver : Over.mk y ⟶ Over.mk z := Over.homMk (r k n) hr
-    let : Mono (l k n) := inferInstanceAs (Mono (Limits.Sigma.map _))
+  · intro d I X Y t r b hpo p hD hX
+    let l := Limits.Sigma.map (fun _ : I ↦ (boundary.{u} d).ι)
+    let y := r ≫ p
+    let z := b ≫ p
+    let a := l ≫ z
+    have ht : t ≫ y = a := by
+      change t ≫ r ≫ p = l ≫ b ≫ p
+      exact (Category.assoc _ _ _).symm.trans
+        ((congrArg (· ≫ p) hpo.w).trans (Category.assoc _ _ _))
+    let tOver : Over.mk a ⟶ Over.mk y := Over.homMk t ht
+    let lOver : Over.mk a ⟶ Over.mk z := Over.homMk l rfl
+    let bOver : Over.mk z ⟶ Over.mk p := Over.homMk b rfl
+    let rOver : Over.mk y ⟶ Over.mk p := Over.homMk r rfl
+    let : Mono l := inferInstanceAs (Mono (Limits.Sigma.map (fun _ : I ↦ (boundary.{u} d).ι)))
     let : Mono lOver := Over.mono_of_mono_left _
     have hPushout : IsPushout lOver tOver bOver rOver :=
       IsPushout.of_map_of_faithful (Over.forget S) hpo.flip
     exact isIso_toKanHomotopyCategory_map_of_isPushout (F.map_isPushout hPushout) (G.map_isPushout hPushout)
       (η.app _) (η.app _) (η.app _) (η.app _)
       (η.naturality _) (η.naturality _) (η.naturality _) (η.naturality _)
-      (kanTestOver_coproduct η (fun _ : Cell k n ↦ D) a (fun _ ↦ hD _))
-      (kanTestOver_coproduct η (fun _ : Cell k n ↦ (Δ[n] : SSet.{u})) b (fun _ ↦ h n _)) (ih v)
+      (kanTestOver_coproduct η (fun _ : I ↦ (∂Δ[d] : SSet.{u})) a (fun _ ↦ hD _))
+      (kanTestOver_coproduct η (fun _ : I ↦ (Δ[d] : SSet.{u})) z (fun _ ↦ h d _)) hX
 
 /-- A natural transformation between two colimit- and monomorphism-preserving functors
 from a simplicial slice is inverted by Kan replacement if this holds on each simplex over the base. -/

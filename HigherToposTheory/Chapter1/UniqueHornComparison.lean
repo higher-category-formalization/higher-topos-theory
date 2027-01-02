@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
+import Mathlib.Logic.Function.Basic
 
 /-!
 # Comparing simplicial sets with unique inner horn fillers
@@ -55,26 +56,13 @@ private theorem postcompose_horn_bijective {X Y : SSet.{u}} (f : X ⟶ Y)
     intro j hj
     rw [← Category.assoc, compatible.ι_desc, maps_to]
 
-private theorem postcompose_simplex_bijective_of_horn {X Y : SSet.{u}} (f : X ⟶ Y)
-    (hX : HasUniqueInnerHornFillers X) (hY : HasUniqueInnerHornFillers Y) {n : ℕ}
+private theorem postcompose_simplex_bijective_of_horn {X Y : SSet.{u}} (f : X ⟶ Y) {n : ℕ}
+    (restrictX : Function.Bijective (fun s : (Δ[n + 2] : SSet.{u}) ⟶ X ↦ Λ[n + 2, 1].ι ≫ s))
+    (restrictY : Function.Bijective (fun s : (Δ[n + 2] : SSet.{u}) ⟶ Y ↦ Λ[n + 2, 1].ι ≫ s))
     (horn : Function.Bijective (fun h : (Λ[n + 2, 1] : SSet.{u}) ⟶ X ↦ h ≫ f)) :
     Function.Bijective (fun s : (Δ[n + 2] : SSet.{u}) ⟶ X ↦ s ≫ f) := by
-  have positive : (0 : Fin (n + 3)) < 1 := by simp
-  have inner : (1 : Fin (n + 3)) < Fin.last (n + 2) := by
-    simp only [Fin.lt_def, Fin.val_one, Fin.val_last]
-    omega
-  constructor
-  · intro s t eq
-    have sameHorn : Λ[n + 2, 1].ι ≫ s = Λ[n + 2, 1].ι ≫ t :=
-      horn.injective (by simpa only [Category.assoc] using
-        (congrArg (fun q : (Δ[n + 2] : SSet.{u}) ⟶ Y ↦ Λ[n + 2, 1].ι ≫ q) eq))
-    exact (hX (n + 2) 1 positive inner _).unique rfl sameHorn.symm
-  · intro t
-    obtain ⟨h, hh⟩ := horn.surjective (Λ[n + 2, 1].ι ≫ t)
-    obtain ⟨s, hs, _⟩ := hX (n + 2) 1 positive inner h
-    refine ⟨s, (hY (n + 2) 1 positive inner _).unique ?_ rfl⟩
-    rw [← Category.assoc, hs]
-    exact hh
+  refine (restrictY.of_comp_iff' (fun s : (Δ[n + 2] : SSet.{u}) ⟶ X ↦ s ≫ f)).1 ?_
+  simpa only [Function.comp_def, Category.assoc] using horn.comp restrictX
 
 private theorem postcompose_simplex_bijective_iff {X Y : SSet.{u}} (f : X ⟶ Y)
     (n : ℕ) : Function.Bijective (fun s : (Δ[n] : SSet.{u}) ⟶ X ↦ s ≫ f) ↔
@@ -96,7 +84,13 @@ theorem isIso_of_bijective_vertices_edges_of_uniqueInnerHornFillers {X Y : SSet.
       | 0 => exact (postcompose_simplex_bijective_iff f 0).2 vertices
       | 1 => exact (postcompose_simplex_bijective_iff f 1).2 edges
       | n + 2 =>
-        exact postcompose_simplex_bijective_of_horn f hX hY
+        have positive : (0 : Fin (n + 3)) < 1 := by simp
+        have inner : (1 : Fin (n + 3)) < Fin.last (n + 2) := by
+          simp only [Fin.lt_def, Fin.val_one, Fin.val_last]
+          omega
+        exact postcompose_simplex_bijective_of_horn f
+          ((Function.bijective_iff_existsUnique _).2 (hX (n + 2) 1 positive inner))
+          ((Function.bijective_iff_existsUnique _).2 (hY (n + 2) 1 positive inner))
           (postcompose_horn_bijective f 1 (ih (n + 1) (by omega))
             (ih n (by omega)).injective)
   rw [NatTrans.isIso_iff_isIso_app]

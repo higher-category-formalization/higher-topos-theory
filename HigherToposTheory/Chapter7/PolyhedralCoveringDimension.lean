@@ -574,47 +574,36 @@ theorem hasCoveringDimLE_stdSimplexFace {m n : ℕ} {I : Finset (Fin m)} (hCard 
     let e := Fintype.equivFin (↑T : Type)
     let k : ℕ := Fintype.card (↑T : Type)
     let f : A → (Fin k → ℝ) := fun w j ↦ wt w (e.symm j).1
-    let g : (Fin k → ℝ) → (Fin m → ℝ) := fun v i ↦
-      if hi : i ∈ T then v (e ⟨i, hi⟩)
-      else if i = a then 1 - ∑ j : Fin k, v j
-      else 0
     have cf : Continuous f :=
       continuous_pi fun j ↦ (continuous_apply (e.symm j).1).comp ew.continuous
-    have cg : Continuous g := continuous_pi fun i ↦ by
-      dsimp only [g]
-      split
-      · exact continuous_apply _
-      · split
-        · change Continuous fun v : Fin k → ℝ ↦ (1 : ℝ) - ∑ j : Fin k, v j
-          exact continuous_const.sub (continuous_finsetSum Finset.univ fun j _ ↦ continuous_apply j)
-        · exact continuous_const
-    have hRecover : ∀ w : A, g (f w) = wt w := by
-      intro w
+    have hfInj : Function.Injective f := by
+      intro x y h
+      apply ew.injective
+      have hT : ∀ i ∈ T, wt x i = wt y i := by
+        intro i hi
+        simpa [f] using congrFun h (e ⟨i, hi⟩)
       funext i
       by_cases hi : i ∈ T
-      · simp [g, hi, f]
+      · exact hT i hi
       by_cases hia : i = a
       · subst i
-        have hSum : ∑ j : Fin k, f w j = ∑ i ∈ T, wt w i := by
-          calc
-            ∑ j : Fin k, f w j = ∑ t : T, wt w t.1 := by
-              simpa [f] using (Equiv.sum_comp e.symm fun t : T ↦ wt w t.1)
-            _ = ∑ i ∈ T, wt w i := Finset.sum_coe_sort T _
-        have hOne : ∑ i ∈ I, wt w i = 1 := by
+        have hOne (w : A) : ∑ i ∈ I, wt w i = 1 := by
           rw [← w.1.total_of_fintype]
           apply Finset.sum_subset (Finset.subset_univ _)
           intro j _ hj
           exact Finsupp.notMem_support_iff.mp fun hp ↦ hj (w.2 hp)
-        have hErase := Finset.sum_erase_add I (fun j ↦ wt w j) ha
-        change ∑ j ∈ T, wt w j + wt w a = ∑ j ∈ I, wt w j at hErase
-        simp [g, hi, hSum]
-        linarith
+        have hPivot (w : A) : (∑ j ∈ T, wt w j) + wt w a = 1 := by
+          rw [← hOne w]
+          exact Finset.sum_erase_add I (fun j ↦ wt w j) ha
+        have hSum : ∑ j ∈ T, wt x j = ∑ j ∈ T, wt y j :=
+          Finset.sum_congr rfl hT
+        linarith [hPivot x, hPivot y]
       · have hNotI : i ∉ I := fun hii ↦ hi (Finset.mem_erase.mpr ⟨hia, hii⟩)
-        have hZero : wt w i = 0 := Finsupp.notMem_support_iff.mp fun hp ↦ hNotI (w.2 hp)
-        simp [g, hi, hia, hZero]
-    have hgf : g ∘ f = wt := funext hRecover
-    have hEmb : Topology.IsEmbedding f := Topology.IsEmbedding.of_comp cf cg (hgf ▸ ew)
+        have hZero (w : A) : wt w i = 0 :=
+          Finsupp.notMem_support_iff.mp fun hp ↦ hNotI (w.2 hp)
+        exact (hZero x).trans (hZero y).symm
     have : CompactSpace A := isCompact_iff_compactSpace.mp (isCompact_stdSimplexFace I)
+    have hEmb : Topology.IsEmbedding f := (cf.isClosedEmbedding hfInj).toIsEmbedding
     have hRangeCompact : IsCompact (Set.range f) := isCompact_range cf
     have hDimRange : HasCoveringDimLE (Set.range f) k :=
       hasCoveringDimLE_of_isCompact_fin_real hRangeCompact

@@ -15,6 +15,7 @@ import all LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
 import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import all LeanFormalizations.Quasicategories.CylinderEndpointInnerFibration
 import LeanFormalizations.Quasicategories.TrivialVertexFiberCriterion
+import LeanFormalizations.Quasicategories.VertexFiberMapCriterion
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 import Mathlib.Tactic.TFAE
@@ -469,22 +470,17 @@ private theorem strictFiberMap_id {S : SSet.{u}} (P : Over S) (v : (Δ[0] : SSet
 base change of that map along the inclusion of the fiber of its target. -/
 theorem isPullback_vertexFiberMap {X X' Y : SSet.{u}} (p : X ⟶ Y) (q : X' ⟶ Y)
     (f : X ⟶ X') (hf : f ≫ q = p) (v : (Δ[0] : SSet.{u}) ⟶ Y) :
-    IsPullback (pullback.fst p v) (vertexFiberMap p q f hf v) f (pullback.fst q v) := by
-  apply IsPullback.of_bot _ (pullback.lift_fst _ _ _).symm (IsPullback.of_hasPullback _ _)
-  change IsPullback (pullback.fst p v) (vertexFiberMap p q f hf v ≫ pullback.snd q v) (f ≫ q) v
-  rw [vertexFiberMap, pullback.lift_snd, hf]
-  exact IsPullback.of_hasPullback _ _
+    IsPullback (pullback.fst p v) (vertexFiberMap p q f hf v) f (pullback.fst q v) :=
+  LeanFormalizations.Quasicategories.isPullback_vertexFiberMap p q f hf v
 
 /-- A right fibration over a Kan complex that has a simplicial homotopy inverse
 lifts against every monomorphism. Its domain is then a Kan complex as well, and
 the right fibration is a Kan fibration (HTT Lemma 2.1.3.3). -/
 theorem rlp_monomorphisms_of_rightFibrations_of_hasSimplicialHomotopyInverse
     {X Y : SSet.{u}} [Y.KanComplex] (q : X ⟶ Y) (hq : rightFibrations q)
-    (h : HasSimplicialHomotopyInverse q) : (monomorphisms SSet.{u}).rlp q := by
-  have hFib : Fibration q := fibration_of_rightFibrations_of_kanComplex q hq
-  have hX : X.KanComplex := isFibrant_of_fibration q
-  obtain ⟨t, ⟨H⟩, ⟨K⟩⟩ := h
-  exact rlp_monomorphisms_of_fibration_of_homotopyInverse q t H K
+    (h : HasSimplicialHomotopyInverse q) : (monomorphisms SSet.{u}).rlp q :=
+  (LeanFormalizations.Quasicategories.rlp_monomorphisms_iff_homotopyInverse_of_rightFibrations
+    q hq).2 h
 
 /-- A right fibration between simplicial sets over a common base lifts against
 every monomorphism if each of its maps of strict vertex fibers does. The fiber
@@ -494,37 +490,8 @@ theorem rlp_monomorphisms_of_rightFibrations_of_rlp_vertexFiberMap {X X' Y : SSe
     (p : X ⟶ Y) (q : X' ⟶ Y) (t : X ⟶ X') (ht : t ≫ q = p) (hr : rightFibrations t)
     (hv : ∀ w : (Δ[0] : SSet.{u}) ⟶ Y,
       (monomorphisms SSet.{u}).rlp (vertexFiberMap p q t ht w)) :
-    (monomorphisms SSet.{u}).rlp t := by
-  apply rlp_monomorphisms_of_rightFibrations_of_trivial_vertexFibers _ hr
-  intro v
-  let w := v ≫ q
-  let k : (Δ[0] : SSet.{u}) ⟶ pullback q w :=
-    pullback.lift v (𝟙 _) (Category.id_comp _).symm
-  have hk : k ≫ pullback.fst q w = v := pullback.lift_fst _ _ _
-  have hkS : k ≫ pullback.snd q w = 𝟙 _ := pullback.lift_snd _ _ _
-  have hcond : pullback.fst t v ≫ p = pullback.snd t v ≫ w := by
-    rw [← ht, ← Category.assoc, pullback.condition, Category.assoc]
-  let l : pullback t v ⟶ pullback p w :=
-    pullback.lift (pullback.fst t v) (pullback.snd t v) hcond
-  have hl : l ≫ pullback.fst p w = pullback.fst t v := pullback.lift_fst _ _ _
-  have hlS : l ≫ pullback.snd p w = pullback.snd t v := pullback.lift_snd _ _ _
-  let j := vertexFiberMap p q t ht w
-  have hJ : j ≫ pullback.fst q w = pullback.fst p w ≫ t := pullback.lift_fst _ _ _
-  have hJS : j ≫ pullback.snd q w = pullback.snd p w := pullback.lift_snd _ _ _
-  have he : l ≫ j = pullback.snd t v ≫ k := by
-    apply pullback.hom_ext
-    · rw [Category.assoc, Category.assoc, hJ, hk, ← Category.assoc, hl, pullback.condition]
-    · rw [Category.assoc, Category.assoc, hJS, hkS, hlS, Category.comp_id]
-  have h : IsPullback l (pullback.snd t v) j k := by
-    apply IsPullback.of_right _ he (isPullback_vertexFiberMap p q t ht w)
-    rw [hl, hk]
-    exact IsPullback.of_hasPullback _ _
-  have hS := (monomorphisms SSet.{u}).rlp.of_isPullback h (hv w)
-  have hPointIso : IsIso (terminal.from (Δ[0] : SSet.{u})) :=
-    isIso_of_isTerminal SSet.stdSimplex.isTerminalObj₀ terminalIsTerminal _
-  rw [show terminal.from (pullback t v) = pullback.snd t v ≫ terminal.from _ from
-    terminalIsTerminal.hom_ext _ _]
-  exact (monomorphisms SSet.{u}).rlp.comp_mem _ _ hS (MorphismProperty.of_isIso _ _)
+    (monomorphisms SSet.{u}).rlp t :=
+  (LeanFormalizations.Quasicategories.rlp_monomorphisms_iff_vertexFiberMap p q t ht hr).2 hv
 
 private theorem strictFiberMap_isPullback {S : SSet.{u}} {P Q : Over S}
     (f : P ⟶ Q) (v : (Δ[0] : SSet.{u}) ⟶ S) :

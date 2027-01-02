@@ -11,7 +11,9 @@ import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.BasedKanMappingLoops
 import LeanFormalizations.Quasicategories.CylinderMappingFiber
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
+import HigherToposTheory.Chapter1.SimplicialNerveHomotopyCategory
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
+import HigherToposTheory.Chapter5.FiniteKanHomotopyClasses
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import HigherToposTheory.Chapter6.LocalizationPrecomposition
 import HigherToposTheory.Chapter6.SelfProductSquares
@@ -252,37 +254,8 @@ private theorem homMk_spacesEdgeOfHom_eq_of_homotopy {X Y : KanCat.{u}} {f g : X
     (H : SSet.Homotopy f.hom g.hom) :
     homMk (spacesEdgeOfHom f) = homMk (spacesEdgeOfHom g) := by
   let : Y.obj.KanComplex := Y.property
-  let P : KanCat.{u} := KanCat.of ((ihom (Δ[1] : SSet.{u})).obj Y.obj)
-  let ev (i : Fin 2) : P ⟶ Y := ObjectProperty.homMk (arrowEndpoint Y.obj i)
-  let c : Y ⟶ P := ObjectProperty.homMk (curry (CartesianMonoidalCategory.snd _ _))
-  have hc (i : Fin 2) : c ≫ ev i = 𝟙 Y := by
-    refine ObjectProperty.hom_ext _ ?_
-    change curry _ ≫ arrowEndpoint Y.obj i = 𝟙 _
-    rw [curry_arrowEndpoint, LeanFormalizations.Quasicategories.leftCylinderEndpoint,
-      CartesianMonoidalCategory.lift_snd]
-  have hc' (i : Fin 2) : homMk (spacesEdgeOfHom c) ≫ homMk (spacesEdgeOfHom (ev i)) = 𝟙 _ := by
-    rw [← homMk_spacesEdgeOfHom_comp, hc, homMk_spacesEdgeOfHom_id]
-  have := isIso_homMk_spacesEdgeOfHom (ev 0)
-    (LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
-      (LeanFormalizations.Quasicategories.rlp_monomorphisms_sourceEndpoint Y.obj))
-  have hev : homMk (spacesEdgeOfHom (ev 0)) = homMk (spacesEdgeOfHom (ev 1)) := by
-    have h : homMk (spacesEdgeOfHom c) = inv (homMk (spacesEdgeOfHom (ev 0))) :=
-      (cancel_mono (homMk (spacesEdgeOfHom (ev 0)))).1 ((hc' 0).trans (IsIso.inv_hom_id _).symm)
-    have h₁ := hc' 1
-    rw [h, IsIso.inv_comp_eq, Category.comp_id] at h₁
-    exact h₁.symm
-  let γ : X ⟶ P := ObjectProperty.homMk (curry ((β_ _ _).hom ≫ H.h))
-  have hγ₀ : γ ≫ ev 0 = f := by
-    refine ObjectProperty.hom_ext _ ?_
-    change curry _ ≫ arrowEndpoint Y.obj 0 = _
-    rw [curry_arrowEndpoint]
-    exact H.h₀
-  have hγ₁ : γ ≫ ev 1 = g := by
-    refine ObjectProperty.hom_ext _ ?_
-    change curry _ ≫ arrowEndpoint Y.obj 1 = _
-    rw [curry_arrowEndpoint]
-    exact H.h₁
-  rw [← hγ₀, ← hγ₁, homMk_spacesEdgeOfHom_comp, homMk_spacesEdgeOfHom_comp, hev]
+  exact ((homMk_simplicialNerveEdge_eq_iff f g).trans
+    (simplicialMapClass_eq_iff_homotopy f.hom g.hom)).2 ⟨H⟩
 
 /-! ### The function complex of a sphere -/
 

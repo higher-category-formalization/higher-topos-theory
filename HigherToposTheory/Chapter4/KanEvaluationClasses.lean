@@ -102,20 +102,7 @@ theorem kan_enrichedModel_weakEquivalences :
 private theorem modelCategory_eq_of_classes {B : Type*} [Category* B] {M₁ M₂ : ModelCategory B}
     (hf : (letI := M₁; fibrations B) = (letI := M₂; fibrations B))
     (hw : (letI := M₁; weakEquivalences B) = (letI := M₂; weakEquivalences B)) : M₁ = M₂ := by
-  have hc : (letI := M₁; cofibrations B) = (letI := M₂; cofibrations B) := by
-    have h₁ := (letI := M₁; trivialFibrations_llp (C := B))
-    have h₂ := (letI := M₂; trivialFibrations_llp (C := B))
-    refine h₁.symm.trans (Eq.trans ?_ h₂)
-    change MorphismProperty.llp ((letI := M₁; fibrations B) ⊓ (letI := M₁; weakEquivalences B)) =
-      MorphismProperty.llp ((letI := M₂; fibrations B) ⊓ (letI := M₂; weakEquivalences B))
-    rw [hf, hw]
-  rcases M₁ with ⟨⟨f₁⟩, ⟨c₁⟩, ⟨w₁⟩⟩
-  rcases M₂ with ⟨⟨f₂⟩, ⟨c₂⟩, ⟨w₂⟩⟩
-  change f₁ = f₂ at hf
-  change c₁ = c₂ at hc
-  change w₁ = w₂ at hw
-  subst hf hc hw
-  rfl
+  exact modelCategory_eq_of_fibrations_weakEquivalences hf hw
 
 local instance : IsMonoidalModelCategory SSet.{s} := kanQuillen_isMonoidalModelCategory.{s}
 

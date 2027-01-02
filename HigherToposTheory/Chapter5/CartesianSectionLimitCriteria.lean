@@ -835,20 +835,11 @@ private theorem isAssociatedRight_of_iso {C D C' D' : SSet.{v}}
       · simp [IntervalCorrespondence.intervalEdge]
     dsimp only [H]
     rw [← Category.assoc, he, Category.assoc]
-  rw [hEdge]
-  have hCart := hG (φ₁.hom.app (op ⦋0⦌) x)
-  rw [isCartesianEdge_iff_hasLift_lastOuterHorn] at hCart ⊢
-  intro n d c sq hfinal
-  have sq' : CommSq (d ≫ Φ.hom) (horn (0 + n + 2) (Fin.last (0 + n + 2))).ι N.projection c :=
-    ⟨by rw [Category.assoc, hProj, sq.w]⟩
-  have hfinal' : LeanFormalizations.Quasicategories.lastOuterHornFinalEdge n ≫ (d ≫ Φ.hom) =
-      IntervalCorrespondence.intervalEdge (φ₁.hom.app (op ⦋0⦌) x) ≫ G.hom := by
-    rw [← Category.assoc, hfinal, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  obtain ⟨⟨l⟩⟩ := hCart n sq' hfinal'
-  refine ⟨⟨{ l := l.l ≫ Φ.inv, fac_left := ?_, fac_right := ?_ }⟩⟩
-  · rw [← Category.assoc, l.fac_left, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  · rw [Category.assoc, show Φ.inv ≫ M.projection = N.projection by
-      rw [← hProj, Iso.inv_hom_id_assoc], l.fac_right]
+  have pb : IsPullback Φ.hom M.projection N.projection (𝟙 (Δ[1] : SSet.{v})) :=
+    IsPullback.of_horiz_isIso ⟨hProj.trans (Category.comp_id _).symm⟩
+  apply HigherToposTheory.isCartesianEdge_of_isPullback pb
+  rw [hEdge, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  exact hG (φ₁.hom.app (op ⦋0⦌) x)
 
 private theorem op_stdSimplex_opIso_hom_comp (n : SimplexCategory) :
     opFunctor.map (stdSimplex.opIso.{v} n).hom ≫ (stdSimplex.opIso.{v} n).hom =

@@ -146,20 +146,8 @@ theorem IsQuillenAdjunction.weakEquivalenceCriterion_of_comp_left
   let p' : F₁.obj X ⟶ Y' := (adj₁.homEquiv X Y').symm p
   have hp' : WeakEquivalence p' := (h₁ X Y' p).1 inferInstance
   let : IsCofibrant (F₁.obj X) := isCofibrant_map_left q₁ X
-  have hF₂p' : WeakEquivalence (F₂.map p') := by
-    have : IsIso ((MorphismProperty.Q (weakEquivalences E)).map (F₂.map p')) := by
-      have hloc : ((MorphismProperty.Q (weakEquivalences D) ⋙ q₂.leftDerived).map p') ≫
-          q₂.leftComparison.app Y' =
-          q₂.leftComparison.app (F₁.obj X) ≫
-            (MorphismProperty.Q (weakEquivalences E)).map (F₂.map p') :=
-        q₂.leftComparison.naturality p'
-      have h1 : IsIso ((MorphismProperty.Q (weakEquivalences D)).map p') :=
-        Localization.inverts _ (weakEquivalences D) p' (mem_weakEquivalences p')
-      have h2 : IsIso ((MorphismProperty.Q (weakEquivalences D) ⋙ q₂.leftDerived).map p') :=
-        q₂.leftDerived.map_isIso _
-      exact (isIso_comp_left_iff (q₂.leftComparison.app (F₁.obj X)) _).1
-        (by rw [← hloc]; infer_instance)
-    exact (weakEquivalence_iff_localization_isIso (F₂.map p')).2 this
+  have hF₂p' : WeakEquivalence (F₂.map p') :=
+    q₂.map_cofibrant_weakEquivalence p'
   have hcomp_adj : ((adj₁.comp adj₂).homEquiv X Z).symm (adj₁.homEquiv X (G₂.obj Z) (p' ≫ f')) =
       F₂.map p' ≫ (adj₂.homEquiv Y' Z).symm f' := by
     rw [Adjunction.comp_homEquiv, Equiv.symm_trans_apply, Equiv.symm_apply_apply,

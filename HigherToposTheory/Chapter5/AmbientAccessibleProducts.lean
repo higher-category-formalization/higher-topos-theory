@@ -158,12 +158,9 @@ theorem isKappaAccessibleQuasicategory_pi_ambient {I : Type (max (u + 1) w)} [Sm
       · have hApex : (simplicialRightConeFunctor.map uMap ≫ cK).app (op ⦋0⦌)
             (simplicialRightConeVertex (nerve (ULift.{max (u + 1) w} P))) =
             cK.app (op ⦋0⦌) (simplicialRightConeVertex K) := by
-          have hp : simplicialRightConePoint.app (nerve (ULift.{max (u + 1) w} P)) ≫
-              simplicialRightConeFunctor.map uMap = simplicialRightConePoint.app K :=
-            (simplicialJoinInr_naturality uMap (𝟙 (Δ[0] : SSet.{max (u + 1) w}))).trans (Category.id_comp _)
-          exact congrArg SSet.yonedaEquiv (by
-            change (simplicialRightConePoint.app _ ≫ simplicialRightConeFunctor.map uMap) ≫ cK = _
-            rw [hp])
+          change cK.app (op ⦋0⦌) ((simplicialRightConeFunctor.map uMap).app (op ⦋0⦌)
+            (simplicialRightConeVertex (nerve (ULift.{max (u + 1) w} P)))) = _
+          rw [simplicialRightConeVertex_map]
         rw [hApex]
         exact hIso
     choose P hPP hPub dP cP hcdP hcP hIsoP using hFactor
@@ -226,14 +223,10 @@ theorem isKappaAccessibleQuasicategory_pi_ambient {I : Type (max (u + 1) w)} [Sm
             (cProd.app (op ⦋0⦌) (simplicialRightConeVertex (nerve ProdP))) =
             (cProd ≫ Pi.π C i).app (op ⦋0⦌) (simplicialRightConeVertex (nerve ProdP)) := rfl
         rw [h1, Pi.lift_comp_π]
-        have hp : simplicialRightConePoint.app (nerve ProdP) ≫
-            simplicialRightConeFunctor.map (nerveMap (hprMono i).functor) =
-            simplicialRightConePoint.app (nerve (ULift.{max (u + 1) w} (P i))) :=
-          (simplicialJoinInr_naturality _ (𝟙 (Δ[0] : SSet.{max (u + 1) w}))).trans (Category.id_comp _)
-        exact congrArg SSet.yonedaEquiv (by
-          change (simplicialRightConePoint.app _ ≫
-            simplicialRightConeFunctor.map (nerveMap (hprMono i).functor)) ≫ cP i = _
-          rw [hp])
+        change (cP i).app (op ⦋0⦌)
+          ((simplicialRightConeFunctor.map (nerveMap (hprMono i).functor)).app (op ⦋0⦌)
+            (simplicialRightConeVertex (nerve ProdP))) = _
+        rw [simplicialRightConeVertex_map]
       rw [hProjApex]
       exact hIsoP i
 

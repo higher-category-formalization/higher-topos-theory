@@ -2,18 +2,19 @@ module
 
 public import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 public import HigherToposTheory.Chapter2.OneSidedFibrationDuality
+import LeanFormalizations.Quasicategories.RightFibrationEdgeInverses
 
 /-!
 # Equivalences and right fibrations
 
 The duals of HTT Propositions 2.1.1.5 and 2.1.1.6
-(April 9, 2017, printed p. 59, PDF p. 77) follow from the established
-left-fibration results by reversing actual edges and both inverse triangles.
-The prescribed target in the opposite is the prescribed source in the
-original simplicial set.
+(April 9, 2017, printed p. 59, PDF p. 77) follow from the direct right-horn
+argument: reflect inverse structures, and lift an inverse edge before filling
+the triangle to obtain the lift with prescribed source. The opposite-edge
+and inverse-triangle constructions are retained for their other uses.
 
 Keima Akasaka's [companion right-fibration proof](https://github.com/higher-category-formalization/lean-formalizations/blob/4b62365a2b2130cb92820c178226c23c0a58192f/LeanFormalizations/Quasicategories/RightFibrationEdgeInverses.lean)
-gives a direct argument with right horns.
+gives this direct argument with right horns.
 -/
 
 public section
@@ -89,35 +90,15 @@ theorem isIso_homMk_of_opposite_of_homotopyGroupoid {X : SSet.{u}} [X.Quasicateg
   exact (isIso_homMk_iff_nonempty_invStruct e).2
     ⟨(reverseInverse i).ofEq (Equiv.symm_apply_apply opObjEquiv e.edge)⟩
 
-private theorem restore_reverseEdge {X : SSet.{u}} {x y : X _⦋0⦌} (e : X.Edge x y) :
-    restoreEdge (reverseEdge e) = e := by
-  apply Edge.ext
-  exact Equiv.apply_symm_apply opObjEquiv e.edge
-
-private theorem reverseEdge_map {X Y : SSet.{u}} {x y : X _⦋0⦌} (e : X.Edge x y) (p : X ⟶ Y) :
-    (reverseEdge e).map (opFunctor.map p) = reverseEdge (e.map p) := by
-  apply Edge.ext
-  change (opFunctor.map p).app _ (opObjEquiv.symm e.edge) =
-    opObjEquiv.symm (p.app _ e.edge)
-  rw [opFunctor_map, Equiv.apply_symm_apply]
-
 open SSet.HomotopyCategory (homMk) in
 /-- Right fibrations of quasicategories reflect equivalences of edges. -/
 theorem isIso_homMk_of_isRightFibration {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
     (p : X ⟶ Y) (hp : IsRightFibration p) {x y : X _⦋0⦌} (e : X.Edge x y)
     (he : IsIso (homMk (e.map p))) : IsIso (homMk e) := by
-  let : X.op.Quasicategory := quasicategory_op
-  let : Y.op.Quasicategory := quasicategory_op
-  have hi := (isIso_homMk_iff_nonempty_invStruct (e.map p)).1 he
-  have heOp : IsIso (homMk ((reverseEdge e).map (opFunctor.map p))) := by
-    rw [reverseEdge_map]
-    exact (isIso_homMk_iff_nonempty_invStruct _).2 (hi.map reverseInverse)
-  have he' := isIso_homMk_of_isLeftFibration (opFunctor.map p) (isLeftFibration_op_of_isRightFibration hp)
-    (reverseEdge e) heOp
-  obtain ⟨i⟩ := (isIso_homMk_iff_nonempty_invStruct _).1 he'
-  have h : Nonempty (restoreEdge (reverseEdge e)).InvStruct := ⟨restoreInverse i⟩
-  rw [restore_reverseEdge] at h
-  exact (isIso_homMk_iff_nonempty_invStruct e).2 h
+  have hInv := (isIso_homMk_iff_nonempty_invStruct _).1 he
+  exact (isIso_homMk_iff_nonempty_invStruct e).2
+    (LeanFormalizations.Quasicategories.rightFibrations_reflect_edgeInvStruct
+      ((isRightFibration_iff_rightFibrations p).1 hp) e hInv)
 
 open SSet.HomotopyCategory (homMk) in
 /-- A base equivalence lifts through a right fibration to a prescribed source vertex.
@@ -128,25 +109,19 @@ theorem exists_equivalence_lift_at_source_of_isRightFibration
     (hf : IsIso (homMk f)) :
     ∃ (x' : X _⦋0⦌) (g : X.Edge x x') (hb : p.app (op ⦋0⦌) x' = b),
       (g.map p).ofEq rfl hb = f ∧ IsIso (homMk g) := by
-  let : X.op.Quasicategory := quasicategory_op
-  let : Y.op.Quasicategory := quasicategory_op
-  let fop : Y.op.Edge (opObjEquiv.symm b) ((opFunctor.map p).app _ (opObjEquiv.symm x)) := reverseEdge f
-  have hOp : IsIso (homMk fop) := (isIso_homMk_iff_nonempty_invStruct _).2
-    (((isIso_homMk_iff_nonempty_invStruct _).1 hf).map reverseInverse)
-  obtain ⟨y', g, hy', hg, hIso⟩ :=
-    exists_equivalence_lift_at_target_of_isLeftFibration (opFunctor.map p)
-      (isLeftFibration_op_of_isRightFibration hp) fop hOp
-  have hy : p.app (op ⦋0⦌) (opObjEquiv y') = b := by
-    have he := congrArg opObjEquiv hy'
-    simpa only [opFunctor_map, Equiv.apply_symm_apply] using he
-  refine ⟨opObjEquiv y', restoreEdge g, hy, ?_, ?_⟩
-  · apply Edge.ext
-    change p.app _ (opObjEquiv g.edge) = f.edge
-    have he := congrArg (fun e ↦ opObjEquiv (Edge.edge e)) hg
-    change opObjEquiv ((opFunctor.map p).app _ g.edge) = opObjEquiv (opObjEquiv.symm f.edge) at he
-    simpa only [opFunctor_map, Equiv.apply_symm_apply] using he
-  · exact (isIso_homMk_iff_nonempty_invStruct _).2
-      (((isIso_homMk_iff_nonempty_invStruct _).1 hIso).map restoreInverse)
+  have hInv := (isIso_homMk_iff_nonempty_invStruct _).1 hf
+  obtain ⟨x', g, hg⟩ := LeanFormalizations.Quasicategories.rightFibrations_lift_invEdge
+    ((isRightFibration_iff_rightFibrations p).1 hp) f hInv
+  have hb : p.app (op ⦋0⦌) x' = b := by
+    rw [← (g.map p).tgt_eq, hg, f.tgt_eq]
+  have hMap : (g.map p).ofEq rfl hb = f := by
+    apply Edge.ext
+    exact hg
+  refine ⟨x', g, hb, hMap, ?_⟩
+  apply isIso_homMk_of_isRightFibration p hp g
+  have hInvMap : Nonempty (g.map p).InvStruct :=
+    hInv.map (fun I ↦ I.ofEq hg.symm)
+  exact (isIso_homMk_iff_nonempty_invStruct _).2 hInvMap
 
 end
 

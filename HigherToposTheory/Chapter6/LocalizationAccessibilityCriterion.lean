@@ -94,18 +94,12 @@ private theorem edgeOfArrowVertex_curry {K : SSet.{u}} (T : (Δ[1] : SSet.{u}) �
 private theorem representedEdge_iff [C.Quasicategory] (z : C _⦋0⦌) (f : (Δ[1] : SSet.{u}) ⟶ C)
     {a b : C _⦋0⦌} (e : Edge a b) (he : SSet.yonedaEquiv f = e.edge) :
     IsEquivalenceEdge (representedEdge z f) ↔ IsIso (preHom (eEdge e) (eVertex C z)) := by
-  rw [← isIso_nativePrecomposition_iff_representedEdge,
-    isIso_nativePrecomposition_iff_isIso_eHomWhiskerRight]
-  have ha : f.app (op ⦋0⦌) (iv 0) = a := by
-    have := edgeMap_source e
-    rwa [← he, Equiv.symm_apply_apply] at this
-  have hb : f.app (op ⦋0⦌) (iv 1) = b := by
-    have := edgeMap_target e
-    rwa [← he, Equiv.symm_apply_apply] at this
-  subst ha hb
-  obtain rfl : edgeOfSimplicialMap f = e := Edge.ext he
-  exact iff_of_eq (congrArg (fun p ↦ IsIso (preHom (ForgetEnrichment.homOf H p) (eVertex C z)))
-    (homotopyEnrichmentEdge_raw f).symm)
+  have hf : SSet.yonedaEquiv.symm e.edge = f := by
+    rw [← he, Equiv.symm_apply_apply]
+  rw [← hf]
+  change _ ↔ IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge e)
+    (SimplicialMap.homotopyEnrichmentVertex C z))
+  exact isEquivalenceEdge_representedEdge_iff_isIso_homotopyHomPrecompose e z
 
 private theorem mem_invertedArrows_iff [D.Quasicategory] {L : C ⟶ D} (f : (Δ[1] : SSet.{u}) ⟶ C)
     {a b : C _⦋0⦌} (e : Edge a b) (he : SSet.yonedaEquiv f = e.edge) :

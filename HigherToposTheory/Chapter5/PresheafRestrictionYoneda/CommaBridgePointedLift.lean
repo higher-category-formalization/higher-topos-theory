@@ -189,17 +189,8 @@ private theorem reverseStd_face {C : SSet.{v}} (f : (Δ[1] : SSet.{v}) ⟶ C) (i
     reverseStd (stdSimplex.δ i ≫ f) = stdSimplex.δ i.rev ≫ reverseStd f := by
   have h (j : Fin 2) : (stdSimplex.opIso.{v} ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ j) =
       stdSimplex.δ j.rev ≫ (stdSimplex.opIso ⦋1⦌).inv := by
-    fin_cases j
-    · change _ ≫ opFunctor.map (stdSimplex.δ (0 : Fin 2)) =
-        stdSimplex.δ (1 : Fin 2) ≫ _
-      rw [stdSimplex.δ_zero_eq_const, stdSimplex.δ_one_eq_const, opFunctor_map_const_vertex, Iso.inv_hom_id_assoc,
-        SSet.const_comp]
-      rfl
-    · change _ ≫ opFunctor.map (stdSimplex.δ (1 : Fin 2)) =
-        stdSimplex.δ (0 : Fin 2) ≫ _
-      rw [stdSimplex.δ_zero_eq_const, stdSimplex.δ_one_eq_const, opFunctor_map_const_vertex, Iso.inv_hom_id_assoc,
-        SSet.const_comp]
-      rfl
+    simpa only [SimplexCategory.rev_map_δ, Fin.rev_rev] using!
+      (stdSimplex_opIso_inv_naturality.{v} (SimplexCategory.δ j.rev)).symm
   rw [reverseStd_postcomp, reverseStd_apply, reverseStd_apply, ← Category.assoc, h, Category.assoc]
 
 private abbrev bigTriangle {a b c : KanCat.{u}ᵒᵖ} (f : a ⟶ b) (g : b ⟶ c) :=

@@ -175,16 +175,9 @@ private theorem isIso_edgeImage_of_isomorphic {X Q : SSet.{u}} [Q.Quasicategory]
     congrArg HomotopyCategory.mk (functionSpaceVertexEquiv_pre e k)
   let j := (ArrowHomotopyComparison.comparison Q).mapIso
     (eqToIso (eqObj f).symm ≪≫ F.mapIso i ≪≫ eqToIso (eqObj g))
-  let : IsIso ((ArrowHomotopyComparison.comparison Q).obj
-      (HomotopyCategory.mk (functionSpaceVertexEquiv Δ[1] Q (e ≫ g)))).hom :=
-    (comparison_arrow_isIso_iff _).2 hg
-  have hcmp : IsIso
-      (((ArrowHomotopyComparison.comparison Q).obj
-        (HomotopyCategory.mk (functionSpaceVertexEquiv Δ[1] Q (e ≫ f)))).hom ≫ j.hom.right) := by
-    rw [← j.hom.w]
-    infer_instance
-  let := hcmp
-  exact (comparison_arrow_isIso_iff _).1 (IsIso.of_isIso_comp_right _ j.hom.right)
+  have hj := (MorphismProperty.isomorphisms Q.HomotopyCategory).arrow_iso_iff j
+  exact (comparison_arrow_isIso_iff (e ≫ f)).1
+    (hj.2 ((comparison_arrow_isIso_iff (e ≫ g)).2 hg))
 
 private theorem preservesMarking_iff_mem_range
     (U V : MarkedSSetOver (Δ[0] : SSet.{u})) (f : U.left.obj ⟶ V.left.obj) :
@@ -200,21 +193,16 @@ private theorem isIso_of_equalRange_of_comp
     {A B C : SSet.{u}} {r : A ⟶ B} {i : A ⟶ C} {j : B ⟶ C}
     [Mono i] [Mono j] (w : r ≫ j = i)
     (h : Subcomplex.range i = Subcomplex.range j) : IsIso r := by
-  apply (NatTrans.isIso_iff_isIso_app _).2
-  intro d
-  rw [isIso_iff_bijective]
-  constructor
-  · intro x y hxy
-    let : Mono (i.app d) := (NatTrans.mono_iff_mono_app i).1 inferInstance d
-    apply (mono_iff_injective (i.app d)).1 inferInstance
-    have hx := ConcreteCategory.congr_hom (congrArg (fun k : A ⟶ C ↦ k.app d) w) x
-    have hy := ConcreteCategory.congr_hom (congrArg (fun k : A ⟶ C ↦ k.app d) w) y
-    exact hx.symm.trans ((congrArg (j.app d) hxy).trans hy)
-  · intro b
-    have hb : j.app d b ∈ (Subcomplex.range i).obj d := by rw [h]; exact ⟨b, rfl⟩
-    obtain ⟨a, ha⟩ := hb
-    refine ⟨a, ((mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app j).1 inferInstance d)) ?_⟩
-    exact (ConcreteCategory.congr_hom (congrArg (fun k : A ⟶ C ↦ k.app d) w) a).trans ha
+  have hr : r ≫ Subcomplex.toRange j =
+      Subcomplex.toRange i ≫ (Subcomplex.eqToIso h).hom := by
+    apply (cancel_mono (Subcomplex.range j).ι).1
+    rw [Category.assoc, Subcomplex.toRange_ι, w, Category.assoc]
+    change i = Subcomplex.toRange i ≫ (Subcomplex.homOfLE h.le ≫ (Subcomplex.range j).ι)
+    rw [Subcomplex.homOfLE_ι, Subcomplex.toRange_ι]
+  have : IsIso (r ≫ Subcomplex.toRange j) := by
+    rw [hr]
+    infer_instance
+  exact IsIso.of_isIso_comp_right r (Subcomplex.toRange j)
 
 /-- HTT Lemma 3.2.1.10. An enlargement of the marking is a trivial
 cofibration over the point if and only if all maps to quasicategories that

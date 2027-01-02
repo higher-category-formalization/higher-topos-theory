@@ -845,47 +845,48 @@ theorem isPullback_truncLE' {P X Y Z : CochainComplex AddCommGrpCat.{u} ℤ} {fs
         (truncXIsoSucc_inv_naturality snd n) (truncXIsoSucc_inv_naturality f n)
         (truncXIsoSucc_inv_naturality g n)
   | zero =>
-      obtain ⟨-, h0inj, h0ex⟩ := (addCommGrp_isPullback_iff _ _ _ _).1 (isPullback_f h 0)
-      obtain ⟨-, h1inj, -⟩ := (addCommGrp_isPullback_iff _ _ _ _).1 (isPullback_f h 1)
-      have hcyc {A B : CochainComplex AddCommGrpCat.{u} ℤ} (φ : A ⟶ B) (c : A.cycles 0) :
-          B.iCycles 0 (cyclesMap φ 0 c) = φ.f 0 (A.iCycles 0 c) := by
-        rw [← ConcreteCategory.comp_apply, cyclesMap_i, ConcreteCategory.comp_apply]
-      refine (addCommGrp_isPullback_iff _ _ _ _).2 ⟨?_, ?_, ?_⟩
-      · rw [← HomologicalComplex.comp_f, ← truncLE'Map_comp, h.w, truncLE'Map_comp,
-          HomologicalComplex.comp_f]
-      · intro x y hx hy
-        rw [truncLE'Map_f_zero_apply, truncLE'Map_f_zero_apply] at hx hy
-        have hx' := congrArg (X.iCycles 0) (iso_inv_injective _ hx)
-        have hy' := congrArg (Y.iCycles 0) (iso_inv_injective _ hy)
-        rw [hcyc, hcyc] at hx' hy'
-        exact iso_hom_injective _ (iCycles_injective' P 0 (h0inj _ _ hx' hy'))
-      · intro x y hxy
-        rw [truncLE'Map_f_zero_apply, truncLE'Map_f_zero_apply] at hxy
-        have hxy' := congrArg (Z.iCycles 0) (iso_inv_injective _ hxy)
-        rw [hcyc, hcyc] at hxy'
-        obtain ⟨p, hp₁, hp₂⟩ := h0ex _ _ hxy'
-        have hdp : P.d 0 1 p = 0 := by
-          refine h1inj _ _ ?_ ?_
-          · rw [map_zero, comm_apply' fst, hp₁, ← ConcreteCategory.comp_apply, iCycles_d]; rfl
-          · rw [map_zero, comm_apply' snd, hp₂, ← ConcreteCategory.comp_apply, iCycles_d]; rfl
-        let k : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ P.X 0 :=
-          AddCommGrpCat.ofHom ((zmultiplesHom _ p).comp AddEquiv.ulift.toAddMonoidHom)
-        have hk : k ≫ P.d 0 1 = 0 := by
-          ext n
-          simp [k, hdp]
-        let c : P.cycles 0 := P.liftCycles k 1 (by simp) hk (ULift.up 1)
-        have hc : P.iCycles 0 c = p := by
-          rw [← ConcreteCategory.comp_apply, liftCycles_i]
-          exact one_zsmul p
-        refine ⟨(truncXIsoZero P).inv c, ?_, ?_⟩
-        · rw [truncLE'Map_f_zero_apply, iso_inv_hom_apply]
-          conv_rhs => rw [← iso_hom_inv_apply (truncXIsoZero X) x]
-          congr 1
-          exact iCycles_injective' X 0 (by rw [hcyc, hc, hp₁])
-        · rw [truncLE'Map_f_zero_apply, iso_inv_hom_apply]
-          conv_rhs => rw [← iso_hom_inv_apply (truncXIsoZero Y) y]
-          congr 1
-          exact iCycles_injective' Y 0 (by rw [hcyc, hc, hp₂])
+      let h0 := isPullback_f h 0
+      let h1 := isPullback_f h 1
+      have w : cyclesMap fst 0 ≫ cyclesMap f 0 = cyclesMap snd 0 ≫ cyclesMap g 0 := by
+        rw [← cyclesMap_comp, h.w, cyclesMap_comp]
+      have hc : IsPullback (cyclesMap fst 0) (cyclesMap snd 0)
+          (cyclesMap f 0) (cyclesMap g 0) := by
+        refine IsPullback.of_isLimit (PullbackCone.isLimitAux' (PullbackCone.mk _ _ w) ?_)
+        intro s
+        have hs : (s.fst ≫ X.iCycles 0) ≫ f.f 0 = (s.snd ≫ Y.iCycles 0) ≫ g.f 0 := by
+          simpa only [Category.assoc, ← cyclesMap_i] using
+            congrArg (· ≫ Z.iCycles 0) s.condition
+        let a := h0.lift _ _ hs
+        have ha : a ≫ fst.f 0 = s.fst ≫ X.iCycles 0 := h0.lift_fst _ _ _
+        have hb : a ≫ snd.f 0 = s.snd ≫ Y.iCycles 0 := h0.lift_snd _ _ _
+        have hd : a ≫ P.d 0 1 = 0 := by
+          apply h1.hom_ext
+          · rw [Category.assoc, ← fst.comm 0 1, ← Category.assoc, ha, Category.assoc,
+              iCycles_d, comp_zero, zero_comp]
+          · rw [Category.assoc, ← snd.comm 0 1, ← Category.assoc, hb, Category.assoc,
+              iCycles_d, comp_zero, zero_comp]
+        let l := P.liftCycles a 1 (by simp) hd
+        have hl : l ≫ P.iCycles 0 = a := P.liftCycles_i _ _ _ _
+        refine ⟨l, ?_, ?_, ?_⟩
+        · change l ≫ cyclesMap fst 0 = s.fst
+          apply (cancel_mono (X.iCycles 0)).1
+          rw [Category.assoc, cyclesMap_i, ← Category.assoc, hl, ha]
+        · change l ≫ cyclesMap snd 0 = s.snd
+          apply (cancel_mono (Y.iCycles 0)).1
+          rw [Category.assoc, cyclesMap_i, ← Category.assoc, hl, hb]
+        · intro m hm hn
+          change m ≫ cyclesMap fst 0 = s.fst at hm
+          change m ≫ cyclesMap snd 0 = s.snd at hn
+          apply (cancel_mono (P.iCycles 0)).1
+          rw [hl]
+          apply h0.hom_ext
+          · rw [Category.assoc, ← cyclesMap_i, ← Category.assoc, hm, ha]
+          · rw [Category.assoc, ← cyclesMap_i, ← Category.assoc, hn, hb]
+      refine hc.of_iso (truncXIsoZero P).symm (truncXIsoZero X).symm
+        (truncXIsoZero Y).symm (truncXIsoZero Z).symm ?_ ?_ ?_ ?_ <;>
+        rw [truncLE'Map_f_eq_cyclesMap _ ComplexShape.embeddingDownNat
+          boundaryLE_embeddingDownNat_zero' (i' := 0) (by simp)] <;>
+        simp only [Iso.symm_hom, truncXIsoZero, Iso.inv_hom_id_assoc]
 
 end Pullbacks
 

@@ -821,22 +821,7 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem fullyFaithful_op_of_fullyFaithful {A B : SSet.{u}} {f : A ⟶ B}
     (hf : SimplicialMap.IsFullyFaithful f) :
     SimplicialMap.IsFullyFaithful (opFunctor.map f) := by
-  let Q := toSimplicialGeometricHomotopyCategory.{u}
-  rw [SimplicialMap.isFullyFaithful_iff Q] at hf ⊢
-  intro a b
-  obtain ⟨a, rfl⟩ := (opObjEquiv (X := A)).symm.surjective a
-  obtain ⟨b, rfl⟩ := (opObjEquiv (X := A)).symm.surjective b
-  let m := homotopyHomMap (opFunctor.map f)
-    (x := opObjEquiv.symm a) (y := opObjEquiv.symm b)
-    (x' := opObjEquiv.symm (f.app _ a)) (y' := opObjEquiv.symm (f.app _ b)) rfl rfl
-  let j := (geometricHomOppositeIso (f.app _ b) (f.app _ a)).hom
-  have : IsIso (homotopyHomMap f (x := b) (y := a) rfl rfl) := hf b a
-  have : IsIso (m ≫ j) := by
-    have he : m ≫ j = (geometricHomOppositeIso b a).hom ≫ homotopyHomMap f rfl rfl :=
-      geometricHomOppositeIso_naturality f b a
-    exact he.symm ▸ (inferInstance : IsIso
-      ((geometricHomOppositeIso b a).hom ≫ homotopyHomMap f rfl rfl))
-  exact IsIso.of_isIso_comp_right m j
+  exact SimplicialMap.isFullyFaithful_opFunctor_map hf
 
 private theorem isomorphic_of_opVertices {X : SSet.{u}} [X.Quasicategory] {x y : X _⦋0⦌}
     (e : HomotopyCategory.mk (opObjEquiv.symm x) ≅ HomotopyCategory.mk (opObjEquiv.symm y)) :

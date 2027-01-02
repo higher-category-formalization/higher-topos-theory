@@ -14,6 +14,7 @@ import HigherToposTheory.Chapter5.SmallFilteredIdempotentCompleteness
 import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCriterion
 import LeanFormalizations.Quasicategories.CategoricalInverses
 import LeanFormalizations.Quasicategories.FilteredUniverseTransfer
+import LeanFormalizations.Quasicategories.KanHomotopyCategory
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 
 /-!
@@ -352,49 +353,21 @@ private theorem hasSimplicialHomotopyInverse_of_iso_comp {A B C D : SSet.{u}}
     HasSimplicialHomotopyInverse g := by
   obtain ⟨t, ⟨h1⟩, ⟨h2⟩⟩ := hf
   have hg : g = eA.inv ≫ f ≫ eB.hom := by rw [hsq, Iso.inv_hom_id_assoc]
-  have hι₀ {X Y : SSet.{u}} (u : X ⟶ Y) :
-      ι₀ ≫ (u ▷ (Δ[1] : SSet.{u})) = u ≫ ι₀ := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp [ι₀]
-    · ext d x; rfl
-  have hι₁ {X Y : SSet.{u}} (u : X ⟶ Y) :
-      ι₁ ≫ (u ▷ (Δ[1] : SSet.{u})) = u ≫ ι₁ := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp [ι₁]
-    · ext d x; rfl
-  refine ⟨eB.inv ≫ t ≫ eA.hom, ⟨?_⟩, ⟨?_⟩⟩
+  refine ⟨eB.inv ≫ t ≫ eA.hom, ?_, ?_⟩
   · have hcomp : g ≫ eB.inv ≫ t ≫ eA.hom = eA.inv ≫ (f ≫ t) ≫ eA.hom := by
       rw [hg]
       simp only [Category.assoc, Iso.hom_inv_id_assoc]
-    rw [hcomp]
-    exact
-      { h := (eA.inv ▷ (Δ[1] : SSet.{u})) ≫ h1.h ≫ eA.hom
-        h₀ := by
-          rw [← Category.assoc, hι₀, Category.assoc, ← Category.assoc ι₀, h1.h₀]
-          rfl
-        h₁ := by
-          rw [← Category.assoc, hι₁, Category.assoc, ← Category.assoc ι₁, h1.h₁,
-            Category.id_comp, Iso.inv_hom_id]
-          rfl
-        rel := by
-          apply NatTrans.ext; funext d; apply ConcreteCategory.hom_ext
-          rintro ⟨x, _⟩; exact x.property.elim }
+    obtain ⟨K⟩ := KanHomotopyCategory.homotopy_postcomp h1 eA.hom
+    have hid : 𝟙 C = eA.inv ≫ 𝟙 A ≫ eA.hom := by simp
+    rw [hcomp, hid]
+    exact KanHomotopyCategory.homotopy_precomp eA.inv K
   · have hcomp : (eB.inv ≫ t ≫ eA.hom) ≫ g = eB.inv ≫ (t ≫ f) ≫ eB.hom := by
       rw [hg]
       simp only [Category.assoc, Iso.hom_inv_id_assoc]
-    rw [hcomp]
-    exact
-      { h := (eB.inv ▷ (Δ[1] : SSet.{u})) ≫ h2.h ≫ eB.hom
-        h₀ := by
-          rw [← Category.assoc, hι₀, Category.assoc, ← Category.assoc ι₀, h2.h₀]
-          rfl
-        h₁ := by
-          rw [← Category.assoc, hι₁, Category.assoc, ← Category.assoc ι₁, h2.h₁,
-            Category.id_comp, Iso.inv_hom_id]
-          rfl
-        rel := by
-          apply NatTrans.ext; funext d; apply ConcreteCategory.hom_ext
-          rintro ⟨x, _⟩; exact x.property.elim }
+    obtain ⟨K⟩ := KanHomotopyCategory.homotopy_postcomp h2 eB.hom
+    have hid : 𝟙 D = eB.inv ≫ 𝟙 B ≫ eB.hom := by simp
+    rw [hcomp, hid]
+    exact KanHomotopyCategory.homotopy_precomp eB.inv K
 
 private theorem isFullyFaithful_ulift {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
     {f : C ⟶ D} (hf : SimplicialMap.IsFullyFaithful f) :

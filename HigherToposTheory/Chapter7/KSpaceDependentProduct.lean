@@ -698,22 +698,18 @@ theorem uncurried_out (g : T ⟶ (piFunctor hB f).obj W) (a : A) (t : T.left)
 /-- The domain of the uncurried partial map is exactly the equal-value locus. -/
 theorem uncurried_domain (g : T ⟶ (piFunctor hB f).obj W) :
     ClosedPartial.domain (kMap (uncurried g)) = domain f T.hom := by
-  ext ⟨a, t⟩
-  change kMap (uncurried g) ((a, t) : A × T.left) ∈ Set.range ClosedPartial.incl ↔
-    kMap f a = kMap T.hom t
-  by_cases p : kMap f a = kMap T.hom t
-  · refine ⟨fun _ => p, fun _ => ?_⟩
-    have h := uncurried_at g a t
-    rw [lambda_in hB f a _ p] at h
-    rcases ClosedPartial.cases_point (kMap (uncurried g) ((a, t) : A × T.left)) with
-      ho | ⟨w, hw⟩
-    · rw [ho, ClosedPartial.mapFun_outside] at h
-      exact False.elim (ClosedPartial.incl_ne_outside _ h.symm)
-    · exact ⟨w, hw⟩
-  · refine ⟨?_, fun e => False.elim (p e)⟩
-    rw [uncurried_out g a t p]
-    rintro ⟨w, hw⟩
-    exact False.elim (ClosedPartial.incl_ne_outside w hw)
+  let p : kProd A T.left ⟶ kProd A B :=
+    kPair (kFst A T.left) (kSnd A T.left ≫ T.hom)
+  have h : (ClosedPartial.mapPart (kMap W.hom)).comp (kMap (uncurried g)) =
+      (kMap (graphExtension hB f)).comp (kMap p) := by
+    apply ContinuousMap.ext
+    rintro ⟨a, t⟩
+    exact uncurried_at g a t
+  rw [← ClosedPartial.domain_postcomp (kMap W.hom) (kMap (uncurried g)), h,
+    ClosedPartial.domain_precomp]
+  exact congrArg (fun s : Set (kProd A B) => (kMap p) ⁻¹' s)
+    (ClosedPartial.domain_extension (domain_closed hB f (𝟙 B))
+      (kMap (closedFst hB f (𝟙 B))))
 
 /-- Points of the equal-value locus lie in the domain of the uncurried map. -/
 def domainTransport (g : T ⟶ (piFunctor hB f).obj W) :

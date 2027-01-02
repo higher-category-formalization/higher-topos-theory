@@ -129,7 +129,7 @@ theorem triangle_map (F : C ⥤ D) {x y z : C} (f : x ⟶ y) (g : y ⟶ z) :
   refine (SSet.yonedaEquiv_symm_comp (ComposableArrows.mk₂ f g) (nerveMap F)).trans
     (triangleEquiv.congr_arg ?_)
   change ComposableArrows.mk₂ f g ⋙ F = ComposableArrows.mk₂ (F.map f) (F.map g)
-  refine ComposableArrows.ext₂ rfl rfl rfl ?_ ?_ <;> simp
+  exact ComposableArrows.ext₂_of_arrow rfl rfl
 
 theorem triangle_exists (t : (Δ[2] : SSet.{max u v}) ⟶ nerve C) :
     ∃ (x y z : C) (f : x ⟶ y) (g : y ⟶ z), triangle f g = t := by
@@ -159,41 +159,26 @@ theorem tetrahedron_face123 {w x y z : C} (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶
     SSet.stdSimplex.δ (0 : Fin 4) ≫ tetrahedron f g h = triangle g h := by
   refine (SSet.stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 2)
     (ComposableArrows.mk₃ f g h) 0).trans (triangleEquiv.congr_arg ?_)
-  refine ComposableArrows.ext₂ rfl rfl rfl ?_ ?_
-  · change g = 𝟙 _ ≫ g ≫ 𝟙 _
-    simp
-  · change h = 𝟙 _ ≫ h ≫ 𝟙 _
-    simp
+  exact CategoryTheory.nerve.δ₀_eq.trans
+    (ComposableArrows.precomp_δ₀ (F := ComposableArrows.mk₂ g h) f)
 
 theorem tetrahedron_face023 {w x y z : C} (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶ z) :
     SSet.stdSimplex.δ (1 : Fin 4) ≫ tetrahedron f g h = triangle (f ≫ g) h := by
   refine (SSet.stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 2)
     (ComposableArrows.mk₃ f g h) 1).trans (triangleEquiv.congr_arg ?_)
-  refine ComposableArrows.ext₂ rfl rfl rfl ?_ ?_
-  · change (f ≫ g) = 𝟙 _ ≫ (f ≫ g) ≫ 𝟙 _
-    simp
-  · change h = 𝟙 _ ≫ h ≫ 𝟙 _
-    simp
+  exact ComposableArrows.ext₂_of_arrow rfl rfl
 
 theorem tetrahedron_face013 {w x y z : C} (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶ z) :
     SSet.stdSimplex.δ (2 : Fin 4) ≫ tetrahedron f g h = triangle f (g ≫ h) := by
   refine (SSet.stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 2)
     (ComposableArrows.mk₃ f g h) 2).trans (triangleEquiv.congr_arg ?_)
-  refine ComposableArrows.ext₂ rfl rfl rfl ?_ ?_
-  · change f = 𝟙 _ ≫ f ≫ 𝟙 _
-    simp
-  · change (g ≫ h) = 𝟙 _ ≫ (g ≫ h) ≫ 𝟙 _
-    simp
+  exact ComposableArrows.ext₂_of_arrow rfl rfl
 
 theorem tetrahedron_face012 {w x y z : C} (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶ z) :
     SSet.stdSimplex.δ (3 : Fin 4) ≫ tetrahedron f g h = triangle f g := by
   refine (SSet.stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 2)
     (ComposableArrows.mk₃ f g h) 3).trans (triangleEquiv.congr_arg ?_)
-  refine ComposableArrows.ext₂ rfl rfl rfl ?_ ?_
-  · change f = 𝟙 _ ≫ f ≫ 𝟙 _
-    simp
-  · change g = 𝟙 _ ≫ g ≫ 𝟙 _
-    simp
+  exact ComposableArrows.ext₂_of_arrow rfl rfl
 
 theorem tetrahedron_map (F : C ⥤ D) {w x y z : C}
     (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶ z) :

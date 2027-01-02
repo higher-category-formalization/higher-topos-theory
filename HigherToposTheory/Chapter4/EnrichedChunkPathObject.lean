@@ -662,31 +662,18 @@ private theorem leftProjection_comparison {H L L' M M' : SSet.{s}}
     rw [tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id]
   let q := pullback.snd p t ≫ fst L M'
   have hq : IsPullback (pullback.fst p t) q (p ≫ fst L' M') a := by
-    have w : pullback.fst p t ≫ p ≫ fst L' M' = q ≫ a := by
-      rw [pullback.condition_assoc]
-      simp [q, t]
-    refine ⟨⟨by simpa only [Category.assoc] using w⟩, ⟨PullbackCone.IsLimit.mk _ ?_ ?_ ?_ ?_⟩⟩
-    · intro c
-      exact pullback.lift c.fst (lift c.snd (c.fst ≫ p ≫ snd L' M')) (by
-        apply CartesianMonoidalCategory.hom_ext
-        · rw [Category.assoc, Category.assoc, CartesianMonoidalCategory.tensorHom_fst,
-            ← Category.assoc (lift _ _) (fst _ _), CartesianMonoidalCategory.lift_fst]
-          exact c.condition
-        · simp [t])
-    · intro c
-      exact pullback.lift_fst _ _ _
-    · intro c
-      simp [q]
-    · intro c m h₁ h₂
-      apply pullback.hom_ext (by simpa only [pullback.lift_fst] using h₁)
-      apply CartesianMonoidalCategory.hom_ext
-      · simpa only [q, Category.assoc, pullback.lift_snd_assoc,
-          CartesianMonoidalCategory.lift_fst] using h₂
-      · have e := congrArg (fun z ↦ z ≫ snd L' M') (pullback.condition (f := p) (g := t))
-        simp only [Category.assoc, t, CartesianMonoidalCategory.tensorHom_snd,
-          Category.comp_id] at e
-        simp only [Category.assoc, pullback.lift_snd_assoc, CartesianMonoidalCategory.lift_snd]
-        rw [← e, reassoc_of% h₁]
+    let j := CartesianMonoidalCategory.isTerminalTensorUnit (C := SSet.{s})
+    have houter : IsPullback (t ≫ snd L' M') (fst L M') (j.from M') (a ≫ j.from L') := by
+      rw [show t ≫ snd L' M' = snd L M' by
+        simp only [t, CartesianMonoidalCategory.tensorHom_snd, Category.comp_id],
+        j.hom_ext (a ≫ j.from L') (j.from L)]
+      exact (IsPullback.of_isLimit_binaryFan_of_isTerminal
+        (CartesianMonoidalCategory.tensorProductIsBinaryProduct L M') j).flip
+    have hbase : IsPullback t (fst L M') (fst L' M') a :=
+      houter.of_right (by simp only [t, CartesianMonoidalCategory.tensorHom_fst])
+        (IsPullback.of_isLimit_binaryFan_of_isTerminal
+          (CartesianMonoidalCategory.tensorProductIsBinaryProduct L' M') j).flip
+    exact (IsPullback.of_hasPullback p t).paste_vert hbase
   have hqw : simplicialGeometricWeakEquivalences q :=
     (trivialFibrations SSet.{s}).of_isPullback hq hp |>.2
   let d := pullback.map p (a ⊗ₘ b) p t (𝟙 H) k (𝟙 (L' ⊗ M'))

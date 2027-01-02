@@ -164,6 +164,83 @@ theorem covariantHEquivalences_iff_geometric_vertexFibers_of_smooth {C : SSet.{u
   rw [← fac]
   exact covariantHEquivalences_comp hi (covariantHEquivalences_of_rlp_monomorphisms g hg)
 
+section ProductProjectionRestriction
+
+open CartesianMonoidalCategory MonoidalCategory
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting a left fibration over a product along a map in the second factor gives a smooth
+map to the first factor, using the original slice pullback and projection. -/
+theorem isSmooth_productProjectionRestriction {E S D : SSet.{u}} {p : E ⟶ S ⊗ D}
+    (hp : leftFibrations p) (J : Over D) :
+    IsSmooth ((Over.pullback (p ≫ snd S D) ⋙ Over.map (p ≫ fst S D)).obj J).hom := by
+  let d := p ≫ snd S D
+  let Z := pullback J.hom d
+  let w : Z ⟶ S ⊗ J.left := lift (pullback.snd J.hom d ≫ p ≫ fst S D) (pullback.fst J.hom d)
+  have hBottom : IsPullback (snd S J.left) (S ◁ J.hom) J.hom (snd S D) := by
+    apply IsPullback.mk' (by simp)
+    · intro Y f g hf hg
+      apply CartesianMonoidalCategory.hom_ext
+      · simpa using congrArg (· ≫ fst S D) hg
+      · exact hf
+    · intro Y f g h
+      refine ⟨lift (g ≫ fst S D) f, by simp, ?_⟩
+      apply CartesianMonoidalCategory.hom_ext
+      · simp
+      · simpa using h
+  have hOuter : IsPullback (pullback.snd J.hom d) (w ≫ snd S J.left) (p ≫ snd S D) J.hom := by
+    simpa [w, d] using (IsPullback.of_hasPullback J.hom d).flip
+  have hw : IsPullback (pullback.snd J.hom d) w p (S ◁ J.hom) :=
+    hOuter.of_bot (by
+      apply CartesianMonoidalCategory.hom_ext
+      · simp [w]
+      · simp [w, d, pullback.condition]) hBottom.flip
+  have hl := leftFibrations.of_isPullback hw hp
+  change IsSmooth (pullback.snd J.hom d ≫ p ≫ fst S D)
+  rw [← lift_fst (pullback.snd J.hom d ≫ p ≫ fst S D) (pullback.fst J.hom d)]
+  exact (isSmooth_of_isLeftFibration ((isLeftFibration_iff_leftFibrations _).2 hl)).comp
+    (isSmooth_fst _ _)
+
+/-- Restriction to a chosen vertex of the second factor is the original pullback along its
+column in the product. -/
+theorem isPullback_productProjectionRestriction_column {E S D : SSet.{u}} (p : E ⟶ S ⊗ D)
+    (j : (Δ[0] : SSet.{u}) ⟶ D) :
+    IsPullback (pullback.snd j (p ≫ snd S D))
+      ((Over.pullback (p ≫ snd S D) ⋙ Over.map (p ≫ fst S D)).obj (Over.mk j)).hom
+      p (lift (𝟙 S) (stdSimplex.isTerminalObj₀.from S ≫ j)) := by
+  have bottom : IsPullback (lift (𝟙 S) (stdSimplex.isTerminalObj₀.from S ≫ j))
+      (stdSimplex.isTerminalObj₀.from S) (snd S D) j := by
+    apply IsPullback.mk' (by simp)
+    · intro Z f g hf _
+      simpa using congrArg (· ≫ fst S D) hf
+    · intro Z f g w
+      refine ⟨f ≫ fst S D, ?_, stdSimplex.isTerminalObj₀.hom_ext _ _⟩
+      apply CartesianMonoidalCategory.hom_ext
+      · simp
+      · simp only [Category.assoc, lift_snd]
+        calc
+          _ = (f ≫ fst S D ≫ stdSimplex.isTerminalObj₀.from S) ≫ j := by
+            simp only [Category.assoc]
+          _ = g ≫ j := congrArg (· ≫ j) (stdSimplex.isTerminalObj₀.hom_ext _ _)
+          _ = _ := w.symm
+  have outer : IsPullback (pullback.snd j (p ≫ snd S D))
+      (((Over.pullback (p ≫ snd S D) ⋙ Over.map (p ≫ fst S D)).obj (Over.mk j)).hom ≫
+        stdSimplex.isTerminalObj₀.from S) (p ≫ snd S D) j := by
+    have h : ((Over.pullback (p ≫ snd S D) ⋙ Over.map (p ≫ fst S D)).obj (Over.mk j)).hom ≫
+        stdSimplex.isTerminalObj₀.from S = pullback.fst j (p ≫ snd S D) :=
+      stdSimplex.isTerminalObj₀.hom_ext _ _
+    rw [h]
+    exact (IsPullback.of_hasPullback j (p ≫ snd S D)).flip
+  refine outer.of_bot ?_ bottom
+  apply CartesianMonoidalCategory.hom_ext
+  · simp
+  · simp only [Category.assoc, lift_snd, ← pullback.condition]
+    rw [← Category.assoc]
+    congr 1
+    exact stdSimplex.isTerminalObj₀.hom_ext _ _
+
+end ProductProjectionRestriction
+
 end
 
 end HigherToposTheory

@@ -181,19 +181,7 @@ open WalkingArrow
 omit [ModelCategory V] in
 private theorem eq_fromPoint {C : SmallEnriched.{w,u} V} {f g : point V ⟶ C}
     (h : f.obj PUnit.unit = g.obj PUnit.unit) : f = g := by
-  refine EnrichedFunctor.ext _ (fun x ↦ by cases x; exact h) ?_
-  rintro ⟨⟩ ⟨⟩
-  have hf := f.map_id PUnit.unit
-  have hg := g.map_id PUnit.unit
-  change 𝟙 _ ≫ f.map PUnit.unit PUnit.unit = _ at hf
-  change 𝟙 _ ≫ g.map PUnit.unit PUnit.unit = _ at hg
-  simp only [Category.id_comp] at hf hg
-  rw [hf, hg]
-  have transportId {x y : C} (e : x = y) :
-      eId V x ≫ eqToHom (by rw [e]) = eId V y := by
-    subst y
-    exact Category.comp_id _
-  exact transportId h
+  exact point_ext' h
 
 omit [ModelCategory V] in
 private theorem lifts_addObject_iff_surjective {C D : SmallEnriched.{w,u} V} (F : C ⟶ D) :

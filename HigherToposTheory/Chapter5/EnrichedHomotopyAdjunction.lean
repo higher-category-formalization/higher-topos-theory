@@ -192,6 +192,28 @@ theorem geometricHomOppositeIso_naturality (f : X ⟶ Y) (x y : X _⦋0⦌) :
     (LeanFormalizations.Quasicategories.RightMappingComparison.homMap_comp rfl
       (coherentRealization_op_vertex y) (coherentRealization_op_vertex x) hs ht hl hr).symm
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Opposite preserves geometric full faithfulness of an arbitrary simplicial map,
+reversing the two geometric hom endpoints. -/
+theorem SimplicialMap.isFullyFaithful_opFunctor_map {A B : SSet.{u}} {f : A ⟶ B}
+    (hf : SimplicialMap.IsFullyFaithful f) :
+    SimplicialMap.IsFullyFaithful (opFunctor.map f) := by
+  rw [SimplicialMap.isFullyFaithful_iff toSimplicialGeometricHomotopyCategory.{u}] at hf ⊢
+  intro a b
+  obtain ⟨a, rfl⟩ := (opObjEquiv (X := A)).symm.surjective a
+  obtain ⟨b, rfl⟩ := (opObjEquiv (X := A)).symm.surjective b
+  let m := homotopyHomMap (opFunctor.map f)
+    (x := opObjEquiv.symm a) (y := opObjEquiv.symm b)
+    (x' := opObjEquiv.symm (f.app _ a)) (y' := opObjEquiv.symm (f.app _ b)) rfl rfl
+  let j := (geometricHomOppositeIso (f.app _ b) (f.app _ a)).hom
+  have : IsIso (homotopyHomMap f (x := b) (y := a) rfl rfl) := hf b a
+  have : IsIso (m ≫ j) := by
+    have he : m ≫ j = (geometricHomOppositeIso b a).hom ≫ homotopyHomMap f rfl rfl :=
+      geometricHomOppositeIso_naturality f b a
+    exact he.symm ▸ (inferInstance : IsIso
+      ((geometricHomOppositeIso b a).hom ≫ homotopyHomMap f rfl rfl))
+  exact IsIso.of_isIso_comp_right m j
+
 /-- Localizing simplicial Homs commutes with enriched opposition. -/
 private def localizedOpposite (C : Type u) [EnrichedCategory SSet.{u} C] :
     EnrichedFunctor H (simplicialGeometricHomotopyEnrichment Cᵒᵖ)

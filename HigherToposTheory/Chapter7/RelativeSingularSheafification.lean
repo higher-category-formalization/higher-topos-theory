@@ -557,33 +557,8 @@ private theorem isQuotientMap_restrictPreimage_of_isOpen {α β : Type*} [Topolo
     [TopologicalSpace β] {f : α → β} (hf : Topology.IsQuotientMap f)
     {Ω : Set β} (hΩ : IsOpen Ω) :
     Topology.IsQuotientMap (fun p : f ⁻¹' Ω ↦ (⟨f p.1, p.2⟩ : Ω)) := by
-  rw [Topology.isQuotientMap_iff]
-  refine ⟨⟨TopologicalSpace.ext_iff.2 fun U ↦ ?_⟩,
-    fun ⟨b, hb⟩ ↦ let ⟨a, ha⟩ := hf.surjective b; ⟨⟨a, by simpa [ha] using hb⟩, Subtype.ext ha⟩⟩
-  constructor
-  · intro hU
-    exact hU.preimage ((hf.continuous.comp continuous_subtype_val).subtype_mk _)
-  · intro hpre
-    change IsOpen ((fun p : f ⁻¹' Ω ↦ (⟨f p.1, p.2⟩ : Ω)) ⁻¹' U) at hpre
-    rw [isOpen_induced_iff] at hpre
-    obtain ⟨W, hW, hWeq⟩ := hpre
-    have hImg : IsOpen (Subtype.val '' U : Set β) := by
-      rw [← hf.isOpen_preimage]
-      have hEq : f ⁻¹' (Subtype.val '' U) = W ∩ (f ⁻¹' Ω) := by
-        ext a
-        constructor
-        · rintro ⟨⟨b, hb⟩, hbU, hfab⟩
-          subst hfab
-          have haU : (⟨a, hb⟩ : f ⁻¹' Ω) ∈ (fun p : f ⁻¹' Ω ↦ (⟨f p.1, p.2⟩ : Ω)) ⁻¹' U := hbU
-          rw [← hWeq] at haU
-          exact ⟨haU, hb⟩
-        · rintro ⟨haW, haΩ⟩
-          have haU : (⟨a, haΩ⟩ : f ⁻¹' Ω) ∈ (fun p : f ⁻¹' Ω ↦ (⟨f p.1, p.2⟩ : Ω)) ⁻¹' U := by
-            rw [← hWeq]; exact haW
-          exact ⟨⟨f a, haΩ⟩, haU, rfl⟩
-      rw [hEq]
-      exact hW.inter (hΩ.preimage hf.continuous)
-    exact isOpen_induced_iff.2 ⟨Subtype.val '' U, hImg, by ext ⟨b, hb⟩; simp⟩
+  change Topology.IsQuotientMap (Ω.restrictPreimage f)
+  exact hf.restrictPreimage_isOpen hΩ
 
 private theorem mapDomain_apply_eq_sum {α β : Type*} [DecidableEq β]
     (f : α → β) (x : α →₀ ℝ) (w : β) :
@@ -1180,16 +1155,8 @@ private theorem continuous_of_finite_closed_cover {α β : Type*} [TopologicalSp
     [TopologicalSpace β] {ι : Type*} [Finite ι] (K : ι → Set α)
     (hClosed : ∀ i, IsClosed (K i)) (hCover : ∀ x, ∃ i, x ∈ K i)
     (f : α → β) (hf : ∀ i, ContinuousOn f (K i)) : Continuous f := by
-  rw [continuous_iff_isClosed]
-  intro s hs
-  have hEq : f ⁻¹' s = ⋃ i, (K i ∩ f ⁻¹' s) := by
-    ext x; simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_inter_iff]
-    exact ⟨fun hx ↦ let ⟨i, hi⟩ := hCover x; ⟨i, hi, hx⟩, fun ⟨_, _, hx⟩ ↦ hx⟩
-  rw [hEq]
-  refine isClosed_iUnion_of_finite fun i ↦ ?_
-  obtain ⟨t, ht, hteq⟩ := (continuousOn_iff_isClosed.1 (hf i)) s hs
-  rw [Set.inter_comm, hteq]
-  exact ht.inter (hClosed i)
+  exact (locallyFinite_of_finite K).continuous
+    (Set.iUnion_eq_univ_iff.mpr hCover) hClosed hf
 
 /-- Every continuous barycentric-weight map on `|orderedSimplex V|`. -/
 private def orderedRealWeights (V : Type u) [LinearOrder V] :
@@ -1315,32 +1282,7 @@ private theorem strictMono_of_nonDegenerate_mono {K : SSet.{u}} {V : Type u} [Li
 private theorem strictMono_eq_of_range_eq {V : Type u} [LinearOrder V] {n : ℕ}
     {f g : Fin n → V} (hf : StrictMono f) (hg : StrictMono g)
     (hr : Set.range f = Set.range g) : f = g := by
-  have hAux : ∀ m : ℕ, ∀ (hm : m < n), f ⟨m, hm⟩ = g ⟨m, hm⟩ := by
-    intro m
-    induction m using Nat.strong_induction_on with
-    | ind m ih =>
-      intro hm
-      let k : Fin n := ⟨m, hm⟩
-      rcases lt_trichotomy (f k) (g k) with hlt | heq | hgt
-      · have hmem : f k ∈ Set.range g := hr ▸ Set.mem_range_self k
-        obtain ⟨j, hj⟩ := hmem
-        have hjlt : j < k := by
-          by_contra hge
-          exact absurd (hj ▸ hlt) (not_lt_of_ge (hg.monotone (le_of_not_gt hge)))
-        have hj_eq : f j = g j := ih j.1 hjlt j.2
-        have hfj : f j = f k := hj_eq.trans hj
-        exact absurd (hf.injective hfj) (ne_of_lt hjlt)
-      · exact heq
-      · have hmem : g k ∈ Set.range f := hr.symm ▸ Set.mem_range_self k
-        obtain ⟨j, hj⟩ := hmem
-        have hjlt : j < k := by
-          by_contra hge
-          exact absurd (hj ▸ hgt) (not_lt_of_ge (hf.monotone (le_of_not_gt hge)))
-        have hj_eq : f j = g j := ih j.1 hjlt j.2
-        have hgj : g j = g k := hj_eq.symm.trans hj
-        exact absurd (hg.injective hgj) (ne_of_lt hjlt)
-  funext k
-  exact hAux k.1 k.2
+  exact (hf.range_inj_of_wellFoundedLT hg).1 hr
 
 /-- For any monomorphism `j : K ⟶ orderedSimplex V`, the barycentric weight map
 `|K| ⟶ |orderedSimplex V| ⟶ StdSimplex ℝ V` is injective. -/
@@ -3107,22 +3049,24 @@ end HomotopySheaves
 
 section Lemma7142
 
-/-- **HTT Lemma 7.1.4.2** (general finite-intersection basis of paracompact opens containing `⊥`).
-Let `X` be a Hausdorff space and `B` a finite-intersection basis of paracompact open subsets of
-`X` containing `⊥`. Whenever `F : Bᵒᵖ ⥤ SSet.{u}` is both projectively cofibrant and a homotopy
-sheaf on `B`, the adjunction unit `F ⟶ Sing_X(|F|_X)` is a projective weak equivalence
-(objectwise weak homotopy equivalence). -/
-theorem isWeakEquivalence_relativeRealization_unit_of_isHomotopySheaf
-    {X : TopCat.{u}} [T2Space X] {B : Set (Opens X)}
-    (hBasis : IsTopologicalBasis (Set.range fun W : B ↦ (W.1 : Set X)))
+/-- Reduce the relative realization unit for a homotopy sheaf to the geometric comparison
+on a cellular ordered-simplex model. The cellular comparison is the only geometric input;
+the cofibrant zigzag and the naturality of the unit are independent of that input. -/
+private theorem isWeakEquivalence_relativeRealization_unit_of_cellularComparison
+    {X : TopCat.{u}} {B : Set (Opens X)}
     (hInter : ∀ S : Finset B, RealizedCoveringNerve.intersection (id : B → B) S ∈ B)
     (hBot : (⊥ : Opens X) ∈ B)
-    (hParacompact : ∀ W : B, ParacompactSpace W.1)
+    (hInter2 : ∀ W₁ W₂ : B, W₁.1 ⊓ W₂.1 ∈ B)
     (F : Bᵒᵖ ⥤ SSet.{u})
     [hCof : letI := kanQuillenModelCategory.{u}
       letI := projectiveKanQuillenModelCategory Bᵒᵖ; IsCofibrant F]
     (hSheaf : letI := basisOpensSemilatticeInf hInter
-      IsHomotopySheaf (basisOpensCover (B := B)) F) :
+      IsHomotopySheaf (basisOpensCover (B := B)) F)
+    (hCellular : ∀ M : CellularOrderedSimplexModel F,
+      (letI := basisOpensSemilatticeInf hInter
+       IsSimplicialPresheafSheaf (basisOpensCover (B := B))
+         (M.F' ⋙ SSet.toTop ⋙ TopCat.toSSet)) →
+      ∀ W : B, simplicialGeometricWeakEquivalences ((singRealToRelSing M.ι hInter2).app (op W))) :
     letI := spacesOverBaseEnrichedOrdinaryCategory X
     letI := simplicialPresheafEnrichedOrdinaryCategory B
     letI := kanQuillenModelCategory.{u}
@@ -3137,9 +3081,6 @@ theorem isWeakEquivalence_relativeRealization_unit_of_isHomotopySheaf
   let : SemilatticeInf B := basisOpensSemilatticeInf hInter
   let : Bot B := ⟨⟨⊥, hBot⟩⟩
   let : OrderBot B := ⟨fun W _ hx ↦ False.elim hx⟩
-  have hInter2 : ∀ W₁ W₂ : B, W₁.1 ⊓ W₂.1 ∈ B := fun W₁ W₂ ↦ by
-    convert hInter {W₁, W₂} using 1
-    ext x; simp [RealizedCoveringNerve.mem_intersection]
   have hBotWC : IsWeaklyContractible (F.obj (op (⊥ : B))) :=
     isWeaklyContractible_bot_of_isHomotopySheaf hInter hBot F hSheaf
   obtain ⟨M⟩ := exists_cellularOrderedSimplexModel F hBotWC
@@ -3184,8 +3125,7 @@ theorem isWeakEquivalence_relativeRealization_unit_of_isHomotopySheaf
     rw [weakEquivalence_iff, projectiveKanQuillenModelCategory_geometricWeakEquivalences]
     intro W
     rcases W with ⟨W⟩
-    have hCell := simplicialGeometricWeakEquivalences_singRealToRelSing_cellular
-      hBasis hInter hInter2 hParacompact M.ι M.hasSupport hSheafM' W
+    have hCell := hCellular M hSheafM' W
     have hFac := whiskerLeft_unit_comp_singRealToRelSing M.ι hInter2
     rw [← hFac]
     exact simplicialGeometricWeakEquivalences.comp_mem _ _
@@ -3228,6 +3168,35 @@ theorem isWeakEquivalence_relativeRealization_unit_of_isHomotopySheaf
       (by rw [← hNat₁]; infer_instance)
   exact (weakEquivalence_precomp_iff w₂ ((relativeRealizationAdjunction X B).unit.app F)).1
     (by rw [hNat₂]; infer_instance)
+
+/-- **HTT Lemma 7.1.4.2** (general finite-intersection basis of paracompact opens containing `⊥`).
+Let `X` be a Hausdorff space and `B` a finite-intersection basis of paracompact open subsets of
+`X` containing `⊥`. Whenever `F : Bᵒᵖ ⥤ SSet.{u}` is both projectively cofibrant and a homotopy
+sheaf on `B`, the adjunction unit `F ⟶ Sing_X(|F|_X)` is a projective weak equivalence
+(objectwise weak homotopy equivalence). -/
+theorem isWeakEquivalence_relativeRealization_unit_of_isHomotopySheaf
+    {X : TopCat.{u}} [T2Space X] {B : Set (Opens X)}
+    (hBasis : IsTopologicalBasis (Set.range fun W : B ↦ (W.1 : Set X)))
+    (hInter : ∀ S : Finset B, RealizedCoveringNerve.intersection (id : B → B) S ∈ B)
+    (hBot : (⊥ : Opens X) ∈ B)
+    (hParacompact : ∀ W : B, ParacompactSpace W.1)
+    (F : Bᵒᵖ ⥤ SSet.{u})
+    [hCof : letI := kanQuillenModelCategory.{u}
+      letI := projectiveKanQuillenModelCategory Bᵒᵖ; IsCofibrant F]
+    (hSheaf : letI := basisOpensSemilatticeInf hInter
+      IsHomotopySheaf (basisOpensCover (B := B)) F) :
+    letI := spacesOverBaseEnrichedOrdinaryCategory X
+    letI := simplicialPresheafEnrichedOrdinaryCategory B
+    letI := kanQuillenModelCategory.{u}
+    letI := projectiveKanQuillenModelCategory Bᵒᵖ
+    WeakEquivalence ((relativeRealizationAdjunction X B).unit.app F) := by
+  classical
+  have hInter2 : ∀ W₁ W₂ : B, W₁.1 ⊓ W₂.1 ∈ B := fun W₁ W₂ ↦ by
+    convert hInter {W₁, W₂} using 1
+    ext x; simp [RealizedCoveringNerve.mem_intersection]
+  exact isWeakEquivalence_relativeRealization_unit_of_cellularComparison hInter hBot hInter2 F hSheaf
+    (fun M hM W ↦ simplicialGeometricWeakEquivalences_singRealToRelSing_cellular
+      hBasis hInter hInter2 hParacompact M.ι M.hasSupport hM W)
 
 /-- **HTT Lemma 7.1.4.2** for the canonical open `F_σ` basis `paracompactOpens X` of a paracompact
 Hausdorff space `X`. -/

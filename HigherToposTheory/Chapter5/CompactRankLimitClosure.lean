@@ -13,6 +13,7 @@ import HigherToposTheory.Chapter5.PrintedPresheafDensityColimit
 import HigherToposTheory.Chapter5.PrintedPresheafSmallSlices
 import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 import HigherToposTheory.Chapter4.PointwiseKanExtensionExistence
+import LeanFormalizations.Quasicategories.FilteredUniverse
 
 /-!
 # Compact objects of a larger rank and small limits
@@ -113,23 +114,8 @@ private theorem colimitConeApex_eq_vertex {K X : SSet.{u}} (c : simplicialRightC
 
 /-- `IsKappaSmall` is preserved by `SSet.uliftFunctor`. -/
 private theorem isKappaSmall_ulift {X : SSet.{u}} {τ : Cardinal.{u}} (hX : IsKappaSmall X τ) :
-    IsKappaSmall ((SSet.uliftFunctor.{u + 1, u}).obj X) τ := by
-  have he : ((SSet.uliftFunctor.{u + 1, u}).obj X).N ≃ X.N :=
-    { toFun := fun s ↦ SSet.N.mk s.simplex.down (by
-        intro hdeg
-        exact s.nonDegenerate (by
-          rcases hdeg with ⟨m, α, hα, y, hy⟩
-          exact ⟨m, α, hα, ULift.up y, congrArg ULift.up hy⟩))
-      invFun := fun s ↦ SSet.N.mk (ULift.up s.simplex) (by
-        intro hdeg
-        exact s.nonDegenerate (by
-          rcases hdeg with ⟨m, α, hα, y, hy⟩
-          exact ⟨m, α, hα, y.down, congrArg ULift.down hy⟩))
-      left_inv := fun s ↦ by
-        obtain ⟨n, x, rfl⟩ := s.mk_surjective; rfl
-      right_inv := fun s ↦ by
-        obtain ⟨n, x, rfl⟩ := s.mk_surjective; rfl }
-  exact hX.of_injective he he.injective
+    IsKappaSmall ((SSet.uliftFunctor.{u + 1, u}).obj X) τ :=
+  (LeanFormalizations.Quasicategories.isKappaSmall_ulift_iff.{u, u + 1, u} X τ).2 hX
 
 private theorem exists_homotopyInverse {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
     {e : A ⟶ B} (he : categoricalEquivalences e) :

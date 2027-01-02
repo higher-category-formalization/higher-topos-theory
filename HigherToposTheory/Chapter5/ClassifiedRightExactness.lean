@@ -68,15 +68,7 @@ noncomputable section
 /-- A simplicial subset of a `κ`-small simplicial set is `κ`-small. -/
 private theorem hasCardinalLT_nonDegenerate_of_mono {P W : SSet.{u}} (j : P ⟶ W) [Mono j]
     {κ : Cardinal.{v}} (hW : HasCardinalLT W.N κ) : HasCardinalLT P.N κ := by
-  apply hW.of_injective (fun s : P.N ↦ SSet.N.mk (j.app _ s.simplex)
-    ((SSet.nonDegenerate_iff_of_mono j _).2 s.nonDegenerate))
-  intro x y h
-  obtain ⟨n, x, hx, rfl⟩ := x.mk_surjective
-  obtain ⟨m, y, hy, rfl⟩ := y.mk_surjective
-  have h' := (SSet.N.ext_iff _ _).1 h
-  obtain rfl : n = m := SSet.S.dim_eq_of_mk_eq h'
-  exact (SSet.N.ext_iff _ _).2 ((SSet.S.ext_iff _ _).2
-    (injective_of_mono (j.app _) ((SSet.S.ext_iff _ _).1 h')))
+  exact LeanFormalizations.Quasicategories.IsKappaSmall.of_mono hW j
 
 /-- Extension of a lift through a right fibration `p : X ⟶ Y`, pulled back along `F : C ⟶ Y`
 to a `κ`-filtered total space, along a monomorphism `j : P ⟶ W` over `C` with `κ`-small source,

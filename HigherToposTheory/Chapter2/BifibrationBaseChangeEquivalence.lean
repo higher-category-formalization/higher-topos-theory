@@ -32,19 +32,16 @@ namespace HigherToposTheory
 private theorem isPullback_snd_tensorHom_of_isIso {S S' T T' : SSet.{u}}
     (f : S' ⟶ S) [IsIso f] (g : T' ⟶ T) :
     IsPullback (snd S' T') (f ⊗ₘ g) g (snd S T) := by
-  apply IsPullback.mk' (CartesianMonoidalCategory.tensorHom_snd f g).symm
-  · intro U a b hSnd hTensor
-    apply CartesianMonoidalCategory.hom_ext
-    · apply (cancel_mono f).1
-      simpa only [Category.assoc, CartesianMonoidalCategory.tensorHom_fst] using
-        congrArg (· ≫ fst S T) hTensor
-    · exact hSnd
-  · intro U a b h
-    refine ⟨lift (b ≫ fst S T ≫ inv f) a, by simp, ?_⟩
-    apply CartesianMonoidalCategory.hom_ext
-    · simp
-    · simpa only [Category.assoc, CartesianMonoidalCategory.tensorHom_snd,
-        CartesianMonoidalCategory.lift_snd_assoc] using h
+  have hSrc := (IsPullback.of_is_product'
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct S' T') terminalIsTerminal).flip
+  have hDst := (IsPullback.of_is_product'
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct S T) terminalIsTerminal).flip
+  have hIso : IsPullback (terminal.from S') f (𝟙 (⊤_ SSet.{u})) (terminal.from S) :=
+    IsPullback.of_vert_isIso ⟨terminalIsTerminal.hom_ext _ _⟩
+  have h := hSrc.paste_vert hIso
+  rw [← CartesianMonoidalCategory.tensorHom_fst f g, Category.comp_id,
+    ← terminalIsTerminal.hom_ext (g ≫ terminalIsTerminal.from T) (terminalIsTerminal.from T')] at h
+  exact h.of_bot (CartesianMonoidalCategory.tensorHom_snd f g).symm hDst
 
 /-- The isomorphic-first-factor case of HTT Proposition 2.4.7.7. The same pullback
 is a base change of the Cartesian fibration `p ≫ snd S T` along `g`. -/
@@ -62,19 +59,16 @@ theorem IsBifibration.isCategoricalEquivalence_pullback_fst_of_isIso_fst
 private theorem isPullback_fst_tensorHom_of_isIso {S S' T T' : SSet.{u}}
     (f : S' ⟶ S) (g : T' ⟶ T) [IsIso g] :
     IsPullback (fst S' T') (f ⊗ₘ g) f (fst S T) := by
-  apply IsPullback.mk' (CartesianMonoidalCategory.tensorHom_fst f g).symm
-  · intro U a b hFst hTensor
-    apply CartesianMonoidalCategory.hom_ext
-    · exact hFst
-    · apply (cancel_mono g).1
-      simpa only [Category.assoc, CartesianMonoidalCategory.tensorHom_snd] using
-        congrArg (· ≫ snd S T) hTensor
-  · intro U a b h
-    refine ⟨lift a (b ≫ snd S T ≫ inv g), by simp, ?_⟩
-    apply CartesianMonoidalCategory.hom_ext
-    · simpa only [Category.assoc, CartesianMonoidalCategory.tensorHom_fst,
-        CartesianMonoidalCategory.lift_fst_assoc] using h
-    · simp
+  have hSrc := IsPullback.of_is_product'
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct S' T') terminalIsTerminal
+  have hDst := IsPullback.of_is_product'
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct S T) terminalIsTerminal
+  have hIso : IsPullback (terminal.from T') g (𝟙 (⊤_ SSet.{u})) (terminal.from T) :=
+    IsPullback.of_vert_isIso ⟨terminalIsTerminal.hom_ext _ _⟩
+  have h := hSrc.paste_vert hIso
+  rw [← CartesianMonoidalCategory.tensorHom_snd f g, Category.comp_id,
+    ← terminalIsTerminal.hom_ext (f ≫ terminalIsTerminal.from S) (terminalIsTerminal.from S')] at h
+  exact h.of_bot (CartesianMonoidalCategory.tensorHom_fst f g).symm hDst
 
 /-- The isomorphic-second-factor case of HTT Proposition 2.4.7.7.
 After taking opposites, the projection is a base change of a Cartesian fibration. -/

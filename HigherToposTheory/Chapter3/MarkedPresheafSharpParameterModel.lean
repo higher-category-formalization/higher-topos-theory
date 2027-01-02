@@ -49,18 +49,9 @@ private theorem diagramMarkedParameter_preservesColimitsOfShape {J : Type*} [Cat
   preservesColimit {K} := ⟨fun {c} hc ↦ ⟨by
     apply isColimit_of_markedEvaluation
     intro x
-    let E := evaluate x
-    let P := diagramMarkedParameter F
-    let R := tensorRight (F.value x)
-    let η := Functor.isoWhiskerLeft K (diagramMarkedParameterEvaluationIso F x)
-    let d := R.mapCocone c
-    let e : E.mapCocone (P.mapCocone c) ≅ (Cocone.precompose η.hom).obj d :=
-      Cocone.ext (Iso.refl _) (fun j ↦ by
-        change component (markedScalarDiagramMapParameter F (c.ι.app j)) x ≫ 𝟙 _ =
-          𝟙 _ ≫ (c.ι.app j) ▷ F.value x
-        rw [Category.comp_id, Category.id_comp, markedScalarDiagramMapParameter_component])
-    exact (IsColimit.equivIsoColimit e).symm
-      ((IsColimit.precomposeHomEquiv η d).symm (isColimitOfPreserves R hc))⟩⟩
+    exact (IsColimit.mapCoconeEquiv (diagramMarkedParameterEvaluationIso F x).symm
+      (isColimitOfPreserves (tensorRight (F.value x)) hc)).ofIsoColimit
+        (Functor.mapCoconeMapCocone c).symm⟩⟩
 
 private theorem diagramSharpParameter_preservesBinaryCoproducts (F : MarkedSimplicialPresheafDiagram D) :
     PreservesColimitsOfShape (Discrete WalkingPair) (diagramSharpParameter F) := by

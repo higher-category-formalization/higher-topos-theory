@@ -849,6 +849,18 @@ private theorem edge_id_eq_yonedaEquiv_const {Y : SSet.{v}} (y : Y _⦋0⦌) :
     exact Subsingleton.elim (α := Fin 1) _ _
   rw [h]
 
+/-- Read back the actual projected edge at an endpoint of the parameter edge. -/
+private theorem transposeMap_component_endpoint {A B X : SSet.{v}}
+    (l : (Δ[1] : SSet.{v}) ⟶ A) (g : A ⟶ (ihom B).obj X)
+    (p : (Δ[1] : SSet.{v}) ⟶ B) (i : Fin 2) {b : B _⦋0⦌}
+    (hb : p.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i) = b) :
+    SSet.yonedaEquiv.symm (SSet.yonedaEquiv (l ≫ g ≫ evalAtVertex b X)) =
+      functorSimplicialSetVertexEquiv Δ[1] X
+        ((p ≫ transposeMap (l ≫ g)).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i)) := by
+  rw [Equiv.symm_apply_apply, ← Category.assoc, ← transposeMap_vertex (l ≫ g) b]
+  exact congrArg (functorSimplicialSetVertexEquiv Δ[1] X)
+    (congrArg ((transposeMap (l ≫ g)).app (op ⦋0⦌)) hb.symm)
+
 /-- For any morphism `q : K ⟶ X` and fixed `s : S _⦋0⦌`, the natural transformation
 `q(k) ⊗ s ⟶ q(k)` is Cartesian. -/
 theorem IsTensoringCone.isCartesianTransformation_leftProjection_fixRight {K X S : SSet.{v}}
@@ -904,48 +916,24 @@ theorem IsTensoringCone.isCartesianTransformation_leftProjection_fixRight {K X S
         exact congrArg ((tensoringFunctor c).app (op ⦋0⦌)) hePair1)
   have hL : IsSquareWithSides (uncurry (ePair ≫ leftProjectionArrow c)) xa xb ac bc := by
     refine isSquareWithSides_uncurry (ePair ≫ leftProjectionArrow c) xa xb ac bc ?_ ?_ ?_ ?_
-    · change SSet.yonedaEquiv.symm
-        (SSet.yonedaEquiv (leftProjectionConeEdge ≫ c ≫ evalAtVertex (x₀, s) X)) = _
-      rw [Equiv.symm_apply_apply, ← Category.assoc]
-      change leftProjectionNatTrans c ≫ evalAtVertex (x₀, s) X = _
-      rw [← transposeMap_vertex (leftProjectionNatTrans c) (x₀, s)]
-      exact congrArg (functorSimplicialSetVertexEquiv Δ[1] X)
-        (congrArg ((leftProjectionArrow c).app (op ⦋0⦌)) hePair0.symm)
+    · exact transposeMap_component_endpoint leftProjectionConeEdge c ePair 0 hePair0
     · rw [Category.assoc, leftProjectionArrow_source]
       exact Equiv.symm_apply_apply _ _
     · rw [Category.assoc, hc.leftProjectionArrow_target, lift_fst]
       exact Equiv.symm_apply_apply _ _
-    · change SSet.yonedaEquiv.symm
-        (SSet.yonedaEquiv (leftProjectionConeEdge ≫ c ≫ evalAtVertex (x₁, s) X)) = _
-      rw [Equiv.symm_apply_apply, ← Category.assoc]
-      change leftProjectionNatTrans c ≫ evalAtVertex (x₁, s) X = _
-      rw [← transposeMap_vertex (leftProjectionNatTrans c) (x₁, s)]
-      exact congrArg (functorSimplicialSetVertexEquiv Δ[1] X)
-        (congrArg ((leftProjectionArrow c).app (op ⦋0⦌)) hePair1.symm)
+    · exact transposeMap_component_endpoint leftProjectionConeEdge c ePair 1 hePair1
   have hR : IsSquareWithSides (uncurry (ePair ≫ rightProjectionArrow c))
       r₀ xb (Edge.id (f.app (op ⦋0⦌) s)) r₁ := by
     refine isSquareWithSides_uncurry (ePair ≫ rightProjectionArrow c)
       r₀ xb (Edge.id (f.app (op ⦋0⦌) s)) r₁ ?_ ?_ ?_ ?_
-    · change SSet.yonedaEquiv.symm
-        (SSet.yonedaEquiv (rightProjectionConeEdge ≫ c ≫ evalAtVertex (x₀, s) X)) = _
-      rw [Equiv.symm_apply_apply, ← Category.assoc]
-      change rightProjectionNatTrans c ≫ evalAtVertex (x₀, s) X = _
-      rw [← transposeMap_vertex (rightProjectionNatTrans c) (x₀, s)]
-      exact congrArg (functorSimplicialSetVertexEquiv Δ[1] X)
-        (congrArg ((rightProjectionArrow c).app (op ⦋0⦌)) hePair0.symm)
+    · exact transposeMap_component_endpoint rightProjectionConeEdge c ePair 0 hePair0
     · rw [Category.assoc, rightProjectionArrow_source]
       exact Equiv.symm_apply_apply _ _
     · rw [Category.assoc, hc.rightProjectionArrow_target, lift_snd_assoc, SSet.const_comp]
       apply SSet.yonedaEquiv.injective
       rw [Equiv.apply_symm_apply]
       exact edge_id_eq_yonedaEquiv_const _
-    · change SSet.yonedaEquiv.symm
-        (SSet.yonedaEquiv (rightProjectionConeEdge ≫ c ≫ evalAtVertex (x₁, s) X)) = _
-      rw [Equiv.symm_apply_apply, ← Category.assoc]
-      change rightProjectionNatTrans c ≫ evalAtVertex (x₁, s) X = _
-      rw [← transposeMap_vertex (rightProjectionNatTrans c) (x₁, s)]
-      exact congrArg (functorSimplicialSetVertexEquiv Δ[1] X)
-        (congrArg ((rightProjectionArrow c).app (op ⦋0⦌)) hePair1.symm)
+    · exact transposeMap_component_endpoint rightProjectionConeEdge c ePair 1 hePair1
   have hCommR : homMk xb ≫ homMk r₁ = homMk r₀ := by
     have := hR.homMk_comp_eq.symm
     rwa [HomotopyCategory.homMk_id, Category.comp_id] at this
@@ -1015,48 +1003,24 @@ theorem IsTensoringCone.isCartesianTransformation_rightProjection_fixLeft {K X S
         exact congrArg ((tensoringFunctor c).app (op ⦋0⦌)) hePair1)
   have hR : IsSquareWithSides (uncurry (ePair ≫ rightProjectionArrow c)) xa xb ac bc := by
     refine isSquareWithSides_uncurry (ePair ≫ rightProjectionArrow c) xa xb ac bc ?_ ?_ ?_ ?_
-    · change SSet.yonedaEquiv.symm
-        (SSet.yonedaEquiv (rightProjectionConeEdge ≫ c ≫ evalAtVertex (x, s₀) X)) = _
-      rw [Equiv.symm_apply_apply, ← Category.assoc]
-      change rightProjectionNatTrans c ≫ evalAtVertex (x, s₀) X = _
-      rw [← transposeMap_vertex (rightProjectionNatTrans c) (x, s₀)]
-      exact congrArg (functorSimplicialSetVertexEquiv Δ[1] X)
-        (congrArg ((rightProjectionArrow c).app (op ⦋0⦌)) hePair0.symm)
+    · exact transposeMap_component_endpoint rightProjectionConeEdge c ePair 0 hePair0
     · rw [Category.assoc, rightProjectionArrow_source]
       exact Equiv.symm_apply_apply _ _
     · rw [Category.assoc, hc.rightProjectionArrow_target, lift_snd_assoc]
       exact Equiv.symm_apply_apply _ _
-    · change SSet.yonedaEquiv.symm
-        (SSet.yonedaEquiv (rightProjectionConeEdge ≫ c ≫ evalAtVertex (x, s₁) X)) = _
-      rw [Equiv.symm_apply_apply, ← Category.assoc]
-      change rightProjectionNatTrans c ≫ evalAtVertex (x, s₁) X = _
-      rw [← transposeMap_vertex (rightProjectionNatTrans c) (x, s₁)]
-      exact congrArg (functorSimplicialSetVertexEquiv Δ[1] X)
-        (congrArg ((rightProjectionArrow c).app (op ⦋0⦌)) hePair1.symm)
+    · exact transposeMap_component_endpoint rightProjectionConeEdge c ePair 1 hePair1
   have hL : IsSquareWithSides (uncurry (ePair ≫ leftProjectionArrow c))
       l₀ xb (Edge.id x) l₁ := by
     refine isSquareWithSides_uncurry (ePair ≫ leftProjectionArrow c)
       l₀ xb (Edge.id x) l₁ ?_ ?_ ?_ ?_
-    · change SSet.yonedaEquiv.symm
-        (SSet.yonedaEquiv (leftProjectionConeEdge ≫ c ≫ evalAtVertex (x, s₀) X)) = _
-      rw [Equiv.symm_apply_apply, ← Category.assoc]
-      change leftProjectionNatTrans c ≫ evalAtVertex (x, s₀) X = _
-      rw [← transposeMap_vertex (leftProjectionNatTrans c) (x, s₀)]
-      exact congrArg (functorSimplicialSetVertexEquiv Δ[1] X)
-        (congrArg ((leftProjectionArrow c).app (op ⦋0⦌)) hePair0.symm)
+    · exact transposeMap_component_endpoint leftProjectionConeEdge c ePair 0 hePair0
     · rw [Category.assoc, leftProjectionArrow_source]
       exact Equiv.symm_apply_apply _ _
     · rw [Category.assoc, hc.leftProjectionArrow_target, lift_fst]
       apply SSet.yonedaEquiv.injective
       rw [Equiv.apply_symm_apply]
       exact edge_id_eq_yonedaEquiv_const _
-    · change SSet.yonedaEquiv.symm
-        (SSet.yonedaEquiv (leftProjectionConeEdge ≫ c ≫ evalAtVertex (x, s₁) X)) = _
-      rw [Equiv.symm_apply_apply, ← Category.assoc]
-      change leftProjectionNatTrans c ≫ evalAtVertex (x, s₁) X = _
-      rw [← transposeMap_vertex (leftProjectionNatTrans c) (x, s₁)]
-      exact congrArg (functorSimplicialSetVertexEquiv Δ[1] X)
-        (congrArg ((leftProjectionArrow c).app (op ⦋0⦌)) hePair1.symm)
+    · exact transposeMap_component_endpoint leftProjectionConeEdge c ePair 1 hePair1
   have hCommL : homMk xb ≫ homMk l₁ = homMk l₀ := by
     have := hL.homMk_comp_eq.symm
     rwa [HomotopyCategory.homMk_id, Category.comp_id] at this

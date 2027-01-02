@@ -70,26 +70,16 @@ theorem edge_mem_wideHomotopySubcategory_iff {C : SSet.{u}}
   rw [mem_wideHomotopySubcategory_iff_edges]
   refine ⟨fun h ↦ hcongr (Edge.mk' _) e hid (h (𝟙 _)), fun h α ↦ ?_⟩
   change ⦋1⦌ ⟶ ⦋1⦌ at α
-  by_cases hα : α.toOrderHom 0 = α.toOrderHom 1
-  · have hfac : α = SimplexCategory.σ (0 : Fin 1) ≫
-        SimplexCategory.const ⦋0⦌ ⦋1⦌ (α.toOrderHom 0) := by
-      ext i
-      fin_cases i
-      · rfl
-      · exact congrArg Fin.val hα.symm
-    refine hcongr (Edge.id (C.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ (α.toOrderHom 0)).op e.edge))
+  rcases SimplexCategory.eq_of_one_to_one α with ⟨i, rfl⟩ | rfl
+  · have hfac : SimplexCategory.const ⦋1⦌ ⦋1⦌ i =
+        SimplexCategory.σ (0 : Fin 1) ≫ SimplexCategory.const ⦋0⦌ ⦋1⦌ i := by
+      rw [SimplexCategory.const_fac_thru_zero ⦋1⦌ ⦋1⦌ i,
+        ← SimplexCategory.eq_const_to_zero (SimplexCategory.σ (0 : Fin 1))]
+    refine hcongr (Edge.id (C.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ i).op e.edge))
       (Edge.mk' _) ?_ (by rw [HomotopyCategory.homMk_id]; exact W.id_mem _)
     exact (CategoryTheory.Functor.map_comp_apply C _ _ e.edge).symm.trans
       (congrArg (fun β : ⦋1⦌ ⟶ ⦋1⦌ ↦ C.map β.op e.edge) hfac.symm)
-  · have hlt : α.toOrderHom 0 < α.toOrderHom 1 :=
-      lt_of_le_of_ne (α.toOrderHom.monotone (by decide)) hα
-    have h₀₁ : ∀ i j : Fin 2, i < j → i = 0 ∧ j = 1 := by decide
-    obtain rfl : α = 𝟙 _ := by
-      ext i
-      fin_cases i
-      · exact congrArg Fin.val (h₀₁ _ _ hlt).1
-      · exact congrArg Fin.val (h₀₁ _ _ hlt).2
-    exact hcongr e (Edge.mk' _) hid.symm h
+  · exact hcongr e (Edge.mk' _) hid.symm h
 
 /-- **Equivalences in a wide subcategory.** Let `W` be a class of morphisms of the homotopy category
 of an ∞-category `C` which is closed under composition and contains all isomorphisms. An edge of the

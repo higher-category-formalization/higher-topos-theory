@@ -259,6 +259,13 @@ theorem disk_distinct_maps_differ_by_actual_moore_boundary :
     mooreBoundaryToVertices_witnessOfHomotopy oneDiskHomotopyZero,
     mooreBoundaryToVertices_neg_witnessOfHomotopy oneDiskHomotopyZero⟩
 
+/-- The negative of the actual nonzero disk map is still nullhomotopic. -/
+theorem neg_oneDiskMap_mem_nullHomotopicSubgroup :
+    -oneDiskMap ∈ nullHomotopicSubgroup singleZeroInt diskOneZeroInt := by
+  have h : oneDiskMap ∈ nullHomotopicSubgroup singleZeroInt diskOneZeroInt :=
+    ⟨oneDiskHomotopyZero⟩
+  exact (nullHomotopicSubgroup singleZeroInt diskOneZeroInt).neg_mem h
+
 /-! ### Negative control: `D = ℤ[0]`, where the `0` and `1` chain maps do NOT differ by a boundary -/
 
 /-- The zero chain map `ℤ[0] ⟶ ℤ[0]`. -/

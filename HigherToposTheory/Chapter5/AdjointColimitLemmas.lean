@@ -277,65 +277,6 @@ private theorem terminalOneJoinMap_inr {K T : SSet.{u}} (v : K ⟶ Δ[1]) :
 
 section Lemma5231
 
-private theorem simplicialUndercategoryChange_eq_joinExtensionsRestrict
-    {A B X : SSet.{u}} (k : A ⟶ B) (p : B ⟶ X) :
-    simplicialUndercategoryChange (r := k ≫ p) p k (𝟙 X) (by simp) =
-      LeanFormalizations.Quasicategories.joinExtensionsRestrict k p := by
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  intro s
-  apply Under.UnderMorphism.ext
-  let x : SSet.stdSimplex.obj d.unop ⟶ simplicialUndercategory p := SSet.yonedaEquiv.symm s
-  have ht := (simplicialUndercategoryHomEquiv_change p k (𝟙 X) (r := k ≫ p) (by simp) x).trans
-    (congrArg (simplicialJoinBifunctor.map (k ×ₘ 𝟙 _) ≫ ·) (Category.comp_id _))
-  rw [simplicialUndercategoryHomEquiv_stdSimplex_right,
-    simplicialUndercategoryHomEquiv_stdSimplex_right, SSet.yonedaEquiv_comp,
-    Equiv.apply_symm_apply] at ht
-  exact ht
-
-private theorem simplicialUndercategoryChange_eq_joinExtensionsPostcomp
-    {B X Y : SSet.{u}} (p : B ⟶ X) (q : X ⟶ Y) :
-    simplicialUndercategoryChange (r := p ≫ q) p (𝟙 B) q (by simp) =
-      LeanFormalizations.Quasicategories.joinExtensionsPostcomp p q := by
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  intro s
-  apply Under.UnderMorphism.ext
-  let x : SSet.stdSimplex.obj d.unop ⟶ simplicialUndercategory p := SSet.yonedaEquiv.symm s
-  have ht := simplicialUndercategoryHomEquiv_change p (𝟙 B) q (r := p ≫ q) (by simp) x
-  rw [simplicialUndercategoryHomEquiv_stdSimplex_right,
-    simplicialUndercategoryHomEquiv_stdSimplex_right, SSet.yonedaEquiv_comp,
-    Equiv.apply_symm_apply] at ht
-  have hid : simplicialJoinBifunctor.map (𝟙 B ×ₘ 𝟙 (SSet.stdSimplex.obj d.unop)) = 𝟙 _ := by
-    change simplicialJoinBifunctor.map (𝟙 (B, SSet.stdSimplex.obj d.unop)) = 𝟙 _
-    exact simplicialJoinBifunctor.map_id _
-  exact ht.trans (by rw [hid, Category.id_comp]; rfl)
-
-private theorem simplicialUndercategoryChange_eq_joinExtensionsPostcomp_assoc
-    {A B X Y : SSet.{u}} (k : A ⟶ B) (p : B ⟶ X) (q : X ⟶ Y) :
-    simplicialUndercategoryChange (r := k ≫ p ≫ q) (k ≫ p) (𝟙 A) q (by simp) =
-      LeanFormalizations.Quasicategories.joinExtensionsPostcomp (k ≫ p) q ≫
-        (LeanFormalizations.Quasicategories.joinExtensionsAssocIso k p q).hom := by
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  intro s
-  apply Under.UnderMorphism.ext
-  let x : SSet.stdSimplex.obj d.unop ⟶ simplicialUndercategory (k ≫ p) := SSet.yonedaEquiv.symm s
-  have ht := simplicialUndercategoryHomEquiv_change (k ≫ p) (𝟙 A) q (r := k ≫ p ≫ q) (by simp) x
-  rw [simplicialUndercategoryHomEquiv_stdSimplex_right,
-    simplicialUndercategoryHomEquiv_stdSimplex_right, SSet.yonedaEquiv_comp,
-    Equiv.apply_symm_apply] at ht
-  have hid : simplicialJoinBifunctor.map (𝟙 A ×ₘ 𝟙 (SSet.stdSimplex.obj d.unop)) = 𝟙 _ := by
-    change simplicialJoinBifunctor.map (𝟙 (A, SSet.stdSimplex.obj d.unop)) = 𝟙 _
-    exact simplicialJoinBifunctor.map_id _
-  refine ht.trans ?_
-  rw [hid, Category.id_comp]
-  change s.right ≫ q = (s.right ≫ q) ≫ 𝟙 Y
-  rw [Category.comp_id]
-
 /-- Point case (`K = Δ[0]`) of HTT Lemma 5.2.3.1 on strict vertex fibers over `1`:
 if `e : Δ[1] ⟶ M` is a `q`-coCartesian edge and `d : Δ[0] ⟶ M` lies over `1`,
 then `M_{e/} ×_M {d} ⟶ M_{(δ 1 ≫ e)/} ×_M {d}` is a trivial Kan fibration. -/
@@ -346,66 +287,9 @@ private theorem trivialKanFibrations_undercategoryFiberRestrict_of_isCocartesian
     trivialKanFibrations
       (simplicialUndercategoryFiberRestrict e (stdSimplex.δ (1 : Fin 2)) d) := by
   have hcomp_triv : trivialKanFibrations
-      (simplicialUndercategoryRelativeComparison (stdSimplex.δ (1 : Fin 2)) e q) := by
-    have hrlp : (monomorphisms SSet.{u}).rlp
-        (LeanFormalizations.Quasicategories.joinExtensionsRelativeComparison
-          (stdSimplex.δ (1 : Fin 2)) e q) := (isCocartesianEdge_iff_shared q e).1 he
-    let f₁ := simplicialUndercategoryChange (r := stdSimplex.δ (1 : Fin 2) ≫ e ≫ q)
-      (stdSimplex.δ (1 : Fin 2) ≫ e) (𝟙 _) q (by simp)
-    let f₂ := simplicialUndercategoryChange (r := stdSimplex.δ (1 : Fin 2) ≫ e ≫ q)
-      (e ≫ q) (stdSimplex.δ (1 : Fin 2)) (𝟙 _) (by simp)
-    let f₁' : simplicialUndercategory (stdSimplex.δ (1 : Fin 2) ≫ e) ⟶
-        simplicialUndercategory (stdSimplex.δ (1 : Fin 2) ≫ e ≫ q) :=
-      LeanFormalizations.Quasicategories.joinExtensionsPostcomp
-        (stdSimplex.δ (1 : Fin 2) ≫ e) q ≫
-        (LeanFormalizations.Quasicategories.joinExtensionsAssocIso (stdSimplex.δ (1 : Fin 2)) e q).hom
-    let f₂' : simplicialUndercategory (e ≫ q) ⟶
-        simplicialUndercategory (stdSimplex.δ (1 : Fin 2) ≫ e ≫ q) :=
-      LeanFormalizations.Quasicategories.joinExtensionsRestrict
-        (stdSimplex.δ (1 : Fin 2)) (e ≫ q)
-    have hL : f₁ = f₁' :=
-      simplicialUndercategoryChange_eq_joinExtensionsPostcomp_assoc (stdSimplex.δ (1 : Fin 2)) e q
-    have hR : f₂ = f₂' :=
-      simplicialUndercategoryChange_eq_joinExtensionsRestrict (stdSimplex.δ (1 : Fin 2)) (e ≫ q)
-    let rhsHom : pullback f₁ f₂ ⟶ pullback f₁' f₂' :=
-      pullback.lift (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
-        (by rw [← hL, ← hR]; exact pullback.condition)
-    let rhsInv : pullback f₁' f₂' ⟶ pullback f₁ f₂ :=
-      pullback.lift (pullback.fst f₁' f₂') (pullback.snd f₁' f₂')
-        (by rw [hL, hR]; exact pullback.condition)
-    have hr_hi : rhsHom ≫ rhsInv = 𝟙 (pullback f₁ f₂) := by
-      apply pullback.hom_ext
-      · dsimp only [rhsHom, rhsInv]
-        rw [Category.assoc, pullback.lift_fst, pullback.lift_fst, Category.id_comp]
-      · dsimp only [rhsHom, rhsInv]
-        rw [Category.assoc, pullback.lift_snd, pullback.lift_snd, Category.id_comp]
-    have hr_ih : rhsInv ≫ rhsHom = 𝟙 (pullback f₁' f₂') := by
-      apply pullback.hom_ext
-      · dsimp only [rhsHom, rhsInv]
-        rw [Category.assoc, pullback.lift_fst, pullback.lift_fst, Category.id_comp]
-      · dsimp only [rhsHom, rhsInv]
-        rw [Category.assoc, pullback.lift_snd, pullback.lift_snd, Category.id_comp]
-    let cmpShared : simplicialUndercategory e ⟶ pullback f₁' f₂' :=
-      LeanFormalizations.Quasicategories.joinExtensionsRelativeComparison
-        (stdSimplex.δ (1 : Fin 2)) e q
-    have hsq : simplicialUndercategoryRelativeComparison (stdSimplex.δ (1 : Fin 2)) e q ≫ rhsHom =
-        cmpShared := by
-      apply pullback.hom_ext
-      · dsimp only [rhsHom, cmpShared]
-        rw [Category.assoc, pullback.lift_fst, simplicialUndercategoryRelativeComparison_fst]
-        exact (simplicialUndercategoryChange_eq_joinExtensionsRestrict _ _).trans
-          (LeanFormalizations.Quasicategories.joinExtensionsRelativeComparison_fst _ _ _).symm
-      · dsimp only [rhsHom, cmpShared]
-        rw [Category.assoc, pullback.lift_snd, simplicialUndercategoryRelativeComparison_snd]
-        exact (simplicialUndercategoryChange_eq_joinExtensionsPostcomp _ _).trans
-          (LeanFormalizations.Quasicategories.joinExtensionsRelativeComparison_snd _ _ _).symm
-    have hEq : simplicialUndercategoryRelativeComparison (stdSimplex.δ (1 : Fin 2)) e q =
-        cmpShared ≫ rhsInv := by
-      rw [← hsq, Category.assoc, hr_hi, Category.comp_id]
-    have : IsIso rhsInv := ⟨⟨rhsHom, hr_ih, hr_hi⟩⟩
-    rw [trivialKanFibrations_iff_rlp_monomorphisms, hEq]
-    exact (monomorphisms SSet.{u}).rlp.comp_mem _ _ hrlp
-      (rlp_of_isIso (monomorphisms SSet.{u}) _)
+      (simplicialUndercategoryRelativeComparison (stdSimplex.δ (1 : Fin 2)) e q) :=
+    (trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_shared
+      (stdSimplex.δ (1 : Fin 2)) e q).2 ((isCocartesianEdge_iff_shared q e).1 he)
   let g₁ := simplicialUndercategoryChange (r := stdSimplex.δ (1 : Fin 2) ≫ e ≫ q)
     (stdSimplex.δ (1 : Fin 2) ≫ e) (𝟙 _) q (by simp)
   let g₂ := simplicialUndercategoryChange (r := stdSimplex.δ (1 : Fin 2) ≫ e ≫ q)

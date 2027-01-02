@@ -486,6 +486,33 @@ def presheavesValueLift (D : SSet.{u + 1}) :
   simplicialULiftExpComparison.{u + 1, u + 2} D.op spaces.{u} ≫
     (ihom ((SSet.uliftFunctor.{u + 2, u + 1}).obj D.op)).map spacesValueUniverseLift.{u}
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Lifting the value universe of a presheaf commutes with evaluation at the corresponding
+lifted vertex of the original indexing shape. -/
+theorem presheavesValueLift_comp_evalAtVertex (D : SSet.{u + 1})
+    (a : ((SSet.uliftFunctor.{u + 2, u + 1}).obj D.op) _⦋0⦌) :
+    presheavesValueLift D ≫ evalAtVertex a spaces.{u + 1} =
+      (SSet.uliftFunctor.{u + 2, u + 1}).map (evalAtVertex a.down spaces.{u}) ≫
+        spacesValueUniverseLift.{u} := by
+  let U := SSet.uliftFunctor.{u + 2, u + 1}
+  have h₁ : (ihom (U.obj D.op)).map spacesValueUniverseLift.{u} ≫ evalAtVertex a spaces.{u + 1} =
+      evalAtVertex a (U.obj spaces.{u}) ≫ spacesValueUniverseLift.{u} := by
+    rw [← Category.id_comp ((ihom (U.obj D.op)).map spacesValueUniverseLift.{u}),
+      comp_evalAtVertex, uncurry_natural_right, ← Category.assoc, ← comp_evalAtVertex,
+      Category.id_comp]
+  have h₂ : simplicialULiftExpComparison.{u + 1, u + 2} D.op spaces.{u} ≫
+      evalAtVertex a (U.obj spaces.{u}) = U.map (evalAtVertex a.down spaces.{u}) := by
+    rw [comp_evalAtVertex, ← Category.id_comp (evalAtVertex a.down spaces.{u}), comp_evalAtVertex,
+      uncurry_id_eq_ev, simplicialULiftExpComparison, uncurry_curry, Functor.map_comp,
+      ← Category.assoc]
+    congr 1
+    have h : lift (SSet.const a) (𝟙 (U.obj ((ihom D.op).obj spaces.{u}))) =
+        U.map (lift (SSet.const a.down) (𝟙 ((ihom D.op).obj spaces.{u}))) ≫
+          Functor.OplaxMonoidal.δ U D.op ((ihom D.op).obj spaces.{u}) := by
+      apply CartesianMonoidalCategory.hom_ext <;> rfl
+    rw [h, Category.assoc, Functor.Monoidal.δ_μ, Category.comp_id]
+  rw [presheavesValueLift, Category.assoc, h₁, ← Category.assoc, h₂]
+
 /-- `presheavesValueLift D` factors through `essSmallSpaces` as a categorical equivalence. -/
 theorem categoricalEquivalences_presheavesValueLiftToEssSmall (D : SSet.{u + 1}) :
     categoricalEquivalences
@@ -1668,33 +1695,8 @@ theorem areHomotopic_presheafYonedaRestriction (C : SSet.{u}) [C.Quasicategory] 
       exact ⟨c', hc', hcol⟩)).2
     intro s
     have hEval : L₂ ≫ evalAtVertex s spaces.{u + 1} =
-        U.map (evalAtVertex s.down spaces.{u}) ≫ spacesValueUniverseLift.{u} := by
-      unfold L₂ presheavesValueLift
-      rw [Category.assoc, ihom_map_comp_evalAtVertex]
-      have hExp : simplicialULiftExpComparison.{u + 1, u + 2} (L.obj C).op spaces.{u} ≫
-          evalAtVertex s (U.obj spaces.{u}) = U.map (evalAtVertex s.down spaces.{u}) := by
-        rw [comp_evalAtVertex, simplicialULiftExpComparison, uncurry_curry]
-        have hLift : lift (SSet.const s) (𝟙 (U.obj ((ihom (L.obj C).op).obj spaces.{u}))) ≫
-            Functor.LaxMonoidal.μ U (L.obj C).op ((ihom (L.obj C).op).obj spaces.{u}) =
-            U.map (lift (SSet.const s.down) (𝟙 ((ihom (L.obj C).op).obj spaces.{u}))) := by
-          symm
-          rw [← IsIso.comp_inv_eq]
-          apply CartesianMonoidalCategory.hom_ext
-          · have hfst : inv (Functor.LaxMonoidal.μ U (L.obj C).op ((ihom (L.obj C).op).obj spaces.{u})) ≫
-                fst _ _ = U.map (fst _ _) := by
-              rw [IsIso.inv_comp_eq, Functor.Monoidal.μ_fst]
-            rw [Category.assoc, hfst, ← U.map_comp, CartesianMonoidalCategory.lift_fst,
-              CartesianMonoidalCategory.lift_fst]
-            apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro t; rfl
-          · have hsnd : inv (Functor.LaxMonoidal.μ U (L.obj C).op ((ihom (L.obj C).op).obj spaces.{u})) ≫
-                snd _ _ = U.map (snd _ _) := by
-              rw [IsIso.inv_comp_eq, Functor.Monoidal.μ_snd]
-            rw [Category.assoc, hsnd, ← U.map_comp, CartesianMonoidalCategory.lift_snd,
-              U.map_id, CartesianMonoidalCategory.lift_snd]
-        rw [← Category.assoc, hLift, ← U.map_comp]
-        exact congrArg U.map ((comp_evalAtVertex s.down (𝟙 ((ihom (L.obj C).op).obj spaces.{u}))).symm.trans
-          (Category.id_comp _))
-      rw [← Category.assoc, hExp]
+        U.map (evalAtVertex s.down spaces.{u}) ≫ spacesValueUniverseLift.{u} :=
+      presheavesValueLift_comp_evalAtVertex (L.obj C) s
     rw [Category.assoc, hEval, ← Category.assoc]
     apply preservesSmallColimits_spacesValueUniverseLift (q ≫ U.map (evalAtVertex s.down spaces.{u}))
     let : (U.obj spaces.{u}).Quasicategory := (quasicategory_ulift_iff spaces.{u}).2 inferInstance

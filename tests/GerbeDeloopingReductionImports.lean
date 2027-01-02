@@ -47,6 +47,14 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``hasLiftingProperty_of_mono_of_hasDimensionLE]
 
+-- Direct bounded-dimensional lifting for the nonempty boundary of a 2-simplex.
+open CategoryTheory Limits SSet in
+open scoped Simplicial in
+example {X Y : SSet.{0}} (p : X ⟶ Y)
+    (hp : ∀ k : ℕ, k ≤ 1 → HasLiftingProperty (SSet.boundary.{0} k).ι p) :
+    HasLiftingProperty (initial.to (∂Δ[2] : SSet.{0})) p :=
+  hasLiftingProperty_of_mono_of_hasDimensionLE p 1 hp _
+
 -- Eilenberg subcomplexes and boundary lifting in spaces
 example : List Lean.Name :=
   [``hasLiftingProperty_boundary_of_isNConnective_spaces,

@@ -136,7 +136,8 @@ variable {adj : F ⊣ G} (h : IsQuillenAdjunction adj)
 
 include h
 
-private theorem map_trivialFibration {X Y : D} (f : X ⟶ Y)
+/-- The right adjoint of a Quillen adjunction preserves trivial fibrations. -/
+theorem map_trivialFibration {X Y : D} (f : X ⟶ Y)
     (hf : trivialFibrations D f) : trivialFibrations C (G.map f) := by
   rw [← cofibrations_rlp]
   intro A B i hi

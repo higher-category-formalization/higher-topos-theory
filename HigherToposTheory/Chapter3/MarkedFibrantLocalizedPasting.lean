@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter3.MarkedFibrantLocalizedMap
 import all HigherToposTheory.Chapter3.MarkedFibrantLocalizedMap
-import all HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 
 section
 

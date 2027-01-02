@@ -191,31 +191,7 @@ private theorem restriction_vertex {P : ObjectProperty E}
   let α := (SimplicialThickening.functor θ.toOrderHom.uliftMap).comp SSet.{u} x
   change evaluate D P (bifibrantObjects ⊤) h α β =
     β.comp SSet.{u} (evaluatedDiagram h F)
-  refine EnrichedFunctor.ext _ (fun _ ↦ rfl) (fun i j ↦ ?_)
-  simp only [eqToHom_refl, Category.comp_id, EnrichedFunctor.comp]
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  intro t
-  rw [evaluate_map_app]
-  change compAt ((EnrichedFunctorCategory.diagramEnrichedHomProjection F.obj.toEnrichedFunctor
-      F.obj.toEnrichedFunctor (β.obj i)).app d
-    ((α.map i j).app d t)) _ = _
-  have he : (α.map i j).app d t = (eId SSet.{u} F).app d PUnit.unit := by
-    let z : SimplicialThickening (ULift.{u} (Fin 1)) := ⟨⟨0⟩⟩
-    change (x.map z z).app d _ = _
-    have hconst := SimplicialThickening.hom_ext_of_subsingleton (i := z) (j := z)
-      ((SimplicialThickening.functor θ.toOrderHom.uliftMap).map i j)
-      (CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} z)
-    exact (congrArg (fun p ↦ (x.map z z).app d p) (congr($(hconst).app d t))).trans
-      (congr($(x.map_id z).app d PUnit.unit))
-  rw [he]
-  have hπ := congr($(EnrichedFunctorCategory.diagram_eId_π F.obj (β.obj i)).app d PUnit.unit)
-  change (EnrichedFunctorCategory.diagramEnrichedHomProjection F.obj.toEnrichedFunctor
-      F.obj.toEnrichedFunctor (β.obj i)).app d
-    ((eId SSet.{u} F).app d PUnit.unit) = idAt d (F.obj.toEnrichedFunctor.obj (β.obj i)) at hπ
-  rw [hπ]
-  exact idAt_comp _
+  exact evaluate_constVertex (C := D) P (bifibrantObjects ⊤) h n x β
 
 
 private theorem transport_chain {C : Type (max u v)} [EnrichedCategory SSet.{u} C]

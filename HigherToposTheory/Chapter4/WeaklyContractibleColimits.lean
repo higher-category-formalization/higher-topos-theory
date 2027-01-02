@@ -8,10 +8,12 @@ public import HigherToposTheory.Chapter4.Cofinality
 import HigherToposTheory.Chapter1.EquivalenceCore
 import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter2.HFinalInvariance
+import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter2.MinimalInnerFibrations
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
+import HigherToposTheory.Chapter4.CofinalKanComplex
 import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter4.CofinalUndercategories
 import HigherToposTheory.Chapter4.ConcreteJoin
@@ -23,8 +25,6 @@ import LeanFormalizations.Quasicategories.EquivalenceCoreKan
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
 import LeanFormalizations.Quasicategories.LeftAnodyneOvercategoryRestriction
 import LeanFormalizations.Quasicategories.OneSidedFibrationsKanBase
-import LeanFormalizations.Quasicategories.PointOvercategoryFinal
-import LeanFormalizations.Quasicategories.PointUndercategoryInitial
 
 /-!
 # Colimits and limits of equivalence diagrams over weakly contractible shapes
@@ -81,13 +81,10 @@ public section
 open CategoryTheory Limits MonoidalCategory MorphismProperty HomotopicalAlgebra Opposite SSet
 open LeanFormalizations.Quasicategories
   (IsLeftCofinal rightAnodyneExtensions rightFibrations leftAnodyneExtensions leftFibrations
-   rightAnodyneExtensions_le_anodyneExtensions leftAnodyneExtensions_le_anodyneExtensions
+   rightAnodyneExtensions_le_anodyneExtensions
    fibration_of_rightFibrations_of_kanComplex fibration_of_leftFibrations_of_kanComplex
-   isLeftCofinal_of_rlp_monomorphisms isLeftCofinal_comp_iff_of_leftAnodyne
    rlp_monomorphisms_joinExtensionsRestrict_of_rightAnodyne
-   rlp_monomorphisms_leftJoinExtensionsRestrict_of_leftAnodyne
-   pointUndercategoryIdentity isInitial_pointUndercategoryIdentity
-   pointOvercategoryIdentity isFinal_pointOvercategoryIdentity)
+   rlp_monomorphisms_leftJoinExtensionsRestrict_of_leftAnodyne)
 open scoped Simplicial CategoryTheory.Prod SSet.modelCategoryQuillen
 
 universe u
@@ -115,138 +112,27 @@ private theorem simplicialGeometricWeakEquivalences_of_left_comp {X Y Z : SSet.{
   rw [← IsWeakHomotopyEquivalence.comp_right_iff hi, e]
   exact hiq
 
-private theorem simplicialGeometricWeakEquivalences_of_right_comp {X Y Z : SSet.{u}}
-    {i : X ⟶ Y} {q : Y ⟶ Z}
-    (hq : simplicialGeometricWeakEquivalences q)
-    (hiq : simplicialGeometricWeakEquivalences (i ≫ q)) :
-    simplicialGeometricWeakEquivalences i := by
-  have e : (toTop.map q).hom.comp (toTop.map i).hom = (toTop.map (i ≫ q)).hom := by
-    rw [toTop.map_comp, TopCat.hom_comp]
-  change IsWeakHomotopyEquivalence (toTop.map i).hom
-  rw [← IsWeakHomotopyEquivalence.comp_left_iff hq, e]
-  exact hiq
-
-private theorem isCofinal_terminal_of_isWeaklyContractible {K : SSet.{u}}
-    (hK : IsWeaklyContractible K) :
-    IsCofinal (SSet.stdSimplex.isTerminalObj₀.from K) := by
-  let t := SSet.stdSimplex.isTerminalObj₀.from K
-  let F := factorizationData rightAnodyneExtensions rightFibrations t
-  have hi : IsRightAnodyne F.i := (isRightAnodyne_iff_rightAnodyneExtensions F.i).2 F.hi
-  have hi_weq : simplicialGeometricWeakEquivalences F.i :=
-    simplicialGeometricWeakEquivalences_of_anodyneExtensions
-      (rightAnodyneExtensions_le_anodyneExtensions _ F.hi)
-  have hq_weq : simplicialGeometricWeakEquivalences F.p :=
-    simplicialGeometricWeakEquivalences_of_left_comp hi_weq (F.fac.symm ▸ hK)
-  have : (Δ[0] : SSet.{u}).KanComplex := LeanFormalizations.Quasicategories.kanComplex_standardPoint
-  have hq_fib : Fibration F.p := fibration_of_rightFibrations_of_kanComplex F.p F.hp
-  have hZ_kan : F.Z.KanComplex := isFibrant_of_fibration F.p
-  have hq_triv : trivialKanFibrations F.p := by
-    rw [trivialKanFibrations, ← SSet.rlp_monomorphisms]
-    exact rlp_monomorphisms_of_simplicialGeometricWeakEquivalences F.p hq_weq
-  exact (isCofinal_iff_exists_isRightAnodyne_trivialKanFibrations t).2
-    ⟨F.Z, F.i, F.p, hi, hq_triv, F.fac⟩
-
-private theorem isLeftCofinal_terminal_of_isWeaklyContractible {K : SSet.{u}}
-    (hK : IsWeaklyContractible K) :
-    IsLeftCofinal (SSet.stdSimplex.isTerminalObj₀.from K) := by
-  let t := SSet.stdSimplex.isTerminalObj₀.from K
-  let F := factorizationData leftAnodyneExtensions leftFibrations t
-  have hi_weq : simplicialGeometricWeakEquivalences F.i :=
-    simplicialGeometricWeakEquivalences_of_anodyneExtensions
-      (leftAnodyneExtensions_le_anodyneExtensions _ F.hi)
-  have hq_weq : simplicialGeometricWeakEquivalences F.p :=
-    simplicialGeometricWeakEquivalences_of_left_comp hi_weq (F.fac.symm ▸ hK)
-  have : (Δ[0] : SSet.{u}).KanComplex := LeanFormalizations.Quasicategories.kanComplex_standardPoint
-  have hq_fib : Fibration F.p := fibration_of_leftFibrations_of_kanComplex F.p F.hp
-  have hZ_kan : F.Z.KanComplex := isFibrant_of_fibration F.p
-  have hq_rlp : (monomorphisms SSet.{u}).rlp F.p :=
-    rlp_monomorphisms_of_simplicialGeometricWeakEquivalences F.p hq_weq
-  change IsLeftCofinal t
-  rw [← F.fac]
-  exact (isLeftCofinal_comp_iff_of_leftAnodyne F.hi F.p).2
-    (isLeftCofinal_of_rlp_monomorphisms hq_rlp)
-
-private theorem kanComplex_coherentIso : SSet.coherentIso.{u}.KanComplex :=
-  (isFibrant_iff _).2
-    ((SSet.modelCategoryQuillen.fibration_iff _).2
-      (antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _
-        SSet.coherentIso.rlp_terminal_from))
-
-private theorem isWeaklyContractible_coherentIso : IsWeaklyContractible SSet.coherentIso.{u} := by
-  have : SSet.coherentIso.{u}.KanComplex := kanComplex_coherentIso
-  exact (isWeaklyContractible_iff_shared _).2
-    ((LeanFormalizations.Quasicategories.isWeaklyContractible_iff_rlp_monomorphisms _).2
-      SSet.coherentIso.rlp_terminal_from)
-
-private theorem simplicialGeometricWeakEquivalences_const_coherentIso
-    (x : SSet.coherentIso.{u} _⦋0⦌) :
-    simplicialGeometricWeakEquivalences (SSet.const x : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) := by
+/-- Both cylinder arguments use the very same inclusion of a vertex of the walking isomorphism. -/
+private theorem anodyne_const_coherentIso (x : SSet.coherentIso.{u} _⦋0⦌) :
+    IsRightAnodyne (SSet.const x : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) ∧
+    IsLeftAnodyne (SSet.const x : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) := by
+  have : SSet.coherentIso.{u}.KanComplex := coherentIso_kanComplex
   let i : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso := SSet.const x
-  have hsec : i ≫ SSet.stdSimplex.isTerminalObj₀.from SSet.coherentIso = 𝟙 (Δ[0] : SSet.{u}) :=
-    SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
-  have hid : simplicialGeometricWeakEquivalences (𝟙 (Δ[0] : SSet.{u})) := by
-    have : IsCofinal (𝟙 (Δ[0] : SSet.{u})) := by
-      rw [isCofinal_iff_exists_isRightAnodyne_trivialKanFibrations]
-      exact ⟨Δ[0], 𝟙 Δ[0], 𝟙 Δ[0],
-        (isRightAnodyne_iff_rightAnodyneExtensions _).2 (rightFibrations.llp.id_mem _),
-        MorphismProperty.of_isIso _ _, Category.id_comp _⟩
-    exact simplicialGeometricWeakEquivalences_of_isCofinal this
-  exact simplicialGeometricWeakEquivalences_of_right_comp isWeaklyContractible_coherentIso
-    (hsec.symm ▸ hid)
+  have : Mono i := stdSimplex.isTerminalObj₀.mono_from i
+  have hpt : IsWeaklyContractible (Δ[0] : SSet.{u}) :=
+    simplicialGeometricWeakEquivalences_stdSimplex _
+  have hi := simplicialGeometricWeakEquivalences_of_isWeaklyContractible i hpt
+    coherentIso_isWeaklyContractible
+  exact ⟨(isRightAnodyne_iff_simplicialGeometricWeakEquivalences_of_mono_kanComplex i).2 hi,
+    (isLeftAnodyne_iff_simplicialGeometricWeakEquivalences_of_mono_kanComplex i).2 hi⟩
 
 private theorem isRightAnodyne_const_coherentIso (x : SSet.coherentIso.{u} _⦋0⦌) :
-    IsRightAnodyne (SSet.const x : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) := by
-  let i : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso := SSet.const x
-  have hsec : i ≫ SSet.stdSimplex.isTerminalObj₀.from SSet.coherentIso = 𝟙 (Δ[0] : SSet.{u}) :=
-    SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
-  have : Mono i := by
-    have : IsSplitMono i := ⟨⟨{ retraction := SSet.stdSimplex.isTerminalObj₀.from _, id := hsec }⟩⟩
-    infer_instance
-  have hi_weq := simplicialGeometricWeakEquivalences_const_coherentIso x
-  let F := factorizationData rightAnodyneExtensions rightFibrations i
-  have hFi_weq : simplicialGeometricWeakEquivalences F.i :=
-    simplicialGeometricWeakEquivalences_of_anodyneExtensions
-      (rightAnodyneExtensions_le_anodyneExtensions _ F.hi)
-  have hFq_weq : simplicialGeometricWeakEquivalences F.p :=
-    simplicialGeometricWeakEquivalences_of_left_comp hFi_weq (F.fac.symm ▸ hi_weq)
-  have : SSet.coherentIso.{u}.KanComplex := kanComplex_coherentIso
-  have hFq_fib : Fibration F.p := fibration_of_rightFibrations_of_kanComplex F.p F.hp
-  have hFZ_kan : F.Z.KanComplex := isFibrant_of_fibration F.p
-  have hFq_triv : trivialKanFibrations F.p := by
-    rw [trivialKanFibrations, ← SSet.rlp_monomorphisms]
-    exact rlp_monomorphisms_of_simplicialGeometricWeakEquivalences F.p hFq_weq
-  have hi_cof : IsCofinal i :=
-    (isCofinal_iff_exists_isRightAnodyne_trivialKanFibrations i).2
-      ⟨F.Z, F.i, F.p, (isRightAnodyne_iff_rightAnodyneExtensions _).2 F.hi, hFq_triv, F.fac⟩
-  exact (isCofinal_iff_isRightAnodyne_of_mono i).1 hi_cof
+    IsRightAnodyne (SSet.const x : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) :=
+  (anodyne_const_coherentIso x).1
 
 private theorem isLeftAnodyne_const_coherentIso (x : SSet.coherentIso.{u} _⦋0⦌) :
-    IsLeftAnodyne (SSet.const x : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) := by
-  let i : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso := SSet.const x
-  have hsec : i ≫ SSet.stdSimplex.isTerminalObj₀.from SSet.coherentIso = 𝟙 (Δ[0] : SSet.{u}) :=
-    SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
-  have : Mono i := by
-    have : IsSplitMono i := ⟨⟨{ retraction := SSet.stdSimplex.isTerminalObj₀.from _, id := hsec }⟩⟩
-    infer_instance
-  have hi_weq := simplicialGeometricWeakEquivalences_const_coherentIso x
-  let F := factorizationData leftAnodyneExtensions leftFibrations i
-  have hFi_weq : simplicialGeometricWeakEquivalences F.i :=
-    simplicialGeometricWeakEquivalences_of_anodyneExtensions
-      (leftAnodyneExtensions_le_anodyneExtensions _ F.hi)
-  have hFq_weq : simplicialGeometricWeakEquivalences F.p :=
-    simplicialGeometricWeakEquivalences_of_left_comp hFi_weq (F.fac.symm ▸ hi_weq)
-  have : SSet.coherentIso.{u}.KanComplex := kanComplex_coherentIso
-  have hFq_fib : Fibration F.p := fibration_of_leftFibrations_of_kanComplex F.p F.hp
-  have hFZ_kan : F.Z.KanComplex := isFibrant_of_fibration F.p
-  have hFq_rlp : (monomorphisms SSet.{u}).rlp F.p :=
-    rlp_monomorphisms_of_simplicialGeometricWeakEquivalences F.p hFq_weq
-  have hsq : CommSq F.i i F.p (𝟙 SSet.coherentIso) := ⟨by rw [F.fac, Category.comp_id]⟩
-  have := hFq_rlp i (monomorphisms.infer_property i)
-  have hret : RetractArrow i F.i :=
-    { i := Arrow.homMk (𝟙 Δ[0]) hsq.lift (by simp [hsq.fac_left])
-      r := Arrow.homMk (𝟙 Δ[0]) F.p (by simp [F.fac])
-      retract := CommaMorphism.ext (by simp) (by simp [hsq.fac_right]) }
-  exact (isLeftAnodyne_iff_leftAnodyneExtensions i).2 (leftFibrations.llp.of_retract hret F.hi)
+    IsLeftAnodyne (SSet.const x : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) :=
+  (anodyne_const_coherentIso x).2
 
 /-- Identification of `coherentEndpoint K x` with an iso followed by `K ◁ SSet.const x`. -/
 private theorem coherentEndpoint_eq_whiskerLeft (K : SSet.{u}) (x : SSet.coherentIso.{u} _⦋0⦌) :
@@ -333,62 +219,8 @@ private theorem isLeftCofinal_coherentEndpoint (K : SSet.{u}) (x : SSet.coherent
 /-- Helper: constant right cone over a weakly contractible shape is a colimit diagram. -/
 private theorem isColimitDiagram_const_of_isWeaklyContractible' {K C : SSet.{u}} [C.Quasicategory]
     (hK : IsWeaklyContractible K) (x : C _⦋0⦌) :
-    IsColimitDiagram (SSet.const x : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) := by
-  let t : K ⟶ (Δ[0] : SSet.{u}) := SSet.stdSimplex.isTerminalObj₀.from K
-  have ht : IsCofinal t := isCofinal_terminal_of_isWeaklyContractible hK
-  let p₀ : (Δ[0] : SSet.{u}) ⟶ C := SSet.const x
-  let c₀ : (simplicialUndercategory p₀) _⦋0⦌ := pointUndercategoryIdentity x
-  have hc₀_init : IsInfinityColimit p₀ c₀ := isInitial_pointUndercategoryIdentity x
-  have hrest_init := (ht.isInitial_simplicialUndercategoryRestrict_iff p₀ c₀).1 hc₀_init
-  let c : (simplicialUndercategory (t ≫ p₀)) _⦋0⦌ :=
-    (simplicialUndercategoryChange (r := t ≫ p₀) p₀ t (𝟙 C) (by simp)).app (op ⦋0⦌) c₀
-  have hc_eq : c = (simplicialUndercategoryVertexEquiv (t ≫ p₀)).symm
-      ⟨SSet.const x, by rw [SSet.comp_const, SSet.comp_const]⟩ := by
-    rw [simplicialUndercategoryVertexEquiv_symm_apply]
-    apply SSet.yonedaEquiv.symm.injective
-    rw [Equiv.symm_apply_apply]
-    apply (simplicialUndercategoryHomEquiv (t ≫ p₀) Δ[0]).injective
-    rw [Equiv.apply_symm_apply]
-    apply Subtype.ext
-    have hcomp : SSet.yonedaEquiv.symm c =
-        SSet.yonedaEquiv.symm c₀ ≫
-          simplicialUndercategoryChange (r := t ≫ p₀) p₀ t (𝟙 C) (by simp) := by
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-    rw [hcomp, simplicialUndercategoryHomEquiv_change, Category.comp_id]
-    have hc₀_val : (simplicialUndercategoryHomEquiv p₀ Δ[0] (SSet.yonedaEquiv.symm c₀)).val =
-        SSet.const x := by
-      rw [simplicialUndercategoryHomEquiv_stdSimplex_right, Equiv.apply_symm_apply]
-      change (pointUndercategoryIdentity x).right = SSet.const x
-      have hop := LeanFormalizations.Quasicategories.oppositePointUndercategoryIso_app_right
-        x (op ⦋0⦌) (SSet.opObjEquiv.symm (pointUndercategoryIdentity x))
-      rw [LeanFormalizations.Quasicategories.oppositePointUndercategoryIso_app_identity,
-        LeanFormalizations.Quasicategories.pointOvercategoryIdentity_right,
-        Equiv.apply_symm_apply] at hop
-      let e₁ := LeanFormalizations.Quasicategories.simplicialJoinBifunctor.mapIso
-        ((Iso.refl (Δ[0] : SSet.{u})).prod (SSet.stdSimplex.opIso ⦋0⦌).symm)
-      let e₂ := (LeanFormalizations.Quasicategories.oppositeUnderJoinSimplexIso Δ[0] ⦋0⦌).symm
-      have h1 : e₂.hom ≫ SSet.opFunctor.map (pointUndercategoryIdentity x).right =
-          SSet.const (SSet.opObjEquiv.symm x) := by
-        have h := congrArg (e₁.inv ≫ ·) hop.symm
-        dsimp only [Opposite.unop_op] at h
-        change e₁.inv ≫ e₁.hom ≫ e₂.hom ≫
-            SSet.opFunctor.map (pointUndercategoryIdentity x).right =
-          e₁.inv ≫ SSet.const (SSet.opObjEquiv.symm x) at h
-        rwa [Iso.inv_hom_id_assoc, SSet.comp_const] at h
-      have hop_map : SSet.opFunctor.map (pointUndercategoryIdentity x).right =
-          SSet.opFunctor.map (SSet.const x) := by
-        have h := congrArg (e₂.inv ≫ ·) h1
-        rw [Iso.inv_hom_id_assoc, SSet.comp_const] at h
-        exact h.trans (by ext d s; rfl)
-      let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
-      exact SSet.opFunctor.map_injective hop_map
-    rw [hc₀_val, SSet.comp_const]
-  have hcolim_val : (simplicialUndercategoryVertexEquiv (t ≫ p₀) c).val = SSet.const x := by
-    rw [hc_eq, Equiv.apply_symm_apply]
-  have hcolim : IsColimitDiagram (simplicialUndercategoryVertexEquiv (t ≫ p₀) c).val :=
-    (isInfinityColimit_iff_isColimitDiagram (t ≫ p₀) c).1 hrest_init
-  rwa [hcolim_val] at hcolim
+    IsColimitDiagram (SSet.const x : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) :=
+  isColimitDiagram_const_of_isWeaklyContractible hK x
 
 /-- Helper: constant left cone over a weakly contractible shape is a limit cone. -/
 private theorem isLimitCone_const_of_isWeaklyContractible' {K C : SSet.{u}} [C.Quasicategory]
@@ -396,33 +228,8 @@ private theorem isLimitCone_const_of_isWeaklyContractible' {K C : SSet.{u}} [C.Q
     LeanFormalizations.Quasicategories.IsLimitCone (SSet.const x : K ⟶ C)
       ((LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv
           (SSet.const x : K ⟶ C) ⦋0⦌).symm
-        ⟨SSet.const x, SSet.comp_const _ _⟩) := by
-  let t : K ⟶ (Δ[0] : SSet.{u}) := SSet.stdSimplex.isTerminalObj₀.from K
-  have ht : IsLeftCofinal t := isLeftCofinal_terminal_of_isWeaklyContractible hK
-  let p₀ : (Δ[0] : SSet.{u}) ⟶ C := SSet.const x
-  have hlim₀ : LeanFormalizations.Quasicategories.IsLimitCone p₀ (pointOvercategoryIdentity x) :=
-    isFinal_pointOvercategoryIdentity x
-  have hlim_shared : LeanFormalizations.Quasicategories.IsLimitCone (t ≫ p₀)
-      ((LeanFormalizations.Quasicategories.leftJoinExtensionsRestrict t p₀).app (op ⦋0⦌)
-        (pointOvercategoryIdentity x)) :=
-    (ht.isLimitCone_iff p₀ (pointOvercategoryIdentity x)).1 hlim₀
-  have hp_eq : t ≫ p₀ = SSet.const x := SSet.comp_const t x
-  have hlim_to : LeanFormalizations.Quasicategories.IsLimitCone (SSet.const x : K ⟶ C)
-      ((LeanFormalizations.Quasicategories.leftJoinExtensionsRestrictTo t hp_eq).app (op ⦋0⦌)
-        (pointOvercategoryIdentity x)) :=
-    LeanFormalizations.Quasicategories.IsFinal.map_iso hlim_shared
-      (eqToIso (congrArg LeanFormalizations.Quasicategories.leftJoinExtensions hp_eq))
-  have hcone_eq :
-      (LeanFormalizations.Quasicategories.leftJoinExtensionsRestrictTo t hp_eq).app (op ⦋0⦌)
-        (pointOvercategoryIdentity x) =
-      (LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv
-          (SSet.const x : K ⟶ C) ⦋0⦌).symm
-        ⟨SSet.const x, SSet.comp_const _ _⟩ := by
-    apply Under.UnderMorphism.ext
-    rw [LeanFormalizations.Quasicategories.leftJoinExtensionsRestrictTo_app_right,
-      LeanFormalizations.Quasicategories.pointOvercategoryIdentity_right]
-    exact SSet.comp_const (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ t)) x
-  rwa [hcone_eq] at hlim_to
+        ⟨SSet.const x, SSet.comp_const _ _⟩) :=
+  isLimitCone_const_of_isWeaklyContractible hK x
 
 /-- Classification of 1-simplices of `simplicialJoin L Y`: every edge lies in `L`, lies in `Y`,
 or is the unique mixed edge from a vertex `x : L _⦋0⦌` to a vertex `y : Y _⦋0⦌`. -/

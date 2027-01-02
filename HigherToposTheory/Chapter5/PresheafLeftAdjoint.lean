@@ -1181,41 +1181,28 @@ theorem presheafEssSmallFunctor_obj_iso_printedPresheaves
           HomotopyCategory.mk (simplicialNerveVertex (ForgetEnrichment.of SSet.{u + 2} (Sum.inr E) :
             PresheafAdjunctionCat.{u})) ↦
           HomotopyCategory.homMk (simplicialNerveEdge fHom) ≫ g := by
-        have hEdgeComp (a : (ForgetEnrichment.of SSet.{u + 2} (Sum.inr D) :
-            PresheafAdjunctionCat.{u}) ⟶
-            ForgetEnrichment.of SSet.{u + 2} (Sum.inr E)) :
-            HomotopyCategory.homMk (simplicialNerveEdge fHom) ≫
-              HomotopyCategory.homMk (simplicialNerveEdge a) =
-            HomotopyCategory.homMk (simplicialNerveEdge (fHom ≫ a)) := by
-          apply hΦFF.map_injective
-          rw [Φ.map_comp, nerveHomotopyCategoryToComponents_map_edge,
-            nerveHomotopyCategoryToComponents_map_edge, nerveHomotopyCategoryToComponents_map_edge,
-            CategoryTheory.Functor.map_comp]
-        constructor
-        · intro g₁ g₂ hg
-          obtain ⟨a₁, rfl⟩ := homMk_simplicialNerveEdge_surjective
-            (ForgetEnrichment.of SSet.{u + 2} (Sum.inr D) : PresheafAdjunctionCat.{u})
-            (ForgetEnrichment.of SSet.{u + 2} (Sum.inr E)) g₁
-          obtain ⟨a₂, rfl⟩ := homMk_simplicialNerveEdge_surjective
-            (ForgetEnrichment.of SSet.{u + 2} (Sum.inr D) : PresheafAdjunctionCat.{u})
-            (ForgetEnrichment.of SSet.{u + 2} (Sum.inr E)) g₂
-          dsimp only at hg
-          rw [hEdgeComp a₁, hEdgeComp a₂, homMk_simplicialNerveEdge_eq_iff,
-            CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp] at hg
-          exact (homMk_simplicialNerveEdge_eq_iff a₁ a₂).2 (hBijComp.1 hg)
-        · intro χ
-          obtain ⟨k, rfl⟩ := homMk_simplicialNerveEdge_surjective
-            (ForgetEnrichment.of SSet.{u + 2} (Sum.inl C) : PresheafAdjunctionCat.{u})
-            (ForgetEnrichment.of SSet.{u + 2} (Sum.inr E)) χ
-          obtain ⟨u, hu⟩ := hBijComp.2
-            ((simplicialHomClassFunctor PresheafAdjunctionCat.{u}).map k)
-          obtain ⟨a, rfl⟩ := simplicialHomClassFunctor_map_surjective
-            (ForgetEnrichment.of SSet.{u + 2} (Sum.inr D) : PresheafAdjunctionCat.{u})
-            (ForgetEnrichment.of SSet.{u + 2} (Sum.inr E)) u
-          refine ⟨HomotopyCategory.homMk (simplicialNerveEdge a), ?_⟩
-          dsimp only
-          rw [hEdgeComp a, homMk_simplicialNerveEdge_eq_iff, CategoryTheory.Functor.map_comp]
-          exact hu
+        let aC := HomotopyCategory.mk (simplicialNerveVertex
+          (ForgetEnrichment.of SSet.{u + 2} (Sum.inl C) : PresheafAdjunctionCat.{u}))
+        let aD := HomotopyCategory.mk (simplicialNerveVertex
+          (ForgetEnrichment.of SSet.{u + 2} (Sum.inr D) : PresheafAdjunctionCat.{u}))
+        let aE := HomotopyCategory.mk (simplicialNerveVertex
+          (ForgetEnrichment.of SSet.{u + 2} (Sum.inr E) : PresheafAdjunctionCat.{u}))
+        let f : aC ⟶ aD := HomotopyCategory.homMk (simplicialNerveEdge fHom)
+        have hMapf : Φ.map f =
+            (simplicialHomClassFunctor PresheafAdjunctionCat.{u}).map fHom :=
+          nerveHomotopyCategoryToComponents_map_edge fHom
+        have hSquare :
+            (Φ.map : (aC ⟶ aE) → (Φ.obj aC ⟶ Φ.obj aE)) ∘
+                (fun g : aD ⟶ aE ↦ f ≫ g) =
+              (fun g : Φ.obj aD ⟶ Φ.obj aE ↦
+                (simplicialHomClassFunctor PresheafAdjunctionCat.{u}).map fHom ≫ g) ∘
+                (Φ.map : (aD ⟶ aE) → (Φ.obj aD ⟶ Φ.obj aE)) := by
+          funext g
+          simp only [Function.comp_apply, Φ.map_comp, hMapf]
+        change Function.Bijective (fun g : aD ⟶ aE ↦ f ≫ g)
+        apply (Function.Bijective.of_comp_iff' (hΦFF.map_bijective aC aE) _).1
+        rw [hSquare]
+        exact hBijComp.comp (hΦFF.map_bijective aD aE)
       refine ⟨fun g₁ g₂ hg ↦ ?_, fun χ ↦ ?_⟩
       · dsimp only [fHo] at hg
         simp only [Category.assoc] at hg

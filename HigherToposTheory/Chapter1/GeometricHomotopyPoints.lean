@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.GeometricHomotopyEnrichment
 import all HigherToposTheory.Chapter1.GeometricHomotopyEnrichment
 import all HigherToposTheory.Chapter1.TopologicalHomotopyCategory
+import HigherToposTheory.Chapter1.HomotopyGroupBasepointPaths
 import Mathlib.CategoryTheory.Localization.StructuredArrow
 
 /-!
@@ -58,48 +59,18 @@ theorem cgWeakEquivalences_invertedBy_components :
 
 open TopologicalCategory (intervalCG intervalMap)
 
-private theorem intervalGroups (x : ULift.{u} I) (n : ℕ) :
-    Subsingleton (π_ (n + 1) (ULift.{u} I) x) := by
-  constructor
-  intro p q
-  refine Quotient.inductionOn₂ p q ?_
-  intro a b
-  apply Quotient.sound
-  exact ⟨{
-    toFun := fun t ↦ ULift.up (Set.Icc.convexComb (a t.2).down (b t.2).down t.1)
-    continuous_toFun := continuous_uliftUp.comp (Set.Icc.continuous_convexComb_prod.comp
-      ((continuous_uliftDown.comp (a.val.continuous.comp continuous_snd)).prodMk
-        ((continuous_uliftDown.comp (b.val.continuous.comp continuous_snd)).prodMk continuous_fst)))
-    map_zero_left := fun t ↦ congrArg ULift.up (Set.Icc.convexComb_zero (a t).down (b t).down)
-    map_one_left := fun t ↦ congrArg ULift.up (Set.Icc.convexComb_one (a t).down (b t).down)
-    prop' := by
-      intro t s hs
-      change ULift.up (Set.Icc.convexComb (a s).down (b s).down t) = a s
-      rw [GenLoop.boundary a s hs, GenLoop.boundary b s hs, Set.Icc.convexComb_eq] }⟩
-
 private abbrev collapse : intervalCG.{u} ⟶ intervalCG.{u} := cgHom (ContinuousMap.const _ (ULift.up 0))
 
 private theorem intervalCollapseWeak : cgWeakEquivalences collapse.{u} := by
-  constructor
-  · have : Subsingleton (ZerothHomotopy intervalCG.{u}.obj) := by
-      constructor
-      intro a b
-      induction a with
-      | mk a =>
-        induction b with
-        | mk b =>
-          exact ZerothHomotopy.sound {
-            toFun := fun t ↦ ULift.up (Set.Icc.convexComb a.down b.down t)
-            continuous_toFun := continuous_uliftUp.comp (Set.Icc.continuous_convexComb _ _)
-            source' := congrArg ULift.up (Set.Icc.convexComb_zero _ _)
-            target' := congrArg ULift.up (Set.Icc.convexComb_one _ _) }
-    have : Nonempty (ZerothHomotopy intervalCG.{u}.obj) := ⟨.mk (ULift.up 0)⟩
-    exact Function.bijective_of_subsingleton' (zerothHomotopyMap (cgContinuousMap collapse))
-  · intro x n
-    have : Subsingleton (π_ (n + 1) intervalCG.{u}.obj x) := intervalGroups x n
-    have : Subsingleton (π_ (n + 1) intervalCG.{u}.obj (cgContinuousMap collapse x)) :=
-      intervalGroups (cgContinuousMap collapse x) n
-    exact Function.bijective_of_subsingleton' (homotopyGroupMap (cgContinuousMap collapse) x n)
+  let f : C(ULift.{u} I, ULift.{u} I) := cgContinuousMap collapse.{u}
+  have H : (f.comp f).Homotopy (ContinuousMap.id _) :=
+    { toFun := fun p ↦ ULift.up (Set.Icc.convexComb 0 p.2.down p.1)
+      continuous_toFun := continuous_uliftUp.comp (Set.Icc.continuous_convexComb_prod.comp
+        (continuous_const.prodMk ((continuous_uliftDown.comp continuous_snd).prodMk continuous_fst)))
+      map_zero_left := fun _ ↦ congrArg ULift.up (Set.Icc.convexComb_zero _ _)
+      map_one_left := fun _ ↦ congrArg ULift.up (Set.Icc.convexComb_one _ _) }
+  change IsWeakHomotopyEquivalence f
+  exact isWeakHomotopyEquivalence_of_homotopyInverse f f H H
 
 variable {D : Type v} [Category.{w} D] (L : CompactlyGeneratedWeakHausdorff.{u} ⥤ D)
   [L.IsLocalization cgWeakEquivalences]

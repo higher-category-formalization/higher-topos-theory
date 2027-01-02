@@ -134,35 +134,25 @@ theorem categoricalEquivalence_iteratedBaseChange_iff {X Y Z V W : SSet.{u}}
 
 private theorem isPullback_whiskerRight_fst {S A T : SSet.{u}} (a : A ⟶ S) :
     IsPullback (a ▷ T) (fst A T) (fst S T) a := by
-  apply IsPullback.mk' (CartesianMonoidalCategory.whiskerRight_fst a T)
-  · intro U f g h₁ h₂
-    apply CartesianMonoidalCategory.hom_ext
-    · exact h₂
-    · simpa only [Category.assoc, CartesianMonoidalCategory.whiskerRight_snd] using
-        congrArg (· ≫ snd S T) h₁
-  · intro U f g h
-    refine ⟨lift g (f ≫ snd S T), ?_, CartesianMonoidalCategory.lift_fst _ _⟩
-    apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, CartesianMonoidalCategory.whiskerRight_fst,
-        CartesianMonoidalCategory.lift_fst_assoc, h]
-    · rw [Category.assoc, CartesianMonoidalCategory.whiskerRight_snd,
-        CartesianMonoidalCategory.lift_snd]
+  let t : IsTerminal (𝟙_ SSet.{u}) := CartesianMonoidalCategory.isTerminalTensorUnit
+  have hOuter := IsPullback.of_is_product'
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct A T) t
+  have hBottom := IsPullback.of_is_product'
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct S T) t
+  refine (IsPullback.of_bot ?_ (CartesianMonoidalCategory.whiskerRight_fst a T).symm hBottom).flip
+  rw [CartesianMonoidalCategory.whiskerRight_snd, t.hom_ext (a ≫ t.from S) (t.from A)]
+  exact hOuter
 
 private theorem isPullback_whiskerLeft_snd {A T B : SSet.{u}} (b : B ⟶ T) :
     IsPullback (A ◁ b) (snd A B) (snd A T) b := by
-  apply IsPullback.mk' (CartesianMonoidalCategory.whiskerLeft_snd A b)
-  · intro U f g h₁ h₂
-    apply CartesianMonoidalCategory.hom_ext
-    · simpa only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_fst] using
-        congrArg (· ≫ fst A T) h₁
-    · exact h₂
-  · intro U f g h
-    refine ⟨lift (f ≫ fst A T) g, ?_, CartesianMonoidalCategory.lift_snd _ _⟩
-    apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, CartesianMonoidalCategory.whiskerLeft_fst,
-        CartesianMonoidalCategory.lift_fst]
-    · rw [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd,
-        CartesianMonoidalCategory.lift_snd_assoc, h]
+  let t : IsTerminal (𝟙_ SSet.{u}) := CartesianMonoidalCategory.isTerminalTensorUnit
+  have hOuter := (IsPullback.of_is_product'
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct A B) t).flip
+  have hBottom := (IsPullback.of_is_product'
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct A T) t).flip
+  refine (IsPullback.of_bot ?_ (CartesianMonoidalCategory.whiskerLeft_snd A b).symm hBottom).flip
+  rw [CartesianMonoidalCategory.whiskerLeft_fst, t.hom_ext (b ≫ t.from T) (t.from B)]
+  exact hOuter
 
 /-- A comparison over a product is a categorical equivalence if it is one on every
 pullback along a pair of simplices. This is the reduction used in HTT Proposition 2.4.7.6. -/

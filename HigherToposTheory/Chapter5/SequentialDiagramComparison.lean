@@ -11,7 +11,6 @@ import HigherToposTheory.Chapter5.KappaContinuity
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter5.FilteredSpaceColimits
-import all HigherToposTheory.Chapter6.CoequalizerSelfPullback
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.SimplicialSquareGluing
 import Mathlib.CategoryTheory.Filtered.Final
@@ -155,7 +154,7 @@ private theorem nonempty_iso_colimitConeApex_of_areHomotopic {K X : SSet.{u}} [X
       HomotopyCategory.mk (colimitConeApex r)) := by
   have : Mono (simplicialRightConeDiagram.app K) :=
     LeanFormalizations.Quasicategories.mono_rightConeInclusion K
-  obtain ⟨q', hq', hqq⟩ := exists_homotopic_extension (simplicialRightConeDiagram.app K) q h
+  obtain ⟨q', hq', hqq⟩ := AreHomotopic.exists_extension_of_mono (simplicialRightConeDiagram.app K) q h
   obtain ⟨e⟩ := isomorphic_colimitConeApex_of_same_base
     ((isColimitDiagram_iff_of_areHomotopic hqq).1 hq) hr hq'
   obtain ⟨e'⟩ := nonempty_iso_vertex_of_areHomotopic hqq (simplicialRightConeVertex K)

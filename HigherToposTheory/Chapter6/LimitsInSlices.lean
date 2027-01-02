@@ -48,6 +48,11 @@ def overcategoryJoinDiagram (p : L ⟶ C) (k : K ⟶ simplicialOvercategory p) :
     simplicialJoin K L ⟶ C :=
   (simplicialOvercategoryHomEquiv p K k).val
 
+/-- The joined diagram is the underlying map returned by the slice Hom equivalence. -/
+theorem overcategoryJoinDiagram_eq (p : L ⟶ C) (k : K ⟶ simplicialOvercategory p) :
+    overcategoryJoinDiagram p k = (simplicialOvercategoryHomEquiv p K k).val := by
+  simp only [overcategoryJoinDiagram]
+
 /-- The map corresponding to a diagram in `C_{/p}` restricts to `p`. -/
 @[reassoc]
 theorem simplicialJoinInr_overcategoryJoinDiagram (p : L ⟶ C) (k : K ⟶ simplicialOvercategory p) :

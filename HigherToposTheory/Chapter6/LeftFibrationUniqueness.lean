@@ -588,64 +588,7 @@ private theorem zigzag_ulift' {S : SSet.{u}} {P Q : Over S}
     LeftFibrationCovariantZigzag
       ((Over.post (SSet.uliftFunctor.{u + 1, u})).obj P)
       ((Over.post (SSet.uliftFunctor.{u + 1, u})).obj Q) := by
-  let L := SSet.uliftFunctor.{u + 1, u}
-  let : PreservesLimitsOfShape WalkingCospan L := by
-    unfold L SSet.uliftFunctor
-    infer_instance
-  induction h with
-  | refl => exact Relation.EqvGen.refl _
-  | symm _ _ _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans _ _ _ _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
-  | rel A B hab =>
-    obtain ⟨hA, hB, g, hg⟩ := hab
-    have hAL : leftFibrations (L.map A.hom) := (leftFibrations_ulift_iff A.hom).2 hA
-    have hBL : leftFibrations (L.map B.hom) := (leftFibrations_ulift_iff B.hom).2 hB
-    refine LeftFibrationCovariantZigzag.of_vertexFibres ((Over.post L).map g) hAL hBL fun v ↦ ?_
-    let x : S _⦋0⦌ := (SSet.yonedaEquiv v).down
-    let v₀ : (Δ[0] : SSet.{u}) ⟶ S := SSet.const x
-    have hv : L.map v₀ = (uliftStdIso.{u, u + 1} ⦋0⦌).hom ≫ v := by
-      rw [← Iso.inv_comp_eq, lift_const_zero']
-      apply SSet.yonedaEquiv.injective
-      rw [SSet.yonedaEquiv_const]
-      rfl
-    have hfibA : IsPullback (L.map (pullback.fst A.hom v₀))
-        (L.map (pullback.snd A.hom v₀) ≫ (uliftStdIso.{u, u + 1} ⦋0⦌).hom) (L.map A.hom) v :=
-      ((IsPullback.of_hasPullback A.hom v₀).map L).of_iso
-        (Iso.refl _) (Iso.refl _) (uliftStdIso.{u, u + 1} ⦋0⦌) (Iso.refl _)
-        (by simp) (by simp) (by simp) (by simpa using hv)
-    have hfibB : IsPullback (L.map (pullback.fst B.hom v₀))
-        (L.map (pullback.snd B.hom v₀) ≫ (uliftStdIso.{u, u + 1} ⦋0⦌).hom) (L.map B.hom) v :=
-      ((IsPullback.of_hasPullback B.hom v₀).map L).of_iso
-        (Iso.refl _) (Iso.refl _) (uliftStdIso.{u, u + 1} ⦋0⦌) (Iso.refl _)
-        (by simp) (by simp) (by simp) (by simpa using hv)
-    have hsq : hfibA.isoPullback.hom ≫ ((Over.pullback v).map ((Over.post L).map g)).left =
-        L.map ((Over.pullback v₀).map g).left ≫ hfibB.isoPullback.hom := by
-      apply pullback.hom_ext
-      · have hfA : hfibA.isoPullback.hom ≫ pullback.fst (L.map A.hom) v =
-            L.map (pullback.fst A.hom v₀) := hfibA.isoPullback_hom_fst
-        have hfB : hfibB.isoPullback.hom ≫ pullback.fst (L.map B.hom) v =
-            L.map (pullback.fst B.hom v₀) := hfibB.isoPullback_hom_fst
-        simp only [Over.pullback_map_left, pullback.lift_fst, Category.assoc]
-        change hfibA.isoPullback.hom ≫ pullback.fst (L.map A.hom) v ≫ L.map g.left =
-          L.map (pullback.lift (pullback.fst A.hom v₀ ≫ g.left) (pullback.snd A.hom v₀) _) ≫
-            hfibB.isoPullback.hom ≫ pullback.fst (L.map B.hom) v
-        rw [← Category.assoc, hfA, hfB, ← CategoryTheory.Functor.map_comp,
-          ← CategoryTheory.Functor.map_comp, pullback.lift_fst]
-      · have hsA : hfibA.isoPullback.hom ≫ pullback.snd (L.map A.hom) v =
-            L.map (pullback.snd A.hom v₀) ≫ (uliftStdIso.{u, u + 1} ⦋0⦌).hom :=
-          hfibA.isoPullback_hom_snd
-        have hsB : hfibB.isoPullback.hom ≫ pullback.snd (L.map B.hom) v =
-            L.map (pullback.snd B.hom v₀) ≫ (uliftStdIso.{u, u + 1} ⦋0⦌).hom :=
-          hfibB.isoPullback_hom_snd
-        simp only [Over.pullback_map_left, pullback.lift_snd, Category.assoc]
-        change hfibA.isoPullback.hom ≫ pullback.snd (L.map A.hom) v =
-          L.map (pullback.lift (pullback.fst A.hom v₀ ≫ g.left) (pullback.snd A.hom v₀) _) ≫
-            hfibB.isoPullback.hom ≫ pullback.snd (L.map B.hom) v
-        rw [hsA, hsB, ← Category.assoc, ← CategoryTheory.Functor.map_comp, pullback.lift_snd]
-    rw [← simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso hfibA.isoPullback.hom,
-      hsq, simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso]
-    exact (simplicialGeometricWeakEquivalences_uliftFunctor_map_iff _).2
-      (simplicialGeometricWeakEquivalences_pullback_of_covariantHEquivalences g hA hB hg v₀)
+  exact LeftFibrationCovariantZigzag.ulift h
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Restricting a representable covariant functor along a fully faithful functor yields the

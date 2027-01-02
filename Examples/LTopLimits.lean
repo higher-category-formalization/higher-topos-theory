@@ -167,6 +167,18 @@ example :
       q ≫ LTop.{0}.ι = largeCatInfinityProductCone C ∧ IsLimitDiagram q :=
   exists_isLimitDiagram_LTop_productCone _ (fun j ↦ family01_topos j.down)
 
+/-- Reindex the same non-constant family by the prescribed small type, exercising the
+transport of both its limit cone in `LTop` and its image in `largeCatInfinity`. -/
+example :
+    let X : ULift.{2} (Fin 2) → (LTop.{0} : SSet.{2}) _⦋0⦌ := fun i ↦
+      ⟨catInfinity.vertexEquiv.symm ⟨family01 i.down, family01_quasicategory i.down⟩,
+        (mem_LTop_vertex_iff _).2 (by rw [Equiv.apply_symm_apply]; exact family01_topos i.down)⟩
+    ∃ q : simplicialLeftCone (nerve (Discrete (ULift.{2} (Fin 2)))) ⟶ LTop.{0},
+      simplicialLeftConeDiagram.app _ ≫ q = discreteDiagram X ∧
+        IsLimitDiagram q ∧ IsLimitDiagram (q ≫ LTop.{0}.ι) := by
+  let : Small.{0} (ULift.{2} (Fin 2)) := small_of_injective ULift.down_injective
+  exact exists_preserved_smallProduct_LTop _ _
+
 /-- **Moving Example 2 (HTT Lemmas 5.4.5.4 & 5.4.5.5, Cat̂∞ pullbacks, and 6.3.2.2 detection):**
 The pullback of the non-constant projections `P(Δ⁰) × P(Δ¹) ⟶ P(Δ⁰)` (a categorical fibration and
 `LTop`-morphism) and `P(Δ⁰) × P(Δ²) ⟶ P(Δ⁰)` (an `LTop`-morphism) over `P(Δ⁰)` is a Joyal homotopy

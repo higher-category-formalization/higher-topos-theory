@@ -41,13 +41,7 @@ variable {X Y : SSet.{u}}
 /-- The unit `X ⟶ cosk_m X` is bijective on simplices of dimension at most `m`. -/
 private theorem isIso_coskAdj_unit_app_app (X : SSet.{u}) {m k : ℕ} (hk : k ≤ m) :
     IsIso (((coskAdj m).unit.app X).app (op ⦋k⦌)) := by
-  have h : IsIso ((truncation m).map ((coskAdj m).unit.app X)) := by
-    have e := (coskAdj m).left_triangle_components X
-    have : IsIso ((truncation m).map ((coskAdj m).unit.app X) ≫
-        (coskAdj m).counit.app ((truncation m).obj X)) := by
-      rw [e]
-      exact inferInstanceAs (IsIso (𝟙 ((truncation m).obj X)))
-    exact IsIso.of_isIso_comp_right _ ((coskAdj m).counit.app ((truncation m).obj X))
+  have h : IsIso ((truncation m).map ((coskAdj m).unit.app X)) := inferInstance
   exact (NatTrans.isIso_iff_isIso_app _).1 h (op ⟨⦋k⦌, hk⟩)
 
 /-- A map which is an isomorphism on simplices of dimension at most `m` has the left lifting
@@ -78,13 +72,10 @@ private theorem exists_horn_lift (g : X ⟶ Z) {n : ℕ}
     (a : (Λ[n + 1, i] : SSet.{u}) ⟶ Z) : ∃ a' : (Λ[n + 1, i] : SSet.{u}) ⟶ X, a' ≫ g = a := by
   have hb (k : ℕ) (hk : k ≤ n) :
       Function.Bijective fun x : (Δ[k] : SSet.{u}) ⟶ X ↦ x ≫ g := by
-    have h : (fun x : (Δ[k] : SSet.{u}) ⟶ X ↦ x ≫ g) =
-        SSet.yonedaEquiv.symm ∘ g.app (op ⦋k⦌) ∘ SSet.yonedaEquiv := by
-      funext x
-      apply SSet.yonedaEquiv.injective
-      simp [SSet.yonedaEquiv_comp]
-    rw [h]
-    exact SSet.yonedaEquiv.symm.bijective.comp ((hg k hk).comp SSet.yonedaEquiv.bijective)
+    apply ((SSet.yonedaEquiv (X := Z) (n := ⦋k⦌)).bijective.of_comp_iff'
+      (fun x : (Δ[k] : SSet.{u}) ⟶ X ↦ x ≫ g)).1
+    simpa only [Function.comp_def, SSet.yonedaEquiv_comp] using
+      (hg k hk).comp (SSet.yonedaEquiv (X := X) (n := ⦋k⦌)).bijective
   choose x hx using fun (j : Fin (n + 2)) (hj : j ≠ i) ↦ (hb n le_rfl).2 (horn.ι i j hj ≫ a)
   have hc : horn.IsCompatible x := by
     obtain _ | n := n

@@ -132,24 +132,7 @@ private theorem isHomotopyLimit_mapCone_postcompose_iff (Ψ : SSet.{u} ⥤ SSet.
 private theorem isHomotopyLimit_postcompose_iff {G G' : K ⥤ SSet.{u}} (β : G ⟶ G')
     (hβ : ∀ k, WeakEquivalence (β.app k)) (s : Cone G) :
     IsHomotopyLimit ((Cone.postcompose β).obj s) ↔ IsHomotopyLimit s := by
-  obtain ⟨R'⟩ := exists_injectiveFibrantReplacement_sSet G'
-  let R : InjectiveFibrantReplacement G :=
-    { diagram := R'.diagram
-      hom := β ≫ R'.hom
-      weakEquivalence := (diagramWeakEquivalences_iff _).2 fun k ↦ by
-        have := hβ k
-        have := (diagramWeakEquivalences_iff R'.hom).1 R'.weakEquivalence k
-        change WeakEquivalence (β.app k ≫ R'.hom.app k)
-        infer_instance
-      fibrant := R'.fibrant }
-  have h : R.comparison s = R'.comparison ((Cone.postcompose β).obj s) := by
-    apply limit.hom_ext
-    intro k
-    refine (limit.lift_π ((Cone.postcompose R.hom).obj s) k).trans
-      (Eq.trans ?_ (limit.lift_π ((Cone.postcompose R'.hom).obj
-        ((Cone.postcompose β).obj s)) k).symm)
-    exact (Category.assoc _ _ _).symm
-  rw [isHomotopyLimit_iff_sSet _ R', isHomotopyLimit_iff_sSet _ R, h]
+  exact isHomotopyLimit_mapCone_postcompose_iff (𝟭 SSet.{u}) β hβ s
 
 /-- The mapping complexes out of the monoidal unit recover the original cone. -/
 private theorem isHomotopyLimit_of_isHomotopyLimit_ihom_unit {G : K ⥤ SSet.{u}} (s : Cone G)

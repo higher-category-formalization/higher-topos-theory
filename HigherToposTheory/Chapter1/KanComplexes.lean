@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.KanComplex
+import Mathlib.AlgebraicTopology.SimplicialSet.Nonempty
 
 /-!
 # The horn-filling definition of a Kan complex
@@ -34,20 +35,11 @@ theorem kanComplex_iff_hornFilling (X : SSet.{u}) :
     apply SSet.KanComplex.iff.2
     intro n i faces compatible
     obtain ⟨g, hg⟩ := h n i compatible.desc
-    refine ⟨g, fun j hj ↦ ?_⟩
-    calc
-      SSet.stdSimplex.δ j ≫ g = SSet.horn.ι i j hj ≫ (Λ[n + 1, i].ι ≫ g) := by simp
-      _ = faces j hj := hg ▸ compatible.ι_desc j hj
+    exact ⟨g, fun j hj ↦ by
+      rw [← SSet.horn.ι_ι_assoc i j hj, hg, compatible.ι_desc]⟩
 
-private theorem zeroHorn_eq_bot : (Λ[0, 0] : (Δ[0] : SSet.{u}).Subcomplex) = ⊥ := by
-  apply bot_unique
-  intro d x hx
-  obtain ⟨i, hi, _⟩ := (SSet.mem_horn_iff_notMem_range x 0).1 hx
-  exact (hi (Fin.eq_zero i)).elim
-
-private def zeroHornIsInitial : IsInitial (Λ[0, 0] : SSet.{u}) := by
-  rw [zeroHorn_eq_bot]
-  exact SSet.Subcomplex.isInitialBot
+private def zeroHornIsInitial : IsInitial (Λ[0, 0] : SSet.{u}) :=
+  SSet.isInitialOfNotNonempty ((SSet.notNonempty_iff_hasDimensionLT_zero _).2 inferInstance)
 
 /-- The lifting condition including the zero-dimensional horn characterizes
 Kan complexes with a vertex. -/
@@ -75,9 +67,10 @@ example : SSet.KanComplex emptySimplicialSet.{u} ∧
   · apply (kanComplex_iff_hornFilling _).2
     intro n i f
     obtain ⟨j, hj⟩ := exists_ne i
-    let x := (Λ[n + 1, i] : SSet.{u}).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0).op
-      (SSet.horn.face i j hj)
-    exact (f.app _ x).elim
+    let : (Λ[n + 1, i] : SSet.{u}).Nonempty :=
+      SSet.Nonempty.mk (SSet.horn.face i j hj)
+    obtain ⟨x⟩ := SSet.nonempty_of_hom f
+    exact x.elim
   · rintro ⟨x⟩
     exact x.elim
 

@@ -19,7 +19,7 @@ import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter2.StrongFinality
 import HigherToposTheory.Chapter2.FibrationClasses
 import HigherToposTheory.Chapter2.CartesianBaseChangeEquivalence
-import all HigherToposTheory.Chapter5.OvercategoryCompleteCompactness
+import all HigherToposTheory.Chapter5.RightFibrationCompleteCompactness
 import all HigherToposTheory.Chapter5.AdjointCompactObjects
 import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 import all HigherToposTheory.Chapter5.PresheafOvercategoryEquivalence
@@ -1224,7 +1224,6 @@ theorem hasSmallKappaFilteredColimits_simplicialOvercategory {S C : SSet.{v}} [C
   obtain ⟨f, hfBase, hfCol, _⟩ := exists_isColimitDiagram_of_exists_isInfinityColimit_postcomp p d ⟨z, hz⟩
   exact ⟨f, hfBase, hfCol⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- An object of `simplicialOvercategory p` is `κ`-compact whenever its projection to `C` is
 `κ`-compact (the `κ`-compact counterpart of HTT Lemma 5.1.6.7, used in HTT Prop. 5.5.3.10). -/
 theorem isKappaCompactObject_simplicialOvercategory {S C : SSet.{v}} [C.Quasicategory]
@@ -1232,20 +1231,8 @@ theorem isKappaCompactObject_simplicialOvercategory {S C : SSet.{v}} [C.Quasicat
     (p : S ⟶ C) (x : (simplicialOvercategory p) _⦋0⦌)
     (hx : IsKappaCompactObject.{v, w, u} κ ((simplicialOvercategoryProjection p).app (op ⦋0⦌) x)) :
     IsKappaCompactObject.{v, w, u} κ x := by
-  let Q := simplicialOvercategory p
-  let : Q.Quasicategory := quasicategory_simplicialOvercategory p
+  let : (simplicialOvercategory p).Quasicategory := quasicategory_simplicialOvercategory p
   let π := simplicialOvercategoryProjection p
-  let x₀ : (Δ[0] : SSet.{v}) ⟶ Q := SSet.const x
-  let y := π.app (op ⦋0⦌) x
-  let D := simplicialUndercategory (x₀ ≫ π)
-  let : D.Quasicategory := quasicategory_simplicialUndercategory _
-  let ρ := simplicialUndercategoryProjection (x₀ ≫ π)
-  let r := overcategoryDiagramTranspose p x₀
-  let a := simplicialUndercategoryProjection x₀
-  have hρ : leftFibrations ρ :=
-    (isLeftFibration_iff_leftFibrations _).1 (isLeftFibration_simplicialUndercategoryProjection _)
-  have ha : leftFibrations a :=
-    (isLeftFibration_iff_leftFibrations _).1 (isLeftFibration_simplicialUndercategoryProjection _)
   refine ⟨hasSmallKappaFilteredColimits_simplicialOvercategory p hFilt, ?_⟩
   intro K hKs hK c hc
   let : FunctorToTypes.Small.{u} K := hKs
@@ -1259,19 +1246,11 @@ theorem isKappaCompactObject_simplicialOvercategory {S C : SSet.{v}} [C.Quasicat
       rw [Equiv.apply_symm_apply]
       exact h₀
     exact (isColimitDiagram_iff_isColimitDiagram_comp_projection p c ⟨z, hz⟩).1 hc
-  have hx' : simplicialGeometricWeakEquivalences (pullback.fst (pullback.snd ρ (c ≫ π)) i) := by
-    have hEq : (SSet.const y : (Δ[0] : SSet.{v}) ⟶ C) = x₀ ≫ π := (SSet.const_comp x π).symm
-    have hComp := (isColimitDiagram_compactTestCone_iff y (c ≫ π)).1 (hx.2 hK (c ≫ π) hc')
-    have hGen : ∀ (q : (Δ[0] : SSet.{v}) ⟶ C), q = SSet.const y →
-        simplicialGeometricWeakEquivalences
-          (pullback.fst (pullback.snd (simplicialUndercategoryProjection q) (c ≫ π)) i) := by
-      rintro _ rfl
-      exact hComp
-    exact hGen (x₀ ≫ π) hEq.symm
-  rw [isColimitDiagram_compactTestCone_iff]
-  exact fixedSlice_geometric ρ hρ r p (overcategoryDiagramTranspose_projection p x₀) a ha
-    (simplicialUndercategoryOvercategoryIso p x₀)
-    (simplicialUndercategoryOvercategoryIso_hom_change p x₀) c hx'
+  apply (isColimitDiagram_compactTestCone_iff x c).2
+  apply geometric_undercategory_restriction_of_isRightFibration _
+    (isRightFibration_simplicialOvercategoryProjection p) c i
+  rw [SSet.const_comp]
+  exact (isColimitDiagram_compactTestCone_iff _ (c ≫ π)).1 (hx.2 hK (c ≫ π) hc')
 
 private theorem small_nonDegenerate_of_small {X : SSet.{v}} (hX : FunctorToTypes.Small.{u} X) :
     Small.{u} X.N := by

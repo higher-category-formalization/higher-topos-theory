@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter7.SpacesOverBaseModel
 
 import HigherToposTheory.Chapter1.KanModelStructure
 import HigherToposTheory.Chapter1.SimplicialModelCriterion
+import HigherToposTheory.Chapter1.SimplicialModelMappingComponents
 import HigherToposTheory.Chapter1.SingularKanComplex
 import HigherToposTheory.Chapter1.SingularWeakEquivalences
 import HigherToposTheory.Chapter7.ConstantSimplicialPresheaves
@@ -239,33 +240,7 @@ theorem kanComplex_simplicialPresheafMappingSpace (P F : Bᵒᵖ ⥤ SSet.{u})
   let _ := simplicialPresheafEnrichedOrdinaryCategory B
   obtain ⟨T, hT⟩ := projectiveKanQuillen_isSimplicialModelCategory B
   have : IsFibrant F := (isProjectivelyFibrant_iff_kanValues_preorder F).2 hF
-  have : ((eHomFunctor SSet.{u} (Bᵒᵖ ⥤ SSet.{u})).obj (op P)).IsRightAdjoint :=
-    (T.tensorHom.adj P).isRightAdjoint
-  have hTerm : IsTerminal (simplicialPresheafMappingSpace P (⊤_ (Bᵒᵖ ⥤ SSet.{u}))) :=
-    terminalIsTerminal.isTerminalObj ((eHomFunctor SSet.{u} (Bᵒᵖ ⥤ SSet.{u})).obj (op P))
-  have hfib_post : Fibration (simplicialPresheafMappingPostcomp P (terminal.from F)) := by
-    rw [SSet.modelCategoryQuillen.fibration_iff]
-    intro _ _ _ hj
-    simp only [SSet.modelCategoryQuillen.J, iSup_iff] at hj
-    obtain ⟨n, ⟨i⟩⟩ := hj
-    let j := (SSet.horn (n + 1) i).ι
-    have hj_anod : anodyneExtensions j := SSet.anodyneExtensions.horn_ι i
-    let Q := Functor.PushoutObjObj.ofHasPushout T.tensor (initial.to P) j
-    let R := Functor.PushoutObjObj.ofIsInitialLeft T.tensor (initial.to P) j
-      initialIsInitial
-    have hQ := hT.2 (initial.to P) j inferInstance inferInstance (Or.inr hj_anod)
-    let e := Q.isPushout.isoIsPushout _ _ R.isPushout
-    have w : e.hom ≫ R.ι = Q.ι := by apply Q.hom_ext <;> simp [e]
-    let e' : Arrow.mk Q.ι ≅ Arrow.mk R.ι :=
-      Arrow.isoMk e (Iso.refl _) (by simpa only [Arrow.mk_hom, Iso.refl_hom, Category.comp_id] using w)
-    have hR : trivialCofibrations (Bᵒᵖ ⥤ SSet.{u}) ((T.tensor.obj P).map j) :=
-      ((trivialCofibrations (Bᵒᵖ ⥤ SSet.{u})).arrow_mk_iso_iff e').1 hQ
-    have hllp : HasLiftingProperty ((T.tensor.obj P).map j) (terminal.from F) :=
-      ((fibrations_llp (Bᵒᵖ ⥤ SSet.{u})).symm ▸ hR) (terminal.from F) (fibration_iff _ |>.1 inferInstance)
-    rw [← eHomWhiskerLeft_eq_simplicialPresheafMappingPostcomp (P := P) (terminal.from F)]
-    exact ((T.tensorHom.adj P).hasLiftingProperty_iff j (terminal.from F)).1 hllp
-  exact (isFibrant_iff_of_isTerminal (simplicialPresheafMappingPostcomp P (terminal.from F))
-    hTerm).2 hfib_post
+  exact T.mappingKanComplex hT P F
 
 end SimplicialMappingInvariance
 

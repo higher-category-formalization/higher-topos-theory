@@ -429,31 +429,13 @@ section UnconditionalReflection
 
 variable {X : SSet.{u + 1}} [X.Quasicategory]
 
-private theorem isMonHom_inv_of_isIso {C : Type*} [Category* C] [MonoidalCategory C]
-    {a b : C} [MonObj a] [MonObj b] (f : a ⟶ b) [IsIso f] [hf : IsMonHom f] :
-    IsMonHom (inv f) where
-  one_hom := by
-    apply (cancel_mono f).1
-    rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id, hf.one_hom]
-  mul_hom := by
-    apply (cancel_mono f).1
-    rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id, Category.assoc, hf.mul_hom,
-      ← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom, IsIso.inv_hom_id,
-      MonoidalCategory.id_tensorHom_id, Category.id_comp]
-
 private theorem reflectsIsomorphisms_grpForget {C : Type*} [Category* C]
     [CartesianMonoidalCategory C] :
-    (Grp.forget C).ReflectsIsomorphisms where
-  reflects {a b} f hf := by
-    let fC : a.X ⟶ b.X := (Grp.forget C).map f
-    let : IsIso fC := hf
-    let : IsMonHom fC := f.hom.isMonHom_hom
-    let : IsMonHom (inv fC) := isMonHom_inv_of_isIso fC
-    refine ⟨⟨Grp.homMk' (Mon.Hom.mk (inv fC)), ?_, ?_⟩⟩
-    · apply (Grp.forget C).map_injective
-      exact IsIso.hom_inv_id fC
-    · apply (Grp.forget C).map_injective
-      exact IsIso.inv_hom_id fC
+    (Grp.forget C).ReflectsIsomorphisms := by
+  rw [← Grp.forget₂Mon_comp_forget]
+  let : (Grp.forget₂Mon C).ReflectsIsomorphisms :=
+    (Grp.fullyFaithfulForget₂Mon C).reflectsIsomorphisms
+  infer_instance
 
 private theorem reflectsIsomorphisms_commGrpForget {C : Type*} [Category* C]
     [CartesianMonoidalCategory C] [BraidedCategory C] :

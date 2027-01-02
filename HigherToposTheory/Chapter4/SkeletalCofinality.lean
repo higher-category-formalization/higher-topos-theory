@@ -13,6 +13,7 @@ module
 public import HigherToposTheory.Chapter4.Cofinality
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 import HigherToposTheory.Chapter4.SectionSpaceGluing
+import HigherToposTheory.Chapter2.SimplicialSetInduction
 import LeanFormalizations.Quasicategories.CofinalComposition
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
@@ -136,12 +137,7 @@ private theorem isRightCofinal_app_skeleton (hF : ∀ n, Mono (F.map (boundary n
   | succ n ih =>
     -- The n-boundary is already its skeleton in degrees strictly below n.
     let D := (∂Δ[n] : SSet.{u})
-    have ht : skeletonOfMono (emptyInclusion D) n = ⊤ := by
-      apply (Subcomplex.eq_top_iff_of_hasDimensionLT _ n).2
-      intro d hd a _
-      rw [skeletonOfMono_obj_eq_top _ hd]
-      exact Set.mem_univ a
-    let e := Subcomplex.eqToIso ht ≪≫ Subcomplex.topIso D
+    let e := skeletonOfMonoIsoOfHasDimensionLT (emptyInclusion D) n
     have hd : IsRightCofinal (η.app D) := by
       have he : η.app D = F.map e.inv ≫ η.app _ ≫ e.hom := by
         rw [← Functor.id_map e.hom, ← η.naturality, ← Functor.map_comp_assoc, e.inv_hom_id,

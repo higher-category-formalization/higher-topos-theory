@@ -709,24 +709,11 @@ private theorem isStronglySaturated_and_isPullbackStable_invertedArrows
   let : W.Quasicategory := hW.quasicategory_ambient
   let : V.Quasicategory := hV.quasicategory_ambient
   refine ⟨?_, ?_⟩
-  · let E : Set ((Δ[1] : SSet.{u + 1}) ⟶ V) := {g | IsEquivalenceEdge g}
-    have hEq : invertedArrows F = {f | f ≫ F ∈ E} := by
+  · have hEq : invertedArrows F = {f | IsEquivalenceEdge (f ≫ F)} := by
       ext f
       exact mem_invertedArrows_iff_isEquivalenceEdge F f
     rw [hEq]
-    have hVsat : IsStronglySaturated.{u + 1, u} E := by
-      have h : E = {g | LocalEquivalences.IsLocalEquivalence
-          (∅ : Set ((Δ[1] : SSet.{u + 1}) ⟶ V)) g} := by
-        ext g
-        constructor
-        · intro hg z _
-          exact (isEquivalenceEdge_iff_forall_sees g).1 hg z
-        · intro hg
-          exact (isEquivalenceEdge_iff_forall_sees g).2 fun z ↦ hg z fun _ hmem ↦ hmem.elim
-      rw [h]
-      exact LocalEquivalences.isStronglySaturated_isLocalEquivalence
-        (fun _ _ p ↦ hV.admitsSmallColimits p) ∅
-    exact hVsat.preimage F hW.admitsSmallColimits hV.admitsSmallColimits hCol
+    exact isStronglySaturated_equivalenceKernel F hW.admitsSmallColimits hV.admitsSmallColimits hCol
   · exact hLex.isPullbackStable_invertedArrows fun K _ p ↦
       admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hW.admitsFiniteColimits_op K p
 

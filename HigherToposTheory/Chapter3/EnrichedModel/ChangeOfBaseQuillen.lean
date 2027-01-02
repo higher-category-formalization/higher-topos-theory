@@ -346,17 +346,7 @@ theorem changeBase_inverts :
   let := hcof X
   let := hcof Y
   let := (weakEquivalence_iff f).2 hf
-  let fac := Classical.choice (inferInstance : Nonempty (CofibrantBrownFactorization f))
-  have hi : WeakEquivalence (F.map fac.i) :=
-    ((mem_trivialCofibrations_iff _).1 (h.map_trivialCofibration _
-      ((mem_trivialCofibrations_iff _).2 ⟨(cofibration_iff _).2 fac.hi, inferInstance⟩))).2
-  have hs : WeakEquivalence (F.map fac.s) :=
-    ((mem_trivialCofibrations_iff _).1 (h.map_trivialCofibration _
-      ((mem_trivialCofibrations_iff _).2 ⟨inferInstance, inferInstance⟩))).2
-  have hp : WeakEquivalence (F.map fac.p) :=
-    weakEquivalence_of_precomp_of_fac (by rw [← F.map_comp, fac.s_p, F.map_id])
-  rw [← fac.fac, F.map_comp]
-  infer_instance
+  exact h.map_cofibrant_weakEquivalence f
 
 /-- The weak-equivalence localization with its canonical localized tensor. -/
 noncomputable abbrev localizedModelBase (V : Type*) [Category* V] [MonoidalCategory V]

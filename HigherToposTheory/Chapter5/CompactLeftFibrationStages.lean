@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter5.KappaCompactLeftFibrations
 import HigherToposTheory.Chapter1.HomotopyGroupoids
+import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
@@ -53,19 +54,11 @@ private theorem exists_retraction_of_degenerate {X : SSet.{u}} {a b : X _⦋0⦌
 private theorem hom_interval_eq_const (g : (Δ[1] : SSet.{u}) ⟶ Δ[1])
     (hg : stdSimplex.δ (1 : Fin 2) ≫ g = stdSimplex.δ (0 : Fin 2)) :
     g = stdSimplex.isTerminalObj₀.from _ ≫ stdSimplex.δ (0 : Fin 2) := by
-  have h₀ : (SSet.yonedaEquiv g) 0 = 1 := by
-    have h := congrArg SSet.yonedaEquiv hg
-    rw [stdSimplex.yonedaEquiv_δ_comp] at h
-    exact DFunLike.congr_fun h 0
-  rw [stdSimplex.δ_zero_eq_const, SSet.comp_const]
-  apply SSet.yonedaEquiv.injective
-  ext i
-  have hm : (SSet.yonedaEquiv g) 0 ≤ (SSet.yonedaEquiv g) i :=
-    stdSimplex.monotone_apply _ (Fin.zero_le i)
-  rw [h₀] at hm
-  have : (SSet.yonedaEquiv g) i = 1 := le_antisymm (Fin.le_last _) hm
-  rw [this]
-  rfl
+  rcases stdSimplex_one_edge_eq_id_or_const g with hid | ⟨_, hconst⟩
+  · rw [hid, Category.comp_id] at hg
+    exact (stdSimplex_δ_zero_ne_δ_one hg.symm).elim
+  · rw [← hg]
+    simp only [hconst, SSet.comp_const]
 
 /-- An edge of a cone starting at the cone point is degenerate. -/
 private theorem edge_from_conePoint {K : SSet.{u}} {v w : (simplicialJoin K Δ[0]) _⦋0⦌}

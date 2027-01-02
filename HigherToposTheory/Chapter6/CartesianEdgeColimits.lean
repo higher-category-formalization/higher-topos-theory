@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 public import HigherToposTheory.Chapter4.FullKappaSmallColimitPreservation
 public import HigherToposTheory.Chapter6.UniversalColimitsLocalization
 public import HigherToposTheory.Chapter4.CofinalKanComplex
+import HigherToposTheory.Chapter4.RelativeColimits
 import all HigherToposTheory.Chapter4.WeaklyContractibleColimits
 import all HigherToposTheory.Chapter1.SimplicialJoin
 import all HigherToposTheory.Chapter6.UniversalColimitsLocalization
@@ -582,32 +583,8 @@ theorem isColimitDiagram_comp_of_same_base {K C D : SSet.{u}} [C.Quasicategory] 
 set_option backward.isDefEq.respectTransparency false in
 private theorem isColimitDiagram_precomp_iso {K L C : SSet.{u}} [C.Quasicategory]
     (e : K ≅ L) (g : simplicialJoin L (Δ[0] : SSet.{u}) ⟶ C) (h : IsColimitDiagram g) :
-    IsColimitDiagram (simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ g) := by
-  let p := simplicialJoinInl L Δ[0] ≫ g
-  let t := (simplicialUndercategoryHomEquiv p Δ[0]).symm ⟨g, rfl⟩
-  let c := SSet.yonedaEquiv t
-  let f := simplicialUndercategoryChange (r := e.hom ≫ p) p e.hom (𝟙 C) (by simp)
-  have hc0 : IsInfinityColimit p c := by
-    rw [isInfinityColimit_iff_isColimitDiagram]
-    have hVal : (simplicialUndercategoryVertexEquiv p c).val = g := by
-      rw [simplicialUndercategoryVertexEquiv_apply_val]
-      dsimp only [c, t]
-      rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply]
-    rwa [hVal]
-  have hc := ((isCofinal_of_isIso e.hom).isInitial_simplicialUndercategoryRestrict_iff p c).1 hc0
-  change IsInfinityColimit (e.hom ≫ p) (f.app (op ⦋0⦌) c) at hc
-  have h' := (isInfinityColimit_iff_isColimitDiagram _ _).1 hc
-  have hEq : (simplicialUndercategoryVertexEquiv (e.hom ≫ p) (f.app (op ⦋0⦌) c)).val =
-      simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ g := by
-    rw [simplicialUndercategoryVertexEquiv_apply_val]
-    have h1 := simplicialUndercategoryHomEquiv_change (r := e.hom ≫ p) p e.hom (𝟙 C) (by simp) t
-    have ht : (simplicialUndercategoryHomEquiv p Δ[0] t).val = g := by
-      dsimp only [t]; rw [Equiv.apply_symm_apply]
-    have hcEq : SSet.yonedaEquiv.symm (f.app (op ⦋0⦌) c) = t ≫ f := by
-      dsimp only [c]
-      rw [← SSet.yonedaEquiv_comp, Equiv.symm_apply_apply]
-    rw [hcEq, h1, ht, Category.comp_id]
-  rwa [hEq] at h'
+    IsColimitDiagram (simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ g) :=
+  (HigherToposTheory.isColimitDiagram_iff_of_iso e g).1 h
 
 /-- Legs of colimit cones are Cartesian for a shape when they are so for an isomorphic one. -/
 theorem HasCartesianColimitLegs.of_iso {K K' : SSet.{u}} (hK : HasCartesianColimitLegs p K')

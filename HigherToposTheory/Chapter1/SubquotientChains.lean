@@ -7,6 +7,7 @@ public import Mathlib.Data.Finsupp.Basic
 
 import HigherToposTheory.Chapter1.SimplicialGroupFibrations
 import Mathlib.CategoryTheory.Limits.Types.Filtered
+import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Chains on locally closed sets of simplices
@@ -318,19 +319,12 @@ theorem nonempty_isColimit_chainDiagram {I : Type u} [SmallCategory I] [Category
   · -- The support of a chain is finite, so it is contained in one of the sets.
     obtain ⟨a, ha⟩ : ∃ a, ∀ σ ∈ x.1.support, σ ∈ p (F.obj a) n := by
       classical
-      have key (s : Finset (Chain T n)) (hs : ∀ σ ∈ s, σ ∈ p c.pt n) :
-          ∃ a, ∀ σ ∈ s, σ ∈ p (F.obj a) n := by
-        induction s using Finset.induction_on with
-        | empty =>
-          exact ⟨Classical.choice CategoryTheory.IsFiltered.nonempty, fun σ hσ ↦ by simp at hσ⟩
-        | insert σ s _ ih =>
-          obtain ⟨a, ha⟩ := ih fun σ hσ ↦ hs σ (Finset.mem_insert_of_mem hσ)
-          obtain ⟨b, hb⟩ := Set.mem_iUnion.1 (h' n ▸ hs σ (Finset.mem_insert_self _ _))
-          refine ⟨CategoryTheory.IsFiltered.max a b, fun τ hτ ↦ ?_⟩
-          rcases Finset.mem_insert.1 hτ with rfl | hτ
-          · exact h (CategoryTheory.IsFiltered.rightToMax a b) n hb
-          · exact h (CategoryTheory.IsFiltered.leftToMax a b) n (ha τ hτ)
-      exact key _ fun σ hσ ↦ mem_of_mem_support x.2 hσ
+      let : Nonempty I := CategoryTheory.IsFiltered.nonempty
+      have hd : Directed (· ⊆ ·) (fun a : I ↦ p (F.obj a) n) := fun a b ↦
+        ⟨CategoryTheory.IsFiltered.max a b, h (CategoryTheory.IsFiltered.leftToMax a b) n,
+          h (CategoryTheory.IsFiltered.rightToMax a b) n⟩
+      exact hd.exists_mem_subset_of_finset_subset_biUnion (s := x.1.support)
+        (fun σ hσ ↦ h' n ▸ mem_of_mem_support x.2 hσ)
     refine ⟨a, ⟨x.1, fun σ hσ ↦ ?_⟩, Subtype.ext (push_id x.2).symm⟩
     by_contra h
     exact hσ (ha σ (Finsupp.mem_support_iff.2 h))

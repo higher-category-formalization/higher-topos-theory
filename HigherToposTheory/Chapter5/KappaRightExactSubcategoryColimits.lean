@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter5.CompactlyGeneratedCategories
 public import HigherToposTheory.Chapter5.KappaRightExactFilteredColimits
 
+import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import HigherToposTheory.Chapter2.MinimalModels
 import HigherToposTheory.Chapter2.SliceEquivalences
 import HigherToposTheory.Chapter2.UndercategoryFiberHomotopy
@@ -2243,81 +2244,18 @@ private theorem catInfinity_edgeEquiv_transport
 private theorem stdSimplexOne_endo_cases (e : (Δ[1] : SSet.{u + 1}) ⟶ Δ[1]) :
     e = 𝟙 (Δ[1] : SSet.{u + 1}) ∨
       ∃ i : (Δ[1] : SSet.{u + 1}) _⦋0⦌, e = SSet.const i := by
-  obtain ⟨θ, hθ⟩ := stdSimplex.objEquiv.symm.surjective (SSet.yonedaEquiv e)
-  have hθ_cases : θ = 𝟙 ⦋1⦌ ∨ ∃ j : Fin 2, θ = SimplexCategory.const ⦋1⦌ ⦋1⦌ j := by
-    have hle := θ.toOrderHom.monotone (show (0 : Fin 2) ≤ 1 by decide)
-    rcases Fin.eq_zero_or_eq_succ (θ.toOrderHom 0) with h0 | ⟨a, ha⟩
-    · rcases Fin.eq_zero_or_eq_succ (θ.toOrderHom 1) with h1 | ⟨b, hb⟩
-      · right
-        refine ⟨0, ?_⟩
-        apply SimplexCategory.Hom.ext
-        apply OrderHom.ext
-        funext x
-        fin_cases x <;> assumption
-      · left
-        apply SimplexCategory.Hom.ext
-        apply OrderHom.ext
-        funext x
-        fin_cases x
-        · exact h0
-        · exact hb.trans (congrArg Fin.succ (Subsingleton.elim b 0))
-    · have ha' : θ.toOrderHom 0 = 1 := ha.trans (congrArg Fin.succ (Subsingleton.elim a 0))
-      have h1 : θ.toOrderHom 1 = 1 := Fin.le_antisymm (Fin.le_last _) (ha' ▸ hle)
-      right
-      refine ⟨1, ?_⟩
-      apply SimplexCategory.Hom.ext
-      apply OrderHom.ext
-      funext x
-      fin_cases x
-      · exact ha'
-      · exact h1
-  rcases hθ_cases with rfl | ⟨j, rfl⟩
-  · left
-    apply SSet.yonedaEquiv.injective
-    rw [← hθ]
-    rfl
-  · right
-    refine ⟨stdSimplex.obj₀Equiv.symm j, SSet.yonedaEquiv.injective ?_⟩
-    rw [← hθ]
-    apply stdSimplex.objEquiv.injective
-    rw [Equiv.apply_symm_apply]
-    apply SimplexCategory.Hom.ext
-    apply OrderHom.ext
-    funext x
-    fin_cases x <;> rfl
+  rcases stdSimplex_one_edge_eq_id_or_const e with h | ⟨i, h⟩
+  · exact Or.inl h
+  · exact Or.inr ⟨SSet.stdSimplex.obj₀Equiv.symm i, h⟩
 
 private theorem stdSimplexOne_eq_id_of_δ (f : (Δ[1] : SSet.{w}) ⟶ Δ[1])
     (h0 : stdSimplex.δ (1 : Fin 2) ≫ f = stdSimplex.δ (1 : Fin 2))
     (h1 : stdSimplex.δ (0 : Fin 2) ≫ f = stdSimplex.δ (0 : Fin 2)) :
     f = 𝟙 (Δ[1] : SSet.{w}) := by
-  obtain ⟨θ, hθ_eq⟩ := stdSimplex.objEquiv.{w}.symm.surjective (SSet.yonedaEquiv f)
-  have hf_eq : f = stdSimplex.map θ := by
-    apply SSet.yonedaEquiv.injective
-    rw [← hθ_eq]
-    apply stdSimplex.ext
-    intro i
-    rfl
-  have hθ : θ = 𝟙 ⦋1⦌ := by
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext i
-    fin_cases i
-    · have h0' : SimplexCategory.δ (1 : Fin 2) ≫ θ = SimplexCategory.δ (1 : Fin 2) := by
-        apply stdSimplex.objEquiv.{w}.symm.injective
-        apply SSet.yonedaEquiv.symm.injective
-        change stdSimplex.map (SimplexCategory.δ (1 : Fin 2) ≫ θ) =
-          stdSimplex.map (SimplexCategory.δ (1 : Fin 2))
-        rw [stdSimplex.map_comp, ← hf_eq]
-        exact h0
-      exact congrArg (fun g : (⦋0⦌ : SimplexCategory) ⟶ ⦋1⦌ ↦ g.toOrderHom 0) h0'
-    · have h1' : SimplexCategory.δ (0 : Fin 2) ≫ θ = SimplexCategory.δ (0 : Fin 2) := by
-        apply stdSimplex.objEquiv.{w}.symm.injective
-        apply SSet.yonedaEquiv.symm.injective
-        change stdSimplex.map (SimplexCategory.δ (0 : Fin 2) ≫ θ) =
-          stdSimplex.map (SimplexCategory.δ (0 : Fin 2))
-        rw [stdSimplex.map_comp, ← hf_eq]
-        exact h1
-      exact congrArg (fun g : (⦋0⦌ : SimplexCategory) ⟶ ⦋1⦌ ↦ g.toOrderHom 0) h1'
-  rw [hf_eq, hθ]
-  exact SSet.stdSimplex.map_id ⦋1⦌
+  rcases stdSimplex_one_edge_eq_id_or_const f with hf | ⟨i, hf⟩
+  · exact hf
+  · rw [hf, SSet.comp_const] at h0 h1
+    exact (stdSimplex_δ_zero_ne_δ_one (h1.symm.trans h0)).elim
 
 private theorem opp_simplicialJoinStdIso_zero_zero_inv :
     (stdSimplex.opIso.{u + 1} ⦋1⦌).inv ≫

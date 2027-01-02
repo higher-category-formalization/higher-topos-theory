@@ -1127,19 +1127,8 @@ def nullHomotopicSubgroup (C D : ChainComplex V ℤ) : AddSubgroup (C ⟶ D) whe
     exact ⟨by simpa only [add_zero] using hf.add hg⟩
   neg_mem' := by
     rintro f ⟨hf⟩
-    refine ⟨{
-      hom := fun i j ↦ -hf.hom i j
-      zero := fun i j hij ↦ by simp [hf.zero i j hij]
-      comm := fun i ↦ by
-        have hc := congrArg Neg.neg (hf.comm i)
-        have hd : dNext i (fun i j ↦ -hf.hom i j) = -dNext i hf.hom :=
-          (dNext i).map_neg hf.hom
-        have hp : prevD i (fun i j ↦ -hf.hom i j) = -prevD i hf.hom :=
-          (prevD i).map_neg hf.hom
-        change (-f).f i = _
-        rw [HomologicalComplex.neg_f_apply, hc, hd, hp]
-        simp only [HomologicalComplex.zero_f_apply, add_zero]
-        abel }⟩
+    exact ⟨by simpa only [zero_sub] using
+      (Homotopy.equivSubZero (f := 0) (g := f)).toFun hf.symm⟩
 
 @[simp]
 theorem mem_nullHomotopicSubgroup_iff {C D : ChainComplex V ℤ} (f : C ⟶ D) :

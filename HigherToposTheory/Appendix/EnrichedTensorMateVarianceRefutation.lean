@@ -1114,6 +1114,53 @@ def exEnrichedUncurry (X Y : SSet.{u}) :
           sdLastVertex.app ((ihom X).obj Y)) ≫
       (ihom.ev X).app Y)
 
+/-- Restricting the subdivision counit/last-vertex lift along an enriched point
+is its restriction along the right unitor followed by the same point. This is
+the common calculation for the identity point and the point of an ordinary map. -/
+private theorem sd_counit_lastVertex_lift_whisker_point (X Y : SSet.{u})
+    (t : 𝟙_ SSet.{u} ⟶ (ihom X).obj Y) :
+    SSet.sd.map (SSet.ex.obj X ◁ t) ≫
+      CartesianMonoidalCategory.lift
+        (SSet.sd.map (CartesianMonoidalCategory.fst (SSet.ex.obj X) ((ihom X).obj Y)) ≫
+          SSet.sdExAdjunction.counit.app X)
+        (SSet.sd.map (CartesianMonoidalCategory.snd (SSet.ex.obj X) ((ihom X).obj Y)) ≫
+          sdLastVertex.app ((ihom X).obj Y)) =
+    (SSet.sd.map (ρ_ (SSet.ex.obj X)).hom ≫ SSet.sdExAdjunction.counit.app X) ≫
+      (ρ_ X).inv ≫ (X ◁ t) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp only [Category.assoc, CartesianMonoidalCategory.lift_fst, ← SSet.sd.map_comp_assoc,
+      Functor.id_obj]
+    have hf : (ρ_ X).inv ≫ (X ◁ t) ≫
+        CartesianMonoidalCategory.fst X ((ihom X).obj Y) = 𝟙 X := by
+      have hw : (X ◁ t) ≫
+          CartesianMonoidalCategory.fst X ((ihom X).obj Y) =
+          CartesianMonoidalCategory.fst X (𝟙_ SSet.{u}) :=
+        CartesianMonoidalCategory.whiskerLeft_fst X t
+      rw [hw]
+      exact Iso.inv_hom_id (ρ_ X)
+    have hf' : SSet.ex.obj X ◁ t ≫
+        CartesianMonoidalCategory.fst (SSet.ex.obj X) ((ihom X).obj Y) =
+        (ρ_ (SSet.ex.obj X)).hom :=
+      CartesianMonoidalCategory.whiskerLeft_fst (SSet.ex.obj X)
+        t
+    rw [hf, hf', Category.comp_id]
+  · simp only [Category.assoc, CartesianMonoidalCategory.lift_snd, ← SSet.sd.map_comp_assoc,
+      Functor.id_obj]
+    have hsn : SSet.ex.obj X ◁ t ≫
+        CartesianMonoidalCategory.snd (SSet.ex.obj X) ((ihom X).obj Y) =
+        CartesianMonoidalCategory.snd (SSet.ex.obj X) (𝟙_ SSet.{u}) ≫ t :=
+      CartesianMonoidalCategory.whiskerLeft_snd (SSet.ex.obj X)
+        t
+    have hsnX : (X ◁ t) ≫
+        CartesianMonoidalCategory.snd X ((ihom X).obj Y) =
+        CartesianMonoidalCategory.snd X (𝟙_ SSet.{u}) ≫ t :=
+      CartesianMonoidalCategory.whiskerLeft_snd X
+        t
+    rw [hsn, SSet.sd.map_comp_assoc, sdLastVertex.naturality, hsnX]
+    simp only [Functor.id_map, ← Category.assoc]
+    exact congrArg (· ≫ t)
+      (CartesianMonoidalCategory.isTerminalTensorUnit.hom_ext _ _)
+
 /-- The canonical simplicial enrichment of `SSet.ex : SSet ⥤ SSet`, induced by the natural
 last-vertex transformation `sdLastVertex : SSet.sd ⟶ 𝟭 SSet`. -/
 def exEnriched : EnrichedFunctor SSet.{u} SSet.{u} SSet.{u} where
@@ -1136,48 +1183,7 @@ def exEnriched : EnrichedFunctor SSet.{u} SSet.{u} SSet.{u} where
       exact MonoidalClosed.uncurry_curry _
     rw [heid (SSet.ex.obj X), SSet.sdExAdjunction.homEquiv_counit]
     rw [← Category.assoc]
-    have hcomp :
-        SSet.sd.map (SSet.ex.obj X ◁ eId SSet.{u} X) ≫
-          CartesianMonoidalCategory.lift
-            (SSet.sd.map (CartesianMonoidalCategory.fst (SSet.ex.obj X) ((ihom X).obj X)) ≫
-              SSet.sdExAdjunction.counit.app X)
-            (SSet.sd.map (CartesianMonoidalCategory.snd (SSet.ex.obj X) ((ihom X).obj X)) ≫
-              sdLastVertex.app ((ihom X).obj X)) =
-        (SSet.sd.map (ρ_ (SSet.ex.obj X)).hom ≫ SSet.sdExAdjunction.counit.app X) ≫
-          (ρ_ X).inv ≫ (X ◁ eId SSet.{u} X) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp only [Category.assoc, CartesianMonoidalCategory.lift_fst, ← SSet.sd.map_comp_assoc,
-          Functor.id_obj]
-        have hf : (ρ_ X).inv ≫ (X ◁ eId SSet.{u} X) ≫
-            CartesianMonoidalCategory.fst X ((ihom X).obj X) = 𝟙 X := by
-          have hw : (X ◁ eId SSet.{u} X) ≫
-              CartesianMonoidalCategory.fst X ((ihom X).obj X) =
-              CartesianMonoidalCategory.fst X (𝟙_ SSet.{u}) :=
-            CartesianMonoidalCategory.whiskerLeft_fst X (eId SSet.{u} X)
-          rw [hw]
-          exact Iso.inv_hom_id (ρ_ X)
-        have hf' : SSet.ex.obj X ◁ eId SSet.{u} X ≫
-            CartesianMonoidalCategory.fst (SSet.ex.obj X) ((ihom X).obj X) =
-            (ρ_ (SSet.ex.obj X)).hom :=
-          CartesianMonoidalCategory.whiskerLeft_fst (SSet.ex.obj X)
-            (eId SSet.{u} X : 𝟙_ SSet.{u} ⟶ (ihom X).obj X)
-        rw [hf, hf', Category.comp_id]
-      · simp only [Category.assoc, CartesianMonoidalCategory.lift_snd, ← SSet.sd.map_comp_assoc,
-          Functor.id_obj]
-        have hsn : SSet.ex.obj X ◁ eId SSet.{u} X ≫
-            CartesianMonoidalCategory.snd (SSet.ex.obj X) ((ihom X).obj X) =
-            CartesianMonoidalCategory.snd (SSet.ex.obj X) (𝟙_ SSet.{u}) ≫ eId SSet.{u} X :=
-          CartesianMonoidalCategory.whiskerLeft_snd (SSet.ex.obj X)
-            (eId SSet.{u} X : 𝟙_ SSet.{u} ⟶ (ihom X).obj X)
-        have hsnX : (X ◁ eId SSet.{u} X) ≫
-            CartesianMonoidalCategory.snd X ((ihom X).obj X) =
-            CartesianMonoidalCategory.snd X (𝟙_ SSet.{u}) ≫ eId SSet.{u} X :=
-          CartesianMonoidalCategory.whiskerLeft_snd X
-            (eId SSet.{u} X : 𝟙_ SSet.{u} ⟶ (ihom X).obj X)
-        rw [hsn, SSet.sd.map_comp_assoc, sdLastVertex.naturality, hsnX]
-        simp only [Functor.id_map, ← Category.assoc]
-        exact congrArg (· ≫ eId SSet.{u} X)
-          (CartesianMonoidalCategory.isTerminalTensorUnit.hom_ext _ _)
+    have hcomp := sd_counit_lastVertex_lift_whisker_point X X (eId SSet.{u} X)
     rw [hcomp, Category.assoc, Category.assoc]
     have hev : ((ρ_ X).inv ≫ (X ◁ eId SSet.{u} X)) ≫ (ihom.ev X).app X = 𝟙 X := by
       rw [Category.assoc, ← MonoidalClosed.uncurry_eq, heid X, Iso.inv_hom_id]
@@ -1365,48 +1371,7 @@ def exEnrichedUnderlyingIso : enrichedUnderlying exEnriched.{u} ≅ SSet.ex.{u} 
         SSet.sdExAdjunction.counit.app X ≫ f :=
       SSet.sdExAdjunction.counit.naturality f
     rw [hnat, ← Category.assoc]
-    have h1 :
-        SSet.sd.map (SSet.ex.obj X ◁ eHomEquiv SSet.{u} f) ≫
-          CartesianMonoidalCategory.lift
-            (SSet.sd.map (CartesianMonoidalCategory.fst (SSet.ex.obj X) ((ihom X).obj Y)) ≫
-              SSet.sdExAdjunction.counit.app X)
-            (SSet.sd.map (CartesianMonoidalCategory.snd (SSet.ex.obj X) ((ihom X).obj Y)) ≫
-              sdLastVertex.app ((ihom X).obj Y)) =
-        (SSet.sd.map (ρ_ (SSet.ex.obj X)).hom ≫ SSet.sdExAdjunction.counit.app X) ≫
-          (ρ_ X).inv ≫ (X ◁ eHomEquiv SSet.{u} f) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp only [Category.assoc, CartesianMonoidalCategory.lift_fst, ← SSet.sd.map_comp_assoc,
-          Functor.id_obj]
-        have hf : (ρ_ X).inv ≫ (X ◁ eHomEquiv SSet.{u} f) ≫
-            CartesianMonoidalCategory.fst X ((ihom X).obj Y) = 𝟙 X := by
-          have hw : (X ◁ eHomEquiv SSet.{u} f) ≫
-              CartesianMonoidalCategory.fst X ((ihom X).obj Y) =
-              CartesianMonoidalCategory.fst X (𝟙_ SSet.{u}) :=
-            CartesianMonoidalCategory.whiskerLeft_fst X (eHomEquiv SSet.{u} f)
-          rw [hw]
-          exact Iso.inv_hom_id (ρ_ X)
-        have hf' : SSet.ex.obj X ◁ eHomEquiv SSet.{u} f ≫
-            CartesianMonoidalCategory.fst (SSet.ex.obj X) ((ihom X).obj Y) =
-            (ρ_ (SSet.ex.obj X)).hom :=
-          CartesianMonoidalCategory.whiskerLeft_fst (SSet.ex.obj X)
-            (eHomEquiv SSet.{u} f : 𝟙_ SSet.{u} ⟶ (ihom X).obj Y)
-        rw [hf, hf', Category.comp_id]
-      · simp only [Category.assoc, CartesianMonoidalCategory.lift_snd, ← SSet.sd.map_comp_assoc,
-          Functor.id_obj]
-        have hsn : SSet.ex.obj X ◁ eHomEquiv SSet.{u} f ≫
-            CartesianMonoidalCategory.snd (SSet.ex.obj X) ((ihom X).obj Y) =
-            CartesianMonoidalCategory.snd (SSet.ex.obj X) (𝟙_ SSet.{u}) ≫ eHomEquiv SSet.{u} f :=
-          CartesianMonoidalCategory.whiskerLeft_snd (SSet.ex.obj X)
-            (eHomEquiv SSet.{u} f : 𝟙_ SSet.{u} ⟶ (ihom X).obj Y)
-        have hsnX : (X ◁ eHomEquiv SSet.{u} f) ≫
-            CartesianMonoidalCategory.snd X ((ihom X).obj Y) =
-            CartesianMonoidalCategory.snd X (𝟙_ SSet.{u}) ≫ eHomEquiv SSet.{u} f :=
-          CartesianMonoidalCategory.whiskerLeft_snd X
-            (eHomEquiv SSet.{u} f : 𝟙_ SSet.{u} ⟶ (ihom X).obj Y)
-        rw [hsn, SSet.sd.map_comp_assoc, sdLastVertex.naturality, hsnX]
-        simp only [Functor.id_map, ← Category.assoc]
-        exact congrArg (· ≫ eHomEquiv SSet.{u} f)
-          (CartesianMonoidalCategory.isTerminalTensorUnit.hom_ext _ _)
+    have h1 := sd_counit_lastVertex_lift_whisker_point X Y (eHomEquiv SSet.{u} f)
     rw [h1, Category.assoc, Category.assoc]
     have hev2 : ((ρ_ X).inv ≫ (X ◁ eHomEquiv SSet.{u} f)) ≫ (ihom.ev X).app Y = f := by
       rw [Category.assoc, ← MonoidalClosed.uncurry_eq, hcur X Y f, Iso.inv_hom_id_assoc]

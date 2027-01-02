@@ -371,20 +371,7 @@ theorem strongRetractionOppositeRelativeSlice_evaluation (v : WalkingRetract) :
 private theorem isColimitDiagram_precomp_iso {K L C : SSet.{u}} [C.Quasicategory]
     (e : K ≅ L) (g : simplicialJoin L (Δ[0] : SSet.{u}) ⟶ C) (h : IsColimitDiagram g) :
     IsColimitDiagram (simplicialJoinBifunctor.map (e.hom ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ g) := by
-  let p := simplicialJoinInl L Δ[0] ≫ g
-  let t := (simplicialUndercategoryHomEquiv p Δ[0]).symm ⟨g, rfl⟩
-  let c := SSet.yonedaEquiv t
-  let f := simplicialUndercategoryChange (r := e.hom ≫ p) p e.hom (𝟙 C) (by simp)
-  have hc := ((isCofinal_of_isIso e.hom).isInitial_simplicialUndercategoryRestrict_iff p c).1 h
-  change IsInfinityColimit (e.hom ≫ p) (f.app (op ⦋0⦌) c) at hc
-  rw [← SSet.yonedaEquiv_comp] at hc
-  have h' := (isInfinityColimit_iff_isColimitDiagram _ _).1 hc
-  simp only [simplicialUndercategoryVertexEquiv, Equiv.trans_apply, Equiv.symm_apply_apply] at h'
-  have ht : (simplicialUndercategoryHomEquiv p Δ[0] t).val = g := by
-    rw [show t = (simplicialUndercategoryHomEquiv p Δ[0]).symm ⟨g, rfl⟩ from rfl,
-      Equiv.apply_symm_apply]
-  rw [simplicialUndercategoryHomEquiv_change, ht, Category.comp_id] at h'
-  exact h'
+  exact (isColimitDiagram_restrict_iff (isCofinal_of_isIso e.hom) g).1 h
 
 /-- Opposite transport of the pointwise left Kan comparison for the actual
 inclusion of the walking idempotent. -/

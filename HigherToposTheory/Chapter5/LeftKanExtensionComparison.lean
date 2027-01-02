@@ -10,7 +10,6 @@ import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter4.PointwiseKanExtensionAdjunction
 import all HigherToposTheory.Chapter5.PrintedPresheafDensityColimit
-import all HigherToposTheory.Chapter6.CoequalizerSelfPullback
 import HigherToposTheory.Chapter2.MinimalModels
 import HigherToposTheory.Chapter6.ColimitTransformations
 import HigherToposTheory.Chapter6.UniversalColimits
@@ -156,7 +155,7 @@ theorem exists_cylinder (hj : categoricalEquivalences (toFullVertexImage j)) {G 
       functionSpaceIsoClass (toFullVertexImage j ≫ i ≫ G)
     rw [toFullVertexImage_ι_assoc, toFullVertexImage_ι_assoc]
     exact hh
-  obtain ⟨h', hh', hhh⟩ := exists_homotopic_extension i h hi
+  obtain ⟨h', hh', hhh⟩ := AreHomotopic.exists_extension_of_mono i h hi
   let T := (⊤_ SSet.{v})
   let : T.Quasicategory := (quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2
     ⟨innerFibrations.of_isIso _⟩

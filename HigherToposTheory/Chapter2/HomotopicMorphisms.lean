@@ -17,6 +17,7 @@ import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
+import LeanFormalizations.Quasicategories.PrescribedEquivalenceExtension
 
 /-!
 # Homotopic and left-homotopic morphisms into ∞-categories
@@ -551,6 +552,27 @@ theorem areHomotopic_iff_exists_contractibleKanCylinder_hom
   · rintro ⟨H, h₀, h₁⟩
     exact (areHomotopic_iff_areLeftHomotopic f g).2
       ⟨contractibleKanCylinder K S hS x y hxy, H, h₀, h₁⟩
+
+/-- A homotopy on a simplicial subcomplex extends along a monomorphism with
+the original ambient map as its source and the prescribed restriction at its target. -/
+theorem AreHomotopic.exists_extension_of_mono {A B C : SSet.{u}} [C.Quasicategory]
+    (i : A ⟶ B) [Mono i] (q : B ⟶ C) {b : A ⟶ C} (h : AreHomotopic (i ≫ q) b) :
+    ∃ q' : B ⟶ C, i ≫ q' = b ∧ AreHomotopic q q' := by
+  let j := SSet.coherentIso.{u}
+  let : j.KanComplex := coherentIso_kanComplex
+  obtain ⟨H, h₀, h₁⟩ :=
+    (areHomotopic_iff_exists_contractibleKanCylinder_hom
+      coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).1 h
+  obtain ⟨L, hL, hr⟩ := LeanFormalizations.Quasicategories.exists_coherentCylinder_extension_of_mono
+    i q H h₀
+  let q' := lift (𝟙 B) (SSet.const coherentIso.x₁) ≫ L
+  refine ⟨q', ?_, (areHomotopic_iff_exists_contractibleKanCylinder_hom
+    coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).2 ⟨L, hL, rfl⟩⟩
+  have hi : i ≫ lift (𝟙 B) (SSet.const coherentIso.x₁) =
+      lift (𝟙 A) (SSet.const coherentIso.x₁) ≫ (i ▷ j) := by
+    rw [CartesianMonoidalCategory.comp_lift, CartesianMonoidalCategory.lift_whiskerRight,
+      Category.comp_id, Category.id_comp, SSet.comp_const]
+  rw [← Category.assoc, hi, Category.assoc, hr, h₁]
 
 /-- **Adjoint form of HTT Proposition 2.2.5.7 (p. 93).** For any contractible Kan complex `S` with
 distinct vertices `x ≠ y`, two maps `f, g : K ⟶ C` into an ∞-category `C` are homotopic iff there

@@ -17,6 +17,7 @@ import HigherToposTheory.Chapter5.UniverseLiftAdjunction
 import HigherToposTheory.Chapter6.ColimitCompletion.EssentialImage
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
+import LeanFormalizations.Quasicategories.ComponentSubcomplex
 
 /-!
 # Duality of compactly generated ∞-categories (HTT Notation 5.5.7.7)
@@ -135,67 +136,17 @@ private theorem kanComplex_vertexSpannedSubcomplex_of_edge_iff {H : SSet.{w}} [H
     {R : H _⦋0⦌ → Prop}
     (hEdge : ∀ e : H _⦋1⦌, R (H.δ (1 : Fin 2) e) ↔ R (H.δ (0 : Fin 2) e)) :
     (vertexSpannedSubcomplex R : SSet.{w}).KanComplex := by
-  let A := vertexSpannedSubcomplex R
-  refine (kanComplex_iff_hornFilling (A : SSet.{w})).2 fun n i f ↦ ?_
-  obtain ⟨σ, hσ⟩ := (kanComplex_iff_hornFilling H).1 inferInstance n i (f ≫ A.ι)
-  have hFaceMem (j : Fin (n + 2)) (hj : j ≠ i) (k' : Fin (n + 1)) :
-      R (σ.app (op ⦋0⦌)
-        ((stdSimplex.δ j).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm k'))) := by
-    have hEq : (stdSimplex.δ j ≫ σ).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm k') =
-        (horn.ι i j hj ≫ f ≫ A.ι).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm k') := by
-      rw [← horn.ι_ι i j hj, Category.assoc, hσ]
-    change R ((stdSimplex.δ j ≫ σ).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm k'))
-    rw [hEq]
-    exact (mem_vertexSpannedSubcomplex_zero_iff R _).1
-      ((horn.ι i j hj ≫ f).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm k')).property
-  have hSuccAbove {m : ℕ} (j : Fin (m + 2)) (k' : Fin (m + 1)) :
-      (stdSimplex.δ j : (Δ[m] : SSet.{w}) ⟶ Δ[m + 1]).app (op ⦋0⦌)
-        (stdSimplex.obj₀Equiv.symm k') =
-        stdSimplex.obj₀Equiv.symm (j.succAbove k') := by
-    apply stdSimplex.obj₀Equiv.injective
-    rw [Equiv.apply_symm_apply]
-    rfl
-  have hRange : Subcomplex.range σ ≤ A := by
-    rw [range_le_vertexSpannedSubcomplex_iff]
-    intro t
-    obtain ⟨k, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective t
-    cases n with
-    | zero =>
-      let s : H _⦋1⦌ := SSet.yonedaEquiv σ
-      have h0 : σ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) = H.δ (1 : Fin 2) s := by
-        rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const, SSet.const_comp,
-          SSet.yonedaEquiv_const]
-      have h1 : σ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) = H.δ (0 : Fin 2) s := by
-        rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.const_comp,
-          SSet.yonedaEquiv_const]
-      fin_cases i
-      · have hR0 : R (H.δ (1 : Fin 2) s) := by
-          have hm := hFaceMem 1 (by decide) 0
-          rwa [hSuccAbove 1 0, show (1 : Fin 2).succAbove 0 = 0 from rfl, h0] at hm
-        fin_cases k
-        · change R (σ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)); rwa [h0]
-        · change R (σ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)); rw [h1]; exact (hEdge s).1 hR0
-      · have hR1 : R (H.δ (0 : Fin 2) s) := by
-          have hm := hFaceMem 0 (by decide) 0
-          rwa [hSuccAbove 0 0, show (0 : Fin 2).succAbove 0 = 1 from rfl, h1] at hm
-        fin_cases k
-        · change R (σ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)); rw [h0]; exact (hEdge s).2 hR1
-        · change R (σ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)); rwa [h1]
-    | succ m =>
-      have hex : ∃ j : Fin (m + 3), j ≠ i ∧ j ≠ k := by
-        by_cases h0 : (0 : Fin (m + 3)) ≠ i ∧ (0 : Fin (m + 3)) ≠ k
-        · exact ⟨0, h0⟩
-        · by_cases h1 : (1 : Fin (m + 3)) ≠ i ∧ (1 : Fin (m + 3)) ≠ k
-          · exact ⟨1, h1⟩
-          · simp only [ne_eq, Fin.ext_iff, Fin.val_zero, Fin.val_one] at h0 h1
-            refine ⟨⟨2, by omega⟩, ?_, ?_⟩ <;> simp only [ne_eq, Fin.ext_iff] <;> omega
-      obtain ⟨j, hji, hjk⟩ := hex
-      obtain ⟨k', hk'⟩ := Fin.exists_succAbove_eq hjk.symm
-      have hm := hFaceMem j hji k'
-      rwa [hSuccAbove j k', hk'] at hm
-  refine ⟨Subcomplex.lift σ hRange, ?_⟩
-  apply (cancel_mono A.ι).1
-  rw [Category.assoc, Subcomplex.lift_ι, hσ]
+  -- Edge invariance makes the vertex predicate descend to connected components.
+  let Q : π₀ H → Prop := π₀.lift R (fun _ _ e ↦ propext (by
+    simpa only [e.src_eq, e.tgt_eq] using hEdge e.edge))
+  have hSub : vertexSpannedSubcomplex R =
+      LeanFormalizations.Quasicategories.componentSubcomplex Q := by
+    ext d x
+    change (∀ v : ⦋0⦌ ⟶ d.unop, R (H.map v.op x)) ↔
+      ∀ v : ⦋0⦌ ⟶ d.unop, Q (π₀.mk (H.map v.op x))
+    simp only [Q, π₀.lift_mk]
+  rw [hSub]
+  exact LeanFormalizations.Quasicategories.componentSubcomplex_kanComplex Q
 
 /-- Whenever `R` is closed under identities, composition, and homotopy on objects satisfying `P`,
 `catInfinitySubcategory P R` is a quasicategory (by HTT Proposition 1.1.5.10 via its simplicial

@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter5.PrintedOppositeYonedaRestriction
+import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 import HigherToposTheory.Chapter2.OrdinaryCoherentBase
 
 open CategoryTheory EnrichedCategory Limits MonoidalCategory Opposite SSet
@@ -29,6 +30,12 @@ private abbrev doubleOppositeIndex :=
   (SSet.uliftFunctor.{1,0}).map (SSet.opFunctorCompOpFunctorIso.app S).hom
 
 private abbrev originalPresheaf := doubleOppositeIndex ≫ original
+
+-- Restrict the actual nonconstant family along its double-opposite index isomorphism.
+example : IsIso (LeanFormalizations.Quasicategories.joinExtensionsRestrict doubleOppositeIndex
+    original) :=
+  isIso_joinExtensionsRestrict_of_shapeIso
+    ((SSet.uliftFunctor.{1,0}).mapIso (SSet.opFunctorCompOpFunctorIso.app S)) original
 
 private abbrev step : (0 : Fin 2) ⟶ 1 := homOfLE (by decide)
 

@@ -285,32 +285,48 @@ theorem infinitesimal_iff_forall_nat {u x : G} (hu : 0 ≤ u) :
     obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn.le
     exact hx m
 
+/-- An Archimedean ordered additive group has no nonzero element whose positive
+multiples are bounded on both sides. -/
+private theorem eq_zero_of_bounded_nsmul {H : Type*} [AddCommGroup H] [LinearOrder H]
+    [IsOrderedAddMonoid H] [Archimedean H] {b x : H}
+    (h : ∀ n : ℕ, -b ≤ n • x ∧ n • x ≤ b) : x = 0 := by
+  rcases lt_trichotomy x 0 with hx | rfl | hx
+  · obtain ⟨n, hn⟩ := exists_lt_nsmul (neg_pos.mpr hx) b
+    have hneg : n • (-x) = -(n • x) := by
+      simpa only [natCast_zsmul] using zsmul_neg x (n : ℤ)
+    exact (not_lt_of_ge (h n).1
+      (by simpa only [neg_neg] using neg_lt_neg (hn.trans_eq hneg))).elim
+  · rfl
+  · obtain ⟨n, hn⟩ := exists_lt_nsmul hx b
+    exact (not_lt_of_ge (h n).2 hn).elim
+
 /-- The kernel of `coarsen hu h` consists precisely of the infinitesimals relative to `u`. -/
 theorem coarsen_eq_zero_iff {u : G} (hu : 0 < u) (h : Cofinal u) (x : G) :
     coarsen hu h x = 0 ↔ Infinitesimal u x := by
-  change shadow u x = 0 ↔ _
   constructor
-  · intro hz n hn
-    obtain ⟨k, hk, hk'⟩ := floor_bounds hu h (n • x)
-    have L := lower_est hu h hn hk
-    have U := upper_est hu h hn hk'.le
-    rw [hz, zero_mul] at L U
-    have h0 : k ≤ 0 := by exact_mod_cast L
-    have h1 : 0 ≤ k + 1 := by exact_mod_cast U
+  · intro hz n _
+    have hc : coarsen hu h (n • x) = 0 := by rw [map_zsmul, hz, zsmul_zero]
     constructor
-    · have hle := (zsmul_le_zsmul_iff_left hu).mpr (by omega : -1 ≤ k)
-      exact (by simpa using hle : -u ≤ k • u).trans hk
-    · have hle := (zsmul_le_zsmul_iff_left hu).mpr (by omega : k + 1 ≤ 1)
-      exact hk'.le.trans (by simpa using hle)
+    · by_contra! hlt
+      have hle := (coarsen hu h).monotone' hlt.le
+      change coarsen hu h (n • x) ≤ coarsen hu h (-u) at hle
+      rw [hc, map_neg, coarsen_unit] at hle
+      norm_num at hle
+    · by_contra! hlt
+      have hle := (coarsen hu h).monotone' hlt.le
+      change coarsen hu h u ≤ coarsen hu h (n • x) at hle
+      rw [coarsen_unit, hc] at hle
+      norm_num at hle
   · intro hx
-    have aux (n : ℤ) (hn : 0 < n) : (-1 : ℝ) ≤ shadow u x * n ∧ shadow u x * n ≤ 1 := by
-      obtain ⟨hl, hr⟩ := hx n hn
-      have L := lower_est hu h (k := -1) hn (by simpa using hl)
-      have U := upper_est hu h (k := 1) hn (by simpa using hr)
-      exact ⟨by simpa using L, by simpa using U⟩
-    apply le_antisymm
-    · apply le_of_mul_le_mul_add_two; intro n hn; linarith [(aux n hn).2]
-    · apply le_of_mul_le_mul_add_two; intro n hn; linarith [(aux n hn).1]
+    apply eq_zero_of_bounded_nsmul (b := (1 : ℝ))
+    intro n
+    obtain ⟨hl, hr⟩ := (infinitesimal_iff_forall_nat hu.le).mp hx n
+    rw [natCast_zsmul] at hl hr
+    have hl' : coarsen hu h (-u) ≤ coarsen hu h (n • x) :=
+      (coarsen hu h).monotone' hl
+    have hr' : coarsen hu h (n • x) ≤ coarsen hu h u :=
+      (coarsen hu h).monotone' hr
+    simpa only [map_neg, map_nsmul, coarsen_unit] using And.intro hl' hr'
 
 theorem coarsen_eq_iff {u : G} (hu : 0 < u) (h : Cofinal u) (x y : G) :
     coarsen hu h x = coarsen hu h y ↔ Infinitesimal u (x - y) := by
@@ -370,27 +386,9 @@ theorem infinitesimal_iff_eq_zero_of_archimedean {u : G} (hu : 0 < u) (x : G) :
     Infinitesimal u x ↔ x = 0 := by
   constructor
   · intro hx
-    rcases lt_trichotomy x 0 with hlt | rfl | hgt
-    · obtain ⟨n, hn⟩ := Archimedean.arch u (neg_pos.mpr hlt)
-      have hpos : (0 : ℤ) < (n + 1 : ℕ) := by omega
-      have hbound := (hx (n + 1 : ℕ) hpos).1
-      have hstep : u < (n + 1) • (-x) := by
-        rw [succ_nsmul]
-        exact lt_of_le_of_lt hn (lt_add_of_pos_right _ (neg_pos.mpr hlt))
-      have hneg : ((n + 1 : ℕ) : ℤ) • x < -u := by
-        rw [natCast_zsmul]
-        have := neg_lt_neg hstep
-        simpa [nsmul_neg] using this
-      exact absurd hbound (not_le_of_gt hneg)
-    · rfl
-    · obtain ⟨n, hn⟩ := Archimedean.arch u hgt
-      have hpos : (0 : ℤ) < (n + 1 : ℕ) := by omega
-      have hbound := (hx (n + 1 : ℕ) hpos).2
-      have hstep : u < (n + 1) • x := by
-        rw [succ_nsmul]
-        exact lt_of_le_of_lt hn (lt_add_of_pos_right _ hgt)
-      rw [natCast_zsmul] at hbound
-      exact absurd hbound (not_le_of_gt hstep)
+    apply eq_zero_of_bounded_nsmul (b := u)
+    intro n
+    simpa only [natCast_zsmul] using (infinitesimal_iff_forall_nat hu.le).mp hx n
   · rintro rfl n _
     exact ⟨by simpa using neg_nonpos.mpr hu.le, by simpa using hu.le⟩
 

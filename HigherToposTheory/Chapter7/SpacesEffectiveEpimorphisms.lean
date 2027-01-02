@@ -21,6 +21,7 @@ import HigherToposTheory.Chapter5.SpacesEdgeTransport
 import HigherToposTheory.Chapter6.CechMonomorphism
 import HigherToposTheory.Chapter6.CechShiftedSquares
 import HigherToposTheory.Chapter6.CechTruncation
+import HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
 import HigherToposTheory.Chapter6.GroupoidObjects
 import HigherToposTheory.Chapter6.SpacesPullbacks
 import HigherToposTheory.Chapter6.SpacesUniversalColimits
@@ -593,110 +594,7 @@ private theorem isColimitDiagram_outer_of_isEquivalenceEdge_apexEdge {K C : SSet
     (hEq : IsEquivalenceEdge (CechTruncation.apexEdge Ψ)) :
     IsColimitDiagram
       (simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Ψ) := by
-  let a : simplicialJoin (simplicialJoin K (Δ[0] : SSet.{u})) (Δ[0] : SSet.{u}) ≅
-      simplicialJoin K (simplicialJoin (Δ[0] : SSet.{u}) (Δ[0] : SSet.{u})) :=
-    LeanFormalizations.Quasicategories.simplicialJoinAssociator K (Δ[0] : SSet.{u}) Δ[0]
-  have a₁ : simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] ≫ a.hom =
-      simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0]) :=
-    LeanFormalizations.Quasicategories.simplicialJoinInl_comp_associator K Δ[0] Δ[0]
-  have a₂ : simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-      a.hom = simplicialJoinBifunctor.map (𝟙 K ×ₘ simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0]) :=
-    LeanFormalizations.Quasicategories.simplicialJoinMapInl_comp_associator K Δ[0] Δ[0]
-  have a₃ : simplicialJoinBifunctor.map (simplicialJoinInr K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-      a.hom = simplicialJoinInr K (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) :=
-    LeanFormalizations.Quasicategories.simplicialJoinMapInr_comp_associator K Δ[0] Δ[0]
-  let ψ₀ := simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] ≫ Ψ
-  let ψ₁ := simplicialJoinBifunctor.map (simplicialJoinInl K Δ[0] ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ Ψ
-  let d := simplicialJoinInl K Δ[0] ≫ ψ₀
-  have hd₁ : simplicialJoinInl K Δ[0] ≫ ψ₁ = d := by
-    dsimp only [ψ₁, d, ψ₀]
-    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc]
-  let Θ : simplicialJoin K (Δ[1] : SSet.{u}) ⟶ C :=
-    simplicialJoinBifunctor.map (𝟙 K ×ₘ (simplicialJoinStdIso 0 0).inv) ≫ a.inv ≫ Ψ
-  have hinl : simplicialJoinInl K (simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) ≫ a.inv =
-      simplicialJoinInl K Δ[0] ≫ simplicialJoinInl (simplicialJoin K Δ[0]) Δ[0] := by
-    rw [Iso.comp_inv_eq, Category.assoc, a₁, simplicialJoinInl_naturality, Category.id_comp]
-  have hΘl : simplicialJoinInl K Δ[1] ≫ Θ = d := by
-    dsimp only [Θ, d, ψ₀]
-    rw [← Category.assoc, simplicialJoinInl_naturality, Category.id_comp, ← Category.assoc, hinl,
-      Category.assoc]
-  have hδ1 : stdSimplex.δ (1 : Fin 2) ≫ (simplicialJoinStdIso.{u} 0 0).inv =
-      simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] := by
-    rw [Iso.comp_inv_eq]
-    have hInl := LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl.{u} 0 0
-    change stdSimplex.δ (1 : Fin 2) =
-      LeanFormalizations.Quasicategories.simplicialJoinInl Δ[0] Δ[0] ≫
-        (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom
-    rw [hInl]
-    apply SSet.yonedaEquiv.injective; apply SSet.stdSimplex.objEquiv.injective
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j; fin_cases j; rfl
-  have hδ0 : stdSimplex.δ (0 : Fin 2) ≫ (simplicialJoinStdIso.{u} 0 0).inv =
-      simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] := by
-    rw [Iso.comp_inv_eq]
-    have hInr := LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr.{u} 0 0
-    change stdSimplex.δ (0 : Fin 2) =
-      LeanFormalizations.Quasicategories.simplicialJoinInr Δ[0] Δ[0] ≫
-        (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom
-    rw [hInr]
-    apply SSet.yonedaEquiv.injective; apply SSet.stdSimplex.objEquiv.injective
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j; fin_cases j; rfl
-  have hΘ₀ : simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (1 : Fin 2)) ≫ Θ = ψ₀ := by
-    dsimp only [Θ, ψ₀]
-    rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, prod_comp, Category.id_comp, hδ1, ← a₁,
-      Category.assoc, Iso.hom_inv_id_assoc]
-  have hΘ₁ : simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ (0 : Fin 2)) ≫ Θ = ψ₁ := by
-    dsimp only [Θ, ψ₁]
-    rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, prod_comp, Category.id_comp, hδ0, ← a₂,
-      Category.assoc, Iso.hom_inv_id_assoc]
-  have hΘr : simplicialJoinInr K Δ[1] ≫ Θ = CechTruncation.apexEdge Ψ := by
-    dsimp only [Θ, CechTruncation.apexEdge]
-    rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc, ← a₃, Category.assoc,
-      Iso.hom_inv_id_assoc]
-  let : (simplicialUndercategory d).Quasicategory := quasicategory_simplicialUndercategory d
-  let θ := (simplicialUndercategoryHomEquiv d Δ[1]).symm ⟨Θ, hΘl⟩
-  let c₀ := (simplicialUndercategoryVertexEquiv d).symm ⟨ψ₀, rfl⟩
-  let c₁ := (simplicialUndercategoryVertexEquiv d).symm ⟨ψ₁, hd₁⟩
-  have hend (i : Fin 2) (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C)
-      (hf : simplicialJoinInl K Δ[0] ≫ f = d)
-      (hi : simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ i) ≫ Θ = f) :
-      (simplicialUndercategory d).δ i (SSet.yonedaEquiv θ) =
-        (simplicialUndercategoryVertexEquiv d).symm ⟨f, hf⟩ := by
-    rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, simplicialUndercategoryVertexEquiv_symm_apply]
-    congr 1
-    apply (simplicialUndercategoryHomEquiv d Δ[0]).injective
-    rw [Equiv.apply_symm_apply]
-    apply Subtype.ext
-    rw [simplicialUndercategoryHomEquiv_naturality, Equiv.apply_symm_apply]
-    exact hi
-  let eθ : SSet.Edge c₀ c₁ := SSet.Edge.mk (SSet.yonedaEquiv θ)
-    (hend 1 ψ₀ rfl hΘ₀) (hend 0 ψ₁ hd₁ hΘ₁)
-  have hProjEdge : (eθ.map (simplicialUndercategoryProjection d)).edge =
-      SSet.yonedaEquiv (CechTruncation.apexEdge Ψ) := by
-    change (simplicialUndercategoryProjection d).app (op ⦋1⦌) (SSet.yonedaEquiv θ) = _
-    rw [← SSet.yonedaEquiv_comp, simplicialUndercategoryProjection_homEquiv, Equiv.apply_symm_apply]
-    exact congrArg SSet.yonedaEquiv hΘr
-  have hIsoProj : IsIso (SSet.HomotopyCategory.homMk
-      (eθ.map (simplicialUndercategoryProjection d))) :=
-    isIso_homMk_of_edge_eq_local
-      (SSet.Edge.mk' (SSet.yonedaEquiv (CechTruncation.apexEdge Ψ)))
-      (eθ.map (simplicialUndercategoryProjection d)) hProjEdge.symm hEq
-  have hIsoθ : IsIso (SSet.HomotopyCategory.homMk eθ) :=
-    isIso_homMk_of_isLeftFibration (simplicialUndercategoryProjection d)
-      (isLeftFibration_simplicialUndercategoryProjection d) eθ hIsoProj
-  have hIsoObj : HomotopyCategory.mk c₀ ≅ HomotopyCategory.mk c₁ :=
-    asIso (SSet.HomotopyCategory.homMk eθ)
-  have hInit0 : IsInitial (simplicialUndercategory d) c₀ := by
-    have hc0Val : (simplicialUndercategoryVertexEquiv d c₀).val = ψ₀ :=
-      congrArg Subtype.val ((simplicialUndercategoryVertexEquiv d).apply_symm_apply _)
-    exact (isInfinityColimit_iff_isColimitDiagram d c₀).2 (hc0Val.symm ▸ h₀)
-  have hInit1 : IsInitial (simplicialUndercategory d) c₁ :=
-    (SimplicialMap.isHInitial_iff_isInitial c₁).1
-      ((SimplicialMap.isHInitial_iff_of_homotopyCategoryIso hIsoObj).1
-        ((SimplicialMap.isHInitial_iff_isInitial c₀).2 hInit0))
-  have hc1Val : (simplicialUndercategoryVertexEquiv d c₁).val = ψ₁ :=
-    congrArg Subtype.val ((simplicialUndercategoryVertexEquiv d).apply_symm_apply _)
-  have hCol1 := (isInfinityColimit_iff_isColimitDiagram d c₁).1 hInit1
-  rwa [hc1Val] at hCol1
+  exact (CechTruncation.isColimitDiagram_outer_iff_isEquivalenceEdge_apexEdge h₀).2 hEq
 
 private theorem isTruncatedMorphism_ofEq {C : SSet.{u}} [C.Quasicategory] (n : ℤ)
     {a b a' b' : C _⦋0⦌} (e : SSet.Edge a b) (ha : a = a') (hb : b = b')

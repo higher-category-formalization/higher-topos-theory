@@ -163,9 +163,7 @@ theorem finite_frontier_trace_on_embedded_line {M X : Type*} [LinearOrder M]
     rw [eq]
     exact (hw.frontier_finite.preimage Subtype.val_injective.injOn).subset
       (continuous_subtype_val.frontier_preimage_subset _)
-  have hf := key.image e
-  rw [image_preimage_eq _ e.surjective] at hf
-  exact hf.image Subtype.val
+  exact (key.of_preimage e.surjective).image Subtype.val
 
 /-- A non-coordinate example: a graph in a product. No ambient frontier-finiteness
 assumption and no requirement that k be closed, open, or itself a graph. -/
@@ -187,15 +185,10 @@ theorem frontier_subset_images_closed_cover {X : Type*} [TopologicalSpace X]
   classical
   have lift (s : Set X) {x : X} (hx : x ∈ closure s) :
       ∃ i, ∃ y ∈ closure ((p i) ⁻¹' s), p i y = x := by
+    have hcover : (⋃ i, range (p i)) = (univ : Set X) := iUnion_eq_univ_iff.mpr cover
     have he : s = ⋃ i, (p i) '' ((p i) ⁻¹' s) := by
-      ext z
-      constructor
-      · intro hz
-        obtain ⟨i, y, rfl⟩ := cover z
-        exact mem_iUnion.mpr ⟨i, y, hz, rfl⟩
-      · intro hz
-        obtain ⟨i, y, hy, rfl⟩ := mem_iUnion.mp hz
-        exact hy
+      simp_rw [image_preimage_eq_inter_range]
+      rw [← inter_iUnion, hcover, inter_univ]
     have h := hx
     rw [he, closure_iUnion_of_finite] at h
     obtain ⟨i, hi⟩ := mem_iUnion.mp h
@@ -316,19 +309,15 @@ theorem arrangementCurve_closed {M I : Type*} [TopologicalSpace M] [T2Space M]
     Topology.IsClosedEmbedding (arrangementCurve f j) := by
   cases j with
   | inl a =>
-    refine ⟨isEmbedding_prodMkRight a, ?_⟩
-    have he : range (arrangementCurve f (.inl a)) = {x | x.1 = a} := by
-      ext x; constructor
-      · rintro ⟨z,rfl⟩; rfl
-      · exact fun h => ⟨x.2, Prod.ext h.symm rfl⟩
-    rw [he]; exact isClosed_eq continuous_fst continuous_const
+    exact ⟨isEmbedding_prodMkRight a, (isClosedMap_prodMk_left a).isClosed_range⟩
   | inr i =>
     refine ⟨isEmbedding_graph (hf i), ?_⟩
-    have he : range (arrangementCurve f (.inr i)) = {x | x.2 = f i x.1} := by
-      ext x; constructor
-      · rintro ⟨z,rfl⟩; rfl
-      · exact fun h => ⟨x.1, Prod.ext rfl h.symm⟩
-    rw [he]; exact isClosed_eq continuous_snd ((hf i).comp continuous_fst)
+    change IsClosed (range fun x : M ↦ (x, f i x))
+    rw [← Set.graphOn_univ_eq_range]
+    convert (hf i).isClosed_graph using 1
+    ext x
+    change x ∈ (univ : Set M).graphOn (f i) ↔ f i x.1 = x.2
+    simp only [Set.mem_graphOn, mem_univ, true_and]
 
 theorem CurveCovered.single {M X I : Type*} (g : I → M → X) (i : I) :
     CurveCovered g (range (g i)) := ⟨{i}, fun _ hy => ⟨i, by simp, hy⟩⟩

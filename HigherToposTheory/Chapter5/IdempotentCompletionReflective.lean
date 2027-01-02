@@ -640,39 +640,7 @@ private theorem counit_realizedEdge_eq {C : SmallSimplicialCategory.{v}} {x y : 
 private theorem pre_eq_whiskerRight_comp {A B C : SSet.{v}} (g : A ⟶ B) :
     (λ_ ((ihom B).obj C)).inv ≫ curry' g ▷ ((ihom B).obj C) ≫ MonoidalClosed.comp A B C =
       (pre g).app C := by
-  apply uncurry_injective
-  rw [uncurry_natural_left, uncurry_natural_left]
-  have hcomp : uncurry (MonoidalClosed.comp A B C) =
-      (α_ A ((ihom A).obj B) ((ihom B).obj C)).inv ≫
-        ((ihom.ev A).app B ▷ ((ihom B).obj C)) ≫ (ihom.ev B).app C := by
-    rw [MonoidalClosed.comp_eq, uncurry_curry, MonoidalClosed.compTranspose_eq]
-  rw [hcomp]
-  have h1 : A ◁ (λ_ ((ihom B).obj C)).inv ≫ A ◁ curry' g ▷ ((ihom B).obj C) ≫
-      (α_ A ((ihom A).obj B) ((ihom B).obj C)).inv ≫ ((ihom.ev A).app B ▷ ((ihom B).obj C)) =
-      g ▷ ((ihom B).obj C) := by
-    rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight]
-    have hcur : (A ◁ curry' g) ≫ (ihom.ev A).app B = (ρ_ A).hom ≫ g := by
-      unfold curry'
-      exact uncurry_curry ((ρ_ A).hom ≫ g)
-    rw [hcur, comp_whiskerRight, ← Category.assoc, ← Category.assoc]
-    have htri : (A ◁ (λ_ ((ihom B).obj C)).inv) ≫ (α_ A (𝟙_ SSet.{v}) ((ihom B).obj C)).inv ≫
-        ((ρ_ A).hom ▷ (ihom B).obj C) = 𝟙 (A ⊗ (ihom B).obj C) := by
-      rw [← MonoidalCategory.triangle, Iso.inv_hom_id_assoc, ← whiskerLeft_comp, Iso.inv_hom_id,
-        whiskerLeft_id]
-    rw [Category.assoc (A ◁ (λ_ _).inv), htri, Category.id_comp]
-  calc
-    A ◁ (λ_ ((ihom B).obj C)).inv ≫ A ◁ curry' g ▷ ((ihom B).obj C) ≫
-        (α_ A ((ihom A).obj B) ((ihom B).obj C)).inv ≫
-        ((ihom.ev A).app B ▷ ((ihom B).obj C)) ≫ (ihom.ev B).app C
-      = (A ◁ (λ_ ((ihom B).obj C)).inv ≫ A ◁ curry' g ▷ ((ihom B).obj C) ≫
-          (α_ A ((ihom A).obj B) ((ihom B).obj C)).inv ≫
-          ((ihom.ev A).app B ▷ ((ihom B).obj C))) ≫ (ihom.ev B).app C := by
-        simp only [Category.assoc]
-    _ = g ▷ ((ihom B).obj C) ≫ (ihom.ev B).app C := by rw [h1]
-    _ = uncurry ((pre g).app C) := by
-        change g ▷ ((ihom B).obj C) ≫ (ihom.ev B).app C =
-          uncurry (curry (g ▷ ((ihom B).obj C) ≫ (ihom.ev B).app C))
-        exact (uncurry_curry _).symm
+  rw [MonoidalClosed.curry'_whiskerRight_comp, Iso.inv_hom_id_assoc]
 
 private theorem catInfinity_eHomWhiskerRight_homInclusion
     {C D : SmallQuasicategory.{u}} (f : C.1 ⟶ D.1) (E : SmallQuasicategory.{u}) :

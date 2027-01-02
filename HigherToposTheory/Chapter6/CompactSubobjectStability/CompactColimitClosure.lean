@@ -523,31 +523,7 @@ section Corollary53415
 
 private theorem hasCardinalLT_op_N {L : SSet.{u}} {κ : Cardinal.{v}}
     (hL : HasCardinalLT L.N κ) : HasCardinalLT L.op.N κ := by
-  refine hL.of_injective (fun x ↦ SSet.N.mk (SSet.opObjEquiv x.simplex) ?_) ?_
-  · intro hdeg
-    rcases hdeg with ⟨m, hm, f, y, hy⟩
-    apply x.nonDegenerate
-    refine ⟨m, hm, SimplexCategory.rev.map f, SSet.opObjEquiv.symm y, ?_⟩
-    have hrev : SimplexCategory.rev.map (SimplexCategory.rev.map f) = f := by
-      ext i
-      change (((f.toOrderHom i.rev.rev).rev).rev : ℕ) = (f.toOrderHom i : ℕ)
-      simp
-    change SSet.opObjEquiv.symm (L.map (SimplexCategory.rev.map (SimplexCategory.rev.map f)).op y) =
-      x.simplex
-    rw [hrev, hy]
-    exact Equiv.symm_apply_apply SSet.opObjEquiv x.simplex
-  · intro x y hxy
-    cases x with | mk nx sx =>
-    cases y with | mk ny sy =>
-    have h1 := congrArg (fun z : L.N ↦ (⟨z.dim, z.simplex⟩ : Σ n, L _⦋n⦌)) hxy
-    have hdim : nx = ny := (Sigma.mk.inj_iff.mp h1).1
-    subst hdim
-    have hs : SSet.opObjEquiv sx.1 = SSet.opObjEquiv sy.1 :=
-      eq_of_heq (Sigma.mk.inj_iff.mp h1).2
-    have hval := SSet.opObjEquiv.injective hs
-    have hsub : sx = sy := Subtype.ext hval
-    subst hsub
-    rfl
+  exact (hasCardinalLT_iff_of_equiv (SSet.N.opEquiv (X := L)).toEquiv κ).2 hL
 
 private theorem hasCardinalLT_ulift_N {L : SSet.{u}} {κ : Cardinal.{v}}
     (hL : HasCardinalLT L.N κ) :

@@ -169,25 +169,14 @@ theorem presentsHomotopyProduct_projection :
     PresentsHomotopyProduct (E.projection ≫ prod.fst) (E.projection ≫ prod.snd) := by
   let := E.fibrantY
   let := E.fibrantZ
-  have : WeakEquivalence E.projection :=
+  have hProjection : WeakEquivalence E.projection :=
     ((mem_trivialFibrations_iff _).1 E.trivialProjection).2
-  have := iso_Q_map' E.projection
-  obtain ⟨h⟩ := fibrantProduct_isHomotopyProduct Z Y
-  refine ⟨BinaryFan.isLimitMk
-    (fun c ↦ BinaryFan.IsLimit.lift h c.fst c.snd ≫ inv ((Q[C]).map E.projection))
-    (fun c ↦ ?_) (fun c ↦ ?_) (fun c m h₁ h₂ ↦ ?_)⟩
-  · simp only [Functor.map_comp, Category.assoc, IsIso.inv_hom_id_assoc]
-    exact BinaryFan.IsLimit.lift_fst h _ _
-  · simp only [Functor.map_comp, Category.assoc, IsIso.inv_hom_id_assoc]
-    exact BinaryFan.IsLimit.lift_snd h _ _
-  · rw [IsIso.eq_comp_inv]
-    apply BinaryFan.IsLimit.hom_ext h
-    · simp only [BinaryFan.mk_fst, Functor.map_comp, Category.assoc] at h₁ ⊢
-      rw [h₁]
-      exact (BinaryFan.IsLimit.lift_fst h _ _).symm
-    · simp only [BinaryFan.mk_snd, Functor.map_comp, Category.assoc] at h₂ ⊢
-      rw [h₂]
-      exact (BinaryFan.IsLimit.lift_snd h _ _).symm
+  apply (presentsHomotopyProduct_iff_weakEquivalence _ _).2
+  have he : prod.lift (E.projection ≫ prod.fst) (E.projection ≫ prod.snd) =
+      E.projection :=
+    prod.hom_ext (prod.lift_fst _ _) (prod.lift_snd _ _)
+  rw [he]
+  exact hProjection
 
 /-- For a standard diagram, Definition A.3.6.1 is the localized evaluation criterion
 tested on homotopy-product presentations in the model category. -/

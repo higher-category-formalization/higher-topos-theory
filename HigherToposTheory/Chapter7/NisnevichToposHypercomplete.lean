@@ -577,61 +577,6 @@ private theorem isFinal_spaces_iff_isWeaklyContractible (x : spaces.{u} _⦋0⦌
       ((isTruncatedObject_iff_of_iso (asIso (homMk (spacesEdgeOfHom φ))) (-2)).2
         ((isTruncatedObject_neg_two_iff_isFinal _).2 isFinal_onePointSpace))
 
-/-- Helper functor `A × Fin 2 ⥤ B` realizing a natural isomorphism `θ : F₁ ≅ F₂`. -/
-private def natIsoHomotopyFunctor {A B : Type u} [SmallCategory A] [SmallCategory B]
-    {F₁ F₂ : A ⥤ B} (θ : F₁ ≅ F₂) : A × Fin 2 ⥤ B where
-  obj := fun ⟨a, i⟩ ↦ if i = 0 then F₁.obj a else F₂.obj a
-  map := fun {x y} f ↦
-    match x, y, f with
-    | (_, 0), (_, 0), (g, _) => F₁.map g
-    | (_, 1), (_, 1), (g, _) => F₂.map g
-    | (_, 0), (b, 1), (g, _) => F₁.map g ≫ θ.hom.app b
-    | (_, 1), (_, 0), (_, h) => absurd (show (1 : Fin 2) ≤ 0 from leOfHom h) (by decide)
-  map_id := fun ⟨_, i⟩ ↦ by fin_cases i <;> simp
-  map_comp := fun {x y z} f g ↦ by
-    obtain ⟨_, i⟩ := x; obtain ⟨_, j⟩ := y; obtain ⟨_, k⟩ := z
-    obtain ⟨f₁, f₂⟩ := f; obtain ⟨g₁, g₂⟩ := g
-    have hf₂ : i ≤ j := leOfHom f₂
-    have hg₂ : j ≤ k := leOfHom g₂
-    fin_cases i <;> fin_cases j <;> fin_cases k
-    · exact F₁.map_comp f₁ g₁
-    · simp [F₁.map_comp, Category.assoc]
-    · exact absurd hg₂ (by decide)
-    · simp [Category.assoc, θ.hom.naturality]
-    · exact absurd hf₂ (by decide)
-    · exact absurd hf₂ (by decide)
-    · exact absurd hg₂ (by decide)
-    · exact F₂.map_comp f₁ g₁
-
-/-- Product-nerve inclusion `nerve A ⊗ Δ[1] ⟶ nerve (A × Fin 2)`. -/
-private def nerveProdInterval (A : Type u) [SmallCategory A] :
-    nerve A ⊗ (Δ[1] : SSet.{u}) ⟶ nerve (A × Fin 2) where
-  app n := TypeCat.ofHom fun p ↦
-    let c₁ : ComposableArrows A n.unop.len :=
-      (CartesianMonoidalCategory.fst (nerve A) (Δ[1] : SSet.{u})).app n p
-    let s₂ : (Δ[1] : SSet.{u}).obj n :=
-      (CartesianMonoidalCategory.snd (nerve A) (Δ[1] : SSet.{u})).app n p
-    { obj := fun i ↦ (c₁.obj i, stdSimplex.objEquiv s₂ i)
-      map := fun h ↦
-        (c₁.map h, homOfLE ((stdSimplex.objEquiv s₂).toOrderHom.monotone (leOfHom h)))
-      map_id := fun i ↦ Prod.ext (c₁.map_id i) (Subsingleton.elim _ _)
-      map_comp := fun h₁ h₂ ↦ Prod.ext (c₁.map_comp h₁ h₂) (Subsingleton.elim _ _) }
-  naturality _ _ _ := rfl
-
-/-- Generic zero-unification helper for evaluating a curried homotopy edge at a vertex `v`. -/
-private theorem edge_map_evalAtVertex_curry {A B : SSet.{u}} {f g : A ⟶ B}
-    (G : A ⊗ (Δ[1] : SSet.{u}) ⟶ B)
-    (e : Edge (functionSpaceVertexEquiv A B f) (functionSpaceVertexEquiv A B g))
-    (he : e.edge = SSet.yonedaEquiv (MonoidalClosed.curry G)) (v : A _⦋0⦌) :
-    (e.map (evalAtVertex v B)).edge =
-      SSet.yonedaEquiv (lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u})) ≫ G) := by
-  apply SSet.yonedaEquiv.symm.injective
-  rw [Equiv.symm_apply_apply]
-  have hcomp : SSet.yonedaEquiv.symm (e.map (evalAtVertex v B)).edge =
-      SSet.yonedaEquiv.symm e.edge ≫ evalAtVertex v B :=
-    (SSet.yonedaEquiv_symm_comp e.edge (evalAtVertex v B)).symm
-  rw [hcomp, he, Equiv.symm_apply_apply, comp_evalAtVertex, uncurry_curry]
-
 /-- Generic helper: `homMk (nerve.edgeMk f)` is an isomorphism whenever `f` is an isomorphism. -/
 private theorem isIso_homMk_nerve_edgeMk {B : Type u} [SmallCategory B] {x y : B} (f : x ≅ y) :
     IsIso (homMk (nerve.edgeMk f.hom)) := by
@@ -688,64 +633,14 @@ private theorem isIso_homMk_ulift {B : SSet.{u}} [B.Quasicategory] {x y : B _⦋
 private theorem areHomotopic_nerveMap_of_natIso {A B : Type u} [SmallCategory A] [SmallCategory B]
     {F₁ F₂ : A ⥤ B} (θ : F₁ ≅ F₂) :
     AreHomotopic (nerveMap F₁) (nerveMap F₂) := by
-  let G : nerve A ⊗ (Δ[1] : SSet.{u}) ⟶ nerve B :=
-    nerveProdInterval A ≫ nerveMap (natIsoHomotopyFunctor θ)
-  let F_hom : (Δ[1] : SSet.{u}) ⟶ (ihom (nerve A)).obj (nerve B) := MonoidalClosed.curry G
-  let e : Edge (functionSpaceVertexEquiv (nerve A) (nerve B) (nerveMap F₁))
-      (functionSpaceVertexEquiv (nerve A) (nerve B) (nerveMap F₂)) :=
-    Edge.mk (SSet.yonedaEquiv F_hom)
-      (by
-        apply (functionSpaceVertexEquiv (nerve A) (nerve B)).symm.injective
-        rw [Equiv.symm_apply_apply]
-        have hEq : (functionSpaceVertexEquiv (nerve A) (nerve B)).symm
-            (((ihom (nerve A)).obj (nerve B)).δ (1 : Fin 2) (SSet.yonedaEquiv F_hom)) =
-            lift (𝟙 (nerve A)) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ G := by
-          change (functionSpaceVertexEquiv (nerve A) (nerve B)).symm
-            (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ F_hom)) = _
-          rw [stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.yonedaEquiv_const]
-          exact curry_vertex G (stdSimplex.obj₀Equiv.symm 0)
-        rw [hEq]
-        apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; intro c
-        refine ComposableArrows.ext (fun _ ↦ rfl) (fun i hi ↦ ?_)
-        change F₁.map (c.map' i (i + 1)) = 𝟙 _ ≫ F₁.map (c.map' i (i + 1)) ≫ 𝟙 _
-        simp)
-      (by
-        apply (functionSpaceVertexEquiv (nerve A) (nerve B)).symm.injective
-        rw [Equiv.symm_apply_apply]
-        have hEq : (functionSpaceVertexEquiv (nerve A) (nerve B)).symm
-            (((ihom (nerve A)).obj (nerve B)).δ (0 : Fin 2) (SSet.yonedaEquiv F_hom)) =
-            lift (𝟙 (nerve A)) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ G := by
-          change (functionSpaceVertexEquiv (nerve A) (nerve B)).symm
-            (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ F_hom)) = _
-          rw [stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.yonedaEquiv_const]
-          exact curry_vertex G (stdSimplex.obj₀Equiv.symm 1)
-        rw [hEq]
-        apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; intro c
-        refine ComposableArrows.ext (fun _ ↦ rfl) (fun i hi ↦ ?_)
-        change F₂.map (c.map' i (i + 1)) = 𝟙 _ ≫ F₂.map (c.map' i (i + 1)) ≫ 𝟙 _
-        simp)
-  let : ((ihom (nerve A)).obj (nerve B)).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have hIso : IsIso (homMk e) := by
-    refine (LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff e).2 fun v ↦ ?_
-    let a : A := v.obj 0
-    have hEval : (e.map (evalAtVertex v (nerve B))).edge = (nerve.edgeMk (θ.hom.app a)).edge := by
-      rw [edge_map_evalAtVertex_curry G e rfl v]
-      refine ComposableArrows.ext (fun i ↦ by fin_cases i <;> rfl) (fun i hi ↦ ?_)
-      have hi0 : i = 0 := Nat.lt_one_iff.mp hi
-      subst hi0
-      have hL : ComposableArrows.map'
-          (SSet.yonedaEquiv (lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u})) ≫ G))
-          0 1 = F₁.map (𝟙 a) ≫ θ.hom.app a := by
-        let v₀ : ComposableArrows A 0 := v
-        change (natIsoHomotopyFunctor θ).map (X := (a, (0 : Fin 2))) (Y := (a, (1 : Fin 2)))
-          (ComposableArrows.map' v₀ 0 0, homOfLE (by decide : (0 : Fin 2) ≤ 1)) = _
-        rw [ComposableArrows.map'_self v₀ 0]; rfl
-      rw [hL, F₁.map_id, Category.id_comp]
-      change θ.hom.app a = 𝟙 _ ≫ θ.hom.app a ≫ 𝟙 _
-      simp
-    exact isIso_homMk_of_edge_eq (nerve.edgeMk (θ.hom.app a)) (e.map (evalAtVertex v (nerve B)))
-      hEval.symm (isIso_homMk_nerve_edgeMk (θ.app a))
-  exact (areHomotopic_iff_nonempty_iso _ _).2 ⟨asIso (homMk e)⟩
+  let : IsIso (homMk (nerve.edgeMk θ.hom)) := isIso_homMk_nerve_edgeMk θ
+  let e := (mapHomotopyCategory (nerveFunctorCategoryComparison A B)).mapIso
+    (asIso (homMk (nerve.edgeMk θ.hom)))
+  rw [areHomotopic_iff_functionSpaceIsoClass_eq, ← nerveFunctorCategoryComparison_vertex F₁,
+    ← nerveFunctorCategoryComparison_vertex F₂]
+  refine Quotient.sound ⟨?_⟩
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  exact e
 
 /-- Small restriction functor `SmallEtaleQc U₀.scheme ⥤ SmallEtaleQc X` induced by
 `EtaleQc.restrictBase U₀`. -/

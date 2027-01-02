@@ -3,6 +3,7 @@ module
 public import Mathlib.Topology.Category.TopCat.Sphere
 public import HigherToposTheory.Chapter1.RealizedBooleanCube
 
+import HigherToposTheory.Chapter1.RealizedSimplexBoundaryCoordinates
 import Mathlib.Analysis.Convex.GaugeRescale
 
 /-!
@@ -39,54 +40,12 @@ def boundaryPoints (n : ℕ) : Set (StdSimplex ℝ (Fin (n + 1))) :=
 theorem mem_boundaryPoints {n : ℕ} (w : StdSimplex ℝ (Fin (n + 1))) :
     w ∈ boundaryPoints n ↔ ∃ j, w.weights j = 0 := by rfl
 
-private theorem exists_face_weights {n : ℕ} (w : StdSimplex ℝ (Fin (n + 2)))
-    (j : Fin (n + 2)) (hj : w.weights j = 0) :
-    ∃ v : StdSimplex ℝ (Fin (n + 1)), v.map j.succAbove = w := by
-  have hi := Fin.strictMono_succAbove j |>.injective
-  obtain ⟨v, hv⟩ := (Finsupp.mem_range_mapDomain_iff j.succAbove hi w.weights).2 (by
-    intro i h
-    have : i = j := by
-      by_contra hne
-      exact h (Fin.exists_succAbove_eq hne)
-    simpa [this] using hj)
-  let v' : StdSimplex ℝ (Fin (n + 1)) :=
-    { weights := v
-      nonneg i := by
-        rw [← Finsupp.mapDomain_apply_of_injective hi v i, hv]
-        exact w.nonneg _
-      total := by
-        rw [← w.total, ← hv, Finsupp.sum_mapDomain_index] <;> simp }
-  exact ⟨v', StdSimplex.ext hv⟩
-
 /-- The actual realized boundary has precisely the zero-coordinate image. -/
 theorem range_boundary (n : ℕ) :
     Set.range (toTop.map (SSet.boundary.{u} n).ι) =
       ⦋n⦌.toTopHomeo ⁻¹' boundaryPoints n := by
-  ext z
-  constructor
-  · rintro ⟨y, rfl⟩
-    obtain ⟨d, x, w, rfl⟩ := exists_realizationPoint y
-    obtain ⟨j, hj⟩ := (SSet.mem_boundary_iff_notMem_range x.val).mp x.property
-    change ∃ j, (⦋n⦌.toTopHomeo (toTop.map _ (realizationPoint x w))).weights j = 0
-    rw [realizationPoint_naturality]
-    change ∃ j, (⦋n⦌.toTopHomeo (realizationPoint x.val w)).weights j = 0
-    rw [realizationPoint_stdSimplex]
-    exact ⟨j, Finsupp.mapDomain_of_notMem_range _ _ hj⟩
-  · rintro ⟨j, hj⟩
-    cases n with
-    | zero =>
-      let : Subsingleton (Fin (⦋0⦌.len + 1)) := inferInstanceAs (Subsingleton (Fin 1))
-      have hj' : (⦋0⦌.toTopHomeo z).weights j = 1 := StdSimplex.weights_apply_eq_one _ _
-      exact False.elim (zero_ne_one (hj.symm.trans hj'))
-    | succ n =>
-      obtain ⟨v, hv⟩ := exists_face_weights (⦋n + 1⦌.toTopHomeo z) j hj
-      refine ⟨toTop.map (SSet.boundary.ι j) (⦋n⦌.toTopHomeo.symm v),
-        ⦋n + 1⦌.toTopHomeo.injective ?_⟩
-      rw [← toTop.map_comp_apply, SSet.boundary.ι_ι]
-      change ⦋n + 1⦌.toTopHomeo
-        (toTop.map (SSet.stdSimplex.map (SimplexCategory.δ j)) (⦋n⦌.toTopHomeo.symm v)) = _
-      rw [SimplexCategory.toTopHomeo_naturality_apply, Homeomorph.apply_symm_apply]
-      exact hv
+  simpa only [boundaryPoints, RealizedSimplexBoundaryCoordinates.barycentricBoundary] using
+    RealizedSimplexBoundaryCoordinates.range_boundary.{u} n
 
 /-- The homeomorphism with the zero-coordinate subspace is induced by
 the actual simplicial boundary inclusion. -/

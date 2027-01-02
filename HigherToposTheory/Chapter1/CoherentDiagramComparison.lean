@@ -903,72 +903,23 @@ theorem nonStrictTriangle_ne_coherentDiagramOfFunctor
         TopologicalCategory.unitIntervalMonoid.{u, u}) :
     coherentDiagramOfFunctor F ≠ nonStrictTriangle.{u} := by
   intro hEq
-  let e01 : (ULift.up (0 : Fin 3) : ULift.{u} (Fin 3)) ⟶ ULift.up 1 := homOfLE (by decide)
-  let e12 : (ULift.up (1 : Fin 3) : ULift.{u} (Fin 3)) ⟶ ULift.up 2 := homOfLE (by decide)
-  let e02 : (ULift.up (0 : Fin 3) : ULift.{u} (Fin 3)) ⟶ ULift.up 2 := homOfLE (by decide)
-  have hcomp : F.map e02 = F.map e01 ≫ F.map e12 := by
-    rw [← F.map_comp]
-    exact congrArg F.map (Subsingleton.elim _ _)
-  let idChain : (nerve (ULift.{u} (Fin 3))) _⦋2⦌ :=
+  let c : (nerve (ULift.{u} (Fin 3))) _⦋2⦌ :=
     SSet.yonedaEquiv (stdSimplex.isoNerve.{u} 2).hom
-  have hid : (nonStrictTriangle.{u}).app (op ⦋2⦌) idChain = nonStrictTriangleSimplex.{u} := by
-    have hinv : (stdSimplex.isoNerve.{u} 2).inv.app (op ⦋2⦌) idChain =
-        SSet.stdSimplex.objEquiv.symm (𝟙 ⦋2⦌) := by
-      change ((stdSimplex.isoNerve.{u} 2).hom ≫ (stdSimplex.isoNerve.{u} 2).inv).app (op ⦋2⦌)
-        (SSet.stdSimplex.objEquiv.symm (𝟙 ⦋2⦌)) = _
-      rw [(stdSimplex.isoNerve.{u} 2).hom_inv_id]
-      rfl
-    change (SSet.yonedaEquiv.symm nonStrictTriangleSimplex.{u}).app (op ⦋2⦌)
-      ((stdSimplex.isoNerve.{u} 2).inv.app (op ⦋2⦌) idChain) = _
-    rw [hinv]
-    exact SSet.yonedaEquiv.apply_symm_apply nonStrictTriangleSimplex.{u}
-  have h2 : (coherentDiagramOfFunctor F).app (op ⦋2⦌) idChain = nonStrictTriangleSimplex.{u} := by
-    rw [hEq, hid]
-  have evalAt (a b : Fin 3) (hab : a ≤ b) :
-      let pa : SimplicialThickening (ULift.{u} (Fin 3)) := ⟨ULift.up a⟩
-      let pb : SimplicialThickening (ULift.{u} (Fin 3)) := ⟨ULift.up b⟩
-      let path : SimplicialThickening.Path (ULift.up a) (ULift.up b) :=
-        thickeningEndpointPath (ULift.up a) (ULift.up b) hab
-      (TopologicalCategory.underlyingPoint
-        (F.map (homOfLE (show ULift.up a ≤ ULift.up b from hab)))).down =
-        (cgContinuousMap (((nonStrictTriangleSimplex.{u}.map pa pb).app (op ⦋0⦌)
-          (nerveEquiv.symm path)).down) (ULift.up (Convexity.StdSimplex.single 0))).down := by
-    intro pa pb path
-    have hm := congrArg (fun S : (topologicalNerve UMonoid.{u}) _⦋2⦌ ↦
-      (cgContinuousMap (((S.map pa pb).app (op ⦋0⦌) (nerveEquiv.symm path)).down)
-        (ULift.up (Convexity.StdSimplex.single 0))).down) h2
-    have hlhs : (cgContinuousMap
-        ((((coherentDiagramOfFunctor F).app (op ⦋2⦌) idChain).map pa pb).app (op ⦋0⦌)
-          (nerveEquiv.symm path)).down
-        (ULift.up (Convexity.StdSimplex.single 0))).down =
-      (TopologicalCategory.underlyingPoint
-        (F.map (homOfLE (show ULift.up a ≤ ULift.up b from hab)))).down := by
-      have hconst := coherentDiagramOfFunctor_map_eq_const F idChain pa pb hab
-      rw [hconst]
-      have hcid : idChain.map (homOfLE hab) = homOfLE (show ULift.up a ≤ ULift.up b from hab) :=
-        Subsingleton.elim _ _
-      rw [hcid]
-      rfl
-    exact hlhs.symm.trans hm
-  have hv01 : (TopologicalCategory.underlyingPoint (F.map e01)).down = halfI := by
-    have h := evalAt 0 1 (by decide)
-    exact h.trans rfl
-  have hv12 : (TopologicalCategory.underlyingPoint (F.map e12)).down = halfI := by
-    have h := evalAt 1 2 (by decide)
-    exact h.trans rfl
-  have hv02 : (TopologicalCategory.underlyingPoint (F.map e02)).down = oneI := by
-    have h0 := evalAt 0 2 (by decide)
-    have h1 := nonStrictLongMap_direct_vertex.{u}
-    simpa [e02, nonStrictTriangleSimplex, nonStrictTriangleMap] using h0.trans h1
-  have hmul : (TopologicalCategory.underlyingPoint (F.map e02)).down =
-      (TopologicalCategory.underlyingPoint (F.map e01)).down *
-        (TopologicalCategory.underlyingPoint (F.map e12)).down := by
-    rw [hcomp]
+  let a : SimplicialThickening (ULift.{u} (Fin 3)) := ⟨ULift.up 0⟩
+  let b : SimplicialThickening (ULift.{u} (Fin 3)) := ⟨ULift.up 2⟩
+  let direct : SimplicialThickening.Path (ULift.up (0 : Fin 3) : ULift.{u} (Fin 3)) (ULift.up 2) :=
+    thickeningEndpointPath (ULift.up (0 : Fin 3)) (ULift.up 2) (by decide)
+  let viaMid : SimplicialThickening.Path (ULift.up (0 : Fin 3) : ULift.{u} (Fin 3)) (ULift.up 2) :=
+    SimplicialThickening.Path.Icc (by decide)
+  let sameValues (q : nerve (ULift.{u} (Fin 3)) ⟶ topologicalNerve UMonoid.{u}) : Prop :=
+    ((q.app (op ⦋2⦌) c).map a b).app (op ⦋0⦌) (nerveEquiv.symm direct) =
+    ((q.app (op ⦋2⦌) c).map a b).app (op ⦋0⦌) (nerveEquiv.symm viaMid)
+  have hStrict : sameValues (coherentDiagramOfFunctor F) := by
+    dsimp only [sameValues]
+    rw [coherentDiagramOfFunctor_map_eq_const F c a b (by decide)]
     rfl
-  rw [hv02, hv01, hv12] at hmul
-  have hreal := congrArg Subtype.val hmul
-  change (1 : ℝ) = (1 / 2 : ℝ) * (1 / 2 : ℝ) at hreal
-  norm_num at hreal
+  rw [hEq] at hStrict
+  exact nonStrictTriangle_homotopy_nonconst.{u} hStrict
 
 /-- **HTT Remark 1.2.6.1 (failure of strict equality)**: there exists a homotopy coherent
 diagram `N(I) ⟶ N(C)` (on `I = ULift (Fin 3)` into `unitIntervalMonoid`) which is not equal

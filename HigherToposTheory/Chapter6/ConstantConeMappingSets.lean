@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter6.SphereHomotopyGroups
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroupsSphereClasses
 public import HigherToposTheory.Chapter2.UndercategoryFiberLimits
+import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter2.RelativeOvercategoryRightFibration
 import HigherToposTheory.Chapter5.ArrowLimits
 import HigherToposTheory.Chapter6.ArrowSquares
@@ -77,16 +78,14 @@ omit [R.Quasicategory] in
 private theorem exists_edge_over (hr : IsRightFibration r) (v' : R _⦋0⦌) {d : D _⦋0⦌}
     (e : Edge d (r.app (op ⦋0⦌) v')) : ∃ (v : R _⦋0⦌) (h : Edge v v'),
       r.app (op ⦋0⦌) v = d ∧ r.app (op ⦋1⦌) h.edge = e.edge := by
-  have hr' : rightFibrations r := (isRightFibration_iff_rightFibrations r).1 hr
-  have := rightAnodyneExtensions_terminalEndpoint _ hr'
-  have sq : CommSq (SSet.yonedaEquiv.symm v') (stdSimplex.δ (0 : Fin 2)) r
-      (SSet.yonedaEquiv.symm e.edge) := ⟨by
-    rw [e.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_comp]⟩
-  let l := sq.lift
+  obtain ⟨l, hl₀, hl₁, -⟩ :=
+    ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge r).1 hr).1.2
+      (SSet.yonedaEquiv.symm e.edge) (SSet.yonedaEquiv.symm v')
+      (by rw [e.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_comp])
   have h₀ : R.δ 0 (SSet.yonedaEquiv l) = v' := by
-    rw [← stdSimplex.yonedaEquiv_δ_comp, sq.fac_left, Equiv.apply_symm_apply]
+    rw [← stdSimplex.yonedaEquiv_δ_comp, hl₀, Equiv.apply_symm_apply]
   have h₁ : r.app (op ⦋1⦌) (SSet.yonedaEquiv l) = e.edge := by
-    rw [← SSet.yonedaEquiv_comp, sq.fac_right, Equiv.apply_symm_apply]
+    rw [← SSet.yonedaEquiv_comp, hl₁, Equiv.apply_symm_apply]
   refine ⟨R.δ 1 (SSet.yonedaEquiv l), Edge.mk (SSet.yonedaEquiv l) rfl h₀, ?_, h₁⟩
   exact (ConcreteCategory.congr_hom (r.naturality (SimplexCategory.δ (1 : Fin 2)).op)
     (SSet.yonedaEquiv l)).trans ((congrArg (D.δ 1) h₁).trans e.src_eq)
@@ -97,30 +96,22 @@ private theorem exists_edge_over_of_triangle (hr : IsRightFibration r) {v v' w :
     (e : Edge v w) (e' : Edge v' w) (t : D _⦋2⦌) (h₀ : D.δ 0 t = r.app (op ⦋1⦌) e'.edge)
     (h₁ : D.δ 1 t = r.app (op ⦋1⦌) e.edge) {s : D _⦋1⦌} (h₂ : D.δ 2 t = s) :
     ∃ h : Edge v v', r.app (op ⦋1⦌) h.edge = s := by
-  have := hr 1 2 (by decide)
-  have w : SSet.yonedaEquiv.symm e.edge ≫ 𝟙 _ = SSet.yonedaEquiv.symm e.edge := Category.comp_id _
-  let top := horn₂₂.isPushout.{u}.desc (SSet.yonedaEquiv.symm e.edge)
-    (SSet.yonedaEquiv.symm e'.edge) (e.δ_zero_yonedaEquiv_symm.trans
-      e'.δ_zero_yonedaEquiv_symm.symm)
-  have sq : CommSq top (horn 2 2).ι r (SSet.yonedaEquiv.symm t) := ⟨by
-    apply horn₂₂.isPushout.hom_ext
-    · rw [IsPushout.inl_desc_assoc, ← Category.assoc, horn.ι_ι, SSet.yonedaEquiv_symm_comp,
-        stdSimplex.δ_comp_yonedaEquiv_symm, h₁]
-    · rw [IsPushout.inr_desc_assoc, ← Category.assoc, horn.ι_ι, SSet.yonedaEquiv_symm_comp,
-        stdSimplex.δ_comp_yonedaEquiv_symm, h₀]⟩
-  let l := SSet.yonedaEquiv sq.lift
+  have hg : IsCartesianEdge r (SSet.yonedaEquiv.symm e'.edge) :=
+    ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge r).1 hr).2 _
+  obtain ⟨σ, hσ₀, hσ₁, hσ⟩ := hg.exists_triangle (SSet.yonedaEquiv.symm e.edge)
+    (e.δ_zero_yonedaEquiv_symm.trans e'.δ_zero_yonedaEquiv_symm.symm)
+    (SSet.yonedaEquiv.symm t)
+    (by rw [stdSimplex.δ_comp_yonedaEquiv_symm, h₀, SSet.yonedaEquiv_symm_comp])
+    (by rw [stdSimplex.δ_comp_yonedaEquiv_symm, h₁, SSet.yonedaEquiv_symm_comp])
+  let l := SSet.yonedaEquiv σ
   have hl₀ : R.δ 0 l = e'.edge := by
     apply SSet.yonedaEquiv.symm.injective
-    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply,
-      ← horn.ι_ι 2 0 (by decide), Category.assoc, sq.fac_left]
-    exact horn₂₂.isPushout.inr_desc _ _ _
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, hσ₀]
   have hl₁ : R.δ 1 l = e.edge := by
     apply SSet.yonedaEquiv.symm.injective
-    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply,
-      ← horn.ι_ι 2 1 (by decide), Category.assoc, sq.fac_left]
-    exact horn₂₂.isPushout.inl_desc _ _ _
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, hσ₁]
   have hl : r.app (op ⦋2⦌) l = t := by
-    rw [← SSet.yonedaEquiv_comp, sq.fac_right, Equiv.apply_symm_apply]
+    rw [← SSet.yonedaEquiv_comp, hσ, Equiv.apply_symm_apply]
   refine ⟨Edge.mk (R.δ 2 l) ?_ ?_, ?_⟩
   · rw [← e.src_eq, ← hl₁]
     exact (SSet.δ_comp_δ_apply (S := R) (i := 1) (j := 1) le_rfl l)

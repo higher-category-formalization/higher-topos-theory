@@ -30,6 +30,7 @@ import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 import all LeanFormalizations.Quasicategories.LastOuterHornFilling
 import Mathlib.Logic.Small.Set
 import HigherToposTheory.Chapter5.IndNCategories
+import HigherToposTheory.Chapter2.MinimalModels
 
 /-!
 # The classifier of the original Yoneda density slice
@@ -1319,35 +1320,11 @@ private theorem areHomotopic_of_pointwise_invertible_cylinder {K Z : SSet.{u}}
     (h₀ : ι₀ ≫ H = f) (h₁ : ι₁ ≫ H = g)
     (h : ∀ x : K _⦋0⦌, Nonempty (Edge.mk' (SSet.yonedaEquiv (intervalEdge x ≫ H))).InvStruct) :
     AreHomotopic f g := by
-  let e := SSet.yonedaEquiv (curry H)
-  apply (areHomotopic_iff_exists_equivalenceEdge f g).2
-  refine ⟨e, ?_, ?_, (PointwiseIsomorphisms.isIso_homMk_iff (Edge.mk' e)).2 fun x ↦ ?_⟩
-  · rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
-    change ((ihom K).obj Z).δ 1 e = _
-    rw [← stdSimplex.yonedaEquiv_δ_comp]
-    change SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ curry H) =
-      SSet.yonedaEquiv (functionSpaceDiagramPoint f)
-    apply congrArg SSet.yonedaEquiv
-    rw [← curry_natural_left, whiskerLeft_δ_source, Category.assoc, h₀, curry_fst]
-  · rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
-    change ((ihom K).obj Z).δ 0 e = _
-    rw [← stdSimplex.yonedaEquiv_δ_comp]
-    change SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ curry H) =
-      SSet.yonedaEquiv (functionSpaceDiagramPoint g)
-    apply congrArg SSet.yonedaEquiv
-    rw [← curry_natural_left, whiskerLeft_δ_target, Category.assoc, h₁, curry_fst]
-  · apply (isIso_homMk_iff_nonempty_invStruct _).2
-    obtain ⟨i⟩ := h x
-    refine ⟨i.ofEq ?_⟩
-    have he : curry H ≫ PointwiseIsomorphisms.evaluation K Z x = intervalEdge x ≫ H := by
-      rw [PointwiseIsomorphisms.evaluation, ← Category.assoc, CartesianMonoidalCategory.comp_lift,
-        SSet.comp_const, Category.comp_id]
-      have he' : lift (SSet.const x) (curry H) = intervalEdge x ≫ (K ◁ curry H) := by
-        apply CartesianMonoidalCategory.hom_ext <;> simp [intervalEdge]
-      rw [he', Category.assoc, whiskerLeft_curry_ihom_ev_app]
-    change (PointwiseIsomorphisms.evaluation K Z x).app _ e =
-      SSet.yonedaEquiv (intervalEdge x ≫ H)
-    rw [← he, SSet.yonedaEquiv_comp]
+  have hH : ∀ x : K _⦋0⦌, Nonempty (Edge.mk' (cylinderEdge H x)).InvStruct := by
+    intro x
+    simpa only [cylinderEdge, intervalEdge] using h x
+  apply (areHomotopic_iff_functionSpaceIsoClass_eq f g).2
+  simpa only [h₀, h₁] using functionSpaceIsoClass_eq_of_cylinder H hH
 
 private theorem areHomotopic_opposite_of_pointwise_invertible_cylinder {K Z : SSet.{u}}
     [Z.op.Quasicategory] {f g : K ⟶ Z} (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ Z)

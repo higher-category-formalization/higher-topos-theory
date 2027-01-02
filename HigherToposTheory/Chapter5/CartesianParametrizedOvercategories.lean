@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter3.CartesianExponentials
 import LeanFormalizations.Quasicategories.FinalObjects
 import Mathlib.CategoryTheory.LiftingProperties.PushoutProduct
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 import Mathlib.CategoryTheory.LiftingProperties.Limits
 
 /-!
@@ -134,29 +135,12 @@ private theorem rlp_relativeRestriction {A A' : SSet.{u}} (i : A ⟶ A') [Mono i
   have hq₀ : e₀.hom ≫ flatExpMap A q = q₀ ≫ e₁.hom :=
     (MarkedSSet.ihomFlatArrowIso A q).hom.w
   have hr₁ : e₂.hom ≫ flatExpPre i Y = r₁ ≫ e₁.hom := (ihomFlatIso_pre i Y).symm
-  let e : pullback q₀ r₁ ≅ relativeRestrictionTarget i q :=
-    { hom := pullback.lift (pullback.fst _ _ ≫ e₀.hom) (pullback.snd _ _ ≫ e₂.hom) (by
-        simp only [Category.assoc, hq₀, hr₁, pullback.condition_assoc])
-      inv := pullback.lift (pullback.fst _ _ ≫ e₀.inv) (pullback.snd _ _ ≫ e₂.inv) (by
-        have invq : e₀.inv ≫ q₀ = flatExpMap A q ≫ e₁.inv := by
-          apply (cancel_epi e₀.hom).1
-          rw [Iso.hom_inv_id_assoc, ← Category.assoc, hq₀, Category.assoc,
-            Iso.hom_inv_id, Category.comp_id]
-        have invr : e₂.inv ≫ r₁ = flatExpPre i Y ≫ e₁.inv := by
-          apply (cancel_epi e₂.hom).1
-          rw [Iso.hom_inv_id_assoc, ← Category.assoc, hr₁, Category.assoc,
-            Iso.hom_inv_id, Category.comp_id]
-        simp only [Category.assoc, invq, invr, pullback.condition_assoc])
-      hom_inv_id := by
-        apply pullback.hom_ext <;>
-          simp only [Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc,
-            pullback.lift_snd, pullback.lift_snd_assoc, Iso.hom_inv_id,
-            Category.id_comp, Category.comp_id]
-      inv_hom_id := by
-        apply pullback.hom_ext <;>
-          simp only [Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc,
-            pullback.lift_snd, pullback.lift_snd_assoc, Iso.inv_hom_id,
-            Category.id_comp, Category.comp_id] }
+  have hPull : IsPullback (pullback.fst q₀ r₁ ≫ e₀.hom)
+      (pullback.snd q₀ r₁ ≫ e₂.hom) (flatExpMap A q) (flatExpPre i Y) :=
+    (IsPullback.of_hasPullback q₀ r₁).of_iso (Iso.refl _) e₀ e₂ e₁
+      (by simp only [Iso.refl_hom, Category.id_comp])
+      (by simp only [Iso.refl_hom, Category.id_comp]) hq₀.symm hr₁.symm
+  let e : pullback q₀ r₁ ≅ relativeRestrictionTarget i q := hPull.isoPullback
   let ordinary := (Opposite.op (Arrow.mk (flat.map i)) ⋔ Arrow.mk q)
   have ho : ordinary.hom = pullback.lift (f := q₀) (g := r₁) r₀ q₁
       ((pre (flat.map i)).naturality q).symm := rfl
@@ -165,11 +149,11 @@ private theorem rlp_relativeRestriction {A A' : SSet.{u}} (i : A ⟶ A') [Mono i
       change em.hom ≫ relativeRestriction i q = ordinary.hom ≫ e.hom
       rw [ho]
       apply pullback.hom_ext
-      · simp only [Category.assoc, relativeRestriction, e, pullback.lift_fst,
-          pullback.lift_fst_assoc]
+      · simp only [Category.assoc, relativeRestriction, e, hPull.isoPullback_hom_fst,
+          pullback.lift_fst, pullback.lift_fst_assoc]
         exact (ihomFlatIso_pre i X).symm
-      · simp only [Category.assoc, relativeRestriction, e, pullback.lift_snd,
-          pullback.lift_snd_assoc]
+      · simp only [Category.assoc, relativeRestriction, e, hPull.isoPullback_hom_snd,
+          pullback.lift_snd, pullback.lift_snd_assoc]
         exact (MarkedSSet.ihomFlatArrowIso A' q).hom.w)
   apply (MarkedSSet.markedAnodyne.rlp.arrow_mk_iso_iff ir).1
   intro C D f hf

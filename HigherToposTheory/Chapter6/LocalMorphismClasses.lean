@@ -92,61 +92,42 @@ private theorem isCartesianEdge_radial_of_edge_and_target {X L : SSet.{u}} [X.Qu
     apply (cancel_mono (simplicialJoinStdIso 1 0).hom).1
     rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, simplicialJoinStdIso_inl]
     exact congrArg stdSimplex.map (by ext i; fin_cases i <;> rfl)
-  have hc2_iso : stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ 2) ≫
-      (simplicialJoinStdIso 1 0).inv = simplicialJoinInr (Δ[1] : SSet.{u}) Δ[0] := by
-    apply (cancel_mono (simplicialJoinStdIso 1 0).hom).1
-    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, simplicialJoinStdIso_inr]
-    exact congrArg stdSimplex.map (by ext i; fin_cases i; rfl)
   have hd2 : stdSimplex.δ (2 : Fin 3) ≫ tri0 = e ≫ simplicialJoinInl L Δ[0] := by
     dsimp only [tri0]
     rw [← Category.assoc, hδ2_iso]
     exact simplicialJoinInl_naturality e (𝟙 (Δ[0] : SSet.{u}))
-  have hEnd0 : stdSimplex.δ (1 : Fin 2) ≫ e =
-      SSet.yonedaEquiv.symm (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) := by
-    apply SSet.yonedaEquiv.injective
-    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
-    congr 1; exact stdSimplex.obj₀Equiv.injective rfl
-  have hEnd1 : stdSimplex.δ (0 : Fin 2) ≫ e =
-      SSet.yonedaEquiv.symm (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) := by
-    apply SSet.yonedaEquiv.injective
-    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
-    congr 1; exact stdSimplex.obj₀Equiv.injective rfl
+  have hδRad (i : Fin 2) :
+      stdSimplex.δ i.castSucc ≫ (simplicialJoinStdIso 1 0).inv =
+        (simplicialJoinStdIso 0 0).inv ≫
+          simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u})) := by
+    have h : AugmentedSimplexCategory.tensorHomOf (SimplexCategory.δ i) (𝟙 ⦋0⦌) =
+        SimplexCategory.δ i.castSucc := by
+      fin_cases i <;> decide
+    have hn : simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+        (simplicialJoinStdIso 1 0).hom =
+        (simplicialJoinStdIso 0 0).hom ≫ stdSimplex.δ i.castSucc := by
+      simpa only [CategoryTheory.Functor.map_id, CosimplicialObject.δ, h] using
+        simplicialJoinStdIso_naturality.{u} (SimplexCategory.δ i) (𝟙 ⦋0⦌)
+    apply (cancel_mono (simplicialJoinStdIso 1 0).hom).1
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, hn, Iso.inv_hom_id_assoc]
+  have hRad (i : Fin 2) (k : (Δ[1] : SSet.{u}) _⦋0⦌)
+      (hk : stdSimplex.δ i = SSet.yonedaEquiv.symm k) :
+      stdSimplex.δ i.castSucc ≫ tri0 = coneRadialEdge L (e.app (op ⦋0⦌) k) := by
+    calc
+      _ = coneRadialEdge (Δ[1] : SSet.{u}) k ≫
+          simplicialJoinBifunctor.map (e ×ₘ 𝟙 (Δ[0] : SSet.{u})) := by
+        dsimp only [tri0, coneRadialEdge]
+        rw [← Category.assoc, hδRad i, hk]
+        rfl
+      _ = _ := coneRadialEdge_naturality e k
   have hd0 : stdSimplex.δ (0 : Fin 3) ≫ tri0 =
       coneRadialEdge L (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) := by
-    apply eq_coneRadialEdge_of_faces
-    · have hδ : stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) =
-          (stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) : (Δ[0] : SSet.{u}) ⟶ Δ[2]) := by
-        change stdSimplex.map (SimplexCategory.δ 1) ≫ stdSimplex.map (SimplexCategory.δ 0) =
-          stdSimplex.map (SimplexCategory.δ 0) ≫ stdSimplex.map (SimplexCategory.δ 2)
-        rw [← Functor.map_comp, ← Functor.map_comp]
-        exact congrArg stdSimplex.map (by ext k; fin_cases k; rfl)
-      rw [← Category.assoc, hδ, Category.assoc, hd2, ← Category.assoc, hEnd1]
-    · have hδ : stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) =
-          (stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ 2) : (Δ[0] : SSet.{u}) ⟶ Δ[2]) := by
-        change stdSimplex.map (SimplexCategory.δ 0) ≫ stdSimplex.map (SimplexCategory.δ 0) = _
-        rw [← Functor.map_comp]
-        exact congrArg stdSimplex.map (by ext k; fin_cases k; rfl)
-      dsimp only [tri0]
-      rw [← Category.assoc, ← Category.assoc, hδ, hc2_iso]
-      simpa only [Category.id_comp] using simplicialJoinInr_naturality e (𝟙 (Δ[0] : SSet.{u}))
+    exact hRad 0 (stdSimplex.obj₀Equiv.symm 1) (by
+      rw [stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_symm_zero])
   have hd1 : stdSimplex.δ (1 : Fin 3) ≫ tri0 =
       coneRadialEdge L (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) := by
-    apply eq_coneRadialEdge_of_faces
-    · have hδ : stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) =
-          (stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) : (Δ[0] : SSet.{u}) ⟶ Δ[2]) := by
-        change stdSimplex.map (SimplexCategory.δ 1) ≫ stdSimplex.map (SimplexCategory.δ 1) =
-          stdSimplex.map (SimplexCategory.δ 1) ≫ stdSimplex.map (SimplexCategory.δ 2)
-        rw [← Functor.map_comp, ← Functor.map_comp]
-        exact congrArg stdSimplex.map (by ext k; fin_cases k; rfl)
-      rw [← Category.assoc, hδ, Category.assoc, hd2, ← Category.assoc, hEnd0]
-    · have hδ : stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) =
-          (stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ 2) : (Δ[0] : SSet.{u}) ⟶ Δ[2]) := by
-        change stdSimplex.map (SimplexCategory.δ 0) ≫ stdSimplex.map (SimplexCategory.δ 1) = _
-        rw [← Functor.map_comp]
-        exact congrArg stdSimplex.map (by ext k; fin_cases k; rfl)
-      dsimp only [tri0]
-      rw [← Category.assoc, ← Category.assoc, hδ, hc2_iso]
-      simpa only [Category.id_comp] using simplicialJoinInr_naturality e (𝟙 (Δ[0] : SSet.{u}))
+    exact hRad 1 (stdSimplex.obj₀Equiv.symm 0) (by
+      rw [stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_symm_zero])
   have hFirst : IsCartesianEdge (arrowEndpoint X 1) (stdSimplex.δ (2 : Fin 3) ≫ tri0 ≫ qBar) := by
     rw [← Category.assoc, hd2, Category.assoc]; exact he
   have hLast : IsCartesianEdge (arrowEndpoint X 1) (stdSimplex.δ (0 : Fin 3) ≫ tri0 ≫ qBar) := by

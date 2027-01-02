@@ -48,34 +48,19 @@ section BivariateNerve
 section EnrichedHelpers
 
 private theorem eHomWhiskerLeft_id_kan (x y : KanCat.{u}) :
-    eHomWhiskerLeft SSet.{u} x (𝟙 y) = 𝟙 (x ⟶[SSet.{u}] y) := by
-  unfold eHomWhiskerLeft
-  rw [eHomEquiv_id]
-  exact e_comp_id SSet.{u} x y
+    eHomWhiskerLeft SSet.{u} x (𝟙 y) = 𝟙 (x ⟶[SSet.{u}] y) :=
+  CategoryTheory.eHomWhiskerLeft_id SSet.{u} x y
 
 private theorem eHomWhiskerLeft_comp_kan (x : KanCat.{u}) {y z w : KanCat.{u}}
     (f : y ⟶ z) (g : z ⟶ w) :
     eHomWhiskerLeft SSet.{u} x (f ≫ g) =
-      eHomWhiskerLeft SSet.{u} x f ≫ eHomWhiskerLeft SSet.{u} x g := by
-  change ((eHomFunctor SSet.{u} KanCat.{u}).obj (op x)).map (f ≫ g) = _
-  rw [Functor.map_comp]
-  rfl
+      eHomWhiskerLeft SSet.{u} x f ≫ eHomWhiskerLeft SSet.{u} x g :=
+  CategoryTheory.eHomWhiskerLeft_comp SSet.{u} x f g
 
 private theorem eHomWhiskerLeft_after_eComp_kan (w x y z : KanCat.{u}) (f : y ⟶ z) :
     eComp SSet.{u} w x y ≫ eHomWhiskerLeft SSet.{u} w f =
-      ((w ⟶[SSet.{u}] x) ◁ eHomWhiskerLeft SSet.{u} x f) ≫ eComp SSet.{u} w x z := by
-  unfold eHomWhiskerLeft
-  rw [MonoidalCategory.whiskerLeft_comp, MonoidalCategory.whiskerLeft_comp, Category.assoc,
-    Category.assoc, ← e_assoc SSet.{u} w x y z]
-  have h1 : eComp SSet.{u} w x y ≫ (ρ_ (w ⟶[SSet.{u}] y)).inv =
-      (ρ_ ((w ⟶[SSet.{u}] x) ⊗ (x ⟶[SSet.{u}] y))).inv ≫ (eComp SSet.{u} w x y ▷ 𝟙_ SSet.{u}) :=
-    (rightUnitor_inv_naturality (eComp SSet.{u} w x y)).symm
-  have h2 : (ρ_ ((w ⟶[SSet.{u}] x) ⊗ (x ⟶[SSet.{u}] y))).inv =
-      ((w ⟶[SSet.{u}] x) ◁ (ρ_ (x ⟶[SSet.{u}] y)).inv) ≫ (α_ _ _ _).inv := by
-    simp
-  rw [← Category.assoc (eComp SSet.{u} w x y), h1, h2]
-  simp only [Category.assoc]
-  congr 1
+      ((w ⟶[SSet.{u}] x) ◁ eHomWhiskerLeft SSet.{u} x f) ≫ eComp SSet.{u} w x z :=
+  CategoryTheory.eComp_eHomWhiskerLeft SSet.{u} w x f
 
 private theorem eHomWhiskerLeft_eComp_eq_right_kan (w x y z : KanCat.{u}) (f : x ⟶ y) :
     (eHomWhiskerLeft SSet.{u} w f ▷ (y ⟶[SSet.{u}] z)) ≫ eComp SSet.{u} w y z =

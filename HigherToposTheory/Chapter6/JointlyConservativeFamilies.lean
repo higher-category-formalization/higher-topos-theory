@@ -2,10 +2,10 @@ module
 
 public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter6.LTopSubcategory
+import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import HigherToposTheory.Chapter2.RightFibrationEquivalences
 import HigherToposTheory.Chapter4.InfinityColimitComparison
-import HigherToposTheory.Chapter5.TruncatedObjects
 import HigherToposTheory.Chapter6.LTopLimits
 import HigherToposTheory.Chapter7.SheafStalks
 
@@ -35,21 +35,10 @@ noncomputable section
 
 private theorem isInitial_of_iso {C : SSet.{u}} [C.Quasicategory] {x y : C _⦋0⦌}
     (hx : IsInitial C x) (ed : Edge x y) (hed : IsIso (homMk ed)) : IsInitial C y := by
-  have h := (areHomotopic_const_of_isIso ed hed).comp_left (stdSimplex.δ (0 : Fin 2))
-  rw [SSet.comp_const, stdSimplex.δ_comp_yonedaEquiv_symm, ed.tgt_eq,
-    show SSet.yonedaEquiv.symm y = SSet.const y from
-      SSet.yonedaEquiv.injective (by rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_const])] at h
-  have hv (z : C _⦋0⦌) : SSet.yonedaEquiv (simplicialJoinInr (⊥_ SSet.{u}) (Δ[0] : SSet.{u}) ≫
-      SSet.const z) = z := by rw [SSet.comp_const, SSet.yonedaEquiv_const]
-  have hc : IsColimitDiagram (SSet.const x : simplicialRightCone (⊥_ SSet.{u}) ⟶ C) := by
-    refine (isColimitDiagram_iff_isInitial_of_isInitial (initialIsInitial (C := SSet.{u})) _).2 ?_
-    exact (hv x).symm ▸ hx
-  have h' := (isColimitDiagram_iff_of_areHomotopic
-    (h.comp_left (stdSimplex.isTerminalObj₀.from (simplicialRightCone (⊥_ SSet.{u}))))).1 (by
-      rwa [SSet.comp_const])
-  rw [SSet.comp_const] at h'
-  have hi := (isColimitDiagram_iff_isInitial_of_isInitial (initialIsInitial (C := SSet.{u})) _).1 h'
-  exact hv y ▸ hi
+  let : IsIso (homMk ed) := hed
+  exact (SimplicialMap.isHInitial_iff_isInitial y).1
+    ((SimplicialMap.isHInitial_iff_of_homotopyCategoryIso (asIso (homMk ed))).1
+      ((SimplicialMap.isHInitial_iff_isInitial x).2 hx))
 
 /-- A family of functors out of an ∞-category is jointly conservative if a morphism whose images
 under all functors of the family are equivalences is an equivalence. -/
@@ -144,8 +133,10 @@ theorem JointlyConservative.isLimitDiagram [D.Quasicategory] [∀ i, (E i).Quasi
         obtain ⟨ty⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 (key y
           (fun i ↦ by rw [Equiv.apply_symm_apply]; exact hcG i) i)).isTerminal_homotopyCategory
         exact isIso_of_isTerminal ty tx _)
-  exact (isTruncatedObject_neg_two_iff_isFinal y).1 ((isTruncatedObject_iff_of_iso
-    (asIso (homMk e)) (-2)).2 ((isTruncatedObject_neg_two_iff_isFinal x).2 hx))
+  let : IsIso (homMk e) := he
+  exact (SimplicialMap.isHFinal_iff_isFinal y).1
+    ((SimplicialMap.isHFinal_iff_of_homotopyCategoryIso (asIso (homMk e))).2
+      ((SimplicialMap.isHFinal_iff_isFinal x).2 hx))
 
 /-- Let `G` be a jointly conservative family of functors out of an ∞-topos that preserve small
 colimits and finite limits. A functor `f` into this ∞-topos preserves small colimits and finite

@@ -84,19 +84,12 @@ of strict steps. -/
 theorem transGen_reedyOneStepRelation_iff (hF : IsOrthogonalFactorizationSystem left right)
     {X Y : J} : Relation.TransGen (reedyOneStepRelation left right) X Y ↔
       X = Y ∨ reedyStrictClosure left right X Y := by
-  constructor
-  · intro h
-    induction h with
-    | single hs => exact ((reedyOneStepRelation_iff hF).1 hs).imp id Relation.TransGen.single
-    | tail _ hs ih =>
-      rcases (reedyOneStepRelation_iff hF).1 hs with rfl | hs
-      · exact ih
-      · rcases ih with rfl | ih
-        · exact Or.inr (.single hs)
-        · exact Or.inr (ih.tail hs)
-  · rintro (rfl | h)
-    · exact .single (reedyOneStepRelation_refl hF X)
-    · exact Relation.TransGen.mono (fun _ _ hr ↦ (reedyStep_iff.1 hr).2) _ _ h
+  have hr : reedyOneStepRelation left right = Relation.ReflGen (reedyStep left right) := by
+    funext a b
+    apply propext
+    simp only [reedyOneStepRelation_iff hF, Relation.reflGen_iff, eq_comm]
+  rw [hr, Relation.transGen_reflGen, Relation.reflTransGen_iff_eq_or_transGen]
+  exact or_congr eq_comm Iff.rfl
 
 /-- HTT Remark A.2.9.2. The weak order is the transitive closure of the original
 one-step relation. Its strict part is the closure of the original strict step. -/

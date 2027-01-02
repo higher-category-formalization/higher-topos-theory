@@ -106,27 +106,19 @@ theorem range_sup_left {X Y : SSet.{u}} (A A' : X.Subcomplex) (B : Y.Subcomplex)
 
 private theorem range_factor_left {X Y : SSet.{u}} (A : X.Subcomplex) :
     range A (⊤ : Y.Subcomplex) = Subcomplex.range (simplicialJoinBifunctor.map (A.ι ×ₘ 𝟙 Y)) := by
-  ext d z
-  obtain ⟨⟨c, p⟩, rfl⟩ := (simplicialJoinDegreeEquiv X Y d).surjective z
-  rw [mem_range_iff]
-  change _ ↔ _ ∈ Set.range ((simplicialJoinBifunctor.map (A.ι ×ₘ 𝟙 Y)).app d)
-  rw [simplicialJoin_map_mem_range_iff]
-  have h : p.2 ∈ Set.range ((terminalAugmentation.map (𝟙 Y)).app (joinCutObject (ord d) c).left.2) := by
-    rw [CategoryTheory.Functor.map_id, NatTrans.id_app]
-    exact ⟨p.2, rfl⟩
-  exact ⟨fun hx ↦ ⟨hx.1, h⟩, fun hx ↦ ⟨hx.1, augMem_top _⟩⟩
+  let e := (Iso.refl (A : SSet.{u})).prod (Subcomplex.topIso Y)
+  have h : e.hom ≫ (A.ι ×ₘ 𝟙 Y) = A.ι ×ₘ (⊤ : Y.Subcomplex).ι :=
+    Prod.ext (Category.id_comp _) (Category.comp_id _)
+  rw [range, ← h, CategoryTheory.Functor.map_comp, Subcomplex.range_comp,
+    Subcomplex.range_eq_top (simplicialJoinBifunctor.map e.hom), Subcomplex.image_top]
 
 private theorem range_factor_right {X Y : SSet.{u}} (B : Y.Subcomplex) :
     range (⊤ : X.Subcomplex) B = Subcomplex.range (simplicialJoinBifunctor.map (𝟙 X ×ₘ B.ι)) := by
-  ext d z
-  obtain ⟨⟨c, p⟩, rfl⟩ := (simplicialJoinDegreeEquiv X Y d).surjective z
-  rw [mem_range_iff]
-  change _ ↔ _ ∈ Set.range ((simplicialJoinBifunctor.map (𝟙 X ×ₘ B.ι)).app d)
-  rw [simplicialJoin_map_mem_range_iff]
-  have h : p.1 ∈ Set.range ((terminalAugmentation.map (𝟙 X)).app (joinCutObject (ord d) c).left.1) := by
-    rw [CategoryTheory.Functor.map_id, NatTrans.id_app]
-    exact ⟨p.1, rfl⟩
-  exact ⟨fun hx ↦ ⟨h, hx.2⟩, fun hx ↦ ⟨augMem_top _, hx.2⟩⟩
+  let e := (Subcomplex.topIso X).prod (Iso.refl (B : SSet.{u}))
+  have h : e.hom ≫ (𝟙 X ×ₘ B.ι) = (⊤ : X.Subcomplex).ι ×ₘ B.ι :=
+    Prod.ext (Category.comp_id _) (Category.id_comp _)
+  rw [range, ← h, CategoryTheory.Functor.map_comp, Subcomplex.range_comp,
+    Subcomplex.range_eq_top (simplicialJoinBifunctor.map e.hom), Subcomplex.image_top]
 
 /-- If the first source is right anodyne, the joined cell is inner anodyne. -/
 theorem innerAnodyne_cell {X Y : SSet.{u}} (A : X.Subcomplex) (B : Y.Subcomplex)

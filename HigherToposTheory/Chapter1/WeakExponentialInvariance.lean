@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.WeakExponentials
 public import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 import HigherToposTheory.Chapter1.EnrichedQuillenEquivalence
+import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryFan
 
 /-!
 # Existence and invariance of weak exponentials
@@ -59,27 +60,11 @@ private theorem nonempty_isLimit_of_iso {P Z Y P' Z' Y' : H} {a : P ⟶ Z} {b : 
     {a' : P' ⟶ Z'} {b' : P' ⟶ Y'} (iP : P ≅ P') (iZ : Z ≅ Z') (iY : Y ≅ Y')
     (ha : a ≫ iZ.hom = iP.hom ≫ a') (hb : b ≫ iY.hom = iP.hom ≫ b')
     (h : IsLimit (BinaryFan.mk a b)) : Nonempty (IsLimit (BinaryFan.mk a' b')) := by
-  have ha' : iP.inv ≫ a = a' ≫ iZ.inv := by
-    rw [Iso.inv_comp_eq, ← Category.assoc, ← ha, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have hb' : iP.inv ≫ b = b' ≫ iY.inv := by
-    rw [Iso.inv_comp_eq, ← Category.assoc, ← hb, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have fst (s : BinaryFan Z' Y') : h.lift (BinaryFan.mk (s.fst ≫ iZ.inv) (s.snd ≫ iY.inv)) ≫ a =
-      s.fst ≫ iZ.inv := BinaryFan.IsLimit.lift_fst h _ _
-  have snd (s : BinaryFan Z' Y') : h.lift (BinaryFan.mk (s.fst ≫ iZ.inv) (s.snd ≫ iY.inv)) ≫ b =
-      s.snd ≫ iY.inv := BinaryFan.IsLimit.lift_snd h _ _
-  refine ⟨BinaryFan.isLimitMk
-    (fun s ↦ h.lift (BinaryFan.mk (s.fst ≫ iZ.inv) (s.snd ≫ iY.inv)) ≫ iP.hom)
-    (fun s ↦ ?_) (fun s ↦ ?_) (fun s m h₁ h₂ ↦ ?_)⟩
-  · rw [Category.assoc, ← ha, reassoc_of% (fst s), Iso.inv_hom_id, Category.comp_id]
-  · rw [Category.assoc, ← hb, reassoc_of% (snd s), Iso.inv_hom_id, Category.comp_id]
-  · rw [← Iso.comp_inv_eq]
-    apply BinaryFan.IsLimit.hom_ext h
-    · refine Eq.trans ?_ (fst s).symm
-      change (m ≫ iP.inv) ≫ a = _
-      rw [Category.assoc, ha', reassoc_of% h₁]
-    · refine Eq.trans ?_ (snd s).symm
-      change (m ≫ iP.inv) ≫ b = _
-      rw [Category.assoc, hb', reassoc_of% h₂]
+  have h₁ : IsLimit (BinaryFan.mk (a ≫ iZ.hom) b) :=
+    BinaryFan.isLimitCompLeftIso _ iZ.hom h
+  have h₂ : IsLimit (BinaryFan.mk (a ≫ iZ.hom) (b ≫ iY.hom)) :=
+    BinaryFan.isLimitCompRightIso _ iY.hom h₁
+  exact ⟨h₂.ofIsoLimit (BinaryFan.ext iP ha hb)⟩
 
 private theorem IsExponentialSpan.of_iso {P Z Y X P' Z' Y' X' : H} {a : P ⟶ Z} {b : P ⟶ Y}
     {e : P ⟶ X} {a' : P' ⟶ Z'} {b' : P' ⟶ Y'} {e' : P' ⟶ X'}

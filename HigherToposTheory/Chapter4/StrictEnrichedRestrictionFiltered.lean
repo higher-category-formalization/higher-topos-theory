@@ -46,29 +46,8 @@ private def isColimitOfStageMonos {I : Type v} [SmallCategory I]
 private def isArrowColimit {I K : Type*} [Category* I] [Category* K]
     {F : I ⥤ Arrow K} (c : Cocone F)
     (hl : IsColimit (Arrow.leftFunc.mapCocone c))
-    (hr : IsColimit (Arrow.rightFunc.mapCocone c)) : IsColimit c where
-  desc t := Arrow.homMk (hl.desc (Arrow.leftFunc.mapCocone t))
-    (hr.desc (Arrow.rightFunc.mapCocone t)) (hl.hom_ext fun i ↦ by
-      change (c.ι.app i).left ≫ hl.desc (Arrow.leftFunc.mapCocone t) ≫ t.pt.hom =
-        (c.ι.app i).left ≫ c.pt.hom ≫ hr.desc (Arrow.rightFunc.mapCocone t)
-      calc
-        _ = (t.ι.app i).left ≫ t.pt.hom := by
-          rw [← Category.assoc, show (c.ι.app i).left ≫ hl.desc (Arrow.leftFunc.mapCocone t) =
-            (t.ι.app i).left from hl.fac _ _]
-        _ = (F.obj i).hom ≫ (t.ι.app i).right := Arrow.w (t.ι.app i)
-        _ = _ := by
-          rw [← show (c.ι.app i).right ≫ hr.desc (Arrow.rightFunc.mapCocone t) =
-            (t.ι.app i).right from hr.fac _ _, ← Category.assoc, ← Arrow.w (c.ι.app i),
-            Category.assoc]
-          rfl)
-  fac t i := by
-    apply Arrow.hom_ext
-    · exact hl.fac _ _
-    · exact hr.fac _ _
-  uniq t m h := by
-    apply Arrow.hom_ext
-    · exact hl.uniq (Arrow.leftFunc.mapCocone t) m.left (fun i ↦ congrArg (fun f ↦ f.left) (h i))
-    · exact hr.uniq (Arrow.rightFunc.mapCocone t) m.right (fun i ↦ congrArg (fun f ↦ f.right) (h i))
+    (hr : IsColimit (Arrow.rightFunc.mapCocone c)) : IsColimit c :=
+  Comma.fstSndJointlyReflectColimit (L := 𝟭 K) (R := 𝟭 K) (c := c) hl hr
 
 private theorem fullInclusionNerve_id {B : Type a} [Category.{h} B]
     [EnrichedOrdinaryCategory SSet.{s} B] (P : ObjectProperty B) :

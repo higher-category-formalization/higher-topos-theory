@@ -689,43 +689,27 @@ theorem isIso_markedVertexFiber_map_counit {S : SSet.{u}} (s : (Δ[0] : SSet.{u}
 
 private theorem absoluteCartesianEquivalences_of_isIso_local
     {A B : MarkedSSet.{u}} (e : A ⟶ B) [IsIso e] :
-    MarkedSSet.absoluteCartesianEquivalences e := by
-  obtain ⟨MM, _, hMW, _, _, _⟩ := MarkedSSet.exists_absoluteMarkedModelCategory.{u}
-  let : ModelCategory MarkedSSet.{u} := MM
-  rw [← hMW]
-  exact (weakEquivalences MarkedSSet.{u}).of_isIso e
+    MarkedSSet.absoluteCartesianEquivalences e :=
+  MarkedSSet.isCartesianEquivalence_of_isIso (MarkedSSet.overPointFunctor.map e)
 
 private theorem absoluteCartesianEquivalences_iff_of_iso_left
     {A B C : MarkedSSet.{u}} (e : A ⟶ B) [IsIso e] (f : B ⟶ C) :
     MarkedSSet.absoluteCartesianEquivalences (e ≫ f) ↔
-      MarkedSSet.absoluteCartesianEquivalences f := by
-  constructor
-  · intro h
-    exact MarkedSSet.absoluteCartesianEquivalences.of_precomp e f
-      (absoluteCartesianEquivalences_of_isIso_local e) h
-  · intro h
-    exact MarkedSSet.absoluteCartesianEquivalences.comp_mem e f
-      (absoluteCartesianEquivalences_of_isIso_local e) h
+      MarkedSSet.absoluteCartesianEquivalences f :=
+  MarkedSSet.absoluteCartesianEquivalences.precomp_iff e f
+    (absoluteCartesianEquivalences_of_isIso_local e)
 
 private theorem absoluteCartesianEquivalences_iff_of_iso_right
     {A B C : MarkedSSet.{u}} (f : A ⟶ B) (e : B ⟶ C) [IsIso e] :
     MarkedSSet.absoluteCartesianEquivalences (f ≫ e) ↔
-      MarkedSSet.absoluteCartesianEquivalences f := by
-  constructor
-  · intro h
-    exact MarkedSSet.absoluteCartesianEquivalences.of_postcomp f e
-      (absoluteCartesianEquivalences_of_isIso_local e) h
-  · intro h
-    exact MarkedSSet.absoluteCartesianEquivalences.comp_mem f e h
-      (absoluteCartesianEquivalences_of_isIso_local e)
+      MarkedSSet.absoluteCartesianEquivalences f :=
+  MarkedSSet.absoluteCartesianEquivalences.postcomp_iff f e
+    (absoluteCartesianEquivalences_of_isIso_local e)
 
 private theorem isIso_inl_of_isPushout_of_isIso_g {C : Type*} [Category C]
     {A B X Y : C} {f : A ⟶ B} {g : A ⟶ X} {inl : B ⟶ Y} {inr : X ⟶ Y}
     (sq : IsPushout f g inl inr) [IsIso g] : IsIso inl :=
-  ⟨⟨sq.desc (𝟙 B) (inv g ≫ f) (by rw [Category.comp_id, IsIso.hom_inv_id_assoc]),
-    sq.inl_desc _ _ _,
-    sq.hom_ext (by rw [sq.inl_desc_assoc, Category.id_comp, Category.comp_id])
-      (by rw [sq.inr_desc_assoc, Category.comp_id, Category.assoc, sq.w, IsIso.inv_hom_id_assoc])⟩⟩
+  sq.isIso_inl_of_isIso
 
 /-- Over `Δ[n]`, `ψ_i^X` is an absolute Cartesian equivalence if and only if the `i`-th component
 of `St⁺((markedVertexAdjunction s_i).counit.app X)` is an absolute Cartesian equivalence. -/

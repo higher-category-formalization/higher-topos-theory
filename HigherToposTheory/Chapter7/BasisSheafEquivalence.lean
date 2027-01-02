@@ -393,14 +393,11 @@ theorem inf_mem_liftedParacompactOpens {V W : Opens (ULift.{u + 1} X)}
       ((Homeomorph.ulift.{u + 1, u}.opensCongr V : Opens X) : Set X) ∩
         ((Homeomorph.ulift.{u + 1, u}.opensCongr W : Opens X) : Set X) := rfl
   rw [hEq]
-  have hS := biInter_finset_mem_paracompactOpenBasis
-    (s := ({true, false} : Finset Bool))
-    (U := fun b : Bool ↦ if b = true then ((Homeomorph.ulift.{u + 1, u}.opensCongr V : Opens X) : Set X)
-      else ((Homeomorph.ulift.{u + 1, u}.opensCongr W : Opens X) : Set X))
-    (fun b _ ↦ by cases b <;> simpa using ‹_›)
-  convert hS using 1
-  ext x
-  simp [and_comm]
+  exact inter_mem_paracompactOpenBasis
+    (show ((Homeomorph.ulift.{u + 1, u}.opensCongr V : Opens X) : Set X) ∈
+      paracompactOpenBasis X from hV)
+    (show ((Homeomorph.ulift.{u + 1, u}.opensCongr W : Opens X) : Set X) ∈
+      paracompactOpenBasis X from hW)
 
 omit [T2Space X] [ParacompactSpace X] in
 private theorem liftedParacompactOpens_hasLimits (U : Opens (ULift.{u + 1} X))

@@ -194,21 +194,13 @@ private theorem range_outerSkeletonRow_ι_comp {F G : Diagram.{u}} (q : F ⟶ G)
     (hq : ∀ d, Mono (q.app d)) (n : ℕ) (d : SimplexCategoryᵒᵖ) :
     Subcomplex.range ((outerSkeletonRow F n d).ι ≫ q.app d) =
       Subcomplex.range (q.app d) ⊓ outerSkeletonRow G n d := by
+  rw [← Subcomplex.image_eq_range (outerSkeletonRow F n d) (q.app d),
+    ← outerSkeletonRow_preimage_of_mono q hq n d]
   ext r x
-  change (∃ v : (outerSkeletonRow F n d : SSet.{u}).obj r, ((q.app d).app r) v.val = x) ↔
-    (∃ v : (F.obj d).obj r, ((q.app d).app r) v = x) ∧
-      x ∈ (outerSkeletonRow G n d).obj r
-  constructor
-  · rintro ⟨v, rfl⟩
-    refine ⟨⟨v.val, rfl⟩, ?_⟩
-    let y : (F.obj d).obj r := v.val
-    have hv : y ∈ (outerSkeletonRow F n d).obj r := v.property
-    rw [← outerSkeletonRow_preimage_of_mono q hq n d] at hv
-    exact hv
-  · rintro ⟨⟨v, rfl⟩, hv⟩
-    have hpre : v ∈ ((outerSkeletonRow G n d).preimage (q.app d)).obj r := hv
-    rw [outerSkeletonRow_preimage_of_mono q hq n d] at hpre
-    exact ⟨⟨v, hpre⟩, rfl⟩
+  change x ∈ Set.image ((q.app d).app r) (Set.preimage ((q.app d).app r)
+      ((outerSkeletonRow G n d).obj r)) ↔
+    x ∈ Set.range ((q.app d).app r) ∩ (outerSkeletonRow G n d).obj r
+  rw [Set.image_preimage_eq_range_inter]
 
 /-- The relative outer skeleton is built by the indicated pushout in each
 actual outer degree for a rowwise monomorphism. -/

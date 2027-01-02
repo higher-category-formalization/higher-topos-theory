@@ -33,25 +33,14 @@ namespace HigherToposTheory
 private theorem categoricalEquivalences_coherentEndpoint (X : SSet.{u})
     (v : coherentIso.{u} _⦋0⦌) :
     categoricalEquivalences (lift (𝟙 X) (SSet.const v) : X ⟶ X ⊗ coherentIso) := by
-  let i : (Δ[0] : SSet.{u}) ⟶ coherentIso := SSet.const v
-  have hi : categoricalEquivalences i := by
-    apply categoricalEquivalences.of_postcomp i (terminal.from coherentIso)
-      (categoricalEquivalence_of_rlp_monomorphisms coherentIso.rlp_terminal_from)
-    let : IsIso (i ≫ terminal.from coherentIso) :=
-      isIso_of_isTerminal SSet.stdSimplex.isTerminalObj₀ terminalIsTerminal _
-    exact categoricalEquivalences.of_isIso _
-  let s : X ⟶ X ⊗ (Δ[0] : SSet.{u}) :=
-    lift (𝟙 X) (SSet.stdSimplex.isTerminalObj₀.from X)
-  have : IsIso s := by
-    refine ⟨fst X (Δ[0] : SSet.{u}), ?_, ?_⟩
-    · simp [s]
-    · apply CartesianMonoidalCategory.hom_ext
-      · simp [s]
-      · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
-  have hs : s ≫ (X ◁ i) = (lift (𝟙 X) (SSet.const v) : X ⟶ X ⊗ coherentIso) := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp [s, i, SSet.comp_const]
-  rw [← hs]
-  exact categoricalEquivalences.comp_mem _ _ (categoricalEquivalences.of_isIso s) (hi.whiskerLeft X)
+  have hfst : (MorphismProperty.monomorphisms SSet.{u}).rlp (fst X coherentIso) :=
+    MorphismProperty.of_isPullback (f := terminal.from X)
+      (IsPullback.of_is_product (tensorProductIsBinaryProduct X coherentIso) terminalIsTerminal).flip
+      coherentIso.rlp_terminal_from
+  refine categoricalEquivalences.of_postcomp _ (fst X coherentIso)
+    (categoricalEquivalence_of_rlp_monomorphisms hfst) ?_
+  rw [lift_fst]
+  exact categoricalEquivalences.of_isIso _
 
 namespace MarkedSSet
 
@@ -64,13 +53,13 @@ private theorem markedAnodyne_coherentEndpoint (X : MarkedSSet.{u})
   let i : (Δ[0] : SSet.{u}) ⟶ coherentIso := SSet.const v
   let p := SSet.stdSimplex.isTerminalObj₀.from coherentIso.{u}
   have hp : (monomorphisms SSet.{u}).rlp p := by
-    intro A B j hj
-    constructor
-    intro a b sq
-    let st : CommSq a j (terminal.from coherentIso) (terminal.from B) :=
-      ⟨terminal.hom_ext _ _⟩
-    obtain ⟨l⟩ := ((coherentIso.rlp_terminal_from j hj).sq_hasLift st).exists_lift
-    exact ⟨⟨l.l, l.fac_left, SSet.stdSimplex.isTerminalObj₀.hom_ext _ _⟩⟩
+    let e : (⊤_ SSet.{u}) ≅ (Δ[0] : SSet.{u}) :=
+      terminalIsTerminal.uniqueUpToIso SSet.stdSimplex.isTerminalObj₀
+    have hfac : p = terminal.from coherentIso ≫ e.hom :=
+      SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+    rw [hfac]
+    exact (monomorphisms SSet.{u}).rlp.comp_mem _ _ coherentIso.rlp_terminal_from
+      (MorphismProperty.of_isIso _ _)
   have hi := rightAnodyneExtensions_of_section hp i (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
   let P := sharp.obj (Δ[0] : SSet.{u})
   let s : X ⟶ X ⊗ P := lift (𝟙 X) ((sharpHomEquiv X _).symm

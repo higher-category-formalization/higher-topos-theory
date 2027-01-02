@@ -257,11 +257,7 @@ noncomputable section
 
 
 private theorem hom_zero_ext' {n : SimplexCategory} (f g : n ⟶ ⦋0⦌) : f = g := by
-  ext i
-  have h₁ := (f.toOrderHom i).isLt
-  have h₂ := (g.toOrderHom i).isLt
-  simp only [SimplexCategory.len_mk] at h₁ h₂
-  omega
+  exact Subsingleton.elim f g
 
 private theorem map_hom_zero_apply {S : SSet.{u}} {n : SimplexCategory} (f g : n ⟶ ⦋0⦌)
     (x : S _⦋0⦌) : S.map f.op x = S.map g.op x := by rw [hom_zero_ext' f g]
@@ -617,14 +613,11 @@ theorem fibrewiseComponents_hom_ext {K : SSet.{u}} {f g : K ⟶ fibrewiseCompone
     (h : f ≫ fibrewiseComponentsProj p = g ≫ fibrewiseComponentsProj p) (v₀ : K _⦋0⦌)
     (h₀ : f.app _ v₀ = g.app _ v₀) (hK : ∀ v : K _⦋0⦌, π₀.mk v₀ = π₀.mk v) : f = g := by
   have hv (v : K _⦋0⦌) : f.app _ v = g.app _ v := by
-    have H : ∀ a b, Relation.EqvGen π₀Rel a b → (f.app _ a = g.app _ a ↔ f.app _ b = g.app _ b) := by
-      intro a b hab
-      induction hab with
-      | rel a b hab => exact app_eq_iff_of_edge h hab.some
-      | refl => exact Iff.rfl
-      | symm _ _ _ ih => exact ih.symm
-      | trans _ _ _ _ _ ih ih' => exact ih.trans ih'
-    exact (H _ _ ((π₀.mk_eq_mk_iff _ _).1 (hK v))).1 h₀
+    have hP : (f.app _ v₀ = g.app _ v₀) = (f.app _ v = g.app _ v) := by
+      simpa only [π₀.lift_mk] using
+        congrArg (π₀.lift (fun w : K _⦋0⦌ ↦ f.app _ w = g.app _ w)
+          (fun _ _ e ↦ propext (app_eq_iff_of_edge h e))) (hK v)
+    exact hP ▸ h₀
   ext n z
   change f.app n z = g.app n z
   obtain ⟨y, hy⟩ := fibrewiseComponentsMap_surjective (p := p) _ (f.app _ z)

@@ -2,6 +2,8 @@ module
 
 public import HigherToposTheory.Chapter4.PointedColimitGeometricConverse
 import HigherToposTheory.Chapter1.GeometricKanComparison
+import HigherToposTheory.Chapter4.GeometricUniverseLift
+import LeanFormalizations.Quasicategories.FilteredUniverse
 
 /-!
 # Colimit criteria for a classified left fibration
@@ -39,6 +41,61 @@ theorem LeftFibrationCovariantZigzag.of_vertexFibres {S : SSet.{u}} {P Q : Over 
       simplicialGeometricWeakEquivalences ((Over.pullback v).map f).left) :
     LeftFibrationCovariantZigzag P Q :=
   Relation.EqvGen.rel _ _ ⟨hp, hq, f, (covariantHEquivalences_iff_geometric_vertexFibres f hp hq).2 hf⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The successor-universe lift of a covariant zigzag of left fibrations
+is a covariant zigzag of the actual lifted left fibrations. -/
+theorem LeftFibrationCovariantZigzag.ulift {S : SSet.{u}} {P Q : Over S}
+    (h : LeftFibrationCovariantZigzag P Q) :
+    LeftFibrationCovariantZigzag
+      ((Over.post (SSet.uliftFunctor.{u + 1, u})).obj P)
+      ((Over.post (SSet.uliftFunctor.{u + 1, u})).obj Q) := by
+  let L := SSet.uliftFunctor.{u + 1, u}
+  have hLift {X T : SSet.{u}} {p : X ⟶ T} (hp : leftFibrations p) :
+      leftFibrations (L.map p) :=
+    (leftFibrations_iff_op_rightFibrations _).2
+      (rightFibrations_ulift ((leftFibrations_iff_op_rightFibrations p).1 hp))
+  induction h with
+  | refl => exact Relation.EqvGen.refl _
+  | symm _ _ _ ih => exact Relation.EqvGen.symm _ _ ih
+  | trans _ _ _ _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
+  | rel P Q h =>
+    obtain ⟨hp, hq, f, hf⟩ := h
+    refine LeftFibrationCovariantZigzag.of_vertexFibres ((Over.post L).map f)
+      (hLift hp) (hLift hq) fun v ↦ ?_
+    let e := uliftStdIso.{u, u + 1} ⦋0⦌
+    let a : (Δ[0] : SSet.{u}) ⟶ S :=
+      fullyFaithfulSSetULift.{u, u + 1}.preimage (e.hom ≫ v)
+    have ha : L.map a = e.hom ≫ v := Functor.FullyFaithful.map_preimage _ _
+    let : PreservesLimitsOfShape WalkingCospan L := by
+      unfold L SSet.uliftFunctor
+      infer_instance
+    have square (R : Over S) :
+        IsPullback (L.map (pullback.fst R.hom a))
+          (L.map (pullback.snd R.hom a) ≫ e.hom) (L.map R.hom) v := by
+      apply ((IsPullback.of_hasPullback R.hom a).map L).of_iso
+        (Iso.refl _) (Iso.refl _) e (Iso.refl _)
+      · simp
+      · simp
+      · simp
+      · simpa only [Iso.refl_hom, Category.comp_id] using ha
+    let m := ((Over.pullback a).map f).left
+    let n := ((Over.pullback v).map ((Over.post L).map f)).left
+    have hmap : (square P).isoPullback.hom ≫ n = L.map m ≫ (square Q).isoPullback.hom := by
+      apply pullback.hom_ext
+      · change (square P).isoPullback.hom ≫ n ≫ pullback.fst (L.map Q.hom) v =
+          (L.map m ≫ (square Q).isoPullback.hom) ≫ pullback.fst (L.map Q.hom) v
+        have hn : n ≫ pullback.fst (L.map Q.hom) v =
+            pullback.fst (L.map P.hom) v ≫ L.map f.left := pullback.lift_fst _ _ _
+        rw [hn, IsPullback.isoPullback_hom_fst_assoc, Category.assoc, IsPullback.isoPullback_hom_fst]
+        rw [← L.map_comp, ← L.map_comp]
+        simp [m, Over.pullback_map_left]
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    change simplicialGeometricWeakEquivalences n
+    rw [← simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso (square P).isoPullback.hom,
+      hmap, simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso,
+      simplicialGeometricWeakEquivalences_uliftFunctor_map_iff]
+    exact (covariantHEquivalences_iff_geometric_vertexFibres f hp hq).1 hf a
 
 private theorem geometric_restriction_iff_of_covariantHEquivalences
     {S T : SSet.{u}} (i : T ⟶ S) {P Q : Over S} (f : P ⟶ Q)

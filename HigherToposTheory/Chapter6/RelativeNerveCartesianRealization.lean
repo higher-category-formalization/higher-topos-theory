@@ -8,6 +8,7 @@ import all HigherToposTheory.Chapter4.ClassifiedLeftFibrationLimits
 import all HigherToposTheory.Chapter4.StrictKanSquareSections
 import all HigherToposTheory.Chapter5.CompactLeftFibrationBaseChange
 import all HigherToposTheory.Chapter3.RelativeNerveFibrations
+import HigherToposTheory.Chapter3.RelativeNerveFunctoriality
 import HigherToposTheory.Chapter3.RelativeNerveCovariantFibrations
 import HigherToposTheory.Chapter6.SpacesDescent.OriginalArrowModelPushout
 import LeanFormalizations.Quasicategories.TriangleSectionFamilies
@@ -272,11 +273,7 @@ theorem isKanHomotopyCartesian_relativeNerveArrowFiber
 private theorem relativeNerveMap_fiberInclusion {P Q : C ⥤ SSet.{u}} (η : P ⟶ Q) (a : C) :
     relativeNerveFiberInclusion P a ≫ relativeNerveMap η =
       η.app a ≫ relativeNerveFiberInclusion Q a := by
-  ext d x
-  refine Simplex.ext_value rfl (fun j ↦ heq_of_eq ?_)
-  change (_ ≫ SSet.yonedaEquiv.symm x) ≫ η.app a =
-    _ ≫ SSet.yonedaEquiv.symm ((η.app a).app d x)
-  rw [Category.assoc, SSet.yonedaEquiv_symm_comp]
+  exact (relativeNerveFiberInclusion_naturality η a).symm
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem weakEquivalence_relativeNerveMap {P Q : C ⥤ SSet.{u}}
@@ -305,19 +302,7 @@ private theorem weakEquivalence_relativeNerveMap {P Q : C ⥤ SSet.{u}}
     have hm : m ≫ pullback.fst q v₀ = pullback.fst p v₀ ≫ relativeNerveMap η :=
       pullback.lift_fst _ _ _
     have he : eP.inv ≫ m = η.app a ≫ eQ.inv := by
-      apply pullback.hom_ext
-      · change (eP.inv ≫ m) ≫ pullback.fst q v₀ = (η.app a ≫ eQ.inv) ≫ pullback.fst q v₀
-        have hP' : eP.inv ≫ pullback.fst p v₀ = relativeNerveFiberInclusion P a :=
-          (isPullback_relativeNerveFiber P a).isoPullback_hom_fst
-        have hQ' : eQ.inv ≫ pullback.fst q v₀ = relativeNerveFiberInclusion Q a :=
-          (isPullback_relativeNerveFiber Q a).isoPullback_hom_fst
-        calc
-          _ = (eP.inv ≫ pullback.fst p v₀) ≫ relativeNerveMap η := by
-            rw [Category.assoc, hm, Category.assoc]
-          _ = η.app a ≫ (eQ.inv ≫ pullback.fst q v₀) := by
-            rw [hP', hQ', relativeNerveMap_fiberInclusion]
-          _ = _ := (Category.assoc _ _ _).symm
-      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+      exact relativeNerveFiberIso_inv_naturality η a m hm
     let W := simplicialGeometricWeakEquivalences.{u}
     exact (W.cancel_left_of_respectsIso eP.inv _).1
       (he.symm ▸ (W.cancel_right_of_respectsIso _ eQ.inv).2 ((weakEquivalence_iff _).1 (hη a)))

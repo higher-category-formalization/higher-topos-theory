@@ -15,6 +15,7 @@ import LeanFormalizations.Quasicategories.SimplicialJoinMonoidal
 import LeanFormalizations.Quasicategories.SimplicialJoinOpposite
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
+import Mathlib.AlgebraicTopology.SimplicialSet.Nonempty
 
 /-!
 # Locally coCartesian edges in locally Cartesian and Cartesian fibrations
@@ -2158,11 +2159,9 @@ private theorem stdSimplex_δ_one_comp_δ_two :
 
 private theorem isIso_of_isEmpty_zero {A B : SSet.{u}} (φ : A ⟶ B) (hA : IsEmpty (A _⦋0⦌))
     (hB : IsEmpty (B _⦋0⦌)) : IsIso φ := by
-  have hE {X : SSet.{u}} (hX : IsEmpty (X _⦋0⦌)) (n : SimplexCategoryᵒᵖ) : IsEmpty (X.obj n) :=
-    ⟨fun a ↦ hX.false (X.map (SimplexCategory.const ⦋0⦌ n.unop 0).op a)⟩
-  have : ∀ n, IsIso (φ.app n) := fun n ↦ (isIso_iff_bijective _).2
-    ⟨fun a _ _ ↦ (hE hA n).elim a, fun b ↦ (hE hB n).elim b⟩
-  exact NatIso.isIso_of_isIso_app φ
+  exact isIso_of_isInitial
+    (SSet.isInitialOfNotNonempty (X := A) (fun ⟨x⟩ ↦ hA.false x))
+    (SSet.isInitialOfNotNonempty (X := B) (fun ⟨x⟩ ↦ hB.false x)) φ
 
 private theorem hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison_of_top
     {C D : SSet.{u}} (p : C ⟶ D) (f : (Δ[1] : SSet.{u}) ⟶ C) (x : (Δ[0] : SSet.{u}) ⟶ C)

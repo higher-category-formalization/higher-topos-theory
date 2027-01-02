@@ -608,20 +608,17 @@ section HomotopyInverse
 
 variable {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
 
-private def homotopyPointPath {f g : C(A, B)} (H : f.Homotopy g) (x : A) :
-    Path (f x) (g x) where
-  toFun t := H (t, x)
-  continuous_toFun := H.continuous.comp (continuous_id.prodMk continuous_const)
-  source' := H.map_zero_left x
-  target' := H.map_one_left x
+-- Retain the private name for the existing import-all clients.
+private abbrev homotopyPointPath {f g : C(A, B)} (H : f.Homotopy g) (x : A) :
+    Path (f x) (g x) := H.evalAt x
 
 private theorem homotopyGroupMap_homotopy {f g : C(A, B)} (H : f.Homotopy g)
     (x : A) (n : ℕ) :
     ⇑(homotopyGroupMap g x n) =
-      homotopyGroupEquivOfPath (homotopyPointPath H x) ∘ homotopyGroupMap f x n := by
+      homotopyGroupEquivOfPath (H.evalAt x) ∘ homotopyGroupMap f x n := by
   funext a
   obtain ⟨p⟩ := a
-  let K : GenLoop.HomotopyAlong (homotopyPointPath H x)
+  let K : GenLoop.HomotopyAlong (H.evalAt x)
       (postcomposeGenLoop f p) (postcomposeGenLoop g p) := {
     toFun t := H (t.1, p t.2)
     continuous_toFun := H.continuous.comp (continuous_fst.prodMk (p.val.continuous.comp continuous_snd))
@@ -637,10 +634,10 @@ private theorem weakHomotopyEquivalence_iff_of_homotopy {f g : C(A, B)} (H : f.H
   have h₀ : zerothHomotopyMap f = zerothHomotopyMap g := by
     funext a
     induction a with
-    | mk x => exact ZerothHomotopy.sound (homotopyPointPath H x)
+    | mk x => exact ZerothHomotopy.sound (H.evalAt x)
   refine and_congr (by rw [h₀]) (forall_congr' fun x => forall_congr' fun n => ?_)
   rw [homotopyGroupMap_homotopy H x n]
-  exact ((homotopyGroupEquivOfPath (homotopyPointPath H x)).bijective.of_comp_iff' _).symm
+  exact ((homotopyGroupEquivOfPath (H.evalAt x)).bijective.of_comp_iff' _).symm
 
 /-- A continuous map with a homotopy inverse is a weak homotopy equivalence.
 Surjectivity on based groups transports along the path traced by the first homotopy. -/
@@ -660,7 +657,7 @@ theorem isWeakHomotopyEquivalence_of_homotopyInverse (f : C(A, B)) (g : C(B, A))
     have hs := (k.2 (f x) n).surjective
     rw [homotopyGroupMap_comp, MonoidHom.coe_comp] at hi hs
     exact ⟨hi.of_comp,
-      (homotopyGroupMap_surjective_iff_of_path f (homotopyPointPath H x) n).mp hs.of_comp⟩
+      (homotopyGroupMap_surjective_iff_of_path f (H.evalAt x) n).mp hs.of_comp⟩
 
 end HomotopyInverse
 

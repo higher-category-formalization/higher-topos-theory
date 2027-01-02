@@ -28,11 +28,7 @@ noncomputable def pathComponentsEquivFundamentalGroupoid (X : Type u) [Topologic
   refine Quotient.congr (FundamentalGroupoid.equiv X).symm fun x y ↦ ?_
   change Joined x y ↔ IsIsomorphic (FundamentalGroupoid.mk x) (FundamentalGroupoid.mk y)
   rw [Groupoid.isIsomorphic_iff_nonempty_hom]
-  constructor
-  · rintro ⟨p⟩
-    exact ⟨FundamentalGroupoid.fromPath (Path.Homotopic.Quotient.mk p)⟩
-  · rintro ⟨p⟩
-    exact Quotient.inductionOn p (fun q ↦ ⟨q⟩)
+  exact (nonempty_quotient_iff (Path.Homotopic.setoid x y)).symm
 
 /-- The equivalence sends the path component of a point to its isomorphism class. -/
 @[simp]

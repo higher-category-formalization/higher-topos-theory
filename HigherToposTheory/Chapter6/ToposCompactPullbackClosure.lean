@@ -51,6 +51,7 @@ import HigherToposTheory.Chapter6.TruncatedSubcategoryLocalMorphisms
 import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 import LeanFormalizations.Quasicategories.ArrowHomotopyComparison
 import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Pullback closure of `τ`-compact objects in an ∞-topos at all sufficiently large regular ranks
@@ -465,23 +466,10 @@ private theorem isKappaCompactObject_undercategory_coprod {P : SSet.{u + 1}} [P.
       pullback.lift (pullback.fst pA' c ≫ g) (pullback.snd pA' c)
         (by rw [Category.assoc, hcomm, pullback.condition])
     have hsq : pullback.fst pA' c ≫ g = m ≫ pullback.fst pB' c := (pullback.lift_fst _ _ _).symm
-    have hpb : IsPullback (pullback.fst pA' c) m g (pullback.fst pB' c) :=
-      IsPullback.of_isLimit (PullbackCone.isLimitAux' (PullbackCone.mk _ _ hsq) fun s ↦
-        ⟨pullback.lift s.fst (s.snd ≫ pullback.snd pB' c) (by
-            rw [← hcomm, ← Category.assoc, s.condition, Category.assoc, pullback.condition,
-              Category.assoc]),
-          pullback.lift_fst _ _ _,
-          pullback.hom_ext
-            (by simp only [PullbackCone.mk_snd, Category.assoc, ← hsq, pullback.lift_fst_assoc, s.condition])
-            (by simp only [PullbackCone.mk_snd, Category.assoc, m, pullback.lift_snd]),
-          fun {k} hk₁ hk₂ ↦ by
-            let k' : s.pt ⟶ pullback pA' c := k
-            change k' = pullback.lift s.fst (s.snd ≫ pullback.snd pB' c) _
-            apply pullback.hom_ext
-            · exact hk₁.trans (pullback.lift_fst _ _ _).symm
-            · have h := congrArg (· ≫ pullback.snd pB' c) hk₂
-              simp only [PullbackCone.mk_snd, Category.assoc, m, pullback.lift_snd] at h
-              exact h.trans (pullback.lift_snd _ _ _).symm⟩)
+    have hOuter : IsPullback (pullback.fst pA' c) (m ≫ pullback.snd pB' c)
+        (g ≫ pB') c := by
+      simpa only [m, pullback.lift_snd, hcomm] using IsPullback.of_hasPullback pA' c
+    have hpb := hOuter.of_bot hsq (IsPullback.of_hasPullback pB' c)
     exact trivialKanFibrations.of_isPullback hpb hg
   -- Step 1: `pVa ↔ πEF`
   have h1 := geometric_pullback_fst_iff_of_trivialKanFibration_over
@@ -506,22 +494,15 @@ private theorem isKappaCompactObject_undercategory_coprod {P : SSet.{u + 1}} [P.
       (by rw [Category.assoc, ← pullback.condition, ← Category.assoc, pullback.condition,
         Category.assoc])
   have hmPaste : IsIso mPaste := by
-    let invPaste : pullback (simplicialUndercategoryProjection pA) (c ≫ π) ⟶
-        pullback (pullback.fst π (simplicialUndercategoryProjection pA)) c :=
-      pullback.lift
-        (pullback.lift (pullback.snd _ _ ≫ c) (pullback.fst _ _)
-          (by rw [Category.assoc, pullback.condition]))
-        (pullback.snd _ _)
-        (pullback.lift_fst _ _ _)
-    refine ⟨⟨invPaste, ?_, ?_⟩⟩
-    · apply pullback.hom_ext
-      · apply pullback.hom_ext
-        · simp [mPaste, invPaste, pullback.condition]
-        · simp [mPaste, invPaste]
-      · simp [mPaste, invPaste]
-    · apply pullback.hom_ext
-      · simp [mPaste, invPaste]
-      · simp [mPaste, invPaste]
+    have hPaste := (IsPullback.of_hasPullback
+      (pullback.fst π (simplicialUndercategoryProjection pA)) c).paste_horiz
+      (IsPullback.of_hasPullback π (simplicialUndercategoryProjection pA)).flip
+    have he : hPaste.isoPullback.hom = mPaste := by
+      apply pullback.hom_ext
+      · exact hPaste.isoPullback_hom_fst.trans (pullback.lift_fst _ _ _).symm
+      · exact hPaste.isoPullback_hom_snd.trans (pullback.lift_snd _ _ _).symm
+    rw [← he]
+    infer_instance
   have h5 := geometric_pullback_fst_iff_of_trivialKanFibration_over
     (hIsoTriv (asIso mPaste)) (pullback.lift_snd _ _ _) (simplicialRightConeDiagram.app K)
   exact h1.2 (h2.1 (h3.2 (h4.2 (h5.2 haTest))))

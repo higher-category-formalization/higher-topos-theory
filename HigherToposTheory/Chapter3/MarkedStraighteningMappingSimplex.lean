@@ -67,21 +67,10 @@ private theorem fiberInclusion_isPullback :
 private theorem markedFiberInclusion_isPullback :
     IsPullback (markedFiberInclusion D i) (pointProbe.obj (flat.obj (value D i))).hom
       (markedCartesianMappingSimplexOver D).hom (sharp.map (vertexMap i)) := by
-  let h := fiberInclusion_isPullback D i
-  have w : markedFiberInclusion D i ≫ (markedCartesianMappingSimplexOver D).hom =
-      (pointProbe.obj (flat.obj (value D i))).hom ≫ sharp.map (vertexMap i) := MarkedSSet.hom_ext h.w
-  refine IsPullback.of_isLimit' ⟨w⟩ (PullbackCone.isLimitAux' _ fun s ↦ ?_)
-  have hs := congrArg MarkedSSet.Hom.hom s.condition
-  let k : s.pt ⟶ flat.obj (value D i) :=
-    ⟨h.lift s.fst.hom s.snd.hom hs, fun {e} he ↦ by
-      apply (fiberInclusion_map_mem_iff D i _).1
-      rw [Category.assoc, h.lift_fst]
-      exact s.fst.map_mem he⟩
-  refine ⟨k, MarkedSSet.hom_ext (h.lift_fst _ _ _), MarkedSSet.hom_ext (h.lift_snd _ _ _), ?_⟩
-  intro m hm₁ hm₂
-  exact MarkedSSet.hom_ext (h.hom_ext
-    ((congrArg MarkedSSet.Hom.hom hm₁).trans (h.lift_fst _ _ _).symm)
-    ((congrArg MarkedSSet.Hom.hom hm₂).trans (h.lift_snd _ _ _).symm))
+  apply MarkedSSet.isPullback_of_marked_iff (fiberInclusion_isPullback D i)
+  intro e
+  exact ⟨fun he ↦ ⟨(fiberInclusion_map_mem_iff D i e).2 he, mem_sharp_marked _ _⟩,
+    fun he ↦ (fiberInclusion_map_mem_iff D i e).1 he.1⟩
 
 /-- The strict marked fiber of the literal mapping simplex is its original
 diagram value with the minimal marking. -/

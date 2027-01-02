@@ -317,17 +317,10 @@ def geometricFunctionComplexIso (A Y : SSet.{u}) [Y.KanComplex] :
   have : IsIso (curry (geometricEvaluation A Y)) := by
     apply isIso_of_yoneda_map_bijective
     intro X
-    constructor
-    · intro f g h
-      apply (bijective_whiskerLeft_geometricEvaluation A Y X).1
-      apply MonoidalClosed.curry_injective
-      simpa only [MonoidalClosed.curry_natural_left] using h
-    · intro g
-      obtain ⟨f, hf⟩ := (bijective_whiskerLeft_geometricEvaluation A Y X).2 (uncurry g)
-      refine ⟨f, ?_⟩
-      apply MonoidalClosed.uncurry_injective
-      rw [MonoidalClosed.uncurry_natural_left, uncurry_curry]
-      exact hf
+    let e := (ihom.adjunction ((Q).obj A)).homEquiv X ((Q).obj Y)
+    have h := e.bijective.comp (bijective_whiskerLeft_geometricEvaluation A Y X)
+    simpa only [Function.comp_def, e, MonoidalClosed.homEquiv_apply_eq,
+      MonoidalClosed.curry_natural_left] using h
   asIso (curry (geometricEvaluation A Y))
 
 theorem whiskerLeft_geometricFunctionComplexIso_ev (A Y : SSet.{u}) [Y.KanComplex] :

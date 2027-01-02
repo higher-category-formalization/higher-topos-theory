@@ -352,9 +352,8 @@ private theorem cylinder_homEquiv (K : SSet.{s}) (Y : A) (k : (mappingCylinder �
 
 private theorem map_trivialFibration_of_quillen {L : SSet.{s} ⥤ A} {H : A ⥤ SSet.{s}}
     (adj : L ⊣ H) (q : IsQuillenAdjunction adj) {Y Z : A} (p : Y ⟶ Z)
-    (hp : trivialFibrations A p) : trivialFibrations SSet (H.map p) := by
-  rw [← cofibrations_rlp] at hp ⊢
-  exact fun _ _ j hj ↦ (adj.hasLiftingProperty_iff j p).1 (hp _ (q.map_cofibration j hj))
+    (hp : trivialFibrations A p) : trivialFibrations SSet (H.map p) :=
+  HigherToposTheory.IsQuillenAdjunction.map_trivialFibration q p hp
 
 -- The comparison over the source is a trivial fibration, so the full
 -- mapping-path map is a weak equivalence. The comparison over the other

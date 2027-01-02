@@ -286,17 +286,8 @@ open LeanFormalizations.Quasicategories EquivalenceCylinderBoundaryReduction
 private theorem homotopyCategoryComparison {A B : SSet.{v}} [B.Quasicategory]
     {f g : A ⟶ B} (h : AreHomotopic f g) :
     Nonempty (mapHomotopyCategory f ≅ mapHomotopyCategory g) := by
-  obtain ⟨H, h₀, h₁, hH⟩ := exists_equivalenceCylinder_of_homotopic h
-  let η := simplicialHomotopyOfCylinder H h₀ h₁
-  refine ⟨homotopyNatIsoOfHomotopy η fun x ↦ ?_⟩
-  apply (isIso_homMk_iff_same_edge _).1
-  have he : (Edge.ofSimplicialObjectHomotopy η.toSimplicialObjectHomotopy x).edge =
-      cylinderEdge H x := by
-    apply SSet.yonedaEquiv.symm.injective
-    rw [simplicialHomotopy_component_yoneda η, cylinderEdge, Equiv.symm_apply_apply]
-    rfl
-  rw [he]
-  exact (isEquivalenceCylinder_iff H).1 hH x
+  obtain ⟨H, hH⟩ := h.exists_homotopy
+  exact ⟨homotopyNatIsoOfHomotopy H hH⟩
 
 variable {M N : Type (u + 1)}
   [Category.{u} M] [EnrichedOrdinaryCategory SSet.{u} M] [ModelCategory M]

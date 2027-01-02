@@ -132,23 +132,14 @@ theorem mem_commaColimitDiagrams_vertex (x : (sectionSpace p ((fullSubcategory B
 private theorem pointwiseRestriction_range :
     SSet.Subcomplex.range ((pointwiseExtensions P p G).ι ≫
       sectionSpaceRestriction (fullSubcategory B P).ι p G) ≤ commaColimitDiagrams P p G := by
-  let r := sectionSpaceRestriction (fullSubcategory B P).ι p G
-  rintro d _ ⟨x, rfl⟩
-  rw [mem_fullSubcategory_obj]
-  intro v
-  let x₀ := (pointwiseExtensions P p G : SSet.{u}).map v.op x
-  have h : r.app (op ⦋0⦌) x₀.val =
-      (sectionSpace p ((fullSubcategory B P).ι ≫ G)).map v.op
-        (((pointwiseExtensions P p G).ι ≫ r).app d x) :=
-    ConcreteCategory.congr_hom (((pointwiseExtensions P p G).ι ≫ r).naturality v.op) x
-  change commaColimitObjects P p G (SSet.HomotopyCategory.mk
-    ((sectionSpace p ((fullSubcategory B P).ι ≫ G)).map v.op
-      (((pointwiseExtensions P p G).ι ≫ r).app d x)))
-  rw [← h]
-  change HasRelativeCommaColimits P (strictSectionVertexEquiv p ((fullSubcategory B P).ι ≫ G)
-    (r.app (op ⦋0⦌) x₀.val)).val p G
+  refine range_le_fullSubcategory_of_vertices (commaColimitObjects P p G)
+    ((pointwiseExtensions P p G).ι ≫ sectionSpaceRestriction (fullSubcategory B P).ι p G) ?_
+  intro x
+  change HasRelativeCommaColimits P
+    (strictSectionVertexEquiv p ((fullSubcategory B P).ι ≫ G)
+      ((sectionSpaceRestriction (fullSubcategory B P).ι p G).app (op ⦋0⦌) x.val)).val p G
   rw [strictSectionVertexEquiv_restriction]
-  exact ((mem_pointwiseExtensions_vertex P p G _).1 x₀.property).hasRelativeCommaColimits
+  exact ((mem_pointwiseExtensions_vertex P p G _).1 x.property).hasRelativeCommaColimits
 
 /-- The actual strict restriction, with domain and codomain restricted to
 the specified full simplicial subcategories. -/

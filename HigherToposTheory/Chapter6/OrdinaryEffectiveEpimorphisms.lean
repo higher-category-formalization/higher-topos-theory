@@ -89,14 +89,7 @@ kernel pair `p₁, p₂`. -/
 private noncomputable def isColimitCofork_of_isKernelPair (h : IsKernelPair f p₁ p₂) {S : C}
     {q₁ q₂ : S ⟶ X} (hq : IsKernelPair f q₁ q₂) (w : q₁ ≫ f = q₂ ≫ f)
     (hc : IsColimit (Cofork.ofπ f w)) : IsColimit (Cofork.ofπ f h.w) :=
-  have hs (s : Cofork p₁ p₂) : q₁ ≫ s.π = q₂ ≫ s.π :=
-    calc
-      q₁ ≫ s.π = h.lift q₁ q₂ hq.w ≫ p₁ ≫ s.π := by rw [h.lift_fst_assoc]
-      _ = h.lift q₁ q₂ hq.w ≫ p₂ ≫ s.π := by rw [s.condition]
-      _ = q₂ ≫ s.π := by rw [h.lift_snd_assoc]
-  Cofork.IsColimit.mk' _ fun s ↦ ⟨Cofork.IsColimit.desc hc s.π (hs s),
-    Cofork.IsColimit.π_desc' hc s.π (hs s), fun hm ↦
-      Cofork.IsColimit.hom_ext hc (hm.trans (Cofork.IsColimit.π_desc' hc s.π (hs s)).symm)⟩
+  h.toCoequalizer { W := S, left := q₁, right := q₂, w := hq.w, isColimit := hc }
 
 /-! ### HTT's definition of equivalence relations -/
 

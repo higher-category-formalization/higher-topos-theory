@@ -7,6 +7,8 @@ public import Mathlib.GroupTheory.GroupAction.Defs
 public import Mathlib.Algebra.Group.Action.Pi
 public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 
+import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+
 /-! # The based homogeneous bar cover of a discrete group
 
 For [HTT Remark 1.2.5.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf), isolate a discrete-group simplicial prerequisite, not the general loop-space realization comparison. The source has the homogeneous coordinates and simplex operators of Mathlib\'s `classifyingSpaceUniversalCover`; we use their explicit underlying simplicial set, not its homological resolution. Every naturality square of the projection to the actual one-object nerve is a pullback, its diagonal orbit quotient is that nerve, and its total space has a standard simplicial contraction. Composition order matters for a nonabelian group.
@@ -126,20 +128,13 @@ theorem unique_extension {Δ Γ : SimplexCategory} (f : Δ ⟶ Γ)
 theorem projection_isPullback {Δ Γ : SimplexCategoryᵒᵖ} (f : Δ ⟶ Γ) :
     IsPullback ((coordinates G).map f) ((projection G).app Δ) ((projection G).app Γ)
       ((nerve (SingleObj G)).map f) := by
-  let w := (projection G).naturality f
-  apply IsPullback.of_isLimit (c := Limits.PullbackCone.mk _ _ w)
-  classical
-  let h (c : Limits.PullbackCone ((projection G).app Γ) ((nerve (SingleObj G)).map f))
-      (z : c.pt) := unique_extension f.unop (c.snd z) (c.fst z)
-        (ConcreteCategory.congr_hom c.condition z)
-  apply Limits.PullbackCone.IsLimit.mk w
-    (fun c => ↾fun z => (h c z).exists.choose)
-  · intro c; ext z; exact (h c z).exists.choose_spec.1
-  · intro c; ext z; exact (h c z).exists.choose_spec.2
-  · intro c p h₁ h₂
-    ext z
-    apply (h c z).unique _ (h c z).exists.choose_spec
-    exact ⟨ConcreteCategory.congr_hom h₁ z, ConcreteCategory.congr_hom h₂ z⟩
+  refine (Limits.Types.isPullback_iff _ _ _ _).2 ⟨(projection G).naturality f, ?_, ?_⟩
+  · intro x z h
+    have hu := unique_extension f.unop (simplex x) (x ∘ f.unop.toOrderHom)
+      (ConcreteCategory.congr_hom ((projection G).naturality f) x)
+    exact hu.unique ⟨rfl, rfl⟩ ⟨h.1.symm, h.2.symm⟩
+  · intro y s hy
+    exact (unique_extension f.unop s y hy).exists
 
 abbrev Orbit (G : Type u) [Group G] (n : ℕ) :=
   Quotient (MulAction.orbitRel G (Fin (n+1) → G))

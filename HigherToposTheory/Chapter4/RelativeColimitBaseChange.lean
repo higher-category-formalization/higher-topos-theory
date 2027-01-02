@@ -1836,22 +1836,12 @@ private theorem isCartesianFibration_pullback_undercategory {C D E : SSet.{u}}
   have hInner_snd : InnerFibration (pullback.snd p πd) :=
     innerFibration_of_isPullback (IsPullback.of_hasPullback p πd) inferInstance
   have hInner_rd : InnerFibration r_d := by
-    have h1 := innerFibration_simplicialUndercategoryPostcomp (pt d) r
-    have heq : pt d ≫ r = pt e := by rw [pt, SSet.const_comp, hrd]
-    have hIsoSq : ∀ {g : (Δ[0] : SSet.{u}) ⟶ E} (hg : pt d ≫ r = g)
-        (hw : 𝟙 Δ[0] ≫ pt d ≫ r = g),
-        simplicialUndercategoryPostcomp (pt d) r ≫
-          (eqToIso (congrArg simplicialUndercategory hg)).hom =
-          simplicialUndercategoryChange (pt d) (𝟙 Δ[0]) r hw := by
-      rintro _ rfl hw
-      exact Category.comp_id _
-    let arrIso : Arrow.mk (simplicialUndercategoryPostcomp (pt d) r) ≅ Arrow.mk r_d :=
-      Arrow.isoMk (Iso.refl _) (eqToIso (congrArg simplicialUndercategory heq)) (by
-        dsimp only [Arrow.mk_hom, Iso.refl_hom]
-        rw [Category.id_comp]
-        exact (hIsoSq heq _).symm)
-    exact (SSet.innerFibration_iff _).2
-      ((SSet.innerFibrations.arrow_mk_iso_iff arrIso).1 ((SSet.innerFibration_iff _).1 h1))
+    have hTransport (g : (Δ[0] : SSet.{u}) ⟶ E) (hg : pt d ≫ r = g) :
+        InnerFibration (simplicialUndercategoryChange (r := g) (pt d) (𝟙 Δ[0]) r
+          (by rw [Category.id_comp, hg])) := by
+      subst g
+      exact innerFibration_simplicialUndercategoryPostcomp (pt d) r
+    exact hTransport (pt e) (by rw [pt, SSet.const_comp, hrd])
   have hInner_φ : InnerFibration φ := innerFibration_comp _ _
   have hCastRd : ∀ {e₁ e₂ : E _⦋0⦌} (he : e₁ = e₂)
       (hw₁ : 𝟙 Δ[0] ≫ pt d ≫ r = pt e₁) (hw₂ : 𝟙 Δ[0] ≫ pt d ≫ r = pt e₂),
@@ -2267,15 +2257,12 @@ theorem isRelativeColimit_pullback_iff {K C D E E' : SSet.{u}}
   have : InnerFibration pU := innerFibration_simplicialUndercategoryPostcomp f₀ p
   have hqU : IsCartesianFibration qU := isCartesianFibration_simplicialUndercategoryPostcomp f₀ hq
   have hrU : IsCartesianFibration rU := by
-    have hr' := isCartesianFibration_simplicialUndercategoryPostcomp (f₀ ≫ p) hr
-    have heq : (f₀ ≫ p) ≫ r = f₀ ≫ q := by rw [Category.assoc, w]
-    have hIsoSq : ∀ {g : K ⟶ E} (hg : (f₀ ≫ p) ≫ r = g) (hw : 𝟙 K ≫ (f₀ ≫ p) ≫ r = g),
-        simplicialUndercategoryChange (f₀ ≫ p) (𝟙 K) r hw ≫
-          (eqToIso (congrArg simplicialUndercategory hg)).inv =
-          𝟙 _ ≫ simplicialUndercategoryPostcomp (f₀ ≫ p) r := by
-      rintro _ rfl hw
-      simp [simplicialUndercategoryPostcomp]
-    exact isCartesianFibration_of_isPullback (IsPullback.of_horiz_isIso ⟨(hIsoSq heq _).symm⟩) hr'
+    have hTransport (g : K ⟶ E) (hg : (f₀ ≫ p) ≫ r = g) :
+        IsCartesianFibration (simplicialUndercategoryChange (r := g) (f₀ ≫ p) (𝟙 K) r
+          (by rw [Category.id_comp, hg])) := by
+      subst g
+      exact isCartesianFibration_simplicialUndercategoryPostcomp (f₀ ≫ p) hr
+    exact hTransport (f₀ ≫ q) (by rw [Category.assoc, w])
   have : InnerFibration rU := hrU.innerFibration
   have hpresU : ∀ u : (Δ[1] : SSet.{u}) ⟶ simplicialUndercategory f₀,
       IsCartesianEdge qU u → IsCartesianEdge rU (u ≫ pU) := by

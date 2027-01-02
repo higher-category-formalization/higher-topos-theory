@@ -51,30 +51,17 @@ private theorem isPullback_tensorLeft
     {P X Y Z : D} {i : P ⟶ X} {j : P ⟶ Y} {p : X ⟶ Z} {q : Y ⟶ Z}
     (h : IsPullback i j p q) (K : D) :
     IsPullback ((𝟙 K) ⊗ₘ i) (snd K P ≫ j) (snd K X ≫ p) q := by
-  refine IsPullback.of_isLimit' ⟨by rw [tensorHom_snd_assoc, Category.assoc, h.w]⟩
-    (PullbackCone.isLimitAux' _ fun s ↦ ?_)
-  have hw : (s.fst ≫ snd K X) ≫ p = s.snd ≫ q := by
-    simpa only [Category.assoc] using s.condition
-  let u := h.lift (s.fst ≫ snd K X) s.snd hw
-  refine ⟨lift (s.fst ≫ fst K X) u, ?_, ?_, ?_⟩
-  · change lift (s.fst ≫ fst K X) u ≫ (𝟙 K ⊗ₘ i) = s.fst
-    apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, tensorHom_fst, Category.comp_id, lift_fst]
-    · rw [Category.assoc, tensorHom_snd, ← Category.assoc, lift_snd, h.lift_fst]
-  · change lift (s.fst ≫ fst K X) u ≫ snd K P ≫ j = s.snd
-    rw [← Category.assoc, lift_snd, h.lift_snd]
-  · intro m hm hn
-    change m ≫ (𝟙 K ⊗ₘ i) = s.fst at hm
-    change m ≫ (snd K P ≫ j) = s.snd at hn
-    apply CartesianMonoidalCategory.hom_ext
-    · simpa only [lift_fst, Category.assoc, tensorHom_fst, Category.comp_id] using
-        congrArg (· ≫ fst K X) hm
-    · rw [lift_snd]
-      apply h.hom_ext
-      · rw [h.lift_fst]
-        simpa only [Category.assoc, tensorHom_snd] using congrArg (· ≫ snd K X) hm
-      · rw [h.lift_snd]
-        exact (Category.assoc _ _ _).trans hn
+  let t : IsTerminal (𝟙_ D) := isTerminalTensorUnit
+  have hP : IsPullback (fst K P) (snd K P) (t.from K) (t.from P) :=
+    IsPullback.of_is_product' (tensorProductIsBinaryProduct K P) t
+  have hX : IsPullback (fst K X) (snd K X) (t.from K) (t.from X) :=
+    IsPullback.of_is_product' (tensorProductIsBinaryProduct K X) t
+  have ht : i ≫ t.from X = t.from P := t.hom_ext _ _
+  have hOuter : IsPullback ((𝟙 K ⊗ₘ i) ≫ fst K X) (snd K P)
+      (t.from K) (i ≫ t.from X) := by
+    rw [tensorHom_fst, Category.comp_id, ht]
+    exact hP
+  exact (hOuter.of_right (tensorHom_snd (𝟙 K) i) hX).paste_vert h
 
 /-- The original marked left adjoint commutes pointwise with the tensor
 by any fixed marked simplicial set. -/

@@ -37,6 +37,28 @@ theorem isOpen_iff (U : Set Pattern) : IsOpen U ↔ (Pattern.equal ∉ U ∨ U =
     · exact Or.inl he
   · rintro (h|rfl) he <;> simp_all
 
+theorem singleton_open {x : Pattern} (hx : x ≠ .equal) : IsOpen ({x} : Set Pattern) :=
+  (isOpen_iff _).mpr (.inl (by simpa using Ne.symm hx))
+
+/-- A map into the comparison quotient is continuous exactly when its two
+strict branches have open inverse images; equality need not be open. -/
+theorem continuous_iff_branches {X : Type*} [TopologicalSpace X] (g : X → Pattern) :
+    Continuous g ↔ IsOpen (g ⁻¹' {.less}) ∧ IsOpen (g ⁻¹' {.greater}) := by
+  classical
+  constructor
+  · intro h
+    exact ⟨(singleton_open (by decide : Pattern.less ≠ .equal)).preimage h,
+      (singleton_open (by decide : Pattern.greater ≠ .equal)).preimage h⟩
+  · rintro ⟨hl,hg⟩
+    refine continuous_def.mpr fun U hU ↦ ?_
+    rcases (isOpen_iff U).mp hU with he|rfl
+    · have hU' : U = ((if Pattern.less ∈ U then {Pattern.less} else ∅) ∪
+            (if Pattern.greater ∈ U then {Pattern.greater} else ∅)) := by
+        ext x; cases x <;> split_ifs <;> simp_all
+      rw [hU',preimage_union]
+      split_ifs <;> apply IsOpen.union <;> first | exact hl | exact hg | exact isOpen_empty
+    · simp
+
 variable {M : Type*} [LinearOrder M]
 def cmp (p : M × M) : Pattern :=
   if p.1 < p.2 then .less else if p.2 < p.1 then .greater else .equal
@@ -55,21 +77,14 @@ def cmp (p : M × M) : Pattern :=
 variable [TopologicalSpace M] [OrderTopology M]
 
 theorem continuous_cmp : Continuous (cmp (M:=M)) := by
-  classical
-  apply continuous_def.mpr
-  intro U hU
-  rcases (isOpen_iff U).mp hU with he|rfl
-  · have h : cmp ⁻¹' U =
-        ((if Pattern.less ∈ U then {p : M × M | p.1 < p.2} else ∅) ∪
-         (if Pattern.greater ∈ U then {p : M × M | p.2 < p.1} else ∅)) := by
-      ext ⟨x,y⟩
-      rcases lt_trichotomy x y with hl|rfl|hg
-      · by_cases l : Pattern.less ∈ U <;> by_cases g : Pattern.greater ∈ U <;> simp [cmp,hl,hl.not_gt,l,g]
-      · by_cases l : Pattern.less ∈ U <;> by_cases g : Pattern.greater ∈ U <;> simp [cmp,he,l,g]
-      · by_cases l : Pattern.less ∈ U <;> by_cases g : Pattern.greater ∈ U <;> simp [cmp,hg,hg.not_gt,l,g]
-    rw [h]
-    split_ifs <;> apply IsOpen.union <;> first | exact isOpen_empty | exact isOpen_lt continuous_fst continuous_snd | exact isOpen_lt continuous_snd continuous_fst
-  · simp
+  have hl : cmp (M:=M) ⁻¹' {Pattern.less} = {p : M × M | p.1 < p.2} := by
+    ext ⟨x, y⟩
+    exact cmp_less x y
+  have hg : cmp (M:=M) ⁻¹' {Pattern.greater} = {p : M × M | p.2 < p.1} := by
+    ext ⟨x, y⟩
+    exact cmp_greater x y
+  rw [continuous_iff_branches, hl, hg]
+  exact ⟨isOpen_lt continuous_fst continuous_snd, isOpen_lt continuous_snd continuous_fst⟩
 
 variable [DenselyOrdered M] [NoMaxOrder M]
 
@@ -107,9 +122,6 @@ theorem surjective_cmp [Nonempty M] : Function.Surjective (cmp (M:=M)) := by
 theorem quotient_cmp [Nonempty M] : Topology.IsQuotientMap (cmp (M:=M)) :=
   isOpenMap_cmp.isQuotientMap continuous_cmp surjective_cmp
 
-
-theorem singleton_open {x : Pattern} (hx : x ≠ .equal) : IsOpen ({x} : Set Pattern) :=
-  (isOpen_iff _).mpr (.inl (by simpa using Ne.symm hx))
 
 theorem mem_closure_pattern {A : Set Pattern} {x : Pattern} :
     x ∈ closure A ↔ x ∈ A ∨ (x = .equal ∧ A.Nonempty) := by
@@ -170,25 +182,6 @@ theorem not_t2_pattern : ¬ T2Space Pattern := by
 instance : T0Space Pattern := by
   rw [t0Space_iff_or_notMem_closure]
   rintro (x|x|x) <;> rintro (y|y|y) <;> simp [mem_closure_pattern]
-
-/-- A map into the comparison quotient is continuous exactly when its two
-strict branches have open inverse images; equality need not be open. -/
-theorem continuous_iff_branches {X : Type*} [TopologicalSpace X] (g : X → Pattern) :
-    Continuous g ↔ IsOpen (g ⁻¹' {.less}) ∧ IsOpen (g ⁻¹' {.greater}) := by
-  classical
-  constructor
-  · intro h
-    exact ⟨(singleton_open (by decide : Pattern.less ≠ .equal)).preimage h,
-      (singleton_open (by decide : Pattern.greater ≠ .equal)).preimage h⟩
-  · rintro ⟨hl,hg⟩
-    refine continuous_def.mpr fun U hU ↦ ?_
-    rcases (isOpen_iff U).mp hU with he|rfl
-    · have hU' : U = ((if Pattern.less ∈ U then {Pattern.less} else ∅) ∪
-            (if Pattern.greater ∈ U then {Pattern.greater} else ∅)) := by
-        ext x; cases x <;> split_ifs <;> simp_all
-      rw [hU',preimage_union]
-      split_ifs <;> apply IsOpen.union <;> first | exact hl | exact hg | exact isOpen_empty
-    · simp
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 

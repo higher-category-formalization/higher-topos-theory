@@ -375,47 +375,7 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem zigzag_largeLift {S : SSet.{u + 1}} {P Q : Over S}
     (h : LeftFibrationCovariantZigzag P Q) :
     LeftFibrationCovariantZigzag ((Over.post LargeLift).obj P) ((Over.post LargeLift).obj Q) := by
-  induction h with
-  | refl => exact Relation.EqvGen.refl _
-  | symm _ _ _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans _ _ _ _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
-  | rel P Q h =>
-    obtain ⟨hp, hq, f, hf⟩ := h
-    refine LeftFibrationCovariantZigzag.of_vertexFibres ((Over.post LargeLift).map f)
-      (leftFibrations_largeLift hp) (leftFibrations_largeLift hq) fun v ↦ ?_
-    let e := uliftStdIso.{u + 1, u + 2} ⦋0⦌
-    let a : (Δ[0] : SSet.{u + 1}) ⟶ S :=
-      fullyFaithfulSSetULift.{u + 1, u + 2}.preimage (e.hom ≫ v)
-    have ha : LargeLift.map a = e.hom ≫ v := Functor.FullyFaithful.map_preimage _ _
-    let : PreservesLimitsOfShape WalkingCospan LargeLift := by
-      unfold LargeLift SSet.uliftFunctor
-      infer_instance
-    have square (R : Over S) :
-        IsPullback (LargeLift.map (pullback.fst R.hom a))
-          (LargeLift.map (pullback.snd R.hom a) ≫ e.hom) (LargeLift.map R.hom) v := by
-      apply ((IsPullback.of_hasPullback R.hom a).map LargeLift).of_iso
-        (Iso.refl _) (Iso.refl _) e (Iso.refl _)
-      · simp
-      · simp
-      · simp
-      · simpa only [Iso.refl_hom, Category.comp_id] using ha
-    let m := ((Over.pullback a).map f).left
-    let n := ((Over.pullback v).map ((Over.post LargeLift).map f)).left
-    have hmap : (square P).isoPullback.hom ≫ n = LargeLift.map m ≫ (square Q).isoPullback.hom := by
-      apply pullback.hom_ext
-      · change (square P).isoPullback.hom ≫ n ≫ pullback.fst (LargeLift.map Q.hom) v =
-          (LargeLift.map m ≫ (square Q).isoPullback.hom) ≫ pullback.fst (LargeLift.map Q.hom) v
-        have hn : n ≫ pullback.fst (LargeLift.map Q.hom) v =
-            pullback.fst (LargeLift.map P.hom) v ≫ LargeLift.map f.left := pullback.lift_fst _ _ _
-        rw [hn, IsPullback.isoPullback_hom_fst_assoc, Category.assoc, IsPullback.isoPullback_hom_fst]
-        rw [← LargeLift.map_comp, ← LargeLift.map_comp]
-        simp [m, Over.pullback_map_left]
-      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-    change simplicialGeometricWeakEquivalences n
-    rw [← simplicialGeometricWeakEquivalences.cancel_left_of_respectsIso (square P).isoPullback.hom,
-      hmap, simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso,
-      simplicialGeometricWeakEquivalences_uliftFunctor_map_iff]
-    exact (covariantHEquivalences_iff_geometric_vertexFibres f hp hq).1 hf a
+  exact LeftFibrationCovariantZigzag.ulift h
 
 /-- The space-valued corepresentable obtained from the actual Ind point
 undercategory in the universe of the Ind-category. -/

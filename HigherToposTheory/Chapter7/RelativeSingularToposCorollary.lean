@@ -1390,6 +1390,26 @@ private theorem homAxioms_precompose_trivialCofibration (hC : HomAxioms.{u, u + 
   exact ((monomorphisms SSet.{u}).rlp).comp_mem _ _ ((hC.gap i p).2 (.inl inferInstance))
     (fun _ _ _ _ ↦ inferInstanceAs (HasLiftingProperty _ π))
 
+/-- The actual enriched Hom from a cofibrant object to a fibrant object is Kan,
+in the original (possibly larger object) universe. -/
+private theorem homAxioms_kanComplex (hC : HomAxioms.{u, u + 1} C)
+    (a b : ForgetEnrichment SSet.{u} C) [IsCofibrant a] [IsFibrant b] :
+    (a ⟶[SSet.{u}] b).KanComplex := by
+  have hfib : Fibration (eHomWhiskerLeft SSet.{u} a (terminal.from b)) := by
+    let i := initial.to a
+    have : IsIso (eHomWhiskerLeft SSet.{u} (⊥_ (ForgetEnrichment SSet.{u} C)) (terminal.from b)) :=
+      isIso_of_isTerminal (hC.initialHom b) (hC.initialHom _) _
+    let π := pullback.snd (eHomWhiskerLeft SSet.{u} (⊥_ _) (terminal.from b))
+      (eHomWhiskerRight SSet.{u} i (⊤_ _))
+    have : IsIso π := inferInstanceAs (IsIso (pullback.snd _ _))
+    have he : homGap.{u, u + 1} C i (terminal.from b) ≫ π =
+        eHomWhiskerLeft SSet.{u} a (terminal.from b) :=
+      pullback.lift_snd _ _ _
+    rw [← he]
+    have := (hC.gap i (terminal.from b)).1
+    infer_instance
+  exact (isFibrant_iff_of_isTerminal _ (hC.homTerminal a)).2 hfib
+
 /-- **Ken Brown's lemma for enriched postcomposition**: a weak equivalence between fibrant objects
 induces a homotopy equivalence on enriched hom Kan complexes out of any cofibrant object. -/
 theorem HomAxioms.hasSimplicialHomotopyInverse_eHomWhiskerLeft (hC : HomAxioms.{u, u + 1} C)
@@ -1423,36 +1443,8 @@ theorem HomAxioms.hasSimplicialHomotopyInverse_eHomWhiskerLeft (hC : HomAxioms.{
       infer_instance
     exact W.of_postcomp _ _ hw1 (hcomp1.symm ▸ W.id_mem _)
   have hwg : W (eHomWhiskerLeft SSet.{u} a g) := hcomp2 ▸ W.comp_mem _ _ hwj hw2
-  have hKx : (a ⟶[SSet.{u}] x).KanComplex := by
-    have hfib : Fibration (eHomWhiskerLeft SSet.{u} a (terminal.from x)) := by
-      let i := initial.to a
-      have : IsIso (eHomWhiskerLeft SSet.{u} (⊥_ (ForgetEnrichment SSet.{u} C)) (terminal.from x)) :=
-        isIso_of_isTerminal (hC.initialHom x) (hC.initialHom _) _
-      let π := pullback.snd (eHomWhiskerLeft SSet.{u} (⊥_ _) (terminal.from x))
-        (eHomWhiskerRight SSet.{u} i (⊤_ _))
-      have : IsIso π := inferInstanceAs (IsIso (pullback.snd _ _))
-      have he : homGap.{u, u + 1} C i (terminal.from x) ≫ π =
-          eHomWhiskerLeft SSet.{u} a (terminal.from x) :=
-        pullback.lift_snd _ _ _
-      rw [← he]
-      have := (hC.gap i (terminal.from x)).1
-      infer_instance
-    exact (isFibrant_iff_of_isTerminal _ (hC.homTerminal a)).2 hfib
-  have hKy : (a ⟶[SSet.{u}] y).KanComplex := by
-    have hfib : Fibration (eHomWhiskerLeft SSet.{u} a (terminal.from y)) := by
-      let i := initial.to a
-      have : IsIso (eHomWhiskerLeft SSet.{u} (⊥_ (ForgetEnrichment SSet.{u} C)) (terminal.from y)) :=
-        isIso_of_isTerminal (hC.initialHom y) (hC.initialHom _) _
-      let π := pullback.snd (eHomWhiskerLeft SSet.{u} (⊥_ _) (terminal.from y))
-        (eHomWhiskerRight SSet.{u} i (⊤_ _))
-      have : IsIso π := inferInstanceAs (IsIso (pullback.snd _ _))
-      have he : homGap.{u, u + 1} C i (terminal.from y) ≫ π =
-          eHomWhiskerLeft SSet.{u} a (terminal.from y) :=
-        pullback.lift_snd _ _ _
-      rw [← he]
-      have := (hC.gap i (terminal.from y)).1
-      infer_instance
-    exact (isFibrant_iff_of_isTerminal _ (hC.homTerminal a)).2 hfib
+  have hKx : (a ⟶[SSet.{u}] x).KanComplex := homAxioms_kanComplex hC a x
+  have hKy : (a ⟶[SSet.{u}] y).KanComplex := homAxioms_kanComplex hC a y
   exact ((simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).trans
     (isIso_toKanHomotopyCategory_map_iff_of_kan _)).1 hwg
 
@@ -1489,36 +1481,8 @@ theorem HomAxioms.hasSimplicialHomotopyInverse_eHomWhiskerRight (hC : HomAxioms.
       infer_instance
     exact W.of_postcomp _ _ hw2 (hcomp2.symm ▸ W.id_mem _)
   have hwf : W (eHomWhiskerRight SSet.{u} f z) := hcomp1 ▸ W.comp_mem _ _ hwq hw1
-  have hKa : (a ⟶[SSet.{u}] z).KanComplex := by
-    have hfib : Fibration (eHomWhiskerRight SSet.{u} (initial.to a) z) := by
-      let p := terminal.from z
-      have : IsIso (eHomWhiskerRight SSet.{u} (initial.to a) (⊤_ _)) :=
-        isIso_of_isTerminal (hC.homTerminal a) (hC.homTerminal _) _
-      let π := pullback.fst (eHomWhiskerLeft SSet.{u} (⊥_ _) p)
-        (eHomWhiskerRight SSet.{u} (initial.to a) (⊤_ _))
-      have : IsIso π := inferInstanceAs (IsIso (pullback.fst _ _))
-      have he : homGap.{u, u + 1} C (initial.to a) p ≫ π =
-          eHomWhiskerRight SSet.{u} (initial.to a) z :=
-        pullback.lift_fst _ _ _
-      rw [← he]
-      have := (hC.gap (initial.to a) p).1
-      infer_instance
-    exact (isFibrant_iff_of_isTerminal _ (hC.initialHom z)).2 hfib
-  have hKb : (b ⟶[SSet.{u}] z).KanComplex := by
-    have hfib : Fibration (eHomWhiskerRight SSet.{u} (initial.to b) z) := by
-      let p := terminal.from z
-      have : IsIso (eHomWhiskerRight SSet.{u} (initial.to b) (⊤_ _)) :=
-        isIso_of_isTerminal (hC.homTerminal b) (hC.homTerminal _) _
-      let π := pullback.fst (eHomWhiskerLeft SSet.{u} (⊥_ _) p)
-        (eHomWhiskerRight SSet.{u} (initial.to b) (⊤_ _))
-      have : IsIso π := inferInstanceAs (IsIso (pullback.fst _ _))
-      have he : homGap.{u, u + 1} C (initial.to b) p ≫ π =
-          eHomWhiskerRight SSet.{u} (initial.to b) z :=
-        pullback.lift_fst _ _ _
-      rw [← he]
-      have := (hC.gap (initial.to b) p).1
-      infer_instance
-    exact (isFibrant_iff_of_isTerminal _ (hC.initialHom z)).2 hfib
+  have hKa : (a ⟶[SSet.{u}] z).KanComplex := homAxioms_kanComplex hC a z
+  have hKb : (b ⟶[SSet.{u}] z).KanComplex := homAxioms_kanComplex hC b z
   exact ((simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).trans
     (isIso_toKanHomotopyCategory_map_iff_of_kan _)).1 hwf
 

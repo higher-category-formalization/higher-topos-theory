@@ -24,6 +24,8 @@ is a retract, up to homotopy, of a CW complex of dimension at most `n`.
   most `n` exactly when every `n`-connective morphism to `x` has a section up to homotopy.
 * `IsHomotopyRetractOfCWComplex`: condition (2), with the CW complexes of Mathlib.
 * `hasHomotopyDimensionLE_slice_spaces_iff`: (1) ⇔ (2) in HTT Example 7.2.1.4.
+* `exists_skeleton_retraction_of_hasHomotopyDimensionLE`: a retraction onto the realization of
+  the actual `(n + 1)`-skeleton, for every natural-number dimension bound.
 * `hasHomotopyDimensionLE_slice_spaces_of_homotopyEquiv`: the bound for `X` with `|X|` homotopy
   equivalent to a CW complex of dimension at most `n`, that is, (3) implies (1).
 * `hasHomotopyDimensionLE_slice_spaces_bot_iff`: the case `n = -1`, which means that `X` is empty.
@@ -244,20 +246,16 @@ private theorem unitKan_naturality {X Y : KanCat.{u}} (f : X ⟶ Y) :
     f ≫ unitKan Y = unitKan X ≫ singularKan.map (toTop.map f.hom) :=
   ObjectProperty.hom_ext _ (sSetTopAdj.unit.naturality f.hom)
 
-/-- If every `n`-connective map to `X` has a section up to homotopy, then so does the inclusion of
-the `n`-skeleton of `X`, after realization. -/
-private theorem isHomotopyRetractOfCWComplex_of_forall_section (X : KanCat.{u}) (n : WithBot ℕ)
+/-- Retraction onto the actual skeleton: a section of the connective skeleton inclusion in
+the homotopy category of spaces yields a continuous right homotopy inverse after realization. -/
+private theorem exists_skeleton_retraction_of_forall_section (X : KanCat.{u}) (n : WithBot ℕ)
+    (d : ℕ) (hd : ∀ k : ℕ, ((k : WithTop ℕ) : WithBot (WithTop ℕ)) ≤
+      n.map (fun k : ℕ ↦ (k : WithTop ℕ)) → k < d)
     (h : ∀ (y : spaces.{u} _⦋0⦌) (p : Edge y (spaces.ofKan X)),
       IsNConnective (n.map (fun k : ℕ ↦ (k : WithTop ℕ))) p →
         ∃ s : HomotopyCategory.mk (spaces.ofKan X) ⟶ HomotopyCategory.mk y, s ≫ homMk p = 𝟙 _) :
-    IsHomotopyRetractOfCWComplex (toTop.obj X.obj) n := by
-  obtain ⟨d, hd, hd'⟩ : ∃ d : ℕ, (∀ k : ℕ, ((k : WithTop ℕ) : WithBot (WithTop ℕ)) ≤
-      n.map (fun k : ℕ ↦ (k : WithTop ℕ)) → k < d) ∧ ∀ k < d, (k : WithBot ℕ) ≤ n := by
-    induction n with
-    | bot => exact ⟨0, fun k hk ↦ absurd hk (by simp), by simp⟩
-    | coe n =>
-      refine ⟨n + 1, fun k hk ↦ ?_, fun k hk ↦ WithBot.coe_le_coe.2 (Nat.le_of_lt_succ hk)⟩
-      exact Nat.lt_succ_of_le (WithTop.coe_le_coe.1 (WithBot.coe_le_coe.1 hk))
+    ∃ s : toTop.obj X.obj ⟶ toTop.obj (X.obj.skeleton d : SSet.{u}),
+      (s ≫ toTop.map (X.obj.skeleton d).ι).hom.Homotopic (ContinuousMap.id _) := by
   let ι := (X.obj.skeleton d).ι
   let j := singularKan.map (toTop.map ι)
   have hj := isNConnective_singularKan_map_skeleton X.obj hd
@@ -277,12 +275,49 @@ private theorem isHomotopyRetractOfCWComplex_of_forall_section (X : KanCat.{u}) 
       rw [Category.assoc, ← Category.assoc s, hs, Category.id_comp, IsIso.inv_hom_id]⟩
   let a : X.obj ⟶ TopCat.toSSet.obj (toTop.obj (X.obj.skeleton d : SSet.{u})) :=
     (unitKan X ≫ t).hom
-  refine ⟨_, realizationCW (X.obj.skeleton d : SSet.{u}),
-    fun e ↦ hd' _ (lt_of_cells_skeleton _ _ e), (sSetTopAdj.homEquiv _ _).symm a, toTop.map ι, ?_⟩
+  refine ⟨(sSetTopAdj.homEquiv _ _).symm a, ?_⟩
   refine (homotopic_iff_singularAdjoint (_ ≫ _) (𝟙 _)).2 ?_
   rw [Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply, Adjunction.homEquiv_id]
   exact LeanFormalizations.Quasicategories.KanHomotopyCategory.homotopy_precomp
     (sSetTopAdj.unit.app X.obj) H
+
+/-- If every `n`-connective map to `X` has a section up to homotopy, then so does the inclusion of
+the `n`-skeleton of `X`, after realization. -/
+private theorem isHomotopyRetractOfCWComplex_of_forall_section (X : KanCat.{u}) (n : WithBot ℕ)
+    (h : ∀ (y : spaces.{u} _⦋0⦌) (p : Edge y (spaces.ofKan X)),
+      IsNConnective (n.map (fun k : ℕ ↦ (k : WithTop ℕ))) p →
+        ∃ s : HomotopyCategory.mk (spaces.ofKan X) ⟶ HomotopyCategory.mk y, s ≫ homMk p = 𝟙 _) :
+    IsHomotopyRetractOfCWComplex (toTop.obj X.obj) n := by
+  obtain ⟨d, hd, hd'⟩ : ∃ d : ℕ, (∀ k : ℕ, ((k : WithTop ℕ) : WithBot (WithTop ℕ)) ≤
+      n.map (fun k : ℕ ↦ (k : WithTop ℕ)) → k < d) ∧ ∀ k < d, (k : WithBot ℕ) ≤ n := by
+    induction n with
+    | bot => exact ⟨0, fun k hk ↦ absurd hk (by simp), by simp⟩
+    | coe n =>
+      refine ⟨n + 1, fun k hk ↦ ?_, fun k hk ↦ WithBot.coe_le_coe.2 (Nat.le_of_lt_succ hk)⟩
+      exact Nat.lt_succ_of_le (WithTop.coe_le_coe.1 (WithBot.coe_le_coe.1 hk))
+  obtain ⟨s, H⟩ := exists_skeleton_retraction_of_forall_section X n d hd h
+  exact ⟨_, realizationCW (X.obj.skeleton d : SSet.{u}),
+    fun e ↦ hd' _ (lt_of_cells_skeleton _ _ e), s, toTop.map (X.obj.skeleton d).ι, H⟩
+
+/-- **Explicit skeleton retraction for all `n : ℕ`.** If `𝒮/X` has homotopy dimension at most `n`,
+then the realization of the inclusion `X.skeleton (n + 1) ↪ X` (whose cells have dimension at most
+`n`) admits a continuous right homotopy inverse `|X| ⟶ |X.skeleton (n + 1)|`. This exports the
+canonical skeleton domination needed by both the `n = 1` graph argument and Wall's `n ≥ 3`
+stabilization argument for HTT Example 7.2.1.4. -/
+theorem exists_skeleton_retraction_of_hasHomotopyDimensionLE (X : KanCat.{u}) (n : ℕ)
+    (h : HasHomotopyDimensionLE
+      (simplicialOvercategory (SSet.const (spaces.ofKan X) : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u}))
+      (overcategoryVertex (Edge.id (spaces.ofKan X))) n) :
+    ∃ s : toTop.obj X.obj ⟶ toTop.obj (X.obj.skeleton (n + 1) : SSet.{u}),
+      (s ≫ toTop.map (X.obj.skeleton (n + 1)).ι).hom.Homotopic (ContinuousMap.id _) := by
+  have : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op :=
+    small_simplexCategoryNerve_op
+  have hsec := (hasHomotopyDimensionLE_slice_iff_forall_section
+    exists_isInfinityColimit_spaces (spaces.ofKan X) n).1 h
+  have hd : ∀ k : ℕ, ((k : WithTop ℕ) : WithBot (WithTop ℕ)) ≤
+      ((n : WithBot ℕ).map (fun k : ℕ ↦ (k : WithTop ℕ))) → k < n + 1 := fun k hk ↦
+    Nat.lt_succ_of_le (WithTop.coe_le_coe.1 (WithBot.coe_le_coe.1 hk))
+  exact exists_skeleton_retraction_of_forall_section X n (n + 1) hd hsec
 
 /-- If `|X|` is a retract of a CW complex of dimension at most `n`, then every `n`-connective map to
 `X` has a section up to homotopy. -/

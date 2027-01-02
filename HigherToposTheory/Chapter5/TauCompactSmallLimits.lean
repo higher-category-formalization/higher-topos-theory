@@ -70,29 +70,7 @@ private theorem cardinalBound_minimalSubcomplex_of_retract {X Y : SSet.{u}}
     (r : Retract (toKanHomotopyCategory.obj X) (toKanHomotopyCategory.obj Y)) :
     ∃ (M : X.Subcomplex), M.toSSet.KanComplex ∧ IsKappaSmall M.toSSet τ ∧
       SSet.categoricalEquivalences M.ι := by
-  let p := terminal.from X
-  let : InnerFibration p := (SSet.quasicategory_iff_innerFibration X).1 inferInstance
-  let M := minimalModel p
-  have hMin : IsMinimalQuasicategory M.toSSet := by
-    change IsMinimalInnerFibration (terminal.from _)
-    rw [show terminal.from M.toSSet = M.ι ≫ p from terminal.hom_ext _ _]
-    exact isMinimalInnerFibration_minimalModel p
-  let : M.toSSet.Quasicategory := (SSet.quasicategory_iff_innerFibration _).2 hMin.1
-  have hInc : SSet.categoricalEquivalences M.ι := minimalModelEquivalence p
-  let : M.toSSet.KanComplex := (kanComplex_iff_of_categoricalEquivalences hInc).2 inferInstance
-  let H := toKanHomotopyCategory.{u}
-  let : IsIso (H.map M.ι) := isIso_toKanHomotopyCategory_map_of_categoricalEquivalences hInc
-  let e := asIso (H.map M.ι)
-  obtain ⟨a, ha⟩ := surjective_map_into_kan_of_geometric_localization H (e.hom ≫ r.i)
-  obtain ⟨b, hb⟩ := surjective_map_into_kan_of_geometric_localization H (r.r ≫ e.inv)
-  have hab : H.map (a ≫ b) = 𝟙 (H.obj M.toSSet) := by
-    rw [Functor.map_comp, ha, hb, Category.assoc, r.retract_assoc, e.hom_inv_id]
-  let : IsIso (H.map (a ≫ b)) := by rw [hab]; infer_instance
-  have hCat : SSet.categoricalEquivalences (a ≫ b) :=
-    (categoricalEquivalences_iff_kanComplex_and_isIso _).2 ⟨inferInstance, inferInstance⟩
-  let : IsIso (a ≫ b) := hMin.isIso_of_categoricalEquivalences hMin hCat
-  let : Mono a := mono_of_mono_fac (rfl : a ≫ b = a ≫ b)
-  exact ⟨M, inferInstance, hY.of_mono a, hInc⟩
+  exact IndCompactMappingSpaces.exists_smallKanSubcomplex_of_retract hY r
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem essentiallyCardinalSmallSpace_of_lifted_retract (X : spaces.{u} _⦋0⦌)

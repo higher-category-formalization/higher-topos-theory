@@ -78,22 +78,11 @@ noncomputable def finiteOrderedSimplexYonedaIso :
   NatIso.ofComponents (fun J ↦
     NatIso.ofComponents (fun n ↦
       Equiv.toIso
-        { toFun := fun f ↦ (orderedSimplexEquiv (J := J) n.unop).symm
-            (f.hom.hom.comp ULift.orderIso.symm.toOrderEmbedding.toOrderHom)
-          invFun := fun s ↦ NonemptyFinLinOrd.ofHom
-            ((orderedSimplexEquiv (J := J) n.unop s).comp ULift.orderIso.toOrderEmbedding.toOrderHom)
-          left_inv := by
-            intro f
-            apply NonemptyFinLinOrd.hom_ext
-            rw [NonemptyFinLinOrd.hom_hom_ofHom, Equiv.apply_symm_apply]
-            ext x
-            rfl
-          right_inv := by
-            intro s
-            apply (orderedSimplexEquiv (J := J) n.unop).injective
-            rw [Equiv.apply_symm_apply]
-            ext x
-            rfl })
+        ((ConcreteCategory.homEquiv (C := NonemptyFinLinOrd.{u})
+          (X := finiteOrdinalFunctor.{u}.obj n.unop) (Y := J)).trans
+          ((OrderIso.arrowCongr
+            (ULift.orderIso : ULift.{u} (Fin (n.unop.len + 1)) ≃o Fin (n.unop.len + 1))
+            (OrderIso.refl J)).toEquiv.trans (orderedSimplexEquiv (J := J) n.unop).symm)))
       (by intros; rfl))
     (by intros; ext n s; rfl)
 

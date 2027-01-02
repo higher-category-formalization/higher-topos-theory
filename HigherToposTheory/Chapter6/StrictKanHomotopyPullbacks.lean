@@ -56,14 +56,7 @@ private theorem relativeNerveZigzag {F G : C ⥤ SSet.{u}} (η : F ⟶ G)
       (Over.homMk (U := Over.mk (relativeNerveProjection F))
         (V := Over.mk (relativeNerveProjection G)) (relativeNerveMap η)
         (relativeNerveMap_projection η))).left = η.app c ≫ (relativeNerveFiberIso G c).inv := by
-    apply pullback.hom_ext
-    · refine (Category.assoc _ _ _).trans ((congrArg _ (pullback.lift_fst _ _ _)).trans ?_)
-      refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ relativeNerveMap η)
-        (isPullback_relativeNerveFiber F c).isoPullback_hom_fst).trans ?_)
-      exact (relativeNerveFiberInclusion_naturality η c).symm.trans ((congrArg (η.app c ≫ ·)
-        (isPullback_relativeNerveFiber G c).isoPullback_hom_fst).symm.trans
-          (Category.assoc _ _ _).symm)
-    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    exact relativeNerveFiberIso_inv_naturality η c _ (pullback.lift_fst _ _ _)
   have h' := (Iso.inv_comp_eq _).1 h
   rw [h']
   have := simplicialGeometricWeakEquivalences_of_homotopyInverse (hη c)

@@ -19,13 +19,8 @@ set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 950000
 
 private theorem isIso_of_postcomposition_bijective {C : Type*} [Category* C] {X Y : C} (f : X ⟶ Y)
-    (h : ∀ U : C, Function.Bijective (fun t : U ⟶ X ↦ t ≫ f)) : IsIso f := by
-  obtain ⟨g, hgf⟩ := (h Y).2 (𝟙 Y)
-  change g ≫ f = 𝟙 Y at hgf
-  have hfg : f ≫ g = 𝟙 X := (h X).1 (by
-    change (f ≫ g) ≫ f = 𝟙 X ≫ f
-    rw [Category.assoc, hgf, Category.comp_id, Category.id_comp])
-  exact ⟨⟨g, hfg, hgf⟩⟩
+    (h : ∀ U : C, Function.Bijective (fun t : U ⟶ X ↦ t ≫ f)) : IsIso f :=
+  isIso_of_yoneda_map_bijective f h
 
 private theorem scalarExtensionHomEquiv_conjugate {C E : Type*} [Category* C] [Category* E]
     {L₀ L₁ : C ⥤ E} {R₀ R₁ : E ⥤ C} (a₀ : L₀ ⊣ R₀) (a₁ : L₁ ⊣ R₁)
@@ -94,12 +89,11 @@ theorem isIso_markedScalarExtend :
   have hρ (G : MarkedSimplicialPresheafDiagram D) : IsIso (ρ.app G) :=
     isIso_of_markedComponents (ρ.app G) (isIso_markedScalarCotensorRestriction_component i W G)
   let : ∀ G, IsIso (ρ.app G) := hρ
-  let : IsIso ρ := NatIso.isIso_of_isIso_app ρ
-  let e := (conjugateIsoEquiv (scalarExtendAdjunction₁ i W) (scalarExtendAdjunction₀ i W)).symm (asIso ρ)
-  have he : e.hom = t := Equiv.symm_apply_apply _ _
-  change IsIso t
-  rw [← he]
-  infer_instance
+  let : IsIso (conjugateEquiv (scalarExtendAdjunction₁ i W)
+      (scalarExtendAdjunction₀ i W) t) := by
+    change IsIso ρ
+    exact NatIso.isIso_of_isIso_app ρ
+  exact conjugateEquiv_of_iso (scalarExtendAdjunction₁ i W) (scalarExtendAdjunction₀ i W) t
 
 end
 

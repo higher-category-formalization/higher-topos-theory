@@ -143,4 +143,17 @@ theorem pathComplex_unitStep_cocycle :
     unitStep_d_neg_one_zero]
   rfl
 
+/-- The actual good truncation retains the mapping-fiber pullback for the
+nonconstant-differential complex and the two different maps zero and identity. -/
+theorem unitStep_truncated_zero_id_pullback :
+    IsPullback
+      (truncLE'Map (fiberToPath (0 : unitStep ⟶ unitStep) (𝟙 unitStep))
+        ComplexShape.embeddingDownNat)
+      (truncLE'Map (fiberEndpoints (0 : unitStep ⟶ unitStep) (𝟙 unitStep))
+        ComplexShape.embeddingDownNat)
+      (truncLE'Map (pathEndpoints unitStep) ComplexShape.embeddingDownNat)
+      (truncLE'Map (prodComplexMap (0 : unitStep ⟶ unitStep) (𝟙 unitStep))
+        ComplexShape.embeddingDownNat) :=
+  isPullback_truncLE' (isPullback_fiberComplex (0 : unitStep ⟶ unitStep) (𝟙 unitStep))
+
 end HigherToposTheory.DoldKanMappingFibers.Examples

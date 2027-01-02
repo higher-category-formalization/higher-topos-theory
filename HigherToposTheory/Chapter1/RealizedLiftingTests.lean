@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter1.SimplicialGeometricComponents
 public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 public import Mathlib.Topology.Homotopy.Contractible
+import HigherToposTheory.Chapter1.HomotopyGroupBasepointPaths
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.PushoutProduct
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
@@ -603,48 +604,10 @@ theorem RealizedDeformationRetract.isWeakHomotopyEquivalence {A B : SSet.{u}} {i
   let f := (toTop.map i).hom
   have hRet : r.retraction.comp f = ContinuousMap.id |A| :=
     ContinuousMap.ext r.retraction_apply
-  have hComp : IsWeakHomotopyEquivalence (r.retraction.comp f) := by
-    rw [hRet]
-    exact isWeakHomotopyEquivalence_id _
-  constructor
-  · refine ⟨?_, ?_⟩
-    · have h := hComp.1.injective
-      rw [zerothHomotopyMap_comp] at h
-      exact h.of_comp
-    · intro a
-      induction a with
-      | mk b =>
-        refine ⟨ZerothHomotopy.mk (r.retraction b), ZerothHomotopy.sound ?_⟩
-        exact {
-          toFun := fun t => r.homotopy (t, b)
-          continuous_toFun := r.homotopy.continuous.comp (continuous_id.prodMk continuous_const)
-          source' := r.homotopy_zero b
-          target' := r.homotopy_one b }
-  · intro x n
-    refine ⟨?_, ?_⟩
-    · have h := (hComp.2 x n).injective
-      rw [homotopyGroupMap_comp, MonoidHom.coe_comp] at h
-      exact h.of_comp
-    · intro a
-      obtain ⟨q⟩ := a
-      let p : GenLoop (Fin (n + 1)) |A| x :=
-        ⟨r.retraction.comp q.val, fun t ht => by
-          change r.retraction (q t) = x
-          rw [GenLoop.boundary q t ht]
-          exact r.retraction_apply x⟩
-      refine ⟨⟦p⟧, ?_⟩
-      rw [homotopyGroupMap_mk]
-      exact Quotient.sound ⟨{
-        toFun := fun t => r.homotopy (t.1, q t.2)
-        continuous_toFun := r.homotopy.continuous.comp
-          (continuous_fst.prodMk (q.val.continuous.comp continuous_snd))
-        map_zero_left := fun t => r.homotopy_zero (q t)
-        map_one_left := fun t => r.homotopy_one (q t)
-        prop' := by
-          intro t z hz
-          change r.homotopy (t, q z) = f (r.retraction (q z))
-          rw [GenLoop.boundary q z hz]
-          exact (r.homotopy_fixed t x).trans (congrArg f (r.retraction_apply x)).symm }⟩
+  apply isWeakHomotopyEquivalence_of_homotopyInverse f r.retraction
+  · rw [hRet]
+    exact ContinuousMap.Homotopy.refl _
+  · exact ⟨r.homotopy, r.homotopy_zero, r.homotopy_one⟩
 
 /-- Ordinary Kan anodyne extensions are geometric weak equivalences. -/
 theorem simplicialGeometricWeakEquivalences_of_anodyneExtensions {A B : SSet.{u}} {i : A ⟶ B}

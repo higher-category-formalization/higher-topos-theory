@@ -123,23 +123,12 @@ theorem realSign_eval_eq_of_no_roots {f : ℝ[X]} {a b : ℝ}
     · exact Or.inl ⟨ha, hb⟩
     · exact Or.inr ⟨ha, hb⟩
     · exact absurd ((realSign_eq_gt0.mpr ha).trans (realSign_eq_gt0.mpr hb).symm) hne
-  have h0_mem : (0 : ℝ) ∈ Icc (min (f.eval (min a b)) (f.eval (max a b)))
-      (max (f.eval (min a b)) (f.eval (max a b))) := by
-    rcases le_total a b with hab | hba
-    · rw [min_eq_left hab, max_eq_right hab]
-      rcases hopp with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · exact ⟨(min_le_left _ _).trans h1.le, h2.le.trans (le_max_right _ _)⟩
-      · exact ⟨(min_le_right _ _).trans h2.le, h1.le.trans (le_max_left _ _)⟩
-    · rw [min_eq_right hba, max_eq_left hba]
-      rcases hopp with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · exact ⟨(min_le_right _ _).trans h1.le, h2.le.trans (le_max_left _ _)⟩
-      · exact ⟨(min_le_left _ _).trans h2.le, h1.le.trans (le_max_right _ _)⟩
-  have hmem : (0 : ℝ) ∈ (fun t ↦ f.eval t) '' Icc (min a b) (max a b) := by
-    rcases le_total (f.eval (min a b)) (f.eval (max a b)) with hle | hle
-    · rw [min_eq_left hle, max_eq_right hle] at h0_mem
-      exact intermediate_value_Icc min_le_max (Polynomial.continuous f).continuousOn h0_mem
-    · rw [min_eq_right hle, max_eq_left hle] at h0_mem
-      exact intermediate_value_Icc' min_le_max (Polynomial.continuous f).continuousOn h0_mem
+  have h0_mem : (0 : ℝ) ∈ Set.uIcc (f.eval a) (f.eval b) := by
+    rcases hopp with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact ⟨inf_le_left.trans h1.le, h2.le.trans le_sup_right⟩
+    · exact ⟨inf_le_right.trans h2.le, h1.le.trans le_sup_left⟩
+  have hmem : (0 : ℝ) ∈ (fun t ↦ f.eval t) '' Icc (min a b) (max a b) :=
+    intermediate_value_uIcc (a := a) (b := b) (Polynomial.continuous f).continuousOn h0_mem
   obtain ⟨t, ht, hft⟩ := hmem
   exact hno t ht hft
 
@@ -203,25 +192,9 @@ theorem sortedList_length (R : Finset ℝ) : (sortedList R).length = R.card := b
 
 /-- Two strictly increasing lists that are permutations of each other are equal. -/
 theorem list_eq_of_perm_pairwise_lt :
-    ∀ {l₁ l₂ : List ℝ}, l₁.Perm l₂ → l₁.Pairwise (· < ·) → l₂.Pairwise (· < ·) → l₁ = l₂
-  | [], [], _, _, _ => rfl
-  | [], _ :: _, hp, _, _ => absurd hp.length_eq (by simp)
-  | _ :: _, [], hp, _, _ => absurd hp.length_eq (by simp)
-  | a :: t₁, b :: t₂, hp, h1, h2 => by
-    have ha_le : a ≤ b := by
-      have hb_mem : b ∈ a :: t₁ := hp.mem_iff.mpr List.mem_cons_self
-      rcases List.mem_cons.mp hb_mem with rfl | hmem
-      · exact le_rfl
-      · exact ((List.pairwise_cons.mp h1).1 b hmem).le
-    have hb_le : b ≤ a := by
-      have ha_mem : a ∈ b :: t₂ := hp.mem_iff.mp List.mem_cons_self
-      rcases List.mem_cons.mp ha_mem with rfl | hmem
-      · exact le_rfl
-      · exact ((List.pairwise_cons.mp h2).1 a hmem).le
-    have hab : a = b := le_antisymm ha_le hb_le
-    subst hab
-    rw [list_eq_of_perm_pairwise_lt hp.cons_inv (List.pairwise_cons.mp h1).2
-      (List.pairwise_cons.mp h2).2]
+    ∀ {l₁ l₂ : List ℝ}, l₁.Perm l₂ → l₁.Pairwise (· < ·) → l₂.Pairwise (· < ·) → l₁ = l₂ := by
+  intro l₁ l₂ hp h₁ h₂
+  exact List.Perm.eq_of_pairwise' (r := (· ≤ ·)) (h₁.imp le_of_lt) (h₂.imp le_of_lt) hp
 
 theorem mem_sortedList_iff (R : Finset ℝ) (x : ℝ) : x ∈ sortedList R ↔ x ∈ R := by
   simp only [sortedList, List.mem_ofFn]

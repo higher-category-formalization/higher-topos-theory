@@ -391,38 +391,16 @@ theorem boolSwapDiscreteEdge_sq :
       HomotopyCategory.homMk (boolSwapDiscreteEdge.{u}) =
     𝟙 (HomotopyCategory.mk (boolDiscreteObj.{u})) := by
   let f : (ULift.{u} Bool : Type u) ⟶ ULift.{u} Bool := TypeCat.ofHom boolSwap.{u}
-  let σ₀ : (nerve (Type u)) _⦋2⦌ := ComposableArrows.mk₂ f f
-  let σ : (truncatedObjects 0 spaces.{u} : SSet.{u + 1}) _⦋2⦌ :=
-    discreteSpacesToTruncated.{u}.app (op ⦋2⦌) σ₀
+  have hf : f ≫ f = 𝟙 _ := by
+    ext ⟨b⟩
+    cases b <;> rfl
+  obtain ⟨c⟩ := (nerve.nonempty_compStruct_iff f f (𝟙 _)).2 hf
   have hcomp : Edge.CompStruct (boolSwapDiscreteEdge.{u}) (boolSwapDiscreteEdge.{u})
       (Edge.id (boolDiscreteObj.{u})) := by
-    refine { simplex := σ, d₂ := ?_, d₀ := ?_, d₁ := ?_ }
-    · change (truncatedObjects 0 spaces.{u} : SSet.{u + 1}).map (SimplexCategory.δ (2 : Fin 3)).op σ =
-        discreteSpacesToTruncated.{u}.app (op ⦋1⦌) (ComposableArrows.mk₁ f)
-      rw [← discreteSpacesToTruncated.{u}.naturality_apply]
-      congr 1
-      refine ComposableArrows.ext₁ rfl rfl ?_
-      ext ⟨b⟩
-      rfl
-    · change (truncatedObjects 0 spaces.{u} : SSet.{u + 1}).map (SimplexCategory.δ (0 : Fin 3)).op σ =
-        discreteSpacesToTruncated.{u}.app (op ⦋1⦌) (ComposableArrows.mk₁ f)
-      rw [← discreteSpacesToTruncated.{u}.naturality_apply]
-      congr 1
-    · let v₀ : (nerve (Type u)) _⦋0⦌ := nerveEquiv.symm (ULift.{u} Bool)
-      change (truncatedObjects 0 spaces.{u} : SSet.{u + 1}).map (SimplexCategory.δ (1 : Fin 3)).op σ =
-        (truncatedObjects 0 spaces.{u} : SSet.{u + 1}).map (SimplexCategory.σ (0 : Fin 1)).op
-          (boolDiscreteObj.{u})
-      rw [← discreteSpacesToTruncated.{u}.naturality_apply,
-        ← discreteSpacesToTruncated_boolVertex.{u}]
-      change discreteSpacesToTruncated.{u}.app (op ⦋1⦌)
-          ((nerve (Type u)).map (SimplexCategory.δ (1 : Fin 3)).op σ₀) =
-        (truncatedObjects 0 spaces.{u} : SSet.{u + 1}).map (SimplexCategory.σ (0 : Fin 1)).op
-          (discreteSpacesToTruncated.{u}.app (op ⦋0⦌) v₀)
-      rw [← discreteSpacesToTruncated.{u}.naturality_apply (SimplexCategory.σ (0 : Fin 1)).op v₀]
-      congr 1
-      refine ComposableArrows.ext₁ rfl rfl ?_
-      ext ⟨b⟩
-      cases b <;> rfl
+    refine (c.map discreteSpacesToTruncated.{u}).ofEq rfl rfl ?_
+    rw [nerve.edgeMk_id]
+    refine (congrArg Edge.edge (Edge.map_id _ _)).trans ?_
+    rw [discreteSpacesToTruncated_boolVertex]
   exact (HomotopyCategory.homMk_comp_homMk hcomp).trans (HomotopyCategory.homMk_id _)
 
 /-- The swap edge represents a self-inverse automorphism of `boolDiscreteObj` in

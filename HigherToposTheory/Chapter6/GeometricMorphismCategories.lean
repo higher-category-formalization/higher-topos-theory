@@ -96,39 +96,22 @@ private theorem categoricalEquivalences_of_trivialKanFibrations {A B : SSet.{w}}
   exact SSet.categoricalEquivalence_of_rlp_monomorphisms hf
 
 private theorem exists_section_of_trivialKan {A B : SSet.{w}} {p : A ⟶ B}
-    (hp : trivialKanFibrations p) : ∃ s : B ⟶ A, s ≫ p = 𝟙 B := by
-  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hp
-  let i : (⊥ : B.Subcomplex).toSSet ⟶ B := (⊥ : B.Subcomplex).ι
-  have := hp i inferInstance
-  have sq : CommSq (Subcomplex.isInitialBot.to A) i p (𝟙 B) :=
-    ⟨Subcomplex.isInitialBot.hom_ext _ _⟩
-  exact ⟨sq.lift, sq.fac_right⟩
+    (hp : trivialKanFibrations p) : ∃ s : B ⟶ A, s ≫ p = 𝟙 B :=
+  exists_section_of_trivialKanFibrations hp
 
 private theorem areHomotopic_of_sections_of_trivialKanFibrations {A B C : SSet.{w}}
     [C.Quasicategory] {p : A ⟶ B} (hp : trivialKanFibrations p) (q : A ⟶ C)
     {s₁ s₂ : B ⟶ A} (hs₁ : s₁ ≫ p = 𝟙 B) (hs₂ : s₂ ≫ p = 𝟙 B) :
     AreHomotopic (s₁ ≫ q) (s₂ ≫ q) := by
-  let J := SSet.coherentIso.{w}
-  have := coherentIso_kanComplex.{w}
-  let i₀ : B ⟶ B ⊗ J := lift (𝟙 B) (SSet.const SSet.coherentIso.x₀)
-  let i₁ : B ⟶ B ⊗ J := lift (𝟙 B) (SSet.const SSet.coherentIso.x₁)
-  let i : B ⨿ B ⟶ B ⊗ J := coprod.desc i₀ i₁
-  have hi : Mono i := mono_coprod_desc_const_endpoints B J coherentIso_x₀_ne_x₁
   rw [trivialKanFibrations_eq_rlp_monomorphisms] at hp
-  have := hp i hi
-  have sq : CommSq (coprod.desc s₁ s₂) i p (fst B J) := ⟨by
-    apply coprod.hom_ext
-    · rw [coprod.inl_desc_assoc, hs₁, coprod.inl_desc_assoc, lift_fst]
-    · rw [coprod.inr_desc_assoc, hs₂, coprod.inr_desc_assoc, lift_fst]⟩
+  obtain ⟨H, h₀, h₁, _⟩ :=
+    SSet.exists_coherentHomotopy_over_of_rlp_monomorphisms hp hs₁ hs₂
+  have := coherentIso_kanComplex.{w}
   refine (areHomotopic_iff_exists_contractibleKanCylinder_hom
     coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ (s₁ ≫ q) (s₂ ≫ q)).2
-      ⟨sq.lift ≫ q, ?_, ?_⟩
-  · have h0 := congrArg (coprod.inl ≫ ·) sq.fac_left
-    simp only [i, coprod.inl_desc_assoc, coprod.inl_desc] at h0
-    rw [← Category.assoc, h0]
-  · have h1 := congrArg (coprod.inr ≫ ·) sq.fac_left
-    simp only [i, coprod.inr_desc_assoc, coprod.inr_desc] at h1
-    rw [← Category.assoc, h1]
+      ⟨H ≫ q, ?_, ?_⟩
+  · rw [← Category.assoc, h₀]
+  · rw [← Category.assoc, h₁]
 
 private theorem sectionSpace_trivialKanFibrations {A B : SSet.{w}} {p : A ⟶ B}
     (hp : trivialKanFibrations p) :

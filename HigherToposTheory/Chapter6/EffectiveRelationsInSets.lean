@@ -2,7 +2,7 @@ module
 
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Mathlib.CategoryTheory.EquivalenceRelation
-import HigherToposTheory.Chapter6.OrdinaryEffectiveEpimorphisms
+import all HigherToposTheory.Chapter6.OrdinaryEffectiveEpimorphisms
 
 /-!
 # Effective relations in sets
@@ -53,30 +53,15 @@ theorem isKernelPair_quotientOfTypeEquivalenceRelation (e : EquivalenceRelation 
   · intro x y h
     exact (quotientOfTypeEquivalenceRelation_eq_iff e _ _).1 h
 
-private theorem relationPushoutCocone_inl_eq_inr (e : EquivalenceRelation p₁ p₂)
-    (c : PushoutCocone p₁ p₂) : c.inl = c.inr :=
-  pushoutCocone_inl_eq_inr_of_section e.reflexivity₁ e.reflexivity₂ c
-
 /-- The original relation has its ordinary quotient as a coequalizer, presented as a pushout. -/
 theorem isPushout_quotientOfTypeEquivalenceRelation (e : EquivalenceRelation p₁ p₂) :
     IsPushout p₁ p₂ (quotientOfTypeEquivalenceRelation e) (quotientOfTypeEquivalenceRelation e) := by
   let q := quotientOfTypeEquivalenceRelation e
-  let w : p₁ ≫ q = p₂ ≫ q := (isKernelPair_quotientOfTypeEquivalenceRelation e).w
-  let desc (c : PushoutCocone p₁ p₂) : Quotient (setoidOfTypeEquivalenceRelation e) ⟶ c.pt :=
-    TypeCat.ofHom <| Quotient.lift c.inl (by
-      rintro _ _ ⟨r, rfl, rfl⟩
-      have h : c.inl (p₁ r) = c.inr (p₂ r) :=
-        congrArg (fun f : R ⟶ c.pt ↦ f r) c.condition
-      rwa [← relationPushoutCocone_inl_eq_inr e c] at h)
-  apply IsPushout.of_isColimit (PushoutCocone.IsColimit.mk w desc ?_ ?_ ?_)
-  · intro c
-    rfl
-  · intro c
-    exact relationPushoutCocone_inl_eq_inr e c
-  · intro c g h _
-    ext z
-    obtain ⟨x, rfl⟩ := Quotient.exists_rep z
-    exact congrArg (fun f : X ⟶ c.pt ↦ f x) h
+  have hq : Function.Surjective q := Quotient.mk_surjective
+  let : IsSplitEpi q := (CategoryTheory.isSplitEpi_iff_surjective q).2 hq
+  have h : IsKernelPair q p₁ p₂ := isKernelPair_quotientOfTypeEquivalenceRelation e
+  exact isPushout_of_isColimit_cofork e.reflexivity₁ e.reflexivity₂ h.w
+    (isColimitCoforkOfEffectiveEpi q _ h.isLimit)
 
 /-- The given equivalence relation in sets is effective, with its ordinary quotient. -/
 noncomputable def effectiveTypeEquivalenceRelation (e : EquivalenceRelation p₁ p₂) :

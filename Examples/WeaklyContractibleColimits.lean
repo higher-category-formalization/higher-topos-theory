@@ -1,7 +1,7 @@
 import HigherToposTheory.Chapter4.WeaklyContractibleColimits
 import HigherToposTheory.Chapter4.Idempotents
-import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter3.SharpMappingCoherentExtensions
+import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter2.InitialFinalObjects
 
 /-!
@@ -13,6 +13,7 @@ Concrete witnesses and genuine negative controls for `HigherToposTheory.Chapter4
    `𝟙 SSet.coherentIso : SSet.coherentIso ⟶ SSet.coherentIso` is a non-constant diagram over the
    weakly contractible simplicial set `SSet.coherentIso` carrying every edge to an equivalence;
    it admits both a colimit diagram and a limit diagram.
+   The edge on `Δ[1]` below also checks distinct endpoints and both cone restrictions.
 2. **Positive witness 2 (constant diagram over `Idem` in the non-Kan ∞-category `nerve (Fin 2)`):**
    the constant diagram `SSet.const (ComposableArrows.mk₀ (0 : Fin 2)) : Idem ⟶ nerve (Fin 2)`
    carries every edge to an equivalence, and its constant right/left cones are colimit/limit
@@ -30,8 +31,8 @@ Concrete witnesses and genuine negative controls for `HigherToposTheory.Chapter4
    diagram because `1` is not initial in `Fin 2`.
 -/
 
-open CategoryTheory Opposite HomotopicalAlgebra
-open scoped Simplicial SSet.modelCategoryQuillen
+open CategoryTheory Opposite
+open scoped Simplicial
 
 namespace WeaklyContractibleColimitsExamples
 
@@ -44,28 +45,8 @@ private def fin2Edge01 : (nerve (Fin 2)) _⦋1⦌ :=
   ComposableArrows.mk₁ (homOfLE (Nat.zero_le 1) : (0 : Fin 2) ⟶ 1)
 
 private lemma isWeaklyContractible_deltaOne :
-    HigherToposTheory.IsWeaklyContractible (Δ[1] : SSet.{0}) := by
-  have hCone := HigherToposTheory.isWeaklyContractible_simplicialRightCone (Δ[0] : SSet.{0})
-  let e : (Δ[1] : SSet.{0}) ≅ HigherToposTheory.simplicialJoin (Δ[0] : SSet.{0}) Δ[0] :=
-    (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).symm
-  have hweq : HigherToposTheory.simplicialGeometricWeakEquivalences e.hom :=
-    HigherToposTheory.simplicialGeometricWeakEquivalences_of_trivialKanFibrations
-      (MorphismProperty.of_isIso _ _)
-  exact (HigherToposTheory.isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
-    hweq).2 hCone
-
-private lemma kanComplex_coherentIso : SSet.coherentIso.{0}.KanComplex :=
-  (isFibrant_iff _).2
-    ((SSet.modelCategoryQuillen.fibration_iff _).2
-      (MorphismProperty.antitone_rlp SSet.modelCategoryQuillen.J_le_monomorphisms _
-        SSet.coherentIso.rlp_terminal_from))
-
-private lemma isWeaklyContractible_coherentIso :
-    HigherToposTheory.IsWeaklyContractible (SSet.coherentIso.{0}) := by
-  have : SSet.coherentIso.{0}.KanComplex := kanComplex_coherentIso
-  exact (HigherToposTheory.isWeaklyContractible_iff_shared _).2
-    ((LeanFormalizations.Quasicategories.isWeaklyContractible_iff_rlp_monomorphisms _).2
-      SSet.coherentIso.rlp_terminal_from)
+    HigherToposTheory.IsWeaklyContractible (Δ[1] : SSet.{0}) :=
+  HigherToposTheory.isWeaklyContractible_stdSimplex _
 
 private lemma isIso_homMk_of_kanComplex {Z : SSet.{0}} [Z.KanComplex] (e : Z _⦋1⦌) :
     IsIso (SSet.HomotopyCategory.homMk (SSet.Edge.mk' e)) := by
@@ -114,9 +95,9 @@ example :
         SSet.coherentIso.{0},
       HigherToposTheory.simplicialJoinInl SSet.coherentIso.{0} Δ[0] ≫ pBar = 𝟙 _ ∧
         HigherToposTheory.IsColimitDiagram pBar := by
-  have : SSet.coherentIso.{0}.KanComplex := kanComplex_coherentIso
+  have : SSet.coherentIso.{0}.KanComplex := HigherToposTheory.coherentIso_kanComplex
   exact HigherToposTheory.exists_isColimitDiagram_of_isWeaklyContractible
-    isWeaklyContractible_coherentIso (𝟙 SSet.coherentIso.{0})
+    HigherToposTheory.coherentIso_isWeaklyContractible (𝟙 SSet.coherentIso.{0})
     (fun e ↦ isIso_homMk_of_kanComplex e)
 
 example :
@@ -124,10 +105,31 @@ example :
         SSet.coherentIso.{0},
       HigherToposTheory.simplicialJoinInr Δ[0] SSet.coherentIso.{0} ≫ pBar = 𝟙 _ ∧
         HigherToposTheory.IsLimitDiagram pBar := by
-  have : SSet.coherentIso.{0}.KanComplex := kanComplex_coherentIso
+  have : SSet.coherentIso.{0}.KanComplex := HigherToposTheory.coherentIso_kanComplex
   exact HigherToposTheory.exists_isLimitDiagram_of_isWeaklyContractible
-    isWeaklyContractible_coherentIso (𝟙 SSet.coherentIso.{0})
+    HigherToposTheory.coherentIso_isWeaklyContractible (𝟙 SSet.coherentIso.{0})
     (fun e ↦ isIso_homMk_of_kanComplex e)
+
+/- The generating isomorphism has distinct endpoints. Both extensions must restrict to this edge. -/
+open HigherToposTheory in
+example :
+    let p : (Δ[1] : SSet.{0}) ⟶ SSet.coherentIso :=
+      SSet.yonedaEquiv.symm SSet.coherentIso.hom.edge
+    SSet.stdSimplex.δ (1 : Fin 2) ≫ p ≠ SSet.stdSimplex.δ (0 : Fin 2) ≫ p ∧
+    (∃ q : simplicialJoin (Δ[1] : SSet.{0}) Δ[0] ⟶ SSet.coherentIso,
+      simplicialJoinInl Δ[1] Δ[0] ≫ q = p ∧ IsColimitDiagram q) ∧
+    ∃ r : simplicialJoin (Δ[0] : SSet.{0}) Δ[1] ⟶ SSet.coherentIso,
+      simplicialJoinInr Δ[0] Δ[1] ≫ r = p ∧ IsLimitDiagram r := by
+  have : SSet.coherentIso.{0}.KanComplex := coherentIso_kanComplex
+  intro p
+  refine ⟨?_, exists_isColimitDiagram_of_isWeaklyContractible isWeaklyContractible_deltaOne p
+    (fun e ↦ isIso_homMk_of_kanComplex (p.app (op ⦋1⦌) e)),
+    exists_isLimitDiagram_of_isWeaklyContractible isWeaklyContractible_deltaOne p
+      (fun e ↦ isIso_homMk_of_kanComplex (p.app (op ⦋1⦌) e))⟩
+  dsimp only [p]
+  rw [SSet.stdSimplex.δ_comp_yonedaEquiv_symm, SSet.stdSimplex.δ_comp_yonedaEquiv_symm,
+    SSet.coherentIso.hom.src_eq, SSet.coherentIso.hom.tgt_eq]
+  exact SSet.yonedaEquiv.symm.injective.ne coherentIso_x₀_ne_x₁
 
 /-! ### Positive witness 2: Constant diagram over `Idem` in non-Kan `nerve (Fin 2)` -/
 

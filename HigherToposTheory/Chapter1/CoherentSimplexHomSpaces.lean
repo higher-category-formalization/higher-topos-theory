@@ -805,30 +805,17 @@ theorem nonDegenerateEdge_of_lt_lt {n : ℕ} {i j k : Fin (n + 1)} (hij : i < j)
     intro heq
     exact ((endpointVertex_comp_eq_iff hij.le hjk.le).mp heq.symm).elim hij.ne hjk.ne
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [SSet.mem_nonDegenerate_iff_notMem_degenerate]
-    intro hdeg
-    rw [SSet.mem_degenerate_iff] at hdeg
-    obtain ⟨m, hm, f, hf, y, hy⟩ := hdeg
-    have hm0 : m = 0 := by omega
-    subst hm0
-    have hcomp : edge = SSet.stdSimplex.map f ≫ SSet.yonedaEquiv.symm y := by
-      apply SSet.yonedaEquiv.injective
-      rw [← hy]
-      exact (SSet.yonedaEquiv_naturality f (SSet.yonedaEquiv.symm y)).trans
-        (congrArg ((vertex.{u} i ⟶[SSet.{u}] vertex.{u} k).map f.op)
-          (Equiv.apply_symm_apply SSet.yonedaEquiv y)) |>.symm
-    have hfaces : SimplexCategory.δ (1 : Fin 2) ≫ f = SimplexCategory.δ (0 : Fin 2) ≫ f := by
-      apply SimplexCategory.Hom.ext
-      ext t
-      exact congrArg Fin.val (Subsingleton.elim (α := Fin 1) _ _)
-    have hsame : stdSimplex.δ (1 : Fin 2) ≫ edge = stdSimplex.δ (0 : Fin 2) ≫ edge := by
-      rw [hcomp, ← Category.assoc, ← Category.assoc,
-        show stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.map f = stdSimplex.map (SimplexCategory.δ 1 ≫ f) from
-          (stdSimplex.map_comp _ _).symm,
-        show stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.map f = stdSimplex.map (SimplexCategory.δ 0 ≫ f) from
-          (stdSimplex.map_comp _ _).symm,
-        hfaces]
-    exact hne hsame
+  · rw [SSet.mem_nonDegenerate_iff_notMem_degenerate, SSet.degenerate_eq_iUnion_range_σ]
+    simp only [Set.mem_iUnion, Set.mem_range]
+    rintro ⟨a, y, hy⟩
+    obtain rfl : a = 0 := Subsingleton.elim (α := Fin 1) _ _
+    have hcomp : edge = stdSimplex.σ (0 : Fin 1) ≫ SSet.yonedaEquiv.symm y := by
+      rw [stdSimplex.σ_comp_yonedaEquiv_symm, hy, Equiv.symm_apply_apply]
+    have h₁ : stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.σ (0 : Fin 1) =
+        𝟙 (Δ[0] : SSet.{u}) := stdSimplex.δ_comp_σ_succ' rfl
+    have h₀ : stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.σ (0 : Fin 1) =
+        𝟙 (Δ[0] : SSet.{u}) := stdSimplex.δ_comp_σ_self' rfl
+    exact hne (by simp only [hcomp, ← Category.assoc, h₁, h₀])
   · simpa only [Equiv.symm_apply_apply] using hsrc
   · simpa only [Equiv.symm_apply_apply] using htgt
   · simpa only [Equiv.symm_apply_apply] using hne

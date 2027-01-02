@@ -543,17 +543,16 @@ private theorem originalUnstraightening_markedAnodyne_rlp {S : SSet.{u}}
     M.projective_fibrations ▸ mem_fibrations _
   exact (coherentMarkedUnstraightening_isCartesianFibrant (𝟙 _) terminalIsTerminal hp).rlp_markedAnodyne
 
-/-- Detection on the original sharp map gives the ordinary counit test on
-fibrant and cofibrant diagrams, and hence on all fibrant diagrams. -/
-private theorem markedOriginalCriterion_of_sharpEnd {S : SSet.{u}}
-    (M : MarkedOriginalSharpModels S) (hEss : M.RightEssentiallySurjective)
+/-- The sharp counit test on bifibrant diagrams makes the counit of the original
+derived adjunction invertible on the whole projective localization. -/
+private theorem markedOriginalDerivedCounit_isIso_of_sharpEnd {S : SSet.{u}}
+    (M : MarkedOriginalSharpModels S)
     (hSharp : letI := M.projective
       ∀ (F G : OriginalDiagram S) [IsCofibrant F] [IsFibrant F] [IsCofibrant G] [IsFibrant G],
         simplicialGeometricWeakEquivalences (coherentMarkedUnstraighteningOriginalSharpEnd F G)) :
-    M.Criterion := by
+    letI := M.slice; letI := M.projective; IsIso M.adjunction.derivedAdjunction.counit := by
   let := M.slice
   let := M.projective
-  let : M.adjunction.rightDerived.EssSurj := hEss
   let q := M.adjunction
   let E := markedAdj (S := S)
   let Q := (weakEquivalences (OriginalDiagram S)).Q
@@ -594,7 +593,22 @@ private theorem markedOriginalCriterion_of_sharpEnd {S : SSet.{u}}
     let e := asIso (Q.map p) ≪≫
       (asIso (Q.map (FibrantObject.HoCat.iResolutionObj F))).symm ≪≫ Q.objObjPreimageIso Y
     exact (NatTrans.isIso_app_iff_of_iso _ e).1 (hIso H)
-  have : IsIso q.derivedAdjunction.counit := NatIso.isIso_of_isIso_app _
+  exact NatIso.isIso_of_isIso_app _
+
+/-- Detection on the original sharp map gives the ordinary counit test on
+fibrant and cofibrant diagrams, and hence on all fibrant diagrams. -/
+private theorem markedOriginalCriterion_of_sharpEnd {S : SSet.{u}}
+    (M : MarkedOriginalSharpModels S) (hEss : M.RightEssentiallySurjective)
+    (hSharp : letI := M.projective
+      ∀ (F G : OriginalDiagram S) [IsCofibrant F] [IsFibrant F] [IsCofibrant G] [IsFibrant G],
+        simplicialGeometricWeakEquivalences (coherentMarkedUnstraighteningOriginalSharpEnd F G)) :
+    M.Criterion := by
+  let := M.slice
+  let := M.projective
+  let : M.adjunction.rightDerived.EssSurj := hEss
+  let q := M.adjunction
+  have : IsIso q.derivedAdjunction.counit :=
+    markedOriginalDerivedCounit_isIso_of_sharpEnd M hSharp
   let ff := q.derivedAdjunction.fullyFaithfulROfIsIsoCounit
   let := ff.full
   let := ff.faithful

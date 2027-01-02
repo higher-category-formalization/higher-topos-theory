@@ -177,18 +177,20 @@ theorem opFunctionSpaceIso_pre {A B : SSet.{u}} (φ : A ⟶ B) (E : SSet.{u}) :
 
 /-! ### Isomorphisms in homotopy categories -/
 
+private theorem iso_inv_hom_vertex {X Y : SSet.{u}} (i : X ≅ Y) (y : Y _⦋0⦌) :
+    i.hom.app (op ⦋0⦌) (i.inv.app (op ⦋0⦌) y) = y :=
+  ConcreteCategory.congr_hom (i.inv_hom_id_app (op ⦋0⦌)) y
+
 private theorem nonempty_iso_mk_map_iff {X Y : SSet.{u}} (i : X ≅ Y) (a b : X _⦋0⦌) :
     Nonempty (HomotopyCategory.mk (i.hom.app (op ⦋0⦌) a) ≅
         HomotopyCategory.mk (i.hom.app (op ⦋0⦌) b)) ↔
       Nonempty (HomotopyCategory.mk a ≅ HomotopyCategory.mk b) := by
   constructor
   · rintro ⟨e⟩
-    have ha : i.inv.app (op ⦋0⦌) (i.hom.app (op ⦋0⦌) a) = a := by
-      change (i.hom ≫ i.inv).app (op ⦋0⦌) a = a
-      rw [i.hom_inv_id]; rfl
-    have hb : i.inv.app (op ⦋0⦌) (i.hom.app (op ⦋0⦌) b) = b := by
-      change (i.hom ≫ i.inv).app (op ⦋0⦌) b = b
-      rw [i.hom_inv_id]; rfl
+    have ha : i.inv.app (op ⦋0⦌) (i.hom.app (op ⦋0⦌) a) = a :=
+      ConcreteCategory.congr_hom (i.hom_inv_id_app (op ⦋0⦌)) a
+    have hb : i.inv.app (op ⦋0⦌) (i.hom.app (op ⦋0⦌) b) = b :=
+      ConcreteCategory.congr_hom (i.hom_inv_id_app (op ⦋0⦌)) b
     exact ⟨eqToIso (congrArg HomotopyCategory.mk ha.symm) ≪≫
       (mapHomotopyCategory i.inv).mapIso e ≪≫ eqToIso (congrArg HomotopyCategory.mk hb)⟩
   · rintro ⟨e⟩
@@ -331,9 +333,8 @@ theorem restriction_op_transport {A B E : SSet.{u}} [E.Quasicategory] (φ : A �
       let v : Fun₂.op _⦋0⦌ := ΨB.inv.app (op ⦋0⦌) y.val
       let g := (functionSpaceVertexEquiv B.op E).symm (opObjEquiv v)
       have hg : functionSpaceVertexEquiv B.op E g = opObjEquiv v := Equiv.apply_symm_apply _ _
-      have hΨv : ΨB.hom.app (op ⦋0⦌) v = y.val := by
-        change (ΨB.inv ≫ ΨB.hom).app (op ⦋0⦌) y.val = y.val
-        rw [ΨB.inv_hom_id]; rfl
+      have hΨv : ΨB.hom.app (op ⦋0⦌) v = y.val :=
+        iso_inv_hom_vertex ΨB y.val
       have hgy : functionSpaceVertexEquiv B E.op
           ((opOpIso B).inv ≫ SSet.opFunctor.map g) = y.val := by
         rw [← opFunctionSpaceIso_vertex, hg]
@@ -639,21 +640,10 @@ theorem preservesFiniteColimits_lift_iff {B : SSet.{u}} [B.Quasicategory]
       isColimitDiagram_comp_of_liftCone f (Iso.refl _) (fun q hq ↦ h (.inl ⟨q, hq⟩)) pBar hpBar
     have hvertex : SSet.yonedaEquiv
         (simplicialJoinInr E (Δ[0] : SSet.{max u w}) ≫ pBar) = x := by
-      have h1 := simplicialUndercategoryProjection_homEquiv p
-        ((simplicialUndercategoryHomEquiv p Δ[0]).symm (simplicialUndercategoryVertexEquiv p c))
-      rw [Equiv.apply_symm_apply] at h1
-      have h2 : SSet.yonedaEquiv.symm c =
-          (simplicialUndercategoryHomEquiv p Δ[0]).symm (simplicialUndercategoryVertexEquiv p c) := by
-        apply SSet.yonedaEquiv.injective
-        rw [Equiv.apply_symm_apply]
-        exact (Equiv.symm_apply_apply (simplicialUndercategoryVertexEquiv p) c).symm.trans
-          (simplicialUndercategoryVertexEquiv_symm_apply p _)
-      have h3 : SSet.yonedaEquiv.symm ((simplicialUndercategoryProjection p).app (op ⦋0⦌) c) =
-          simplicialJoinInr E (Δ[0] : SSet.{max u w}) ≫ pBar := by
-        rw [← h1, ← h2]
-        apply SSet.yonedaEquiv.injective
-        rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-      exact ((Equiv.symm_apply_eq SSet.yonedaEquiv).1 h3).symm.trans hproj
+      change SSet.yonedaEquiv (simplicialJoinInr E (Δ[0] : SSet.{max u w}) ≫
+        (simplicialUndercategoryVertexEquiv p c).val) = x
+      rw [simplicialUndercategoryVertexEquiv_apply_val, ← simplicialUndercategoryProjection_homEquiv,
+        SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, hproj]
     have hinit' := (isColimitDiagram_iff_isInitial_of_isInitial hE (pBar ≫ f)).1 hpost
     have hEq : SSet.yonedaEquiv (simplicialJoinInr E (Δ[0] : SSet.{max u w}) ≫ (pBar ≫ f)) =
         f.app (op ⦋0⦌) x := by
@@ -789,21 +779,14 @@ theorem restriction_iso_transport {A B A' B' E : SSet.{u}} [E.Quasicategory]
     intro x
     change (θ ≫ res').app (op ⦋0⦌) x = (res ≫ ΦA.hom).app (op ⦋0⦌) x
     rw [hsq]
-  have hΦ : ∀ y : FA _⦋0⦌, ΦA.inv.app (op ⦋0⦌) (ΦA.hom.app (op ⦋0⦌) y) = y := by
-    intro y
-    change (ΦA.hom ≫ ΦA.inv).app (op ⦋0⦌) y = y
-    rw [ΦA.hom_inv_id]; rfl
-  have hΦ' : ∀ y : FA' _⦋0⦌, ΦA.hom.app (op ⦋0⦌) (ΦA.inv.app (op ⦋0⦌) y) = y := by
-    intro y
-    change (ΦA.inv ≫ ΦA.hom).app (op ⦋0⦌) y = y
-    rw [ΦA.inv_hom_id]; rfl
+  have hΦ' : ∀ y : FA' _⦋0⦌, ΦA.hom.app (op ⦋0⦌) (ΦA.inv.app (op ⦋0⦌) y) = y :=
+    iso_inv_hom_vertex ΦA
   constructor
   · rintro ⟨x, ⟨e⟩⟩
     induction x using HomotopyCategory.rec with
     | mk x =>
-      have hx : θ.app (op ⦋0⦌) (θ'.app (op ⦋0⦌) x) = x := by
-        change (Θ.inv ≫ Θ.hom).app (op ⦋0⦌) x = x
-        rw [Θ.inv_hom_id]; rfl
+      have hx : θ.app (op ⦋0⦌) (θ'.app (op ⦋0⦌) x) = x :=
+        iso_inv_hom_vertex Θ x
       refine ⟨HomotopyCategory.mk (θ'.app (op ⦋0⦌) x), (nonempty_iso_mk_map_iff ΦA _ _).1 ?_⟩
       show Nonempty (HomotopyCategory.mk (ΦA.hom.app (op ⦋0⦌) (res.app (op ⦋0⦌)
           (θ'.app (op ⦋0⦌) x))) ≅

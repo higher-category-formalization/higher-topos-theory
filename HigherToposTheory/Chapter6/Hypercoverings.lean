@@ -9,6 +9,7 @@ public import HigherToposTheory.Chapter6.SimplicialCoskeleton
 
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
+import HigherToposTheory.Chapter4.FiniteProductDiagrams
 import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import HigherToposTheory.Chapter4.PointwiseKanExtensionTransitivity
 import HigherToposTheory.Chapter5.AdjointEquivalenceCriterion
@@ -942,73 +943,7 @@ private theorem isLimitDiagram_of_isEmpty {K X : SSet.{u}}
       (fun Y ↦ { app := fun d ↦ ↾fun x ↦ (hK d).elim x
                  naturality := fun _ _ _ ↦ by ext x; exact (hK _).elim x })
       (fun _ _ ↦ by ext d x; exact (hK d).elim x)
-  have hInitKop : Limits.IsInitial K.op := by
-    let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
-    exact hInitK.isInitialObj SSet.opFunctor
-  rw [isLimitDiagram_iff_isColimitDiagram_opposite q]
-  rw [isColimitDiagram_iff_isInitial_of_isInitial hInitKop (oppositeLimitConeDiagram q),
-    isInitial_iff_isFinal_op]
-  have hApex : SSet.yonedaEquiv
-      (simplicialJoinInr K.op (Δ[0] : SSet.{u}) ≫ oppositeLimitConeDiagram q) =
-      SSet.opObjEquiv.symm (limitConeApex q) := by
-    rw [oppositeLimitConeDiagram, ← Category.assoc]
-    have h1 : simplicialJoinInr K.op (Δ[0] : SSet.{u}) ≫ (simplicialLeftConeOpIso K).inv =
-        (stdSimplex.opIso.{u} ⦋0⦌).inv ≫ SSet.opFunctor.map (simplicialJoinInl (Δ[0] : SSet.{u}) K) := by
-      rw [Iso.comp_inv_eq]
-      dsimp only [simplicialLeftConeOpIso]
-      rw [Iso.trans_hom, Functor.mapIso_hom]
-      have h2 : SSet.opFunctor.map (simplicialJoinInl (Δ[0] : SSet.{u}) K) ≫
-          (LeanFormalizations.Quasicategories.simplicialJoinOpIso (Δ[0] : SSet.{u}) K).hom =
-          simplicialJoinInr K.op (Δ[0] : SSet.{u}).op :=
-        LeanFormalizations.Quasicategories.simplicialJoinOpIso_inl (Δ[0] : SSet.{u}) K
-      change simplicialJoinInr K.op (Δ[0] : SSet.{u}) =
-        (((stdSimplex.opIso.{u} ⦋0⦌).inv ≫ SSet.opFunctor.map (simplicialJoinInl (Δ[0] : SSet.{u}) K)) ≫
-          (LeanFormalizations.Quasicategories.simplicialJoinOpIso (Δ[0] : SSet.{u}) K).hom) ≫
-        simplicialJoinBifunctor.map ((Iso.refl K.op).prod (stdSimplex.opIso.{u} ⦋0⦌)).hom
-      have h3 : simplicialJoinInr K.op (Δ[0] : SSet.{u}).op ≫
-          simplicialJoinBifunctor.map ((Iso.refl K.op).prod (stdSimplex.opIso.{u} ⦋0⦌)).hom =
-          (stdSimplex.opIso.{u} ⦋0⦌).hom ≫ simplicialJoinInr K.op (Δ[0] : SSet.{u}) :=
-        simplicialJoinInr_naturality (𝟙 K.op) (stdSimplex.opIso.{u} ⦋0⦌).hom
-      rw [Category.assoc (stdSimplex.opIso.{u} ⦋0⦌).inv, h2,
-        Category.assoc (stdSimplex.opIso.{u} ⦋0⦌).inv, h3, Iso.inv_hom_id_assoc]
-    rw [h1, Category.assoc, ← SSet.opFunctor.map_comp]
-    exact LeanFormalizations.Quasicategories.yonedaEquiv_map_op (simplicialJoinInl _ K ≫ q)
-  rw [hApex]
-  change IsFinal X.op.op (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm (limitConeApex q))) ↔ _
-  let hInv := (SSet.opFunctorCompOpFunctorIso.{u}.app X)
-  have hEq : hInv.hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm (limitConeApex q))) =
-      limitConeApex q := by
-    let s : (Δ[0] : SSet.{u}) ⟶ X := SSet.yonedaEquiv.symm (limitConeApex q)
-    let pt0 : (Δ[0] : SSet.{u}) _⦋0⦌ := stdSimplex.objEquiv.symm (𝟙 ⦋0⦌)
-    have hNat := ConcreteCategory.congr_hom
-      (NatTrans.congr_app (SSet.opFunctorCompOpFunctorIso.{u}.hom.naturality s) (op ⦋0⦌))
-      (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm pt0))
-    have h0 : (SSet.opFunctorCompOpFunctorIso.{u}.hom.app (Δ[0] : SSet.{u})).app (op ⦋0⦌)
-        (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm pt0)) = pt0 :=
-      stdSimplex.obj₀Equiv.injective (Fin.ext (by omega))
-    have hs : s.app (op ⦋0⦌) pt0 = limitConeApex q := by
-      have := Equiv.apply_symm_apply (SSet.yonedaEquiv (X := X) (n := ⦋0⦌)) (limitConeApex q)
-      exact this
-    have hop : (SSet.opFunctor.map (SSet.opFunctor.map s)).app (op ⦋0⦌)
-        (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm pt0)) =
-        SSet.opObjEquiv.symm (SSet.opObjEquiv.symm (limitConeApex q)) := by
-      apply SSet.opObjEquiv.injective; apply SSet.opObjEquiv.injective
-      rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-      exact hs
-    simp only [NatTrans.comp_app, Functor.comp_map, Functor.id_map, types_comp_apply] at hNat
-    change (SSet.opFunctorCompOpFunctorIso.{u}.hom.app X).app (op ⦋0⦌)
-        (SSet.opObjEquiv.symm (SSet.opObjEquiv.symm (limitConeApex q))) = limitConeApex q
-    exact (congrArg ((SSet.opFunctorCompOpFunctorIso.{u}.hom.app X).app (op ⦋0⦌)) hop.symm).trans
-      (hNat.trans ((congrArg (s.app (op ⦋0⦌)) h0).trans hs))
-  have hEq' : hInv.inv.app (op ⦋0⦌) (limitConeApex q) =
-      SSet.opObjEquiv.symm (SSet.opObjEquiv.symm (limitConeApex q)) :=
-    (congrArg (hInv.inv.app (op ⦋0⦌)) hEq.symm).trans
-      (ConcreteCategory.congr_hom (NatTrans.congr_app hInv.hom_inv_id (op ⦋0⦌)) _)
-  constructor
-  · intro h
-    exact hEq ▸ IsFinal.map_iso h hInv
-  · intro h
-    exact hEq' ▸ IsFinal.map_iso h hInv.symm
+  exact isLimitDiagram_iff_isFinal_of_isInitial hInitK q
 
 private theorem const_app_zero {A X : SSet.{u}} (t : X _⦋0⦌) (x : A _⦋0⦌) :
     (SSet.const t : A ⟶ X).app (op ⦋0⦌) x = t := by

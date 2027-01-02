@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.UndercategoryFiberHomotopy
 public import Mathlib.CategoryTheory.Comma.Over.Pullback
+import HigherToposTheory.Chapter2.DiagramSliceAdjunction
 
 /-!
 # Strict undercategory fibers over colimits of diagram shapes
@@ -106,79 +107,32 @@ def isLimit_simplicialUndercategoryStrictFiberFunctor_of_isColimit
     {J : Type u} [Category.{u} J] {C : SSet.{u}}
     (x : (Δ[0] : SSet.{u}) ⟶ C) {F : J ⥤ Over C} {c : Cocone F} (hc : IsColimit c) :
     IsLimit ((simplicialUndercategoryStrictFiberFunctor x).mapCone c.op) := by
-  apply IsLimit.ofExistsUnique
-  intro z
-  let W := z.pt
-  let E := F ⋙ Over.forget C
-  let R := simplicialJoinUnderRight W
-  let w := stdSimplex.isTerminalObj₀.from W ≫ x
-  let : PreservesColimitsOfShape J R := simplicialJoinUnderRight_preservesColimitsOfShape J W
-  let hE := isColimitOfPreserves (Over.forget C) hc
-  let hR := isColimitOfPreserves R hE
-  let probes (j : J) : W ⟶ simplicialUndercategoryFiber (F.obj j).hom x := z.π.app (op j)
-  let maps (j : J) := simplicialUndercategoryFiberHomEquiv (F.obj j).hom x W (probes j)
-  let D : Cocone (E ⋙ R) := {
-    pt := Under.mk w
-    ι := {
-      app := fun j => Under.homMk (maps j).val (maps j).property.2
-      naturality := by
-        intro i j f
-        apply Under.UnderMorphism.ext
-        change simplicialJoinBifunctor.map ((F.map f).left ×ₘ 𝟙 W) ≫ (maps j).val =
-          (maps i).val ≫ 𝟙 C
-        rw [Category.comp_id]
-        have hz : probes j ≫
-          simplicialUndercategoryFiberRestrictTo (F.obj j).hom (F.map f).left (Over.w (F.map f)) x =
-            probes i := z.w f.op
-        exact (simplicialUndercategoryFiberHomEquiv_restrict (F.obj j).hom (F.map f).left
-          (Over.w (F.map f)) x (probes j)).symm.trans
-            (congrArg (fun g => (simplicialUndercategoryFiberHomEquiv (F.obj i).hom x W g).val) hz) } }
-  let cj (j : J) : F.obj j ⟶ c.pt := c.ι.app j
-  let l : R.obj c.pt.left ⟶ Under.mk w := hR.desc D
-  let m : simplicialJoin c.pt.left W ⟶ C := l.right
-  have hl (j : J) : simplicialJoinBifunctor.map ((cj j).left ×ₘ 𝟙 W) ≫ l.right = (maps j).val :=
-    congrArg Under.Hom.right (hR.fac D j)
-  have hleft : simplicialJoinInl c.pt.left W ≫ l.right = c.pt.hom := by
-    apply hE.hom_ext
-    intro j
-    change (cj j).left ≫ (simplicialJoinInl c.pt.left W ≫ m) = (cj j).left ≫ c.pt.hom
-    have hnat : simplicialJoinInl (F.obj j).left W ≫
-        simplicialJoinBifunctor.map ((cj j).left ×ₘ 𝟙 W) = (cj j).left ≫ simplicialJoinInl c.pt.left W :=
-      simplicialJoinInl_naturality (cj j).left (𝟙 W)
-    have hm : simplicialJoinBifunctor.map ((cj j).left ×ₘ 𝟙 W) ≫ m = (maps j).val := hl j
-    rw [← Category.assoc, ← hnat, Category.assoc, hm]
-    exact (maps j).property.1.trans (Over.w (cj j)).symm
-  let v := (simplicialUndercategoryFiberHomEquiv c.pt.hom x W).symm ⟨l.right, hleft, Under.w l⟩
-  have hv : (simplicialUndercategoryFiberHomEquiv c.pt.hom x W v).val = l.right :=
-    congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-  have fac (j : J) :
-      v ≫ simplicialUndercategoryFiberRestrictTo c.pt.hom (cj j).left (Over.w (cj j)) x = probes j := by
-    apply (simplicialUndercategoryFiberHomEquiv (F.obj j).hom x W).injective
-    apply Subtype.ext
-    exact (simplicialUndercategoryFiberHomEquiv_restrict c.pt.hom (cj j).left (Over.w (cj j)) x v).trans
-      ((congrArg (simplicialJoinBifunctor.map ((cj j).left ×ₘ 𝟙 W) ≫ ·) hv).trans (hl j))
-  refine ⟨v, fun j => fac j.unop, ?_⟩
-  intro v' hv'
-  let v₀ : W ⟶ simplicialUndercategoryFiber c.pt.hom x := v'
-  show v₀ = v
-  apply (simplicialUndercategoryFiberHomEquiv c.pt.hom x W).injective
-  apply Subtype.ext
-  rw [hv]
-  let a := simplicialUndercategoryFiberHomEquiv c.pt.hom x W v₀
-  let b : R.obj c.pt.left ⟶ Under.mk w := Under.homMk a.val a.property.2
-  have ef : b = l := by
-    apply hR.hom_ext
-    intro j
-    apply Under.UnderMorphism.ext
-    change simplicialJoinBifunctor.map ((cj j).left ×ₘ 𝟙 W) ≫ a.val =
-      simplicialJoinBifunctor.map ((cj j).left ×ₘ 𝟙 W) ≫ l.right
-    have hz :
-        v₀ ≫ simplicialUndercategoryFiberRestrictTo c.pt.hom (cj j).left (Over.w (cj j)) x =
-          probes j := hv' (op j)
-    exact ((simplicialUndercategoryFiberHomEquiv_restrict c.pt.hom (cj j).left (Over.w (cj j)) x v₀).symm.trans
-      (congrArg (fun g => (simplicialUndercategoryFiberHomEquiv (F.obj j).hom x W g).val) hz)).trans
-        (hl j).symm
-  exact congrArg Under.Hom.right ef
+  let e : Over (Δ[0] : SSet.{u}) ≌ SSet.{u} :=
+    Over.equivalenceOfIsTerminal SSet.stdSimplex.isTerminalObj₀
+  let G := undercategoryByShape C ⋙ Over.pullback x ⋙ Over.forget (Δ[0] : SSet.{u})
+  let : PreservesLimits (Over.forget (Δ[0] : SSet.{u})) :=
+    inferInstanceAs (PreservesLimits e.functor)
+  -- Restrict the actual undercategory, then pull back along the specified vertex.
+  have hG : G = simplicialUndercategoryStrictFiberFunctor x := by
+    refine CategoryTheory.Functor.ext (fun _ ↦ rfl) ?_
+    intro a b f
+    let H := simplicialUndercategoryStrictFiberFunctor x
+    change G.map f = 𝟙 (H.obj a) ≫ H.map f ≫ 𝟙 (H.obj b)
+    rw [Category.id_comp, Category.comp_id]
+    change ((Over.pullback x).map ((undercategoryByShape C).map f)).left =
+      simplicialUndercategoryFiberRestrictTo a.unop.hom f.unop.left (Over.w f.unop) x
+    have h : f.unop.left ≫ a.unop.hom ≫ 𝟙 C = b.unop.hom := by
+      rw [Category.comp_id, Over.w]
+    apply pullback.hom_ext
+    · simp only [Over.pullback_map_left, pullback.lift_fst, undercategoryByShape_map]
+      exact (simplicialUndercategoryFiberChange_fst a.unop.hom f.unop.left (𝟙 C) h x
+        (Category.comp_id x)).symm
+    · simp only [Over.pullback_map_left, pullback.lift_snd]
+      exact (simplicialUndercategoryFiberChange_snd a.unop.hom f.unop.left (𝟙 C) h x
+        (Category.comp_id x)).symm
+  -- Both underlying functors are right adjoints; the final forgetful functor is an equivalence.
+  have hlim : IsLimit (G.mapCone c.op) := isLimitOfPreserves G hc.op
+  exact hG ▸ hlim
 
 /-- Changing the ambient simplicial set acts naturally on the strict-fiber functor. -/
 @[expose] def simplicialUndercategoryStrictFiberFunctorPostcomp {C D : SSet.{u}}

@@ -562,78 +562,31 @@ theorem exists_preserved_smallProduct_LTop (A : Type (u + 2)) [Small.{u} A]
   have hTransport {S : SSet.{u + 2}} (r : simplicialLeftCone (nerve (Discrete J)) ⟶ S)
       (hr : IsLimitDiagram r) :
       IsLimitDiagram (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 2}) ×ₘ eNerve.hom) ≫ r) := by
-    let rA := simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 2}) ×ₘ eNerve.hom) ≫ r
-    let bA : nerve (Discrete A) ⟶ S := simplicialLeftConeDiagram.app (nerve (Discrete A)) ≫ rA
     let bJ : nerve (Discrete J) ⟶ S := simplicialLeftConeDiagram.app (nerve (Discrete J)) ≫ r
-    have hb : bA = eNerve.hom ≫ bJ := by
-      dsimp only [bA, bJ, rA]; rw [← Category.assoc]
-      change (simplicialJoinInr Δ[0] (nerve (Discrete A)) ≫
-          simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ eNerve.hom)) ≫ r = _
-      rw [simplicialJoinInr_naturality, Category.assoc]; rfl
-    let hHom : simplicialOvercategory bA ⟶ simplicialOvercategory bJ :=
-      (simplicialOvercategoryHomEquiv bJ _).symm
-        ⟨simplicialJoinBifunctor.map (𝟙 _ ×ₘ eNerve.inv) ≫
-          (simplicialOvercategoryHomEquiv bA _ (𝟙 _)).val, by
-          rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc,
-            (simplicialOvercategoryHomEquiv bA _ (𝟙 _)).property, hb,
-            ← Category.assoc, eNerve.inv_hom_id, Category.id_comp]⟩
-    let hInv : simplicialOvercategory bJ ⟶ simplicialOvercategory bA :=
-      (simplicialOvercategoryHomEquiv bA _).symm
-        ⟨simplicialJoinBifunctor.map (𝟙 _ ×ₘ eNerve.hom) ≫
-          (simplicialOvercategoryHomEquiv bJ _ (𝟙 _)).val, by
-          rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc,
-            (simplicialOvercategoryHomEquiv bJ _ (𝟙 _)).property, hb]⟩
-    let hIso : simplicialOvercategory bA ≅ simplicialOvercategory bJ :=
-      { hom := hHom, inv := hInv
-        hom_inv_id := by
-          apply (simplicialOvercategoryHomEquiv bA _).injective; apply Subtype.ext
-          rw [simplicialOvercategoryHomEquiv_naturality]; dsimp only [hInv]
-          rw [Equiv.apply_symm_apply, ← Category.assoc, ← Functor.map_comp]
-          have hSwap : (hHom ×ₘ 𝟙 (nerve (Discrete A))) ≫ (𝟙 _ ×ₘ eNerve.hom) =
-              (𝟙 _ ×ₘ eNerve.hom) ≫ (hHom ×ₘ 𝟙 (nerve (Discrete J))) := by ext <;> simp
-          rw [hSwap, Functor.map_comp, Category.assoc, ← simplicialOvercategoryHomEquiv_naturality]
-          dsimp only [hHom]
-          rw [Category.comp_id, Equiv.apply_symm_apply, ← Category.assoc, ← Functor.map_comp]
-          have hCancel : (𝟙 (simplicialOvercategory bA) ×ₘ eNerve.hom) ≫
-              (𝟙 _ ×ₘ eNerve.inv) = 𝟙 _ := by ext <;> simp
-          rw [hCancel, simplicialJoinBifunctor.map_id, Category.id_comp]
-        inv_hom_id := by
-          apply (simplicialOvercategoryHomEquiv bJ _).injective; apply Subtype.ext
-          rw [simplicialOvercategoryHomEquiv_naturality]; dsimp only [hHom]
-          rw [Equiv.apply_symm_apply, ← Category.assoc, ← Functor.map_comp]
-          have hSwap : (hInv ×ₘ 𝟙 (nerve (Discrete J))) ≫ (𝟙 _ ×ₘ eNerve.inv) =
-              (𝟙 _ ×ₘ eNerve.inv) ≫ (hInv ×ₘ 𝟙 (nerve (Discrete A))) := by ext <;> simp
-          rw [hSwap, Functor.map_comp, Category.assoc, ← simplicialOvercategoryHomEquiv_naturality]
-          dsimp only [hInv]
-          rw [Category.comp_id, Equiv.apply_symm_apply, ← Category.assoc, ← Functor.map_comp]
-          have hCancel : (𝟙 (simplicialOvercategory bJ) ×ₘ eNerve.inv) ≫
-              (𝟙 _ ×ₘ eNerve.hom) = 𝟙 _ := by ext <;> simp
-          rw [hCancel, simplicialJoinBifunctor.map_id, Category.id_comp] }
-    let xJ : (simplicialOvercategory bJ) _⦋0⦌ := (simplicialOvercategoryVertexEquiv bJ).symm ⟨r, rfl⟩
-    let xA : (simplicialOvercategory bA) _⦋0⦌ := (simplicialOvercategoryVertexEquiv bA).symm ⟨rA, rfl⟩
-    have hMap : hIso.inv.app (op ⦋0⦌) xJ = xA := by
-      apply (simplicialOvercategoryVertexEquiv bA).injective; apply Subtype.ext
-      rw [simplicialOvercategoryVertexEquiv_apply_val, simplicialOvercategoryVertexEquiv_apply_val]
-      have hY : SSet.yonedaEquiv.symm (hIso.inv.app (op ⦋0⦌) xJ) = SSet.yonedaEquiv.symm xJ ≫ hIso.inv := by
-        apply SSet.yonedaEquiv.injective; rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-      rw [hY, simplicialOvercategoryHomEquiv_naturality]; dsimp only [hIso, hInv]
-      rw [Equiv.apply_symm_apply, ← Category.assoc, ← Functor.map_comp]
-      have hSwap : (SSet.yonedaEquiv.symm xJ ×ₘ 𝟙 (nerve (Discrete A))) ≫ (𝟙 _ ×ₘ eNerve.hom) =
-          (𝟙 (Δ[0] : SSet.{u + 2}) ×ₘ eNerve.hom) ≫ (SSet.yonedaEquiv.symm xJ ×ₘ 𝟙 (nerve (Discrete J))) := by
-        ext <;> simp
-      rw [hSwap, Functor.map_comp, Category.assoc, ← simplicialOvercategoryHomEquiv_naturality,
-        Category.comp_id]
-      have hxJ : (simplicialOvercategoryHomEquiv bJ Δ[0] (SSet.yonedaEquiv.symm xJ)).val = r := by
-        rw [← simplicialOvercategoryVertexEquiv_apply_val]; exact congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-      have hxA : (simplicialOvercategoryHomEquiv bA Δ[0] (SSet.yonedaEquiv.symm xA)).val = rA := by
-        rw [← simplicialOvercategoryVertexEquiv_apply_val]; exact congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-      rw [hxJ, hxA]
-    have hLimJ' : IsFinal (simplicialOvercategory bJ) xJ :=
-      (isInfinityLimit_iff_isLimitDiagram bJ xJ).2 (by rw [Equiv.apply_symm_apply]; exact hr)
-    have hLimA : IsFinal (simplicialOvercategory bA) xA := by
-      rw [← hMap]; exact IsFinal.map_iso hLimJ' hIso.symm
-    have hRes := (isInfinityLimit_iff_isLimitDiagram bA xA).1 hLimA
-    rwa [Equiv.apply_symm_apply] at hRes
+    let k := simplicialOvercategoryRestrict (p := bJ) (r := eNerve.hom ≫ bJ) eNerve.hom rfl
+    let : IsIso k := by
+      dsimp only [k]
+      let : IsIso eNerve.hom := eNerve.isIso_hom
+      have := LeanFormalizations.Quasicategories.isIso_leftJoinExtensionsRestrict eNerve.hom bJ
+      have h := simplicialOvercategoryRestrict_isoShared eNerve.hom bJ
+      rw [← Iso.eq_comp_inv] at h
+      rw [h]
+      infer_instance
+    let xJ := (simplicialOvercategoryVertexEquiv bJ).symm ⟨r, rfl⟩
+    have hJ : IsInfinityLimit bJ xJ := (isInfinityLimit_iff_isLimitDiagram bJ xJ).2 (by
+      dsimp only [xJ]; rw [Equiv.apply_symm_apply]; exact hr)
+    have hRead :
+        (simplicialOvercategoryVertexEquiv (eNerve.hom ≫ bJ) (k.app (op ⦋0⦌) xJ)).val =
+          simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 2}) ×ₘ eNerve.hom) ≫ r := by
+      rw [simplicialOvercategoryVertexEquiv_apply_val, ← SSet.yonedaEquiv_symm_comp]
+      dsimp only [k]
+      rw [simplicialOvercategoryHomEquiv_restrict, ← simplicialOvercategoryVertexEquiv_apply_val]
+      dsimp only [xJ]
+      rw [Equiv.apply_symm_apply]
+    have hA : IsInfinityLimit (eNerve.hom ≫ bJ) (k.app (op ⦋0⦌) xJ) :=
+      IsFinal.map_iso hJ (asIso k)
+    rw [isInfinityLimit_iff_isLimitDiagram, hRead] at hA
+    exact hA
   refine ⟨qA, hBase, hTransport qJ hLimJ, ?_⟩
   rw [hqAIota]
   exact hTransport (largeCatInfinityProductCone C) (isLimitDiagram_largeCatInfinityProductCone C)

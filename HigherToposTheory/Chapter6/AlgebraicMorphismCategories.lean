@@ -349,68 +349,29 @@ theorem op_nonempty_iso_homotopyCategory {Z : SSet.{u}} [Z.Quasicategory]
       HomotopyCategory.mk (SSet.opObjEquiv b)) := by
   obtain ⟨e⟩ := h
   let : Z.op.Quasicategory := HigherToposTheory.quasicategory_op
-  let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
   obtain ⟨k, ha, hb⟩ :=
     LeanFormalizations.Quasicategories.exists_coherentIso_of_isomorphic_vertices e
   let k' : SSet.coherentIso.{u}.op ⟶ Z :=
     SSet.opFunctor.map k ≫ (SSet.opFunctorCompOpFunctorIso.app Z).hom
-  have htriv : (MorphismProperty.monomorphisms SSet.{u}).rlp
-      (terminal.from SSet.coherentIso.{u}.op) := by
-    let eT : (⊤_ SSet.{u}).op ≅ ⊤_ SSet.{u} :=
-      (terminalIsTerminal.isTerminalObj SSet.opFunctor.{u} _).uniqueUpToIso terminalIsTerminal
-    have hfac : terminal.from SSet.coherentIso.{u}.op =
-        SSet.opFunctor.map (terminal.from SSet.coherentIso.{u}) ≫ eT.hom :=
-      terminalIsTerminal.hom_ext _ _
-    rw [hfac]
-    have h1 := (LeanFormalizations.Quasicategories.rlp_monomorphisms_op_iff
-      (terminal.from SSet.coherentIso.{u})).2 SSet.coherentIso.rlp_terminal_from
-    intro U V i hi
-    have := h1 i hi
-    infer_instance
-  let i01 : (Δ[0] : SSet.{u}) ⨿ Δ[0] ⟶ SSet.coherentIso.{u} :=
-    coprod.desc (SSet.const SSet.coherentIso.x₀) (SSet.const SSet.coherentIso.x₁)
-  have hi01 : Mono i01 := by
-    have hj := mono_coprod_desc_const_endpoints (Δ[0] : SSet.{u}) SSet.coherentIso.{u}
-      coherentIso_x₀_ne_x₁
-    have hfac : i01 ≫ lift (stdSimplex.isTerminalObj₀.from _) (𝟙 _) =
-        coprod.desc (lift (𝟙 (Δ[0] : SSet.{u})) (SSet.const SSet.coherentIso.x₀))
-          (lift (𝟙 (Δ[0] : SSet.{u})) (SSet.const SSet.coherentIso.x₁)) := by
-      apply coprod.hom_ext
-      · rw [coprod.inl_desc_assoc, coprod.inl_desc]
-        exact CartesianMonoidalCategory.hom_ext _ _
-          (stdSimplex.isTerminalObj₀.hom_ext _ _) (by simp)
-      · rw [coprod.inr_desc_assoc, coprod.inr_desc]
-        exact CartesianMonoidalCategory.hom_ext _ _
-          (stdSimplex.isTerminalObj₀.hom_ext _ _) (by simp)
-    rw [← hfac] at hj
-    exact mono_of_mono i01 (lift (stdSimplex.isTerminalObj₀.from SSet.coherentIso.{u}) (𝟙 _))
-  let top01 : (Δ[0] : SSet.{u}) ⨿ Δ[0] ⟶ SSet.coherentIso.{u}.op :=
-    coprod.desc (SSet.const (SSet.opObjEquiv.symm SSet.coherentIso.x₀))
-      (SSet.const (SSet.opObjEquiv.symm SSet.coherentIso.x₁))
-  have sq01 : CommSq top01 i01 (terminal.from SSet.coherentIso.{u}.op)
-      (terminal.from _) := ⟨terminalIsTerminal.hom_ext _ _⟩
-  obtain ⟨m⟩ := (htriv _ hi01).sq_hasLift sq01 |>.exists_lift
-  have hm0 : (m.l ≫ k').app (op ⦋0⦌) SSet.coherentIso.x₀ = SSet.opObjEquiv a := by
-    have h := congrArg (SSet.yonedaEquiv ·) (congrArg (coprod.inl ≫ ·) m.fac_left)
-    simp only [i01, top01, coprod.inl_desc_assoc, coprod.inl_desc, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const] at h
-    change k'.app (op ⦋0⦌) (m.l.app (op ⦋0⦌) SSet.coherentIso.x₀) = SSet.opObjEquiv a
-    rw [h]
+  let eOp : SSet.Edge (X := SSet.coherentIso.{u}.op)
+      (SSet.opObjEquiv.symm SSet.coherentIso.x₁) (SSet.opObjEquiv.symm SSet.coherentIso.x₀) :=
+    SSet.Edge.mk (SSet.opObjEquiv.symm SSet.coherentIso.hom.edge)
+      (by simp only [SSet.op_δ, Equiv.apply_symm_apply, show (1 : Fin 2).rev = 0 from rfl,
+        SSet.Edge.tgt_eq])
+      (by simp only [SSet.op_δ, Equiv.apply_symm_apply, show (0 : Fin 2).rev = 1 from rfl,
+        SSet.Edge.src_eq])
+  obtain ⟨I⟩ := LeanFormalizations.Quasicategories.nonempty_invStruct_op
+    SSet.coherentIso.hom.{u}.edge ⟨SSet.coherentIso.invStructHom.ofEq rfl⟩
+  have hm0 : k'.app (op ⦋0⦌) (SSet.opObjEquiv.symm SSet.coherentIso.x₀) = SSet.opObjEquiv a := by
     change SSet.opObjEquiv (k.app (op ⦋0⦌) SSet.coherentIso.x₀) = SSet.opObjEquiv a
     rw [ha]
-  have hm1 : (m.l ≫ k').app (op ⦋0⦌) SSet.coherentIso.x₁ = SSet.opObjEquiv b := by
-    have h := congrArg (SSet.yonedaEquiv ·) (congrArg (coprod.inr ≫ ·) m.fac_left)
-    simp only [i01, top01, coprod.inr_desc_assoc, coprod.inr_desc, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const] at h
-    change k'.app (op ⦋0⦌) (m.l.app (op ⦋0⦌) SSet.coherentIso.x₁) = SSet.opObjEquiv b
-    rw [h]
+  have hm1 : k'.app (op ⦋0⦌) (SSet.opObjEquiv.symm SSet.coherentIso.x₁) = SSet.opObjEquiv b := by
     change SSet.opObjEquiv (k.app (op ⦋0⦌) SSet.coherentIso.x₁) = SSet.opObjEquiv b
     rw [hb]
-  let : IsIso (HomotopyCategory.homMk (SSet.coherentIso.hom.map (m.l ≫ k'))) :=
-    (isIso_homMk_iff_nonempty_invStruct _).2
-      ⟨(SSet.coherentIso.invStructHom.map (m.l ≫ k')).ofEq rfl⟩
+  let : IsIso (HomotopyCategory.homMk (eOp.map k')) :=
+    (isIso_homMk_iff_nonempty_invStruct _).2 ⟨(I.map k').ofEq rfl⟩
   exact ⟨eqToIso (congrArg HomotopyCategory.mk hm0.symm) ≪≫
-    asIso (HomotopyCategory.homMk (SSet.coherentIso.hom.map (m.l ≫ k'))) ≪≫
+    (asIso (HomotopyCategory.homMk (eOp.map k'))).symm ≪≫
     eqToIso (congrArg HomotopyCategory.mk hm1)⟩
 
 private theorem isFullyFaithful_of_comp_right {A B C : SSet.{u}}

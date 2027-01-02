@@ -49,7 +49,7 @@ open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
-universe u v
+universe u v w
 
 namespace HigherToposTheory
 
@@ -110,6 +110,88 @@ theorem isColimitDiagram_arrowClassRightClassifier_iff {C : SSet.{v}} {K : SSet.
   exact isColimitDiagram_iff_isLimitDiagram_opposite (r ≫ f)
 
 set_option backward.isDefEq.respectTransparency false in
+/-- A functor `f : B ⟶ Cᵒᵖ` preserves `u`-small colimits if and only if its opposite
+`Bᵒᵖ ⟶ C` preserves `u`-small limits. -/
+theorem preservesSmallColimits_iff_preservesSmallLimits_opposite {B C : SSet.{w}}
+    (f : B ⟶ C.op) :
+    PresheafAmbient.PreservesSmallColimits.{u, w} f ↔
+      PreservesSmallLimits.{u, w}
+        (SSet.opFunctor.map f ≫ (SSet.opFunctorCompOpFunctorIso.app C).hom) := by
+  let F : B.op ⟶ C := SSet.opFunctor.map f ≫ (SSet.opFunctorCompOpFunctorIso.app C).hom
+  let eB := SSet.opFunctorCompOpFunctorIso.app B
+  let eC := SSet.opFunctorCompOpFunctorIso.app C
+  constructor
+  · intro hf K hK q hq
+    let hOp : FunctorToTypes.Small.{u} K.op := fun d ↦ hK (SimplexCategory.rev.op.obj d)
+    let c : simplicialRightCone K.op ⟶ B := oppositeLimitConeDiagram q ≫ eB.hom
+    have hc : IsColimitDiagram c :=
+      (isColimitDiagram_iff_of_iso_right eB _).2 ((isLimitDiagram_iff_isColimitDiagram_opposite q).1 hq)
+    have hcf : IsColimitDiagram (c ≫ f) := @hf K.op hOp c hc
+    apply (isLimitDiagram_iff_isColimitDiagram_opposite (q ≫ F)).2
+    have hcomp : c ≫ f = oppositeLimitConeDiagram (q ≫ F) := by
+      have hfEq : eB.hom ≫ f = SSet.opFunctor.map F := by
+        dsimp only [F]
+        rw [Functor.map_comp]
+        have hi : SSet.opFunctor.map eC.hom =
+            (SSet.opFunctorCompOpFunctorIso.app C.op).hom := rfl
+        rw [hi]
+        exact (SSet.opFunctorCompOpFunctorIso.hom.naturality f).symm
+      change (oppositeLimitConeDiagram q ≫ eB.hom) ≫ f =
+        (simplicialLeftConeOpIso K).inv ≫ SSet.opFunctor.map (q ≫ F)
+      rw [Category.assoc, Functor.map_comp, ← Category.assoc]
+      exact congrArg (oppositeLimitConeDiagram q ≫ ·) hfEq
+    exact hcomp ▸ hcf
+  · intro hF K hK r hr
+    let hOp : FunctorToTypes.Small.{u} K.op := fun d ↦ hK (SimplexCategory.rev.op.obj d)
+    have hrLim : IsLimitDiagram (oppositeCoconeDiagram r) :=
+      (isColimitDiagram_iff_isLimitDiagram_opposite r).1 hr
+    have hFLim : IsLimitDiagram (oppositeCoconeDiagram r ≫ F) := @hF K.op hOp _ hrLim
+    have hcomp : oppositeCoconeDiagram (r ≫ f) ≫ eC.hom = oppositeCoconeDiagram r ≫ F := by
+      rw [oppositeCoconeDiagram_postcomp, Category.assoc]
+    rw [← hcomp] at hFLim
+    exact (isColimitDiagram_iff_isLimitDiagram_opposite (r ≫ f)).2
+      ((isLimitDiagram_iff_postcomp_iso (oppositeCoconeDiagram (r ≫ f)) eC).2 hFLim)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A functor out of `U(X)` preserves `u`-small colimits if and only if it takes the lift of every
+`u`-small colimit cone of `X` to a colimit diagram. -/
+theorem preservesSmallColimits_uliftDomain_iff {X : SSet.{max u v}} {C : SSet.{max u v + 1}}
+    (f : (SSet.uliftFunctor.{max u v + 1, max u v}).obj X ⟶ C) :
+    PresheafAmbient.PreservesSmallColimits.{u, max u v + 1} f ↔
+      ∀ (K : SSet.{max u v}) [FunctorToTypes.Small.{u} K] (q : simplicialRightCone K ⟶ X),
+        IsColimitDiagram q →
+        IsColimitDiagram (uliftRightConeDiagram.{max u v, max u v + 1} q ≫ f) := by
+  let L := SSet.uliftFunctor.{max u v + 1, max u v}
+  constructor
+  · intro hf K hK q hq
+    let hLift : FunctorToTypes.Small.{u} (L.obj K) :=
+      IndAmbient.small_lift.{max u v, max u v + 1, u} K
+    exact @hf (L.obj K) hLift (uliftRightConeDiagram.{max u v, max u v + 1} q)
+      ((IndAmbient.isColimitDiagram_liftCone_iff q).2 hq)
+  · intro h K hK c hc
+    let : FunctorToTypes.Small.{max u v} K := fun d ↦
+      let : Small.{u} (K.obj d) := hK d
+      _root_.small_lift.{max u v + 1, max u v, u} (K.obj d)
+    let J : SSet.{max u v} := FunctorToTypes.shrink.{max u v} K
+    let j : L.obj J ≅ K := IndAmbient.shrinkLiftIso.{max u v, max u v + 1} K
+    let : FunctorToTypes.Small.{u} J := fun d ↦
+      let : Small.{u} (K.obj d) := hK d
+      small_of_injective ((j.app d).toEquiv.injective.comp ULift.up_injective)
+    let t := simplicialRightConeFunctor.map j.hom
+    let r := IndAmbient.descendCone.{max u v, max u v + 1} (t ≫ c)
+    have hr : uliftRightConeDiagram.{max u v, max u v + 1} r = t ≫ c :=
+      IndAmbient.liftCone_descendCone.{max u v, max u v + 1} (t ≫ c)
+    have hCol : IsColimitDiagram r := by
+      apply (IndAmbient.isColimitDiagram_liftCone_iff.{max u v, max u v + 1} r).1
+      change IsColimitDiagram (uliftRightConeDiagram.{max u v, max u v + 1} r)
+      rw [hr]
+      exact (isColimitDiagram_iff_of_iso j c).1 hc
+    apply (isColimitDiagram_iff_of_iso j (c ≫ f)).2
+    change IsColimitDiagram (t ≫ c ≫ f)
+    rw [← Category.assoc, ← hr]
+    exact h J r hCol
+
+set_option backward.isDefEq.respectTransparency false in
 /-- `arrowClassPresheaf S` preserves `u`-small limits if and only if
 `arrowClassRightClassifier S` takes the lift of every `u`-small colimit cone of `C` to a colimit
 diagram. -/
@@ -120,56 +202,13 @@ theorem preservesSmallLimits_arrowClassPresheaf_iff {C : SSet.{u + 1}} [C.Quasic
         IsColimitDiagram q →
         IsColimitDiagram
           (uliftRightConeDiagram.{u + 1, u + 2} q ≫ arrowClassRightClassifier S) := by
-  let L := SSet.uliftFunctor.{u + 2, u + 1}
-  let V := arrowClassPresheaf S
-  let f := arrowClassRightClassifier S
-  let e := SSet.opFunctorCompOpFunctorIso.app (L.obj C)
-  constructor
-  · intro h K hK q hq
-    let r := uliftRightConeDiagram.{u + 1, u + 2} q
-    let hLift := IndAmbient.small_lift.{u + 1, u + 2, u} K
-    let hOp : FunctorToTypes.Small.{u} (L.obj K).op := fun d ↦ hLift _
-    have hr : IsColimitDiagram r :=
-      (IndAmbient.isColimitDiagram_liftCone_iff q).2 hq
-    exact (isColimitDiagram_arrowClassRightClassifier_iff S r).2
-      (@h (L.obj K).op hOp (oppositeCoconeDiagram r)
-        ((isColimitDiagram_iff_isLimitDiagram_opposite r).1 hr))
-  · intro h K hK q hq
-    let c := oppositeLimitConeDiagram q ≫ e.hom
-    let hOp : FunctorToTypes.Small.{u} K.op := fun d ↦ hK (SimplexCategory.rev.op.obj d)
-    let : FunctorToTypes.Small.{u + 1} K.op := fun d ↦
-      let : Small.{u} (K.op.obj d) := hOp d
-      _root_.small_lift.{u + 2, u + 1, u} (K.op.obj d)
-    let J := FunctorToTypes.shrink.{u + 1} K.op
-    let j : L.obj J ≅ K.op := IndAmbient.shrinkLiftIso K.op
-    let : FunctorToTypes.Small.{u} J := fun d ↦
-      let : Small.{u} (K.op.obj d) := hOp d
-      small_of_injective ((j.app d).toEquiv.injective.comp ULift.up_injective)
-    let t := simplicialRightConeFunctor.map j.hom
-    let r := IndAmbient.descendCone (t ≫ c)
-    have hr : uliftRightConeDiagram.{u + 1, u + 2} r = t ≫ c :=
-      IndAmbient.liftCone_descendCone (t ≫ c)
-    have hc : IsColimitDiagram c := by
-      apply (isColimitDiagram_iff_of_iso_right e _).2
-      exact (isLimitDiagram_iff_isColimitDiagram_opposite q).1 hq
-    have hCol : IsColimitDiagram r := by
-      apply (IndAmbient.isColimitDiagram_liftCone_iff r).1
-      change IsColimitDiagram (uliftRightConeDiagram.{u + 1, u + 2} r)
-      rw [hr]
-      exact (isColimitDiagram_iff_of_iso j c).1 hc
-    have hf : IsColimitDiagram (c ≫ f) := by
-      apply (isColimitDiagram_iff_of_iso j (c ≫ f)).2
-      change IsColimitDiagram (t ≫ c ≫ f)
-      rw [← Category.assoc, ← hr]
-      exact h J r hCol
-    apply (isLimitDiagram_iff_isColimitDiagram_opposite (q ≫ V)).2
-    have hcomp : c ≫ f = oppositeLimitConeDiagram (q ≫ V) := by
-      change (_ ≫ e.hom) ≫ e.inv ≫ SSet.opFunctor.map V = _
-      rw [Category.assoc, Iso.hom_inv_id_assoc]
-      change ((simplicialLeftConeOpIso K).inv ≫ SSet.opFunctor.map q) ≫
-        SSet.opFunctor.map V = (simplicialLeftConeOpIso K).inv ≫ SSet.opFunctor.map (q ≫ V)
-      rw [Functor.map_comp, Category.assoc]
-    exact hcomp ▸ hf
+  have hOp := preservesSmallColimits_iff_preservesSmallLimits_opposite.{u, u + 2}
+    (arrowClassRightClassifier S)
+  change PresheafAmbient.PreservesSmallColimits.{u, u + 2} (arrowClassRightClassifier S) ↔
+    PreservesSmallLimits.{u, u + 2} (oppositeSpacesClassifier (arrowClassRightClassifier S)) at hOp
+  rw [oppositeSpacesClassifier_arrowClassRightClassifier] at hOp
+  exact hOp.symm.trans (preservesSmallColimits_uliftDomain_iff.{u, u + 1}
+    (arrowClassRightClassifier S))
 
 /-- **HTT Lemma 6.1.3.7, (2) ⇔ (3)**, for the canonical classifying presheaf. Let
 `X : SSet.{u + 1}` be a quasicategory with `u`-small colimits in which `u`-small colimits are

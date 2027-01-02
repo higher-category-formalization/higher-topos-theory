@@ -69,23 +69,8 @@ section Slices
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem isIso_joinExtensionsRestrict_of_iso {A B X : SSet.{u}} (e : A ≅ B) (p : B ⟶ X) :
-    IsIso (joinExtensionsRestrict e.hom p) := by
-  apply (NatTrans.isIso_iff_isIso_app _).2
-  intro d
-  apply (CategoryTheory.isIso_iff_bijective _).2
-  let T := SSet.stdSimplex.{u}.obj d.unop
-  let k := simplicialJoinBifunctor.mapIso (e.prod (Iso.refl T))
-  refine ⟨fun x y h ↦ ?_, fun y ↦ ?_⟩
-  · have h' : k.hom ≫ x.right = k.hom ≫ y.right :=
-      congrArg (fun z : (joinExtensions (e.hom ≫ p)).obj d ↦ z.right) h
-    exact Under.UnderMorphism.ext ((cancel_epi k.hom).mp h')
-  · have hy : LeanFormalizations.Quasicategories.simplicialJoinInl B T ≫ k.inv ≫ y.right = p := by
-      rw [← Category.assoc, show LeanFormalizations.Quasicategories.simplicialJoinInl B T ≫ k.inv =
-        e.inv ≫ LeanFormalizations.Quasicategories.simplicialJoinInl A T from
-          LeanFormalizations.Quasicategories.simplicialJoinInl_naturality _ _,
-        Category.assoc, show LeanFormalizations.Quasicategories.simplicialJoinInl A T ≫ y.right =
-          e.hom ≫ p from Under.w y, Iso.inv_hom_id_assoc]
-    exact ⟨Under.homMk (k.inv ≫ y.right) hy, Under.UnderMorphism.ext (k.hom_inv_id_assoc y.right)⟩
+    IsIso (joinExtensionsRestrict e.hom p) :=
+  isIso_joinExtensionsRestrict_of_shapeIso e p
 
 /-- The opposite of the overcategory of an object is the undercategory of the same object in the
 opposite simplicial set, compatibly with the projections. -/

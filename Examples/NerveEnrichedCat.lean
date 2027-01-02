@@ -43,4 +43,24 @@ theorem flip_has_inverse_triangles :
   change IsIso flip
   infer_instance
 
+/-- The actual nonidentity swap gives both inverse triangles, independently of
+the pointwise invertibility implication. -/
+theorem flip_actual_triangles_pointwise :
+    ∀ X, IsIso (flipTransform.app X) := by
+  have h : flipTransform ≫ flipTransform = 𝟙 based := by
+    apply NatTrans.ext
+    funext X
+    change Equiv.swap (0 : Fin 2) 1 * Equiv.swap (0 : Fin 2) 1 = 1
+    exact Equiv.swap_mul_self _ _
+  exact (invertible_twoCell_iff (A := Cat.of (Fin 1)) (B := Cat.of (SingleObj Sym₂))
+    flipTransform).1 ⟨flipTransform, (vertical_iff ..).2 h, (vertical_iff ..).2 h⟩
+
+/-- The actual forward edge in the walking arrow cannot have pointwise inverse. -/
+theorem forward_not_pointwise_invertible :
+    ¬ (∀ X, IsIso (forward.app X)) := by
+  intro h
+  obtain ⟨β, _, _⟩ :=
+    (invertible_twoCell_iff (A := Cat.of (Fin 1)) (B := Cat.of (Fin 2)) forward).2 h
+  exact no_reverse.false β
+
 end HigherToposTheory.NerveEnrichedCatExamples

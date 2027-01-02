@@ -89,15 +89,7 @@ theorem eq_of_comp_puncturedIntervalIncl {X : Type} [TopologicalSpace X]
 theorem compactlyGeneratedSpace_of_weaklyLocallyCompact (Y : Type)
     [TopologicalSpace Y] [T2Space Y] [WeaklyLocallyCompactSpace Y] :
     CompactlyGeneratedSpace Y := by
-  refine uCompactlyGeneratedSpace_of_isOpen fun A h ↦ ?_
-  apply isOpen_iff_mem_nhds.mpr
-  intro y hy
-  obtain ⟨K, hK, hyK⟩ := exists_compact_mem_nhds y
-  let : CompactSpace K := isCompact_iff_compactSpace.1 hK
-  let k : C(CompHaus.of K, Y) := ⟨Subtype.val, continuous_subtype_val⟩
-  let z : K := ⟨y, mem_of_mem_nhds hyK⟩
-  have hm := (h (CompHaus.of K) k).mem_nhds (x := z) hy
-  exact (nhdsWithin_eq_nhds.2 hyK) ▸ (preimage_coe_mem_nhds_subtype.mp hm)
+  infer_instance
 
 /-- The unit interval `I = [0, 1]` in `CompactlyGeneratedWeakHausdorff.{0}`. -/
 def cgUnitInterval : CompactlyGeneratedWeakHausdorff.{0} :=

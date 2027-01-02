@@ -260,29 +260,20 @@ private theorem categoricalEquivalences_restrict_same [C.Quasicategory] {L₁ L�
 
 private theorem isIso_restrict_of_isPushout (po : IsPushout i f g j) (X : K' ⟶ C) {Y : K ⟶ C}
     (h : f ≫ X = Y) : IsIso (diagramExtensionsRestrict po.w X h) := by
-  refine isIso_of_yoneda_map_bijective _ fun T ↦ ?_
-  have pT : IsPushout (T ◁ i) (T ◁ f) (T ◁ g) (T ◁ j) := po.map (tensorLeft T)
-  constructor
-  · intro x y hxy
-    apply (diagramExtensionsHomEquiv j X T).injective
-    apply Subtype.ext
-    apply pT.hom_ext
-    · rw [← diagramExtensionsHomEquiv_restrict po.w X h,
-        ← diagramExtensionsHomEquiv_restrict po.w X h]
-      exact congrArg (fun z ↦ (diagramExtensionsHomEquiv i Y T z).val) hxy
-    · rw [(diagramExtensionsHomEquiv j X T x).property,
-        (diagramExtensionsHomEquiv j X T y).property]
-  · intro y
-    let y' := diagramExtensionsHomEquiv i Y T y
-    have hy : (T ◁ i) ≫ y'.val = (T ◁ f) ≫ snd T K' ≫ X := by
-      rw [y'.property, whiskerLeft_snd_assoc, h]
-    refine ⟨(diagramExtensionsHomEquiv j X T).symm ⟨pT.desc y'.val (snd T K' ≫ X) hy,
-      pT.inr_desc _ _ _⟩, ?_⟩
-    apply (diagramExtensionsHomEquiv i Y T).injective
-    apply Subtype.ext
-    dsimp only
-    rw [diagramExtensionsHomEquiv_restrict, Equiv.apply_symm_apply]
-    exact pT.inl_desc _ _ _
+  have hpoint : constantDiagramPoint X ≫ (pre f).app C = constantDiagramPoint Y := by
+    apply uncurry_injective
+    rw [uncurry_pre_app, uncurry_curry, uncurry_curry, whiskerRight_fst_assoc, h]
+  have hP := (IsPullback.of_hasPullback ((pre j).app C) (constantDiagramPoint X)).paste_horiz
+    (isPullback_pre_of_isPushout po C)
+  rw [hpoint] at hP
+  have he : diagramExtensionsRestrict po.w X h = hP.isoPullback.hom := by
+    apply pullback.hom_ext
+    · rw [IsPullback.isoPullback_hom_fst]
+      exact pullback.lift_fst _ _ _
+    · rw [IsPullback.isoPullback_hom_snd]
+      exact pullback.lift_snd _ _ _
+  rw [he]
+  infer_instance
 
 private theorem restrict_eq_comp (w : i ≫ g = f ≫ j) (X : K' ⟶ C) {Y : K ⟶ C} (h : f ≫ X = Y) :
     diagramExtensionsRestrict w X h =

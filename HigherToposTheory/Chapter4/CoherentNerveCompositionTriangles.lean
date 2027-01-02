@@ -207,32 +207,18 @@ private theorem phaseFace_id (i : Fin 3) (j : Fin 2)
 private theorem phaseFace_zero :
     SSet.stdSimplex.δ.{u} (2 : Fin 3) ≫ SSet.stdSimplex.σ (0 : Fin 2) =
       SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0) := by
-  apply SSet.hom_ext
-  rintro ⟨⟨n⟩⟩
-  apply ConcreteCategory.hom_ext
-  intro z
-  apply SSet.stdSimplex.ext
-  intro i
-  change (SimplexCategory.σ (0 : Fin 2)).toOrderHom
-    ((SimplexCategory.δ (2 : Fin 3)).toOrderHom (z i)) = 0
-  have h (j : Fin 2) : (SimplexCategory.σ (0 : Fin 2)).toOrderHom
-      ((SimplexCategory.δ (2 : Fin 3)).toOrderHom j) = 0 := by fin_cases j <;> rfl
-  exact h (z i)
+  have h : SSet.stdSimplex.δ.{u} (2 : Fin 3) ≫ SSet.stdSimplex.σ (0 : Fin 2) =
+      SSet.stdSimplex.σ (0 : Fin 1) ≫ SSet.stdSimplex.δ (1 : Fin 2) :=
+    SSet.stdSimplex.δ_comp_σ_of_gt (n := 0) (i := 1) (j := 0) (by decide)
+  rw [h, SSet.stdSimplex.δ_one_eq_const, SSet.comp_const]
 
 private theorem phaseFace_one :
     SSet.stdSimplex.δ.{u} (0 : Fin 3) ≫ SSet.stdSimplex.σ (1 : Fin 2) =
       SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1) := by
-  apply SSet.hom_ext
-  rintro ⟨⟨n⟩⟩
-  apply ConcreteCategory.hom_ext
-  intro z
-  apply SSet.stdSimplex.ext
-  intro i
-  change (SimplexCategory.σ (1 : Fin 2)).toOrderHom
-    ((SimplexCategory.δ (0 : Fin 3)).toOrderHom (z i)) = 1
-  have h (j : Fin 2) : (SimplexCategory.σ (1 : Fin 2)).toOrderHom
-      ((SimplexCategory.δ (0 : Fin 3)).toOrderHom j) = 1 := by fin_cases j <;> rfl
-  exact h (z i)
+  have h : SSet.stdSimplex.δ.{u} (0 : Fin 3) ≫ SSet.stdSimplex.σ (1 : Fin 2) =
+      SSet.stdSimplex.σ (0 : Fin 1) ≫ SSet.stdSimplex.δ (0 : Fin 2) :=
+    SSet.stdSimplex.δ_comp_σ_of_le (n := 0) (i := 0) (j := 0) (by decide)
+  rw [h, SSet.stdSimplex.δ_zero_eq_const, SSet.comp_const]
 
 private theorem cylinder_const_time_zero {T : SSet.{u}} {C : SmallSimplicialCategory.{u}} (X Y : C)
     (f : T ⟶ (X ⟶[SSet.{u}] Y)) :

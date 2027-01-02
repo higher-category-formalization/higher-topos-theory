@@ -1767,29 +1767,7 @@ private theorem isMonomorphism_of_coherentNerveEdgeOfPoint_factor
     have hpi_hom : ∀ {P Q : SSet.{u}} {f g : P ⟶ Q}, SSet.Homotopy f g →
         ∀ v : P _⦋0⦌, π₀.mk (f.app (op ⦋0⦌) v) = π₀.mk (g.app (op ⦋0⦌) v) := by
       intro P Q f g H v
-      let eH : (Δ[1] : SSet.{u}) ⟶ Q :=
-        lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u})) ≫ H.h
-      have he0 : Q.δ 1 (SSet.yonedaEquiv eH) = f.app (op ⦋0⦌) v := by
-        rw [← stdSimplex.yonedaEquiv_δ_comp]
-        have hcomp : stdSimplex.δ (1 : Fin 2) ≫ eH = SSet.const (f.app (op ⦋0⦌) v) := by
-          have hl : stdSimplex.δ (1 : Fin 2) ≫ lift (SSet.const v) (𝟙 _) =
-              SSet.const v ≫ SSet.ι₀ := by
-            apply CartesianMonoidalCategory.hom_ext
-            · simp [SSet.ι₀, SSet.comp_const]
-            · simp [SSet.ι₀, stdSimplex.δ_one_eq_const, SSet.comp_const]
-          rw [← Category.assoc, hl, Category.assoc, H.h₀, SSet.const_comp]
-        rw [hcomp, SSet.yonedaEquiv_const]
-      have he1 : Q.δ 0 (SSet.yonedaEquiv eH) = g.app (op ⦋0⦌) v := by
-        rw [← stdSimplex.yonedaEquiv_δ_comp]
-        have hcomp : stdSimplex.δ (0 : Fin 2) ≫ eH = SSet.const (g.app (op ⦋0⦌) v) := by
-          have hl : stdSimplex.δ (0 : Fin 2) ≫ lift (SSet.const v) (𝟙 _) =
-              SSet.const v ≫ SSet.ι₁ := by
-            apply CartesianMonoidalCategory.hom_ext
-            · simp [SSet.ι₁, SSet.comp_const]
-            · simp [SSet.ι₁, stdSimplex.δ_zero_eq_const, SSet.comp_const]
-          rw [← Category.assoc, hl, Category.assoc, H.h₁, SSet.const_comp]
-        rw [hcomp, SSet.yonedaEquiv_const]
-      exact SSet.π₀.sound (Edge.mk (SSet.yonedaEquiv eH) he0 he1)
+      exact SSet.π₀.sound (SSet.Edge.ofSimplicialObjectHomotopy H.toSimplicialObjectHomotopy v)
     have hkBij : Function.Bijective (SSet.mapπ₀ k) := by
       obtain ⟨k', ⟨h1⟩, ⟨h2⟩⟩ := hkInv
       refine ⟨fun x y h ↦ ?_, fun y ↦ ?_⟩

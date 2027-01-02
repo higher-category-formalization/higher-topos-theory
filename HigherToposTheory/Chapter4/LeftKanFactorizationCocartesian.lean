@@ -101,60 +101,19 @@ private theorem categoricalFibrations_toInterval {X : SSet.{u}} [X.Quasicategory
         stdSimplex.obj₀Equiv.symm 0 := (pointSimplex_subsingleton _).elim _ _
     rw [hUnique, ← h₀, h₁]
 
-/-- The graph argument adapts
+/-- The original graph argument adapted
 [the pinned Shared Brown factorization](https://github.com/higher-category-formalization/lean-formalizations/blob/add9228c0df77a23adcc9653d123929c556bdde1/LeanFormalizations/Quasicategories/CategoricalBrownFactorization.lean)
 to the pullback over the interval. Copyright (c) 2026 the lean-formalizations
 contributors. Used under Apache-2.0, reproduced in
-`LICENSES/lean-formalizations-Apache-2.0.txt`. -/
+`LICENSES/lean-formalizations-Apache-2.0.txt`. The present proof uses the general
+categorical-fibration transport theorem. -/
 private theorem isCartesianFibration_of_equivalence_over_interval {X Y : SSet.{u}}
     [X.Quasicategory] [Y.Quasicategory] (p : X ⟶ I) (q : Y ⟶ I)
     (s : X ⟶ Y) (hs : s ≫ q = p) (he : categoricalEquivalences s)
     (hp : IsCartesianFibration p) : IsCartesianFibration q := by
-  have hq := categoricalFibrations_toInterval q
-  have hpF := categoricalFibrations_toInterval p
-  let f := pullback.lift (𝟙 X) s (by simpa using hs.symm)
-  let d := factorizationData quasicategoryIsofibrations.llp quasicategoryIsofibrations f
-  let r := d.p ≫ pullback.fst p q
-  let t := d.p ≫ pullback.snd p q
-  have hr : d.i ≫ r = 𝟙 X := by simp [r, ← Category.assoc, d.fac, f]
-  have ht : d.i ≫ t = s := by simp [t, ← Category.assoc, d.fac, f]
-  have hb : r ≫ p = t ≫ q := by simp only [r, t, Category.assoc, pullback.condition]
-  let : I.{u}.Quasicategory := quasicategory_stdSimplex 1
-  let : InnerFibration p := hp.innerFibration
-  let : InnerFibration q := ((quasicategoryIsofibrations_iff _).1
-    (categoricalFibrations_le_quasicategoryIsofibrations _ hq)).1
-  let : InnerFibration (pullback.fst p q) := ⟨innerFibrations.pullback_fst _ _ InnerFibration.mem⟩
-  let : (pullback p q).Quasicategory := quasicategory_of_innerFibration (pullback.fst p q)
-  have hdF := categoricalFibrations_of_quasicategoryIsofibrations d.hp
-  have hrF : categoricalFibrations r := categoricalFibrations.comp_mem _ _ hdF
-    (categoricalFibrations.pullback_fst p q hq)
-  have htF : categoricalFibrations t := categoricalFibrations.comp_mem _ _ hdF
-    (categoricalFibrations.pullback_snd p q hpF)
-  have hi := (quasicategoryIsofibrations_llp_le_categoricalAnodyneExtensions _ d.hi).2
-  have hrE := categoricalEquivalences.of_precomp _ _ hi (hr.symm ▸ categoricalEquivalences.id_mem X)
-  have htE := categoricalEquivalences.of_precomp _ _ hi (ht.symm ▸ he)
-  have hrL : (monomorphisms SSet.{u}).rlp r :=
-    by rw [← categoricalFibrations_inf_categoricalEquivalences]; exact ⟨hrF, hrE⟩
-  have htL : (monomorphisms SSet.{u}).rlp t :=
-    by rw [← categoricalFibrations_inf_categoricalEquivalences]; exact ⟨htF, htE⟩
-  have hrp := categoricalFibrations.comp_mem _ _ hrF hpF
-  have htq := categoricalFibrations.comp_mem _ _ htF hq
-  refine ⟨inferInstance, fun b y hy ↦ ?_⟩
-  obtain ⟨v, _, hv, _⟩ := exists_coherentSection_of_rlp_monomorphisms htL
-  let w := y ≫ v
-  have hw₀ : w ≫ t = y := by simp [w, Category.assoc, hv]
-  have hw : (w ≫ r) ≫ p = stdSimplex.δ (0 : Fin 2) ≫ b := by
-    rw [Category.assoc, hb, ← Category.assoc, hw₀, hy]
-  obtain ⟨e, hEnd, hBase, hCart⟩ := hp.2 b (w ≫ r) hw
-  obtain ⟨e'⟩ := ((hrL (stdSimplex.δ (0 : Fin 2)) inferInstance).sq_hasLift
-    (CommSq.mk hEnd.symm : CommSq w (stdSimplex.δ (0 : Fin 2)) r e)).exists_lift
-  have hCart' : IsCartesianEdge (r ≫ p) e'.l :=
-    (CartesianIntervalCorrespondence.isCartesianEdge_iff_of_equivalence_over r p hpF hrp hrE _).2
-      (e'.fac_right.symm ▸ hCart)
-  refine ⟨e'.l ≫ t, by rw [← Category.assoc, e'.fac_left, hw₀], ?_, ?_⟩
-  · rw [Category.assoc, ← hb, ← Category.assoc, e'.fac_right, hBase]
-  · exact (CartesianIntervalCorrespondence.isCartesianEdge_iff_of_equivalence_over t q hq htq htE _).1
-      (hb ▸ hCart')
+  exact (CartesianIntervalCorrespondence.isCartesianFibration_iff_of_equivalence_over s q
+    (categoricalFibrations_toInterval q)
+    (hs.symm ▸ categoricalFibrations_toInterval p) he).1 (hs.symm ▸ hp)
 
 /-! ### The two-object mapping simplex -/
 

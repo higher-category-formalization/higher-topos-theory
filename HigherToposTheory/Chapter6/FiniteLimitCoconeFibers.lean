@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter4.RightAnodyneJoins
 import HigherToposTheory.Chapter4.RelativeColimitInvariance
 import all HigherToposTheory.Chapter4.FiniteColimits
 import all HigherToposTheory.Chapter2.UndercategoryFiberLimits
+import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
 
 /-!
 # Strict cocone fibers for the finite-limit completion
@@ -92,20 +93,11 @@ theorem fiberPreimageMap_ι {A B : SSet.{u}} (f : A ⟶ B) (P : B.Subcomplex) :
 given fiber map along the given inclusion. -/
 theorem isPullback_fiberPreimageMap {A B : SSet.{u}} (f : A ⟶ B) (P : B.Subcomplex) :
     IsPullback (P.preimage f).ι (fiberPreimageMap f P) f P.ι := by
-  have hw := (fiberPreimageMap_ι f P).symm
-  let l (s : PullbackCone f P.ι) : s.pt ⟶ (P.preimage f).toSSet :=
-    Subcomplex.lift s.fst (by
-      rw [← Subcomplex.preimage_eq_top_iff, ← Subcomplex.preimage_comp, s.condition,
-        Subcomplex.preimage_comp, Subcomplex.preimage_ι]
-      rfl)
-  have hl (s : PullbackCone f P.ι) : l s ≫ (P.preimage f).ι = s.fst :=
-    Subcomplex.lift_ι _ _
-  refine IsPullback.of_isLimit' ⟨hw⟩ (PullbackCone.IsLimit.mk hw l hl ?_ ?_)
-  · intro s
+  have hmap : fiberPreimageMap f P = P.fromPreimage f := by
     apply (cancel_mono P.ι).1
-    rw [Category.assoc, ← hw, ← Category.assoc, hl, s.condition]
-  · intro s m hm _
-    exact (cancel_mono (P.preimage f).ι).1 (hm.trans (hl s).symm)
+    rw [fiberPreimageMap_ι, Subcomplex.fromPreimage_ι]
+  rw [hmap]
+  exact (P.isPullback_fromPreimage f).flip
 
 /-- Trivial Kan fiber restriction remains trivial on a strict selection of
 the target cocones. -/

@@ -44,17 +44,7 @@ variable {E B : SSet.{u}} {p : E ⟶ B} {b : B _⦋0⦌}
 
 /-- The total space of a Kan fibration over a Kan complex is a Kan complex. -/
 lemma kanComplex_of_fibration (p : E ⟶ B) [Fibration p] [KanComplex B] : KanComplex E := by
-  rw [KanComplex.iff]
-  intro n i f hf
-  have hf' : horn.IsCompatible (fun j hj ↦ f j hj ≫ p) := by
-    rcases n with _ | n
-    · trivial
-    · rw [horn.isCompatible_iff] at hf ⊢
-      intro j k hj hk hjk
-      rw [← Category.assoc, ← Category.assoc, hf j k hj hk hjk]
-  obtain ⟨φ, hφ, -⟩ := hf.exists_lift p hf'.liftOfKanComplex
-    (fun j hj ↦ (hf'.δ_liftOfKanComplex j hj).symm)
-  exact ⟨φ, hφ⟩
+  exact isFibrant_of_fibration p
 
 lemma δ_comp_δ_zero_comp {X : SSet.{u}} {N : ℕ} (Ω : Δ[N + 2] ⟶ X) (k : Fin (N + 2)) :
     stdSimplex.δ k ≫ stdSimplex.δ 0 ≫ Ω = stdSimplex.δ 0 ≫ stdSimplex.δ k.succ ≫ Ω := by

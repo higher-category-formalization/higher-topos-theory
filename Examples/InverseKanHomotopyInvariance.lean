@@ -42,14 +42,13 @@ including infinity. -/
 private theorem constant_matching_fibration (X : SSet.{0}) [X.KanComplex] (j : J) :
     Fibration (matchingMap ((Functor.const Jᵒᵖ).obj X) j) := by
   let D := (Functor.const Jᵒᵖ).obj X
-  by_cases hj : j = ⊥
-  · subst j
-    let : IsEmpty ((Set.Iio (⊥ : J))ᵒᵖ) :=
-      ⟨fun k ↦ (not_lt_bot (show k.unop.val < (⊥ : J) from k.unop.property)).elim⟩
-    let ht := (isLimitEquivIsTerminalOfIsEmpty SSet.{0} (limit.cone (restrict D (Set.Iio ⊥)))).1
-      (limit.isLimit (restrict D (Set.Iio ⊥)))
-    exact (isFibrant_iff_of_isTerminal (matchingMap D ⊥) ht).1 (show X.KanComplex from inferInstance)
-  · let k₀ : Set.Iio j := ⟨⊥, bot_lt_iff_ne_bot.mpr hj⟩
+  refine fibration_matchingMap_of_cases D j ?_ (fun _ ↦ inferInstanceAs X.KanComplex) ?_
+  · intro hj
+    have hne : j ≠ ⊥ := by
+      intro e
+      subst j
+      exact hj.not_isMin (fun _ _ ↦ bot_le)
+    let k₀ : Set.Iio j := ⟨⊥, bot_lt_iff_ne_bot.mpr hne⟩
     let r : matchingObject D j ⟶ X := limit.π (restrict D (Set.Iio j)) (op k₀)
     have h₀ : matchingMap D j ≫ r = 𝟙 _ := by
       change matchingMap D j ≫ limit.π (restrict D (Set.Iio j)) (op k₀) = _
@@ -65,8 +64,10 @@ private theorem constant_matching_fibration (X : SSet.{0}) [X.KanComplex] (j : J
       have he := limit.w (restrict D (Set.Iio j)) m
       change limit.π (restrict D (Set.Iio j)) k ≫ 𝟙 X = r at he
       exact ((Category.comp_id (limit.π (restrict D (Set.Iio j)) k)).symm.trans he).symm
-    let : IsIso (matchingMap D j) := ⟨⟨r, h₀, h₁⟩⟩
-    exact inferInstanceAs (Fibration (matchingMap D j))
+    exact ⟨⟨r, h₀, h₁⟩⟩
+  · intro _ _
+    change Fibration (𝟙 X)
+    infer_instance
 
 private theorem F_kan (j : J) : (F.obj (op j)).KanComplex := Y_kan
 private theorem G_kan (j : J) : (G.obj (op j)).KanComplex := kanComplex_standardPoint

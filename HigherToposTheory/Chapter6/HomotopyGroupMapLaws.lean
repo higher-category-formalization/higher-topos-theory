@@ -659,16 +659,11 @@ private theorem bijective_map_stdSimplexFiber_fst {n : ℕ} {M : SSet.{u}} [M.Qu
       ψ ≫
       eqToHom (congrArg HomotopyCategory.mk
         (ConcreteCategory.congr_hom (NatTrans.congr_app hcomp (op ⦋0⦌)) v).symm)) := by
-    refine Function.bijective_iff_has_inverse.2 ⟨fun ψ ↦
-      eqToHom (congrArg HomotopyCategory.mk
-        (ConcreteCategory.congr_hom (NatTrans.congr_app hcomp (op ⦋0⦌)) u).symm) ≫
-      ψ ≫
-      eqToHom (congrArg HomotopyCategory.mk
-        (ConcreteCategory.congr_hom (NatTrans.congr_app hcomp (op ⦋0⦌)) v)),
-      fun ψ ↦ by simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
-        Category.id_comp, Category.comp_id],
-      fun ψ ↦ by simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
-        Category.id_comp, Category.comp_id]⟩
+    let sourceIso := eqToIso (congrArg HomotopyCategory.mk
+      (ConcreteCategory.congr_hom (NatTrans.congr_app hcomp (op ⦋0⦌)) u).symm)
+    let targetIso := eqToIso (congrArg HomotopyCategory.mk
+      (ConcreteCategory.congr_hom (NatTrans.congr_app hcomp (op ⦋0⦌)) v).symm)
+    exact sourceIso.homFromEquiv.bijective.comp targetIso.homToEquiv.bijective
   exact (Function.Bijective.of_comp_iff' hconj _).1 hbij
 
 end StdSimplexFibre
@@ -1109,16 +1104,11 @@ theorem bijective_map_ofVertex₀ [C.Quasicategory]
       ψ ≫
       eqToHom (congrArg HomotopyCategory.mk
         (ConcreteCategory.congr_hom (NatTrans.congr_app hJ' (op ⦋0⦌)) v).symm)) := by
-    refine Function.bijective_iff_has_inverse.2 ⟨fun ψ ↦
-      eqToHom (congrArg HomotopyCategory.mk
-        (ConcreteCategory.congr_hom (NatTrans.congr_app hJ' (op ⦋0⦌)) u).symm) ≫
-      ψ ≫
-      eqToHom (congrArg HomotopyCategory.mk
-        (ConcreteCategory.congr_hom (NatTrans.congr_app hJ' (op ⦋0⦌)) v)),
-      fun ψ ↦ by simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
-        Category.id_comp, Category.comp_id],
-      fun ψ ↦ by simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
-        Category.id_comp, Category.comp_id]⟩
+    let sourceIso := eqToIso (congrArg HomotopyCategory.mk
+      (ConcreteCategory.congr_hom (NatTrans.congr_app hJ' (op ⦋0⦌)) u).symm)
+    let targetIso := eqToIso (congrArg HomotopyCategory.mk
+      (ConcreteCategory.congr_hom (NatTrans.congr_app hJ' (op ⦋0⦌)) v).symm)
+    exact sourceIso.homFromEquiv.bijective.comp targetIso.homToEquiv.bijective
   exact (Function.Bijective.of_comp_iff' hconj _).1 hbij
 
 /-- The fibre over `0 ∈ Δ²`: all objects of `ofVertex₀ α` have the same image in `Δ²`. -/

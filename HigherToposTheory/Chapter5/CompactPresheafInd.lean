@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter5.CompactPresheaves
 public import HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import HigherToposTheory.Chapter5.IndDensityClassifierComparison
+import HigherToposTheory.Chapter5.LocallySmallFunctorQuasicategories
 import all HigherToposTheory.Chapter5.PrintedPresheafSmallSlices
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter4.InfinityColimitComparison
@@ -452,44 +453,10 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem isFullyFaithful_post_fullSubcategory {P E : SSet.{u+1}} [P.Quasicategory]
     (R : ObjectProperty P.HomotopyCategory) :
     SimplicialMap.IsFullyFaithful ((ihom E).map (fullSubcategory P R).ι) := by
-  let C := (fullSubcategory P R).toSSet
-  let i := (fullSubcategory P R).ι
-  let m := (ihom E).map i
-  let Q := fullVertexImage m
-  let j := toFullVertexImage m
+  let m := (ihom E).map (fullSubcategory P R).ι
   apply (isCategoricalEquivalence_toFullVertexImage_iff m).1
-  have hj : IsIso j := by
-    apply isIso_of_yoneda_map_bijective
-    intro T
-    constructor
-    · intro f g h
-      apply uncurry_injective
-      apply (cancel_mono i).1
-      rw [← uncurry_natural_right, ← uncurry_natural_right]
-      exact congrArg uncurry (show f ≫ m = g ≫ m by
-        simpa only [← toFullVertexImage_ι m, ← Category.assoc] using congrArg (· ≫ Q.ι) h)
-    · intro f
-      let a := f ≫ Q.ι
-      have h : Subcomplex.range (uncurry a) ≤ fullSubcategory P R := by
-        apply range_le_fullSubcategory_of_vertices R
-        rintro ⟨s, t⟩
-        obtain ⟨z, hz⟩ := (mem_fullSubcategory_obj_zero _ _).1 (f.app (op ⦋0⦌) t).property
-        change m.app (op ⦋0⦌) z = a.app (op ⦋0⦌) t at hz
-        rw [uncurry_app_vertex, ← hz]
-        have he :
-            (evalAtVertex s P).app (op ⦋0⦌) (m.app (op ⦋0⦌) z) =
-              i.app (op ⦋0⦌) ((evalAtVertex s C).app (op ⦋0⦌) z) := by
-          have hn : m ≫ evalAtVertex s P = evalAtVertex s C ≫ i := by
-            rw [comp_evalAtVertex, uncurry_ihom_map]
-            rfl
-          exact ConcreteCategory.congr_hom (NatTrans.congr_app hn (op ⦋0⦌)) z
-        rw [he]
-        exact (mem_fullSubcategory_obj_zero R _).1 ((evalAtVertex s C).app (op ⦋0⦌) z).property
-      refine ⟨curry (Subcomplex.lift (uncurry a) h), ?_⟩
-      apply (cancel_mono Q.ι).1
-      rw [Category.assoc, toFullVertexImage_ι]
-      apply uncurry_injective
-      rw [uncurry_natural_right, uncurry_curry, Subcomplex.lift_ι]
+  let : IsIso (toFullVertexImage m) :=
+    isIso_toFullVertexImage_ihom_fullSubcategory E R
   exact SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
     (SSet.categoricalEquivalences.of_isIso _)
 

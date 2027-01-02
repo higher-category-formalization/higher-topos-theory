@@ -13,6 +13,7 @@ module
 public import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 public import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexColimits
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+import LeanFormalizations.Quasicategories.SubcomplexRangePushout
 
 /-!
 # Pushouts of joined subcomplexes
@@ -68,17 +69,7 @@ private theorem isPushout_of_range_sup_inf {Z X Y T : SSet.{u}}
     [Mono a] [Mono b] [Mono (f ≫ a)] (w : CommSq f g a b) {Q : T.Subcomplex}
     (hsup : range a ⊔ range b = Q) (hinf : range a ⊓ range b = range (f ≫ a)) :
     IsPushout f g (Q.lift a (hsup ▸ le_sup_left)) (Q.lift b (hsup ▸ le_sup_right)) := by
-  let sq : BicartSq (range (f ≫ a)) (range a) (range b) Q := ⟨hsup, hinf⟩
-  refine sq.isPushout.of_iso' (asIso (toRange (f ≫ a))) (asIso (toRange a))
-    (asIso (toRange b)) (Iso.refl _) ?_ ?_ ?_ ?_
-  · apply (cancel_mono (range a).ι).1
-    simp [Category.assoc]
-  · apply (cancel_mono (range b).ι).1
-    simpa [Category.assoc] using w.w
-  · apply (cancel_mono Q.ι).1
-    simp [Category.assoc]
-  · apply (cancel_mono Q.ι).1
-    simp [Category.assoc]
+  exact SSet.Subcomplex.isPushout_of_range_sup_inf w hsup hinf
 
 /-- For two monomorphisms, the union of the joined ranges is the pushout of
 the maps from the join of their sources. -/

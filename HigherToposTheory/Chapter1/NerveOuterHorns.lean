@@ -109,11 +109,9 @@ theorem nerve_outerTwoHornFilling_iff_isGroupoid (C : Type u) [Category.{v} C] :
     intro x y f
     obtain ⟨g, hg⟩ := factor (𝟙 y) f
     obtain ⟨h, hh⟩ := factor (𝟙 x) g
-    have hf : f = h := by
-      calc
-        f = (h ≫ g) ≫ f := by rw [hh, Category.id_comp]
-        _ = h := by rw [Category.assoc, hg, Category.comp_id]
-    exact ⟨⟨g, hf.symm ▸ hh, hg⟩⟩
+    let s : SplitEpi f := ⟨g, hg⟩
+    let : Epi s.section_ := (⟨h, hh⟩ : SplitEpi g).epi
+    exact IsIso.of_epi_section' s
   · intro h a b c f g
     exact ⟨f ≫ inv g, by simp⟩
 

@@ -200,16 +200,10 @@ private theorem isWeaklyContractible_cone (K : SSet.{u}) :
 
 private theorem weakEquivalence_collapseCone (n : ℕ) :
     IsIso (toKanHomotopyCategory.map (collapseCone.{u} n)) := by
-  have h₁ := (isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map _).1
-    (isWeaklyContractible_cone (∂Δ[n + 1] : SSet.{u}))
-  have h₂ := (isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map _).1
-    (isWeaklyContractible_stdSimplex.{u} ⦋n + 1⦌)
-  have h := congrArg toKanHomotopyCategory.map (stdSimplex.isTerminalObj₀.hom_ext
-    (collapseCone.{u} n ≫ stdSimplex.isTerminalObj₀.from _) (stdSimplex.isTerminalObj₀.from _))
-  rw [Functor.map_comp] at h
-  have : IsIso (toKanHomotopyCategory.map (collapseCone.{u} n) ≫
-      toKanHomotopyCategory.map (stdSimplex.isTerminalObj₀.from _)) := h ▸ h₁
-  exact IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map (stdSimplex.isTerminalObj₀.from _))
+  exact isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences (collapseCone n)
+    (simplicialGeometricWeakEquivalences_of_isWeaklyContractible (collapseCone n)
+      (isWeaklyContractible_cone (∂Δ[n + 1] : SSet.{u}))
+      (isWeaklyContractible_stdSimplex.{u} ⦋n + 1⦌))
 
 private theorem sphere_square (n : ℕ) :
     simplicialJoinInl (∂Δ[n + 1] : SSet.{u}) Δ[0] ≫ suffixPointJoinBoundaryToBoundary n =

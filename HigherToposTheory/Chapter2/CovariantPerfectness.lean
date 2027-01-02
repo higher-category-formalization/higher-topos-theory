@@ -175,25 +175,11 @@ private theorem isFinitelyPresentable_of_over_left {C : Type*} [Category.{u} C]
     [HasColimitsOfSize.{u, u} C] {S : C} (X : Over S)
     [IsFinitelyPresentable.{u} X.left] : IsFinitelyPresentable.{u} X := by
   let : Fact Cardinal.aleph0.{u}.IsRegular := Cardinal.fact_isRegular_aleph0
-  let F := Over.forget S
-  let : IsFinitelyPresentable.{u} (F.obj X) := inferInstanceAs (IsFinitelyPresentable.{u} X.left)
-  refine IsCardinalPresentable.mk fun J _ _ D c hc ↦ ⟨?_, ?_⟩
-  · intro g
-    obtain ⟨j, f, hf⟩ := IsCardinalPresentable.exists_hom_of_isColimit Cardinal.aleph0
-      (isColimitOfPreserves F hc) (F.map g)
-    have hf' : f ≫ (c.ι.app j).left = g.left := hf
-    have hw : f ≫ (D.obj j).hom = X.hom :=
-      calc
-        _ = f ≫ ((c.ι.app j).left ≫ c.pt.hom) :=
-          congrArg (f ≫ ·) (Over.w (c.ι.app j)).symm
-        _ = g.left ≫ c.pt.hom := by rw [← Category.assoc, hf']
-        _ = _ := Over.w g
-    exact ⟨j, Over.homMk f hw, Over.OverMorphism.ext hf'⟩
-  · intro j f g h
-    obtain ⟨k, a, ha⟩ := IsCardinalPresentable.exists_eq_of_isColimit' Cardinal.aleph0
-      (isColimitOfPreserves F hc) (F.map f) (F.map g)
-      (congrArg CommaMorphism.left h)
-    exact ⟨k, a, Over.OverMorphism.ext ha⟩
+  obtain ⟨Y, f, rfl⟩ := Over.mk_surjective X
+  let : IsFinitelyPresentable.{u} Y :=
+    inferInstanceAs (IsFinitelyPresentable.{u} (Over.mk f).left)
+  exact Comma.isCardinalPresentable_mk (F₁ := 𝟭 C) (F₂ := Functor.fromPUnit.{0} S)
+    (X₁ := Y) (X₂ := ⟨⟨⟩⟩) (κ := Cardinal.aleph0.{u}) f
 
 private abbrev LeftHornOverIndex (S : SSet.{u}) :=
   Σ n : ℕ, {i : Fin (n + 2) // i < Fin.last (n + 1)} × ((Δ[n + 1] : SSet.{u}) ⟶ S)

@@ -4,8 +4,6 @@ public import HigherToposTheory.Chapter1.GeometricEnrichedComparison
 public import Mathlib.AlgebraicTopology.SimplicialSet.HomotopyCat
 
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
-import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
-import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories
 import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
 
 /-!
@@ -45,8 +43,8 @@ theorem exists_equivalenceCylinder_boundaryZero {C D : SSet.{u}}
       IsIso (homMk (Edge.mk' (SSet.yonedaEquiv (curry H)))) ∧
       ι₀ ≫ H = g ∧ ι₁ ≫ H = f ≫ p ∧ (boundary 0).ι ≫ f = f₀ ∧
       ((boundary 0).ι ▷ Δ[1]) ≫ H = H₀ := by
-  let : (mapHomotopyCategory p).IsEquivalence :=
-    isEquivalence_hoFunctor_map_of_categoricalEquivalences hp.categoricalEquivalences
+  let : (mapHomotopyCategory p).EssSurj :=
+    ((SimplicialMap.isGeometricEquivalence_iff p).1 hp).2
   obtain ⟨z, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (F := mapHomotopyCategory p)
     (HomotopyCategory.mk (SSet.yonedaEquiv g))
   obtain ⟨x, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective z

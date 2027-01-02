@@ -47,3 +47,6 @@ example :
       markedPointStraighteningComparisonNat.app markedTriangle =
     markedPointStraighteningComparisonNat.app markedEdge ≫ markInclusion :=
   markedPointStraighteningComparisonNat.naturality markInclusion
+
+example : MarkedSSet.absoluteCartesianEquivalences (markedPointStraighteningComparison markedTriangle) :=
+  markedPointStraighteningComparison_cartesianEquivalence markedTriangle

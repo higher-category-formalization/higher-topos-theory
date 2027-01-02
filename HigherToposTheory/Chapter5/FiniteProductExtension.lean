@@ -150,16 +150,21 @@ set_option backward.isDefEq.respectTransparency false
 
 /-- The singleton product isomorphism. Its forward map is the adjunction counit. -/
 def counitIso : extend.{w} C A ⋙ restrict.{w} C A ≅ 𝟭 (C ⥤ A) :=
-  NatIso.ofComponents (fun F ↦ NatIso.ofComponents (fun c ↦
-    { hom := productProjection F ((theta.{w} C).obj c) PUnit.unit
-      inv := Pi.lift (fun _ : PUnit.{w + 1} ↦ 𝟙 (F.obj c))
-      hom_inv_id := Pi.hom_ext _ _ fun ⟨⟩ ↦ by simp [Category.assoc]; rfl
-      inv_hom_id := Pi.lift_comp_π (fun _ : PUnit.{w + 1} ↦ 𝟙 (F.obj c)) PUnit.unit }) (fun f ↦ by
+  NatIso.ofComponents (fun F ↦ NatIso.ofComponents (fun c ↦ by
+    letI : Unique ((theta.{w} C).obj c).Index :=
+      inferInstanceAs (Unique PUnit.{w + 1})
+    exact productUniqueIso (fun i : ((theta.{w} C).obj c).Index ↦
+      F.obj (((theta.{w} C).obj c).component i))) (fun f ↦ by
     change ((extend C A).obj _).map ((theta.{w} C).map f) ≫
       productProjection _ ((theta.{w} C).obj _) PUnit.unit = _
     rw [extend_map_projection]
-    rfl)) (fun α ↦ NatTrans.ext (funext fun c ↦
-    extend_app_projection α ((theta.{w} C).obj c) PUnit.unit))
+    rfl)) (fun {F G} α ↦ by
+    apply NatTrans.ext
+    funext c
+    change ((extend C A).map α).app ((theta.{w} C).obj c) ≫
+      productProjection G ((theta.{w} C).obj c) PUnit.unit =
+        productProjection F ((theta.{w} C).obj c) PUnit.unit ≫ α.app c
+    exact extend_app_projection α ((theta.{w} C).obj c) PUnit.unit)
 
 /-- The unit takes a diagram to its tuple of maps along the singleton projections. -/
 def unit : 𝟭 (FiniteProductEnvelope.{w} C ⥤ A) ⟶ restrict.{w} C A ⋙ extend.{w} C A where

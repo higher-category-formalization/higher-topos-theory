@@ -10,6 +10,7 @@ public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 
 import HigherToposTheory.Chapter1.AccessibleSubcategoryCriterion
+import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FilteredPosetConeChart
 import all HigherToposTheory.Chapter4.FullInclusionKanExtension
@@ -23,6 +24,7 @@ import HigherToposTheory.Chapter5.FilteredCofinalPoset.StageCompatibleMap
 import HigherToposTheory.Chapter6.CompactSubobjectStability.SliceLiftCofinality
 import LeanFormalizations.Quasicategories.FilteredUniverseTransfer
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
+import LeanFormalizations.Quasicategories.PrescribedEquivalenceExtension
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 
 /-!
@@ -371,6 +373,31 @@ private theorem areHomotopic_of_isPointwiseLeftKan_of_areHomotopic_restrict
     (hG : FullInclusionKanExtension.IsPointwiseLeftKan P G)
     (hRestr : AreHomotopic ((fullSubcategory C P).ι ≫ F) ((fullSubcategory C P).ι ≫ G)) :
     AreHomotopic F G := by
+  let i := (fullSubcategory C P).ι
+  let : Mono i := inferInstanceAs (Mono (fullSubcategory C P).ι)
+  let J := SSet.coherentIso.{u}
+  let : J.KanComplex := coherentIso_kanComplex
+  obtain ⟨H, h₀, h₁⟩ :=
+    (areHomotopic_iff_exists_contractibleKanCylinder_hom
+      coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).1 hRestr.symm
+  obtain ⟨L, hL, hr⟩ := LeanFormalizations.Quasicategories.exists_coherentCylinder_extension_of_mono
+    i G H h₀
+  let G' := CartesianMonoidalCategory.lift (𝟙 C) (SSet.const coherentIso.x₁) ≫ L
+  have hGG' : AreHomotopic G G' :=
+    (areHomotopic_iff_exists_contractibleKanCylinder_hom
+      coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).2 ⟨L, hL, rfl⟩
+  have hG'Restrict : i ≫ G' = i ≫ F := by
+    have hi : i ≫ CartesianMonoidalCategory.lift (𝟙 C) (SSet.const coherentIso.x₁) =
+        CartesianMonoidalCategory.lift (𝟙 (fullSubcategory C P : SSet.{u}))
+          (SSet.const coherentIso.x₁) ≫ (i ▷ J) := by
+      rw [CartesianMonoidalCategory.comp_lift, CartesianMonoidalCategory.lift_whiskerRight,
+        Category.comp_id, Category.id_comp, SSet.comp_const]
+    dsimp only [G']
+    rw [← Category.assoc, hi, Category.assoc, hr, h₁]
+  have hG' : FullInclusionKanExtension.IsPointwiseLeftKan P G' := by
+    intro x
+    exact (isColimitDiagram_iff_of_areHomotopic
+      (hGG'.comp_left (linkEvaluation i (SSet.yonedaEquiv.symm x)))).1 (hG x)
   let T := (⊤_ SSet.{u})
   let p : D ⟶ T := terminal.from D
   let tC : C ⟶ T := terminal.from C
@@ -380,101 +407,13 @@ private theorem areHomotopic_of_isPointwiseLeftKan_of_areHomotopic_restrict
     SSet.categoricalFibrations_of_quasicategoryIsofibrations
       ((isCocartesianFibration_iff_shared p).2
         (cocartesianFibrations_of_isTerminal p terminalIsTerminal)).quasicategoryIsofibrations
-  let e := strictSectionVertexEquiv p tC
-  let xF := e.symm ⟨F, terminalIsTerminal.hom_ext _ _⟩
-  let xG := e.symm ⟨G, terminalIsTerminal.hom_ext _ _⟩
-  have hexF : (e xF).val = F := congrArg Subtype.val (e.apply_symm_apply _)
-  have hexG : (e xG).val = G := congrArg Subtype.val (e.apply_symm_apply _)
-  have hxF : xF ∈ (pointwiseExtensions P p tC).obj (op ⦋0⦌) := by
-    rw [mem_pointwiseExtensions_vertex, hexF]
-    exact ⟨rfl, terminalIsTerminal.hom_ext _ _,
+  have hrelF : IsPointwiseRelativeLeftKanExtension P (i ≫ F) p tC F :=
+    ⟨rfl, terminalIsTerminal.hom_ext _ _,
       fun z ↦ (FullInclusionKanExtension.absolute_iff_relative _).2 (hF z)⟩
-  have hxG : xG ∈ (pointwiseExtensions P p tC).obj (op ⦋0⦌) := by
-    rw [mem_pointwiseExtensions_vertex, hexG]
-    exact ⟨rfl, terminalIsTerminal.hom_ext _ _,
-      fun z ↦ (FullInclusionKanExtension.absolute_iff_relative _).2 (hG z)⟩
-  let X := (pointwiseExtensions P p tC : SSet.{u})
-  let yF : X _⦋0⦌ := ⟨xF, hxF⟩
-  let yG : X _⦋0⦌ := ⟨xG, hxG⟩
-  let r := pointwiseRestriction P p tC
-  let e₀ := FullInclusionKanExtension.terminalSectionSpaceIso (D := D) ((fullSubcategory C P).ι ≫ tC)
-  let : (sectionSpace p ((fullSubcategory C P).ι ≫ tC)).Quasicategory :=
-    let : InnerFibration e₀.hom := (innerFibration_iff _).2 (innerFibrations.of_isIso e₀.hom)
-    quasicategory_of_innerFibration e₀.hom
-  let : (commaColimitDiagrams P p tC : SSet.{u}).Quasicategory :=
-    let : InnerFibration (commaColimitDiagrams P p tC).ι := innerFibration_fullSubcategory_ι _
-    quasicategory_of_innerFibration (commaColimitDiagrams P p tC).ι
-  have hImg (y : X _⦋0⦌) :
-      ((commaColimitDiagrams P p tC).ι ≫ e₀.hom).app (op ⦋0⦌) (r.app (op ⦋0⦌) y) =
-        SSet.functionSpaceVertexEquiv _ D ((fullSubcategory C P).ι ≫ (e y.val).val) := by
-    have h1 := ConcreteCategory.congr_hom (congr_app (pointwiseRestriction_ι P p tC) (op ⦋0⦌)) y
-    change (commaColimitDiagrams P p tC).ι.app (op ⦋0⦌) (r.app (op ⦋0⦌) y) =
-      (sectionSpaceRestriction (fullSubcategory C P).ι p tC).app (op ⦋0⦌) y.val at h1
-    change e₀.hom.app (op ⦋0⦌) ((commaColimitDiagrams P p tC).ι.app (op ⦋0⦌) (r.app (op ⦋0⦌) y)) = _
-    rw [h1]
-    have h2 := strictSectionVertex_projection p ((fullSubcategory C P).ι ≫ tC)
-      ((sectionSpaceRestriction (fullSubcategory C P).ι p tC).app (op ⦋0⦌) y.val)
-    have h3 : (strictSectionVertexEquiv p ((fullSubcategory C P).ι ≫ tC)
-        ((sectionSpaceRestriction (fullSubcategory C P).ι p tC).app (op ⦋0⦌) y.val)).val =
-        (fullSubcategory C P).ι ≫ (e y.val).val := by
-      rw [strictSectionVertexEquiv_restriction]
-    rw [← h3]
-    exact h2.symm
-  obtain ⟨isoRestr⟩ : Nonempty (HomotopyCategory.mk
-      (SSet.functionSpaceVertexEquiv _ D ((fullSubcategory C P).ι ≫ F)) ≅
-      HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ D ((fullSubcategory C P).ι ≫ G))) :=
-    Quotient.exact ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 hRestr)
-  have hImgF : ((commaColimitDiagrams P p tC).ι ≫ e₀.hom).app (op ⦋0⦌) (r.app (op ⦋0⦌) yF) =
-      SSet.functionSpaceVertexEquiv _ D ((fullSubcategory C P).ι ≫ F) := by
-    rw [hImg yF, hexF]
-  have hImgG : ((commaColimitDiagrams P p tC).ι ≫ e₀.hom).app (op ⦋0⦌) (r.app (op ⦋0⦌) yG) =
-      SSet.functionSpaceVertexEquiv _ D ((fullSubcategory C P).ι ≫ G) := by
-    rw [hImg yG, hexG]
-  have hIsoImg : HomotopyCategory.mk
-      (((commaColimitDiagrams P p tC).ι ≫ e₀.hom).app (op ⦋0⦌) (r.app (op ⦋0⦌) yF)) ≅
-      HomotopyCategory.mk
-        (((commaColimitDiagrams P p tC).ι ≫ e₀.hom).app (op ⦋0⦌) (r.app (op ⦋0⦌) yG)) :=
-    eqToIso (congrArg HomotopyCategory.mk hImgF) ≪≫ isoRestr ≪≫
-      eqToIso (congrArg HomotopyCategory.mk hImgG.symm)
-  have hIsoSec : HomotopyCategory.mk
-      ((commaColimitDiagrams P p tC).ι.app (op ⦋0⦌) (r.app (op ⦋0⦌) yF)) ≅
-      HomotopyCategory.mk
-        ((commaColimitDiagrams P p tC).ι.app (op ⦋0⦌) (r.app (op ⦋0⦌) yG)) := by
-    let isoInv := (SSet.mapHomotopyCategory e₀.inv).mapIso hIsoImg
-    have hL (z : (commaColimitDiagrams P p tC : SSet.{u}) _⦋0⦌) :
-        e₀.inv.app (op ⦋0⦌) (((commaColimitDiagrams P p tC).ι ≫ e₀.hom).app (op ⦋0⦌) z) =
-          (commaColimitDiagrams P p tC).ι.app (op ⦋0⦌) z := by
-      change (e₀.hom ≫ e₀.inv).app (op ⦋0⦌) ((commaColimitDiagrams P p tC).ι.app (op ⦋0⦌) z) = _
-      rw [e₀.hom_inv_id]
-      rfl
-    exact eqToIso (congrArg HomotopyCategory.mk (hL _).symm) ≪≫ isoInv ≪≫
-      eqToIso (congrArg HomotopyCategory.mk (hL _))
-  obtain ⟨ff⟩ := (isFullyFaithful_fullSubcategory_ι (commaColimitObjects P p tC)).ordinary
-  have hIsoR : HomotopyCategory.mk (r.app (op ⦋0⦌) yF) ≅
-      HomotopyCategory.mk (r.app (op ⦋0⦌) yG) :=
-    ff.preimageIso hIsoSec
-  have hrlp : (MorphismProperty.monomorphisms SSet.{u}).rlp r := by
-    rw [SSet.rlp_monomorphisms]
-    exact trivialKanFibrations_pointwiseRestriction P p tC hp
-  have hcls : (hoFunctor ⋙ isomorphismClasses).map r (Quotient.mk _ (HomotopyCategory.mk yF)) =
-      (hoFunctor ⋙ isomorphismClasses).map r (Quotient.mk _ (HomotopyCategory.mk yG)) :=
-    Quotient.sound ⟨hIsoR⟩
-  obtain ⟨isoY⟩ : Nonempty (HomotopyCategory.mk yF ≅ HomotopyCategory.mk yG) :=
-    Quotient.exact ((SSet.bijective_hoIsoClasses_of_rlp_monomorphisms hrlp).1 hcls)
-  let proj : X ⟶ (ihom C).obj D := (pointwiseExtensions P p tC).ι ≫
-    pullback.fst ((ihom C).map p) (LeanFormalizations.Quasicategories.functionSpaceDiagramPoint tC)
-  have hyF : proj.app (op ⦋0⦌) yF = SSet.functionSpaceVertexEquiv C D F := by
-    rw [← hexF, strictSectionVertex_projection]
-    rfl
-  have hyG : proj.app (op ⦋0⦌) yG = SSet.functionSpaceVertexEquiv C D G := by
-    rw [← hexG, strictSectionVertex_projection]
-    rfl
-  rw [areHomotopic_iff_functionSpaceIsoClass_eq]
-  apply Quotient.sound
-  change Nonempty (HomotopyCategory.mk (SSet.functionSpaceVertexEquiv C D F) ≅
-    HomotopyCategory.mk (SSet.functionSpaceVertexEquiv C D G))
-  rw [← hyF, ← hyG]
-  exact ⟨(SSet.mapHomotopyCategory proj).mapIso isoY⟩
+  have hrelG' : IsPointwiseRelativeLeftKanExtension P (i ≫ F) p tC G' :=
+    ⟨hG'Restrict, terminalIsTerminal.hom_ext _ _,
+      fun z ↦ (FullInclusionKanExtension.absolute_iff_relative _).2 (hG' z)⟩
+  exact (IsPointwiseRelativeLeftKanExtension.areHomotopic hp hrelF hrelG').trans hGG'.symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Every `κ`-continuous functor `F : C ⟶ D` out of a `κ`-accessible quasicategory `C` is a

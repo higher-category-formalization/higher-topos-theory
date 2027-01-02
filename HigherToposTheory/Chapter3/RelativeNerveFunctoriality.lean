@@ -125,6 +125,29 @@ theorem relativeNerveFiberInclusion_naturality {F G : C ⥤ SSet.{u}} (η : F �
       SSet.yonedaEquiv.symm v) ≫ η.app a
   rw [Category.assoc, SSet.yonedaEquiv_symm_comp]
 
+/-- The canonical fiber identifications intertwine the actual map on the fibers
+over an object with the map of diagram values. The first projection determines
+the map on a fiber at the point, since its second projection is terminal. -/
+theorem relativeNerveFiberIso_inv_naturality {F G : C ⥤ SSet.{u}} (η : F ⟶ G) (a : C)
+    (m : pullback (relativeNerveProjection F)
+        (SSet.const (nerveEquiv.symm a) : (Δ[0] : SSet.{u}) ⟶ nerve C) ⟶
+      pullback (relativeNerveProjection G)
+        (SSet.const (nerveEquiv.symm a) : (Δ[0] : SSet.{u}) ⟶ nerve C))
+    (hm : m ≫ pullback.fst _ _ = pullback.fst _ _ ≫ relativeNerveMap η) :
+    (relativeNerveFiberIso F a).inv ≫ m = η.app a ≫ (relativeNerveFiberIso G a).inv := by
+  apply pullback.hom_ext
+  · have hF : (relativeNerveFiberIso F a).inv ≫ pullback.fst _ _ = relativeNerveFiberInclusion F a :=
+      (isPullback_relativeNerveFiber F a).isoPullback_hom_fst
+    have hG : (relativeNerveFiberIso G a).inv ≫ pullback.fst _ _ = relativeNerveFiberInclusion G a :=
+      (isPullback_relativeNerveFiber G a).isoPullback_hom_fst
+    calc
+      _ = ((relativeNerveFiberIso F a).inv ≫ pullback.fst _ _) ≫ relativeNerveMap η := by
+        rw [Category.assoc, hm, Category.assoc]
+      _ = η.app a ≫ ((relativeNerveFiberIso G a).inv ≫ pullback.fst _ _) := by
+        rw [hF, hG, relativeNerveFiberInclusion_naturality]
+      _ = _ := (Category.assoc _ _ _).symm
+  · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+
 /-- The fiber of the canonical map `relativeNerveMap η ≫ relativeNerveConstPointIso.hom`
 over an object `a` is the value of the diagram at `a`. -/
 def relativeNerveConstPointFiberIso (F : C ⥤ SSet.{u})

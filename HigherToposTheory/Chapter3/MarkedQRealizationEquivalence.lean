@@ -15,6 +15,8 @@ public import HigherToposTheory.Chapter3.MarkedCoherentStraightening
 public import HigherToposTheory.Chapter2.PointBaseStraightening
 import HigherToposTheory.Chapter1.CoherentPosetHom
 import LeanFormalizations.Quasicategories.RightMappingCoherentWeightIso
+import HigherToposTheory.Chapter3.CartesianEquivalenceSaturation
+import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 
 /-!
 # The Cartesian equivalence from marked Q-realization
@@ -204,52 +206,18 @@ private theorem absoluteCartesianEquivalences_attach {A C B D U V : MarkedSSet.{
     (h₁ : i ≫ f = g ≫ i') (h₂ : k ≫ f = k') (h₃ : a ≫ g = b)
     (hj : cofibrations j) (hg : absoluteCartesianEquivalences g) :
     absoluteCartesianEquivalences f := by
+  have houter : IsPushout (a ≫ g) j i' (k ≫ f) := by
+    simpa only [h₃, h₂] using hv
+  have hpush : IsPushout i g f i' := (houter.of_left h₁.symm hu).flip
+  let : Mono j.hom := (cofibrations_iff j).1 hj
+  have hi : cofibrations i := (cofibrations_iff i).2
+    ((MorphismProperty.monomorphisms SSet.{u}).of_isPushout (hu.map forget)
+      (inferInstance : Mono j.hom))
   let F := overPointFunctor.{u}
   let : F.IsEquivalence := (show (Over.equivalenceOfIsTerminal isTerminalSharpPoint).inverse.IsEquivalence
     from inferInstance)
-  have hu' := hu.map F
-  have hv' := hv.map F
   change IsCartesianEquivalence (F.map f)
-  apply (isCartesianEquivalence_iff_sharpMapOverPrecomp _).2
-  intro Z p hp
-  let E := MarkedSSetOver.mk (natural p hp) p
-  let L := fun M : MarkedSSet.{u} ↦ (sharpMapOver (F.obj M) E : SSet.{u})
-  have kan (M : MarkedSSet.{u}) : (L M).KanComplex :=
-    (isGreatest_kanSubcomplex_sharpMapOver_natural (F.obj M) hp).1
-  let : (L B).KanComplex := kan B
-  let : (L D).KanComplex := kan D
-  let : (L U).KanComplex := kan U
-  let : (L V).KanComplex := kan V
-  let t {M N : MarkedSSet.{u}} (s : M ⟶ N) : L N ⟶ L M := sharpMapOverPrecomp (F.map s) E
-  have comp {M N P : MarkedSSet.{u}} (s : M ⟶ N) (r : N ⟶ P) :
-      t (s ≫ r) = t r ≫ t s := by
-    dsimp only [t]
-    rw [F.map_comp, sharpMapOverPrecomp_comp_aux]
-  have hs : IsPullback (t i') (t f) (t g) (t i) := by
-    apply IsPullback.of_bot _ _ (isPullback_sharpMapOverPrecomp_of_isPushout hu' E)
-    · change IsPullback (t i') (t f ≫ t k) (t g ≫ t a) (t j)
-      rw [← comp, h₂, ← comp, h₃]
-      exact isPullback_sharpMapOverPrecomp_of_isPushout hv' E
-    · rw [← comp, ← comp, h₁]
-  let : Fibration (t j) := fibration_sharpMapOverPrecomp_natural (F.map j) hj hp
-  let : Fibration (t i) :=
-    (SSet.modelCategoryQuillen.fibration_iff _).2
-      (SSet.modelCategoryQuillen.J.rlp.of_isPullback
-        ((isPullback_sharpMapOverPrecomp_of_isPushout hu' E).flip)
-        ((SSet.modelCategoryQuillen.fibration_iff (t j)).1 inferInstance))
-  have hg' : HasSimplicialHomotopyInverse (t g) :=
-    (isCartesianEquivalence_iff_sharpMapOverPrecomp _).1 hg p hp
-  have hpb := hasSimplicialHomotopyInverse_pullback_snd_of_fibration (t g) (t i) hg'
-  let : Fibration (pullback.fst (t g) (t i)) :=
-    (SSet.modelCategoryQuillen.fibration_iff _).2
-      (SSet.modelCategoryQuillen.J.rlp.of_isPullback (IsPullback.of_hasPullback (t g) (t i)).flip
-        ((SSet.modelCategoryQuillen.fibration_iff (t i)).1 inferInstance))
-  let : (pullback (t g) (t i)).KanComplex :=
-    isFibrant_of_fibration (pullback.fst (t g) (t i))
-  exact hasSimplicialHomotopyInverse_of_iso_square _ (t f) hs.isoPullback.inv (𝟙 _) (by
-    rw [Category.comp_id]
-    exact (Iso.inv_hom_id_assoc hs.isoPullback _).symm.trans
-      (congrArg (hs.isoPullback.inv ≫ ·) hs.isoPullback_hom_snd)) hpb
+  exact isCartesianEquivalence_of_isPushout_of_cofibration (hpush.map F) hi hg
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A categorical equivalence of underlying simplicial sets is a Cartesian equivalence

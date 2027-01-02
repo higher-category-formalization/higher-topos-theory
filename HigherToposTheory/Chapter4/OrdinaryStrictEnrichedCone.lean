@@ -180,50 +180,31 @@ private theorem universalCone_nerve :
     apply SSet.yonedaEquiv.injective
     apply (simplicialNerveVertexEquiv _).injective
     rfl
-  have hf : (ordinaryLeftConeIso I).hom ≫ q ≫ e.inv = 𝟙 (nerve (J I)) := by
-    let ff := nerveFunctor.fullyfaithful.{u}
-    let f := ff.preimage (X := Cat.of (J I)) (Y := Cat.of (J I))
-      ((ordinaryLeftConeIso I).hom ≫ q ≫ e.inv)
-    have hf : nerveMap f.toFunctor = (ordinaryLeftConeIso I).hom ≫ q ≫ e.inv :=
-      ff.map_preimage _
-    have hr : Join.inclRight Pt I ⋙ f.toFunctor = Join.inclRight Pt I := by
-      apply congrArg (@Cat.Hom.toFunctor (Cat.of I) (Cat.of (J I)))
-      refine ff.map_injective ?_
-      change nerveMap (Join.inclRight Pt I) ≫ nerveMap f.toFunctor = nerveMap (Join.inclRight Pt I)
-      rw [hf, ← Category.assoc, ordinaryLeftConeIso_base, ← Category.assoc, hbase, Category.assoc,
-        Iso.hom_inv_id, Category.comp_id]
-    have hp : f.toFunctor.obj (Join.left (ULift.up 0 : Pt)) = Join.left (ULift.up 0 : Pt) := by
-      have h : SSet.const (X := Δ[0]) (nerveEquiv.symm (Join.left (ULift.up 0 : Pt) : J I)) ≫
-          nerveMap f.toFunctor = SSet.const (nerveEquiv.symm (Join.left (ULift.up 0 : Pt) : J I)) := by
-        rw [hf, ← ordinaryLeftConeIso_inv_apex, Category.assoc, Iso.inv_hom_id_assoc,
-          ← Category.assoc, hapex, Category.assoc, Iso.hom_inv_id, Category.comp_id,
-          ordinaryLeftConeIso_inv_apex]
-      exact congrArg (fun g ↦ nerveEquiv (SSet.yonedaEquiv g)) h
-    have ht : f.toFunctor = 𝟭 _ := by
-      let hobj : ∀ x, f.toFunctor.obj x = x := fun x ↦ match x with
-        | .left p => by simpa only [Subsingleton.elim p (ULift.up 0 : Pt)] using hp
-        | .right i => CategoryTheory.Functor.congr_obj hr i
-      refine CategoryTheory.Functor.ext hobj fun x y g ↦ ?_
-      induction g using Join.homInduction with
-      | left x y g =>
-        have h : x = y := Subsingleton.elim _ _
-        subst y
-        have hg : g = 𝟙 x := Subsingleton.elim _ _
-        subst g
-        simp
-      | right x y g => exact CategoryTheory.Functor.congr_hom hr g
-      | edge x y =>
-        change _ = eqToHom (hobj _) ≫ _ ≫ eqToHom (hobj _).symm
-        have hs : Subsingleton (f.toFunctor.obj (.left x) ⟶ f.toFunctor.obj (.right y)) := by
-          rw [hobj (.left x), hobj (.right y)]
-          exact ⟨fun a b ↦ Subsingleton.elim (α := (Join.left x ⟶ Join.right y : Type u)) a b⟩
-        exact Subsingleton.elim _ _
-    rw [← hf, ht]
-    rfl
-  apply (cancel_epi (ordinaryLeftConeIso I).hom).1
+  have hmixed : UniqueMixedSimplices
+      (simplicialLeftConePoint.app (nerve I) ≫ (ordinaryLeftConeIso I).inv)
+      (simplicialLeftConeDiagram.app (nerve I) ≫ (ordinaryLeftConeIso I).inv) := by
+    rw [ordinaryLeftConeIso_inv_base]
+    change UniqueMixedSimplices
+      (simplicialJoinInl Δ[0] (nerve I) ≫
+        (simplicialJoinBifunctor.map ((stdSimplex.isoNerve 0).hom ×ₘ 𝟙 (nerve I)) ≫
+          (nerveJoinIso Pt I).inv)) _
+    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc,
+      show simplicialJoinInl (nerve Pt) (nerve I) ≫ (nerveJoinIso Pt I).inv = _ from
+        nerveJoinIso_inl Pt I]
+    intro p r x y
+    simpa only [Category.assoc] using
+      uniqueMixedSimplices_nerveJoin Pt I (x ≫ (stdSimplex.isoNerve 0).hom) y
+  have hq : q ≫ e.inv = (ordinaryLeftConeIso I).inv := by
+    refine hmixed.existsUnique.unique ⟨?_, ?_⟩ ⟨rfl, rfl⟩
+    · change simplicialLeftConePoint.app (nerve I) ≫ (q ≫ e.inv) = _
+      rw [← Category.assoc, hapex, Category.assoc, Iso.hom_inv_id, Category.comp_id,
+        ordinaryLeftConeIso_inv_apex]
+    · change simplicialLeftConeDiagram.app (nerve I) ≫ (q ≫ e.inv) = _
+      rw [← Category.assoc, hbase, Category.assoc, Iso.hom_inv_id, Category.comp_id,
+        ordinaryLeftConeIso_inv_base]
+  change q = (ordinaryLeftConeIso I).inv ≫ e.hom
   apply (cancel_mono e.inv).1
-  rw [Category.assoc _ q, hf, Iso.hom_inv_id_assoc]
-  exact e.hom_inv_id.symm
+  rw [hq, Category.assoc, e.hom_inv_id, Category.comp_id]
 
 /-- The coherent nerve of the strict enriched cone on the original ordinary
 legs, restricted to the ordinary index, is the nerve of its left extension. -/

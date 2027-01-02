@@ -125,14 +125,7 @@ instance : simplicialGeometricWeakEquivalences.{u}.IsMultiplicative where
   comp_mem f g hf hg := by
     change IsWeakHomotopyEquivalence (toTop.map (f ≫ g)).hom
     rw [toTop.map_comp, TopCat.hom_comp]
-    constructor
-    · apply bijective_of_pointwise (hg.1.comp hf.1)
-      intro a
-      induction a with | mk a => rfl
-    · intro x n
-      apply bijective_of_pointwise ((hg.2 (toTop.map f x) n).comp (hf.2 x n))
-      rintro ⟨p⟩
-      rfl
+    exact IsWeakHomotopyEquivalence.comp hg hf
 
 /-- Product stability for the geometric weak equivalences of HTT p. 19. -/
 theorem simplicialGeometricWeakEquivalences_tensor (f : X ⟶ X') (g : Y ⟶ Y')

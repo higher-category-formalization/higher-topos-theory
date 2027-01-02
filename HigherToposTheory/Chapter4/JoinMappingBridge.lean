@@ -1320,60 +1320,26 @@ private theorem tensorHomOf_inr' {m n : SimplexCategory} (f : m ⟶ n) :
 
 private theorem tensorHomOf_comp_rightCut {m n : SimplexCategory} (f : m ⟶ n) :
     AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌) ≫ rightCut n = rightCut m := by
-  ext i
-  by_cases hi : i = Fin.last (m.len + 0 + 1)
-  · subst hi
-    have h1 : (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌)).toOrderHom
-        (Fin.last (m.len + 0 + 1)) = Fin.last (n.len + 0 + 1) :=
-      congrArg (fun g : ⦋0⦌ ⟶ ⦋n.len + 0 + 1⦌ ↦ g.toOrderHom 0) (tensorHomOf_inr' f)
-    change (if (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌)).toOrderHom
-        (Fin.last (m.len + 0 + 1)) = Fin.last (n.len + 0 + 1) then (1 : Fin 2) else 0).val =
-      (if Fin.last (m.len + 0 + 1) = Fin.last (m.len + 0 + 1) then (1 : Fin 2) else 0).val
-    simp [h1]
-  · have hlt : i.val < m.len + 1 := Nat.lt_of_le_of_ne (Nat.le_of_lt_succ i.isLt)
-      (fun h ↦ hi (Fin.ext h))
-    let i₀ : Fin (m.len + 1) := ⟨i.val, hlt⟩
-    have hi₀ : (AugmentedSimplexCategory.inl' m ⦋0⦌).toOrderHom i₀ = i := Fin.ext rfl
-    have hval := congrArg (fun g : m ⟶ ⦋n.len + 0 + 1⦌ ↦ g.toOrderHom i₀) (tensorHomOf_inl' f)
-    change (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌)).toOrderHom
-        ((AugmentedSimplexCategory.inl' m ⦋0⦌).toOrderHom i₀) =
-      (AugmentedSimplexCategory.inl' n ⦋0⦌).toOrderHom (f.toOrderHom i₀) at hval
-    rw [hi₀] at hval
-    have hne : (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌)).toOrderHom i ≠
-        Fin.last (n.len + 0 + 1) := by
-      rw [hval]
-      intro h
-      have hv := congrArg Fin.val h
-      change (f.toOrderHom i₀).val = n.len + 0 + 1 at hv
-      omega
-    change (if (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌)).toOrderHom i =
-        Fin.last (n.len + 0 + 1) then (1 : Fin 2) else 0).val =
-      (if i = Fin.last (m.len + 0 + 1) then (1 : Fin 2) else 0).val
-    simp [hi, hne]
+  refine AugmentedSimplexCategory.tensorObj_hom_ext (x := .of m) (y := .of ⦋0⦌)
+    (z := .of ⦋1⦌) _ _ ?_ ?_
+  · change AugmentedSimplexCategory.inl' m ⦋0⦌ ≫
+      (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌) ≫ rightCut n) =
+        AugmentedSimplexCategory.inl' m ⦋0⦌ ≫ rightCut m
+    rw [← Category.assoc, tensorHomOf_inl', Category.assoc,
+      inl'_comp_rightCut n, inl'_comp_rightCut m]; rfl
+  · change AugmentedSimplexCategory.inr' m ⦋0⦌ ≫
+      (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌) ≫ rightCut n) =
+        AugmentedSimplexCategory.inr' m ⦋0⦌ ≫ rightCut m
+    rw [← Category.assoc, tensorHomOf_inr', inr'_comp_rightCut n, inr'_comp_rightCut m]
 
 private theorem rightCut_unique {n : SimplexCategory} (cut : ⦋n.len + 0 + 1⦌ ⟶ ⦋1⦌)
     (hl : AugmentedSimplexCategory.inl' n ⦋0⦌ ≫ cut = SimplexCategory.const n ⦋1⦌ 0)
     (hr : AugmentedSimplexCategory.inr' n ⦋0⦌ ≫ cut = SimplexCategory.const ⦋0⦌ ⦋1⦌ 1) :
     cut = rightCut n := by
-  ext i
-  by_cases hi : i = Fin.last (n.len + 0 + 1)
-  · subst hi
-    have h := congrArg (fun g : ⦋0⦌ ⟶ ⦋1⦌ ↦ (g.toOrderHom 0).val) hr
-    have hinr : (AugmentedSimplexCategory.inr' n ⦋0⦌).toOrderHom 0 = Fin.last (n.len + 0 + 1) :=
-      Fin.ext rfl
-    change (cut.toOrderHom ((AugmentedSimplexCategory.inr' n ⦋0⦌).toOrderHom 0)).val = 1 at h
-    rw [hinr] at h
-    change (cut.toOrderHom (Fin.last (n.len + 0 + 1))).val =
-      (if Fin.last (n.len + 0 + 1) = Fin.last (n.len + 0 + 1) then (1 : Fin 2) else 0).val
-    simpa using h
-  · have hlt : i.val < n.len + 1 := Nat.lt_of_le_of_ne (Nat.le_of_lt_succ i.isLt)
-      (fun h ↦ hi (Fin.ext h))
-    let i₀ : Fin (n.len + 1) := ⟨i.val, hlt⟩
-    have h := congrArg (fun g : n ⟶ ⦋1⦌ ↦ (g.toOrderHom i₀).val) hl
-    change (cut.toOrderHom i).val = 0 at h
-    change (cut.toOrderHom i).val =
-      (if i = Fin.last (n.len + 0 + 1) then (1 : Fin 2) else 0).val
-    simpa [hi] using h
+  refine AugmentedSimplexCategory.tensorObj_hom_ext (x := .of n) (y := .of ⦋0⦌)
+    (z := .of ⦋1⦌) _ _ ?_ ?_
+  · exact hl.trans (inl'_comp_rightCut n).symm
+  · exact hr.trans (inr'_comp_rightCut n).symm
 
 private def rightCutLeftFiberHom (n : SimplexCategory) :
     SSet.stdSimplex.{u}.obj n ⟶ (cutLeftFiber.{u} (rightCut n) : SSet.{u}) :=

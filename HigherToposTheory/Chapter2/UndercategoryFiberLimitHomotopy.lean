@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter2.UndercategoryFiberLimits
 import HigherToposTheory.Chapter2.UndercategoryFiberPushoutHomotopy
 import LeanFormalizations.Quasicategories.KanTowerHomotopyEquivalence
+import LeanFormalizations.Quasicategories.KanProductComparison
 import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 import Mathlib.CategoryTheory.Category.ULift
 import Mathlib.CategoryTheory.Limits.Over
@@ -150,41 +151,20 @@ private def coneOfDiscreteOpFamily
       rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.comp_id,
         Category.id_comp] }
 
-private def discreteLimitHomotopy {J : Type v} {F : (Discrete J)ᵒᵖ ⥤ SSet.{u}}
-    {c : Cone F} (hc : IsLimit c) {A : SSet.{u}} {f g : A ⟶ c.pt}
-    (H : ∀ j, SSet.Homotopy (f ≫ c.π.app j) (g ≫ c.π.app j)) : SSet.Homotopy f g := by
-  let e := coneOfDiscreteOpFamily F (A ⊗ Δ[1]) (fun j => (H j).h)
-  have he (j : (Discrete J)ᵒᵖ) : hc.lift e ≫ c.π.app j = (H j).h := hc.fac e j
-  refine simplicialHomotopyOfCylinder (hc.lift e) ?_ ?_
-  · apply hc.hom_ext
-    intro j
-    exact (Category.assoc _ _ _).trans ((congrArg (SSet.ι₀ ≫ ·) (he j)).trans (H j).h₀)
-  · apply hc.hom_ext
-    intro j
-    exact (Category.assoc _ _ _).trans ((congrArg (SSet.ι₁ ≫ ·) (he j)).trans (H j).h₁)
-
-private def precompCylinder {X Y Z : SSet.{u}} (a : X ⟶ Y) {f g : Y ⟶ Z}
-    (H : SSet.Homotopy f g) : SSet.Homotopy (a ≫ f) (a ≫ g) :=
-  simplicialHomotopyOfCylinder ((a ▷ Δ[1]) ≫ H.h)
-    (by rw [SSet.ι₀_comp_assoc, H.h₀]) (by rw [SSet.ι₁_comp_assoc, H.h₁])
-
 private theorem hasSimplicialHomotopyInverse_of_discreteLimitComparison
     {J : Type v} {F G : (Discrete J)ᵒᵖ ⥤ SSet.{u}} {c : Cone F} {d : Cone G}
     (hc : IsLimit c) (hd : IsLimit d) (g : F ⟶ G) (f : c.pt ⟶ d.pt)
     (hf : ∀ j, f ≫ d.π.app j = c.π.app j ≫ g.app j)
     (h : ∀ j, HasSimplicialHomotopyInverse (g.app j)) :
     HasSimplicialHomotopyInverse f := by
-  choose inv hL hR using h
-  let e := coneOfDiscreteOpFamily F d.pt (fun j => d.π.app j ≫ inv j)
-  let k : d.pt ⟶ c.pt := hc.lift e
-  have hk (j : (Discrete J)ᵒᵖ) : k ≫ c.π.app j = d.π.app j ≫ inv j := hc.fac e j
-  refine ⟨k, ⟨discreteLimitHomotopy hc (fun j => ?_)⟩, ⟨discreteLimitHomotopy hd (fun j => ?_)⟩⟩
-  · rw [Category.assoc, hk, ← Category.assoc, hf, Category.assoc,
-      Category.id_comp, ← Category.comp_id (c.π.app j)]
-    exact precompCylinder (c.π.app j) (hL j).some
-  · rw [Category.assoc, hf, ← Category.assoc, hk, Category.assoc,
-      Category.id_comp, ← Category.comp_id (d.π.app j)]
-    exact precompCylinder (d.π.app j) (hR j).some
+  have asFan {D : (Discrete J)ᵒᵖ ⥤ SSet.{u}} {e : Cone D} (he : IsLimit e) :
+      IsLimit (Fan.mk e.pt e.π.app) :=
+    Fan.IsLimit.mk _ (fun s ↦ he.lift (coneOfDiscreteOpFamily D s.pt s.proj))
+      (fun s j ↦ he.fac (coneOfDiscreteOpFamily D s.pt s.proj) j)
+      (fun s m hm ↦ he.hom_ext fun j ↦
+        (hm j).trans (he.fac (coneOfDiscreteOpFamily D s.pt s.proj) j).symm)
+  exact LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_limit_fans
+    (asFan hc) (asFan hd) f g.app hf h
 
 /-- Homotopy equivalences of the actual strict fibers on every summand give the
 actual homotopy equivalence for the coproduct. -/

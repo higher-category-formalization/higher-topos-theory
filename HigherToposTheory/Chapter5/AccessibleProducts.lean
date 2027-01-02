@@ -12,6 +12,7 @@ import HigherToposTheory.Chapter5.IndAmbientCones
 import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
 import LeanFormalizations.InfinityCosmos.SimultaneousPrescribedExtensions
+import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import all HigherToposTheory.Chapter2.RightMappingSpaces
 import Mathlib.CategoryTheory.Limits.Types.Products
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
@@ -192,18 +193,7 @@ theorem isLocallySmallQuasicategory_pi {I : Type v} [Small.{u} I] {C : I → SSe
 private theorem homMk_surjective {X : SSet.{v}} [X.Quasicategory]
     {x y : X _⦋0⦌} (g : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) :
     ∃ e : X.Edge x y, HomotopyCategory.homMk e = g := by
-  suffices h : ∀ {a b : X.HomotopyCategory} (m : a ⟶ b),
-      ∃ e : X.Edge (HomotopyCategory.objEquiv a) (HomotopyCategory.objEquiv b),
-        HomotopyCategory.homMk e = m from h g
-  intro a b m
-  induction m using SSet.HomotopyCategory.hom_rec with
-  | homMk e => exact ⟨e, rfl⟩
-  | comp m₁ m₂ hm₁ hm₂ =>
-    obtain ⟨e₁, rfl⟩ := hm₁
-    obtain ⟨e₂, rfl⟩ := hm₂
-    obtain ⟨⟨p, hp⟩⟩ := Truncated.Quasicategory₂.fill21 e₁.toTruncated e₂.toTruncated
-    exact ⟨Edge.ofTruncated p,
-      (HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.ofTruncated hp)).symm⟩
+  exact LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom g
 
 private theorem productSimplex_ext {I : Type v} {C : I → SSet.{v}} {n : ℕ}
     {a b : (∏ᶜ C) _⦋n⦌}
@@ -403,12 +393,9 @@ theorem isKappaAccessibleQuasicategory_pi {I : Type (u + 1)} [Small.{u} I]
       · have hApex : (simplicialRightConeFunctor.map uMap ≫ cK).app (op ⦋0⦌)
             (simplicialRightConeVertex (nerve (ULift.{u + 1} P))) =
             cK.app (op ⦋0⦌) (simplicialRightConeVertex K) := by
-          have hp : simplicialRightConePoint.app (nerve (ULift.{u + 1} P)) ≫
-              simplicialRightConeFunctor.map uMap = simplicialRightConePoint.app K :=
-            (simplicialJoinInr_naturality uMap (𝟙 (Δ[0] : SSet.{u + 1}))).trans (Category.id_comp _)
-          exact congrArg SSet.yonedaEquiv (by
-            change (simplicialRightConePoint.app _ ≫ simplicialRightConeFunctor.map uMap) ≫ cK = _
-            rw [hp])
+          change cK.app (op ⦋0⦌) ((simplicialRightConeFunctor.map uMap).app (op ⦋0⦌)
+            (simplicialRightConeVertex (nerve (ULift.{u + 1} P)))) = _
+          rw [simplicialRightConeVertex_map]
         rw [hApex]
         exact hIso
     choose P hPP hPub dP cP hcdP hcP hIsoP using hFactor
@@ -471,14 +458,10 @@ theorem isKappaAccessibleQuasicategory_pi {I : Type (u + 1)} [Small.{u} I]
             (cProd.app (op ⦋0⦌) (simplicialRightConeVertex (nerve ProdP))) =
             (cProd ≫ Pi.π C i).app (op ⦋0⦌) (simplicialRightConeVertex (nerve ProdP)) := rfl
         rw [h1, Pi.lift_comp_π]
-        have hp : simplicialRightConePoint.app (nerve ProdP) ≫
-            simplicialRightConeFunctor.map (nerveMap (hprMono i).functor) =
-            simplicialRightConePoint.app (nerve (ULift.{u + 1} (P i))) :=
-          (simplicialJoinInr_naturality _ (𝟙 (Δ[0] : SSet.{u + 1}))).trans (Category.id_comp _)
-        exact congrArg SSet.yonedaEquiv (by
-          change (simplicialRightConePoint.app _ ≫
-            simplicialRightConeFunctor.map (nerveMap (hprMono i).functor)) ≫ cP i = _
-          rw [hp])
+        change (cP i).app (op ⦋0⦌)
+          ((simplicialRightConeFunctor.map (nerveMap (hprMono i).functor)).app (op ⦋0⦌)
+            (simplicialRightConeVertex (nerve ProdP))) = _
+        rw [simplicialRightConeVertex_map]
       rw [hProjApex]
       exact hIsoP i
 

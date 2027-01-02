@@ -167,7 +167,8 @@ example :
   have hPush : categoricalEquivalences f.pushforward :=
     (f.categoricalEquivalences_of_isLocallyOfHomotopyDimensionLE_of_essSurj hDim hDim
       f_geomEquiv.1 fun _ _ _ ↦ f_geomEquiv.2.mem_essImage _).2
-  exact ⟨hIff, hIff.1 hPush, hPush⟩
+  have hTrunc := hIff.1 hPush
+  exact ⟨hIff, hTrunc, hIff.2 hTrunc⟩
 
 /-- **Conditional `1`-truncated form relative to HTT Proposition 6.3.6.6** (no `hConv` hypothesis):
 only essential surjectivity on `1`-truncated objects is used. -/

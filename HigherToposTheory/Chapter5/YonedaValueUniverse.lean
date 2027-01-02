@@ -398,25 +398,7 @@ set_option backward.isDefEq.respectTransparency false in
 private def reindexJoinIso {A B X : SSet.{u + 2}} (e : A ≅ B) (p : B ⟶ X) :
     joinExtensions p ≅ joinExtensions (e.hom ≫ p) := by
   let f := joinExtensionsRestrict e.hom p
-  have : IsIso f := by
-    apply (NatTrans.isIso_iff_isIso_app _).2
-    intro d
-    apply (CategoryTheory.isIso_iff_bijective _).2
-    let T := SSet.stdSimplex.{u + 2}.obj d.unop
-    let k := simplicialJoinBifunctor.mapIso (e.prod (Iso.refl T))
-    refine ⟨?_, ?_⟩
-    · intro x y h
-      have h' : k.hom ≫ x.right = k.hom ≫ y.right :=
-        congrArg (fun z : (joinExtensions (e.hom ≫ p)).obj d ↦ z.right) h
-      exact Under.UnderMorphism.ext ((cancel_epi k.hom).mp h')
-    · intro y
-      have hy : simplicialJoinInl B T ≫ k.inv ≫ y.right = p := by
-        rw [← Category.assoc, show simplicialJoinInl B T ≫ k.inv =
-          e.inv ≫ simplicialJoinInl A T from simplicialJoinInl_naturality _ _,
-          Category.assoc, show simplicialJoinInl A T ≫ y.right = e.hom ≫ p from Under.w y,
-          Iso.inv_hom_id_assoc]
-      refine ⟨Under.homMk (k.inv ≫ y.right) hy, Under.UnderMorphism.ext ?_⟩
-      exact k.hom_inv_id_assoc y.right
+  have : IsIso f := isIso_joinExtensionsRestrict_of_shapeIso e p
   exact asIso f
 
 private def postcompJoinIso {A X Y : SSet.{u + 2}} (p : A ⟶ X) (e : X ≅ Y) :

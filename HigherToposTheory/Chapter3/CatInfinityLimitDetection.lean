@@ -324,111 +324,72 @@ private theorem rightConeOp_nerve_hom_ext (I : Type u) [SmallCategory I]
       (SSet.uliftFunctor.{u + 1, u}).map (nerveMap (rightConeOpToLeftConeOp I)) ≫
       (nerveAsSmallIso.{u, u, u + 1} (LeftConeCat I)ᵒᵖ).hom) :
     lhs = rhs := by
-  have hobj (Z : AsSmall.{u + 1} (OrdinaryRightCone Iᵒᵖ)) :
-      lhs.app (op ⦋0⦌) (nerveEquiv.symm Z) = rhs.app (op ⦋0⦌) (nerveEquiv.symm Z) := by
+  let A := AsSmall.{u + 1} (OrdinaryRightCone Iᵒᵖ)
+  let B := AsSmall.{u + 1} (LeftConeCat I)ᵒᵖ
+  let k : AsSmall.{u + 1} Iᵒᵖ ⥤ A :=
+    AsSmall.down.{u, u, u + 1} ⋙ OrdinaryRightCone.incl Iᵒᵖ ⋙ AsSmall.up.{u, u, u + 1}
+  let F : A ⥤ B :=
+    (nerveFunctor.preimage (X := Cat.of A) (Y := Cat.of B) lhs).toFunctor
+  let G : A ⥤ B := asSmallLift.{u, u, u + 1} (rightConeOpToLeftConeOp I)
+  have hf : nerveMap F = lhs :=
+    nerveFunctor.map_preimage (X := Cat.of A) (Y := Cat.of B) lhs
+  have hg : nerveMap G = rhs := by
+    rw [hrhs, nerveAsSmallIso_naturality, Iso.inv_hom_id_assoc]
+  have hb' : k.toCatHom ≫ F.toCatHom = k.toCatHom ≫ G.toCatHom := by
+    apply nerveFunctor.map_injective
+    rw [nerveFunctor.map_comp, nerveFunctor.map_comp]
+    change nerveMap k ≫ nerveMap F = nerveMap k ≫ nerveMap G
+    rw [hf, hg]
+    exact hbase
+  have hb : k ⋙ F = k ⋙ G := congrArg Cat.Hom.toFunctor hb'
+  have hobj (Z : A) : F.obj Z = G.obj Z := by
     rcases Z with ⟨Z⟩
     cases Z with
+    | left x => exact Functor.congr_obj hb (AsSmall.up.obj x)
+    | right a =>
+      obtain rfl : a = ULift.up 0 := Subsingleton.elim _ _
+      have h := hapex
+      rw [← hf, ← hg] at h
+      change (nerveMap F).app (op ⦋0⦌) (ComposableArrows.mk₀ (AsSmall.up.obj
+          (OrdinaryRightCone.apex Iᵒᵖ))) =
+        (nerveMap G).app (op ⦋0⦌) (ComposableArrows.mk₀ (AsSmall.up.obj
+          (OrdinaryRightCone.apex Iᵒᵖ))) at h
+      rw [nerveMap_app_mk₀, nerveMap_app_mk₀] at h
+      exact congrArg nerveEquiv h
+  have hFG : F = G := by
+    refine CategoryTheory.Functor.ext hobj ?_
+    intro X Y α
+    rcases X with ⟨X⟩
+    rcases Y with ⟨Y⟩
+    cases X with
     | left x =>
-      have h0 := ConcreteCategory.congr_hom (NatTrans.congr_app hbase (op ⦋0⦌))
-        (nerveEquiv.symm (AsSmall.up.obj x))
-      have heq : (nerveMap (AsSmall.down.{u, u, u + 1} ⋙ OrdinaryRightCone.incl Iᵒᵖ ⋙
-            AsSmall.up.{u, u, u + 1})).app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj x)) =
-          nerveEquiv.symm ⟨Join.left x⟩ := ComposableArrows.ext₀ rfl
-      simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply, heq] using h0
+      cases Y with
+      | left y => exact Functor.congr_hom hb (AsSmall.up.map α.down.down)
+      | right a =>
+        have hs : Subsingleton (F.obj (⟨Join.left x⟩ : A) ⟶ F.obj (⟨Join.right a⟩ : A)) := by
+          rw [hobj (⟨Join.left x⟩ : A), hobj (⟨Join.right a⟩ : A)]
+          change Subsingleton (AsSmall.up.{u, u, u + 1}.obj (op (Join.right x.unop)) ⟶
+            AsSmall.up.{u, u, u + 1}.obj (op (Join.left a)))
+          exact ⟨fun p q ↦ by
+            apply ULift.ext
+            apply Quiver.Hom.unop_inj
+            exact Subsingleton.elim (α := Join.left a ⟶ Join.right x.unop) _ _⟩
+        exact hs.elim _ _
     | right a =>
-      have ha : a = ULift.up 0 := Subsingleton.elim a _
-      subst ha
-      exact hapex
-  apply nerve_hom_ext
-  intro X Y α
-  rcases X with ⟨X⟩; rcases Y with ⟨Y⟩
-  cases X with
-  | left x =>
-    cases Y with
-    | left y =>
-      have h1 := ConcreteCategory.congr_hom (NatTrans.congr_app hbase (op ⦋1⦌))
-        (ComposableArrows.mk₁ (AsSmall.up.map α.down.down))
-      have heq : (nerveMap (AsSmall.down.{u, u, u + 1} ⋙ OrdinaryRightCone.incl Iᵒᵖ ⋙
-            AsSmall.up.{u, u, u + 1})).app (op ⦋1⦌)
-            (ComposableArrows.mk₁ (AsSmall.up.map α.down.down)) =
-          ComposableArrows.mk₁ α := nerveMap_app_mk₁ _ _
-      simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply, heq] using h1
-    | right a =>
-      have h0L : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 0 =
-          (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 0 := by
-        have hL := ConcreteCategory.congr_hom
-          (lhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op) (ComposableArrows.mk₁ α)
-        have hR := ConcreteCategory.congr_hom
-          (rhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op) (ComposableArrows.mk₁ α)
-        exact congrArg (fun c : ComposableArrows _ 0 ↦ c.obj 0)
-          (hL.symm.trans ((hobj _).trans hR))
-      have h1L : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 1 =
-          (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 1 := by
-        have hL := ConcreteCategory.congr_hom
-          (lhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op) (ComposableArrows.mk₁ α)
-        have hR := ConcreteCategory.congr_hom
-          (rhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op) (ComposableArrows.mk₁ α)
-        exact congrArg (fun c : ComposableArrows _ 0 ↦ c.obj 0)
-          (hL.symm.trans ((hobj _).trans hR))
-      refine ComposableArrows.ext₁ h0L h1L ?_
-      have hsub : ∀ u v : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).left ⟶
-          (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).right, u = v := by
-        intro u v
-        have hR0 : (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 0 =
-            AsSmall.up.obj (op (Join.right x.unop)) := by rw [hrhs]; rfl
-        have hR1 : (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 1 =
-            AsSmall.up.obj (op (Join.left a)) := by rw [hrhs]; rfl
-        have hl : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).left =
-            AsSmall.up.obj (op (Join.right x.unop)) := h0L.trans hR0
-        have hr : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).right =
-            AsSmall.up.obj (op (Join.left a)) := h1L.trans hR1
-        generalize (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).left = L0 at hl u v
-        generalize (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).right = R0 at hr u v
-        subst hl hr
-        apply ULift.ext
-        apply Quiver.Hom.unop_inj
-        exact Subsingleton.elim (α := Join.left a ⟶ Join.right x.unop) _ _
-      exact hsub _ _
-  | right a =>
-    cases Y with
-    | left y => exact PEmpty.elim α.down
-    | right b =>
-      have h0L : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 0 =
-          (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 0 := by
-        have hL := ConcreteCategory.congr_hom
-          (lhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op) (ComposableArrows.mk₁ α)
-        have hR := ConcreteCategory.congr_hom
-          (rhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op) (ComposableArrows.mk₁ α)
-        exact congrArg (fun c : ComposableArrows _ 0 ↦ c.obj 0)
-          (hL.symm.trans ((hobj _).trans hR))
-      have h1L : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 1 =
-          (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 1 := by
-        have hL := ConcreteCategory.congr_hom
-          (lhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op) (ComposableArrows.mk₁ α)
-        have hR := ConcreteCategory.congr_hom
-          (rhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op) (ComposableArrows.mk₁ α)
-        exact congrArg (fun c : ComposableArrows _ 0 ↦ c.obj 0)
-          (hL.symm.trans ((hobj _).trans hR))
-      refine ComposableArrows.ext₁ h0L h1L ?_
-      have hsub : ∀ u v : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).left ⟶
-          (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).right, u = v := by
-        intro u v
-        have hR0 : (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 0 =
-            AsSmall.up.obj (op (Join.left a)) := by rw [hrhs]; rfl
-        have hR1 : (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 1 =
-            AsSmall.up.obj (op (Join.left b)) := by rw [hrhs]; rfl
-        have hl : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).left =
-            AsSmall.up.obj (op (Join.left a)) := h0L.trans hR0
-        have hr : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).right =
-            AsSmall.up.obj (op (Join.left b)) := h1L.trans hR1
-        generalize (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).left = L0 at hl u v
-        generalize (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).right = R0 at hr u v
-        subst hl hr
-        apply ULift.ext
-        apply Quiver.Hom.unop_inj
-        apply ULift.ext
-        exact Subsingleton.elim _ _
-      exact hsub _ _
+      cases Y with
+      | left y => exact PEmpty.elim α.down
+      | right b =>
+        have hs : Subsingleton (F.obj (⟨Join.right a⟩ : A) ⟶ F.obj (⟨Join.right b⟩ : A)) := by
+          rw [hobj (⟨Join.right a⟩ : A), hobj (⟨Join.right b⟩ : A)]
+          change Subsingleton (AsSmall.up.{u, u, u + 1}.obj (op (Join.left a)) ⟶
+            AsSmall.up.{u, u, u + 1}.obj (op (Join.left b)))
+          exact ⟨fun p q ↦ by
+            apply ULift.ext
+            apply Quiver.Hom.unop_inj
+            apply ULift.ext
+            exact Subsingleton.elim _ _⟩
+        exact hs.elim _ _
+  exact hf.symm.trans ((congrArg (fun H : A ⥤ B ↦ nerveMap H) hFG).trans hg)
 
 private theorem leftConeOp_doubleOp_cancel (I : Type u) [SmallCategory I] :
     opFunctor.map ((SSet.uliftFunctor.{u + 1, u}).map (nerveDoubleOpIso (LeftConeCat I)).hom) ≫

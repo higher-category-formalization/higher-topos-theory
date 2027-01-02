@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter1.HomotopyLimitRestriction
 public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+import HigherToposTheory.Chapter1.HomotopyLimitFinalDiagram
 import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 import Mathlib.CategoryTheory.Limits.Final
@@ -154,32 +155,6 @@ private def toFiberTop {a : P} (b : Set.Iic a) : b ⟶ fiberTop a :=
 private def fiberTopTerminal (a : P) : IsTerminal (fiberTop a) :=
   IsTerminal.ofUniqueHom toFiberTop (fun _ _ => Subsingleton.elim _ _)
 
-omit [IsLocallyPresentable.{u} M] in
-private theorem const_isInjectivelyFibrant {a : P} (Y : M) [IsFibrant Y] :
-    IsInjectivelyFibrant ((Functor.const (Set.Iic a)).obj Y) := by
-  intro U V f hf
-  constructor
-  intro t g _
-  let b := fiberTop a
-  have hcof : trivialCofibrations M (f.app b) := ⟨hf.1 b, hf.2 b⟩
-  have : HasLiftingProperty (f.app b) (terminal.from Y) :=
-    hasLiftingProperty_of_wfs _ _ hcof (mem_fibrations _)
-  let sq : CommSq (t.app b) (f.app b) (terminal.from Y) (terminal.from (V.obj b)) :=
-    ⟨Subsingleton.elim _ _⟩
-  let lift : V ⟶ (Functor.const (Set.Iic a)).obj Y :=
-    { app := fun c => V.map (toFiberTop c) ≫ sq.lift
-      naturality := by
-        intro c d k
-        dsimp
-        rw [Category.comp_id, ← V.map_comp_assoc, Subsingleton.elim (k ≫ toFiberTop d)
-          (toFiberTop c)] }
-  refine CommSq.HasLift.mk' ⟨lift, ?_,
-    (Functor.isTerminalConst (Set.Iic a) terminalIsTerminal).hom_ext _ _⟩
-  ext c
-  change f.app c ≫ V.map (toFiberTop c) ≫ sq.lift = t.app c
-  rw [← NatTrans.naturality_assoc, sq.fac_left]
-  exact t.naturality (toFiberTop c) |>.trans (Category.comp_id _)
-
 variable {I J : MorphismProperty M} [IsSmall.{u} I] [IsSmall.{u} J]
   (hI : I.rlp = trivialFibrations M) (hJ : J.rlp = fibrations M)
 
@@ -194,44 +169,14 @@ private theorem fiber_comparison_weak {a : P} {F : Intervals P ⥤ M}
       ((Cone.postcompose (whiskerLeft (fiberInclusion a) R.hom)).obj c)) := by
   let := hasLimitsOfSize_of_isLocallyPresentable (C := M)
   let k := fiberInclusion a
-  let U := (const (Set.Iic a)).obj c.pt
-  let c₀ := constCone (Set.Iic a) c.pt
-  let S : InjectiveFibrantReplacement U :=
+  let T : InjectiveFibrantReplacement (k ⋙ F) :=
     { diagram := k ⋙ R.diagram
-      hom := c.π ≫ whiskerLeft k R.hom
-      weakEquivalence := fun b => by
-        have := h b
-        have : WeakEquivalence (R.hom.app (k.obj b)) :=
-          (weakEquivalence_iff _).2 (R.weakEquivalence (k.obj b))
-        exact (weakEquivalence_iff _).1 (inferInstanceAs
-          (WeakEquivalence (c.π.app b ≫ R.hom.app (k.obj b))))
+      hom := whiskerLeft k R.hom
+      weakEquivalence := fun b => R.weakEquivalence (k.obj b)
       fibrant := fiber_isInjectivelyFibrant R.fibrant }
-  suffices hs : WeakEquivalence (S.comparison c₀) by
-    have eq : S.comparison c₀ = limit.lift (k ⋙ R.diagram)
-        ((Cone.postcompose (whiskerLeft k R.hom)).obj c) := by
-      apply limit.hom_ext
-      intro b
-      simp [InjectiveFibrantReplacement.comparison, S, c₀]
-    exact eq ▸ hs
-  apply (isHomotopyLimit_iff_of_injectiveReplacement hI hJ c₀ S).1
-  let d := factorizationData (trivialCofibrations M) (fibrations M) (terminal.from c.pt)
-  have : IsFibrant d.Z := (fibration_iff _).2 (by
-    rw [Subsingleton.elim (terminal.from d.Z) d.p]
-    exact d.hp)
-  have : WeakEquivalence d.i := (weakEquivalence_iff _).2 d.hi.2
-  let T : InjectiveFibrantReplacement U :=
-    ⟨(const (Set.Iic a)).obj d.Z, (const (Set.Iic a)).map d.i, fun _ => d.hi.2,
-      const_isInjectivelyFibrant d.Z⟩
-  refine ⟨T, ?_⟩
-  have := isConnected_of_isTerminal (Set.Iic a) (fiberTopTerminal a)
-  let e := (limit.isLimit T.diagram).conePointUniqueUpToIso (isLimitConstCone (Set.Iic a) d.Z)
-  have he : e.hom = limit.π T.diagram (fiberTop a) := by
-    simpa [e] using (limit.isLimit T.diagram).conePointUniqueUpToIso_hom_comp
-      (isLimitConstCone (Set.Iic a) d.Z) (fiberTop a)
-  have eq : T.comparison c₀ ≫ e.hom = d.i := by
-    rw [he]
-    simp [InjectiveFibrantReplacement.comparison, T, c₀]
-  exact weakEquivalence_of_postcomp_of_fac eq
+  change WeakEquivalence (T.comparison c)
+  exact (isHomotopyLimit_iff_of_injectiveReplacement hI hJ c T).1
+    (isHomotopyLimit_of_isTerminal (fiberTopTerminal a) c h)
 
 /-- **HTT Lemma A.3.6.14.** The original transformation exhibits the
 homotopy right Kan extension along the first projection. The conclusion

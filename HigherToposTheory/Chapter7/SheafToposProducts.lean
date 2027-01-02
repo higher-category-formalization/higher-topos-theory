@@ -204,39 +204,7 @@ private theorem isFullyFaithful_tensorHom {A₁ B₁ A₂ B₂ : SSet.{v}}
     {f₁ : A₁ ⟶ B₁} {f₂ : A₂ ⟶ B₂}
     (hf₁ : SimplicialMap.IsFullyFaithful f₁) (hf₂ : SimplicialMap.IsFullyFaithful f₂) :
     SimplicialMap.IsFullyFaithful (f₁ ⊗ₘ f₂) := by
-  let : (A₁ ⊗ A₂).Quasicategory := SSet.quasicategory_of_innerFibration (snd _ _)
-  let : (B₁ ⊗ B₂).Quasicategory := SSet.quasicategory_of_innerFibration (snd _ _)
-  rw [← isCategoricalEquivalence_toFullVertexImage_iff] at hf₁ hf₂ ⊢
-  let j : (fullVertexImage f₁ : SSet.{v}) ⊗ (fullVertexImage f₂ : SSet.{v}) ⟶
-      (fullVertexImage (f₁ ⊗ₘ f₂) : SSet.{v}) :=
-    Subcomplex.lift ((fullVertexImage f₁).ι ⊗ₘ (fullVertexImage f₂).ι)
-      (range_le_fullSubcategory_of_vertices _ _ fun z ↦ by
-        obtain ⟨x₁, hx₁⟩ := (mem_fullSubcategory_obj_zero _ z.1.val).1 z.1.property
-        obtain ⟨x₂, hx₂⟩ := (mem_fullSubcategory_obj_zero _ z.2.val).1 z.2.property
-        exact ⟨(x₁, x₂), Prod.ext hx₁ hx₂⟩)
-  have hEq : toFullVertexImage (f₁ ⊗ₘ f₂) =
-      (toFullVertexImage f₁ ⊗ₘ toFullVertexImage f₂) ≫ j := by
-    apply (cancel_mono (fullVertexImage (f₁ ⊗ₘ f₂)).ι).1
-    rw [toFullVertexImage_ι, Category.assoc, Subcomplex.lift_ι, tensorHom_comp_tensorHom,
-      toFullVertexImage_ι, toFullVertexImage_ι]
-  let jInv : (fullVertexImage (f₁ ⊗ₘ f₂) : SSet.{v}) ⟶
-      (fullVertexImage f₁ : SSet.{v}) ⊗ (fullVertexImage f₂ : SSet.{v}) :=
-    { app := fun _ ↦ ↾fun x ↦
-        (⟨x.val.1, fun i ↦ by
-            obtain ⟨⟨a₁, a₂⟩, ha⟩ := x.property i
-            exact ⟨a₁, congrArg Prod.fst ha⟩⟩,
-         ⟨x.val.2, fun i ↦ by
-            obtain ⟨⟨a₁, a₂⟩, ha⟩ := x.property i
-            exact ⟨a₂, congrArg Prod.snd ha⟩⟩)
-      naturality := fun _ _ _ ↦ rfl }
-  have hIso : IsIso j :=
-    ⟨⟨jInv,
-      by apply CartesianMonoidalCategory.hom_ext <;> (ext n x; rfl),
-      by ext n x; rfl⟩⟩
-  rw [SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences] at hf₁ hf₂ ⊢
-  rw [hEq]
-  exact SSet.categoricalEquivalences.comp_mem _ _ (hf₁.tensorHom hf₂)
-    (SSet.categoricalEquivalences.of_isIso j)
+  exact SimplicialMap.IsFullyFaithful.tensorHom hf₁ hf₂
 
 private theorem isFullyFaithful_geometricPushforwardPostcomposition
     {Y A B : SSet.{v}} [A.Quasicategory] [B.Quasicategory]

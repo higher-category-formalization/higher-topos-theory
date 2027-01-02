@@ -105,6 +105,16 @@ def uliftLeftConeIso (K : SSet.{u}) :
       simplicialLeftCone ((SSet.uliftFunctor.{v, u}).obj K) :=
   LeanFormalizations.Quasicategories.uliftStdJoinIso.{u, v} ⦋0⦌ K
 
+/-- The left-cone comparison uses the join isomorphism with the actual lifted apex. -/
+theorem uliftLeftConeIso_eq (K : SSet.{u}) :
+    uliftLeftConeIso.{u, v} K =
+      LeanFormalizations.Quasicategories.uliftJoinIso.{u, v} (Δ[0] : SSet.{u}) K ≪≫
+        LeanFormalizations.Quasicategories.simplicialJoinBifunctor.mapIso
+          ((uliftStdIso.{u, v} ⦋0⦌).prod
+            (Iso.refl ((SSet.uliftFunctor.{v, u}).obj K))) := by
+  apply Iso.ext
+  rfl
+
 theorem uliftLeftConeIso_diagram (K : SSet.{u}) :
     simplicialLeftConeDiagram.app ((SSet.uliftFunctor.{v, u}).obj K) ≫
         (uliftLeftConeIso.{u, v} K).inv =

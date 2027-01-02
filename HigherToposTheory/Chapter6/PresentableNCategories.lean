@@ -174,38 +174,6 @@ theorem exists_isNCategory_equivalence_truncatedObjects_spaces {n : ℕ} (hn : 0
 
 /-! ### The category of sets -/
 
-/-- A `0`-truncated space is equivalent to the discrete space of its path components. -/
-private theorem exists_iso_discreteKan_of_isTruncatedObject {y : spaces.{u} _⦋0⦌}
-    (hy : IsTruncatedObject 0 y) :
-    ∃ A : Type u, Nonempty (HomotopyCategory.mk y ≅ .mk (spaces.ofKan (discreteKan A))) := by
-  obtain ⟨Y, rfl⟩ : ∃ Y, spaces.ofKan Y = y := ⟨_, spaces.ofKan_vertexEquiv y⟩
-  have : Y.obj.KanComplex := Y.property
-  have h := isHomotopyTruncated_zero_iff_componentLabel.1
-    ((isTruncatedObject_spaces_iff 0 Y.obj).1 hy)
-  let f : Y ⟶ discreteKan (π₀ Y.obj) := ObjectProperty.homMk (componentLabel Y.obj)
-  have := isIso_homMk_spacesEdgeOfHom f h
-  exact ⟨_, ⟨asIso (homMk (spacesEdgeOfHom f))⟩⟩
-
-/-- Morphisms to a `0`-truncated space are the maps on path components. -/
-private theorem bijective_spacesπ₀_map_of_isTruncatedObject_zero {x y : spaces.{u} _⦋0⦌}
-    (hy : IsTruncatedObject 0 y) :
-    Function.Bijective fun f : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y ↦ spacesπ₀.map f := by
-  obtain ⟨A, ⟨e⟩⟩ := exists_iso_discreteKan_of_isTruncatedObject hy
-  have h₁ : Function.Bijective fun f : HomotopyCategory.mk x ⟶
-      HomotopyCategory.mk (spaces.ofKan (discreteKan A)) ↦ spacesπ₀.map f := by
-    constructor
-    · intro f g h
-      exact (bijective_spacesπ₀_map rfl).1 (funext fun c ↦ ConcreteCategory.congr_hom h c)
-    · intro φ
-      obtain ⟨f, hf⟩ := (bijective_spacesπ₀_map (x := x) (A := A) rfl).2 fun c ↦ φ c
-      exact ⟨f, by ext c; exact congrFun hf c⟩
-  have h₂ := h₁.comp ((Iso.refl _).homCongr e).bijective
-  refine (Function.Bijective.of_comp_iff'
-    ((Iso.refl _).homCongr (spacesπ₀.mapIso e)).bijective _).1 ?_
-  convert h₂ using 1
-  funext f
-  simp [Iso.homCongr_apply]
-
 /-- The ∞-category of `0`-truncated spaces. -/
 private abbrev ZeroTruncatedSpaces : SSet.{u + 1} := (truncatedObjects 0 spaces.{u}).toSSet
 
@@ -217,14 +185,8 @@ private def zeroTruncatedSpacesπ₀ : ZeroTruncatedSpaces.{u}.HomotopyCategory 
 
 /-- The homotopy category of `0`-truncated spaces is the category of sets. -/
 private instance : zeroTruncatedSpacesπ₀.{u}.IsEquivalence := by
-  obtain ⟨hι⟩ := (isFullyFaithful_fullSubcategory_ι (truncatedObjectProperty 0 spaces.{u})).ordinary
-  have hff : zeroTruncatedSpacesπ₀.{u}.FullyFaithful :=
-    ((Functor.FullyFaithful.nonempty_iff_map_bijective _).2 fun X Y ↦
-      (bijective_spacesπ₀_map_of_isTruncatedObject_zero
-        (isTruncatedObject_val (HomotopyCategory.objEquiv Y))).comp (hι.map_bijective X Y)).some
-  refine ⟨hff.faithful, hff.full, ⟨fun A ↦ ?_⟩⟩
-  exact ⟨.mk ⟨spaces.ofKan (discreteKan A), (mem_fullSubcategory_obj_zero _ _).2
-    (isTruncatedObject_ofKan_discreteKan A)⟩, ⟨(π₀DiscreteKanEquiv A).toIso⟩⟩
+  unfold zeroTruncatedSpacesπ₀
+  exact isEquivalence_truncatedObjects_zero_spaces_components
 
 /-- An equivalence of ordinary categories in different universes gives an equivalence of nerves. -/
 private theorem exists_categoricalEquivalences_nerve_of_equivalence {A B : Type (u + 1)}

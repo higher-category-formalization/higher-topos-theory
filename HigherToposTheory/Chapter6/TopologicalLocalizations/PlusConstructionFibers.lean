@@ -136,52 +136,8 @@ theorem isCocartesianEdge_arrowEndpoint_one_iff {C : SSet.{u}} [C.Quasicategory]
 private theorem const_vertex_mem_horn {n : ℕ} (k : Fin (n + 3))
     (v : (Δ[n + 2] : SSet.{u}) _⦋0⦌) :
     Subcomplex.range (SSet.const v : (Δ[0] : SSet.{u}) ⟶ Δ[n + 2]) ≤ horn (n + 2) k := by
-  rintro ⟨d⟩ _ ⟨a, rfl⟩
-  rw [SSet.horn_obj]
-  intro huniv
-  let m : Fin (n + 3) := stdSimplex.obj₀Equiv v
-  have hne : ∃ r : Fin (n + 3), r ≠ k ∧ r ≠ m := by
-    by_cases h0 : (⟨0, by omega⟩ : Fin (n + 3)) ≠ k ∧ (⟨0, by omega⟩ : Fin (n + 3)) ≠ m
-    · exact ⟨⟨0, by omega⟩, h0.1, h0.2⟩
-    · by_cases h1 : (⟨1, by omega⟩ : Fin (n + 3)) ≠ k ∧ (⟨1, by omega⟩ : Fin (n + 3)) ≠ m
-      · exact ⟨⟨1, by omega⟩, h1.1, h1.2⟩
-      · refine ⟨⟨2, by omega⟩, ?_, ?_⟩
-        · intro hk2
-          have hkv : k.val = 2 := congrArg Fin.val hk2.symm
-          have h0m : m.val = 0 := by
-            by_contra hm0
-            apply h0
-            exact ⟨fun h ↦ by have h' := congrArg Fin.val h; change 0 = k.val at h'; omega,
-              fun h ↦ hm0 (by have h' := congrArg Fin.val h; change 0 = m.val at h'; exact h'.symm)⟩
-          have h1m : m.val = 1 := by
-            by_contra hm1
-            apply h1
-            exact ⟨fun h ↦ by have h' := congrArg Fin.val h; change 1 = k.val at h'; omega,
-              fun h ↦ hm1 (by have h' := congrArg Fin.val h; change 1 = m.val at h'; exact h'.symm)⟩
-          omega
-        · intro hm2
-          have hmv : m.val = 2 := congrArg Fin.val hm2.symm
-          have h0k : k.val = 0 := by
-            by_contra hk0
-            apply h0
-            exact ⟨fun h ↦ hk0 (by have h' := congrArg Fin.val h; change 0 = k.val at h'; exact h'.symm),
-              fun h ↦ by have h' := congrArg Fin.val h; change 0 = m.val at h'; omega⟩
-          have h1k : k.val = 1 := by
-            by_contra hk1
-            apply h1
-            exact ⟨fun h ↦ hk1 (by have h' := congrArg Fin.val h; change 1 = k.val at h'; exact h'.symm),
-              fun h ↦ by have h' := congrArg Fin.val h; change 1 = m.val at h'; omega⟩
-          omega
-  obtain ⟨r, hrk, hrm⟩ := hne
-  have hr : r ∈ Set.range (stdSimplex.asOrderHom
-      ((SSet.const v : (Δ[0] : SSet.{u}) ⟶ Δ[n + 2]).app (op d) a)) ∪ {k} := by
-    rw [huniv]; trivial
-  rcases hr with ⟨t, ht⟩ | hrk'
-  · exact hrm (by
-      have hconst : (stdSimplex.asOrderHom
-          ((SSet.const v : (Δ[0] : SSet.{u}) ⟶ Δ[n + 2]).app (op d) a)) t = m := rfl
-      exact ht.symm.trans hconst)
-  · exact hrk hrk'
+  rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff]
+  simp only [SSet.horn_obj_zero, Set.top_eq_univ, Set.mem_univ]
 
 /-- If `q : E ⟶ S` is a coCartesian fibration and `P` is a full subcategory of `E` closed under
 targets of `q`-coCartesian edges, then `q` restricts to a coCartesian fibration on

@@ -273,24 +273,17 @@ theorem continuous_orbitFunctor [ContinuousMul H] (hU : IsOpen (U : Set H)) (q :
     @Continuous H (H ⧸ U) _ ⊥ (fun g : H =>
       (orbitFunctor U).map (X := SingleObj.star H) (Y := SingleObj.star H) g q) := by
   let : TopologicalSpace (H ⧸ U) := ⊥
+  let : DiscreteTopology (H ⧸ U) := ⟨rfl⟩
   obtain ⟨k,rfl⟩ := QuotientGroup.mk_surjective q
-  apply continuous_def.mpr
-  intro V _
-  let W (h : H) : Set H := (fun g : H => h⁻¹ * (g * k)) ⁻¹' (U : Set H)
-  have ho (h : H) : IsOpen (W h) :=
+  apply (isTopologicalBasis_singletons (H ⧸ U)).continuous_iff.mpr
+  rintro V ⟨z,rfl⟩
+  obtain ⟨h,rfl⟩ := QuotientGroup.mk_surjective z
+  have ho : IsOpen ((fun g : H => h⁻¹ * (g * k)) ⁻¹' (U : Set H)) :=
     hU.preimage (continuous_const.mul (continuous_id.mul continuous_const))
-  have hEq : (fun g : H => (orbitFunctor U).map (X := SingleObj.star H) (Y := SingleObj.star H)
-      g (QuotientGroup.mk k)) ⁻¹' V = ⋃ h : {h : H // QuotientGroup.mk h ∈ V}, W h.val := by
-    ext g
-    constructor
-    · intro hg
-      refine mem_iUnion.mpr ⟨⟨g*k,hg⟩,?_⟩
-      exact QuotientGroup.eq.mp (rfl : (QuotientGroup.mk (g*k) : H ⧸ U) = QuotientGroup.mk (g*k))
-    · intro hg
-      obtain ⟨h, hh⟩ := mem_iUnion.mp hg
-      change QuotientGroup.mk (g*k) ∈ V
-      exact (QuotientGroup.eq.mpr hh : (QuotientGroup.mk h.val : H ⧸ U) = QuotientGroup.mk (g*k)) ▸ h.2
-  exact hEq.symm ▸ (isOpen_iUnion fun h : {h : H // QuotientGroup.mk h ∈ V} => ho h.val)
+  convert ho using 1
+  ext g
+  change (QuotientGroup.mk (g*k) : H ⧸ U) = QuotientGroup.mk h ↔ h⁻¹ * (g*k) ∈ U
+  rw [eq_comm, QuotientGroup.eq]
 
 /-- Specialization to the open orbit tests used with profinite groups in HTT.
 Compactness of the subgroup also follows as the closed fiber of the discrete

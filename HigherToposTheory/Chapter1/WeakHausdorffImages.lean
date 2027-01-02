@@ -29,12 +29,8 @@ theorem IsWeakHausdorff.isClosed_singleton (h : IsWeakHausdorff X) (x : X) :
   let K := CompHaus.of PUnit.{u + 1}
   let f : C(K, X) := ContinuousMap.const K x
   have hRange : Set.range f = {x} := by
-    ext y
-    constructor
-    · rintro ⟨a, rfl⟩
-      exact Set.mem_singleton x
-    · intro hy
-      exact ⟨PUnit.unit, (Set.mem_singleton_iff.1 hy).symm⟩
+    change Set.range (fun _ : PUnit.{u + 1} ↦ x) = {x}
+    exact Set.range_const
   simpa only [hRange] using h K f
 
 /-- A continuous map from a compact Hausdorff space to a weakly Hausdorff
@@ -46,12 +42,8 @@ theorem IsWeakHausdorff.isClosedMap (h : IsWeakHausdorff X) (K : CompHaus.{u})
   let L := CompHaus.of (↥A)
   let g : C(L, X) := f.comp ⟨Subtype.val, continuous_subtype_val⟩
   have hRange : Set.range g = f '' A := by
-    ext y
-    constructor
-    · rintro ⟨a, rfl⟩
-      exact ⟨a.val, a.property, rfl⟩
-    · rintro ⟨a, ha, rfl⟩
-      exact ⟨⟨a, ha⟩, rfl⟩
+    change Set.range ((f : K → X) ∘ (Subtype.val : ↥A → K)) = f '' A
+    rw [Set.range_comp, Subtype.range_val]
   rw [← hRange]
   exact h L g
 
@@ -65,25 +57,19 @@ theorem IsWeakHausdorff.t2Space_range (h : IsWeakHausdorff X) (K : CompHaus.{u})
       refine Set.disjoint_left.2 (fun a hax hay ↦ hxy (Subtype.ext ?_))
       exact (Set.mem_singleton_iff.1 hax).symm.trans (Set.mem_singleton_iff.1 hay)
     obtain ⟨U, V, hU, hV, hxU, hyV, hUV⟩ := normal_separation hx hy hFibers
-    let U' : Set X := (f '' Uᶜ)ᶜ
-    let V' : Set X := (f '' Vᶜ)ᶜ
-    have hU' : IsOpen U' := (h.isClosedMap K f _ hU.isClosed_compl).isOpen_compl
-    have hV' : IsOpen V' := (h.isClosedMap K f _ hV.isClosed_compl).isOpen_compl
-    refine ⟨Subtype.val ⁻¹' U', Subtype.val ⁻¹' V', hU'.preimage continuous_subtype_val,
-      hV'.preimage continuous_subtype_val, ?_, ?_, ?_⟩
-    · rintro ⟨a, ha, hax⟩
-      exact ha (hxU (Set.mem_singleton_iff.2 hax))
-    · rintro ⟨a, ha, hay⟩
-      exact ha (hyV (Set.mem_singleton_iff.2 hay))
+    -- The points whose entire fibers lie in an open set form an open set.
+    have hOpen {W : Set K} (hW : IsOpen W) : IsOpen (Set.kernImage f W) :=
+      isClosedMap_iff_kernImage.1 (h.isClosedMap K f) hW
+    refine ⟨Subtype.val ⁻¹' Set.kernImage f U, Subtype.val ⁻¹' Set.kernImage f V,
+      (hOpen hU).preimage continuous_subtype_val,
+      (hOpen hV).preimage continuous_subtype_val, ?_, ?_, ?_⟩
+    · exact (Set.subset_kernImage_iff.2 hxU) (Set.mem_singleton x.val)
+    · exact (Set.subset_kernImage_iff.2 hyV) (Set.mem_singleton y.val)
     · refine Set.disjoint_left.2 (fun z hzU hzV ↦ ?_)
       obtain ⟨a, ha⟩ := z.property
-      have haU : a ∈ U := by
-        by_contra hn
-        exact hzU ⟨a, hn, ha⟩
-      have haV : a ∈ V := by
-        by_contra hn
-        exact hzV ⟨a, hn, ha⟩
-      exact Set.disjoint_left.1 hUV haU haV
+      change z.val ∈ Set.kernImage f U at hzU
+      change z.val ∈ Set.kernImage f V at hzV
+      exact Set.disjoint_left.1 hUV (hzU ha) (hzV ha)
 
 example : T2Space (↥(Set.range (ContinuousMap.id (Fin 2)))) ∧
     ContinuousMap.id (Fin 2) 0 ≠ ContinuousMap.id (Fin 2) 1 :=

@@ -7,7 +7,6 @@ import all HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
 import all HigherToposTheory.Chapter5.SmallFunctorCoreColimits
 import HigherToposTheory.Chapter4.InfinityColimitComparison
 import LeanFormalizations.Quasicategories.FunctionSpaceRestrictionIsomorphisms
-import LeanFormalizations.Quasicategories.PrescribedEquivalenceExtension
 import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
 /-!
@@ -37,10 +36,10 @@ private def intervalCospan : FaceCospan.{u} ⥤ IntervalOrder.{u} :=
     (homOfLE (show (⟨0⟩ : IntervalOrder.{u}) ≤ ⟨1⟩ by decide))
 
 /-- The cospan obtained by using the same supplied arrow on each leg. -/
-def selfPullbackCospanIndex : nerve FaceCospan.{u} ⟶ (Δ[1] : SSet.{u}) :=
+noncomputable def selfPullbackCospanIndex : nerve FaceCospan.{u} ⟶ (Δ[1] : SSet.{u}) :=
   nerveMap intervalCospan ≫ (stdSimplex.isoNerve 1).inv
 
-private def augmentationFunctor :
+private noncomputable def augmentationFunctor :
     IntervalOrder.{u} ⥤ (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ :=
   ULift.orderIso.monotone.functor ⋙ ComposableArrows.mk₁
     ((AsSmall.up.map (WithInitial.homTo ⦋0⦌)).op)
@@ -87,21 +86,7 @@ theorem augmentationPullbackSquare_base {C : SSet.{u}} (V : AugmentedSimplicialO
 private theorem exists_homotopic_extension {A B C : SSet.{u}} [C.Quasicategory]
     (i : A ⟶ B) [Mono i] (q : B ⟶ C) {b : A ⟶ C} (h : AreHomotopic (i ≫ q) b) :
     ∃ q' : B ⟶ C, i ≫ q' = b ∧ AreHomotopic q q' := by
-  let j := SSet.coherentIso.{u}
-  let : j.KanComplex := coherentIso_kanComplex
-  obtain ⟨H, h₀, h₁⟩ :=
-    (areHomotopic_iff_exists_contractibleKanCylinder_hom
-      coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).1 h
-  obtain ⟨L, hL, hr⟩ := LeanFormalizations.Quasicategories.exists_coherentCylinder_extension_of_mono
-    i q H h₀
-  let q' := lift (𝟙 B) (SSet.const coherentIso.x₁) ≫ L
-  refine ⟨q', ?_, (areHomotopic_iff_exists_contractibleKanCylinder_hom
-    coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).2 ⟨L, hL, rfl⟩⟩
-  have hi : i ≫ lift (𝟙 B) (SSet.const coherentIso.x₁) =
-      lift (𝟙 A) (SSet.const coherentIso.x₁) ≫ (i ▷ j) := by
-    rw [CartesianMonoidalCategory.comp_lift, CartesianMonoidalCategory.lift_whiskerRight,
-      Category.comp_id, Category.id_comp, SSet.comp_const]
-  rw [← Category.assoc, hi, Category.assoc, hr, h₁]
+  exact AreHomotopic.exists_extension_of_mono i q h
 
 private theorem isLimitDiagram_postcomp_iff_of_same_base
     {K C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] (F : C ⟶ D)

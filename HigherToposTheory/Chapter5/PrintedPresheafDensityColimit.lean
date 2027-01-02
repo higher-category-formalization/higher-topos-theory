@@ -189,41 +189,17 @@ private theorem fullSubcategory_pointUnder_isPullback {C : SSet.{u}}
     IsPullback (pointUnderPostcomp (fullSubcategory C P).ι x) (pointUnderProjection x)
       (pointUnderProjection ((fullSubcategory C P).ι.app (op ⦋0⦌) x))
       (fullSubcategory C P).ι := by
-  let C₀ := fullSubcategory C P
-  let i := C₀.ι
-  let x' := i.app (op ⦋0⦌) x
-  refine IsPullback.mk' (pointUnderPostcomp_projection i x) ?_ ?_
-  · intro T f g hfg _
-    apply (simplicialUndercategoryHomEquiv (SSet.const x) T).injective
-    apply Subtype.ext
-    apply (cancel_mono i).1
-    rw [← pointUnderPostcomp_family i x f, ← pointUnderPostcomp_family i x g, hfg]
-  · intro T f g hfg
-    let w := (simplicialUndercategoryHomEquiv (SSet.const x') T f).val
-    have hleft : simplicialJoinInl (Δ[0] : SSet.{u}) T ≫ w = SSet.const x ≫ i := by
-      rw [SSet.const_comp]
-      exact (simplicialUndercategoryHomEquiv (SSet.const x') T f).property
-    have hright : simplicialJoinInr (Δ[0] : SSet.{u}) T ≫ w = g ≫ i := by
-      rw [← simplicialUndercategoryProjection_homEquiv]
-      exact hfg
-    have hrange {T' : SSet.{u}} (k : T' ⟶ C₀.toSSet) :
-        SSet.Subcomplex.range (k ≫ i) ≤ C₀ :=
-      (Subfunctor.range_comp_le _ _).trans (by rw [Subfunctor.range_ι])
-    let l := SSet.Subcomplex.lift w (simplicialJoin_range_le_fullSubcategory P w
-      (hleft ▸ hrange (SSet.const x)) (hright ▸ hrange g))
-    have hl : l ≫ i = w := SSet.Subcomplex.lift_ι _ _
-    have hl₀ : simplicialJoinInl Δ[0] T ≫ l = SSet.const x :=
-      (cancel_mono i).1 (by rw [Category.assoc, hl, hleft])
-    have hl₁ : simplicialJoinInr Δ[0] T ≫ l = g :=
-      (cancel_mono i).1 (by rw [Category.assoc, hl, hright])
-    let t := (simplicialUndercategoryHomEquiv (SSet.const x) T).symm ⟨l, hl₀⟩
-    have ht : (simplicialUndercategoryHomEquiv (SSet.const x) T t).val = l := by
-      rw [Equiv.apply_symm_apply]
-    refine ⟨t, ?_, ?_⟩
-    · apply (simplicialUndercategoryHomEquiv (SSet.const x') T).injective
-      apply Subtype.ext
-      rw [pointUnderPostcomp_family, ht, hl]
-    · rw [simplicialUndercategoryProjection_homEquiv, ht, hl₁]
+  have aux {r : (Δ[0] : SSet.{u}) ⟶ C}
+      (hr : (SSet.const x : (Δ[0] : SSet.{u}) ⟶ _) ≫ (fullSubcategory C P).ι = r) :
+      IsPullback (simplicialUndercategoryChange (r := r) (SSet.const x) (𝟙 _)
+          (fullSubcategory C P).ι ((Category.id_comp _).trans hr))
+        (pointUnderProjection x) (simplicialUndercategoryProjection r)
+        (fullSubcategory C P).ι := by
+    subst r
+    exact isPullback_simplicialUndercategory_fullSubcategory P (SSet.const x)
+  have hr : (SSet.const x : (Δ[0] : SSet.{u}) ⟶ _) ≫ (fullSubcategory C P).ι =
+      SSet.const ((fullSubcategory C P).ι.app (op ⦋0⦌) x) := SSet.const_comp _ _
+  simpa only [pointUnderPostcomp, pointUnderProjection] using aux hr
 
 private theorem geometric_pullbackMap_of_initial_points {B E L : SSet.{u}}
     {p : E ⟶ B} (hp : rightFibrations p) (f : L ⟶ B)

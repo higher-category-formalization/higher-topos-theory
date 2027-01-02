@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter1.KanModelStructure
 import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
 import HigherToposTheory.Chapter3.EnrichedModel.EnrichedGeneratorSizes
 import HigherToposTheory.Chapter3.EnrichedModel.EnrichedPresentability
+import HigherToposTheory.Chapter3.EnrichedModel.TotalTests
 import HigherToposTheory.Chapter3.FiniteEquivalenceDetector
 import HigherToposTheory.Chapter1.DiagramModelStructures
 import HigherToposTheory.Chapter1.DiagramGoodCellIntersections
@@ -1051,136 +1052,6 @@ private instance : PreservesFilteredColimitsOfSize.{u + 1, u + 1} objPairs.{u} w
       · change O.map (D.map (f ≫ g)) b = O.map (D.map (f ≫ g)) b'
         simpa only [Functor.map_comp, ConcreteCategory.comp_apply] using hg
 
-private abbrev elemMap {C : Type*} [Category C] {B : C ⥤ Type (u + 1)}
-    {X Y : C} (f : X ⟶ Y) (b : B.obj X) :
-    B.elementsMk X b ⟶ B.elementsMk Y (B.map f b) :=
-  Functor.Elements.homMk f rfl
-
-private theorem packMap {C : Type*} [Category C] {B : C ⥤ Type (u + 1)}
-    (T : B.Elements ⥤ Type (u + 1)) {X Y : C} (f : X ⟶ Y) {a : B.obj X} {b : B.obj Y}
-    (e : B.map f a = b) (z : T.obj (B.elementsMk X a)) :
-    (⟨B.map f a, T.map (elemMap f a) z⟩ : Σ c : B.obj Y, T.obj (B.elementsMk Y c)) =
-      ⟨b, T.map (Functor.Elements.homMk f e : B.elementsMk X a ⟶ B.elementsMk Y b) z⟩ := by
-  subst e; rfl
-
-private def totalF {C : Type*} [Category C] {B : C ⥤ Type (u + 1)}
-    (T : B.Elements ⥤ Type (u + 1)) : C ⥤ Type (u + 1) where
-  obj X := Σ b : B.obj X, T.obj (B.elementsMk X b)
-  map f := ↾fun p ↦ ⟨B.map f p.1, T.map (elemMap f p.1) p.2⟩
-  map_id X := by
-    apply ConcreteCategory.hom_ext
-    rintro ⟨b, z⟩
-    have e : B.map (𝟙 X) b = b := by simp
-    exact (packMap T (𝟙 X) e z).trans (congrArg (Sigma.mk b) (by
-      change T.map (𝟙 (B.elementsMk X b)) z = z; simp))
-  map_comp {X Y Z} f g := by
-    apply ConcreteCategory.hom_ext
-    rintro ⟨b, z⟩
-    have e : B.map (f ≫ g) b = B.map g (B.map f b) := by simp
-    exact (packMap T (f ≫ g) e z).trans
-      (congrArg (Sigma.mk (B.map g (B.map f b)))
-        (congr_hom (T.map_comp (elemMap f b) (elemMap g (B.map f b))) z))
-
-private def totalNat {C : Type*} [Category C] {B : C ⥤ Type (u + 1)}
-    {T S : B.Elements ⥤ Type (u + 1)} (η : T ⟶ S) : totalF T ⟶ totalF S where
-  app X := ↾fun p ↦ ⟨p.1, η.app _ p.2⟩
-  naturality _ _ f := by
-    apply ConcreteCategory.hom_ext
-    rintro ⟨b, z⟩
-    exact congrArg (fun t ↦ (⟨B.map f b, t⟩ : Σ c, S.obj (B.elementsMk _ c)))
-      (congr_hom (η.naturality (elemMap f b)) z)
-
-private theorem totalNat_surjective_iff {C : Type*} [Category C] {B : C ⥤ Type (u + 1)}
-    {T S : B.Elements ⥤ Type (u + 1)} (η : T ⟶ S) (X : C) :
-    Function.Surjective ((totalNat η).app X) ↔
-      ∀ b : B.obj X, Function.Surjective (η.app (B.elementsMk X b)) := by
-  constructor
-  · intro h b y
-    obtain ⟨⟨a, x⟩, e⟩ := h ⟨b, y⟩
-    obtain rfl := congrArg Sigma.fst e
-    exact ⟨x, eq_of_heq (Sigma.mk.inj_iff.mp e).2⟩
-  · intro h ⟨b, y⟩
-    obtain ⟨x, rfl⟩ := h b y
-    exact ⟨⟨b, x⟩, rfl⟩
-
-private def pointedTail' {C : Type*} [Category C] {B : C ⥤ Type (u + 1)}
-    {J : Type (u + 1)} [SmallCategory J] {D : J ⥤ C} {i : J} (b : B.obj (D.obj i)) :
-    Under i ⥤ B.Elements where
-  obj j := B.elementsMk (D.obj j.right) (B.map (D.map j.hom) b)
-  map {j k} f := Functor.Elements.homMk (D.map f.right) (by
-    change B.map (D.map f.right) (B.map (D.map j.hom) b) = B.map (D.map k.hom) b
-    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← Functor.map_comp, Under.w])
-  map_id _ := Functor.Elements.hom_ext (D.map_id _)
-  map_comp _ _ := Functor.Elements.hom_ext (D.map_comp _ _)
-
-private def pointedTailCocone' {C : Type*} [Category C] {B : C ⥤ Type (u + 1)}
-    {J : Type (u + 1)} [SmallCategory J] {D : J ⥤ C} (c : Cocone D) {i : J} (b : B.obj (D.obj i)) :
-    Cocone (pointedTail' (B := B) (D := D) b) where
-  pt := B.elementsMk c.pt (B.map (c.ι.app i) b)
-  ι.app j := Functor.Elements.homMk (c.ι.app j.right) (by
-    change B.map (c.ι.app j.right) (B.map (D.map j.hom) b) = B.map (c.ι.app i) b
-    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, c.w]; rfl)
-  ι.naturality j k f := Functor.Elements.hom_ext (by
-    change D.map f.right ≫ c.ι.app k.right = c.ι.app j.right ≫ 𝟙 _
-    rw [Category.comp_id, c.w])
-
-private def isColimit_totalF {C : Type*} [Category C] {B : C ⥤ Type (u + 1)}
-    {J : Type (u + 1)} [SmallCategory J] [CategoryTheory.IsFiltered J] {D : J ⥤ C} (c : Cocone D)
-    (T : B.Elements ⥤ Type (u + 1))
-    (hB : IsColimit (B.mapCocone c))
-    (hT : ∀ (i : J) (b : B.obj (D.obj i)),
-      IsColimit (T.mapCocone (pointedTailCocone' (B := B) c b))) :
-    IsColimit ((totalF T).mapCocone c) := by
-  apply Types.FilteredColimit.isColimitOf'
-  · rintro ⟨b', y⟩
-    obtain ⟨i, b, rfl⟩ := Types.jointly_surjective_of_isColimit hB b'
-    obtain ⟨j, z, rfl⟩ := Types.jointly_surjective_of_isColimit (hT i b) y
-    exact ⟨j.right, ⟨B.map (D.map j.hom) b, z⟩,
-      (packMap T (c.ι.app j.right) ((pointedTailCocone' c b).ι.app j).map_val z).symm⟩
-  · have samePoint (i : J) (b : B.obj (D.obj i))
-        (x y : T.obj (B.elementsMk (D.obj i) b))
-        (h : (totalF T).map (c.ι.app i) ⟨b, x⟩ = (totalF T).map (c.ι.app i) ⟨b, y⟩) :
-        ∃ (k : J) (f : i ⟶ k),
-          (totalF T).map (D.map f) ⟨b, x⟩ = (totalF T).map (D.map f) ⟨b, y⟩ := by
-      let j := Under.mk (𝟙 i)
-      let m : B.elementsMk (D.obj i) b ⟶ (pointedTail' (B := B) (D := D) b).obj j :=
-        Functor.Elements.homMk (𝟙 (D.obj i)) (by
-          change B.map (𝟙 _) b = B.map (D.map (𝟙 i)) b; rw [D.map_id])
-      have hm (z : T.obj (B.elementsMk (D.obj i) b)) :
-          (⟨b, z⟩ : Σ c, T.obj (B.elementsMk (D.obj i) c)) =
-            ⟨B.map (D.map j.hom) b, T.map m z⟩ :=
-        (congr_hom ((totalF T).map_id (D.obj i)) ⟨b, z⟩).symm.trans (packMap T _ m.map_val z)
-      rw [hm x, hm y] at h
-      have h' := (packMap T (c.ι.app j.right) ((pointedTailCocone' c b).ι.app j).map_val (T.map m x)).symm.trans
-        (h.trans (packMap T (c.ι.app j.right) ((pointedTailCocone' c b).ι.app j).map_val (T.map m y)))
-      obtain ⟨k, f, hf⟩ := (Types.FilteredColimit.isColimit_eq_iff' (hT i b) _ _).1
-        (eq_of_heq (Sigma.mk.inj_iff.mp h').2)
-      refine ⟨k.right, f.right, ?_⟩
-      rw [hm x, hm y]
-      exact (packMap T (D.map f.right) ((pointedTail' (B := B) (D := D) b).map f).map_val _).trans
-        ((congrArg (Sigma.mk ((pointedTail' (B := B) (D := D) b).obj k).val) hf).trans
-          (packMap T (D.map f.right) ((pointedTail' (B := B) (D := D) b).map f).map_val _).symm)
-    rintro i ⟨a, x⟩ ⟨b, y⟩ h
-    obtain ⟨k, f, e⟩ := (Types.FilteredColimit.isColimit_eq_iff' hB a b).1 (congrArg Sigma.fst h)
-    have hk (p : (totalF T).obj (D.obj i)) :
-        (totalF T).map (c.ι.app k) ((totalF T).map (D.map f) p) = (totalF T).map (c.ι.app i) p :=
-      congr_hom (((totalF T).map_comp _ _).symm.trans (congrArg (totalF T).map (c.w f))) p
-    have h' : (totalF T).map (c.ι.app k) ((totalF T).map (D.map f) ⟨a, x⟩) =
-        (totalF T).map (c.ι.app k) ((totalF T).map (D.map f) ⟨b, y⟩) :=
-      (hk _).trans (h.trans (hk _).symm)
-    let z := T.map (Functor.Elements.homMk (D.map f) e :
-      B.elementsMk (D.obj i) a ⟶ B.elementsMk (D.obj k) (B.map (D.map f) b)) x
-    have hz : (totalF T).map (D.map f) ⟨a, x⟩ = ⟨B.map (D.map f) b, z⟩ := packMap T _ e x
-    rw [hz] at h'
-    obtain ⟨l, g, hg⟩ := samePoint k _ z (T.map (elemMap (D.map f) b) y) h'
-    refine ⟨l, f ≫ g, ?_⟩
-    change (totalF T).map (D.map (f ≫ g)) ⟨a, x⟩ = (totalF T).map (D.map (f ≫ g)) ⟨b, y⟩
-    rw [D.map_comp, (totalF T).map_comp]
-    change (totalF T).map (D.map g) ((totalF T).map (D.map f) ⟨a, x⟩) =
-      (totalF T).map (D.map g) ((totalF T).map (D.map f) ⟨b, y⟩)
-    rw [hz]
-    exact hg
-
 private theorem leftObjEq {A B : objPairs.{u}.Elements} (f : A ⟶ B) :
     f.hom.left.obj A.val.1 = B.val.1 ∧ f.hom.left.obj A.val.2 = B.val.2 :=
   ⟨congrArg Prod.fst f.map_val, congrArg Prod.snd f.map_val⟩
@@ -1340,7 +1211,7 @@ private def isColimit_localTailHomCocone {J : Type (u + 1)} [SmallCategory J]
 private def isColimit_homArrows' {J : Type (u + 1)} [SmallCategory J] [CategoryTheory.IsFiltered J]
     {D : J ⥤ ScatArr.{u}} {c : Cocone D} (hc : IsColimit c)
     (i : J) (b : objPairs.obj (D.obj i)) :
-    IsColimit (homArrows'.mapCocone (pointedTailCocone' (B := objPairs) c b)) := by
+    IsColimit (homArrows'.mapCocone (pointedTailCocone (B := objPairs) c b)) := by
   let F := D ⋙ Arrow.leftFunc
   let G := D ⋙ Arrow.rightFunc
   let S := Arrow.leftFunc.mapCocone c
@@ -1351,10 +1222,10 @@ private def isColimit_homArrows' {J : Type (u + 1)} [SmallCategory J] [CategoryT
   · exact isColimit_localTailHomCocone S hS b.1 b.2
       (fun j ↦ (F.map j.hom).obj b.1) (fun j ↦ (F.map j.hom).obj b.2)
       ((S.ι.app i).obj b.1) ((S.ι.app i).obj b.2)
-      (fun {j k} f ↦ (leftObjEq ((pointedTail' (B := objPairs) b).map f)).1)
-      (fun {j k} f ↦ (leftObjEq ((pointedTail' (B := objPairs) b).map f)).2)
-      (fun j ↦ (leftObjEq ((pointedTailCocone' (B := objPairs) c b).ι.app j)).1)
-      (fun j ↦ (leftObjEq ((pointedTailCocone' (B := objPairs) c b).ι.app j)).2)
+      (fun {j k} f ↦ (leftObjEq ((pointedTail (B := objPairs) b).map f)).1)
+      (fun {j k} f ↦ (leftObjEq ((pointedTail (B := objPairs) b).map f)).2)
+      (fun j ↦ (leftObjEq ((pointedTailCocone (B := objPairs) c b).ι.app j)).1)
+      (fun j ↦ (leftObjEq ((pointedTailCocone (B := objPairs) c b).ι.app j)).2)
       (congrArg (fun p : F.obj i ⟶ F.obj i ↦ p.obj b.1) (F.map_id i))
       (congrArg (fun p : F.obj i ⟶ F.obj i ↦ p.obj b.2) (F.map_id i))
       _ _ (fun _ ↦ rfl) (fun _ ↦ by simp [homArrows']; rfl) rfl (fun _ ↦ by simp [homArrows']; rfl)
@@ -1362,14 +1233,14 @@ private def isColimit_homArrows' {J : Type (u + 1)} [SmallCategory J] [CategoryT
       (fun j ↦ (D.obj j.right).hom.obj ((F.map j.hom).obj b.1))
       (fun j ↦ (D.obj j.right).hom.obj ((F.map j.hom).obj b.2))
       (c.pt.hom.obj ((S.ι.app i).obj b.1)) (c.pt.hom.obj ((S.ι.app i).obj b.2))
-      (fun {j k} f ↦ rightObjEq ((pointedTail' (B := objPairs) b).map f) _
-        (leftObjEq ((pointedTail' (B := objPairs) b).map f)).1)
-      (fun {j k} f ↦ rightObjEq ((pointedTail' (B := objPairs) b).map f) _
-        (leftObjEq ((pointedTail' (B := objPairs) b).map f)).2)
-      (fun j ↦ rightObjEq ((pointedTailCocone' (B := objPairs) c b).ι.app j) _
-        (leftObjEq ((pointedTailCocone' (B := objPairs) c b).ι.app j)).1)
-      (fun j ↦ rightObjEq ((pointedTailCocone' (B := objPairs) c b).ι.app j) _
-        (leftObjEq ((pointedTailCocone' (B := objPairs) c b).ι.app j)).2)
+      (fun {j k} f ↦ rightObjEq ((pointedTail (B := objPairs) b).map f) _
+        (leftObjEq ((pointedTail (B := objPairs) b).map f)).1)
+      (fun {j k} f ↦ rightObjEq ((pointedTail (B := objPairs) b).map f) _
+        (leftObjEq ((pointedTail (B := objPairs) b).map f)).2)
+      (fun j ↦ rightObjEq ((pointedTailCocone (B := objPairs) c b).ι.app j) _
+        (leftObjEq ((pointedTailCocone (B := objPairs) c b).ι.app j)).1)
+      (fun j ↦ rightObjEq ((pointedTailCocone (B := objPairs) c b).ι.app j) _
+        (leftObjEq ((pointedTailCocone (B := objPairs) c b).ι.app j)).2)
       (congrArg (D.obj i).hom.obj (congrArg (fun p : F.obj i ⟶ F.obj i ↦ p.obj b.1) (F.map_id i)))
       (congrArg (D.obj i).hom.obj (congrArg (fun p : F.obj i ⟶ F.obj i ↦ p.obj b.2) (F.map_id i)))
       _ _ (fun _ ↦ rfl) (fun _ ↦ by simp [homArrows']; rfl) rfl (fun _ ↦ by simp [homArrows']; rfl)
@@ -1383,24 +1254,24 @@ private abbrev homSquares' (n : ℕ) : objPairs.{u}.Elements ⥤ Type (u + 1) :=
 private def homLiftsToSquares' (n : ℕ) : homLifts'.{u} n ⟶ homSquares'.{u} n :=
   Functor.whiskerLeft (homArrows' ⋙ kanRightFac) (boundaryLiftToSquare' n)
 
-private instance (n : ℕ) : PreservesFilteredColimitsOfSize.{u + 1, u + 1} (totalF (homLifts'.{u} n)) where
+private instance (n : ℕ) : PreservesFilteredColimitsOfSize.{u + 1, u + 1} (total (homLifts'.{u} n)) where
   preserves_filtered_colimits J _ _ := by
     let P := coyoneda.obj (op (SSet.stdSimplex.{u + 1}.obj ⦋n⦌ : SSet.{u + 1}))
     let : PreservesFilteredColimitsOfSize.{u + 1, u + 1} P :=
       (isFinitelyPresentable_iff_preservesFilteredColimitsOfSize
         (X := (SSet.stdSimplex.{u + 1}.obj ⦋n⦌ : SSet.{u + 1}))).1 inferInstance
-    refine ⟨fun {D} ↦ ⟨fun {c} hc ↦ ⟨isColimit_totalF c _ (isColimitOfPreserves objPairs hc)
+    refine ⟨fun {D} ↦ ⟨fun {c} hc ↦ ⟨isColimit_total c _ (isColimitOfPreserves objPairs hc)
       (fun i b ↦
         isColimitOfPreserves P
           (isColimitOfPreserves Arrow.leftFunc
             (isColimitOfPreserves kanRightFac (isColimit_homArrows' hc i b))))⟩⟩⟩
 
-private instance (n : ℕ) : PreservesFilteredColimitsOfSize.{u + 1, u + 1} (totalF (homSquares'.{u} n)) where
+private instance (n : ℕ) : PreservesFilteredColimitsOfSize.{u + 1, u + 1} (total (homSquares'.{u} n)) where
   preserves_filtered_colimits J _ _ := by
     let : PreservesFilteredColimitsOfSize.{u + 1, u + 1} (boundarySquares'.{u} n) :=
       (isFinitelyPresentable_iff_preservesFilteredColimitsOfSize
         (X := boundarySq.{u} n)).1 inferInstance
-    refine ⟨fun {D} ↦ ⟨fun {c} hc ↦ ⟨isColimit_totalF c _ (isColimitOfPreserves objPairs hc)
+    refine ⟨fun {D} ↦ ⟨fun {c} hc ↦ ⟨isColimit_total c _ (isColimitOfPreserves objPairs hc)
       (fun i b ↦
         isColimitOfPreserves (boundarySquares'.{u} n)
           (isColimitOfPreserves kanRightFac (isColimit_homArrows' hc i b)))⟩⟩⟩
@@ -1545,17 +1416,17 @@ private theorem essSurjWit_surjective_iff (A : ScatArr.{u}) :
 private def testSrc (t : ULift.{u + 1} (Option ℕ)) : ScatArr.{u} ⥤ Type (u + 1) :=
   match t.down with
   | none => matchingF imgObjs compPathSrc
-  | some n => totalF (homLifts' n)
+  | some n => total (homLifts' n)
 
 private def testTgt (t : ULift.{u + 1} (Option ℕ)) : ScatArr.{u} ⥤ Type (u + 1) :=
   match t.down with
   | none => tgtObjs
-  | some n => totalF (homSquares' n)
+  | some n => total (homSquares' n)
 
 private def testMap (t : ULift.{u + 1} (Option ℕ)) : testSrc.{u} t ⟶ testTgt.{u} t :=
   match t with
   | ⟨none⟩ => essSurjWit
-  | ⟨some n⟩ => totalNat (homLiftsToSquares' n)
+  | ⟨some n⟩ => totalMap (homLiftsToSquares' n)
 
 private instance (t : ULift.{u + 1} (Option ℕ)) :
     (testSrc.{u} t).IsCardinalAccessible Cardinal.aleph0.{u + 1} where
@@ -1571,18 +1442,18 @@ private instance (t : ULift.{u + 1} (Option ℕ)) :
 
 private theorem bergner_iff_testMap (A : ScatArr.{u}) :
     bergnerWeakEquivalences A.hom ↔ ∀ t, Function.Surjective ((testMap.{u} t).app A) := by
-  have hhom : (∀ n : ℕ, Function.Surjective ((totalNat (homLiftsToSquares'.{u} n)).app A)) ↔
+  have hhom : (∀ n : ℕ, Function.Surjective ((totalMap (homLiftsToSquares'.{u} n)).app A)) ↔
       ∀ x y : A.left, simplicialGeometricWeakEquivalences (A.hom.map x y) := by
     constructor
     · intro h x y
-      have h' (n : ℕ) := (totalNat_surjective_iff (homLiftsToSquares'.{u} n) A).1 (h n) (x, y)
+      have h' (n : ℕ) := (totalMap_surjective_iff (homLiftsToSquares'.{u} n) A).1 (h n) (x, y)
       change simplicialGeometricWeakEquivalences (Arrow.mk (A.hom.map x y)).hom
       rw [geometricWeakEquivalence_iff_kanRightFac_rlp (Arrow.mk (A.hom.map x y)),
         SSet.rlp_monomorphisms]
       rintro _ _ _ ⟨n⟩
       exact (boundaryLiftToSquare'_surjective_iff n _).1 (h' n)
     · intro h n
-      rw [totalNat_surjective_iff]
+      rw [totalMap_surjective_iff]
       intro b
       have hrlp := (geometricWeakEquivalence_iff_kanRightFac_rlp (Arrow.mk (A.hom.map b.1 b.2))).1
         (h b.1 b.2)

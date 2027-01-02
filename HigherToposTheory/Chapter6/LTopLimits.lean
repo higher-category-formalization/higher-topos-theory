@@ -25,6 +25,7 @@ import all HigherToposTheory.Chapter6.LTopSubcategory
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 import LeanFormalizations.Quasicategories.PrescribedEquivalenceExtension
+import LeanFormalizations.Quasicategories.CoherentIsomorphismExtensions
 import Mathlib.CategoryTheory.Limits.Preserves.Limits
 import Mathlib.CategoryTheory.Limits.Preserves.Ulift
 
@@ -970,37 +971,7 @@ theorem isIso_catInfinity_edge_of_categoricalEquivalence {C D : SmallQuasicatego
     {e : C.1 ⟶ D.1} (he : SSet.categoricalEquivalences e) :
     IsIso (HomotopyCategory.homMk
       (Edge.mk' (SSet.yonedaEquiv ((catInfinity.edgeEquiv C D).symm e).val))) := by
-  let : C.1.Quasicategory := C.2
-  let : D.1.Quasicategory := D.2
-  obtain ⟨s, hs₁, hs₂⟩ := exists_homotopyInverse he
-  obtain ⟨σ₁, hσ₁₂, hσ₁₀, hσ₁₁⟩ := exists_catInfinity_twoSimplex_of_areHomotopic hs₁.symm
-  obtain ⟨σ₂, hσ₂₂, hσ₂₀, hσ₂₁⟩ := exists_catInfinity_twoSimplex_of_areHomotopic hs₂.symm
-  have hIdC : ((catInfinity.edgeEquiv C C).symm (𝟙 C.1)).val =
-      SSet.const (catInfinity.vertexEquiv.symm C) := catInfinity_edgeEquiv_symm_id C
-  have hIdD : ((catInfinity.edgeEquiv D D).symm (𝟙 D.1)).val =
-      SSet.const (catInfinity.vertexEquiv.symm D) := catInfinity_edgeEquiv_symm_id D
-  have hSrc (A B : SmallQuasicategory.{v}) (k : A.1 ⟶ B.1) :
-      (catInfinity.{v}).δ (1 : Fin 2) (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val) =
-        catInfinity.vertexEquiv.symm A := by
-    rw [delta_yonedaEquiv]; apply catInfinity.vertexEquiv.injective
-    rw [Equiv.apply_symm_apply]; exact ((catInfinity.edgeEquiv A B).symm k).property.1
-  have hTgt (A B : SmallQuasicategory.{v}) (k : A.1 ⟶ B.1) :
-      (catInfinity.{v}).δ (0 : Fin 2) (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val) =
-        catInfinity.vertexEquiv.symm B := by
-    rw [delta_yonedaEquiv]; apply catInfinity.vertexEquiv.injective
-    rw [Equiv.apply_symm_apply]; exact ((catInfinity.edgeEquiv A B).symm k).property.2
-  apply (isIso_homMk_iff_nonempty_invStruct _).2
-  refine ⟨⟨Edge.mk (SSet.yonedaEquiv ((catInfinity.edgeEquiv D C).symm s).val)
-      ((hSrc D C s).trans (hTgt C D e).symm)
-      ((hTgt D C s).trans (hSrc C D e).symm),
-    Edge.CompStruct.mk (SSet.yonedaEquiv σ₁)
-      (by rw [delta_yonedaEquiv, hσ₁₂]; rfl)
-      (by rw [delta_yonedaEquiv, hσ₁₀]; rfl)
-      (by rw [delta_yonedaEquiv, hσ₁₁, hIdC, ← edge_id_eq_yonedaEquiv_const, hSrc C D e]),
-    Edge.CompStruct.mk (SSet.yonedaEquiv σ₂)
-      (by rw [delta_yonedaEquiv, hσ₂₂]; rfl)
-      (by rw [delta_yonedaEquiv, hσ₂₀]; rfl)
-      (by rw [delta_yonedaEquiv, hσ₂₁, hIdD, ← edge_id_eq_yonedaEquiv_const, hTgt C D e])⟩⟩
+  exact (isIso_homMk_catInfinity_iff_categoricalEquivalences e).2 he
 
 /-- A categorical equivalence between ∞-topoi represents an invertible edge in `LTop.{u}`. -/
 theorem isIso_LTop_edge_of_categoricalEquivalence {C D : SmallQuasicategory.{u + 1}}
@@ -1009,156 +980,111 @@ theorem isIso_LTop_edge_of_categoricalEquivalence {C D : SmallQuasicategory.{u +
     (eL : (LTop.{u} : SSet.{u + 2}) _⦋1⦌)
     (heL : LTop.{u}.ι.app (op ⦋1⦌) eL = SSet.yonedaEquiv ((catInfinity.edgeEquiv C D).symm e).val) :
     IsIso (HomotopyCategory.homMk (Edge.mk' eL)) := by
-  let : C.1.Quasicategory := C.2
-  let : D.1.Quasicategory := D.2
-  obtain ⟨s, hs₁, hs₂⟩ := exists_homotopyInverse he
-  have hsCat : SSet.categoricalEquivalences s := categoricalEquivalences_of_homotopyInverse hs₁ hs₂
-  obtain ⟨σ₁, hσ₁₂, hσ₁₀, hσ₁₁⟩ := exists_catInfinity_twoSimplex_of_areHomotopic hs₁.symm
-  obtain ⟨σ₂, hσ₂₂, hσ₂₀, hσ₂₁⟩ := exists_catInfinity_twoSimplex_of_areHomotopic hs₂.symm
-  have hMemEdge (A B : SmallQuasicategory.{u + 1}) (hA : IsInfinityTopos.{u, u + 1} A.1)
-      (hB : IsInfinityTopos.{u, u + 1} B.1) (k : A.1 ⟶ B.1) (hk : IsLTopMorphism.{u} k) :
-      SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val ∈ LTop.{u}.obj (op ⦋1⦌) := by
-    rw [mem_LTop_edge_iff]
-    have hSrc : catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2)
-        (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val)) = A := by
-      rw [delta_yonedaEquiv]; exact ((catInfinity.edgeEquiv A B).symm k).property.1
-    have hTgt : catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2)
-        (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val)) = B := by
-      rw [delta_yonedaEquiv]; exact ((catInfinity.edgeEquiv A B).symm k).property.2
-    refine ⟨by rw [hSrc]; exact hA, by rw [hTgt]; exact hB, ?_⟩
-    have hEdge := catInfinity_edgeEquiv_symm_eqToHom (C₀' := A) (C₁' := B) rfl rfl
-      (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val) hSrc hTgt
-    have hEq := congrArg (catInfinity.edgeEquiv A B)
-      (Subtype.ext (hEdge.trans (Equiv.symm_apply_apply SSet.yonedaEquiv _)) :
-        (catInfinity.edgeEquiv A B).symm _ = (catInfinity.edgeEquiv A B).symm k)
-    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at hEq
-    have hK :
-        catInfinityOneSimplexFunctor (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val) =
-        eqToHom (congrArg Subtype.val hSrc) ≫ k ≫ eqToHom (congrArg Subtype.val hTgt.symm) := by
-      have hCancel := congrArg (fun m ↦ eqToHom (congrArg Subtype.val hSrc) ≫ m ≫
-        eqToHom (congrArg Subtype.val hTgt.symm)) hEq
-      simpa only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-        Category.id_comp, Category.comp_id] using hCancel
-    rw [hK]
-    exact isLTopMorphism_of_eqToHom_both (congrArg Subtype.val hSrc) (congrArg Subtype.val hTgt.symm) hk
-  have hMem2 {A B E : SmallQuasicategory.{u + 1}} (hA : IsInfinityTopos.{u, u + 1} A.1)
-      (hB : IsInfinityTopos.{u, u + 1} B.1) (hE : IsInfinityTopos.{u, u + 1} E.1)
-      {f : A.1 ⟶ B.1} {g : B.1 ⟶ E.1} {h : A.1 ⟶ E.1}
-      (hf : IsLTopMorphism.{u} f) (hg : IsLTopMorphism.{u} g) (hh : IsLTopMorphism.{u} h)
-      (σ : (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
-      (h2 : stdSimplex.δ (2 : Fin 3) ≫ σ = ((catInfinity.edgeEquiv A B).symm f).val)
-      (h0 : stdSimplex.δ (0 : Fin 3) ≫ σ = ((catInfinity.edgeEquiv B E).symm g).val)
-      (h1 : stdSimplex.δ (1 : Fin 3) ≫ σ = ((catInfinity.edgeEquiv A E).symm h).val) :
-      SSet.yonedaEquiv σ ∈ LTop.{u}.obj (op ⦋2⦌) := by
-    have hVert2 (v : Fin 3) :
-        (largeCatInfinity.{u}).map (SimplexCategory.const ⦋0⦌ ⦋2⦌ v).op (SSet.yonedaEquiv σ) ∈
-          LTop.{u}.obj (op ⦋0⦌) := by
-      rw [mem_LTop_vertex_iff, SSet.yonedaEquiv_naturality]
-      fin_cases v
-      · have hEq : stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ 0) =
-            stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) := by
-          apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro i; fin_cases i; rfl
-        change IsInfinityTopos.{u, u + 1} (catInfinity.vertexEquiv
-          (SSet.yonedaEquiv (stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ 0) ≫ σ))).1
-        rw [hEq, Category.assoc, h2]
-        have hV := ((catInfinity.edgeEquiv A B).symm f).property.1
-        erw [hV]; exact hA
-      · have hEq : stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ 1) =
-            stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) := by
-          apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro i; fin_cases i; rfl
-        change IsInfinityTopos.{u, u + 1} (catInfinity.vertexEquiv
-          (SSet.yonedaEquiv (stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ 1) ≫ σ))).1
-        rw [hEq, Category.assoc, h2]
-        have hV := ((catInfinity.edgeEquiv A B).symm f).property.2
-        erw [hV]; exact hB
-      · have hEq : stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ 2) =
-            stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) := by
-          apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro i; fin_cases i; rfl
-        change IsInfinityTopos.{u, u + 1} (catInfinity.vertexEquiv
-          (SSet.yonedaEquiv (stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋2⦌ 2) ≫ σ))).1
-        rw [hEq, Category.assoc, h0]
-        have hV := ((catInfinity.edgeEquiv B E).symm g).property.2
-        erw [hV]; exact hE
-    apply isVertexEdgeDetermined_LTop.{u} (SSet.yonedaEquiv σ) hVert2
-    intro α
-    have hDegOrFace :
-        (∃ v : Fin 3, α = SimplexCategory.const ⦋1⦌ ⦋2⦌ v) ∨
-        α = SimplexCategory.δ (2 : Fin 3) ∨
-        α = SimplexCategory.δ (0 : Fin 3) ∨
-        α = SimplexCategory.δ (1 : Fin 3) := by
-      have h01 := α.toOrderHom.monotone (by decide : (0 : Fin 2) ≤ 1)
-      generalize ha0 : α.toOrderHom 0 = a0 at h01
-      generalize ha1 : α.toOrderHom 1 = a1 at h01
-      fin_cases a0 <;> fin_cases a1
-      · exact Or.inl ⟨0, by ext i; fin_cases i <;> simp [ha0, ha1]⟩
-      · exact Or.inr (Or.inl (by ext i; fin_cases i <;> simp [ha0, ha1]; rfl; rfl))
-      · exact Or.inr (Or.inr (Or.inr (by ext i; fin_cases i <;> simp [ha0, ha1]; rfl; rfl)))
-      · exact absurd h01 (by decide)
-      · exact Or.inl ⟨1, by ext i; fin_cases i <;> simp [ha0, ha1]⟩
-      · exact Or.inr (Or.inr (Or.inl (by ext i; fin_cases i <;> simp [ha0, ha1]; rfl; rfl)))
-      · exact absurd h01 (by decide)
-      · exact absurd h01 (by decide)
-      · exact Or.inl ⟨2, by ext i; fin_cases i <;> simp [ha0, ha1]⟩
-    rcases hDegOrFace with ⟨v, rfl⟩ | rfl | rfl | rfl
-    · have hFactor : SimplexCategory.const ⦋1⦌ ⦋2⦌ v =
-          SimplexCategory.const ⦋1⦌ ⦋0⦌ 0 ≫ SimplexCategory.const ⦋0⦌ ⦋2⦌ v := by
-        ext i; rfl
-      rw [hFactor, op_comp, (largeCatInfinity.{u}).map_comp]
-      exact LTop.{u}.map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op (hVert2 v)
-    · rw [SSet.yonedaEquiv_naturality]
-      change SSet.yonedaEquiv (stdSimplex.δ (2 : Fin 3) ≫ σ) ∈ LTop.{u}.obj (op ⦋1⦌)
-      rw [h2]; exact hMemEdge A B hA hB f hf
-    · rw [SSet.yonedaEquiv_naturality]
-      change SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 3) ≫ σ) ∈ LTop.{u}.obj (op ⦋1⦌)
-      rw [h0]; exact hMemEdge B E hB hE g hg
-    · rw [SSet.yonedaEquiv_naturality]
-      change SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ σ) ∈ LTop.{u}.obj (op ⦋1⦌)
-      rw [h1]; exact hMemEdge A E hA hE h hh
-  let sL : (LTop.{u} : SSet.{u + 2}) _⦋1⦌ :=
-    ⟨SSet.yonedaEquiv ((catInfinity.edgeEquiv D C).symm s).val,
-      hMemEdge D C hD hC s (isLTopMorphism_of_categoricalEquivalence hsCat)⟩
-  let σ₁L : (LTop.{u} : SSet.{u + 2}) _⦋2⦌ :=
-    ⟨SSet.yonedaEquiv σ₁, hMem2 hC hD hC (isLTopMorphism_of_categoricalEquivalence he)
-      (isLTopMorphism_of_categoricalEquivalence hsCat) (isLTopMorphism_id C.1) σ₁ hσ₁₂ hσ₁₀ hσ₁₁⟩
-  let σ₂L : (LTop.{u} : SSet.{u + 2}) _⦋2⦌ :=
-    ⟨SSet.yonedaEquiv σ₂, hMem2 hD hC hD (isLTopMorphism_of_categoricalEquivalence hsCat)
-      (isLTopMorphism_of_categoricalEquivalence he) (isLTopMorphism_id D.1) σ₂ hσ₂₂ hσ₂₀ hσ₂₁⟩
-  have hSrc (A B : SmallQuasicategory.{u + 1}) (k : A.1 ⟶ B.1) :
-      (largeCatInfinity.{u}).δ (1 : Fin 2) (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val) =
-        catInfinity.vertexEquiv.symm A := by
-    rw [delta_yonedaEquiv]; apply catInfinity.vertexEquiv.injective
-    rw [Equiv.apply_symm_apply]; exact ((catInfinity.edgeEquiv A B).symm k).property.1
-  have hTgt (A B : SmallQuasicategory.{u + 1}) (k : A.1 ⟶ B.1) :
-      (largeCatInfinity.{u}).δ (0 : Fin 2) (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm k).val) =
-        catInfinity.vertexEquiv.symm B := by
-    rw [delta_yonedaEquiv]; apply catInfinity.vertexEquiv.injective
-    rw [Equiv.apply_symm_apply]; exact ((catInfinity.edgeEquiv A B).symm k).property.2
-  apply (isIso_homMk_iff_nonempty_invStruct _).2
-  refine ⟨⟨Edge.mk sL
-      (Subtype.ext ((hSrc D C s).trans ((hTgt C D e).symm.trans (congrArg _ heL.symm))))
-      (Subtype.ext ((hTgt D C s).trans ((hSrc C D e).symm.trans (congrArg _ heL.symm)))),
-    Edge.CompStruct.mk σ₁L
-      (Subtype.ext (by change (largeCatInfinity.{u}).δ 2 (SSet.yonedaEquiv σ₁) = eL.1
-                       rw [delta_yonedaEquiv, hσ₁₂, ← heL]; rfl))
-      (Subtype.ext (by change (largeCatInfinity.{u}).δ 0 (SSet.yonedaEquiv σ₁) = sL.1
-                       rw [delta_yonedaEquiv, hσ₁₀]))
-      (Subtype.ext (by change (largeCatInfinity.{u}).δ 1 (SSet.yonedaEquiv σ₁) =
-                         (Edge.id ((LTop.{u} : SSet.{u + 2}).δ 1 eL)).edge.1
-                       rw [delta_yonedaEquiv, hσ₁₁, catInfinity_edgeEquiv_symm_id C,
-                         ← edge_id_eq_yonedaEquiv_const]
-                       exact congrArg (fun x ↦ (Edge.id x).edge)
-                         ((hSrc C D e).symm.trans (congrArg _ heL.symm)))),
-    Edge.CompStruct.mk σ₂L
-      (Subtype.ext (by change (largeCatInfinity.{u}).δ 2 (SSet.yonedaEquiv σ₂) = sL.1
-                       rw [delta_yonedaEquiv, hσ₂₂]))
-      (Subtype.ext (by change (largeCatInfinity.{u}).δ 0 (SSet.yonedaEquiv σ₂) = eL.1
-                       rw [delta_yonedaEquiv, hσ₂₀, ← heL]; rfl))
-      (Subtype.ext (by change (largeCatInfinity.{u}).δ 1 (SSet.yonedaEquiv σ₂) =
-                         (Edge.id ((LTop.{u} : SSet.{u + 2}).δ 0 eL)).edge.1
-                       rw [delta_yonedaEquiv, hσ₂₁, catInfinity_edgeEquiv_symm_id D,
-                         ← edge_id_eq_yonedaEquiv_const]
-                       exact congrArg (fun x ↦ (Edge.id x).edge)
-                         ((hTgt C D e).symm.trans (congrArg _ heL.symm))))⟩⟩
+  -- The ambient equivalence is represented by the actual edge of LTop.
+  let a : (Δ[1] : SSet.{u + 2}) ⟶ LTop.{u} := SSet.yonedaEquiv.symm eL
+  have ha : SSet.yonedaEquiv (a ≫ LTop.{u}.ι) = LTop.{u}.ι.app (op ⦋1⦌) eL := by
+    rw [SSet.yonedaEquiv_comp, show SSet.yonedaEquiv a = eL from Equiv.apply_symm_apply _ _]
+  have hIso : IsIso (HomotopyCategory.homMk
+      (Edge.mk' (SSet.yonedaEquiv (a ≫ LTop.{u}.ι)))) := by
+    rw [ha, heL]
+    exact isIso_catInfinity_edge_of_categoricalEquivalence he
+  -- Extend precisely this ambient edge to the walking coherent isomorphism.
+  obtain ⟨H, hH⟩ :=
+    (LeanFormalizations.Quasicategories.nonempty_invStruct_iff_exists_coherentIso_extension
+      (a ≫ LTop.{u}.ι)).1 ((isIso_homMk_iff_nonempty_invStruct _).1 hIso)
+  have hForward : H.app (op ⦋1⦌) coherentIso.hom.edge = LTop.{u}.ι.app (op ⦋1⦌) eL := by
+    have h := congrArg SSet.yonedaEquiv hH
+    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, ha] at h
+    exact h
+  have hSource : H.app (op ⦋0⦌) coherentIso.x₀ =
+      (largeCatInfinity.{u}).δ 1 (LTop.{u}.ι.app (op ⦋1⦌) eL) := by
+    have h := NatTrans.naturality_apply H (SimplexCategory.δ (1 : Fin 2)).op coherentIso.hom.edge
+    change H.app (op ⦋0⦌) (coherentIso.δ 1 coherentIso.hom.edge) =
+      (largeCatInfinity.{u}).δ 1 (H.app (op ⦋1⦌) coherentIso.hom.edge) at h
+    rw [coherentIso.hom.src_eq, hForward] at h
+    exact h
+  have hTarget : H.app (op ⦋0⦌) coherentIso.x₁ =
+      (largeCatInfinity.{u}).δ 0 (LTop.{u}.ι.app (op ⦋1⦌) eL) := by
+    have h := NatTrans.naturality_apply H (SimplexCategory.δ (0 : Fin 2)).op coherentIso.hom.edge
+    change H.app (op ⦋0⦌) (coherentIso.δ 0 coherentIso.hom.edge) =
+      (largeCatInfinity.{u}).δ 0 (H.app (op ⦋1⦌) coherentIso.hom.edge) at h
+    rw [coherentIso.hom.tgt_eq, hForward] at h
+    exact h
+  -- Its two vertices and every equivalence edge belong to the replete subcategory LTop.
+  have hVertex (z : coherentIso.{u + 2} _⦋0⦌) :
+      H.app (op ⦋0⦌) z ∈ LTop.{u}.obj (op ⦋0⦌) := by
+    have hCases : ∀ w : WalkingIso.{u + 2}, w = WalkingIso.zero ∨ w = WalkingIso.one :=
+      fun w ↦ WalkingIso.rec (.inl rfl) (.inr rfl) w
+    obtain rfl | rfl : z = coherentIso.x₀ ∨ z = coherentIso.x₁ :=
+      (hCases (z.obj 0)).imp ComposableArrows.ext₀ ComposableArrows.ext₀
+    · rw [mem_LTop_vertex_iff, hSource, heL, delta_yonedaEquiv]
+      erw [((catInfinity.edgeEquiv C D).symm e).property.1]
+      exact hC
+    · rw [mem_LTop_vertex_iff, hTarget, heL, delta_yonedaEquiv]
+      erw [((catInfinity.edgeEquiv C D).symm e).property.2]
+      exact hD
+  let : coherentIso.{u + 2}.KanComplex := coherentIso_kanComplex
+  have hCore := SSet.range_le_equivalenceCore_of_kanComplex H
+  have hEdge (z : coherentIso.{u + 2} _⦋1⦌) :
+      H.app (op ⦋1⦌) z ∈ LTop.{u}.obj (op ⦋1⦌) := by
+    let t := H.app (op ⦋1⦌) z
+    have hCoreMem : t ∈ (equivalenceCore (largeCatInfinity.{u})).obj (op ⦋1⦌) :=
+      hCore _ ⟨z, rfl⟩
+    have hE : IsIso (HomotopyCategory.homMk (Edge.mk' t)) :=
+      (LeanFormalizations.Quasicategories.edge_mem_equivalenceCore_iff_isIso_homMk
+        (Edge.mk' t)).1 hCoreMem
+    let A := catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (1 : Fin 2) t)
+    let B := catInfinity.vertexEquiv ((largeCatInfinity.{u}).δ (0 : Fin 2) t)
+    let F := catInfinityOneSimplexFunctor t
+    -- The represented functor F classifies this same edge t.
+    have hRep : SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm F).val = t := by
+      dsimp only [F, catInfinityOneSimplexFunctor]
+      rw [Equiv.symm_apply_apply]
+      exact Equiv.apply_symm_apply _ _
+    have hIsoRep : IsIso (HomotopyCategory.homMk
+        (Edge.mk' (SSet.yonedaEquiv ((catInfinity.edgeEquiv A B).symm F).val))) := by
+      have hTransport : ∀ {s₁ s₂ : (largeCatInfinity.{u}) _⦋1⦌} (hs : s₁ = s₂),
+          IsIso (HomotopyCategory.homMk (Edge.mk' s₁)) →
+          IsIso (HomotopyCategory.homMk (Edge.mk' s₂)) := by
+        rintro s _ rfl h; exact h
+      exact hTransport hRep.symm hE
+    have hCat := (isIso_homMk_catInfinity_iff_categoricalEquivalences F).1 hIsoRep
+    have hSourceMem : (largeCatInfinity.{u}).δ 1 t ∈ LTop.{u}.obj (op ⦋0⦌) := by
+      change (largeCatInfinity.{u}).map (SimplexCategory.δ (1 : Fin 2)).op
+        (H.app (op ⦋1⦌) z) ∈ _
+      rw [← NatTrans.naturality_apply H (SimplexCategory.δ (1 : Fin 2)).op z]
+      exact hVertex _
+    have hTargetMem : (largeCatInfinity.{u}).δ 0 t ∈ LTop.{u}.obj (op ⦋0⦌) := by
+      change (largeCatInfinity.{u}).map (SimplexCategory.δ (0 : Fin 2)).op
+        (H.app (op ⦋1⦌) z) ∈ _
+      rw [← NatTrans.naturality_apply H (SimplexCategory.δ (0 : Fin 2)).op z]
+      exact hVertex _
+    let : A.1.Quasicategory := A.2
+    let : B.1.Quasicategory := B.2
+    exact (mem_LTop_edge_iff t).2 ⟨(mem_LTop_vertex_iff _).1 hSourceMem,
+      (mem_LTop_vertex_iff _).1 hTargetMem, isLTopMorphism_of_categoricalEquivalence hCat⟩
+  have hRange : Subcomplex.range H ≤ LTop.{u} := by
+    rintro ⟨d⟩ _ ⟨z, rfl⟩
+    apply isVertexEdgeDetermined_LTop.{u} (H.app (op d) z)
+    · intro v
+      rw [← NatTrans.naturality_apply H (SimplexCategory.const ⦋0⦌ d v).op z]
+      exact hVertex _
+    · intro α
+      rw [← NatTrans.naturality_apply H α.op z]
+      exact hEdge _
+  let HLTop : coherentIso.{u + 2} ⟶ LTop.{u} := Subcomplex.lift H hRange
+  have hHLTop : SSet.yonedaEquiv.symm coherentIso.hom.edge ≫ HLTop = a := by
+    apply (cancel_mono LTop.{u}.ι).1
+    change (SSet.yonedaEquiv.symm coherentIso.hom.edge ≫ Subcomplex.lift H hRange) ≫ LTop.{u}.ι =
+      a ≫ LTop.{u}.ι
+    rw [Category.assoc, Subcomplex.lift_ι, hH]
+  -- The same forward edge now has its coherent inverse inside LTop itself.
+  have hInv :=
+    (LeanFormalizations.Quasicategories.nonempty_invStruct_iff_exists_coherentIso_extension a).2 ⟨HLTop, hHLTop⟩
+  exact (isIso_homMk_iff_nonempty_invStruct _).2 (by
+    have h : SSet.yonedaEquiv a = eL := Equiv.apply_symm_apply _ _
+    rw [h] at hInv
+    exact hInv)
 
 private def cospanCylObjIdx {X X' B Y : SmallQuasicategory.{u + 1}}
     (a : CospanCylIdx) : SmallQuasicategory.{u + 1} :=

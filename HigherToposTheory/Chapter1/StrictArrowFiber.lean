@@ -4,6 +4,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
 public import Mathlib.CategoryTheory.Comma.Arrow
 public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 public import Mathlib.CategoryTheory.SingleObj
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 /-!
 # Fixed endpoint fibers of ordinary arrows
 
@@ -92,40 +93,38 @@ theorem includeHom_classify {x y : C} {k : SimplexCategoryᵒᵖ} (H : (nerve (A
     (h : endpoints.app k H = (fixedPoint x y).app k PUnit.unit) :
     (includeHom x y).app k (classify H h) = H :=
   congrArg Subtype.val ((degreeEquiv x y).symm_apply_apply ⟨H, congrArg Prod.fst h, congrArg Prod.snd h⟩)
-private theorem compatible {x y : C} (s : Limits.PullbackCone endpoints (fixedPoint x y))
-    (k : SimplexCategoryᵒᵖ) (z : s.pt.obj k) :
-    endpoints.app k (s.fst.app k z) = (fixedPoint x y).app k PUnit.unit :=
-  ConcreteCategory.congr_hom (C := Type u) (NatTrans.congr_app s.condition k) z
-
-private def coneLift (x y : C) (s : Limits.PullbackCone endpoints (fixedPoint x y)) :
-    s.pt ⟶ constant (x ⟶ y) where
-  app k := ↾fun z ↦ classify (s.fst.app k z) (compatible s k z)
-  naturality := by
-    intro k l a
-    ext z
-    apply includeHom_injective l
-    change (includeHom x y).app l (classify (s.fst.app l (s.pt.map a z)) (compatible s l (s.pt.map a z))) =
-      (includeHom x y).app l (classify (s.fst.app k z) (compatible s k z))
-    rw [includeHom_classify]
-    let f := classify (s.fst.app k z) (compatible s k z)
-    have hi := (includeHom x y).naturality_apply a f
-    change (includeHom x y).app l f = (nerve (Arrow C)).map a ((includeHom x y).app k f) at hi
-    rw [show (includeHom x y).app k f = s.fst.app k z from includeHom_classify _ _] at hi
-    exact (s.fst.naturality_apply a z).trans hi.symm
-
 /-- The parameterizing object is the literal pullback in simplicial sets, tested on arbitrary cones. -/
 theorem isPullback (x y : C) :
     IsPullback (includeHom x y) (toPoint _) endpoints (fixedPoint x y) := by
-  refine IsPullback.of_isLimit (Limits.PullbackCone.IsLimit.mk (show includeHom x y ≫ endpoints = toPoint _ ≫ fixedPoint x y from rfl)
-    (coneLift x y) ?_ ?_ ?_)
-  · intro s; apply NatTrans.ext; funext k; apply ConcreteCategory.hom_ext; intro z
-    exact includeHom_classify (s.fst.app k z) (compatible s k z)
-  · intro s; ext; rfl
+  apply IsPullback.of_forall_isPullback_app
+  intro k
+  have compatible (s : Limits.PullbackCone (endpoints.app k) ((fixedPoint x y).app k))
+      (z : s.pt) :
+      endpoints.app k (s.fst z) = (fixedPoint x y).app k PUnit.unit := by
+    have h := ConcreteCategory.congr_hom (C := Type u) s.condition z
+    change endpoints.app k (s.fst z) = (fixedPoint x y).app k (s.snd z) at h
+    have hs : (show PUnit.{u + 1} from s.snd z) = PUnit.unit := Subsingleton.elim _ _
+    exact h.trans (congrArg (fun t : PUnit.{u + 1} => (fixedPoint x y).app k t) hs)
+  refine IsPullback.of_isLimit
+    (Limits.PullbackCone.IsLimit.mk
+      (show (includeHom x y).app k ≫ endpoints.app k =
+        (toPoint _).app k ≫ (fixedPoint x y).app k from rfl)
+      (fun s ↦ ↾fun z ↦ classify (s.fst z) (compatible s z)) ?_ ?_ ?_)
+  · intro s
+    apply ConcreteCategory.hom_ext
+    intro z
+    exact includeHom_classify (s.fst z) (compatible s z)
+  · intro s
+    apply ConcreteCategory.hom_ext
+    intro z
+    change (PUnit.unit : PUnit.{u + 1}) = (show PUnit.{u + 1} from s.snd z)
+    exact Subsingleton.elim _ _
   · intro s m hm _
-    apply NatTrans.ext; funext k; apply ConcreteCategory.hom_ext; intro z
+    apply ConcreteCategory.hom_ext
+    intro z
     apply includeHom_injective k
-    exact (ConcreteCategory.congr_hom (C := Type u) (NatTrans.congr_app hm k) z).trans
-      (includeHom_classify (s.fst.app k z) (compatible s k z)).symm
+    exact (ConcreteCategory.congr_hom (C := Type u) hm z).trans
+      (includeHom_classify (s.fst z) (compatible s z)).symm
 
 noncomputable def strictFiberIso (x y : C) :
     constant (x ⟶ y) ≅ Limits.pullback endpoints (fixedPoint x y) :=

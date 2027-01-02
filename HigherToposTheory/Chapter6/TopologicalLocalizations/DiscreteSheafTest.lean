@@ -56,47 +56,35 @@ set_option backward.isDefEq.respectTransparency false
 
 private theorem opObjEquiv_δ_zero {A : SSet.{v}} (s : A.op _⦋1⦌) :
     SSet.opObjEquiv (A.op.δ 0 s) = A.δ 1 (SSet.opObjEquiv s) := by
-  have h : SimplexCategory.rev.map (SimplexCategory.δ (0 : Fin 2)) = SimplexCategory.δ (1 : Fin 2) := by
-    ext k; fin_cases k; rfl
-  exact congrArg (fun φ : ⦋0⦌ ⟶ ⦋1⦌ ↦ A.map φ.op (SSet.opObjEquiv s)) h
+  simp only [SSet.op_δ, Equiv.apply_symm_apply, show (0 : Fin 2).rev = 1 from rfl]
 
 private theorem opObjEquiv_δ_one {A : SSet.{v}} (s : A.op _⦋1⦌) :
     SSet.opObjEquiv (A.op.δ 1 s) = A.δ 0 (SSet.opObjEquiv s) := by
-  have h : SimplexCategory.rev.map (SimplexCategory.δ (1 : Fin 2)) = SimplexCategory.δ (0 : Fin 2) := by
-    ext k; fin_cases k; rfl
-  exact congrArg (fun φ : ⦋0⦌ ⟶ ⦋1⦌ ↦ A.map φ.op (SSet.opObjEquiv s)) h
+  simp only [SSet.op_δ, Equiv.apply_symm_apply, show (1 : Fin 2).rev = 0 from rfl]
 
 private theorem opObjEquiv_symm_δ_zero {A : SSet.{v}} (s : A _⦋1⦌) :
     A.op.δ 0 (SSet.opObjEquiv.symm s) = SSet.opObjEquiv.symm (A.δ 1 s) := by
-  apply SSet.opObjEquiv.injective
-  rw [opObjEquiv_δ_zero, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  simp only [SSet.op_δ, Equiv.apply_symm_apply, show (0 : Fin 2).rev = 1 from rfl]
 
 private theorem opObjEquiv_symm_δ_one {A : SSet.{v}} (s : A _⦋1⦌) :
     A.op.δ 1 (SSet.opObjEquiv.symm s) = SSet.opObjEquiv.symm (A.δ 0 s) := by
-  apply SSet.opObjEquiv.injective
-  rw [opObjEquiv_δ_one, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  simp only [SSet.op_δ, Equiv.apply_symm_apply, show (1 : Fin 2).rev = 0 from rfl]
 
 private theorem opObjEquiv_σ_zero {A : SSet.{v}} (x : A.op _⦋0⦌) :
     SSet.opObjEquiv (A.op.σ 0 x) = A.σ 0 (SSet.opObjEquiv x) := by
-  have h : SimplexCategory.rev.map (SimplexCategory.σ (0 : Fin 1)) = SimplexCategory.σ (0 : Fin 1) := by
-    ext k; fin_cases k <;> rfl
-  exact congrArg (fun φ : ⦋1⦌ ⟶ ⦋0⦌ ↦ A.map φ.op (SSet.opObjEquiv x)) h
+  simp only [SSet.op_σ, Equiv.apply_symm_apply, show (0 : Fin 1).rev = 0 from rfl]
 
 private theorem opObjEquiv_symm_σ_zero {A : SSet.{v}} (x : A _⦋0⦌) :
     A.op.σ 0 (SSet.opObjEquiv.symm x) = SSet.opObjEquiv.symm (A.σ 0 x) := by
-  apply SSet.opObjEquiv.injective
-  rw [opObjEquiv_σ_zero, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  simp only [SSet.op_σ, Equiv.apply_symm_apply, show (0 : Fin 1).rev = 0 from rfl]
 
 private theorem opObjEquiv_δ2 {A : SSet.{v}} (i : Fin 3) (s : A.op _⦋2⦌) :
     SSet.opObjEquiv (A.op.δ i s) = A.δ i.rev (SSet.opObjEquiv s) := by
-  have h : SimplexCategory.rev.map (SimplexCategory.δ i) = SimplexCategory.δ i.rev := by
-    ext k; fin_cases i <;> fin_cases k <;> rfl
-  exact congrArg (fun φ : ⦋1⦌ ⟶ ⦋2⦌ ↦ A.map φ.op (SSet.opObjEquiv s)) h
+  simp only [SSet.op_δ, Equiv.apply_symm_apply]
 
 private theorem opObjEquiv_symm_δ2 {A : SSet.{v}} (i : Fin 3) (s : A _⦋2⦌) :
     A.op.δ i (SSet.opObjEquiv.symm s) = SSet.opObjEquiv.symm (A.δ i.rev s) := by
-  apply SSet.opObjEquiv.injective
-  rw [opObjEquiv_δ2, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  simp only [SSet.op_δ, Equiv.apply_symm_apply]
 
 /-- Reverse an edge of `A.op` to an edge of `A`. -/
 def edgeOpFlip {A : SSet.{v}} {x y : A.op _⦋0⦌} (e : A.op.Edge x y) :

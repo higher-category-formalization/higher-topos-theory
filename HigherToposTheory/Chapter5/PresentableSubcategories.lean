@@ -1061,57 +1061,35 @@ theorem mem_prR_obj_zero_iff (x : largeCatInfinity.{u} _⦋0⦌) :
 
 private theorem simplexHom_zero_to_one_cases (i : ⦋0⦌ ⟶ ⦋1⦌) :
     i = SimplexCategory.δ (1 : Fin 2) ∨ i = SimplexCategory.δ (0 : Fin 2) := by
-  have h : i.toOrderHom 0 = 0 ∨ i.toOrderHom 0 = 1 := by
-    generalize i.toOrderHom 0 = k; fin_cases k <;> simp
-  rcases h with h0 | h1
-  · left
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j
-    fin_cases j; exact h0
-  · right
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j
-    fin_cases j; exact h1
+  rw [SimplexCategory.eq_const_of_zero i]
+  generalize i.toOrderHom 0 = k
+  fin_cases k
+  · exact Or.inl SimplexCategory.δ_one_eq_const.symm
+  · exact Or.inr SimplexCategory.δ_zero_eq_const.symm
 
 private theorem simplexHom_one_to_one_cases (θ : ⦋1⦌ ⟶ ⦋1⦌) :
     θ = 𝟙 ⦋1⦌ ∨ θ = SimplexCategory.const ⦋1⦌ ⦋1⦌ 0 ∨ θ = SimplexCategory.const ⦋1⦌ ⦋1⦌ 1 := by
-  have h0 : θ.toOrderHom 0 = 0 ∨ θ.toOrderHom 0 = 1 := by
-    generalize θ.toOrderHom 0 = k; fin_cases k <;> simp
-  have h1 : θ.toOrderHom 1 = 0 ∨ θ.toOrderHom 1 = 1 := by
-    generalize θ.toOrderHom 1 = k; fin_cases k <;> simp
-  have hmono : θ.toOrderHom 0 ≤ θ.toOrderHom 1 := θ.toOrderHom.monotone (by decide)
-  rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1
-  · right; left
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j
-    fin_cases j <;> assumption
-  · left
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j
-    fin_cases j <;> assumption
-  · rw [h0, h1] at hmono; exact absurd hmono (by decide)
-  · right; right
-    apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j
-    fin_cases j <;> assumption
+  rcases SimplexCategory.eq_of_one_to_one θ with ⟨a, ha⟩ | h
+  · right
+    fin_cases a
+    · exact Or.inl ha
+    · exact Or.inr ha
+  · exact Or.inl h
 
 private theorem stdSimplex_const_one_comp {X : SSet.{w}} (e : (Δ[1] : SSet.{w}) ⟶ X) (k : Fin 2) :
     stdSimplex.map (SimplexCategory.const ⦋1⦌ ⦋1⦌ k) ≫ e =
       SSet.const (SSet.yonedaEquiv (edgeEndpointPoint e k)) := by
-  fin_cases k
-  · have hFact : SimplexCategory.const ⦋1⦌ ⦋1⦌ (0 : Fin 2) =
-        SimplexCategory.const ⦋1⦌ ⦋0⦌ 0 ≫ SimplexCategory.δ (1 : Fin 2) := by
-      apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j; fin_cases j <;> rfl
-    change stdSimplex.map (SimplexCategory.const ⦋1⦌ ⦋1⦌ (0 : Fin 2)) ≫ e = _
-    rw [hFact, stdSimplex.map_comp, Category.assoc]
-    change stdSimplex.map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0) ≫ stdSimplex.δ (1 : Fin 2) ≫ e = _
-    rw [← edgeEndpointPoint_zero e, ← SSet.yonedaEquiv.symm_apply_apply (edgeEndpointPoint e 0),
-      SSet.yonedaEquiv_symm_zero, SSet.comp_const]
-    rfl
-  · have hFact : SimplexCategory.const ⦋1⦌ ⦋1⦌ (1 : Fin 2) =
-        SimplexCategory.const ⦋1⦌ ⦋0⦌ 0 ≫ SimplexCategory.δ (0 : Fin 2) := by
-      apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext j; fin_cases j <;> rfl
-    change stdSimplex.map (SimplexCategory.const ⦋1⦌ ⦋1⦌ (1 : Fin 2)) ≫ e = _
-    rw [hFact, stdSimplex.map_comp, Category.assoc]
-    change stdSimplex.map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0) ≫ stdSimplex.δ (0 : Fin 2) ≫ e = _
-    rw [← edgeEndpointPoint_one e, ← SSet.yonedaEquiv.symm_apply_apply (edgeEndpointPoint e 1),
-      SSet.yonedaEquiv_symm_zero, SSet.comp_const]
-    rfl
+  have hPt : stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ k) ≫ e =
+      edgeEndpointPoint e k := by
+    fin_cases k
+    · exact (congrArg (fun θ : ⦋0⦌ ⟶ ⦋1⦌ => stdSimplex.map θ ≫ e)
+        SimplexCategory.δ_one_eq_const.symm).trans (edgeEndpointPoint_zero e).symm
+    · exact (congrArg (fun θ : ⦋0⦌ ⟶ ⦋1⦌ => stdSimplex.map θ ≫ e)
+        SimplexCategory.δ_zero_eq_const.symm).trans (edgeEndpointPoint_one e).symm
+  have hConst := SSet.yonedaEquiv.symm_apply_apply (edgeEndpointPoint e k)
+  rw [SSet.yonedaEquiv_symm_zero] at hConst
+  rw [SimplexCategory.const_fac_thru_zero, stdSimplex.map_comp, Category.assoc, hPt,
+    ← hConst, SSet.comp_const, hConst]
 
 /-- **HTT Definition 5.5.3.1(2) for `prLAt`.** An edge `e : Δ[1] ⟶ catInfinity` belongs to `prLAt`
 if and only if its source and target are presentable and its functor preserves `u`-small colimits. -/

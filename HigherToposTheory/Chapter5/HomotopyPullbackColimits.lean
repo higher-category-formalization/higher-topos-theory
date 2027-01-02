@@ -128,43 +128,10 @@ theorem isPullback_simplicialUndercategory {a : P ⟶ X} {b : P ⟶ B} {p : X �
       (simplicialUndercategoryPostcomp f b)
       (simplicialUndercategoryPostcomp (f ≫ a) p)
       (simplicialUndercategoryPostcompTo (f ≫ b) q (by rw [Category.assoc, Category.assoc, sq.w])) := by
-  have hComm : simplicialUndercategoryPostcomp f a ≫ simplicialUndercategoryPostcomp (f ≫ a) p =
-      simplicialUndercategoryPostcomp f b ≫
-        simplicialUndercategoryPostcompTo (f ≫ b) q (by rw [Category.assoc, Category.assoc, sq.w]) := by
-    apply (simplicialUndercategoryHomEquiv ((f ≫ a) ≫ p) _).injective
-    apply Subtype.ext
-    rw [simplicialUndercategoryHomEquiv_postcomp, simplicialUndercategoryHomEquiv_postcompTo,
-      ← Category.id_comp (simplicialUndercategoryPostcomp f a),
-      simplicialUndercategoryHomEquiv_postcomp,
-      ← Category.id_comp (simplicialUndercategoryPostcomp f b),
-      simplicialUndercategoryHomEquiv_postcomp, Category.assoc, Category.assoc, sq.w]
-  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk hComm ?_ ?_ ?_ ?_)
-  · intro s
-    let fstM := (simplicialUndercategoryHomEquiv (f ≫ a) s.pt s.fst)
-    let sndM := (simplicialUndercategoryHomEquiv (f ≫ b) s.pt s.snd)
-    have hw : fstM.val ≫ p = sndM.val ≫ q := by
-      have hC := congrArg (fun m ↦ (simplicialUndercategoryHomEquiv ((f ≫ a) ≫ p) s.pt m).val) s.condition
-      rw [simplicialUndercategoryHomEquiv_postcomp, simplicialUndercategoryHomEquiv_postcompTo] at hC
-      exact hC
-    refine (simplicialUndercategoryHomEquiv f s.pt).symm ⟨sq.lift fstM.val sndM.val hw, ?_⟩
-    apply sq.hom_ext
-    · rw [Category.assoc, sq.lift_fst]; exact fstM.property
-    · rw [Category.assoc, sq.lift_snd]; exact sndM.property
-  · intro s
-    apply (simplicialUndercategoryHomEquiv (f ≫ a) s.pt).injective
-    apply Subtype.ext
-    rw [simplicialUndercategoryHomEquiv_postcomp, Equiv.apply_symm_apply, sq.lift_fst]
-  · intro s
-    apply (simplicialUndercategoryHomEquiv (f ≫ b) s.pt).injective
-    apply Subtype.ext
-    rw [simplicialUndercategoryHomEquiv_postcomp, Equiv.apply_symm_apply, sq.lift_snd]
-  · intro s m hm1 hm2
-    apply (simplicialUndercategoryHomEquiv f s.pt).injective
-    apply Subtype.ext
-    rw [Equiv.apply_symm_apply]
-    apply sq.hom_ext
-    · rw [sq.lift_fst, ← simplicialUndercategoryHomEquiv_postcomp, hm1]
-    · rw [sq.lift_snd, ← simplicialUndercategoryHomEquiv_postcomp, hm2]
+  simpa only [simplicialUndercategoryPostcompTo_rfl] using
+    (simplicialUndercategoryPostcompTo_isPullback (f := f) (fA := f ≫ a)
+      (fB := f ≫ b) (fS := (f ≫ a) ≫ p) sq rfl rfl rfl
+      (by rw [Category.assoc, Category.assoc, sq.w]))
 
 /-- **HTT Lemma 5.4.5.4.** Taking undercategories along a diagram `f : K ⟶ P` preserves
 Joyal homotopy Cartesian squares of quasicategories. -/
@@ -224,13 +191,10 @@ theorem IsJoyalHomotopyCartesian.undercategory
   have hCommU : simplicialUndercategoryPostcomp f a ≫ simplicialUndercategoryPostcomp (f ≫ a) p =
       simplicialUndercategoryPostcomp f b ≫
         simplicialUndercategoryPostcompTo (f ≫ b) q (by rw [Category.assoc, Category.assoc, sq₀.w]) := by
-    apply (simplicialUndercategoryHomEquiv ((f ≫ a) ≫ p) _).injective
-    apply Subtype.ext
-    rw [simplicialUndercategoryHomEquiv_postcomp, simplicialUndercategoryHomEquiv_postcompTo,
-      ← Category.id_comp (simplicialUndercategoryPostcomp f a),
-      simplicialUndercategoryHomEquiv_postcomp,
-      ← Category.id_comp (simplicialUndercategoryPostcomp f b),
-      simplicialUndercategoryHomEquiv_postcomp, Category.assoc, Category.assoc, sq₀.w]
+    simpa only [simplicialUndercategoryPostcompTo_rfl] using
+      (simplicialUndercategoryPostcompTo_commSq (f := f) (fA := f ≫ a)
+        (fB := f ≫ b) (fS := (f ≫ a) ≫ p) sq₀ rfl rfl rfl
+        (by rw [Category.assoc, Category.assoc, sq₀.w])).w
   refine ⟨⟨hCommU⟩, simplicialUndercategory fX', simplicialUndercategory fB',
     quasicategory_simplicialUndercategory fB', pU', qU', iU, jU, hiU, hjU,
     categoricalFibrations_simplicialUndercategoryPostcompTo fX' p' hp'Eq hf,

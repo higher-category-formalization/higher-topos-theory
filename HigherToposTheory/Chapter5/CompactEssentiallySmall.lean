@@ -180,47 +180,34 @@ private def coneLegEdge {K X : SSet.{u}} (c : simplicialRightCone K ⟶ X) {y : 
   Edge.mk (SSet.yonedaEquiv ((simplicialJoinStdIso 0 0).inv ≫
       simplicialRightConeFunctor.map (SSet.const k) ≫ c))
     (by
-      rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const]
-      have h1 : SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) ≫
-          (simplicialJoinStdIso 0 0).inv =
+      rw [← stdSimplex.yonedaEquiv_δ_comp]
+      have h1 : stdSimplex.δ (1 : Fin 2) ≫ (simplicialJoinStdIso 0 0).inv =
           simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] := by
         apply (Iso.comp_inv_eq _).2
-        rw [simplicialJoinStdIso_inl]
-        apply SSet.yonedaEquiv.injective
-        apply stdSimplex.objEquiv.injective
-        ext i; fin_cases i; rfl
+        rw [simplicialJoinStdIso_inl,
+          ← LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl]
+        exact LeanFormalizations.Quasicategories.simplicialJoinStdIso_zero_zero_inl.symm
       have h2 : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫
           simplicialRightConeFunctor.map (SSet.const k) =
           SSet.const k ≫ simplicialRightConeDiagram.app K :=
         (simplicialRightConeDiagram.naturality (SSet.const k)).symm
-      have h12 : (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-          ((simplicialJoinStdIso 0 0).inv ≫
-            simplicialRightConeFunctor.map (SSet.const k) ≫ c) =
-          (SSet.const k : (Δ[0] : SSet.{u}) ⟶ K) ≫ simplicialRightConeDiagram.app K ≫ c := by
-        rw [← Category.assoc, h1, ← Category.assoc _ _ c, h2, Category.assoc]
-      rw [h12, SSet.const_comp, SSet.yonedaEquiv_const]
+      rw [← Category.assoc, h1, ← Category.assoc _ _ c, h2, Category.assoc,
+        SSet.const_comp, SSet.yonedaEquiv_const]
       rfl)
     (by
-      rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const]
-      have h1 : SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) ≫
-          (simplicialJoinStdIso 0 0).inv =
+      rw [← stdSimplex.yonedaEquiv_δ_comp]
+      have h1 : stdSimplex.δ (0 : Fin 2) ≫ (simplicialJoinStdIso 0 0).inv =
           simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] := by
         apply (Iso.comp_inv_eq _).2
-        rw [simplicialJoinStdIso_inr]
-        apply SSet.yonedaEquiv.injective
-        apply stdSimplex.objEquiv.injective
-        ext i; fin_cases i; rfl
+        rw [simplicialJoinStdIso_inr,
+          ← LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr]
+        exact LeanFormalizations.Quasicategories.simplicialJoinStdIso_zero_zero_inr.symm
       have h2 : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫
           simplicialRightConeFunctor.map (SSet.const k) =
           simplicialRightConePoint.app K :=
         (simplicialJoinInr_naturality (SSet.const k) (𝟙 (Δ[0] : SSet.{u}))).trans
           (Category.id_comp _)
-      have h12 : (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-          ((simplicialJoinStdIso 0 0).inv ≫
-            simplicialRightConeFunctor.map (SSet.const k) ≫ c) =
-          SSet.const y := by
-        rw [← Category.assoc, h1, ← Category.assoc _ _ c, h2, hy]
-      rw [h12, SSet.yonedaEquiv_const])
+      rw [← Category.assoc, h1, ← Category.assoc _ _ c, h2, hy, SSet.yonedaEquiv_const])
 
 set_option backward.isDefEq.respectTransparency false in
 /-- If a vertex `x` of `Cat∞` is `κ`-compact and the apex of a small `κ`-filtered colimit cone

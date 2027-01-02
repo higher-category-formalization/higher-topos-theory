@@ -51,6 +51,17 @@ private def diagram : I ⟶ printedPresheaves C := curry (threshold ≫ b)
 private abbrev point (i : Fin 2) : I _⦋0⦌ := stdSimplex.obj₀Equiv.symm i
 private abbrev stage (i : Fin 2) : S ⟶ S := verticalColumn (SSet.const (point i)) ≫ threshold
 
+/-- The two actual columns of the varying presheaf family use the same smooth restriction
+and pullback comparison, with the chosen column vertex retained. -/
+example (i : Fin 2) :
+    let p := (pointedFamily (threshold ≫ b)).hom
+    let j : (Δ[0] : SSet.{1}) ⟶ I := SSet.const (point i)
+    IsSmooth (columnObject p j).hom ∧
+      IsPullback (pullback.snd j (p ≫ snd S I)) (columnObject p j).hom p (verticalColumn j) := by
+  dsimp only
+  exact ⟨isSmooth_restrictProjection (leftFibrations_pointedFamily (threshold ≫ b)) _,
+    isPullback_verticalColumn _ _⟩
+
 private theorem column_whisker (i : Fin 2) :
     verticalColumn (SSet.const (point i)) ≫ (baseIso.hom ▷ I) =
       lift baseIso.hom (SSet.const (point i)) := by

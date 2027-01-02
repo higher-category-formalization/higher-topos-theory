@@ -23,6 +23,7 @@ import all HigherToposTheory.Chapter5.CartesianCorrespondenceMapping
 import all HigherToposTheory.Chapter7.PosetPresheafMappingSections
 import all LeanFormalizations.Quasicategories.LastOuterHornFilling
 import LeanFormalizations.Quasicategories.RightMappingSpacePostcomposition
+import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 
 /-!
 # Strict presheaf arrow comparison and constant-diagram evaluation at top
@@ -133,31 +134,10 @@ private theorem rlp_monomorphisms_opFunctor_map {X Y : SSet.{u}} {p : X ⟶ Y}
     (hp : (monomorphisms SSet.{u}).rlp p) :
     (monomorphisms SSet.{u}).rlp (SSet.opFunctor.map p) := by
   intro A B i hi
-  constructor
-  intro u v sq
-  let i' : A.op ⟶ B.op := SSet.opFunctor.map i
-  have hi' : Mono i' := SSet.opEquivalence.functor.map_mono i
-  let u' : A.op ⟶ X := SSet.opFunctor.map u ≫ (SSet.opFunctorCompOpFunctorIso.app X).hom
-  let v' : B.op ⟶ Y := SSet.opFunctor.map v ≫ (SSet.opFunctorCompOpFunctorIso.app Y).hom
-  have hsq' : CommSq u' i' p v' := ⟨by
-    dsimp only [u', v', i']
-    rw [Category.assoc, ← opOpIso_hom_nat p, ← Category.assoc, ← SSet.opFunctor.map_comp,
-      sq.w, SSet.opFunctor.map_comp, Category.assoc]⟩
-  obtain ⟨l⟩ := ((hp i' hi').sq_hasLift hsq').exists_lift
-  have htri (Z : SSet.{u}) :
-      (SSet.opFunctorCompOpFunctorIso.app Z.op).inv ≫
-        SSet.opFunctor.map (SSet.opFunctorCompOpFunctorIso.app Z).hom = 𝟙 Z.op := by
-    apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; intro z; rfl
-  refine ⟨⟨(SSet.opFunctorCompOpFunctorIso.app B).inv ≫ SSet.opFunctor.map l.l, ?_, ?_⟩⟩
-  · rw [← Category.assoc, opOpIso_inv_nat i, Category.assoc, ← SSet.opFunctor.map_comp,
-      l.fac_left]
-    dsimp only [u']
-    rw [SSet.opFunctor.map_comp, ← Category.assoc, ← opOpIso_inv_nat u, Category.assoc,
-      htri X, Category.comp_id]
-  · rw [Category.assoc, ← SSet.opFunctor.map_comp, l.fac_right]
-    dsimp only [v']
-    rw [SSet.opFunctor.map_comp, ← Category.assoc, ← opOpIso_inv_nat v, Category.assoc,
-      htri Y, Category.comp_id]
+  let : Mono i := hi
+  have hi' : Mono (SSet.opFunctor.map i) := SSet.opEquivalence.functor.map_mono i
+  exact (SSet.opEquivalence.toAdjunction.hasLiftingProperty_iff i p).1
+    (hp (SSet.opFunctor.map i) hi')
 
 /-- Objectwise simplicial opposite preserves projective cofibrations. -/
 theorem cofibration_whiskerRight_opFunctor {C : Type u} [SmallCategory C]
@@ -193,46 +173,10 @@ theorem cofibration_whiskerRight_opFunctor {C : Type u} [SmallCategory C]
     exact ⟨hfib, hweq⟩
   have hlp : HasLiftingProperty f pOp :=
     ((trivialFibrations_llp (C := C ⥤ SSet.{u})) ▸ (cofibration_iff f).1 inferInstance) _ hpOp
-  constructor
-  intro u v sq
-  let jObj (X : C ⥤ SSet.{u}) : X ⋙ SSet.opFunctor ⋙ SSet.opFunctor ≅ X :=
-    NatIso.ofComponents (fun c ↦ SSet.opFunctorCompOpFunctorIso.app (X.obj c))
-      fun g ↦ opOpIso_hom_nat (X.map g)
-  have hsq' : CommSq ((jObj P).inv ≫ Functor.whiskerRight u SSet.opFunctor) f pOp
-      ((jObj Q).inv ≫ Functor.whiskerRight v SSet.opFunctor) := ⟨by
-    apply NatTrans.ext; funext c
-    change (SSet.opFunctorCompOpFunctorIso.app (P.obj c)).inv ≫
-        SSet.opFunctor.map (u.app c) ≫ SSet.opFunctor.map (p.app c) =
-      f.app c ≫ (SSet.opFunctorCompOpFunctorIso.app (Q.obj c)).inv ≫ SSet.opFunctor.map (v.app c)
-    rw [← SSet.opFunctor.map_comp]
-    have hwc : u.app c ≫ p.app c = SSet.opFunctor.map (f.app c) ≫ v.app c :=
-      congrArg (fun t : P ⋙ SSet.opFunctor ⟶ B ↦ t.app c) sq.w
-    rw [hwc, SSet.opFunctor.map_comp, ← Category.assoc, ← opOpIso_inv_nat (f.app c), Category.assoc]⟩
-  obtain ⟨l⟩ := (hlp.sq_hasLift hsq').exists_lift
-  have htri (Z : SSet.{u}) :
-      SSet.opFunctor.map (SSet.opFunctorCompOpFunctorIso.app Z).inv ≫
-        (SSet.opFunctorCompOpFunctorIso.app (SSet.opFunctor.obj Z)).hom =
-      𝟙 (SSet.opFunctor.obj Z) := by
-    apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; intro z; rfl
-  refine ⟨⟨Functor.whiskerRight l.l SSet.opFunctor ≫ (jObj A).hom, ?_, ?_⟩⟩
-  · apply NatTrans.ext; funext c
-    change SSet.opFunctor.map (f.app c) ≫ SSet.opFunctor.map (l.l.app c) ≫
-        (SSet.opFunctorCompOpFunctorIso.app (A.obj c)).hom = u.app c
-    rw [← SSet.opFunctor.map_comp_assoc]
-    have hfl : f.app c ≫ l.l.app c =
-        (SSet.opFunctorCompOpFunctorIso.app (P.obj c)).inv ≫ SSet.opFunctor.map (u.app c) :=
-      congrArg (fun t : P ⟶ A ⋙ SSet.opFunctor ↦ t.app c) l.fac_left
-    rw [hfl, SSet.opFunctor.map_comp, Category.assoc, opOpIso_hom_nat (u.app c), ← Category.assoc]
-    exact (congrArg (· ≫ u.app c) (htri (P.obj c))).trans (Category.id_comp _)
-  · apply NatTrans.ext; funext c
-    change (SSet.opFunctor.map (l.l.app c) ≫
-        (SSet.opFunctorCompOpFunctorIso.app (A.obj c)).hom) ≫ p.app c = v.app c
-    rw [Category.assoc, ← opOpIso_hom_nat (p.app c), ← Category.assoc, ← SSet.opFunctor.map_comp]
-    have hfr : l.l.app c ≫ SSet.opFunctor.map (p.app c) =
-        (SSet.opFunctorCompOpFunctorIso.app (Q.obj c)).inv ≫ SSet.opFunctor.map (v.app c) :=
-      congrArg (fun t : Q ⟶ B ⋙ SSet.opFunctor ↦ t.app c) l.fac_right
-    rw [hfr, SSet.opFunctor.map_comp, Category.assoc, opOpIso_hom_nat (v.app c), ← Category.assoc]
-    exact (congrArg (· ≫ v.app c) (htri (Q.obj c))).trans (Category.id_comp _)
+  let E : (C ⥤ SSet.{u}) ≌ (C ⥤ SSet.{u}) := SSet.opEquivalence.{u}.congrRight
+  change HasLiftingProperty f (E.inverse.map p) at hlp
+  change HasLiftingProperty (E.functor.map f) p
+  exact (E.toAdjunction.hasLiftingProperty_iff f p).2 hlp
 
 /-- Objectwise simplicial opposite preserves projectively cofibrant presheaves. -/
 theorem isCofibrant_comp_opFunctor {C : Type u} [SmallCategory C]

@@ -114,43 +114,15 @@ private theorem relativeNerveArrow_isPushout (F : SpanPoset.{u} ⥤ Arrow SSet.{
   have h₂ := spanRelativeNervePushout (F ⋙ Arrow.rightFunc)
   have w : fiberLeg₁ F ≫ relativeNerveArrowReindex leg₁ F =
       fiberLeg₂ F ≫ relativeNerveArrowReindex leg₂ F := Arrow.hom_ext _ _ h₁.w h₂.w
-  refine ⟨⟨w⟩, ⟨PushoutCocone.isColimitAux' _ (fun s ↦ ?_)⟩⟩
-  let wL := congrArg Arrow.Hom.left s.condition
-  let wR := congrArg Arrow.Hom.right s.condition
-  let dL := h₁.desc s.inl.left s.inr.left wL
-  let dR := h₂.desc s.inl.right s.inr.right wR
-  have hL₁ := h₁.inl_desc s.inl.left s.inr.left wL
-  have hL₂ := h₁.inr_desc s.inl.left s.inr.left wL
-  have hR₁ := h₂.inl_desc s.inl.right s.inr.right wR
-  have hR₂ := h₂.inr_desc s.inl.right s.inr.right wR
-  let d : relativeNerveArrow F ⟶ s.pt := Arrow.homMk dL dR (by
-    apply h₁.hom_ext
-    · let m := relativeNerveArrowReindex leg₁ F
-      calc
-        m.left ≫ (dL ≫ s.pt.hom) = s.inl.left ≫ s.pt.hom :=
-          (Category.assoc _ _ _).symm.trans (congrArg (· ≫ s.pt.hom) hL₁)
-        _ = (relativeNerveArrow (leg₁ ⋙ F)).hom ≫ s.inl.right := Arrow.w s.inl
-        _ = (m.left ≫ (relativeNerveArrow F).hom) ≫ dR :=
-          (congrArg ((relativeNerveArrow (leg₁ ⋙ F)).hom ≫ ·) hR₁.symm).trans
-            ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ dR) (Arrow.w m).symm))
-        _ = _ := Category.assoc _ _ _
-    · let m := relativeNerveArrowReindex leg₂ F
-      calc
-        m.left ≫ (dL ≫ s.pt.hom) = s.inr.left ≫ s.pt.hom :=
-          (Category.assoc _ _ _).symm.trans (congrArg (· ≫ s.pt.hom) hL₂)
-        _ = (relativeNerveArrow (leg₂ ⋙ F)).hom ≫ s.inr.right := Arrow.w s.inr
-        _ = (m.left ≫ (relativeNerveArrow F).hom) ≫ dR :=
-          (congrArg ((relativeNerveArrow (leg₂ ⋙ F)).hom ≫ ·) hR₂.symm).trans
-            ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ dR) (Arrow.w m).symm))
-        _ = _ := Category.assoc _ _ _)
-  refine ⟨d, Arrow.hom_ext _ _ hL₁ hR₁, Arrow.hom_ext _ _ hL₂ hR₂, fun hm₁ hm₂ ↦ ?_⟩
-  apply Arrow.hom_ext
-  · apply h₁.hom_ext
-    · exact (congrArg Arrow.Hom.left hm₁).trans hL₁.symm
-    · exact (congrArg Arrow.Hom.left hm₂).trans hL₂.symm
-  · apply h₂.hom_ext
-    · exact (congrArg Arrow.Hom.right hm₁).trans hR₁.symm
-    · exact (congrArg Arrow.Hom.right hm₂).trans hR₂.symm
+  let c : PushoutCocone (fiberLeg₁ F) (fiberLeg₂ F) :=
+    PushoutCocone.mk (relativeNerveArrowReindex leg₁ F) (relativeNerveArrowReindex leg₂ F) w
+  refine ⟨⟨w⟩, ⟨?_⟩⟩
+  change IsColimit (C := Comma (𝟭 SSet.{u}) (𝟭 SSet.{u})) c
+  apply Comma.fstSndJointlyReflectColimit
+  · change IsColimit (Arrow.leftFunc.mapCocone c)
+    exact (PushoutCocone.isColimitMapCoconeEquiv c Arrow.leftFunc).symm h₁.isColimit
+  · change IsColimit (Arrow.rightFunc.mapCocone c)
+    exact (PushoutCocone.isColimitMapCoconeEquiv c Arrow.rightFunc).symm h₂.isColimit
 
 /-- The relative-nerve pushout models a supplied Kan-arrow span cocone
 whenever the two cocone maps from the relative nerves are weak equivalences.

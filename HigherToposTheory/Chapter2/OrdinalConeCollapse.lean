@@ -192,11 +192,9 @@ private theorem collapseHomBijective {T : Cat.{u, u}} {i : A ⟶ B} {j : A ⟶ E
 
 private theorem functor_eq_of_components {F G : C ⥤ D} (τ : F ⟶ G)
     (h : ∀ x, F.obj x = G.obj x) (hs : ∀ x, τ.app x = eqToHom (h x)) : F = G := by
-  refine CategoryTheory.Functor.ext h fun x y f ↦ ?_
-  have hn := τ.naturality f
-  rw [hs x, hs y] at hn
-  apply (cancel_mono (eqToHom (h y))).mp
-  simpa only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id] using hn
+  let : ∀ x, IsIso (τ.app x) := fun x ↦ by rw [hs x]; infer_instance
+  let : IsIso τ := NatIso.isIso_of_isIso_app τ
+  exact Functor.ext_of_iso (asIso τ) h hs
 
 private theorem arrowFunctor_eq {F G F' G' : C ⥤ D} (τ : F ⟶ G) (τ' : F' ⟶ G')
     (f : F = F') (g : G = G') (h : ∀ x, τ.app x ≍ τ'.app x) : arrowFunctor τ = arrowFunctor τ' := by
@@ -233,11 +231,8 @@ private theorem normalizeOnOld {U : Type u} [SmallCategory U] (i : U ⥤ C)
   simp only [normalizedMap, dite_eq_left (h y), Category.id_comp]
 
 private def fromInitial {E P : Type u} [SmallCategory E] [SmallCategory P]
-    (e : E ⥤ P) {r : E} (hr : IsInitial r) : (Functor.const E).obj (e.obj r) ⟶ e where
-  app x := e.map (hr.to x)
-  naturality {x y} f := by
-    change 𝟙 _ ≫ e.map (hr.to y) = e.map (hr.to x) ≫ e.map f
-    rw [Category.id_comp, ← e.map_comp, hr.hom_ext (hr.to y) (hr.to x ≫ f)]
+    (e : E ⥤ P) {r : E} (hr : IsInitial r) : (Functor.const E).obj (e.obj r) ⟶ e :=
+  (coneOfDiagramInitial hr e).π
 
 section InitialCollapse
 

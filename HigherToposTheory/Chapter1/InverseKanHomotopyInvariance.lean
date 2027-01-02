@@ -239,6 +239,40 @@ theorem pathTarget_relative_fibration (η : F ⟶ G) (j : J)
   let : Fibration (matchingSquare η j).right := inferInstanceAs (Fibration (matchingMap G j))
   exact (SSet.modelCategoryQuillen.fibration_iff _).1 (targetComparison_fibration (matchingSquare η j))
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual matching map in an inverse diagram of simplicial sets over a
+linear order is a Kan fibration if it is invertible at a successor-limit
+index, the object is Kan at a minimum, and the restriction to each predecessor
+across a cover is a Kan fibration. No well-foundedness is needed. -/
+theorem fibration_matchingMap_of_cases {I : Type w} [LinearOrder I]
+    (L : Iᵒᵖ ⥤ SSet.{u}) (j : I)
+    (hLimit : Order.IsSuccLimit j → IsIso (matchingMap L j))
+    (hMin : IsMin j → (L.obj (op j)).KanComplex)
+    (hSucc : ∀ i (h : i ⋖ j), Fibration (L.map (homOfLE h.lt.le).op)) :
+    Fibration (matchingMap L j) := by
+  by_cases hj : Order.IsSuccLimit j
+  · let : IsIso (matchingMap L j) := hLimit hj
+    infer_instance
+  · rcases Order.not_isSuccLimit_iff.1 hj with hmin | hsucc
+    · let : IsEmpty (Set.Iio j)ᵒᵖ :=
+        ⟨fun a ↦ not_lt_of_ge (hmin a.unop.property.le) a.unop.property⟩
+      let t : IsTerminal (matchingObject L j) :=
+        (isLimitEquivIsTerminalOfIsEmpty SSet.{u} (J := (Set.Iio j)ᵒᵖ)
+          (limit.cone (restrict L (Set.Iio j)))).1 (limit.isLimit _)
+      exact (isFibrant_iff_of_isTerminal _ t).1 (hMin hmin)
+    · obtain ⟨i, hi⟩ : ∃ i, i ⋖ j := by
+        simpa only [Order.IsSuccPrelimit, not_forall, not_not] using hsucc
+      let k : Set.Iio j := ⟨i, hi.lt⟩
+      let t : IsInitial (op k) := IsInitial.ofUniqueHom (fun x ↦
+        (homOfLE (show x.unop ≤ k from le_of_not_gt (fun h ↦ hi.2 h x.unop.property))).op)
+        (fun _ _ ↦ Subsingleton.elim _ _)
+      let q := limit.π (restrict L (Set.Iio j)) (op k)
+      let : IsIso q := (limit.isLimit _).isIso_π_app_of_isInitial _ t
+      have w : matchingMap L j ≫ q = L.map (homOfLE hi.lt.le).op := matchingMap_π L j (op k)
+      exact (SSet.modelCategoryQuillen.fibration_iff _).2
+        ((SSet.modelCategoryQuillen.J.rlp.cancel_right_of_respectsIso _ q).1
+          ((SSet.modelCategoryQuillen.fibration_iff _).1 (w.symm ▸ hSucc i hi)))
+
 section KanTowers
 
 variable [WellFoundedLT J]

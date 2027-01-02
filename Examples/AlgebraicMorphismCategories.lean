@@ -79,6 +79,30 @@ theorem id_mem_funInverseImages_presheaves (A : SSet.{u}) :
     (F := 𝟙 _) (fun q hq ↦ (Category.comp_id q).symm ▸ hq)
     (by rw [Category.comp_id]; exact isLeftExact_yoneda_presheaves A)
 
+/-- The actual coherent interval has distinct vertices. Transport its forward isomorphism
+through the double-opposite identification and apply the opposite homotopy-category comparison
+to these two distinct vertices, rather than only testing an identity isomorphism. -/
+example :
+    let j := (SSet.opFunctorCompOpFunctorIso.app SSet.coherentIso.{u}).inv
+    let a := j.app (op ⦋0⦌) SSet.coherentIso.x₀
+    let b := j.app (op ⦋0⦌) SSet.coherentIso.x₁
+    a ≠ b ∧ Nonempty (HomotopyCategory.mk (SSet.opObjEquiv a) ≅
+      HomotopyCategory.mk (SSet.opObjEquiv b)) := by
+  intro j a b
+  let : SSet.coherentIso.{u}.KanComplex := coherentIso_kanComplex
+  let : SSet.coherentIso.{u}.op.Quasicategory := quasicategory_op
+  let : SSet.coherentIso.{u}.op.op.Quasicategory := quasicategory_op
+  let : ((SSet.opFunctor ⋙ SSet.opFunctor).obj SSet.coherentIso.{u}).Quasicategory :=
+    inferInstanceAs SSet.coherentIso.{u}.op.op.Quasicategory
+  let e := SSet.coherentIso.hom.map j
+  let : IsIso (HomotopyCategory.homMk e) :=
+    (isIso_homMk_iff_nonempty_invStruct _).2 ⟨SSet.coherentIso.invStructHom.map j⟩
+  refine ⟨?_, op_nonempty_iso_homotopyCategory (Z := SSet.coherentIso.{u}.op)
+    ⟨asIso (HomotopyCategory.homMk e)⟩⟩
+  intro h
+  exact coherentIso_x₀_ne_x₁ ((mono_iff_injective (j.app (op ⦋0⦌))).1
+    ((NatTrans.mono_iff_mono_app j).1 inferInstance _) h)
+
 end
 
 end HigherToposTheoryExamples.AlgebraicMorphismCategories

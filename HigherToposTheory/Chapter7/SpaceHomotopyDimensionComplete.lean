@@ -45,7 +45,7 @@ printed p. 718).
     `hasHomotopyDimensionLE_slice_spaces_zero_iff_isHomotopyEquivToCWComplex`, and
     `hasHomotopyDimensionLE_slice_spaces_zero_iff_homotopyEquiv_discrete` (`n = 0`).
 * **Public skeleton-retraction receiver for all `n : ℕ`**:
-  - `exists_skeleton_retraction_of_hasHomotopyDimensionLE` and
+  - The reexported `exists_skeleton_retraction_of_hasHomotopyDimensionLE` and
     `exists_skeleton_retraction_of_isHomotopyRetractOfCWComplex`: extract the canonical homotopy
     retraction `|X| ⟶ |X.skeleton (n + 1)| ⟶ |X|` for the dimension-one argument in
     `SpaceHomotopyDimensionOne` and the `n ≥ 3` argument in `WallSkeletonCW`.
@@ -106,49 +106,28 @@ subcomplexes. -/
 
 /-- Every simplicial set is the coproduct of its connected-component subcomplexes. -/
 def isColimit_componentSubcomplexCofan (X : SSet.{u}) :
-    IsColimit (componentSubcomplexCofan X) where
-  desc s :=
-    { app := fun d ↦ TypeCat.ofHom fun σ ↦
-        let c : π₀ X := π₀.mk (X.map (⦋0⦌.const d.unop 0).op σ)
-        have hσ : σ ∈ (componentSubcomplex (· = c)).obj d :=
-          (mem_componentSubcomplex_iff (· = c) σ (⦋0⦌.const d.unop 0)).2 rfl
-        (s.ι.app ⟨c⟩).app d ⟨σ, hσ⟩
-      naturality := fun {d e} f ↦ by
-        ext σ
-        let c₁ : π₀ X := π₀.mk (X.map (⦋0⦌.const d.unop 0).op σ)
-        let c₂ : π₀ X := π₀.mk (X.map (⦋0⦌.const e.unop 0).op (X.map f σ))
-        have hσ₁ : σ ∈ (componentSubcomplex (· = c₁)).obj d :=
-          (mem_componentSubcomplex_iff (· = c₁) σ (⦋0⦌.const d.unop 0)).2 rfl
-        have hσ₁f : X.map f σ ∈ (componentSubcomplex (· = c₁)).obj e :=
-          (componentSubcomplex (· = c₁)).map f hσ₁
-        have hc : c₂ = c₁ :=
-          (mem_componentSubcomplex_iff (· = c₁) (X.map f σ) (⦋0⦌.const e.unop 0)).1 hσ₁f
-        have hnat := ConcreteCategory.congr_hom ((s.ι.app ⟨c₁⟩).naturality f) ⟨σ, hσ₁⟩
-        change (s.ι.app ⟨c₁⟩).app e ⟨X.map f σ, hσ₁f⟩ =
-          s.pt.map f ((s.ι.app ⟨c₁⟩).app d ⟨σ, hσ₁⟩) at hnat
-        have hcast : ∀ {c' : π₀ X} (hσ' : X.map f σ ∈ (componentSubcomplex (· = c')).obj e),
-            c' = c₁ → (s.ι.app ⟨c'⟩).app e ⟨X.map f σ, hσ'⟩ =
-              (s.ι.app ⟨c₁⟩).app e ⟨X.map f σ, hσ₁f⟩ := by
-          intro c' hσ' hcc
-          subst hcc
-          rfl
-        exact (hcast _ hc).trans hnat }
-  fac s := by
-    rintro ⟨c⟩
-    ext d ⟨σ, hσ⟩
-    have hc : π₀.mk (X.map (⦋0⦌.const d.unop 0).op σ) = c :=
-      (mem_componentSubcomplex_iff (· = c) σ (⦋0⦌.const d.unop 0)).1 hσ
-    change (s.ι.app ⟨π₀.mk (X.map (⦋0⦌.const d.unop 0).op σ)⟩).app d ⟨σ, _⟩ =
-      (s.ι.app ⟨c⟩).app d ⟨σ, hσ⟩
-    cases hc
-    rfl
-  uniq s m hm := by
-    ext d σ
+    IsColimit (componentSubcomplexCofan X) := by
+  -- In every degree the component inclusions partition the simplices.
+  unfold componentSubcomplexCofan
+  refine evaluationJointlyReflectsColimits _ fun d ↦ ?_
+  refine (isColimitMapCoconeCofanMkEquiv _ _ _).symm ?_
+  refine ((Cofan.isColimit_cofanTypes_iff _).1
+    (CofanTypes.isColimit_mk _ ?_ ?_ ?_)).some
+  · intro σ
     let c : π₀ X := π₀.mk (X.map (⦋0⦌.const d.unop 0).op σ)
     have hσ : σ ∈ (componentSubcomplex (· = c)).obj d :=
       (mem_componentSubcomplex_iff (· = c) σ (⦋0⦌.const d.unop 0)).2 rfl
-    have h := ConcreteCategory.congr_hom (NatTrans.congr_app (hm ⟨c⟩) d) ⟨σ, hσ⟩
-    exact h
+    exact ⟨c, ⟨σ, hσ⟩, rfl⟩
+  · intro c σ τ h
+    exact Subtype.ext h
+  · intro c c' σ τ h
+    change σ.val = τ.val at h
+    have hσ : π₀.mk (X.map (⦋0⦌.const d.unop 0).op σ.val) = c :=
+      (mem_componentSubcomplex_iff (· = c) σ.val (⦋0⦌.const d.unop 0)).1 σ.property
+    have hτ : π₀.mk (X.map (⦋0⦌.const d.unop 0).op τ.val) = c' :=
+      (mem_componentSubcomplex_iff (· = c') τ.val (⦋0⦌.const d.unop 0)).1 τ.property
+    rw [h] at hσ
+    exact hσ.symm.trans hτ
 
 /-- Canonical isomorphism `∐_{c : π₀ X} X_c ≅ X` for any simplicial set `X`. -/
 def componentSubcomplexCoproductIso (X : SSet.{u}) :
@@ -700,89 +679,6 @@ theorem hasHomotopyDimensionLE_slice_spaces_zero_iff_homotopyEquiv_discrete (X :
       (h0.congr (hD.trans e.symm)).isHomotopyRetractOfCWComplex
 
 /-! ### Explicit skeleton-retraction receiver for all `n : ℕ` -/
-
-private theorem small_simplexCategoryNerve_op_local :
-    FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op := by
-  intro d
-  change Small.{u} (ComposableArrows (AsSmall.{u + 1} SimplexCategory)
-    (SimplexCategory.rev.obj d.unop).len)
-  let e : ComposableArrows (AsSmall.{u + 1} SimplexCategory) (SimplexCategory.rev.obj d.unop).len ≃
-      ComposableArrows SimplexCategory (SimplexCategory.rev.obj d.unop).len :=
-    { toFun := fun F ↦ F ⋙ AsSmall.down
-      invFun := fun G ↦ G ⋙ AsSmall.up
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }
-  exact small_of_injective e.injective
-
-private def unitKan' (X : KanCat.{u}) : X ⟶ singularKan.obj (toTop.obj X.obj) :=
-  ObjectProperty.homMk (sSetTopAdj.unit.app X.obj)
-
-private theorem isIso_homMk_unitKan' (X : KanCat.{u}) :
-    IsIso (homMk (spacesEdgeOfHom (unitKan' X))) :=
-  isIso_homMk_spacesEdgeOfHom_of_weakEquivalence _ (simplicialGeometricWeakEquivalences_unit _)
-
-private theorem exists_homotopy_of_section' {X Y : KanCat.{u}} (p : Y ⟶ X)
-    (h : ∃ s : HomotopyCategory.mk (spaces.ofKan X) ⟶ HomotopyCategory.mk (spaces.ofKan Y),
-      s ≫ homMk (spacesEdgeOfHom p) = 𝟙 _) :
-    ∃ s : X ⟶ Y, Nonempty (SSet.Homotopy (s ≫ p).hom (𝟙 X.obj)) := by
-  obtain ⟨s, hs⟩ := h
-  obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom s
-  let e' : Edge (spaces.ofKan X) (spaces.ofKan Y) := e
-  let g : X ⟶ Y := spacesHom e'
-  have hg : spacesEdgeOfHom g = e' := spacesEdgeOfHom_spacesHom e'
-  have hs' : homMk (spacesEdgeOfHom (g ≫ p)) = 𝟙 _ := by
-    rw [homMk_spacesEdgeOfHom_comp, hg]
-    exact hs
-  have hi : IsIso (homMk (spacesEdgeOfHom (g ≫ p))) := by
-    rw [hs']
-    infer_instance
-  obtain ⟨t, -, ht⟩ := hasSimplicialHomotopyInverse_of_isIso_homMk _ hi
-  exact ⟨ObjectProperty.homMk t ≫ g, ht⟩
-
-/-- **Explicit skeleton retraction for all `n : ℕ`.** If `𝒮/X` has homotopy dimension at most `n`,
-then the realization of the inclusion `X.skeleton (n + 1) ↪ X` (whose cells have dimension at most
-`n`) admits a continuous right homotopy inverse `|X| ⟶ |X.skeleton (n + 1)|`. This exports the
-canonical skeleton domination needed by both the `n = 1` graph argument and Wall's `n ≥ 3`
-stabilization argument for HTT Example 7.2.1.4. -/
-theorem exists_skeleton_retraction_of_hasHomotopyDimensionLE (X : KanCat.{u}) (n : ℕ)
-    (h : HasHomotopyDimensionLE
-      (simplicialOvercategory (SSet.const (spaces.ofKan X) : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u}))
-      (overcategoryVertex (Edge.id (spaces.ofKan X))) n) :
-    ∃ s : toTop.obj X.obj ⟶ toTop.obj (X.obj.skeleton (n + 1) : SSet.{u}),
-      (s ≫ toTop.map (X.obj.skeleton (n + 1)).ι).hom.Homotopic (ContinuousMap.id _) := by
-  have : FunctorToTypes.Small.{u} (simplexCategoryNerve.{u + 1}).op :=
-    small_simplexCategoryNerve_op_local
-  have hsec := (hasHomotopyDimensionLE_slice_iff_forall_section
-    exists_isInfinityColimit_spaces (spaces.ofKan X) n).1 h
-  have hd : ∀ k : ℕ, ((k : WithTop ℕ) : WithBot (WithTop ℕ)) ≤
-      ((n : WithBot ℕ).map (fun k : ℕ ↦ (k : WithTop ℕ))) → k < n + 1 := fun k hk ↦
-    Nat.lt_succ_of_le (WithTop.coe_le_coe.1 (WithBot.coe_le_coe.1 hk))
-  let ι := (X.obj.skeleton (n + 1)).ι
-  let j := singularKan.map (toTop.map ι)
-  have hj := isNConnective_singularKan_map_skeleton X.obj hd
-  have hu := isIso_homMk_unitKan' X
-  obtain ⟨p₀, hp₀⟩ := exists_edge_of_homotopyCategory_hom
-    (homMk (spacesEdgeOfHom j) ≫ inv (homMk (spacesEdgeOfHom (unitKan' X))))
-  let p : Edge (spaces.ofKan (singularKan.obj (toTop.obj (X.obj.skeleton (n + 1) : SSet.{u}))))
-      (spaces.ofKan X) := p₀
-  have hp : homMk p = homMk (spacesEdgeOfHom j) ≫ inv (homMk (spacesEdgeOfHom (unitKan' X))) :=
-    hp₀
-  have hpj : homMk p ≫ homMk (spacesEdgeOfHom (unitKan' X)) = homMk (spacesEdgeOfHom j) := by
-    rw [hp, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
-  obtain ⟨s, hs⟩ := hsec _ p ((isNConnective_iff_of_commSq (Iso.refl _)
-    (asIso (homMk (spacesEdgeOfHom (unitKan' X))))
-      (hpj.trans (Category.id_comp (homMk (spacesEdgeOfHom j))).symm) _).2 hj)
-  obtain ⟨t, ⟨H⟩⟩ := exists_homotopy_of_section' j
-    ⟨inv (homMk (spacesEdgeOfHom (unitKan' X))) ≫ s, by
-      refine (congrArg (_ ≫ ·) hpj.symm).trans ?_
-      rw [Category.assoc, ← Category.assoc s, hs, Category.id_comp, IsIso.inv_hom_id]⟩
-  let a : X.obj ⟶ TopCat.toSSet.obj (toTop.obj (X.obj.skeleton (n + 1) : SSet.{u})) :=
-    (unitKan' X ≫ t).hom
-  refine ⟨(sSetTopAdj.homEquiv _ _).symm a, ?_⟩
-  refine (homotopic_iff_singularAdjoint (_ ≫ _) (𝟙 _)).2 ?_
-  rw [Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply, Adjunction.homEquiv_id]
-  exact LeanFormalizations.Quasicategories.KanHomotopyCategory.homotopy_precomp
-    (sSetTopAdj.unit.app X.obj) H
 
 /-- Variant of `exists_skeleton_retraction_of_hasHomotopyDimensionLE` starting directly from
 condition (2) (`IsHomotopyRetractOfCWComplex`). -/

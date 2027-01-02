@@ -1,7 +1,6 @@
 /-
-The proofs of `eq_splice_of_const_blocks` and `isTerminal_rightMappingSpace_simplicialJoin` use
-the private helpers `color`, `inl_color`, `inr_color`, `splice`, `splice_left`, `splice_right`,
-`pre_endpoint`, `endpoints_ne`, `color_ext`, `through_block`, and `block_cases` from
+The earlier mixed-simplex argument (now replaced by public endpoint uniqueness) used
+private helpers from
 LeanFormalizations/Quasicategories/SimplicialJoinQuasicategory.lean at
 add9228c0df77a23adcc9653d123929c556bdde1, following the block-factorization argument in
 `respectsPure_splice` of LeanFormalizations/Quasicategories/SimplicialJoinRecognition.lean.
@@ -19,7 +18,8 @@ import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter1.SimplicialJoinStructure
 import HigherToposTheory.Chapter2.RightMappingSpaces
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
-import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
+import LeanFormalizations.Quasicategories.JoinEndpointAdjunction
+import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 
 /-!
 # Join categorical equivalences and coherent realization of joins
@@ -135,110 +135,26 @@ theorem isEquivalence_simplicialCategoryJoin_map
 
 /-! ### Section 3: Cross-block right mapping spaces of a join are terminal -/
 
-/-- Any `(n + 1)`-simplex of `X ⋆ Y` whose first `n + 1` vertices map constantly to `x ∈ X` and
-whose last vertex maps to `y ∈ Y` is uniquely determined: it is the canonical splice of `const x`
-and `const y`. -/
-private theorem eq_splice_of_const_blocks {X Y : SSet.{u}} (x : X _⦋0⦌) (y : Y _⦋0⦌) (n : ℕ)
-    (a : (Δ[n + 0 + 1] : SSet.{u}) ⟶ LeanFormalizations.Quasicategories.simplicialJoin X Y)
-    (hl : stdSimplex.map (AugmentedSimplexCategory.inl' ⦋n⦌ ⦋0⦌) ≫ a =
-      SSet.const x ≫ LeanFormalizations.Quasicategories.simplicialJoinInl X Y)
-    (hr : stdSimplex.map (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌) ≫ a =
-      SSet.const y ≫ LeanFormalizations.Quasicategories.simplicialJoinInr X Y) :
-    a = LeanFormalizations.Quasicategories.splice (SSet.const x : (Δ[n] : SSet.{u}) ⟶ X)
-      (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y) := by
-  let s₀ := LeanFormalizations.Quasicategories.splice (SSet.const x : (Δ[n] : SSet.{u}) ⟶ X)
-    (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)
-  have hColor : a ≫ LeanFormalizations.Quasicategories.color X Y =
-      s₀ ≫ LeanFormalizations.Quasicategories.color X Y := by
-    apply SSet.hom_ext
-    intro d
-    apply ConcreteCategory.hom_ext
-    intro u
-    apply ULift.ext
-    apply SimplexCategory.Hom.ext
-    ext j
-    let v : (Δ[0] : SSet.{u}) ⟶ Δ[n + 0 + 1] :=
-      stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋n + 0 + 1⦌ (u.down.toOrderHom j))
-    have hVal (f : (Δ[n + 0 + 1] : SSet.{u}) ⟶ Δ[1]) :
-        (f.app d u).down.toOrderHom j =
-          ((v ≫ f).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)).down.toOrderHom 0 := by
-      change (f.app d u).down.toOrderHom j =
-        (f.app (op ⦋0⦌) (v.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))).down.toOrderHom 0
-      have hv : v.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
-          (Δ[n + 0 + 1] : SSet.{u}).map (SimplexCategory.const ⦋0⦌ d.unop j).op u := by
-        apply ULift.ext
-        apply SimplexCategory.Hom.ext
-        ext k
-        rfl
-      rw [hv, f.naturality_apply]
-      rfl
-    apply congrArg Fin.val
-    change ((a ≫ LeanFormalizations.Quasicategories.color X Y).app d u).down.toOrderHom j =
-      ((s₀ ≫ LeanFormalizations.Quasicategories.color X Y).app d u).down.toOrderHom j
-    rw [hVal (a ≫ LeanFormalizations.Quasicategories.color X Y),
-      hVal (s₀ ≫ LeanFormalizations.Quasicategories.color X Y)]
-    by_cases hlt : (u.down.toOrderHom j).val < n + 1
-    · let idx : Fin (n + 1) := ⟨(u.down.toOrderHom j).val, hlt⟩
-      have hv : v = stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ idx) ≫
-          stdSimplex.map (AugmentedSimplexCategory.inl' ⦋n⦌ ⦋0⦌) := by
-        rw [← stdSimplex.map_comp]
-        dsimp only [v]
-        apply congrArg stdSimplex.map
-        apply SimplexCategory.Hom.ext
-        ext k
-        simp [idx, AugmentedSimplexCategory.inl'_eval, SimplexCategory.const]
-      have hl' : stdSimplex.map (AugmentedSimplexCategory.inl' ⦋n⦌ ⦋0⦌) ≫ s₀ =
-          SSet.const x ≫ LeanFormalizations.Quasicategories.simplicialJoinInl X Y :=
-        LeanFormalizations.Quasicategories.splice_left _ _
-      rw [hv, Category.assoc, Category.assoc,
-        ← Category.assoc (stdSimplex.map (AugmentedSimplexCategory.inl' ⦋n⦌ ⦋0⦌)), hl,
-        ← Category.assoc (stdSimplex.map (AugmentedSimplexCategory.inl' ⦋n⦌ ⦋0⦌)), hl']
-    · have hlt' : (u.down.toOrderHom j).val < n + 0 + 2 := (u.down.toOrderHom j).isLt
-      have heq : (u.down.toOrderHom j).val = n + 1 := by omega
-      have hv : v = stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0) ≫
-          stdSimplex.map (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌) := by
-        rw [← stdSimplex.map_comp]
-        dsimp only [v]
-        apply congrArg stdSimplex.map
-        apply SimplexCategory.Hom.ext
-        ext k
-        simp [AugmentedSimplexCategory.inr'_eval, heq]
-      have hr' : stdSimplex.map (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌) ≫ s₀ =
-          SSet.const y ≫ LeanFormalizations.Quasicategories.simplicialJoinInr X Y :=
-        LeanFormalizations.Quasicategories.splice_right _ _
-      rw [hv, Category.assoc, Category.assoc,
-        ← Category.assoc (stdSimplex.map (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌)), hr,
-        ← Category.assoc (stdSimplex.map (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌)), hr']
-  refine LeanFormalizations.Quasicategories.color_ext a s₀ hColor fun k b i hb ↦ ?_
-  fin_cases i
-  · have hs : StrictMono (AugmentedSimplexCategory.inl' ⦋n⦌ ⦋0⦌).toOrderHom := by
-      intro p q hpq
-      simpa only [Fin.lt_def, AugmentedSimplexCategory.inl'_eval, Fin.val_cast, Fin.val_castAdd]
-        using hpq
-    obtain ⟨c, rfl⟩ := LeanFormalizations.Quasicategories.through_block (n := n + 0 + 1) (p := n)
-      (q := 0) (AugmentedSimplexCategory.inl' ⦋n⦌ ⦋0⦌) (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌)
-      hs (LeanFormalizations.Quasicategories.block_cases ⦋n⦌ ⦋0⦌)
-      (s₀ ≫ LeanFormalizations.Quasicategories.color X Y) b 0 1
-      (LeanFormalizations.Quasicategories.endpoints_ne 0) hb
-      (by
-        rw [← Category.assoc, LeanFormalizations.Quasicategories.splice_right, Category.assoc,
-          LeanFormalizations.Quasicategories.inr_color,
-          LeanFormalizations.Quasicategories.pre_endpoint])
-    rw [Category.assoc, hl, Category.assoc, LeanFormalizations.Quasicategories.splice_left]
-  · have hs : StrictMono (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌).toOrderHom := by
-      intro p q hpq
-      simpa only [Fin.lt_def, AugmentedSimplexCategory.inr'_eval, Fin.val_cast, Fin.val_natAdd,
-        Nat.add_lt_add_iff_left] using hpq
-    obtain ⟨c, rfl⟩ := LeanFormalizations.Quasicategories.through_block (n := n + 0 + 1) (p := 0)
-      (q := n) (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌) (AugmentedSimplexCategory.inl' ⦋n⦌ ⦋0⦌)
-      hs (fun l ↦ (LeanFormalizations.Quasicategories.block_cases ⦋n⦌ ⦋0⦌ l).symm)
-      (s₀ ≫ LeanFormalizations.Quasicategories.color X Y) b 1 0
-      (LeanFormalizations.Quasicategories.endpoints_ne 0).symm hb
-      (by
-        rw [← Category.assoc, LeanFormalizations.Quasicategories.splice_left, Category.assoc,
-          LeanFormalizations.Quasicategories.inl_color,
-          LeanFormalizations.Quasicategories.pre_endpoint])
-    rw [Category.assoc, hr, Category.assoc, LeanFormalizations.Quasicategories.splice_right]
+/-- A map out of a join of standard simplices that carries each block to the corresponding
+summand is the join of its restrictions. First determine the map to Δ[1] on the two blocks. -/
+private theorem eq_join_map_of_blocks {X Y : SSet.{u}} {p q : ℕ}
+    (f : Δ[p] ⟶ X) (g : Δ[q] ⟶ Y)
+    (a : LeanFormalizations.Quasicategories.simplicialJoin Δ[p] Δ[q] ⟶
+      LeanFormalizations.Quasicategories.simplicialJoin X Y)
+    (hl : LeanFormalizations.Quasicategories.simplicialJoinInl Δ[p] Δ[q] ≫ a =
+      f ≫ LeanFormalizations.Quasicategories.simplicialJoinInl X Y)
+    (hr : LeanFormalizations.Quasicategories.simplicialJoinInr Δ[p] Δ[q] ≫ a =
+      g ≫ LeanFormalizations.Quasicategories.simplicialJoinInr X Y) :
+    a = LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (f ×ₘ g) := by
+  refine JoinEndpoint.hom_ext_of_endpointPullbacks _ _ _
+    (isPullback_simplicialJoinInl_color Δ[p] Δ[q]) (isPullback_simplicialJoinInr_color Δ[p] Δ[q])
+    ?_ (simplicialJoinColor_naturality f g) (hl.trans (simplicialJoinInl_naturality f g).symm)
+    (hr.trans (simplicialJoinInr_naturality f g).symm)
+  apply simplicialJoinStd_hom_ext
+  · rw [← Category.assoc, hl, Category.assoc, simplicialJoinInl_color, simplicialJoinInl_color,
+      ← Category.assoc, stdSimplex.isTerminalObj₀.hom_ext (f ≫ _) _]
+  · rw [← Category.assoc, hr, Category.assoc, simplicialJoinInr_color, simplicialJoinInr_color,
+      ← Category.assoc, stdSimplex.isTerminalObj₀.hom_ext (g ≫ _) _]
 
 /-- The right mapping space `Hom^R_{X ⋆ Y}(x, y)` from a vertex of `X` to a vertex of `Y` in the
 simplicial join `X ⋆ Y` is terminal (a single point `Δ[0]`). -/
@@ -255,23 +171,35 @@ def isTerminal_rightMappingSpace_simplicialJoin {X Y : SSet.{u}}
         SSet.const x ≫ simplicialJoinInl X Y := (SSet.const_comp x (simplicialJoinInl X Y)).symm
     have hy' : (SSet.const y' : (Δ[0] : SSet.{u}) ⟶ simplicialJoin X Y) =
         SSet.const y ≫ simplicialJoinInr X Y := (SSet.const_comp y (simplicialJoinInr X Y)).symm
-    let s₀ : (Δ[n + 1] : SSet.{u}) ⟶ simplicialJoin X Y :=
-      LeanFormalizations.Quasicategories.splice (SSet.const x : (Δ[n] : SSet.{u}) ⟶ X)
-        (SSet.const y : (Δ[0] : SSet.{u}) ⟶ Y)
+    -- Join the two constant maps and transport along Δ[n] ⋆ Δ[0] ≅ Δ[n+1].
+    let i := simplicialJoinStdIso.{u} n 0
+    let f : (Δ[n] : SSet.{u}) ⟶ X := SSet.const x
+    let g : (Δ[0] : SSet.{u}) ⟶ Y := SSet.const y
+    let s₀ := i.inv ≫ simplicialJoinBifunctor.map (f ×ₘ g)
     let a₀ : { a : (Δ[n + 1] : SSet.{u}) ⟶ simplicialJoin X Y //
         stdSimplex.map (AugmentedSimplexCategory.inl' ⦋n⦌ ⦋0⦌) ≫ a = SSet.const x' ∧
-        stdSimplex.map (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌) ≫ a = SSet.const y' } :=
-      ⟨s₀,
-        (LeanFormalizations.Quasicategories.splice_left _ _).trans hx'.symm,
-        (LeanFormalizations.Quasicategories.splice_right _ _).trans hy'.symm⟩
+        stdSimplex.map (AugmentedSimplexCategory.inr' ⦋n⦌ ⦋0⦌) ≫ a = SSet.const y' } := by
+      refine ⟨s₀, ?_, ?_⟩
+      · simp only [s₀, i, ← simplicialJoinStdIso_inl, Category.assoc, Iso.hom_inv_id_assoc,
+          simplicialJoinInl_naturality]
+        exact hx'.symm
+      · simp only [s₀, i, ← simplicialJoinStdIso_inr, Category.assoc, Iso.hom_inv_id_assoc,
+          simplicialJoinInr_naturality]
+        exact hy'.symm
     exact
       { default := e.symm a₀
-        uniq := fun f ↦ by
+        uniq := fun z ↦ by
           apply e.injective
           rw [Equiv.apply_symm_apply]
           apply Subtype.ext
-          exact eq_splice_of_const_blocks x y n (e f).val
-            ((e f).property.1.trans hx') ((e f).property.2.trans hy') }
+          generalize e z = w
+          obtain ⟨a, hl, hr⟩ := w
+          apply i.eq_inv_comp.mpr
+          refine eq_join_map_of_blocks f g _ ?_ ?_
+          · rw [← simplicialJoinStdIso_inl, Category.assoc] at hl
+            exact hl.trans hx'
+          · rw [← simplicialJoinStdIso_inr, Category.assoc] at hr
+            exact hr.trans hy' }
   have hIso : IsIso (stdSimplex.isTerminalObj₀.from (rightMappingSpace x' y')) := by
     rw [NatTrans.isIso_iff_isIso_app]
     rintro ⟨⟨n⟩⟩

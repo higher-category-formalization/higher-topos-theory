@@ -20,6 +20,7 @@ public import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import LeanFormalizations.Quasicategories.LeftAnodyneOvercategoryRestriction
 import LeanFormalizations.Quasicategories.RightFibrationTrivialLiftingCancellation
 import LeanFormalizations.Quasicategories.TriangleLongEdgeAnodyne
+import Mathlib.AlgebraicTopology.SimplicialSet.Nonempty
 
 /-!
 # Lemma 2.4.2.7 and Proposition 2.4.2.8
@@ -572,11 +573,9 @@ theorem trivialKanFibrations_cartesianEdgeFiberSquareTop_of_isLocallyCartesianEd
 
 private theorem isIso_of_isEmpty_zero {A B : SSet.{u}} (φ : A ⟶ B) (hA : IsEmpty (A _⦋0⦌))
     (hB : IsEmpty (B _⦋0⦌)) : IsIso φ := by
-  have hE {X : SSet.{u}} (hX : IsEmpty (X _⦋0⦌)) (n : SimplexCategoryᵒᵖ) : IsEmpty (X.obj n) :=
-    ⟨fun a ↦ hX.false (X.map (SimplexCategory.const ⦋0⦌ n.unop 0).op a)⟩
-  have : ∀ n, IsIso (φ.app n) := fun n ↦ (isIso_iff_bijective _).2
-    ⟨fun a _ _ ↦ (hE hA n).elim a, fun b ↦ (hE hB n).elim b⟩
-  exact NatIso.isIso_of_isIso_app φ
+  exact isIso_of_isInitial
+    (SSet.isInitialOfNotNonempty (X := A) (fun ⟨x⟩ ↦ hA.false x))
+    (SSet.isInitialOfNotNonempty (X := B) (fun ⟨x⟩ ↦ hB.false x)) φ
 
 /-- HTT Lemma 2.4.2.7, (3) ⇒ (1), over a standard simplex. Let `q : Y ⟶ Δ[0 + n + 2]` be a
 locally Cartesian fibration and `f` an edge over the final edge `Δ^{n+1, n+2}` which satisfies

@@ -125,18 +125,11 @@ theorem hasSimplicialHomotopyInverse_limitConeApexSectionEvaluation {E : SSet.{u
     HasSimplicialHomotopyInverse (limitConeApexSectionEvaluation p) := by
   let a : (Δ[0] : SSet.{u}) ⟶ simplicialLeftCone K := simplicialLeftConePoint.app K
   have ha : leftAnodyneExtensions a := leftAnodyneExtensions_simplicialJoinInl_point K
-  have h := (isLeftCofinal_of_leftAnodyne ha).hasSimplicialHomotopyInverse_restriction hp (𝟙 _)
-  let L := toKanHomotopyCategory.{u}
-  have : IsIso (L.map (sectionSpaceRestriction a p (𝟙 _))) :=
-    isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences _
-      (simplicialGeometricWeakEquivalences_of_homotopyInverse h)
-  let : (sectionSpace p (𝟙 (simplicialLeftCone K))).KanComplex := kanComplex_sectionSpace_left hp _
-  let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
-  let : (pullback p a).KanComplex := kanComplex_pullback_of_leftFibrations _ hp a
-  apply (isIso_toKanHomotopyCategory_map_iff_of_kan _).1
-  change IsIso (L.map (limitConeApexSectionEvaluation p))
-  rw [limitConeApexSectionEvaluation, pointSectionEvaluation, Functor.map_comp, Functor.map_comp]
-  infer_instance
+  apply hasSimplicialHomotopyInverse_of_rlp_monomorphisms
+  unfold limitConeApexSectionEvaluation
+  exact ((MorphismProperty.monomorphisms SSet.{u}).rlp).comp_mem _ _
+    (rlp_monomorphisms_pointSectionEvaluation_of_leftAnodyne p hp (𝟙 _) a ha)
+    (MorphismProperty.rlp_of_isIso _ _)
 
 private def sectionRestrictionIso {E : SSet.{u}} {p : E ⟶ simplicialLeftCone K}
     (h : HasSimplicialHomotopyInverse (sectionSpaceRestriction (simplicialLeftConeDiagram.app K) p (𝟙 _))) :

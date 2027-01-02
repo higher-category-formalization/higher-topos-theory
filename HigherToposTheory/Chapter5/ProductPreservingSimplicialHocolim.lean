@@ -1419,31 +1419,6 @@ private theorem exists_reflected_resolution_augmentation_weak (F : SimplicialDia
     exact (weakEquivalences SSet.{u}).of_precomp _ _ hL (hsq.symm ▸ hR)
   exact ⟨P₀, p₀, hP₀_cof, hp₀_we, haugP₀_we⟩
 
-/-- Ken Brown's lemma for a left Quillen functor on weak equivalences between cofibrant objects. -/
-private theorem map_cofibrant_weakEquivalence
-    {𝒜 : Type*} [Category* 𝒜] [ModelCategory 𝒜]
-    {ℬ : Type*} [Category* ℬ] [ModelCategory ℬ]
-    {F : 𝒜 ⥤ ℬ} {G : ℬ ⥤ 𝒜} {adj : F ⊣ G}
-    (h : IsQuillenAdjunction adj)
-    {X Y : 𝒜} [IsCofibrant X] [IsCofibrant Y]
-    (f : X ⟶ Y) [WeakEquivalence f] : WeakEquivalence (F.map f) := by
-  let fac := Classical.choice (inferInstance : Nonempty (CofibrantBrownFactorization f))
-  have hi : trivialCofibrations 𝒜 fac.i :=
-    (mem_trivialCofibrations_iff _).2 ⟨(cofibration_iff _).2 fac.hi, inferInstance⟩
-  have hs : trivialCofibrations 𝒜 fac.s := (mem_trivialCofibrations_iff _).2
-    ⟨inferInstance, inferInstance⟩
-  have : WeakEquivalence (F.map fac.i) :=
-    ((mem_trivialCofibrations_iff _).1 (h.map_trivialCofibration _ hi)).2
-  have : WeakEquivalence (F.map fac.s) :=
-    ((mem_trivialCofibrations_iff _).1 (h.map_trivialCofibration _ hs)).2
-  have : WeakEquivalence (F.map fac.p) :=
-    weakEquivalence_of_precomp_of_fac (by
-      rw [← F.map_comp, fac.s_p, F.map_id] : F.map fac.s ≫ F.map fac.p = 𝟙 _)
-  have eq := F.congr_map fac.fac
-  rw [F.map_comp] at eq
-  rw [← eq]
-  infer_instance
-
 /-- For any projectively cofibrant simplicial diagram `P : SimplicialDiagram C`, the augmentation
 `augmentation P : diagonal.obj P ⟶ strictColimit P` is a weak equivalence in `Diagram C`. -/
 theorem augmentation_weakEquivalence_of_isCofibrant (P : SimplicialDiagram C)
@@ -1495,7 +1470,7 @@ theorem augmentation_weakEquivalence_of_isCofibrant (P : SimplicialDiagram C)
     have : IsCofibrant (reindexStrict.functor.obj P₀) := hP₀_cof
     have : IsCofibrant (reindexStrict.functor.obj Pres) := hPres_cof
     have : WeakEquivalence (reindexStrict.functor.map u) := (weakEquivalence_iff _).2 hu_we
-    have hkb := map_cofibrant_weakEquivalence (colimStrict_isQuillen (C := C))
+    have hkb := (colimStrict_isQuillen (C := C)).map_cofibrant_weakEquivalence
       (reindexStrict.functor.map u)
     let : (AsSmall.up : SimplexCategoryᵒᵖ ⥤ BisimplicialDiagonal.SmallIndex.{u}).IsEquivalence :=
       (AsSmall.equiv : SimplexCategoryᵒᵖ ≌ BisimplicialDiagonal.SmallIndex.{u}).isEquivalence_functor

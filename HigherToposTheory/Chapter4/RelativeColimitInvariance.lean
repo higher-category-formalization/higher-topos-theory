@@ -22,6 +22,7 @@ import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 import LeanFormalizations.Quasicategories.CoherentSourceLeftAnodyne
 import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
+import LeanFormalizations.Quasicategories.FinalVertexRightAnodyne
 import LeanFormalizations.Quasicategories.FilteredCategoricalEquivalence
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
@@ -856,127 +857,20 @@ theorem isRightAnodyne_simplicialJoin_map_id {A U V : SSet.{u}} {k : U ⟶ V}
   let : HasLiftingProperty v r := hv r hr
   infer_instance
 
-/-- Self-duality `coherentIso.op ≅ coherentIso` fixing every vertex label. -/
-private def coherentIsoOpIso : SSet.coherentIso.{u}.op ≅ SSet.coherentIso.{u} := by
-  let lbl : SSet.coherentIso.{u}.op _⦋0⦌ → WalkingIso.{u} := fun v ↦ (SSet.opObjEquiv v).obj 0
-  let homMap : SSet.coherentIso.{u}.op ⟶ SSet.coherentIso.{u} :=
-    (SSet.coherentIso.homEquivVertices _).symm lbl
-  let invMap : SSet.coherentIso.{u} ⟶ SSet.coherentIso.{u}.op :=
-    SSet.opEquivalence.{u}.unitIso.hom.app SSet.coherentIso.{u} ≫ SSet.opFunctor.map homMap
-  have hhom_label : ∀ v : SSet.coherentIso.{u}.op _⦋0⦌,
-      ((homMap.app (op ⦋0⦌)) v).obj 0 = lbl v := fun v ↦
-    congrFun ((SSet.coherentIso.homEquivVertices _).apply_symm_apply lbl) v
-  have hinv_hom : invMap ≫ homMap = 𝟙 SSet.coherentIso.{u} := by
-    apply (SSet.coherentIso.homEquivVertices _).injective
-    funext v
-    rw [SSet.coherentIso.homEquivVertices_comp_apply]
-    change (homMap.app (op ⦋0⦌) (invMap.app (op ⦋0⦌) v)).obj 0 = v.obj 0
-    rw [hhom_label]
-    change (SSet.opObjEquiv ((SSet.opFunctor.map homMap).app (op ⦋0⦌)
-      ((SSet.opEquivalence.{u}.unitIso.hom.app SSet.coherentIso.{u}).app (op ⦋0⦌) v))).obj 0 =
-      v.obj 0
-    have h1 : SSet.opObjEquiv ((SSet.opFunctor.map homMap).app (op ⦋0⦌)
-        ((SSet.opEquivalence.{u}.unitIso.hom.app SSet.coherentIso.{u}).app (op ⦋0⦌) v)) =
-        homMap.app (op ⦋0⦌) (SSet.opObjEquiv
-          ((SSet.opEquivalence.{u}.unitIso.hom.app SSet.coherentIso.{u}).app (op ⦋0⦌) v)) := rfl
-    rw [h1, hhom_label]
-    rfl
-  have hhom_inv : homMap ≫ invMap = 𝟙 SSet.coherentIso.{u}.op := by
-    apply SSet.opEquivalence.{u}.functor.map_injective
-    apply (cancel_mono (SSet.opEquivalence.{u}.unitIso.inv.app SSet.coherentIso.{u})).1
-    apply (SSet.coherentIso.homEquivVertices _).injective
-    funext v
-    change ((SSet.opEquivalence.{u}.unitIso.inv.app SSet.coherentIso.{u}).app (op ⦋0⦌)
-      ((SSet.opFunctor.map (homMap ≫ invMap)).app (op ⦋0⦌) v)).obj 0 =
-      ((SSet.opEquivalence.{u}.unitIso.inv.app SSet.coherentIso.{u}).app (op ⦋0⦌)
-        ((SSet.opFunctor.map (𝟙 SSet.coherentIso.{u}.op)).app (op ⦋0⦌) v)).obj 0
-    have hL : ((SSet.opEquivalence.{u}.unitIso.inv.app SSet.coherentIso.{u}).app (op ⦋0⦌)
-        ((SSet.opFunctor.map (homMap ≫ invMap)).app (op ⦋0⦌) v)).obj 0 =
-        ((homMap.app (op ⦋0⦌)) (SSet.opObjEquiv
-          ((SSet.opEquivalence.{u}.unitIso.hom.app SSet.coherentIso.{u}).app (op ⦋0⦌)
-            (homMap.app (op ⦋0⦌) (SSet.opObjEquiv v))))).obj 0 := rfl
-    rw [hL, hhom_label]
-    change (homMap.app (op ⦋0⦌) (SSet.opObjEquiv v)).obj 0 = _
-    rw [hhom_label]
-    rfl
-  exact { hom := homMap, inv := invMap, hom_inv_id := hhom_inv, inv_hom_id := hinv_hom }
-
-/-- Vertex-swapping automorphism of `coherentIso` exchanging `x₀` and `x₁`. -/
-private def coherentIsoSwap : SSet.coherentIso.{u} ≅ SSet.coherentIso.{u} := by
-  let swapLabel : SSet.coherentIso.{u} _⦋0⦌ → WalkingIso.{u} := fun v ↦
-    WalkingIso.equivBool.symm (!WalkingIso.equivBool (v.obj 0))
-  let s : SSet.coherentIso.{u} ⟶ SSet.coherentIso.{u} :=
-    (SSet.coherentIso.homEquivVertices _).symm swapLabel
-  have hs_label : ∀ v : SSet.coherentIso.{u} _⦋0⦌, ((s.app (op ⦋0⦌)) v).obj 0 = swapLabel v :=
-    fun v ↦ congrFun ((SSet.coherentIso.homEquivVertices _).apply_symm_apply swapLabel) v
-  have hs_inv : s ≫ s = 𝟙 SSet.coherentIso.{u} := by
-    apply (SSet.coherentIso.homEquivVertices _).injective
-    funext v
-    rw [SSet.coherentIso.homEquivVertices_comp_apply]
-    change (s.app (op ⦋0⦌) (s.app (op ⦋0⦌) v)).obj 0 = v.obj 0
-    rw [hs_label]
-    dsimp only [swapLabel]
-    rw [hs_label]
-    simp [swapLabel]
-  exact { hom := s, inv := s, hom_inv_id := hs_inv, inv_hom_id := hs_inv }
-
 /-- Both endpoint inclusions `Δ[0] ⟶ coherentIso` are right anodyne. -/
 private theorem isRightAnodyne_coherentIso_const (b : Bool) :
     IsRightAnodyne (SSet.const (if b then SSet.coherentIso.x₁ else SSet.coherentIso.x₀) :
       (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) := by
-  have hLeft0 : IsLeftAnodyne (SSet.const SSet.coherentIso.x₀ :
-      (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) := by
-    rw [← SSet.coherentIso.sourceInclusion_eq_const, isLeftAnodyne_iff_leftAnodyneExtensions]
-    exact LeanFormalizations.Quasicategories.leftAnodyneExtensions_coherentSource
-  have hRight0 : IsRightAnodyne (SSet.const SSet.coherentIso.x₀ :
-      (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) := by
-    rw [isRightAnodyne_iff_op_isLeftAnodyne]
-    let e0 : (Δ[0] : SSet.{u}).op ≅ Δ[0] := SSet.stdSimplex.opIso ⦋0⦌
-    have hsq : SSet.opFunctor.map (SSet.const SSet.coherentIso.x₀ :
-        (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) ≫ coherentIsoOpIso.hom =
-        e0.hom ≫ (SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) := by
-      apply (SSet.coherentIso.homEquivVertices _).injective
-      funext v
-      rw [SSet.coherentIso.homEquivVertices_comp_apply,
-        SSet.coherentIso.homEquivVertices_comp_apply]
-      change ((coherentIsoOpIso.hom.app (op ⦋0⦌))
-        ((SSet.opFunctor.map (SSet.const SSet.coherentIso.x₀)).app (op ⦋0⦌) v)).obj 0 = _
-      have hlbl : ∀ w : SSet.coherentIso.{u}.op _⦋0⦌,
-          ((coherentIsoOpIso.hom.app (op ⦋0⦌)) w).obj 0 = (SSet.opObjEquiv w).obj 0 := fun w ↦
-        congrFun ((SSet.coherentIso.homEquivVertices _).apply_symm_apply
-          (fun z : SSet.coherentIso.{u}.op _⦋0⦌ ↦ (SSet.opObjEquiv z).obj 0)) w
-      rw [hlbl]
-      rfl
-    intro X Y r hr
-    exact (HasLiftingProperty.iff_of_arrow_iso_left
-      (Arrow.isoMk (f := Arrow.mk (SSet.opFunctor.map
-        (SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso)))
-        (g := Arrow.mk (SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso))
-        e0 coherentIsoOpIso hsq.symm) r).2 (hLeft0 r hr)
-  cases b with
-  | false => exact hRight0
-  | true =>
-    have hswap : (SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso) ≫
-        coherentIsoSwap.hom = SSet.const SSet.coherentIso.x₁ := by
-      apply (SSet.coherentIso.homEquivVertices _).injective
-      funext v
-      rw [SSet.coherentIso.homEquivVertices_comp_apply]
-      change ((coherentIsoSwap.hom.app (op ⦋0⦌)) SSet.coherentIso.x₀).obj 0 =
-        SSet.coherentIso.x₁.obj 0
-      have hlbl := congrFun ((SSet.coherentIso.homEquivVertices _).apply_symm_apply
-        (fun w : SSet.coherentIso.{u} _⦋0⦌ ↦
-          WalkingIso.equivBool.symm (!WalkingIso.equivBool (w.obj 0))))
-        SSet.coherentIso.x₀
-      exact hlbl.trans rfl
-    intro X Y r hr
-    exact (HasLiftingProperty.iff_of_arrow_iso_left
-      (Arrow.isoMk (f := Arrow.mk (SSet.const SSet.coherentIso.x₀ :
-        (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso))
-        (g := Arrow.mk (SSet.const SSet.coherentIso.x₁ :
-        (Δ[0] : SSet.{u}) ⟶ SSet.coherentIso))
-        (Iso.refl _) coherentIsoSwap
-        (by dsimp only [Arrow.mk_hom, Iso.refl_hom]; rw [Category.id_comp, hswap])) r).1
-      (hRight0 r hr)
+  have hFinal : LeanFormalizations.Quasicategories.IsFinal SSet.coherentIso.{u}
+      (if b then SSet.coherentIso.x₁ else SSet.coherentIso.x₀) := by
+    intro n f _
+    let j := (SSet.boundary.{u} (n + 1)).ι
+    have sq : CommSq f j (terminal.from SSet.coherentIso.{u})
+        (terminal.from (Δ[n + 1] : SSet.{u})) := ⟨terminal.hom_ext _ _⟩
+    obtain ⟨L⟩ :=
+      ((SSet.coherentIso.rlp_terminal_from j (inferInstance : Mono j)).sq_hasLift sq).exists_lift
+    exact ⟨L.l, L.fac_left⟩
+  exact (isRightAnodyne_iff_rightAnodyneExtensions _).2 hFinal.rightAnodyneExtensions_point
 
 /-- Relative colimits are invariant under a coherent-isomorphism homotopy of cones over a fixed
 base diagram `A ⟶ C`. -/

@@ -30,9 +30,10 @@ abbrev inr (j : J) := pushout.inr (F.obj j).hom (source c j)
 
 def stageMap {i j : J} (h : i ⟶ j) :
     pushout (F.obj i).hom (source c i) ⟶ pushout (F.obj j).hom (source c j) :=
-  pushout.desc ((F.map h).right ≫ inl c j) (inr c j) (by
-    rw [← Category.assoc, ← (F.map h).w, Category.assoc, pushout.condition, ← Category.assoc]
-    exact congrArg (fun u ↦ u.left ≫ inr c j) (c.w h))
+  pushout.map _ _ _ _ (F.map h).right (𝟙 _) (F.map h).left (F.map h).w.symm
+    (by
+      rw [Category.comp_id]
+      exact (congrArg (fun u ↦ u.left) (c.w h)).symm)
 
 @[reassoc (attr := simp)]
 private theorem inl_stageMap {i j : J} (h : i ⟶ j) :
@@ -40,7 +41,7 @@ private theorem inl_stageMap {i j : J} (h : i ⟶ j) :
 
 @[reassoc (attr := simp)]
 theorem inr_stageMap {i j : J} (h : i ⟶ j) :
-    inr c i ≫ stageMap c h = inr c j := pushout.inr_desc _ _ _
+    inr c i ≫ stageMap c h = inr c j := by simp [stageMap]
 
 /-- Push out each arrow along its source cocone leg. -/
 abbrev diagram : J ⥤ Under c.pt.left where
@@ -52,11 +53,10 @@ abbrev diagram : J ⥤ Under c.pt.left where
   map_comp {i j k} f g := by
     apply Under.UnderMorphism.ext
     change stageMap c (f ≫ g) = stageMap c f ≫ stageMap c g
-    apply pushout.hom_ext
-    · change inl c i ≫ stageMap c (f ≫ g) = inl c i ≫ stageMap c f ≫ stageMap c g
-      rw [inl_stageMap, inl_stageMap_assoc, inl_stageMap, F.map_comp, Arrow.comp_right, Category.assoc]
-    · change inr c i ≫ stageMap c (f ≫ g) = inr c i ≫ stageMap c f ≫ stageMap c g
-      rw [inr_stageMap, inr_stageMap_assoc, inr_stageMap]
+    unfold stageMap
+    rw [pushout.map_comp]
+    simp only [Functor.map_comp, Arrow.comp_left, Arrow.comp_right, Category.id_comp]
+    rfl
 
 @[reassoc (attr := simp)]
 theorem inl_diagram_map {i j : J} (h : i ⟶ j) :

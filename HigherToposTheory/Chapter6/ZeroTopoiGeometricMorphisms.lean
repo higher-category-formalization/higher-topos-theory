@@ -87,20 +87,10 @@ private theorem nonempty_edge_fullSubcategory_iff {C : SSet.{u}}
     {P : ObjectProperty C.HomotopyCategory} {x y : (fullSubcategory C P : SSet.{u}) _⦋0⦌} :
     Nonempty (Edge x y) ↔ Nonempty (Edge x.val y.val) := by
   refine ⟨fun ⟨e⟩ ↦ ⟨e.map (fullSubcategory C P).ι⟩, fun ⟨e⟩ ↦ ?_⟩
-  have he : e.edge ∈ (fullSubcategory C P).obj (op ⦋1⦌) := by
-    intro v
-    have hv := SimplexCategory.eq_const_of_zero v
-    generalize v.toOrderHom 0 = i at hv
-    subst hv
-    match i with
-    | 0 =>
-      rw [← SimplexCategory.δ_one_eq_const]
-      have := (mem_fullSubcategory_obj_zero P _).1 x.property
-      rwa [← e.src_eq] at this
-    | 1 =>
-      rw [← SimplexCategory.δ_zero_eq_const]
-      have := (mem_fullSubcategory_obj_zero P _).1 y.property
-      rwa [← e.tgt_eq] at this
+  have he : e.edge ∈ (fullSubcategory C P).obj (op ⦋1⦌) :=
+    (mem_fullSubcategory_obj_one P e.edge).2
+      ⟨e.src_eq.symm ▸ (mem_fullSubcategory_obj_zero P x.val).1 x.property,
+        e.tgt_eq.symm ▸ (mem_fullSubcategory_obj_zero P y.val).1 y.property⟩
   exact ⟨Edge.mk ⟨e.edge, he⟩ (Subtype.ext e.src_eq) (Subtype.ext e.tgt_eq)⟩
 
 /-- A categorical equivalence restricts to an equivalence of full subcategories if it is

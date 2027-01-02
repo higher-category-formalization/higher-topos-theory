@@ -26,6 +26,7 @@ import all HigherToposTheory.Chapter6.RepresentedSiteLimits
 import all HigherToposTheory.Chapter6.StrictPushoutSquares
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
 import all HigherToposTheory.Chapter7.StrictSheafMayerVietoris
+import LeanFormalizations.Quasicategories.InternalHomPushout
 
 /-!
 # Nisnevich excision for ∞-sheaves of spaces
@@ -158,39 +159,7 @@ private theorem isPushout_const_sset {A B C D : Type u}
 private theorem isPullback_pre_of_isPushout {A B C D Z : SSet.{u}}
     {f : A ⟶ B} {g : A ⟶ C} {h : B ⟶ D} {k : C ⟶ D} (hp : IsPushout f g h k) :
     IsPullback ((pre k).app Z) ((pre h).app Z) ((pre g).app Z) ((pre f).app Z) := by
-  have hw : (pre k).app Z ≫ (pre g).app Z = (pre h).app Z ≫ (pre f).app Z := by
-    apply uncurry_injective
-    rw [uncurry_pre_app, uncurry_pre_app, MonoidalClosed.uncurry_pre, MonoidalClosed.uncurry_pre,
-      ← Category.assoc, ← Category.assoc, ← MonoidalCategory.comp_whiskerRight,
-      ← MonoidalCategory.comp_whiskerRight, hp.w]
-  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk hw
-    (fun s ↦ curry ((hp.map (MonoidalCategory.tensorRight s.pt)).desc (uncurry s.snd) (uncurry s.fst) (by
-      have h1 := congrArg uncurry s.condition
-      rw [uncurry_pre_app, uncurry_pre_app] at h1
-      exact h1.symm)))
-    (fun s ↦ by
-      apply uncurry_injective
-      rw [uncurry_pre_app, uncurry_curry]
-      exact (hp.map (MonoidalCategory.tensorRight s.pt)).inr_desc _ _ _)
-    (fun s ↦ by
-      apply uncurry_injective
-      rw [uncurry_pre_app, uncurry_curry]
-      exact (hp.map (MonoidalCategory.tensorRight s.pt)).inl_desc _ _ _)
-    (fun s m hm1 hm2 ↦ by
-      apply uncurry_injective
-      rw [uncurry_curry]
-      have hPush := hp.map (MonoidalCategory.tensorRight s.pt)
-      apply hPush.hom_ext
-      · calc (h ▷ s.pt) ≫ uncurry m
-            = uncurry (m ≫ (pre h).app Z) := (uncurry_pre_app h m).symm
-          _ = uncurry s.snd := congrArg uncurry hm2
-          _ = (h ▷ s.pt) ≫ hPush.desc (uncurry s.snd) (uncurry s.fst) _ :=
-                (hPush.inl_desc _ _ _).symm
-      · calc (k ▷ s.pt) ≫ uncurry m
-            = uncurry (m ≫ (pre k).app Z) := (uncurry_pre_app k m).symm
-          _ = uncurry s.fst := congrArg uncurry hm1
-          _ = (k ▷ s.pt) ≫ hPush.desc (uncurry s.snd) (uncurry s.fst) _ :=
-                (hPush.inr_desc _ _ _).symm))
+  exact (LeanFormalizations.Quasicategories.isPullback_pre_of_isPushout hp Z).flip
 
 /-- Helper: `SSet.uliftFunctor` preserves pullbacks. -/
 private theorem isPullback_uliftFunctor {P K L M : SSet.{u}} {f : P ⟶ K} {g : P ⟶ L}
@@ -1993,32 +1962,11 @@ private theorem isWeaklyContractible_of_spaces_iso {x y : spaces.{u} _⦋0⦌}
     have hEdge : (spacesEdgeOfHom φ).edge = f.edge :=
       congrArg Edge.edge (spacesEdgeOfHom_spacesHom (X := A₀) (Y := B₀) f)
     exact isIso_homMk_of_edge_eq f _ hEdge.symm hIso
-  have : A₀.obj.KanComplex := A₀.property
-  have : B₀.obj.KanComplex := B₀.property
-  have : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
   have hx' : IsWeaklyContractible B₀.obj := by
     rwa [spaces.vertexEquiv_ofKan] at hx
-  have hB : HasSimplicialHomotopyInverse (stdSimplex.isTerminalObj₀.from B₀.obj) :=
-    (isIso_toKanHomotopyCategory_map_iff_of_kan (stdSimplex.isTerminalObj₀.from B₀.obj)).1
-      ((isWeaklyContractible_iff_isIso_toKanHomotopyCategory_map B₀.obj).1 hx')
-  let K_A : KanHomotopyCategory.{u} := ⟨A₀.obj, inferInstance⟩
-  let K_B : KanHomotopyCategory.{u} := ⟨B₀.obj, inferInstance⟩
-  let K_0 : KanHomotopyCategory.{u} := ⟨Δ[0], kanComplex_standardPoint⟩
-  have : IsIso (KanHomotopyCategory.classOf (X := K_A) (Y := K_B) φ.hom) :=
-    (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse _).2 hInv
-  have : IsIso (KanHomotopyCategory.classOf (X := K_B) (Y := K_0)
-      (stdSimplex.isTerminalObj₀.from B₀.obj)) :=
-    (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse _).2 hB
-  have hEq : stdSimplex.isTerminalObj₀.from A₀.obj =
-      φ.hom ≫ stdSimplex.isTerminalObj₀.from B₀.obj :=
-    stdSimplex.isTerminalObj₀.hom_ext _ _
-  have hA : HasSimplicialHomotopyInverse (stdSimplex.isTerminalObj₀.from A₀.obj) := by
-    rw [hEq]
-    exact (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse
-      (X := K_A) (Y := K_0) _).1
-      (by rw [KanHomotopyCategory.classOf_comp (Y := K_B)]; infer_instance)
   rw [spaces.vertexEquiv_ofKan]
-  exact simplicialGeometricWeakEquivalences_of_homotopyInverse hA
+  exact (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
+    (simplicialGeometricWeakEquivalences_of_homotopyInverse hInv)).2 hx'
 
 /-- The inverse of `squarePosetRev : SquarePoset ⥤ SquarePosetᵒᵖ`. -/
 private def squarePosetRevInv : SquarePoset.{u}ᵒᵖ ⥤ SquarePoset.{u} where

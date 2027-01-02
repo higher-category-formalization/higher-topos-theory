@@ -247,10 +247,7 @@ theorem cartesianSectionsRestriction_comp_evaluation {S' : SSet.{v}}
         lift (SSet.const s') (𝟙 (cartesianSections (pullback.snd p i) : SSet.{v})) =
         lift (SSet.const s') (𝟙 (cartesianSections p : SSet.{v})) ≫
           (S' ◁ cartesianSectionsRestriction p hp i) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · rw [Category.assoc, lift_fst, Category.assoc, whiskerLeft_fst, lift_fst, SSet.comp_const]
-      · rw [Category.assoc, lift_snd, Category.comp_id, Category.assoc, whiskerLeft_snd,
-          lift_snd_assoc, Category.id_comp]
+      simp only [comp_lift, lift_whiskerLeft, SSet.comp_const, Category.comp_id, Category.id_comp]
     rw [← Category.assoc, ← Category.assoc, hlift, Category.assoc, Category.assoc,
       ← Category.assoc (S' ◁ cartesianSectionsRestriction p hp i),
       ← sectionSpaceHomEquiv_comp_parameter (pullback.snd p i) (𝟙 S')
@@ -259,9 +256,7 @@ theorem cartesianSectionsRestriction_comp_evaluation {S' : SSet.{v}}
     have hpt : lift (SSet.const s') (𝟙 (cartesianSections p : SSet.{v})) ≫
         (i ▷ (cartesianSections p : SSet.{v})) =
         lift (SSet.const (i.app (op ⦋0⦌) s')) (𝟙 (cartesianSections p : SSet.{v})) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · rw [Category.assoc, whiskerRight_fst, lift_fst_assoc, lift_fst, SSet.const_comp]
-      · rw [Category.assoc, whiskerRight_snd, lift_snd, lift_snd]
+      rw [lift_whiskerRight, SSet.const_comp]
     rw [hpt]
   · exact stdSimplex.isTerminalObj₀.hom_ext _ _
 
@@ -602,12 +597,8 @@ theorem areHomotopic_cartesianSectionsEvaluation_of_isAssociatedRight
       (comp_strictFiberSectionEvaluation_fst_assoc p s (cartesianSections p).ι π)
   have hFaceΦ (i : Fin 2) : IntervalCorrespondence.intervalFace A i ≫ Φ ≫ π =
       lift (SSet.const (a.app _ (stdSimplex.obj₀Equiv.symm i))) (𝟙 A) ≫ fam ≫ π := by
-    dsimp only [Φ]
-    simp only [← Category.assoc]
-    congr 2
-    apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, lift_fst, lift_snd_assoc, SSet.const_comp, lift_fst]
-    · rw [Category.assoc, lift_snd, lift_fst, lift_snd]
+    simp only [Φ, ← Category.assoc, comp_lift, IntervalCorrespondence.intervalFace,
+      lift_fst, lift_snd, SSet.const_comp]
   have hFiberFst (i : Fin 2) :
       (SimplicialCorrespondence.edgeEndpointFiberIso q b i).inv ≫
           pullback.fst (pullback.snd q b) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫
@@ -618,7 +609,8 @@ theorem areHomotopic_cartesianSectionsEvaluation_of_isAssociatedRight
       IntervalCorrespondence.intervalFace A 1 ≫ H₂ := by
     have hFace : IntervalCorrespondence.intervalFace A 1 ≫ (ev₁ ▷ (Δ[1] : SSet.{v})) =
         ev₁ ≫ IntervalCorrespondence.intervalFace _ 1 := by
-      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
+      simp only [IntervalCorrespondence.intervalFace, lift_whiskerRight, comp_lift,
+        Category.id_comp, Category.comp_id, SSet.comp_const]
     have hR : IntervalCorrespondence.intervalFace A 1 ≫ H₂ =
         ev₁ ≫ (IntervalCorrespondence.ofEdge q b).targetInclusion :=
       (Category.assoc _ _ _).symm.trans
@@ -659,9 +651,8 @@ theorem areHomotopic_cartesianSectionsEvaluation_of_isAssociatedRight
     dsimp only [H₂]
     have hEdge : IntervalCorrespondence.intervalEdge x ≫ (ev₁ ▷ (Δ[1] : SSet.{v})) =
         IntervalCorrespondence.intervalEdge (ev₁.app (op ⦋0⦌) x) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp [SSet.const_comp]; rfl
-      · simp
+      simp only [IntervalCorrespondence.intervalEdge, lift_whiskerRight, SSet.const_comp]
+      rfl
     rw [← Category.assoc, hEdge]
     exact hG (ev₁.app (op ⦋0⦌) x)
   have hHom := areHomotopic_of_cartesian_cylinders hqb H₁ H₂ hOver₁ hOver₂ hTgt hCart₁ hCart₂
@@ -686,7 +677,8 @@ theorem areHomotopic_cartesianSectionsEvaluation_of_isAssociatedRight
       dsimp only [H₂]
       have hFace : IntervalCorrespondence.intervalFace A 0 ≫ (ev₁ ▷ (Δ[1] : SSet.{v})) =
           ev₁ ≫ IntervalCorrespondence.intervalFace _ 0 := by
-        apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
+        simp only [IntervalCorrespondence.intervalFace, lift_whiskerRight, comp_lift,
+          Category.id_comp, Category.comp_id, SSet.comp_const]
       exact (Category.assoc _ _ _).symm.trans
         ((congrArg (· ≫ G.hom) hFace).trans
           ((Category.assoc _ _ _).trans (congrArg (ev₁ ≫ ·) G.atSource)))

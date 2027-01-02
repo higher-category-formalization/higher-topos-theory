@@ -80,48 +80,38 @@ private theorem exists_mem_skeleton (x : X) : ∃ n : ℕ, x ∈ classicalCWSkel
 
 noncomputable section
 
-private def skeletonDescFun (c : Cocone (classicalCWSkeletonDiagram X)) (x : X) : c.pt :=
-  c.ι.app (exists_mem_skeleton X x).choose ⟨x, (exists_mem_skeleton X x).choose_spec⟩
-
-private theorem skeletonDescFun_apply (c : Cocone (classicalCWSkeletonDiagram X)) (n : ℕ)
-    (x : classicalCWSkeleton X n) :
-    skeletonDescFun X c x.val = c.ι.app n x := by
-  let m := (exists_mem_skeleton X x.val).choose
-  let k := max m n
-  let y : classicalCWSkeleton X m := ⟨x.val, (exists_mem_skeleton X x.val).choose_spec⟩
-  let z : classicalCWSkeleton X k := ⟨x.val, classicalCWSkeleton_mono X (le_max_right m n) x.property⟩
-  have hm : c.ι.app k z = c.ι.app m y :=
-    ConcreteCategory.congr_hom (c.w (homOfLE (le_max_left m n))) y
-  have hn : c.ι.app k z = c.ι.app n x :=
-    ConcreteCategory.congr_hom (c.w (homOfLE (le_max_right m n))) x
-  exact hm.symm.trans hn
-
-private theorem continuous_skeletonDescFun (c : Cocone (classicalCWSkeletonDiagram X)) :
-    Continuous (skeletonDescFun X c) := by
-  apply continuous_iff_isClosed.2
-  intro Z hZ
-  apply (classicalCW_isClosed_iff_skeleton X _).2
-  intro n
-  have hEq : (Subtype.val : classicalCWSkeleton X n → X) ⁻¹' (skeletonDescFun X c ⁻¹' Z) =
-      (c.ι.app n) ⁻¹' Z := by
-    ext x
-    exact Iff.of_eq (congrArg (fun y ↦ y ∈ Z) (skeletonDescFun_apply X c n x))
-  rw [hEq]
-  exact hZ.preimage (c.ι.app n).hom.continuous
-
 /-- The actual CW skeleton inclusions form a colimit cocone in topological spaces. -/
-def classicalCWSkeletonIsColimit : IsColimit (classicalCWSkeletonCocone X) where
-  desc c := TopCat.ofHom ⟨skeletonDescFun X c, continuous_skeletonDescFun X c⟩
-  fac c n := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    exact skeletonDescFun_apply X c n x
-  uniq c f h := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    obtain ⟨n, hx⟩ := exists_mem_skeleton X x
-    exact (ConcreteCategory.congr_hom (h n) ⟨x, hx⟩).trans
-      (skeletonDescFun_apply X c n ⟨x, hx⟩).symm
+def classicalCWSkeletonIsColimit : IsColimit (classicalCWSkeletonCocone X) := by
+  let c := classicalCWSkeletonCocone X
+  -- The underlying union of the increasing skeleta is a colimit of sets.
+  let D := classicalCWSkeletonDiagram X ⋙ forget TopCat
+  let d : Cocone D := (forget TopCat).mapCocone c
+  have hType : IsColimit d := by
+    refine Classical.choice ((Types.isColimit_iff_coconeTypesIsColimit d).2 ?_)
+    constructor
+    constructor
+    · intro x y hxy
+      obtain ⟨m, a, rfl⟩ := D.ιColimitType_jointly_surjective x
+      obtain ⟨n, b, rfl⟩ := D.ιColimitType_jointly_surjective y
+      simp only [Functor.descColimitType_ιColimitType_apply] at hxy
+      change (a : classicalCWSkeleton X m).val = (b : classicalCWSkeleton X n).val at hxy
+      refine D.ιColimitType_eq_of_map_eq_map a b (k := max m n)
+        (homOfLE (le_max_left m n)) (homOfLE (le_max_right m n)) ?_
+      change Set.inclusion (classicalCWSkeleton_mono X (le_max_left m n)) a =
+        Set.inclusion (classicalCWSkeleton_mono X (le_max_right m n)) b
+      exact Subtype.ext hxy
+    · apply (Functor.CoconeTypes.descColimitType_surjective_iff _).2
+      intro x
+      obtain ⟨n, hn⟩ := exists_mem_skeleton X x
+      exact ⟨n, ⟨x, hn⟩, rfl⟩
+  -- The CW weak topology is precisely the final topology of these inclusions.
+  refine Classical.choice ((TopCat.nonempty_isColimit_iff_eq_coinduced c hType).2 ?_)
+  apply TopologicalSpace.ext_isClosed
+  intro A
+  rw [isClosed_iSup_iff]
+  simp only [isClosed_coinduced]
+  change IsClosed A ↔ ∀ n, IsClosed ((Subtype.val : classicalCWSkeleton X n → X) ⁻¹' A)
+  exact classicalCW_isClosed_iff_skeleton X A
 
 end
 end HigherToposTheory

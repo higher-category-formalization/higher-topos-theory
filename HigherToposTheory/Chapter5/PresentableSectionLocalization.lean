@@ -19,6 +19,7 @@ import all HigherToposTheory.Chapter5.Localizations
 import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
+import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 import LeanFormalizations.Quasicategories.SimplicialJoinDegreewise
 import LeanFormalizations.Quasicategories.SimplicialSquareGluing
@@ -2117,18 +2118,7 @@ theorem small_edges_of_small {S : SSet.{v}} [FunctorToTypes.Small.{u} S] :
 private theorem homMk_surjective' {C : SSet.{v}} [C.Quasicategory]
     {x y : C _⦋0⦌} (g : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) :
     ∃ e : C.Edge x y, HomotopyCategory.homMk e = g := by
-  suffices h : ∀ {a b : C.HomotopyCategory} (m : a ⟶ b),
-      ∃ e : C.Edge (HomotopyCategory.objEquiv a) (HomotopyCategory.objEquiv b),
-        HomotopyCategory.homMk e = m from h g
-  intro a b m
-  induction m using SSet.HomotopyCategory.hom_rec with
-  | homMk e => exact ⟨e, rfl⟩
-  | comp m₁ m₂ hm₁ hm₂ =>
-    obtain ⟨e₁, rfl⟩ := hm₁
-    obtain ⟨e₂, rfl⟩ := hm₂
-    obtain ⟨⟨p, hp⟩⟩ := Truncated.Quasicategory₂.fill21 e₁.toTruncated e₂.toTruncated
-    exact ⟨Edge.ofTruncated p,
-      (HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.ofTruncated hp)).symm⟩
+  exact LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom g
 
 /-- Over `Δ[1]`, the property `cartesianSectionProperty` is closed under isomorphism in the
 homotopy category of `sectionSpace q (𝟙 Δ[1])`. -/

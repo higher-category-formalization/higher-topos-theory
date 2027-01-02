@@ -280,6 +280,14 @@ theorem IsLeftCofinal.of_isPullback_isProper {X' X S' S : SSet.{u}}
 
 /-! ### Section 2: Proposition 4.1.2.13 (Pushout stability of smooth and proper maps) -/
 
+/-- Pulling back a fixed map `p : U ⟶ S` along maps into `S` preserves monomorphisms. -/
+private theorem mono_pullback_map_left {U S : SSet.{u}} (p : U ⟶ S)
+    {A B : Over S} (i : A ⟶ B) (hi : Mono i.left) :
+    Mono (((Over.pullback p).map i).left) := by
+  let : Mono i.left := hi
+  let : Mono i := Over.mono_of_mono_left i
+  exact Over.mono_left_of_mono ((Over.pullback p).map i)
+
 /-- Lift a pushout square in `SSet` to `Over S`. -/
 private theorem isPushout_over {X X' X'' Y S : SSet.{u}}
     {i : X ⟶ X'} {j : X ⟶ X''} {u : X' ⟶ Y} {v : X'' ⟶ Y}
@@ -362,25 +370,9 @@ theorem isSmooth_of_isPushout {X X' X'' Y S : SSet.{u}}
     isRightCofinal_of_rightAnodyne (mkComp_rightAnodyne p'' hSmooth'')
   -- Pullback of the monomorphism `i : X ⟶ X'` along `A.hom` and `B.hom` remains a monomorphism.
   have hMonoA : Mono (((Over.pullback A.hom).map (Over.homMk i hp' : Over.mk p ⟶ Over.mk p')).left) :=
-    ⟨fun {W} g₁ g₂ hEq ↦ by
-      apply pullback.hom_ext
-      · have h1 := congrArg (· ≫ pullback.fst p' A.hom) hEq
-        simp only [Category.assoc, Over.pullback_map_left, Over.mk_hom, Over.homMk_left,
-          pullback.lift_fst] at h1
-        exact (cancel_mono i).1 (by simpa [Category.assoc] using h1)
-      · have h2 := congrArg (· ≫ pullback.snd p' A.hom) hEq
-        simpa only [Category.assoc, Over.pullback_map_left, Over.mk_hom, Over.homMk_left,
-          pullback.lift_snd] using h2⟩
+    mono_pullback_map_left A.hom _ (inferInstanceAs (Mono i))
   have hMonoB : Mono (((Over.pullback B.hom).map (Over.homMk i hp' : Over.mk p ⟶ Over.mk p')).left) :=
-    ⟨fun {W} g₁ g₂ hEq ↦ by
-      apply pullback.hom_ext
-      · have h1 := congrArg (· ≫ pullback.fst p' B.hom) hEq
-        simp only [Category.assoc, Over.pullback_map_left, Over.mk_hom, Over.homMk_left,
-          pullback.lift_fst] at h1
-        exact (cancel_mono i).1 (by simpa [Category.assoc] using h1)
-      · have h2 := congrArg (· ≫ pullback.snd p' B.hom) hEq
-        simpa only [Category.assoc, Over.pullback_map_left, Over.mk_hom, Over.homMk_left,
-          pullback.lift_snd] using h2⟩
+    mono_pullback_map_left B.hom _ (inferInstanceAs (Mono i))
   -- Glue right cofinality across the pushout squares `pbA.flip` and `pbB.flip`.
   have hCof : IsRightCofinal (mkComp q) :=
     isRightCofinal_of_isPushout pbB.flip pbA.flip (αA := mkComp p) (αB := mkComp p')
@@ -409,13 +401,7 @@ theorem isSmooth_of_isPushout {X X' X'' Y S : SSet.{u}}
   have hMonoK : Mono k.left :=
     anodyneExtensions_le_monomorphisms _ (rightAnodyneExtensions_le_anodyneExtensions _ hk)
   have hMonoPb : Mono (((Over.pullback q).map k).left) :=
-    ⟨fun {W} g₁ g₂ hEq ↦ by
-      apply pullback.hom_ext
-      · have h1 := congrArg (· ≫ pullback.fst B.hom q) hEq
-        simp only [Category.assoc, Over.pullback_map_left, pullback.lift_fst] at h1
-        exact (cancel_mono k.left).1 (by simpa [Category.assoc] using h1)
-      · have h2 := congrArg (· ≫ pullback.snd B.hom q) hEq
-        simpa only [Category.assoc, Over.pullback_map_left, pullback.lift_snd] using h2⟩
+    mono_pullback_map_left q k hMonoK
   exact (isRightAnodyne_iff_rightAnodyneExtensions _).1
     ((isCofinal_iff_isRightAnodyne_of_mono _).1 hCof')
 
@@ -727,19 +713,6 @@ end CocartesianSmooth
 /-! ### Section 4: Lemma 4.1.3.2 (Cartesian fibrations with weakly contractible fibers are cofinal) -/
 
 section Lemma4132
-
-/-- Pulling back a fixed map `p : U ⟶ S` along maps into `S` preserves monomorphisms. -/
-private theorem mono_pullback_map_left {U S : SSet.{u}} (p : U ⟶ S)
-    {A B : Over S} (i : A ⟶ B) (hi : Mono i.left) :
-    Mono (((Over.pullback p).map i).left) :=
-  ⟨fun {W} g₁ g₂ hEq ↦ by
-    have : Mono i.left := hi
-    apply pullback.hom_ext
-    · have h1 := congrArg (· ≫ pullback.fst B.hom p) hEq
-      simp only [Category.assoc, Over.pullback_map_left, pullback.lift_fst] at h1
-      exact (cancel_mono i.left).1 (by simpa [Category.assoc] using h1)
-    · have h2 := congrArg (· ≫ pullback.snd B.hom p) hEq
-      simpa only [Category.assoc, Over.pullback_map_left, pullback.lift_snd] using h2⟩
 
 /-- Pulling back a fixed map `p : U ⟶ S` along a coproduct of maps into `S` preserves right
 cofinality. -/

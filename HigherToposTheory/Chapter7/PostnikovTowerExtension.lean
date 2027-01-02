@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter5.TruncatedObjects
 import all HigherToposTheory.Chapter5.Localizations
 import HigherToposTheory.Chapter2.CocartesianEdges
 import HigherToposTheory.Chapter2.OvercategoryOuterHornExtension
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import HigherToposTheory.Chapter3.MarkedStrongHomotopy
 import HigherToposTheory.Chapter3.SharpRightAnodyne
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FilteredPosetConeChart
@@ -2086,33 +2087,14 @@ theorem exists_postnikovTower_of_vertex {X : SSet.{u}} [X.Quasicategory]
     (x : X _⦋0⦌) :
     ∃ F : postnikovIndex.{u} ⟶ X,
       IsPostnikovTower F ∧ F.app (op ⦋0⦌) postnikovTopVertex.{u} = x := by
-  have htriv := trivialKanFibrations_postnikovEvalTop hTrunc
-  have hlift := (trivialKanFibrations_iff _).1 htriv 0
-  have hEmpty : IsEmpty ((SSet.boundary (0 : ℕ) : SSet.{u}) _⦋0⦌) :=
-    ⟨fun ⟨val, h⟩ ↦ h (fun y ↦ ⟨0, (Fin.eq_zero ((stdSimplex.asOrderHom val) 0)).trans (Fin.eq_zero y).symm⟩)⟩
-  let topMap : (SSet.boundary (0 : ℕ) : SSet.{u}) ⟶ (postnikovTowers X : SSet.{u}) :=
-    { app := fun n ↦ TypeCat.ofHom fun y ↦ False.elim (hEmpty.false
-        ((SSet.boundary (0 : ℕ) : SSet.{u}).map (SimplexCategory.const ⦋0⦌ n.unop 0).op y))
-      naturality := fun _ _ _ ↦ by
-        apply ConcreteCategory.hom_ext
-        intro y
-        exact False.elim (hEmpty.false ((SSet.boundary (0 : ℕ) : SSet.{u}).map
-          (SimplexCategory.const ⦋0⦌ _ 0).op y)) }
-  have sq : CommSq topMap (SSet.boundary 0).ι (postnikovEvalTop X) (SSet.const x) :=
-    ⟨by
-      apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; intro y
-      exact False.elim (hEmpty.false ((SSet.boundary (0 : ℕ) : SSet.{u}).map
-        (SimplexCategory.const ⦋0⦌ n.unop 0).op y))⟩
-  obtain ⟨⟨l⟩⟩ := hlift.sq_hasLift sq
-  let v : (postnikovTowers X : SSet.{u}) _⦋0⦌ := SSet.yonedaEquiv l.l
+  obtain ⟨v, hv⟩ := trivialKanFibrations_surjective_app
+    (trivialKanFibrations_postnikovEvalTop hTrunc) (op ⦋0⦌) x
   refine ⟨towerVertexDiagram v.val, ?_, ?_⟩
   · have hmem := v.property
     rw [mem_fullSubcategory_obj_zero (postnikovTowerProperty X)] at hmem
     exact hmem
   · rw [← towerEvalTop_app_zero v.val]
-    have h1 := congrArg SSet.yonedaEquiv l.fac_right
-    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at h1
-    exact h1
+    exact hv
 
 end
 

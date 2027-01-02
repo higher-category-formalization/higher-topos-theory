@@ -951,32 +951,25 @@ private theorem categoricalEquivalences_rightCylinderToRelativeFiber [T.Quasicat
     (SimplicialSliceMappingCylinder.prismIn (pulledArrow g p q w k)).left ≫
       rightCylinderToRelativeFiber g p q w k ≫ pullback.fst (relativeBase g p) k =
         (pullback.fst q k ▷ Interval) ≫ (cylinderOver g).left := by
-  have hJf : ((Over.pullback k).map (cylinderOverBase g p q w)).left ≫
-      pullback.fst (relativeBase g p) k =
-      pullback.fst (SimplicialSliceMappingCylinder.obj (sliceArrow g p q w)).hom k ≫
-        cylinderComparison g p q w := pullbackMap_fst k _
-  rw [rightCylinderToRelativeFiber, ← Category.assoc,
-    reassoc_of% (SimplicialSliceMappingCylinder.baseChangeIso_prismIn k (sliceArrow g p q w)),
-    Category.assoc, Category.assoc, hJf,
-    pullbackMap_fst_assoc k (SimplicialSliceMappingCylinder.prismIn (sliceArrow g p q w))]
-  change (SimplicialSliceBaseChange.pullbackTensorIso k q Interval).hom ≫
-    pullback.fst _ _ ≫ _ ≫ cylinderComparison g p q w = _
-  rw [cylinderComparison_prism, tensorIso_fst_assoc]
+  rw [rightCylinderToRelativeFiber, ← cylinderComparison_baseChange g p q w k]
+  have h : (SimplicialSliceMappingCylinder.prismIn (pulledArrow g p q w k)).left ≫
+      cylinderComparison (gT g p q w k) (pullback.snd p k) (pullback.snd q k)
+        (gT_over g p q w k) = (cylinderOver (gT g p q w k)).left :=
+    cylinderComparison_prism _ _ _ _
+  rw [← Category.assoc, ← Category.assoc, h]
+  exact totalToPullback_prism_fst g p q w k
 
 @[reassoc] private theorem rightCylinderToRelativeFiber_target :
     (SimplicialSliceMappingCylinder.targetIn (pulledArrow g p q w k)).left ≫
       rightCylinderToRelativeFiber g p q w k ≫ pullback.fst (relativeBase g p) k =
         pullback.fst p k ≫ (sourceOver g).left := by
-  have hJf : ((Over.pullback k).map (cylinderOverBase g p q w)).left ≫
-      pullback.fst (relativeBase g p) k =
-      pullback.fst (SimplicialSliceMappingCylinder.obj (sliceArrow g p q w)).hom k ≫
-        cylinderComparison g p q w := pullbackMap_fst k _
-  rw [rightCylinderToRelativeFiber, ← Category.assoc,
-    reassoc_of% (SimplicialSliceMappingCylinder.baseChangeIso_targetIn k (sliceArrow g p q w)),
-    Category.assoc, hJf,
-    pullbackMap_fst_assoc k (SimplicialSliceMappingCylinder.targetIn (sliceArrow g p q w))]
-  change pullback.fst p k ≫ _ ≫ cylinderComparison g p q w = _
-  rw [cylinderComparison_target]
+  rw [rightCylinderToRelativeFiber, ← cylinderComparison_baseChange g p q w k]
+  have h : (SimplicialSliceMappingCylinder.targetIn (pulledArrow g p q w k)).left ≫
+      cylinderComparison (gT g p q w k) (pullback.snd p k) (pullback.snd q k)
+        (gT_over g p q w k) = (sourceOver (gT g p q w k)).left :=
+    cylinderComparison_target _ _ _ _
+  rw [← Category.assoc, ← Category.assoc, h]
+  exact totalToPullback_target_fst g p q w k
 
 end
 end HigherToposTheory.CartesianIntervalCorrespondence

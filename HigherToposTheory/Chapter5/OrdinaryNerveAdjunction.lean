@@ -235,6 +235,24 @@ theorem isIso_homMk_nerve_iff {x y : (nerve C) _⦋0⦌} (e : (nerve C).Edge x y
 
 end General
 
+/-- The nerve of an equivalence of small categories is a categorical equivalence. -/
+theorem isCategoricalEquivalence_nerve_of_functorEquivalence
+    {A B : Type u} [SmallCategory A] [SmallCategory B] (F : A ⥤ B) [F.IsEquivalence] :
+    SimplicialMap.IsCategoricalEquivalence (nerveMap F) := by
+  refine (SimplicialMap.isGeometricEquivalence_iff _).2
+    ⟨isFullyFaithful_nerveMap (.ofFullyFaithful F), ⟨fun Y ↦ ?_⟩⟩
+  obtain ⟨y, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective Y
+  obtain ⟨b, rfl⟩ := nerveEquiv.symm.surjective y
+  let a := F.objPreimage b
+  let e := nerve.edgeMk (F.objObjPreimageIso b).hom
+  have he : IsIso (HomotopyCategory.homMk e) := (isIso_homMk_nerve_iff e).2 (by
+    rw [nerve.homEquiv_edgeMk]
+    exact ⟨(F.objObjPreimageIso b).inv, (F.objObjPreimageIso b).hom_inv_id,
+      (F.objObjPreimageIso b).inv_hom_id⟩)
+  exact ⟨HomotopyCategory.mk (nerveEquiv.symm a), ⟨
+    eqToIso (congrArg HomotopyCategory.mk (nerveMap_app_mk₀ F a)) ≪≫
+      @asIso _ _ _ _ (HomotopyCategory.homMk e) he⟩⟩
+
 end
 
 end HigherToposTheory

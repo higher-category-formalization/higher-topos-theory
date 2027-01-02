@@ -100,33 +100,15 @@ noncomputable section
 
 private theorem evalAtVertex_postcomp {A C D : SSet.{u}} (v : A _⦋0⦌) (R : C ⟶ D) :
     (ihom A).map R ≫ evalAtVertex v D = evalAtVertex v C ≫ R := by
-  rw [evalAtVertex, evalAtVertex, PointwiseIsomorphisms.evaluation, PointwiseIsomorphisms.evaluation]
-  have h : lift (SSet.const v) (𝟙 ((ihom A).obj C)) ≫ (A ◁ (ihom A).map R) =
-      lift (SSet.const v) ((ihom A).map R) := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp
-  calc
-    (ihom A).map R ≫ lift (SSet.const v) (𝟙 ((ihom A).obj D)) ≫ (ihom.ev A).app D
-        = lift (SSet.const v) ((ihom A).map R) ≫ (ihom.ev A).app D := by
-          rw [comp_lift_assoc, SSet.comp_const, Category.comp_id]
-    _ = lift (SSet.const v) (𝟙 ((ihom A).obj C)) ≫ (A ◁ (ihom A).map R) ≫ (ihom.ev A).app D := by
-          rw [← Category.assoc, h]
-    _ = lift (SSet.const v) (𝟙 ((ihom A).obj C)) ≫ (ihom.ev A).app C ≫ R :=
-          congrArg (lift (SSet.const v) (𝟙 ((ihom A).obj C)) ≫ ·) ((ihom.ev A).naturality R)
-    _ = (lift (SSet.const v) (𝟙 ((ihom A).obj C)) ≫ (ihom.ev A).app C) ≫ R := by
-          rw [Category.assoc]
+  exact ihom_map_comp_evalAtVertex v R
 
 private theorem functionSpaceVertexEquiv_symm_postcomp {A C D : SSet.{u}} (R : C ⟶ D)
     (v : ((ihom A).obj C) _⦋0⦌) :
     (functionSpaceVertexEquiv A D).symm (((ihom A).map R).app (op ⦋0⦌) v) =
       (functionSpaceVertexEquiv A C).symm v ≫ R := by
   apply (functionSpaceVertexEquiv A D).injective
-  rw [Equiv.apply_symm_apply]
-  let f : A ⟶ C := (functionSpaceVertexEquiv A C).symm v
-  have hv : v = functionSpaceVertexEquiv A C f := ((functionSpaceVertexEquiv A C).apply_symm_apply v).symm
-  rw [hv]
-  change ((ihom A).map R).app (op ⦋0⦌) (SSet.yonedaEquiv (curry (fst A Δ[0] ≫ f))) =
-    SSet.yonedaEquiv (curry (fst A Δ[0] ≫ f ≫ R))
-  rw [← SSet.yonedaEquiv_comp, ← curry_natural_right, Category.assoc]
+  simpa only [Equiv.apply_symm_apply] using
+    (SSet.functionSpaceVertexEquiv_post ((functionSpaceVertexEquiv A C).symm v) R)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- In any presentable ∞-category `X`, there exists a `u`-small regular cardinal `τ` such that for

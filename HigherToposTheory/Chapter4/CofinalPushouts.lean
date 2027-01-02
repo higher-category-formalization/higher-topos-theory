@@ -127,42 +127,16 @@ theorem isCofinal_of_isPushout {A B A' B' : SSet.{u}}
 
 private theorem opFunctor_rlp_monomorphisms_imp {X Y : SSet.{u}} (q : X ⟶ Y)
     (hq : (monomorphisms SSet.{u}).rlp (SSet.opFunctor.map q)) :
-    (monomorphisms SSet.{u}).rlp q := by
-  have : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
-  intro A B i hi
-  have : Mono i := hi
-  have : Mono (SSet.opFunctor.map i) := inferInstance
-  have : HasLiftingProperty (SSet.opFunctor.map i) (SSet.opFunctor.map q) :=
-    hq _ (monomorphisms.infer_property _)
-  exact ⟨fun {t b} sq ↦ by
-    have sqOp : CommSq (SSet.opFunctor.map t) (SSet.opFunctor.map i)
-        (SSet.opFunctor.map q) (SSet.opFunctor.map b) :=
-      ⟨by rw [← Functor.map_comp, ← Functor.map_comp, sq.w]⟩
-    refine ⟨⟨{
-      l := SSet.opFunctor.preimage sqOp.lift
-      fac_left := SSet.opFunctor.map_injective (by
-        rw [Functor.map_comp, Functor.map_preimage, sqOp.fac_left])
-      fac_right := SSet.opFunctor.map_injective (by
-        rw [Functor.map_comp, Functor.map_preimage, sqOp.fac_right])
-    }⟩⟩⟩
+    (monomorphisms SSet.{u}).rlp q :=
+  (LeanFormalizations.Quasicategories.rlp_monomorphisms_op_iff q).1 hq
 
 private theorem opFunctor_rlp_monomorphisms_iff {X Y : SSet.{u}} (q : X ⟶ Y) :
-    (monomorphisms SSet.{u}).rlp (SSet.opFunctor.map q) ↔ (monomorphisms SSet.{u}).rlp q := by
-  constructor
-  · exact opFunctor_rlp_monomorphisms_imp q
-  · intro hq
-    apply opFunctor_rlp_monomorphisms_imp (SSet.opFunctor.map q)
-    let iso : Arrow.mk q ≅ Arrow.mk (SSet.opFunctor.map (SSet.opFunctor.map q)) :=
-      Arrow.isoMk (SSet.opEquivalence.unitIso.app X) (SSet.opEquivalence.unitIso.app Y)
-        (SSet.opEquivalence.unitIso.hom.naturality q)
-    exact ((monomorphisms SSet.{u}).rlp.arrow_mk_iso_iff iso).1 hq
+    (monomorphisms SSet.{u}).rlp (SSet.opFunctor.map q) ↔ (monomorphisms SSet.{u}).rlp q :=
+  LeanFormalizations.Quasicategories.rlp_monomorphisms_op_iff q
 
 private theorem rightFibrations_opFunctor_of_leftFibrations {X Y : SSet.{u}} {p : X ⟶ Y}
-    (hp : leftFibrations p) : rightFibrations (SSet.opFunctor.map p) := by
-  have hpBook : IsLeftFibration p := (isLeftFibration_iff_leftFibrations p).2 hp
-  have hpOp : IsRightFibration (SSet.opFunctor.map p) :=
-    (isLeftFibration_iff_op_isRightFibration p).1 hpBook
-  exact (isRightFibration_iff_rightFibrations _).1 hpOp
+    (hp : leftFibrations p) : rightFibrations (SSet.opFunctor.map p) :=
+  (LeanFormalizations.Quasicategories.leftFibrations_iff_op_rightFibrations p).1 hp
 
 /-- A map of simplicial sets is left cofinal if and only if its opposite is cofinal. -/
 theorem isLeftCofinal_iff_isCofinal_opFunctor {A B : SSet.{u}} (f : A ⟶ B) :

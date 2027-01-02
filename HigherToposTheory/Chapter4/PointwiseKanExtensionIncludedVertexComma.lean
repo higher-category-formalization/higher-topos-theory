@@ -29,31 +29,17 @@ noncomputable section
 
 variable {B S T : SSet.{u}} (P : ObjectProperty B.HomotopyCategory)
 
-private theorem range_le_fullSubcategory_of_vertices (f : T ⟶ B)
-    (h : ∀ x : T _⦋0⦌, f.app (op ⦋0⦌) x ∈ (fullSubcategory B P).obj (op ⦋0⦌)) :
-    SSet.Subcomplex.range f ≤ fullSubcategory B P := by
-  rintro d _ ⟨s, rfl⟩ v
-  have he := ConcreteCategory.congr_hom (f.naturality v.op) s
-  change f.app (op ⦋0⦌) (T.map v.op s) = B.map v.op (f.app d s) at he
-  change P (SSet.HomotopyCategory.mk (B.map v.op (f.app d s)))
-  rw [← he]
-  exact (mem_fullSubcategory_obj_zero P _).1 (h (T.map v.op s))
-
 private theorem range_linkEvaluation_le (σ : S ⟶ (fullSubcategory B P : SSet.{u})) :
     SSet.Subcomplex.range (linkEvaluation (fullSubcategory B P).ι (σ ≫ (fullSubcategory B P).ι)) ≤
       fullSubcategory B P := by
-  apply range_le_fullSubcategory_of_vertices P
-  intro x
-  let L := relativeLink (fullSubcategory B P).ι (σ ≫ (fullSubcategory B P).ι)
-  rcases simplicialJoin_vertex_mem_range L S x with ⟨y, rfl⟩ | ⟨y, rfl⟩
-  · change ((simplicialJoinInl L S ≫
-      linkEvaluation (fullSubcategory B P).ι (σ ≫ (fullSubcategory B P).ι)).app (op ⦋0⦌) y) ∈ _
-    rw [linkEvaluation_inl]
-    exact ((linkProjection (fullSubcategory B P).ι (σ ≫ (fullSubcategory B P).ι)).app (op ⦋0⦌) y).property
-  · change ((simplicialJoinInr L S ≫
-      linkEvaluation (fullSubcategory B P).ι (σ ≫ (fullSubcategory B P).ι)).app (op ⦋0⦌) y) ∈ _
-    rw [linkEvaluation_inr]
-    exact (σ.app (op ⦋0⦌) y).property
+  apply HigherToposTheory.simplicialJoin_range_le_fullSubcategory P
+  · rw [linkEvaluation_inl]
+    rintro d _ ⟨y, rfl⟩
+    exact ((linkProjection (fullSubcategory B P).ι
+      (σ ≫ (fullSubcategory B P).ι)).app d y).property
+  · rw [linkEvaluation_inr]
+    rintro d _ ⟨y, rfl⟩
+    exact (σ.app d y).property
 
 /-- The actual link evaluation lifts to the full subcategory whenever its fixed diagram does. -/
 def fullSubcategoryLinkEvaluation (σ : S ⟶ (fullSubcategory B P : SSet.{u})) :
@@ -161,14 +147,14 @@ theorem quasicategory_fullSubcategory [B.Quasicategory] : (fullSubcategory B P :
   intro n j a hj hj'
   obtain ⟨b, hb⟩ := SSet.Quasicategory.hornFilling hj hj' (a ≫ (fullSubcategory B P).ι)
   have hB : SSet.Subcomplex.range b ≤ fullSubcategory B P := by
-    apply range_le_fullSubcategory_of_vertices P
+    apply HigherToposTheory.range_le_fullSubcategory_of_vertices P
     intro x
     let y : (Λ[n + 2, j] : SSet.{u}) _⦋0⦌ := ⟨x, by
       rw [SSet.horn_obj_eq_univ j 0 (by omega)]
       trivial⟩
     have hy : (a.app (op ⦋0⦌) y).val = b.app (op ⦋0⦌) x :=
       congrArg (fun (f : (Λ[n + 2, j] : SSet.{u}) ⟶ B) ↦ f.app (op ⦋0⦌) y) hb
-    exact hy ▸ (a.app (op ⦋0⦌) y).property
+    exact (mem_fullSubcategory_obj_zero P _).1 (hy ▸ (a.app (op ⦋0⦌) y).property)
   refine ⟨SSet.Subcomplex.lift b hB, (cancel_mono (fullSubcategory B P).ι).1 ?_⟩
   rw [Category.assoc, SSet.Subcomplex.lift_ι]
   exact hb

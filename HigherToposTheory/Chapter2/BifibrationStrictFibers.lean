@@ -26,15 +26,13 @@ local notation "toPoint" => stdSimplex.isTerminalObj₀.from
 private theorem isPullback_insertSecondVertex (S : SSet.{u}) {T : SSet.{u}} (t : T _⦋0⦌) :
     IsPullback (lift (𝟙 S) (SSet.const t)) (toPoint S) (snd S T)
       (SSet.const t : (Δ[0] : SSet.{u}) ⟶ T) := by
-  apply IsPullback.mk' (by rw [CartesianMonoidalCategory.lift_snd, SSet.comp_const])
-  · intro U a b hProduct _
-    have h := congrArg (· ≫ fst S T) hProduct
-    simpa only [Category.assoc, CartesianMonoidalCategory.lift_fst, Category.comp_id] using h
-  · intro U a b h
-    refine ⟨a ≫ fst S T, ?_, stdSimplex.isTerminalObj₀.hom_ext _ _⟩
-    apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, CartesianMonoidalCategory.lift_fst, Category.comp_id]
-    · rw [Category.assoc, CartesianMonoidalCategory.lift_snd, SSet.comp_const, h, SSet.comp_const]
+  have hProd := IsPullback.of_is_product'
+    (CartesianMonoidalCategory.tensorProductIsBinaryProduct S T) stdSimplex.isTerminalObj₀
+  refine IsPullback.of_right (h₁₂ := fst S T) (h₂₂ := toPoint T) ?_ ?_ hProd
+  · rw [CartesianMonoidalCategory.lift_fst,
+      stdSimplex.isTerminalObj₀.hom_ext (SSet.const t ≫ toPoint T) (𝟙 _)]
+    exact IsPullback.id_horiz (toPoint S)
+  · rw [CartesianMonoidalCategory.lift_snd, SSet.comp_const]
 
 /-- The second vertex fiber of a map to a product is the base change along the insertion
 of that vertex, with its projection to the first factor. -/
@@ -62,11 +60,7 @@ theorem isPullback_bifibrationIteratedFiber {X S T : SSet.{u}}
     (Δ[0] : SSet.{u}) ⟶ S)).paste_horiz (isPullback_bifibrationFiberProj p t)
   have hVertex : (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S) ≫ lift (𝟙 S) (SSet.const t) =
       lift (SSet.const s) (SSet.const t) := by
-    apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, CartesianMonoidalCategory.lift_fst, Category.comp_id,
-        CartesianMonoidalCategory.lift_fst]
-    · rw [Category.assoc, CartesianMonoidalCategory.lift_snd, SSet.comp_const,
-        CartesianMonoidalCategory.lift_snd]
+    rw [CartesianMonoidalCategory.comp_lift, Category.comp_id, SSet.comp_const]
   rwa [hVertex] at h
 
 /-- The actual map between second vertex fibers induced by a map over `S ⊗ T`. -/

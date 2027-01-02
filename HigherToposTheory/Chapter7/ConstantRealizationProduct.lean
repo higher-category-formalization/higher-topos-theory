@@ -158,15 +158,21 @@ theorem unit_comp_constantRealizationToProduct (X : TopCat.{u}) (K : SSet.{u}) :
   exact h.symm.trans ((congrArg (RelativeRealization.homEquiv _ _) (Category.id_comp _)).trans
     (Equiv.apply_symm_apply _ _))
 
-/-- **Base change for constant presheaves (HTT §7.1.5, printed pp. 703 & 707)**:
-For any paracompact Hausdorff space `X` and any simplicial set `K`, the comparison map
-`constantRealizationToProduct X K : |constantBasisPresheaf X K|_X ⟶ X × |K|` is a weak equivalence
-in `spacesOverBaseModelCategory X (paracompactOpens X)`. -/
-theorem constantRealizationToProduct_weakEquivalence {X : TopCat.{u}}
-    [T2Space X] [ParacompactSpace X] (K : SSet.{u}) :
-    letI := spacesOverBaseModelCategory X (paracompactOpens X)
-    WeakEquivalence (constantRealizationToProduct X K) := by
-  let _ := spacesOverBaseModelCategory X (paracompactOpens X)
+/-- General factorization of `constantRealizationToProduct X K` through
+`BaseChangeRealization.baseChangeComparison` along `X ⟶ *`, requiring no separation,
+paracompactness, or cofibrancy assumptions. -/
+theorem exists_constantRealizationToProduct_factorization (X : TopCat.{u}) (K : SSet.{u}) :
+    let pt : TopCat.{u} := TopCat.of PUnit.{u + 1}
+    let p : X ⟶ pt := TopCat.ofHom (ContinuousMap.const X PUnit.unit)
+    let Fpt : (paracompactOpens pt)ᵒᵖ ⥤ SSet.{u} := constantBasisPresheaf pt K
+    let FX : (paracompactOpens X)ᵒᵖ ⥤ SSet.{u} := constantBasisPresheaf X K
+    let LF : (paracompactOpens X)ᵒᵖ ⥤ SSet.{u} := (BaseChangeRealization.pullbackPresheaf p).obj Fpt
+    ∃ (eL : LF ≅ FX)
+      (eR : (BaseChangeRealization.pullbackOver p).obj (RelativeRealization.obj Fpt) ≅
+        trivialRealizationOver X K),
+      (relativeRealizationFunctor X (paracompactOpens X)).map eL.inv ≫
+        BaseChangeRealization.baseChangeComparison p Fpt ≫ eR.hom =
+        constantRealizationToProduct X K := by
   let pt : TopCat.{u} := TopCat.of PUnit.{u + 1}
   let p : X ⟶ pt := TopCat.ofHom (ContinuousMap.const X PUnit.unit)
   let L := BaseChangeRealization.openFσPreimageOp p
@@ -174,13 +180,10 @@ theorem constantRealizationToProduct_weakEquivalence {X : TopCat.{u}}
   let FX : (paracompactOpens X)ᵒᵖ ⥤ SSet.{u} := constantBasisPresheaf X K
   let LF : (paracompactOpens X)ᵒᵖ ⥤ SSet.{u} := (BaseChangeRealization.pullbackPresheaf p).obj Fpt
   let : OrderTop (paracompactOpens pt) := instOrderTopParacompactOpens (X := pt)
-  have hcof : letI := projectiveKanQuillenModelCategory (paracompactOpens pt)ᵒᵖ
-      IsCofibrant Fpt := isCofibrant_constantBasisPresheaf pt K
-  -- HTT Proposition 7.1.5.1 along `p : X ⟶ *`.
-  have h1 := @BaseChangeRealization.isWeakEquivalence_baseChangeComparison X pt _ _ _ _ p Fpt hcof
   let top : paracompactOpens pt := ⊤
   let P : paracompactOpens X := BaseChangeRealization.openFσPreimage p top
-  have hle : ∀ W : paracompactOpens X, W ≤ P := fun W x _ ↦ show p x ∈ ((⊤ : Opens pt) : Set pt) from Set.mem_univ _
+  have hle : ∀ W : paracompactOpens X, W ≤ P :=
+    fun _ x _ ↦ show p x ∈ ((⊤ : Opens pt) : Set pt) from Set.mem_univ _
   -- `q^* (const K) ≅ const K`.
   let ι0 : K ⟶ LF.obj (op P) := (L.lanUnit.app Fpt).app (op top)
   let inv : FX ⟶ LF :=
@@ -192,14 +195,16 @@ theorem constantRealizationToProduct_weakEquivalence {X : TopCat.{u}}
   let φ : Fpt ⟶ L ⋙ FX :=
     { app := fun _ ↦ 𝟙 K
       naturality := fun _ _ _ ↦ rfl }
-  let hom : LF ⟶ FX := ((BaseChangeRealization.pullbackPresheafAdjunction p).homEquiv Fpt FX).symm φ
+  let lanAdj := L.lanAdjunction SSet.{u}
+  let hom : LF ⟶ FX := (lanAdj.homEquiv Fpt FX).symm φ
   have hhom : L.lanUnit.app Fpt ≫ Functor.whiskerLeft L hom = φ := by
-    have hh := ((BaseChangeRealization.pullbackPresheafAdjunction p).homEquiv Fpt FX).apply_symm_apply φ
-    rw [Adjunction.homEquiv_unit] at hh
-    simp only [BaseChangeRealization.pullbackPresheafAdjunction, Functor.lanAdjunction_unit] at hh
+    have hh := (lanAdj.homEquiv Fpt FX).apply_symm_apply φ
+    rw [Adjunction.homEquiv_unit,
+      show lanAdj.unit = L.lanUnit from L.lanAdjunction_unit SSet.{u}] at hh
     exact hh
   have hunitTop : ∀ U : paracompactOpens pt,
-      (L.lanUnit.app Fpt).app (op U) = ι0 ≫ LF.map (homOfLE (hle (BaseChangeRealization.openFσPreimage p U))).op := by
+      (L.lanUnit.app Fpt).app (op U) =
+        ι0 ≫ LF.map (homOfLE (hle (BaseChangeRealization.openFσPreimage p U))).op := by
     intro U
     have hnat := (L.lanUnit.app Fpt).naturality (homOfLE (show U ≤ top from le_top)).op
     refine (Category.id_comp _).symm.trans (hnat.trans ?_)
@@ -224,26 +229,37 @@ theorem constantRealizationToProduct_weakEquivalence {X : TopCat.{u}}
         have hTop : ι0 ≫ hom.app (op P) = 𝟙 K := congr_app hhom (op top)
         change (ι0 ≫ hom.app (op P)) ≫ 𝟙 K = 𝟙 K
         rw [hTop, Category.id_comp] }
+  -- `|Fpt|_* ≅ |K|` over `*`.
   let ptOverK : Over pt :=
     Over.mk (TopCat.ofHom (X := toTop.obj K) (Y := pt) (ContinuousMap.const _ (PUnit.unit : pt)))
-  let ePt : RelativeRealization.obj (constantBasisPresheaf pt K) ≅ ptOverK := by
-    let hom : RelativeRealization.obj (constantBasisPresheaf pt K) ⟶ ptOverK :=
-      (RelativeRealization.homEquiv _ _).symm
-        { app := fun _ ↦
-            { app := fun n ↦ TypeCat.ofHom fun a ↦
-                ⟨⟨fun q ↦ realizationPoint a q.2, (continuous_realizationPoint a).comp continuous_snd⟩,
-                 fun _ ↦ rfl⟩
-              naturality := fun {m₁ m₂} θ ↦ by
-                rcases m₁ with ⟨d₁⟩; rcases m₂ with ⟨d₂⟩
-                apply ConcreteCategory.hom_ext; intro a; apply Subtype.ext; ext ⟨u, lam⟩
-                change realizationPoint (K.map θ a) lam = realizationPoint a (lam.map θ.unop.toOrderHom)
-                rw [← Quiver.Hom.op_unop θ, realizationPoint_map]; rfl }
-          naturality := fun _ _ _ ↦ rfl }
-    let invTop : toTop.obj K ⟶ (RelativeRealization.obj (constantBasisPresheaf pt K)).left :=
+  let τPt : Fpt ⟶ relativeSingularBasisPresheaf (paracompactOpens pt) ptOverK :=
+    { app := fun _ ↦
+        { app := fun n ↦ TypeCat.ofHom fun a ↦
+            ⟨⟨fun q ↦ realizationPoint a q.2, (continuous_realizationPoint a).comp continuous_snd⟩,
+             fun _ ↦ rfl⟩
+          naturality := fun {m₁ m₂} θ ↦ by
+            rcases m₁ with ⟨d₁⟩; rcases m₂ with ⟨d₂⟩
+            apply ConcreteCategory.hom_ext; intro a; apply Subtype.ext; ext ⟨u, lam⟩
+            change realizationPoint (K.map θ a) lam = realizationPoint a (lam.map θ.unop.toOrderHom)
+            rw [← Quiver.Hom.op_unop θ, realizationPoint_map]; rfl }
+      naturality := fun _ _ _ ↦ rfl }
+  let homPt : RelativeRealization.obj Fpt ⟶ ptOverK :=
+    (RelativeRealization.homEquiv Fpt ptOverK).symm τPt
+  have hhomPt : ∀ (V : paracompactOpens pt) (n : SimplexCategory) (a : K.obj (op n))
+      (u : V.1) (t : Convexity.StdSimplex ℝ (Fin (n.len + 1))),
+      homPt.left (RelativeRealization.ι Fpt V n a (u, t)) = realizationPoint a t := by
+    intro V n a u t
+    have h1 := (RelativeRealization.homEquiv_apply Fpt ptOverK homPt V n a (u, t)).symm
+    have h2 := congrArg (fun ξ : Fpt ⟶ relativeSingularBasisPresheaf (paracompactOpens pt) ptOverK ↦
+        ((ξ.app (op V)).app (op n) a).val (u, t))
+      ((RelativeRealization.homEquiv Fpt ptOverK).apply_symm_apply τPt)
+    exact h1.trans h2
+  let ePt : RelativeRealization.obj Fpt ≅ ptOverK := by
+    let invTop : toTop.obj K ⟶ (RelativeRealization.obj Fpt).left :=
       (sSetTopAdj.homEquiv K _).symm
         { app := fun n ↦ TypeCat.ofHom fun a ↦
             (TopCat.toSSetObjEquiv _ n).symm
-              ((RelativeRealization.ι (constantBasisPresheaf pt K) (⊤ : paracompactOpens pt) n.unop a).comp
+              ((RelativeRealization.ι Fpt (⊤ : paracompactOpens pt) n.unop a).comp
                 ((ContinuousMap.const _ (⟨PUnit.unit, trivial⟩ : (⊤ : paracompactOpens pt).1)).prodMk
                   (ContinuousMap.id _)))
           naturality := fun {m₁ m₂} θ ↦ by
@@ -254,37 +270,44 @@ theorem constantRealizationToProduct_weakEquivalence {X : TopCat.{u}}
                 ((TopCat.toSSetObjEquiv _ m₁).symm _)) lam
             rw [Equiv.apply_symm_apply, ← Quiver.Hom.op_unop θ, TopCat.toSSetObjEquiv_naturality_apply,
               Equiv.apply_symm_apply]
-            exact RelativeRealization.ι_simplex (constantBasisPresheaf pt K) ⊤ θ.unop a
-              ⟨PUnit.unit, trivial⟩ lam }
-    let inv : ptOverK ⟶ RelativeRealization.obj (constantBasisPresheaf pt K) :=
+            exact RelativeRealization.ι_simplex Fpt ⊤ θ.unop a ⟨PUnit.unit, trivial⟩ lam }
+    let invPt : ptOverK ⟶ RelativeRealization.obj Fpt :=
       Over.homMk invTop (by apply ConcreteCategory.hom_ext; intro _; rfl)
-    refine ⟨hom, inv, ?_, ?_⟩
-    · apply Over.OverMorphism.ext; ext z
-      induction z using Quot.ind with
-      | _ c =>
-        obtain ⟨⟨V, n, a⟩, u, t⟩ := c
-        have hhom_pt : hom.left (RelativeRealization.ι (constantBasisPresheaf pt K) V n a (u, t)) =
-            realizationPoint a t :=
-          RelativeRealization.homEquiv_apply _ _ hom V n a (u, t)
-        change invTop (hom.left (RelativeRealization.ι _ V n a (u, t))) = _
-        rw [hhom_pt]
-        rcases n with ⟨d⟩
-        have hr := realizationPoint_homEquiv_apply invTop a t
-        rw [Equiv.apply_symm_apply] at hr
-        refine hr.trans ?_
-        change RelativeRealization.ι (constantBasisPresheaf pt K) ⊤ ⦋d⦌ a (⟨PUnit.unit, trivial⟩, t) =
-          RelativeRealization.ι (constantBasisPresheaf pt K) V ⦋d⦌ a (u, t)
-        have hle : V ≤ (⊤ : paracompactOpens pt) := le_top
-        have hu : (⟨u.1, hle u.2⟩ : (⊤ : paracompactOpens pt).1) = ⟨PUnit.unit, trivial⟩ := rfl
-        rw [← hu]
-        exact (RelativeRealization.ι_restrict (constantBasisPresheaf pt K) (homOfLE hle) ⦋d⦌ a u t).symm
+    refine ⟨homPt, invPt, ?_, ?_⟩
+    · apply (RelativeRealization.homEquiv Fpt (RelativeRealization.obj Fpt)).injective
+      apply NatTrans.ext; funext V; rcases V with ⟨V⟩
+      apply NatTrans.ext; funext n; rcases n with ⟨n⟩
+      apply ConcreteCategory.hom_ext; intro a
+      apply Subtype.ext; ext ⟨u, t⟩
+      rw [RelativeRealization.homEquiv_apply, RelativeRealization.homEquiv_apply]
+      change invTop (homPt.left (RelativeRealization.ι Fpt V n a (u, t))) =
+        RelativeRealization.ι Fpt V n a (u, t)
+      rw [hhomPt V n a u t]
+      rcases n with ⟨d⟩
+      have hr := realizationPoint_homEquiv_apply invTop a t
+      rw [Equiv.apply_symm_apply] at hr
+      refine hr.trans ?_
+      change (TopCat.toSSetObjEquiv (RelativeRealization.obj Fpt).left (op ⦋d⦌)
+        ((TopCat.toSSetObjEquiv (RelativeRealization.obj Fpt).left (op ⦋d⦌)).symm _)) t =
+        RelativeRealization.ι Fpt V ⦋d⦌ a (u, t)
+      rw [Equiv.apply_symm_apply]
+      change RelativeRealization.ι Fpt ⊤ ⦋d⦌ a (⟨PUnit.unit, trivial⟩, t) =
+        RelativeRealization.ι Fpt V ⦋d⦌ a (u, t)
+      have hleV : V ≤ (⊤ : paracompactOpens pt) := le_top
+      have hu : (⟨u.1, hleV u.2⟩ : (⊤ : paracompactOpens pt).1) = ⟨PUnit.unit, trivial⟩ := rfl
+      rw [← hu]
+      exact (RelativeRealization.ι_restrict Fpt (homOfLE hleV) ⦋d⦌ a u t).symm
     · apply Over.OverMorphism.ext; ext y
       obtain ⟨d, a, t, rfl⟩ := exists_realizationPoint y
-      change hom.left (invTop (realizationPoint a t)) = realizationPoint a t
+      change homPt.left (invTop (realizationPoint a t)) = realizationPoint a t
       have hr := realizationPoint_homEquiv_apply invTop a t
       rw [Equiv.apply_symm_apply] at hr
       rw [hr]
-      exact RelativeRealization.homEquiv_apply _ _ hom ⊤ ⦋d⦌ a (⟨PUnit.unit, trivial⟩, t)
+      change homPt.left ((TopCat.toSSetObjEquiv (RelativeRealization.obj Fpt).left (op ⦋d⦌)
+        ((TopCat.toSSetObjEquiv (RelativeRealization.obj Fpt).left (op ⦋d⦌)).symm _)) t) =
+        realizationPoint a t
+      rw [Equiv.apply_symm_apply]
+      exact hhomPt ⊤ ⦋d⦌ a ⟨PUnit.unit, trivial⟩ t
   let eR : (BaseChangeRealization.pullbackOver p).obj (RelativeRealization.obj Fpt) ≅
       trivialRealizationOver X K :=
     (BaseChangeRealization.pullbackOver p).mapIso ePt ≪≫
@@ -296,49 +319,79 @@ theorem constantRealizationToProduct_weakEquivalence {X : TopCat.{u}}
         hom_inv_id := by
           apply Over.OverMorphism.ext; ext q; apply Subtype.ext; exact Prod.ext rfl rfl
         inv_hom_id := rfl }
-  have hcomm : (relativeRealizationFunctor X (paracompactOpens X)).map eL.inv ≫
-      BaseChangeRealization.baseChangeComparison p Fpt ≫ eR.hom =
-      constantRealizationToProduct X K := by
-    apply (RelativeRealization.homEquiv FX (trivialRealizationOver X K)).injective
-    apply NatTrans.ext; funext W; rcases W with ⟨W⟩
-    apply NatTrans.ext; funext n; rcases n with ⟨n⟩
-    apply ConcreteCategory.hom_ext; intro a
-    apply Subtype.ext; ext ⟨u, t⟩
+  refine ⟨eL, eR, ?_⟩
+  apply (RelativeRealization.homEquiv FX (trivialRealizationOver X K)).injective
+  apply NatTrans.ext; funext W; rcases W with ⟨W⟩
+  apply NatTrans.ext; funext n; rcases n with ⟨n⟩
+  apply ConcreteCategory.hom_ext; intro a
+  apply Subtype.ext; ext ⟨u, t⟩
+  rw [RelativeRealization.homEquiv_apply]
+  have hR_val : ((((RelativeRealization.homEquiv FX
+      (trivialRealizationOver X K)) (constantRealizationToProduct X K)).app (op W)).app (op n) a).val
+        (u, t) = (u.1, realizationPoint a t) := by
+    have hunit := congrArg (fun τ : FX ⟶ relativeSingularBasisPresheaf (paracompactOpens X)
+        (trivialRealizationOver X K) ↦ ((τ.app (op W)).app (op n) a).val (u, t))
+      (unit_comp_constantRealizationToProduct X K)
     rw [RelativeRealization.homEquiv_apply]
-    have hR_val : ((((RelativeRealization.homEquiv FX
-        (trivialRealizationOver X K)) (constantRealizationToProduct X K)).app (op W)).app (op n) a).val
-          (u, t) = (u.1, realizationPoint a t) := by
-      dsimp only [constantRealizationToProduct]
-      rw [Equiv.apply_symm_apply]
-      rfl
-    rw [hR_val]
-    refine Prod.ext ?_ ?_
-    · exact ConcreteCategory.congr_hom (Over.w
+    have h1 : (constantRealizationToProduct X K).left (RelativeRealization.ι FX W n a (u, t)) =
+        (constantRealizationToProduct X K).left
+          ((((RelativeRealization.homEquiv FX (RelativeRealization.obj FX) (𝟙 _)).app
+            (op W)).app (op n) a).val (u, t)) :=
+      congrArg (constantRealizationToProduct X K).left
+        (RelativeRealization.homEquiv_apply FX (RelativeRealization.obj FX) (𝟙 _) W n a (u, t)).symm
+    exact h1.trans hunit
+  rw [hR_val]
+  refine Prod.ext ?_ ?_
+  · have hw := ConcreteCategory.congr_hom (Over.w
         ((relativeRealizationFunctor X (paracompactOpens X)).map eL.inv ≫
           BaseChangeRealization.baseChangeComparison p Fpt ≫ eR.hom))
         (RelativeRealization.ι FX W n a (u, t))
-    -- The `|K|` coordinate.
-    have heL_ι : ((relativeRealizationFunctor X (paracompactOpens X)).map eL.inv).left
-        (RelativeRealization.ι FX W n a (u, t)) =
-        RelativeRealization.ι LF W n ((inv.app (op W)).app (op n) a) (u, t) := by
-      have h := congrArg (fun τ : FX ⟶ relativeSingularBasisPresheaf (paracompactOpens X) _ ↦
-          ((τ.app (op W)).app (op n) a).val (u, t))
-        ((RelativeRealization.homEquiv _ _).apply_symm_apply
-          (inv ≫ RelativeRealization.homEquiv _ _ (𝟙 _)))
-      exact (RelativeRealization.homEquiv_apply _ _ _ W n a (u, t)).symm.trans
-        (h.trans (RelativeRealization.homEquiv_apply _ _ (𝟙 _) W n _ (u, t)))
-    have hι_top : RelativeRealization.ι LF W n ((inv.app (op W)).app (op n) a) (u, t) =
-        RelativeRealization.ι LF P n (ι0.app (op n) a) (⟨u.1, hle W u.2⟩, t) :=
-      RelativeRealization.ι_restrict LF (homOfLE (hle W)) n (ι0.app (op n) a) u t
-    have hη := BaseChangeRealization.baseChangeComparison_ι_lanUnit p Fpt top n a
-      ⟨u.1, hle W u.2⟩ t
-    change ePt.hom.left (BaseChangeRealization.pullbackOverFst p (RelativeRealization.obj Fpt)
-        ((BaseChangeRealization.baseChangeComparison p Fpt).left
-          (((relativeRealizationFunctor X (paracompactOpens X)).map eL.inv).left
-            (RelativeRealization.ι FX W n a (u, t))))) = realizationPoint a t
-    rw [heL_ι, hι_top]
-    erw [hη]
-    exact RelativeRealization.homEquiv_apply Fpt _ ePt.hom ⊤ n a (⟨PUnit.unit, trivial⟩, t)
+    let sFX := (((RelativeRealization.homEquiv FX (RelativeRealization.obj FX) (𝟙 _)).app
+        (op W)).app (op n)) a
+    have hbase : (RelativeRealization.obj FX).hom (RelativeRealization.ι FX W n a (u, t)) = u.1 :=
+      (congrArg (RelativeRealization.obj FX).hom
+        (RelativeRealization.homEquiv_apply FX (RelativeRealization.obj FX) (𝟙 _) W n a (u, t)).symm).trans
+        (sFX.property (u, t))
+    exact hw.trans hbase
+  have heL_ι : ((relativeRealizationFunctor X (paracompactOpens X)).map eL.inv).left
+      (RelativeRealization.ι FX W n a (u, t)) =
+      RelativeRealization.ι LF W n ((inv.app (op W)).app (op n) a) (u, t) := by
+    have h := congrArg (fun τ : FX ⟶ relativeSingularBasisPresheaf (paracompactOpens X) _ ↦
+        ((τ.app (op W)).app (op n) a).val (u, t))
+      ((RelativeRealization.homEquiv _ _).apply_symm_apply
+        (inv ≫ RelativeRealization.homEquiv _ _ (𝟙 _)))
+    exact (RelativeRealization.homEquiv_apply _ _ _ W n a (u, t)).symm.trans
+      (h.trans (RelativeRealization.homEquiv_apply _ _ (𝟙 _) W n _ (u, t)))
+  have hι_top : RelativeRealization.ι LF W n ((inv.app (op W)).app (op n) a) (u, t) =
+      RelativeRealization.ι LF P n (ι0.app (op n) a) (⟨u.1, hle W u.2⟩, t) :=
+    RelativeRealization.ι_restrict LF (homOfLE (hle W)) n (ι0.app (op n) a) u t
+  have hη := BaseChangeRealization.baseChangeComparison_ι_lanUnit p Fpt top n a
+    ⟨u.1, hle W u.2⟩ t
+  change homPt.left (BaseChangeRealization.pullbackOverFst p (RelativeRealization.obj Fpt)
+      ((BaseChangeRealization.baseChangeComparison p Fpt).left
+        (((relativeRealizationFunctor X (paracompactOpens X)).map eL.inv).left
+          (RelativeRealization.ι FX W n a (u, t))))) = realizationPoint a t
+  rw [heL_ι, hι_top]
+  erw [hη]
+  exact hhomPt ⊤ n a ⟨PUnit.unit, trivial⟩ t
+
+/-- **Base change for constant presheaves (HTT §7.1.5, printed pp. 703 & 707)**:
+For any paracompact Hausdorff space `X` and any simplicial set `K`, the comparison map
+`constantRealizationToProduct X K : |constantBasisPresheaf X K|_X ⟶ X × |K|` is a weak equivalence
+in `spacesOverBaseModelCategory X (paracompactOpens X)`. -/
+theorem constantRealizationToProduct_weakEquivalence {X : TopCat.{u}}
+    [T2Space X] [ParacompactSpace X] (K : SSet.{u}) :
+    letI := spacesOverBaseModelCategory X (paracompactOpens X)
+    WeakEquivalence (constantRealizationToProduct X K) := by
+  let _ := spacesOverBaseModelCategory X (paracompactOpens X)
+  let pt : TopCat.{u} := TopCat.of PUnit.{u + 1}
+  let p : X ⟶ pt := TopCat.ofHom (ContinuousMap.const X PUnit.unit)
+  let Fpt : (paracompactOpens pt)ᵒᵖ ⥤ SSet.{u} := constantBasisPresheaf pt K
+  have hcof : letI := projectiveKanQuillenModelCategory (paracompactOpens pt)ᵒᵖ
+      IsCofibrant Fpt := isCofibrant_constantBasisPresheaf pt K
+  -- HTT Proposition 7.1.5.1 along `p : X ⟶ *`.
+  have h1 := @BaseChangeRealization.isWeakEquivalence_baseChangeComparison X pt _ _ _ _ p Fpt hcof
+  obtain ⟨eL, eR, hcomm⟩ := exists_constantRealizationToProduct_factorization X K
   rw [← hcomm]
   have : IsIso ((relativeRealizationFunctor X (paracompactOpens X)).map eL.inv) :=
     ((relativeRealizationFunctor X (paracompactOpens X)).mapIso eL.symm).isIso_hom

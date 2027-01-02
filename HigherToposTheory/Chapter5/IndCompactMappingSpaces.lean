@@ -232,11 +232,11 @@ private theorem isEssentiallyCardinalSmallSpace_colimit
     asIso (H.map i) ≪≫ (pointedColimitApexTotalIso c hc).symm⟩⟩
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem exists_smallKanModel_of_retract {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex]
-    {τ : Cardinal.{v}} (hY : IsKappaSmall Y τ)
+private theorem exists_smallKanSubcomplex_of_retract {X Y : SSet.{u}}
+    [X.KanComplex] [Y.KanComplex] {τ : Cardinal.{v}} (hY : IsKappaSmall Y τ)
     (r : Retract (toKanHomotopyCategory.obj X) (toKanHomotopyCategory.obj Y)) :
-    ∃ (M : SSet.{u}) (f : M ⟶ X),
-      M.KanComplex ∧ IsKappaSmall M τ ∧ SimplicialMap.IsCategoricalEquivalence f := by
+    ∃ (M : X.Subcomplex), M.toSSet.KanComplex ∧ IsKappaSmall M.toSSet τ ∧
+      SSet.categoricalEquivalences M.ι := by
   let p := terminal.from X
   let : InnerFibration p := (SSet.quasicategory_iff_innerFibration X).1 inferInstance
   let M := minimalModel p
@@ -260,7 +260,16 @@ private theorem exists_smallKanModel_of_retract {X Y : SSet.{u}} [X.KanComplex] 
     (categoricalEquivalences_iff_kanComplex_and_isIso _).2 ⟨inferInstance, inferInstance⟩
   let : IsIso (a ≫ b) := hMin.isIso_of_categoricalEquivalences hMin hCat
   let : Mono a := mono_of_mono_fac (rfl : a ≫ b = a ≫ b)
-  exact ⟨M.toSSet, M.ι, inferInstance, hY.of_mono a,
+  exact ⟨M, inferInstance, hY.of_mono a, hInc⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_smallKanModel_of_retract {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex]
+    {τ : Cardinal.{v}} (hY : IsKappaSmall Y τ)
+    (r : Retract (toKanHomotopyCategory.obj X) (toKanHomotopyCategory.obj Y)) :
+    ∃ (M : SSet.{u}) (f : M ⟶ X),
+      M.KanComplex ∧ IsKappaSmall M τ ∧ SimplicialMap.IsCategoricalEquivalence f := by
+  obtain ⟨M, hKan, hSmall, hInc⟩ := exists_smallKanSubcomplex_of_retract hY r
+  exact ⟨M.toSSet, M.ι, hKan, hSmall,
     SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hInc⟩
 
 /-! Sharp cardinal stages of the density poset. -/

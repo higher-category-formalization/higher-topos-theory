@@ -111,13 +111,9 @@ private theorem factorsThrough_prLAt_iff_edge' {T : SSet.{max u v + 1}}
       SSet.yonedaEquiv (e ≫ χ) ∈ prLAt.{u, v}.obj (op ⦋1⦌) := by
   refine ⟨fun h e ↦ mem_edge_of_factorsThrough' h _, fun h ↦ ?_⟩
   refine ⟨SSet.Subcomplex.lift χ ?_, SSet.Subcomplex.lift_ι _ _⟩
-  rintro n _ ⟨t, rfl⟩
-  have key (θ : ⦋1⦌ ⟶ n.unop) := (mem_prLAt_obj_one_iff.{u, v}
-    (stdSimplex.map θ ≫ SSet.yonedaEquiv.symm (χ.app n t))).1 (by
-      rw [simplex_edge']
-      exact h _)
-  exact ⟨fun i ↦ edgeSource_degenerate' i _ ▸ (key (SimplexCategory.σ 0 ≫ i)).1,
-    fun θ ↦ (key θ).2.2⟩
+  refine isEdgeDeterminedSubcomplex_prLAt.{u, v} χ (fun e ↦ ?_)
+  rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff]
+  exact h e
 
 private theorem factorsThrough_prRAt_iff_edge' {T : SSet.{max u v + 1}}
     (χ : T ⟶ catInfinity.{max u v}) :
@@ -125,13 +121,9 @@ private theorem factorsThrough_prRAt_iff_edge' {T : SSet.{max u v + 1}}
       SSet.yonedaEquiv (e ≫ χ) ∈ prRAt.{u, v}.obj (op ⦋1⦌) := by
   refine ⟨fun h e ↦ mem_edge_of_factorsThrough' h _, fun h ↦ ?_⟩
   refine ⟨SSet.Subcomplex.lift χ ?_, SSet.Subcomplex.lift_ι _ _⟩
-  rintro n _ ⟨t, rfl⟩
-  have key (θ : ⦋1⦌ ⟶ n.unop) := (mem_prRAt_obj_one_iff.{u, v}
-    (stdSimplex.map θ ≫ SSet.yonedaEquiv.symm (χ.app n t))).1 (by
-      rw [simplex_edge']
-      exact h _)
-  exact ⟨fun i ↦ edgeSource_degenerate' i _ ▸ (key (SimplexCategory.σ 0 ≫ i)).1,
-    fun θ ↦ (key θ).2.2⟩
+  refine isEdgeDeterminedSubcomplex_prRAt.{u, v} χ (fun e ↦ ?_)
+  rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff]
+  exact h e
 
 private theorem areHomotopic_coherentIso' {K : SSet.{u}} (f g : K ⟶ coherentIso.{u}) :
     AreHomotopic f g := by
@@ -269,15 +261,7 @@ private theorem exists_leftAdjoint_ulift_iff {C D : SSet.{v}} [C.Quasicategory] 
 private theorem oppositeEdge_oppositeEdge' {T : SSet.{v}} (e : (Δ[1] : SSet.{v}) ⟶ T) :
     (stdSimplex.opIso ⦋1⦌).inv ≫ opFunctor.map ((stdSimplex.opIso ⦋1⦌).inv ≫ opFunctor.map e) =
       e ≫ opFunctorCompOpFunctorIso.inv.app T := by
-  have h : (stdSimplex.opIso.{v} ⦋1⦌).inv ≫ opFunctor.map (stdSimplex.opIso ⦋1⦌).inv =
-      opFunctorCompOpFunctorIso.inv.app Δ[1] := by
-    ext ⟨⟨n⟩⟩ x
-    apply stdSimplex.ext
-    intro i
-    change ((x : Δ[1] _⦋n⦌) i.rev.rev).rev.rev = (x : Δ[1] _⦋n⦌) i
-    rw [Fin.rev_rev, Fin.rev_rev]
-  rw [opFunctor.map_comp, ← Category.assoc, h]
-  exact (opFunctorCompOpFunctorIso.inv.naturality e).symm
+  exact PrRClassification.opEdge_opEdge e
 
 private theorem oppositeOfClassifier_edge' {T : SSet.{v + 1}} (χ : T.op ⟶ catInfinity.{v})
     (e : (Δ[1] : SSet.{v + 1}) ⟶ T) :

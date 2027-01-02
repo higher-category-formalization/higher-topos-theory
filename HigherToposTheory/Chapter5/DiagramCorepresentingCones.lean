@@ -803,37 +803,18 @@ private theorem fiberToStage_weak [C.Quasicategory]
     (hv₀ : IsCofinal v₀) (x : (Δ[0] : SSet.{u}) ⟶ C) (c : T ⟶ C) :
     simplicialGeometricWeakEquivalences (fiberToStage U v₀ x c) := by
   let E := corepresentingLeftFibration x c
-  let i : Over.mk (v₀ ≫ U.hom) ⟶ U := Over.homMk v₀ rfl
+  have hs : IsPullback (corepresentingLeftFibration x ((v₀ ≫ U.hom) ≫ c)).hom
+      (fiberToStage U v₀ x c) v₀ (pullback.fst U.hom E.hom) := by
+    apply IsPullback.of_bot _ (pullback.lift_fst _ _ _).symm
+      (IsPullback.of_hasPullback U.hom E.hom)
+    rw [pullback.lift_snd]
+    exact fiberIsPullback x c (v₀ ≫ U.hom)
   have hE := (isLeftFibration_iff_leftFibrations E.hom).1
     (isLeftFibration_corepresentingLeftFibration x c)
   have hproj := LeanFormalizations.Quasicategories.leftFibrations.pullback_fst U.hom E.hom hE
-  have h := hv₀.of_isPullback_isSmooth (isPullback_overPullbackMap E.hom i).flip
-    (isSmooth_of_isLeftFibration ((isLeftFibration_iff_leftFibrations _).2 hproj))
-  have heq : fiberToStage U v₀ x c =
-      (fiberIsPullback x c (v₀ ≫ U.hom)).isoPullback.hom ≫
-        ((Over.pullback E.hom).map i).left := by
-    let e := (fiberIsPullback x c (v₀ ≫ U.hom)).isoPullback
-    apply pullback.hom_ext
-    · calc
-        _ = (corepresentingLeftFibration x ((v₀ ≫ U.hom) ≫ c)).hom ≫ v₀ :=
-          pullback.lift_fst _ _ _
-        _ = (e.hom ≫ pullback.fst _ _) ≫ i.left :=
-          congrArg (· ≫ v₀) (fiberIsPullback x c (v₀ ≫ U.hom)).isoPullback_hom_fst.symm
-        _ = _ := by
-          simp only [Category.assoc]
-          congr 1
-          exact (pullback.lift_fst _ _ _).symm
-    · calc
-        _ = restrictFiber x c (v₀ ≫ U.hom) := pullback.lift_snd _ _ _
-        _ = e.hom ≫ pullback.snd _ _ :=
-          (fiberIsPullback x c (v₀ ≫ U.hom)).isoPullback_hom_snd.symm
-        _ = _ := by
-          simp only [Category.assoc]
-          congr 1
-          exact (pullback.lift_snd _ _ _).symm
-  rw [heq]
-  apply simplicialGeometricWeakEquivalences_of_isCofinal
-  exact (isCofinal_of_isIso _).comp h
+  exact simplicialGeometricWeakEquivalences_of_isCofinal
+    (hv₀.of_isPullback_isSmooth hs
+      (isSmooth_of_isLeftFibration ((isLeftFibration_iff_leftFibrations _).2 hproj)))
 
 private theorem restrictFiber_naturality
     (t : (Δ[0] : SSet.{u}) ⟶ T) (f : C ⟶ D)

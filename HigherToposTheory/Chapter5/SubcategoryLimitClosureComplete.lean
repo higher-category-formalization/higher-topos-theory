@@ -11,6 +11,7 @@ public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.LTopSubcategory
 public import HigherToposTheory.Chapter6.SmallLimitReduction
 
+import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import HigherToposTheory.Chapter6.AccessibleDiagramCategories
 import HigherToposTheory.Chapter6.LTopLimits
 import HigherToposTheory.Chapter6.LTopProducts
@@ -1200,43 +1201,8 @@ private theorem isFinal_of_invStruct {X : SSet.{v}} [X.Quasicategory] {x y : X _
 private theorem homMk_eq_of_isFinal {X : SSet.{v}} {x y : X _⦋0⦌}
     (hy : IsFinal X y) (e₁ e₂ : X.Edge x y) :
     HomotopyCategory.homMk e₁ = HomotopyCategory.homMk e₂ := by
-  obtain ⟨b, h2, h0, h1⟩ := exists_boundaryTwoDesc
-    (SSet.yonedaEquiv.symm (Edge.id y).edge)
-    (SSet.yonedaEquiv.symm e₂.edge)
-    (SSet.yonedaEquiv.symm e₁.edge)
-    (by
-      apply SSet.yonedaEquiv.injective
-      rw [← delta_yonedaEquiv, ← delta_yonedaEquiv, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-      exact e₁.src_eq.trans e₂.src_eq.symm)
-    (by
-      apply SSet.yonedaEquiv.injective
-      rw [← delta_yonedaEquiv, ← delta_yonedaEquiv, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-      exact e₁.tgt_eq.trans (Edge.id y).src_eq.symm)
-    (by
-      apply SSet.yonedaEquiv.injective
-      rw [← delta_yonedaEquiv, ← delta_yonedaEquiv, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-      exact (Edge.id y).tgt_eq.trans e₂.tgt_eq.symm)
-  have hLast : b.app (op ⦋0⦌) (boundaryLastVertex 1) = y := by
-    have hV : SSet.yonedaEquiv.symm (boundaryLastVertex 1) =
-        stdSimplex.δ (0 : Fin 2) ≫ boundary.ι (0 : Fin 3) := by
-      apply SSet.yonedaEquiv.injective; apply Subtype.ext; apply stdSimplex.ext
-      intro i; fin_cases i; rfl
-    have hEval : b.app (op ⦋0⦌) (boundaryLastVertex 1) =
-        SSet.yonedaEquiv (SSet.yonedaEquiv.symm (boundaryLastVertex 1) ≫ b) := by
-      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-    rw [hEval, hV, Category.assoc, h0, ← delta_yonedaEquiv, Equiv.apply_symm_apply]
-    exact (Edge.id y).tgt_eq
-  obtain ⟨σ, hσ⟩ := hy 1 b hLast
-  have hFace (i : Fin 3) : X.δ i (SSet.yonedaEquiv σ) = SSet.yonedaEquiv (boundary.ι i ≫ b) := by
-    rw [delta_yonedaEquiv, ← hσ]
-    rfl
-  let cs : Edge.CompStruct e₁ (Edge.id y) e₂ :=
-    Edge.CompStruct.mk (SSet.yonedaEquiv σ)
-      (by rw [hFace 2, h2, Equiv.apply_symm_apply])
-      (by rw [hFace 0, h0, Equiv.apply_symm_apply])
-      (by rw [hFace 1, h1, Equiv.apply_symm_apply])
-  have hcomp := HomotopyCategory.homMk_comp_homMk cs
-  rwa [HomotopyCategory.homMk_id, Category.comp_id] at hcomp
+  obtain ⟨hTerm⟩ := (SimplicialMap.isHFinal_of_isFinal hy).isTerminal_homotopyCategory
+  exact hTerm.hom_ext _ _
 
 /-- The projection from `simplicialOvercategory p` to the ambient simplicial set sending a cone
 to its apex. -/

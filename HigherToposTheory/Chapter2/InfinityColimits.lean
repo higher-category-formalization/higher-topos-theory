@@ -554,6 +554,22 @@ theorem exists_isInfinityColimit_of_fullSubcategory
 
 end FullSubcategoryColimits
 
+/-- **HTT Remark 1.2.13.7**, for cocones: a full subcategory reflects colimit diagrams.
+This holds for every simplicial set `C`. -/
+theorem isColimitDiagram_of_fullSubcategory_inclusion {K C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory)
+    (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}))
+    (hq : IsColimitDiagram (q ≫ (fullSubcategory C P).ι)) : IsColimitDiagram q := by
+  let p := simplicialJoinInl K (Δ[0] : SSet.{u}) ≫ q
+  let c := (simplicialUndercategoryVertexEquiv p).symm ⟨q, rfl⟩
+  have hc : (simplicialUndercategoryVertexEquiv p c).val = q := by
+    rw [Equiv.apply_symm_apply]
+  rw [← hc]
+  apply (isInfinityColimit_iff_isColimitDiagram p c).1
+  apply isInfinityColimit_of_fullSubcategory P p c
+  rw [isInfinityColimit_iff_isColimitDiagram, simplicialUndercategoryVertexEquiv_postcomp, hc]
+  exact hq
+
 /-! ### Undercategories of overcategories -/
 
 section MixedSlices

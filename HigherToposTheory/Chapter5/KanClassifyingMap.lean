@@ -62,43 +62,19 @@ variable {X Y : SSet.{u}} {x₀ : X _⦋0⦌}
 def ptSimplexOneToEdge (p : X.PtSimplex 1 x₀) : X.Edge x₀ x₀ :=
   SSet.Edge.mk (SSet.yonedaEquiv p.map)
     (by
+      have h1 : (SSet.boundary.{u} 1).ι ≫ p.map = SSet.const x₀ := by
+        rw [p.comm, SSet.const_comp]; rfl
       have hδ := congrArg SSet.yonedaEquiv
         (show stdSimplex.δ (1 : Fin 2) ≫ p.map = SSet.const x₀ by
-          have h1 : (SSet.boundary.{u} 1).ι ≫ p.map = SSet.const x₀ := by
-            rw [p.comm, SSet.const_comp]; rfl
-          let f1 : (Δ[0] : SSet.{u}) ⟶ (∂Δ[1] : SSet.{u}) :=
-            Subcomplex.lift (stdSimplex.δ (1 : Fin 2)) (by
-              rw [stdSimplex.range_δ]
-              intro d x hx
-              rw [SSet.mem_boundary_iff_notMem_range]
-              refine ⟨1, fun ⟨k, hk⟩ ↦ ?_⟩
-              rw [stdSimplex.mem_face_iff] at hx
-              have hxk := hx k
-              simp only [Finset.mem_compl, Finset.mem_singleton] at hxk
-              exact hxk hk)
-          have hf1 : f1 ≫ (SSet.boundary.{u} 1).ι = stdSimplex.δ (1 : Fin 2) :=
-            Subcomplex.lift_ι _ _
-          rw [← hf1, Category.assoc, h1, SSet.comp_const])
+          rw [← SSet.boundary.ι_ι, Category.assoc, h1, SSet.comp_const])
       rw [SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.yonedaEquiv_const] at hδ
       exact hδ)
     (by
+      have h0 : (SSet.boundary.{u} 1).ι ≫ p.map = SSet.const x₀ := by
+        rw [p.comm, SSet.const_comp]; rfl
       have hδ := congrArg SSet.yonedaEquiv
         (show stdSimplex.δ (0 : Fin 2) ≫ p.map = SSet.const x₀ by
-          have h0 : (SSet.boundary.{u} 1).ι ≫ p.map = SSet.const x₀ := by
-            rw [p.comm, SSet.const_comp]; rfl
-          let f0 : (Δ[0] : SSet.{u}) ⟶ (∂Δ[1] : SSet.{u}) :=
-            Subcomplex.lift (stdSimplex.δ (0 : Fin 2)) (by
-              rw [stdSimplex.range_δ]
-              intro d x hx
-              rw [SSet.mem_boundary_iff_notMem_range]
-              refine ⟨0, fun ⟨k, hk⟩ ↦ ?_⟩
-              rw [stdSimplex.mem_face_iff] at hx
-              have hxk := hx k
-              simp only [Finset.mem_compl, Finset.mem_singleton] at hxk
-              exact hxk hk)
-          have hf0 : f0 ≫ (SSet.boundary.{u} 1).ι = stdSimplex.δ (0 : Fin 2) :=
-            Subcomplex.lift_ι _ _
-          rw [← hf0, Category.assoc, h0, SSet.comp_const])
+          rw [← SSet.boundary.ι_ι, Category.assoc, h0, SSet.comp_const])
       rw [SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.yonedaEquiv_const] at hδ
       exact hδ)
 
@@ -127,42 +103,17 @@ lemma ptSimplexOneToEdge_const :
 def edgeToPtSimplexOne (e : X.Edge x₀ x₀) : X.PtSimplex 1 x₀ where
   map := SSet.yonedaEquiv.symm e.edge
   comm := by
-    apply NatTrans.ext
-    funext d
-    apply ConcreteCategory.hom_ext
-    rintro ⟨s, hs⟩
-    have hs' : s ∈ (SSet.boundary.{u} 1).obj d := hs
-    rw [SSet.mem_boundary_iff_notMem_range] at hs'
-    obtain ⟨j, hj⟩ := hs'
-    change ((SSet.yonedaEquiv.symm e.edge).app d s) =
-      (SSet.const x₀ : (∂Δ[1] : SSet.{u}) ⟶ X).app d ⟨s, hs⟩
-    have hconst : ∀ a, stdSimplex.asOrderHom s a = if j = 0 then 1 else 0 := by
-      intro a
-      fin_cases j
-      · match ha : stdSimplex.asOrderHom s a with
-        | ⟨0, _⟩ => exact False.elim (hj ⟨a, ha⟩)
-        | ⟨1, _⟩ => rfl
-      · match ha : stdSimplex.asOrderHom s a with
-        | ⟨0, _⟩ => rfl
-        | ⟨1, _⟩ => exact False.elim (hj ⟨a, ha⟩)
-    have hfactor : stdSimplex.objEquiv s =
-        SimplexCategory.const d.unop ⦋0⦌ 0 ≫ SimplexCategory.δ j := by
-      ext a
-      have ha := hconst a
-      change ((stdSimplex.asOrderHom s) a).val = _
-      fin_cases j
-      · simpa [SimplexCategory.δ, Fin.succAbove] using congrArg Fin.val ha
-      · simpa [SimplexCategory.δ, Fin.succAbove] using congrArg Fin.val ha
-    have h1 : (SSet.yonedaEquiv.symm e.edge).app d s =
-        X.map (stdSimplex.objEquiv s).op e.edge := rfl
-    rw [h1, hfactor, op_comp, Functor.map_comp_apply]
-    fin_cases j
-    · change X.map (SimplexCategory.const d.unop ⦋0⦌ 0).op (X.δ 0 e.edge) = _
-      rw [e.tgt_eq]
-      rfl
-    · change X.map (SimplexCategory.const d.unop ⦋0⦌ 0).op (X.δ 1 e.edge) = _
-      rw [e.src_eq]
-      rfl
+    rw [SSet.const_comp]
+    change (SSet.boundary.{u} 1).ι ≫ SSet.yonedaEquiv.symm e.edge =
+      (SSet.const x₀ : (∂Δ[1] : SSet.{u}) ⟶ X)
+    apply SSet.boundary.hom_ext
+    intro i
+    rw [← Category.assoc, SSet.boundary.ι_ι, SSet.comp_const]
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_const]
+    fin_cases i
+    · exact e.tgt_eq
+    · exact e.src_eq
 
 @[simp]
 lemma edgeToPtSimplexOne_map (e : X.Edge x₀ x₀) :

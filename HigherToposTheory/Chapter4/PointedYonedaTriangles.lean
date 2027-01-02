@@ -6,6 +6,7 @@ public import LeanFormalizations.Quasicategories.MappingSpaceCylinderComparison
 import HigherToposTheory.Chapter1.LocalizedKanMaps
 import LeanFormalizations.Quasicategories.LeftFibrationSmooth
 import LeanFormalizations.Quasicategories.RightAnodyneCylinderEndpoint
+import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 
 /-!
 # Detecting transport by families of triangles
@@ -56,9 +57,7 @@ private theorem triangleSweepFamily_source (B : SSet.{u}) :
       lift (fst B (Δ[1] : SSet.{u})) (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0)) := by
   apply CartesianMonoidalCategory.hom_ext
   · rfl
-  · apply SSet.hom_ext
-    rintro ⟨⟨n⟩⟩
-    apply ConcreteCategory.hom_ext
+  · apply LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
     intro t
     apply SSet.stdSimplex.ext
     intro i
@@ -69,9 +68,7 @@ private theorem triangleSweepFamily_target (B : SSet.{u}) :
       B ◁ (SSet.stdSimplex.δ (0 : Fin 3)) := by
   apply CartesianMonoidalCategory.hom_ext
   · rfl
-  · apply SSet.hom_ext
-    rintro ⟨⟨n⟩⟩
-    apply ConcreteCategory.hom_ext
+  · apply LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
     intro t
     apply SSet.stdSimplex.ext
     intro i
@@ -82,9 +79,7 @@ private theorem triangleSweepFamily_start (B : SSet.{u}) :
       (β_ (Δ[1] : SSet.{u}) B).hom ≫ B ◁ (SSet.stdSimplex.δ (2 : Fin 3)) := by
   apply CartesianMonoidalCategory.hom_ext
   · rfl
-  · apply SSet.hom_ext
-    rintro ⟨⟨n⟩⟩
-    apply ConcreteCategory.hom_ext
+  · apply LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
     intro t
     apply SSet.stdSimplex.ext
     intro i
@@ -98,9 +93,7 @@ private theorem triangleSweepFamily_end (B : SSet.{u}) :
       (β_ (Δ[1] : SSet.{u}) B).hom ≫ B ◁ (SSet.stdSimplex.δ (1 : Fin 3)) := by
   apply CartesianMonoidalCategory.hom_ext
   · rfl
-  · apply SSet.hom_ext
-    rintro ⟨⟨n⟩⟩
-    apply ConcreteCategory.hom_ext
+  · apply LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
     intro t
     apply SSet.stdSimplex.ext
     intro i
@@ -180,16 +173,7 @@ theorem cylinderFamilyPrism_one {B S : SSet.{u}} {x y : S _⦋0⦌}
 
 private theorem standardSimplex_hom_ext_vertices {B : SSet.{u}} {m : ℕ}
     {f g : B ⟶ Δ[m]} (h : ∀ a : B _⦋0⦌, f.app (op ⦋0⦌) a = g.app (op ⦋0⦌) a) : f = g := by
-  apply SSet.hom_ext
-  rintro ⟨⟨n⟩⟩
-  apply ConcreteCategory.hom_ext
-  intro a
-  apply SSet.stdSimplex.ext
-  intro i
-  let v := (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op
-  have h' := (NatTrans.naturality_apply f v a).symm.trans
-    ((h (B.map v a)).trans (NatTrans.naturality_apply g v a))
-  exact congrArg (fun z : (Δ[m] : SSet.{u}) _⦋0⦌ ↦ z 0) h'
+  exact LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices h
 
 private theorem cylinderToSuffixPointJoin_blocks (n : ℕ) :
     cylinderToSuffixPointJoin.{u} n =

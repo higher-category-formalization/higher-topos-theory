@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.SpacesSliceHomotopyGroups
+import HigherToposTheory.Chapter6.LimitsInSlices
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import HigherToposTheory.Chapter5.SliceAdjunction
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
@@ -21,7 +22,6 @@ actual cones by reassociation, including the restriction to the last vertex.
 public section
 
 open CategoryTheory Opposite SSet
-open LeanFormalizations.Quasicategories (boundaryLastVertex)
 open scoped CategoryTheory.Prod Simplicial
 
 universe u
@@ -41,55 +41,6 @@ theorem IsEffectiveEpimorphism.map_of_leftExact_leftAdjoint {C D : SSet.{u}}
 
 namespace SliceLimit
 
-private abbrev change {T U : SSet.{u}} (i : T ⟶ U) (K : SSet.{u}) :=
-  simplicialJoinBifunctor.map (i ×ₘ 𝟙 K)
-
-private theorem inr_change {T U : SSet.{u}} (i : T ⟶ U) (K : SSet.{u}) :
-    simplicialJoinInr T K ≫ change i K = simplicialJoinInr U K :=
-  (simplicialJoinInr_naturality i (𝟙 K)).trans (Category.id_comp _)
-
-private abbrev last (n : ℕ) : (Δ[0] : SSet.{u}) ⟶ (∂Δ[n+1] : SSet.{u}) :=
-  SSet.const (boundaryLastVertex n)
-
-private theorem limit_iff_fill {C K : SSet.{u}} (q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C) :
-    IsLimitDiagram q ↔ ∀ n (f : simplicialJoin (∂Δ[n+1] : SSet.{u}) K ⟶ C),
-      change (last n) K ≫ f = q → ∃ g, change (boundary (n+1)).ι K ≫ g = f := by
-  let p := simplicialJoinInr Δ[0] K ≫ q
-  let v := (simplicialOvercategoryVertexEquiv p).symm ⟨q, rfl⟩
-  have hv : (simplicialOvercategoryHomEquiv p _ (SSet.yonedaEquiv.symm v)).val = q := by
-    rw [← simplicialOvercategoryVertexEquiv_apply_val]
-    exact congrArg Subtype.val ((simplicialOvercategoryVertexEquiv p).apply_symm_apply _)
-  have hlast (n : ℕ) (a : (∂Δ[n+1] : SSet.{u}) ⟶ simplicialOvercategory p) :
-      a.app (op ⦋0⦌) (boundaryLastVertex n) = v ↔
-        change (last n) K ≫ (simplicialOvercategoryHomEquiv p _ a).val = q := by
-    rw [← simplicialOvercategoryHomEquiv_naturality, ← hv]
-    unfold last
-    rw [← SSet.yonedaEquiv_symm_zero, SSet.yonedaEquiv_symm_comp]
-    exact ⟨fun h ↦ by rw [h], fun h ↦ SSet.yonedaEquiv.symm.injective
-      ((simplicialOvercategoryHomEquiv p _).injective (Subtype.ext h))⟩
-  change LeanFormalizations.Quasicategories.IsFinal _ v ↔ _
-  constructor
-  · intro h n f hf
-    have hp : simplicialJoinInr _ K ≫ f = p := by
-      unfold p
-      rw [← hf, ← Category.assoc, inr_change]
-    let a := (simplicialOvercategoryHomEquiv p _).symm ⟨f, hp⟩
-    have ha : (simplicialOvercategoryHomEquiv p _ a).val = f :=
-      congrArg Subtype.val ((simplicialOvercategoryHomEquiv p _).apply_symm_apply _)
-    obtain ⟨b, hb⟩ := h n a ((hlast n a).2 (by rw [ha, hf]))
-    exact ⟨(simplicialOvercategoryHomEquiv p _ b).val, by
-      rw [← simplicialOvercategoryHomEquiv_naturality, hb, ha]⟩
-  · intro h n a ha
-    obtain ⟨g, hg⟩ := h n _ ((hlast n a).1 ha)
-    have hp : simplicialJoinInr _ K ≫ g = p := by
-      rw [← inr_change (boundary (n+1)).ι K, Category.assoc, hg]
-      exact (simplicialOvercategoryHomEquiv p _ a).property
-    refine ⟨(simplicialOvercategoryHomEquiv p _).symm ⟨g, hp⟩, ?_⟩
-    apply (simplicialOvercategoryHomEquiv p _).injective
-    apply Subtype.ext
-    rw [simplicialOvercategoryHomEquiv_naturality, Equiv.apply_symm_apply]
-    exact hg
-
 variable {B C D K T U : SSet.{u}} (z : B ⟶ C)
 
 private def assocIso (A B K : SSet.{u}) :
@@ -101,68 +52,13 @@ def flatten (q : simplicialJoin T K ⟶ simplicialOvercategory z) :
     simplicialJoin T (simplicialJoin K B) ⟶ C :=
   (assocIso T K B).inv ≫ (simplicialOvercategoryHomEquiv z _ q).val
 
-private theorem flatten_injective :
-    Function.Injective (flatten (K := K) (T := T) z) := by
-  intro f g h
-  unfold flatten at h
-  exact (simplicialOvercategoryHomEquiv z _).injective
-    (Subtype.ext ((cancel_epi (assocIso T K B).inv).1 h))
-
-private theorem natural (i : T ⟶ U) (q : simplicialJoin U K ⟶ simplicialOvercategory z) :
-    flatten z (change i K ≫ q) = change i (simplicialJoin K B) ≫ flatten z q := by
-  have e : change (change i K) B ≫ (assocIso U K B).hom =
-      (assocIso T K B).hom ≫ change i (simplicialJoin K B) := by
-    have h := LeanFormalizations.Quasicategories.simplicialJoinAssociator_naturality i (𝟙 K) (𝟙 B)
-    rw [← prod_id, CategoryTheory.Functor.map_id] at h
-    exact h
-  apply (cancel_epi (assocIso T K B).hom).1
-  rw [flatten, Iso.hom_inv_id_assoc, simplicialOvercategoryHomEquiv_naturality,
-    ← Category.assoc, ← e, Category.assoc, flatten, Iso.hom_inv_id_assoc]
-
-private theorem right (T K B : SSet.{u}) :
-    simplicialJoinInr (simplicialJoin T K) B ≫ (assocIso T K B).hom =
-      simplicialJoinInr K B ≫ simplicialJoinInr T (simplicialJoin K B) := by
-  have e : change (simplicialJoinInr T K) B ≫ (assocIso T K B).hom =
-      simplicialJoinInr T (simplicialJoin K B) :=
-    LeanFormalizations.Quasicategories.simplicialJoinMapInr_comp_associator T K B
-  rw [← e, ← Category.assoc, inr_change]
-
-private theorem flatten_right (q : simplicialJoin T K ⟶ simplicialOvercategory z) :
-    simplicialJoinInr K B ≫ simplicialJoinInr T (simplicialJoin K B) ≫ flatten z q = z := by
-  rw [← Category.assoc, ← right, Category.assoc, flatten, Iso.hom_inv_id_assoc]
-  exact (simplicialOvercategoryHomEquiv z _ q).property
-
-private theorem unflatten (i : T ⟶ U) (q : simplicialJoin T K ⟶ simplicialOvercategory z)
-    (g : simplicialJoin U (simplicialJoin K B) ⟶ C)
-    (h : change i (simplicialJoin K B) ≫ g = flatten z q) :
-    ∃ a : simplicialJoin U K ⟶ simplicialOvercategory z,
-      change i K ≫ a = q ∧ flatten z a = g := by
-  let d := (assocIso U K B).hom ≫ g
-  have hd : simplicialJoinInr _ B ≫ d = z := by
-    unfold d
-    rw [← Category.assoc, right, Category.assoc, ← inr_change i, Category.assoc, h,
-      flatten_right]
-  let a := (simplicialOvercategoryHomEquiv z _).symm ⟨d, hd⟩
-  have ha : flatten z a = g := by
-    unfold flatten a
-    rw [Equiv.apply_symm_apply]
-    exact Iso.inv_hom_id_assoc _ _
-  refine ⟨a, flatten_injective z ?_, ha⟩
-  rw [natural, ha, h]
-
 /-- A cone is limiting in the slice precisely when its reassociation is limiting. -/
 theorem isLimitDiagram_iff (q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ simplicialOvercategory z) :
     IsLimitDiagram q ↔ IsLimitDiagram (flatten z q) := by
-  rw [limit_iff_fill, limit_iff_fill]
-  constructor
-  · intro h n f hf
-    obtain ⟨a, ha, e⟩ := unflatten z (last n) q f hf
-    obtain ⟨b, hb⟩ := h n a ha
-    exact ⟨flatten z b, by rw [← natural, hb, e]⟩
-  · intro h n a ha
-    obtain ⟨g, hg⟩ := h n (flatten z a) (by rw [← natural, ha])
-    obtain ⟨b, hb, _⟩ := unflatten z _ a g hg
-    exact ⟨b, hb⟩
+  have h := isLimitDiagram_overcategory_iff z q
+  rw [overcategoryAmbientCone_eq z q] at h
+  erw [overcategoryJoinDiagram_eq z q] at h
+  exact h
 
 /-- Existence in the slice follows from existence in the base for the
 joined diagram, including the chosen structure map to the base point. -/
@@ -171,33 +67,14 @@ theorem exists_limit (p : K ⟶ simplicialOvercategory z)
     ∃ c, IsInfinityLimit p c := by
   let d := (simplicialOvercategoryHomEquiv z _ p).val
   obtain ⟨c, hc⟩ := h d
-  let g := (simplicialOvercategoryVertexEquiv d c).val
-  have hg : simplicialJoinInr _ _ ≫ g = d := (simplicialOvercategoryVertexEquiv d c).property
-  let a := (assocIso (Δ[0] : SSet.{u}) K B).hom ≫ g
-  have ha : simplicialJoinInr _ B ≫ a = z := by
-    unfold a
-    rw [← Category.assoc, right, Category.assoc, hg]
-    exact (simplicialOvercategoryHomEquiv z _ p).property
-  let q := (simplicialOvercategoryHomEquiv z _).symm ⟨a, ha⟩
-  have hq : (simplicialOvercategoryHomEquiv z _ q).val = a :=
-    congrArg Subtype.val ((simplicialOvercategoryHomEquiv z _).apply_symm_apply _)
-  have hp : simplicialJoinInr _ _ ≫ q = p := by
-    apply (simplicialOvercategoryHomEquiv z _).injective
-    apply Subtype.ext
-    rw [simplicialOvercategoryHomEquiv_naturality, hq]
-    unfold a
-    have hi : simplicialJoinBifunctor.map (simplicialJoinInr Δ[0] K ×ₘ 𝟙 B) ≫
-        (assocIso Δ[0] K B).hom = simplicialJoinInr Δ[0] (simplicialJoin K B) :=
-      LeanFormalizations.Quasicategories.simplicialJoinMapInr_comp_associator _ _ _
-    rw [← Category.assoc, hi]
-    exact hg
-  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hp⟩, ?_⟩
+  let r := (simplicialOvercategoryVertexEquiv d c).val
+  have hr : simplicialJoinInr _ _ ≫ r = d := (simplicialOvercategoryVertexEquiv d c).property
+  have hlim : IsLimitDiagram r := (isInfinityLimit_iff_isLimitDiagram d c).1 hc
+  obtain ⟨q, hq, _, hqLim⟩ := exists_limitDiagram_overcategory z p
+    (hr.trans (overcategoryJoinDiagram_eq z p).symm) hlim
+  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩, ?_⟩
   rw [isInfinityLimit_iff_isLimitDiagram, Equiv.apply_symm_apply]
-  change IsLimitDiagram q
-  rw [isLimitDiagram_iff, flatten, hq]
-  unfold a
-  rw [Iso.inv_hom_id_assoc]
-  exact (isInfinityLimit_iff_isLimitDiagram d c).1 hc
+  exact hqLim
 
 end SliceLimit
 
@@ -210,12 +87,7 @@ theorem IsLeftExact.isLimitDiagram_pointSliceMap {C D K : SSet.{u}} {F : C ⟶ D
   have hfin : (simplicialJoin K (Δ[0] : SSet.{u})).Finite :=
     ⟨Finite.of_injective _ (LeanFormalizations.Quasicategories.simplicialJoinNondegenerateEmbedding
       K (Δ[0] : SSet.{u})).injective⟩
-  rw [SliceLimit.isLimitDiagram_iff] at hq ⊢
-  have h := hF.isLimitDiagram_postcomp hfin hq
-  unfold SliceLimit.flatten pointSliceMap
-  rw [simplicialOvercategoryHomEquiv_change, ← prod_id, CategoryTheory.Functor.map_id,
-    Category.id_comp, ← Category.assoc]
-  exact h
+  exact isLimitDiagram_comp_pointSliceMap F z hq (fun _ hr ↦ hF.isLimitDiagram_postcomp hfin hr)
 
 /-- Right adjoints preserve truncated objects. The unit comparison uses
 right mapping spaces of opposites, so both reversals are needed. -/

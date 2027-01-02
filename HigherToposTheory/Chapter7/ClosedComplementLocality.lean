@@ -307,23 +307,19 @@ private abbrev W := simplicialGeometricWeakEquivalences.{u}
 
 private theorem geometric_comp_iff_left {A B D : SSet.{u}} {f : A ⟶ B} {g : B ⟶ D}
     (hg : W g) : W (f ≫ g) ↔ W f := by
-  let := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences g hg
-  simp only [W, simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map,
-    Functor.map_comp]
-  exact ⟨fun h ↦ by
-    let : IsIso (toKanHomotopyCategory.map f ≫ toKanHomotopyCategory.map g) := h
-    exact IsIso.of_isIso_comp_right (toKanHomotopyCategory.map f) (toKanHomotopyCategory.map g),
-    fun _ ↦ inferInstance⟩
+  let : W.HasTwoOutOfThreeProperty := by
+    change simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty
+    rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
+    infer_instance
+  exact W.postcomp_iff f g hg
 
 private theorem geometric_comp_iff_right {A B D : SSet.{u}} {f : A ⟶ B} {g : B ⟶ D}
     (hf : W f) : W (f ≫ g) ↔ W g := by
-  let := isIso_toKanHomotopyCategory_map_of_simplicialGeometricWeakEquivalences f hf
-  simp only [W, simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map,
-    Functor.map_comp]
-  exact ⟨fun h ↦ by
-    let : IsIso (toKanHomotopyCategory.map f ≫ toKanHomotopyCategory.map g) := h
-    exact IsIso.of_isIso_comp_left (toKanHomotopyCategory.map f) (toKanHomotopyCategory.map g),
-    fun _ ↦ inferInstance⟩
+  let : W.HasTwoOutOfThreeProperty := by
+    change simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty
+    rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
+    infer_instance
+  exact W.precomp_iff f g hf
 
 private theorem product_fst_geometric {S A B : SSet.{u}} [B.KanComplex] {f : S ⟶ A} {g : S ⟶ B}
     (h : IsLimit (BinaryFan.mk f g)) :

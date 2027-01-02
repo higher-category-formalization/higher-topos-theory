@@ -99,11 +99,8 @@ theorem invertible_twoCell_iff {F G : A ⥤ B} (α : F ⟶ G) :
       Nonempty (SSet.Edge.CompStruct (nerve.edgeMk β) (nerve.edgeMk α) (nerve.edgeMk (𝟙 G)))) ↔
     ∀ X, IsIso (α.app X) := by
   rw [← NatTrans.isIso_iff_isIso_app]
-  constructor
-  · rintro ⟨β,h₁,h₂⟩
-    exact ⟨β,(vertical_iff ..).1 h₁,(vertical_iff ..).1 h₂⟩
-  · intro h
-    exact ⟨inv α,(vertical_iff ..).2 (IsIso.hom_inv_id α),(vertical_iff ..).2 (IsIso.inv_hom_id α)⟩
+  simp only [vertical_iff]
+  exact ⟨fun h ↦ ⟨h⟩, fun h ↦ h.out⟩
 
 /-- The edge of the enriched composite is Mathlib's literal horizontal composition. -/
 theorem horizontal_edge {F F' : A ⥤ B} {H H' : B ⥤ C}

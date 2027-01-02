@@ -471,6 +471,38 @@ instance innerFibration_twoVertexPointMap : InnerFibration twoVertexPointMap.{u}
 
 /-! ### Step 2: The relative undercategory comparison is an isomorphism (hence `f`-colimit) -/
 
+/-- A map into an undercategory of the two-vertex complex is determined by
+its projection: the diagram factor is fixed, and every vertex of the join
+comes from one of its two factors. -/
+private theorem twoVertexUndercategory_hom_ext_of_projection
+    {K T : SSet.{u}} (p : K ⟶ twoVertexComplex.{u})
+    {a b : T ⟶ simplicialUndercategory p}
+    (h : a ≫ simplicialUndercategoryProjection p =
+      b ≫ simplicialUndercategoryProjection p) : a = b := by
+  apply (simplicialUndercategoryHomEquiv p T).injective
+  apply Subtype.ext
+  let g₁ := (simplicialUndercategoryHomEquiv p T a).val
+  let g₂ := (simplicialUndercategoryHomEquiv p T b).val
+  have hL : simplicialJoinInl K T ≫ g₁ = simplicialJoinInl K T ≫ g₂ :=
+    (simplicialUndercategoryHomEquiv p T a).property.trans
+      (simplicialUndercategoryHomEquiv p T b).property.symm
+  have hR : simplicialJoinInr K T ≫ g₁ = simplicialJoinInr K T ≫ g₂ :=
+    (simplicialUndercategoryProjection_homEquiv p a).symm.trans
+      (h.trans (simplicialUndercategoryProjection_homEquiv p b))
+  change g₁ = g₂
+  rw [← cancel_mono (coherentIso.{u}.skeleton 3).ι]
+  apply (coherentIso.homEquivVertices _).injective
+  funext v
+  rcases simplicialJoin_vertex_mem_range K T v with ⟨x, rfl⟩ | ⟨y, rfl⟩
+  · have hL' : simplicialJoinInl K T ≫ (g₁ ≫ (coherentIso.{u}.skeleton 3).ι) =
+        simplicialJoinInl K T ≫ (g₂ ≫ (coherentIso.{u}.skeleton 3).ι) := by
+      rw [← Category.assoc, hL, Category.assoc]
+    exact congrFun (congrArg (coherentIso.homEquivVertices K) hL') x
+  · have hR' : simplicialJoinInr K T ≫ (g₁ ≫ (coherentIso.{u}.skeleton 3).ι) =
+        simplicialJoinInr K T ≫ (g₂ ≫ (coherentIso.{u}.skeleton 3).ι) := by
+      rw [← Category.assoc, hR, Category.assoc]
+    exact congrFun (congrArg (coherentIso.homEquivVertices T) hR') y
+
 /-- The relative undercategory comparison for the two-vertex example is an isomorphism. -/
 theorem isIso_relativeComparison_twoVertex :
     IsIso (simplicialUndercategoryRelativeComparison
@@ -529,30 +561,8 @@ theorem isIso_relativeComparison_twoVertex :
         have hfst : z ≫ pullback.fst _ _ = (hCp.from T ≫ φ) ≫ pullback.fst _ _ :=
           hCp0.hom_ext _ _
         simp only [← Category.assoc, hfst]
-      apply (simplicialUndercategoryHomEquiv (p ≫ f) T).injective
-      apply Subtype.ext
-      let g₁ := (simplicialUndercategoryHomEquiv (p ≫ f) T (z ≫ pullback.snd _ _)).val
-      let g₂ := (simplicialUndercategoryHomEquiv (p ≫ f) T
-        ((hCp.from T ≫ φ) ≫ pullback.snd _ _)).val
-      have hL : simplicialJoinInl L T ≫ g₁ = simplicialJoinInl L T ≫ g₂ := by
-        rw [(simplicialUndercategoryHomEquiv (p ≫ f) T _).property,
-            (simplicialUndercategoryHomEquiv (p ≫ f) T _).property]
-      have hR : simplicialJoinInr L T ≫ g₁ = simplicialJoinInr L T ≫ g₂ := by
-        rw [← simplicialUndercategoryProjection_homEquiv, ← simplicialUndercategoryProjection_homEquiv]
-        simpa only [Category.assoc] using hproj
-      change g₁ = g₂
-      rw [← cancel_mono (coherentIso.{u}.skeleton 3).ι]
-      apply (coherentIso.homEquivVertices _).injective
-      funext v
-      rcases simplicialJoin_vertex_mem_range L T v with ⟨a, rfl⟩ | ⟨b, rfl⟩
-      · have hL' : simplicialJoinInl L T ≫ (g₁ ≫ (coherentIso.{u}.skeleton 3).ι) =
-            simplicialJoinInl L T ≫ (g₂ ≫ (coherentIso.{u}.skeleton 3).ι) := by
-          rw [← Category.assoc, hL, Category.assoc]
-        exact congrFun (congrArg (coherentIso.homEquivVertices L) hL') a
-      · have hR' : simplicialJoinInr L T ≫ (g₁ ≫ (coherentIso.{u}.skeleton 3).ι) =
-            simplicialJoinInr L T ≫ (g₂ ≫ (coherentIso.{u}.skeleton 3).ι) := by
-          rw [← Category.assoc, hR, Category.assoc]
-        exact congrFun (congrArg (coherentIso.homEquivVertices T) hR') b
+      apply twoVertexUndercategory_hom_ext_of_projection (p ≫ f)
+      simpa only [Category.assoc] using hproj
   exact isIso_of_isTerminal hCp hPB φ
 
 /-- The empty-diagram cone at vertex `0` of `twoVertexComplex` is a relative colimit diagram. -/
@@ -1802,89 +1812,16 @@ theorem not_isJoyalHomotopyCartesian_twoVertex :
           change σ.1.obj (r.succ.succAbove 0) = WalkingIso.zero
           rw [Fin.succAbove_of_castSucc_lt _ _ (Fin.succ_pos r)]
           exact h0) := by
-    apply (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u})).injective
-    apply Subtype.ext
-    rw [simplicialUndercategoryHomEquiv_naturality]
-    simp only [mkUnder1, mkUnder0, Equiv.apply_symm_apply]
-    rw [← cancel_mono (coherentIso.{u}.skeleton 3).ι]
-    apply (coherentIso.homEquivVertices _).injective
-    funext v
-    rcases simplicialJoin_vertex_mem_range L (Δ[0] : SSet.{u}) v with ⟨a, rfl⟩ | ⟨b, rfl⟩
-    · have hl1 : simplicialJoinInl L (Δ[0] : SSet.{u}) ≫
-          simplicialJoinBifunctor.map (𝟙 L ×ₘ stdSimplex.δ r) ≫
-          simplicialJoinBifunctor.map (eL.inv ×ₘ 𝟙 Δ[1]) ≫
-          (simplicialJoinStdIso 0 1).hom ≫ SSet.yonedaEquiv.symm σ = pf := by
-        rw [← Category.assoc, simplicialJoinInl_naturality, Category.id_comp]
-        exact hJoinMap _ (by
-          rw [← Category.assoc, simplicialJoinStdIso_inl]
-          apply SSet.yonedaEquiv.injective
-          apply twoVertexComplex_ext
-          intro t; fin_cases t
-          rw [yonedaEquiv_stdSimplex_map_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_const]
-          exact h0)
-      have hl2 : simplicialJoinInl L (Δ[0] : SSet.{u}) ≫
-          simplicialJoinBifunctor.map (eL.inv ×ₘ 𝟙 Δ[0]) ≫
-          (simplicialJoinStdIso 0 0).hom ≫
-          SSet.yonedaEquiv.symm (twoVertexComplex.{u}.δ r.succ σ) = pf :=
-        hJoinMap _ (by
-          rw [← Category.assoc, simplicialJoinStdIso_inl]
-          apply SSet.yonedaEquiv.injective
-          apply twoVertexComplex_ext
-          intro t; fin_cases t
-          rw [yonedaEquiv_stdSimplex_map_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_const]
-          change σ.1.obj (r.succ.succAbove 0) = WalkingIso.zero
-          rw [Fin.succAbove_of_castSucc_lt _ _ (Fin.succ_pos r)]
-          exact h0)
-      have heq : simplicialJoinInl L (Δ[0] : SSet.{u}) ≫
-          ((simplicialJoinBifunctor.map (𝟙 L ×ₘ stdSimplex.δ r) ≫
-            simplicialJoinBifunctor.map (eL.inv ×ₘ 𝟙 Δ[1]) ≫
-            (simplicialJoinStdIso 0 1).hom ≫ SSet.yonedaEquiv.symm σ) ≫
-            (coherentIso.{u}.skeleton 3).ι) =
-          simplicialJoinInl L (Δ[0] : SSet.{u}) ≫
-          ((simplicialJoinBifunctor.map (eL.inv ×ₘ 𝟙 Δ[0]) ≫
-            (simplicialJoinStdIso 0 0).hom ≫
-            SSet.yonedaEquiv.symm (twoVertexComplex.{u}.δ r.succ σ)) ≫
-            (coherentIso.{u}.skeleton 3).ι) := by
-        rw [← Category.assoc (simplicialJoinInl L _), hl1,
-            ← Category.assoc (simplicialJoinInl L _), hl2]
-      exact congrFun (congrArg (coherentIso.homEquivVertices L) heq) a
-    · have hr1 : simplicialJoinInr L (Δ[0] : SSet.{u}) ≫
-          simplicialJoinBifunctor.map (𝟙 L ×ₘ stdSimplex.δ r) ≫
-          simplicialJoinBifunctor.map (eL.inv ×ₘ 𝟙 Δ[1]) ≫
-          (simplicialJoinStdIso 0 1).hom ≫ SSet.yonedaEquiv.symm σ =
-          stdSimplex.δ r ≫ SSet.yonedaEquiv.symm (twoVertexComplex.{u}.δ (0 : Fin 3) σ) := by
-        rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc,
-          ← Category.assoc (simplicialJoinInr L _), simplicialJoinInr_naturality,
-          Category.id_comp, ← Category.assoc (simplicialJoinInr Δ[0] _), simplicialJoinStdIso_inr]
-        congr 1
-        apply SSet.yonedaEquiv.injective
-        rw [yonedaEquiv_stdSimplex_map_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-        apply twoVertexComplex_ext; intro t; fin_cases t <;> rfl
-      have hr2 : simplicialJoinInr L (Δ[0] : SSet.{u}) ≫
-          simplicialJoinBifunctor.map (eL.inv ×ₘ 𝟙 Δ[0]) ≫
-          (simplicialJoinStdIso 0 0).hom ≫
-          SSet.yonedaEquiv.symm (twoVertexComplex.{u}.δ r.succ σ) =
-          stdSimplex.δ r ≫ SSet.yonedaEquiv.symm (twoVertexComplex.{u}.δ (0 : Fin 3) σ) := by
-        rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp,
-          ← Category.assoc, simplicialJoinStdIso_inr]
-        apply SSet.yonedaEquiv.injective
-        rw [yonedaEquiv_stdSimplex_map_comp, Equiv.apply_symm_apply,
-          yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
-        apply twoVertexComplex_ext
-        intro t; fin_cases t; fin_cases r <;> rfl
-      have heq : simplicialJoinInr L (Δ[0] : SSet.{u}) ≫
-          ((simplicialJoinBifunctor.map (𝟙 L ×ₘ stdSimplex.δ r) ≫
-            simplicialJoinBifunctor.map (eL.inv ×ₘ 𝟙 Δ[1]) ≫
-            (simplicialJoinStdIso 0 1).hom ≫ SSet.yonedaEquiv.symm σ) ≫
-            (coherentIso.{u}.skeleton 3).ι) =
-          simplicialJoinInr L (Δ[0] : SSet.{u}) ≫
-          ((simplicialJoinBifunctor.map (eL.inv ×ₘ 𝟙 Δ[0]) ≫
-            (simplicialJoinStdIso 0 0).hom ≫
-            SSet.yonedaEquiv.symm (twoVertexComplex.{u}.δ r.succ σ)) ≫
-            (coherentIso.{u}.skeleton 3).ι) := by
-        rw [← Category.assoc (simplicialJoinInr L _), hr1,
-            ← Category.assoc (simplicialJoinInr L _), hr2]
-      exact congrFun (congrArg (coherentIso.homEquivVertices (Δ[0] : SSet.{u})) heq) b
+    apply twoVertexUndercategory_hom_ext_of_projection pf
+    have hFace : (twoVertexComplex.{u}.δ r.succ σ).1.obj 0 = WalkingIso.zero := by
+      change σ.1.obj (r.succ.succAbove 0) = WalkingIso.zero
+      rw [Fin.succAbove_of_castSucc_lt _ _ (Fin.succ_pos r)]
+      exact h0
+    rw [Category.assoc, hmkUnder1_proj σ h0, hmkUnder0_proj _ hFace]
+    apply SSet.yonedaEquiv.injective
+    rw [yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    apply twoVertexComplex_ext
+    intro t; fin_cases t; fin_cases r <;> rfl
   have hmkUnder0_congr {σ₁ σ₂ : twoVertexComplex.{u} _⦋1⦌}
       {h1 : σ₁.1.obj 0 = WalkingIso.zero} {h2 : σ₂.1.obj 0 = WalkingIso.zero} (heq : σ₁ = σ₂) :
       mkUnder0 σ₁ h1 = mkUnder0 σ₂ h2 := by
@@ -2004,8 +1941,6 @@ theorem not_isJoyalHomotopyCartesian_twoVertex :
     (simplicialUndercategoryHomEquiv pCone (Δ[0] : SSet.{u})).symm
       ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _⟩
   have hptP_a : ptP ≫ aMap = v0' := by
-    apply (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u})).injective
-    apply Subtype.ext
     have h1 : (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) (ptP ≫ aMap)).val =
         SSet.const twoVertexZero.{u} := by
       dsimp only [aMap]
@@ -2014,36 +1949,16 @@ theorem not_isJoyalHomotopyCartesian_twoVertex :
       rw [Equiv.apply_symm_apply]
       dsimp only [f, twoVertexPointMap]
       exact SSet.comp_const _ _
-    have h2 : (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) v0').val =
-        SSet.const twoVertexZero.{u} := by
-      rw [← cancel_mono (coherentIso.{u}.skeleton 3).ι]
-      apply (coherentIso.homEquivVertices _).injective
-      funext w
-      rcases simplicialJoin_vertex_mem_range L (Δ[0] : SSet.{u}) w with ⟨uL, rfl⟩ | ⟨uR, rfl⟩
-      · have hL := (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) v0').property
-        have hL' : simplicialJoinInl L (Δ[0] : SSet.{u}) ≫
-            ((simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) v0').val ≫
-              (coherentIso.{u}.skeleton 3).ι) =
-            simplicialJoinInl L (Δ[0] : SSet.{u}) ≫
-              (SSet.const twoVertexZero.{u} ≫ (coherentIso.{u}.skeleton 3).ι) := by
-          rw [← Category.assoc, hL, ← Category.assoc, SSet.comp_const]
-          dsimp only [pf, f, twoVertexPointMap]; rw [SSet.comp_const]
-        exact congrFun (congrArg (coherentIso.homEquivVertices L) hL') uL
-      · have hR : simplicialJoinInr L (Δ[0] : SSet.{u}) ≫
-            (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) v0').val =
-            SSet.const twoVertexZero.{u} := by
-          rw [← simplicialUndercategoryProjection_homEquiv, hmkUnder0_proj s00 rfl]
-          apply SSet.yonedaEquiv.injective
-          rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_const]
-          exact twoVertexComplex_ext fun t ↦ by dsimp only [s00]; fin_cases t; rfl
-        have hR' : simplicialJoinInr L (Δ[0] : SSet.{u}) ≫
-            ((simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) v0').val ≫
-              (coherentIso.{u}.skeleton 3).ι) =
-            simplicialJoinInr L (Δ[0] : SSet.{u}) ≫
-              (SSet.const twoVertexZero.{u} ≫ (coherentIso.{u}.skeleton 3).ι) := by
-          rw [← Category.assoc, hR, ← Category.assoc, SSet.comp_const]
-        exact congrFun (congrArg (coherentIso.homEquivVertices (Δ[0] : SSet.{u})) hR') uR
-    rw [h1, h2]
+    apply twoVertexUndercategory_hom_ext_of_projection pf
+    calc
+      (ptP ≫ aMap) ≫ simplicialUndercategoryProjection pf = SSet.const twoVertexZero.{u} := by
+        rw [simplicialUndercategoryProjection_homEquiv, h1, SSet.comp_const]
+      _ = v0' ≫ simplicialUndercategoryProjection pf := by
+        symm
+        rw [hmkUnder0_proj s00 rfl]
+        apply SSet.yonedaEquiv.injective
+        rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_const]
+        exact twoVertexComplex_ext fun t ↦ by dsimp only [s00]; fin_cases t; rfl
   let wPB : (Δ[0] : SSet.{u}) ⟶ pullback p' q' := ptP ≫ joyalPullbackGap ⟨hCart.w⟩ i j hi hj
   have hwPB_fst : wPB ≫ pullback.fst p' q' = v0' ≫ i := by
     dsimp only [wPB]; rw [Category.assoc, joyalPullbackGap_fst, reassoc_of% hptP_a]
@@ -2454,8 +2369,6 @@ theorem not_isJoyalHomotopyCartesianOver_twoVertex :
       (innerFibration_iff _).2 (innerHornInclusions.rlp.of_isIso _)
     exact (quasicategory_iff_of_isTerminal (𝟙 _) hCpTerm).2 inferInstance
   have hptP_a : ptP ≫ aMap = v0' := by
-    apply (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u})).injective
-    apply Subtype.ext
     have h1 : (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) (ptP ≫ aMap)).val =
         SSet.const twoVertexZero.{u} := by
       dsimp only [aMap]
@@ -2464,36 +2377,16 @@ theorem not_isJoyalHomotopyCartesianOver_twoVertex :
       rw [Equiv.apply_symm_apply]
       dsimp only [f, twoVertexPointMap]
       exact SSet.comp_const _ _
-    have h2 : (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) v0').val =
-        SSet.const twoVertexZero.{u} := by
-      rw [← cancel_mono (coherentIso.{u}.skeleton 3).ι]
-      apply (coherentIso.homEquivVertices _).injective
-      funext w
-      rcases simplicialJoin_vertex_mem_range L (Δ[0] : SSet.{u}) w with ⟨uL, rfl⟩ | ⟨uR, rfl⟩
-      · have hL := (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) v0').property
-        have hL' : simplicialJoinInl L (Δ[0] : SSet.{u}) ≫
-            ((simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) v0').val ≫
-              (coherentIso.{u}.skeleton 3).ι) =
-            simplicialJoinInl L (Δ[0] : SSet.{u}) ≫
-              (SSet.const twoVertexZero.{u} ≫ (coherentIso.{u}.skeleton 3).ι) := by
-          rw [← Category.assoc, hL, ← Category.assoc, SSet.comp_const]
-          dsimp only [pf, f, twoVertexPointMap]; rw [SSet.comp_const]
-        exact congrFun (congrArg (coherentIso.homEquivVertices L) hL') uL
-      · have hR : simplicialJoinInr L (Δ[0] : SSet.{u}) ≫
-            (simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) v0').val =
-            SSet.const twoVertexZero.{u} := by
-          rw [← simplicialUndercategoryProjection_homEquiv, hmkUnder0_proj s00 rfl]
-          apply SSet.yonedaEquiv.injective
-          rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_const]
-          exact twoVertexComplex_ext fun t ↦ by dsimp only [s00]; fin_cases t; rfl
-        have hR' : simplicialJoinInr L (Δ[0] : SSet.{u}) ≫
-            ((simplicialUndercategoryHomEquiv pf (Δ[0] : SSet.{u}) v0').val ≫
-              (coherentIso.{u}.skeleton 3).ι) =
-            simplicialJoinInr L (Δ[0] : SSet.{u}) ≫
-              (SSet.const twoVertexZero.{u} ≫ (coherentIso.{u}.skeleton 3).ι) := by
-          rw [← Category.assoc, hR, ← Category.assoc, SSet.comp_const]
-        exact congrFun (congrArg (coherentIso.homEquivVertices (Δ[0] : SSet.{u})) hR') uR
-    rw [h1, h2]
+    apply twoVertexUndercategory_hom_ext_of_projection pf
+    calc
+      (ptP ≫ aMap) ≫ simplicialUndercategoryProjection pf = SSet.const twoVertexZero.{u} := by
+        rw [simplicialUndercategoryProjection_homEquiv, h1, SSet.comp_const]
+      _ = v0' ≫ simplicialUndercategoryProjection pf := by
+        symm
+        rw [hmkUnder0_proj s00 rfl]
+        apply SSet.yonedaEquiv.injective
+        rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_const]
+        exact twoVertexComplex_ext fun t ↦ by dsimp only [s00]; fin_cases t; rfl
   -- Lift the equivalence edge `twoVertexEdge10 ≫ kD` in `Y'` along `p'` from `v1' ≫ i`.
   let e10 : (Δ[1] : SSet.{u}) ⟶ Y' := SSet.yonedaEquiv.symm twoVertexEdge10.{u} ≫ kD
   have he10_src : (v1' ≫ i) ≫ p' = stdSimplex.δ (1 : Fin 2) ≫ e10 := by

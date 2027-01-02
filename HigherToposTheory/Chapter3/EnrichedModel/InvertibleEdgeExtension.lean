@@ -36,39 +36,7 @@ private theorem weakEquivalence_pushoutExtension
     [Cofibration i] [WeakEquivalence e]
     (f : walkingArrow (𝟙_ V) ⟶ C) [IsIso (localizedClassifiedEdge f)] :
     WeakEquivalence (pushout.inr i f) := by
-  let d := MorphismProperty.factorizationData (cofibrations _) (trivialFibrations _) f
-  let : Cofibration d.i := (cofibration_iff _).2 d.hi
-  let : WeakEquivalence d.p := (weakEquivalence_iff _).2 d.hp.2
-  have hloc : IsIso (localizedClassifiedEdge (d.i ≫ d.p)) := d.fac.symm ▸ inferInstance
-  let : IsIso (localizedClassifiedEdge d.i) :=
-    (isIso_localizedClassifiedEdge_iff_of_weakEquivalence hW d.i d.p).1 hloc
-  let s₀ := IsPushout.of_hasPushout i d.i
-  have s₁ : IsPushout (i ≫ e) d.i (pushout.inl (walkingArrowToIsomorphism V) d.i)
-      (pushout.inr (walkingArrowToIsomorphism V) d.i) :=
-    he.symm ▸ IsPushout.of_hasPushout (walkingArrowToIsomorphism V) d.i
-  let q := s₀.desc (e ≫ pushout.inl (walkingArrowToIsomorphism V) d.i)
-    (pushout.inr (walkingArrowToIsomorphism V) d.i) (by rw [← Category.assoc, s₁.w])
-  have s₂ : IsPushout e (pushout.inl i d.i) (pushout.inl (walkingArrowToIsomorphism V) d.i) q :=
-    s₁.of_left' s₀
-  have hw₁ : WeakEquivalence q :=
-    (isLeftProper_iff _).1 hProper s₂.flip inferInstance inferInstance
-  have hh₁ : pushout.inr i d.i ≫ q = pushout.inr (walkingArrowToIsomorphism V) d.i :=
-    s₀.inr_desc _ _ _
-  have hgood : WeakEquivalence (pushout.inr (walkingArrowToIsomorphism V) d.i) := hInvert d.i
-  have hleg : WeakEquivalence (pushout.inr i d.i) :=
-    weakEquivalence_of_postcomp_of_fac hh₁
-  let t₀ := s₀.flip
-  have t₁ : IsPushout (d.i ≫ d.p) i (pushout.inr i f) (pushout.inl i f) := by
-    rw [d.fac]
-    exact (IsPushout.of_hasPushout i f).flip
-  let t₂ := t₁.of_left' t₀
-  have hw₂ : WeakEquivalence
-      (t₀.desc (d.p ≫ pushout.inr i f) (pushout.inl i f) (by rw [← Category.assoc, t₁.w])) :=
-    (isLeftProper_iff _).1 hProper t₂.flip inferInstance inferInstance
-  have : WeakEquivalence (d.p ≫ pushout.inr i f) := by
-    rw [t₂.w]
-    infer_instance
-  exact weakEquivalence_of_precomp d.p (pushout.inr i f)
+  exact ((enrichedInvertibility_iff_derived hW hProper i e he).1 hInvert) f
 
 /-- HTT Lemma A.3.5.3. The actual classified arrow in a fibrant enriched
 category is invertible in its homotopy category exactly when it extends

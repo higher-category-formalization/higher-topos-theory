@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.CategoricalIntervals
 import LeanFormalizations.Quasicategories.JoyalEquivalenceCriterion
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
+import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 import LeanFormalizations.Quasicategories.KanPullbackCospans
 import LeanFormalizations.Quasicategories.OneSidedFibrationFiberwiseEquivalence
 
@@ -407,31 +408,19 @@ private theorem hasSimplicialHomotopyInverse_of_span_comparison
     {f : F ⟶ F'} {g : A ⟶ A'} {h : B ⟶ B'}
     (hA : f ≫ a' = a ≫ g) (hB : f ≫ b' = b ≫ h)
     (hh : HasSimplicialHomotopyInverse h) : HasSimplicialHomotopyInverse g := by
-  let : Fibration a := fibration_of_trivialKanFibrations ha
-  let : Fibration a' := fibration_of_trivialKanFibrations ha'
-  let : F.KanComplex := isFibrant_of_fibration a
-  let : F'.KanComplex := isFibrant_of_fibration a'
-  let K := toKanHomotopyCategory
-  have isIso_map_of_trivial {X Y : SSet.{u}} [X.KanComplex] [Y.KanComplex] {k : X ⟶ Y}
-      (hk : trivialKanFibrations k) : IsIso (K.map k) := by
-    apply (isIso_toKanHomotopyCategory_map_iff_of_kan k).2
-    apply hasSimplicialHomotopyInverse_of_rlp_monomorphisms
-    rw [SSet.rlp_monomorphisms]
-    exact hk
-  have : IsIso (K.map a) := isIso_map_of_trivial ha
-  have : IsIso (K.map a') := isIso_map_of_trivial ha'
-  have : IsIso (K.map b) := isIso_map_of_trivial hb
-  have : IsIso (K.map b') := isIso_map_of_trivial hb'
-  have : IsIso (K.map h) := (isIso_toKanHomotopyCategory_map_iff_of_kan h).2 hh
-  have hCompB : IsIso (K.map f ≫ K.map b') := by
-    rw [← Functor.map_comp, hB, Functor.map_comp]
-    infer_instance
-  have : IsIso (K.map f) := IsIso.of_isIso_comp_right (K.map f) (K.map b')
-  have hCompA : IsIso (K.map a ≫ K.map g) := by
-    rw [← Functor.map_comp, ← hA, Functor.map_comp]
-    infer_instance
-  exact (isIso_toKanHomotopyCategory_map_iff_of_kan g).1
-    (IsIso.of_isIso_comp_left (K.map a) (K.map g))
+  have hTriv {X Y : SSet.{u}} {k : X ⟶ Y} (hk : trivialKanFibrations k) :
+      categoricalEquivalences k := by
+    apply categoricalEquivalence_of_rlp_monomorphisms
+    rwa [SSet.rlp_monomorphisms]
+  have hH := (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan h).2 hh
+  have hf : categoricalEquivalences f := by
+    apply categoricalEquivalences.of_postcomp f b' (hTriv hb')
+    rw [hB]
+    exact categoricalEquivalences.comp_mem _ _ (hTriv hb) hH
+  apply (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan g).1
+  apply categoricalEquivalences.of_precomp a g (hTriv ha)
+  rw [← hA]
+  exact categoricalEquivalences.comp_mem _ _ hf (hTriv ha')
 
 private theorem isCartesianEdge_pullbackLift {X S : SSet.{u}} (p : X ⟶ S)
     {e : (Δ[1] : SSet.{u}) ⟶ X} {β : (Δ[1] : SSet.{u}) ⟶ S} (hβ : e ≫ p = β)

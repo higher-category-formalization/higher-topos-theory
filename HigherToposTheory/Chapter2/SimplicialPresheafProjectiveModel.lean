@@ -306,46 +306,10 @@ theorem action_naturality_iff_enriched {F G : SimplicialPresheaf B}
     exact congrArg ((β_ (F.obj x) (x ⟶[SSet.{u}] y)).hom ≫ ·) hxy
   · intro h x y
     have hxy := h (op y) (op x)
-    have hleft : eHomWhiskerLeft SSet.{u} (F.obj (op y)) (m x) = (ihom (F.value y)).map (m x) := by
-      apply ((ihom.adjunction (F.value y)).homEquiv _ _).symm.injective
-      change MonoidalClosed.uncurry ((ρ_ _).inv ≫ (𝟙 _ ⊗ₘ MonoidalClosed.curry ((ρ_ _).hom ≫ m x)) ≫
-        MonoidalClosed.comp (F.value y) (F.value x) (G.value x)) =
-        MonoidalClosed.uncurry (𝟙 _ ≫ (ihom (F.value y)).map (m x))
-      rw [MonoidalClosed.uncurry_natural_right, MonoidalClosed.uncurry_id_eq_ev,
-        MonoidalClosed.uncurry_natural_left, MonoidalClosed.uncurry_natural_left,
-        MonoidalClosed.comp_eq, MonoidalClosed.uncurry_curry,
-        MonoidalClosed.compTranspose, tensorHom_def, MonoidalCategory.whiskerLeft_comp_assoc,
-        associator_inv_naturality_right_assoc, MonoidalCategory.id_whiskerRight,
-        MonoidalCategory.whiskerLeft_id, Category.id_comp, whisker_exchange_assoc]
-      have hev : (F.value x ◁ MonoidalClosed.curry ((ρ_ (F.value x)).hom ≫ m x)) ≫
-          (ihom.ev (F.value x)).app (G.value x) = (ρ_ (F.value x)).hom ≫ m x := by
-        rw [← MonoidalClosed.uncurry_eq, MonoidalClosed.uncurry_curry]
-      let H := (ihom (F.value y)).obj (F.value x)
-      change F.value y ◁ (ρ_ H).inv ≫ (α_ (F.value y) H (𝟙_ SSet.{u})).inv ≫
-        (ihom.ev (F.value y)).app (F.value x) ▷ 𝟙_ SSet.{u} ≫
-        (F.value x ◁ MonoidalClosed.curry ((ρ_ (F.value x)).hom ≫ m x) ≫
-          (ihom.ev (F.value x)).app (G.value x)) = _
-      have hr : (ihom.ev (F.value y)).app (F.value x) ▷ 𝟙_ SSet.{u} ≫ (ρ_ (F.value x)).hom =
-          (ρ_ (F.value y ⊗ H)).hom ≫ (ihom.ev (F.value y)).app (F.value x) :=
-        MonoidalCategory.rightUnitor_naturality _
-      rw [hev, reassoc_of% hr]
-      simp
-    have hright : eHomWhiskerRight SSet.{u} (m y) (G.obj (op x)) = (pre (m y)).app (G.value x) := by
-      apply ((ihom.adjunction (F.value y)).homEquiv _ _).symm.injective
-      change MonoidalClosed.uncurry ((λ_ _).inv ≫ (MonoidalClosed.curry ((ρ_ _).hom ≫ m y) ⊗ₘ 𝟙 _) ≫
-        MonoidalClosed.comp (F.value y) (G.value y) (G.value x)) =
-        MonoidalClosed.uncurry (𝟙 _ ≫ (pre (m y)).app (G.value x))
-      rw [MonoidalClosed.uncurry_pre_app, MonoidalClosed.uncurry_id_eq_ev,
-        MonoidalClosed.uncurry_natural_left, MonoidalClosed.uncurry_natural_left,
-        MonoidalClosed.comp_eq, MonoidalClosed.uncurry_curry,
-        MonoidalClosed.compTranspose, tensorHom_def, MonoidalCategory.whiskerLeft_comp_assoc,
-        MonoidalCategory.whiskerLeft_id, MonoidalCategory.whiskerLeft_id, Category.id_comp,
-        associator_inv_naturality_middle_assoc]
-      have hev : (F.value y ◁ MonoidalClosed.curry ((ρ_ (F.value y)).hom ≫ m y)) ≫
-          (ihom.ev (F.value y)).app (G.value y) = (ρ_ (F.value y)).hom ≫ m y := by
-        rw [← MonoidalClosed.uncurry_eq, MonoidalClosed.uncurry_curry]
-      rw [← MonoidalCategory.comp_whiskerRight_assoc, hev]
-      simp
+    have hleft : eHomWhiskerLeft SSet.{u} (F.obj (op y)) (m x) = (ihom (F.value y)).map (m x) :=
+      MonoidalClosed.enrichedOrdinaryCategorySelf_eHomWhiskerLeft SSet.{u} (F.value y) (m x)
+    have hright : eHomWhiskerRight SSet.{u} (m y) (G.obj (op x)) = (pre (m y)).app (G.value x) :=
+      MonoidalClosed.enrichedOrdinaryCategorySelf_eHomWhiskerRight SSet.{u} (m y) (G.value x)
     rw [hleft, hright] at hxy
     have hu := congrArg MonoidalClosed.uncurry hxy
     rw [MonoidalClosed.uncurry_natural_right, MonoidalClosed.uncurry_pre_app] at hu
@@ -633,18 +597,8 @@ end PresheafEquivalence
 
 private theorem hasLiftingProperty_map_of_equivalence {C D : Type*} [Category* C] [Category* D]
     (E : C ≌ D) {A B X Y : C} (i : A ⟶ B) (p : X ⟶ Y) [HasLiftingProperty i p] :
-    HasLiftingProperty (E.functor.map i) (E.functor.map p) := by
-  refine ⟨fun {f g} sq ↦ ?_⟩
-  let f' := E.functor.preimage f
-  let g' := E.functor.preimage g
-  have hf' : E.functor.map f' = f := E.functor.map_preimage f
-  have hg' : E.functor.map g' = g := E.functor.map_preimage g
-  have hsq : CommSq f' i p g' := ⟨E.functor.map_injective (by
-    rw [Functor.map_comp, Functor.map_comp, hf', hg']
-    exact sq.w)⟩
-  refine CommSq.HasLift.mk' ⟨E.functor.map hsq.lift, ?_, ?_⟩
-  · rw [← Functor.map_comp, hsq.fac_left, hf']
-  · rw [← Functor.map_comp, hsq.fac_right, hg']
+    HasLiftingProperty (E.functor.map i) (E.functor.map p) :=
+  (E.functor.hasLiftingProperty_iff_of_isEquivalence i p).2 inferInstance
 
 namespace SimplicialPresheafDiagram
 
@@ -726,13 +680,8 @@ theorem exists_projectiveModelCategory :
         (Arrow.isoOfNatIso E.counitIso (Arrow.mk p))).1
           (hasLiftingProperty_map_of_equivalence E a (E.inverse.map p))
     · intro h X Y p hp
-      let := h (E.functor.map p) hp
-      have hlift : HasLiftingProperty (E.inverse.map (E.functor.map a))
-          (E.inverse.map (E.functor.map p)) :=
-        hasLiftingProperty_map_of_equivalence E.symm (E.functor.map a) (E.functor.map p)
-      exact (HasLiftingProperty.iff_of_arrow_iso_left (Arrow.isoOfNatIso E.unitIso (Arrow.mk a)) _).2
-        ((HasLiftingProperty.iff_of_arrow_iso_right _
-          (Arrow.isoOfNatIso E.unitIso (Arrow.mk p))).2 hlift)
+      exact (E.functor.hasLiftingProperty_iff_of_isEquivalence a p).1
+        (h (E.functor.map p) hp)
   exact ⟨ModelCategory.transport E hCeq hFeq hWeq, rfl, rfl, rfl⟩
 
 /-- A simplicial presheaf is projectively fibrant if and only if all of its values

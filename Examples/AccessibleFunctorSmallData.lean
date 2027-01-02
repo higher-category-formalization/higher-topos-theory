@@ -2,6 +2,7 @@
 Copyright (c) 2026 The Higher Category Formalization Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter5.AccessibleFunctorSmallData
 import HigherToposTheory.Chapter5.CardinalPowerBounds
 import HigherToposTheory.Chapter6.RelativelyCompactFilteredApex
@@ -210,6 +211,43 @@ example :
   have hId := isSmallKappaContinuous_id hCol
   exact areHomotopic_of_indObjects_restrict (Δ[0] : SSet.{0}) Cardinal.isRegular_aleph0
     hId hId (AreHomotopic.refl _)
+
+/-- Distinct restrictions to the compact objects can be equivalent: the two constant functors
+from the lifted Boolean poset to the free-living isomorphism have different endpoints. -/
+example : ∃ F G : posetNerve Bool ⟶ SSet.coherentIso.{1},
+    ((kappaCompactObjects.{1, 0, 0} (posetNerve Bool) Cardinal.aleph0.{0}).ι ≫ F) ≠
+      ((kappaCompactObjects.{1, 0, 0} (posetNerve Bool) Cardinal.aleph0.{0}).ι ≫ G) ∧
+    AreHomotopic F G := by
+  let : (SSet.coherentIso.{1}).KanComplex := coherentIso_kanComplex
+  let : (SSet.coherentIso.{1}).Quasicategory := inferInstance
+  let F : posetNerve Bool ⟶ SSet.coherentIso.{1} := SSet.const SSet.coherentIso.x₀
+  let G : posetNerve Bool ⟶ SSet.coherentIso.{1} := SSet.const SSet.coherentIso.x₁
+  have hCont (H : posetNerve Bool ⟶ SSet.coherentIso.{1}) :
+      IsSmallKappaContinuous.{1, 0, 0} H Cardinal.aleph0.{0} :=
+    ⟨boolNerve_isKappaAccessible_aleph0.1, inferInstance, fun {K} _ hK c hc ↦
+      isColimitDiagram_comp_of_smallPoset hK
+        ((hasCardinalLT_finite_aleph0 Bool).of_injective ULift.down ULift.down_injective)
+        (SSet.categoricalEquivalences.id_mem (posetNerve Bool)) c hc H⟩
+  let Cκ := kappaCompactObjects.{1, 0, 0} (posetNerve Bool) Cardinal.aleph0.{0}
+  let ι : (Cκ : SSet.{1}) ⟶ posetNerve Bool := Cκ.ι
+  have hRestr : AreHomotopic (ι ≫ F) (ι ≫ G) := by
+    refine (areHomotopic_iff_exists_contractibleKanCylinder_hom
+      (S := SSet.coherentIso.{1}) coherentIso_isWeaklyContractible
+      coherentIso_x₀_ne_x₁ _ _).2 ⟨CartesianMonoidalCategory.snd _ _, ?_, ?_⟩
+    · simp only [CartesianMonoidalCategory.lift_snd, F, SSet.comp_const]
+    · simp only [CartesianMonoidalCategory.lift_snd, G, SSet.comp_const]
+  refine ⟨F, G, ?_, areHomotopic_of_areHomotopic_restrict_kappaCompact
+    boolNerve_isKappaAccessible_aleph0 (hCont F) (hCont G) hRestr⟩
+  let v : (posetNerve Bool) _⦋0⦌ := nerveEquiv.symm (ULift.up false)
+  let b : (Cκ : SSet.{1}) _⦋0⦌ := ⟨v, (mem_fullSubcategory_obj_zero
+    (kappaCompactProperty.{1, 0, 0} (posetNerve Bool) Cardinal.aleph0.{0}) v).2
+      (posetNerve_isKappaCompact Cardinal.isRegular_aleph0
+        (hasCardinalLT_finite_aleph0 Bool) v)⟩
+  intro h
+  change ι ≫ F = ι ≫ G at h
+  simp only [F, G, SSet.comp_const] at h
+  exact coherentIso_x₀_ne_x₁ (congrArg
+    (fun f : (Cκ : SSet.{1}) ⟶ SSet.coherentIso.{1} ↦ f.app (op ⦋0⦌) b) h)
 
 /-! ### 3. Negative / boundary control 1: `⊤` in `WithTop ℕ` is not `ℵ₀`-compact -/
 

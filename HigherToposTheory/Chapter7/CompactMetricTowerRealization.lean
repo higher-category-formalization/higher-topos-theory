@@ -94,59 +94,32 @@ private theorem finite_net (δ : ℝ) (hd : 0 < δ) :
     obtain ⟨i, hi, hx⟩ := mem_iUnion₂.mp (hF (mem_univ x))
     exact ⟨i, hi, hx⟩⟩
 
-/-- Normalize finitely many real metric tent functions, aggregating all tents with the same cover
-label *before* normalizing. This preserves multiplicity. -/
+/-- A partition of unity indexed by the given cover yields a barycentric map into the
+dimension-bounded skeleton. Subordination preserves the original labels and support bound. -/
 theorem barycentric_subordinate {m n : ℕ} (V : Fin m → Set X) (ov : ∀ i, IsOpen (V i))
     (cv : ⋃ i, V i = univ) (ord : HasCoverOrderLE V n) :
     ∃ f : C(X, Skeleton m n), ∀ i, f ⁻¹' star i ⊆ V i := by
   classical
-  obtain ⟨δ, hd, balls⟩ := lebesgue_number_lemma_of_metric isCompact_univ ov cv.ge
-  choose label sub using fun x : X => balls x (mem_univ x)
-  obtain ⟨F, net⟩ := finite_net (X := X) δ hd
-  let t (p : F) (i : Fin m) (x : X) : ℝ :=
-    if label p.val = i then max (δ - dist x p.val) 0 else 0
-  have tc (p : F) (i : Fin m) : Continuous (t p i) := by
-    dsimp [t]; split <;> fun_prop
-  have nn (p : F) (i) (x : X) : 0 ≤ t p i x := by
-    dsimp [t]; split <;> simp
-  let w (i : Fin m) (x : X) := ∑ p : F, t p i x
-  have wc (i) : Continuous (w i) := continuous_finsetSum _ (fun p _ => tc p i)
-  have wn (i) (x) : 0 ≤ w i x := Finset.sum_nonneg (fun p _ => nn p i x)
-  have wsub (i) {x : X} (pos : 0 < w i x) : x ∈ V i := by
-    by_contra out
-    have z (p : F) : t p i x = 0 := by
-      by_cases hp : label p.val = i
-      · have le : δ ≤ dist x p.val := le_of_not_gt (fun lt => out (hp ▸ sub p.val lt))
-        simp [t, hp, sub_nonpos.mpr le]
-      · simp [t, hp]
-    simp [w, z] at pos
-  let D (x : X) := ∑ i, w i x
-  have dc : Continuous D := continuous_finsetSum _ (fun i _ => wc i)
-  have dpos (x : X) : 0 < D x := by
-    obtain ⟨p, hp, ep⟩ := net x
-    refine Finset.sum_pos' (fun i _ => wn i x) ⟨label p, Finset.mem_univ _, ?_⟩
-    refine Finset.sum_pos' (fun j _ => nn j _ x) ⟨⟨p, hp⟩, Finset.mem_univ _, ?_⟩
-    dsimp [t]; simp [sub_pos.mpr ep]
+  obtain ⟨φ, hφ⟩ := PartitionOfUnity.exists_isSubordinate_of_locallyFinite
+    isClosed_univ V ov (locallyFinite_of_finite V) cv.ge
   let f (x : X) : StdSimplex ℝ (Fin m) := {
-    weights := Finsupp.equivFunOnFinite.symm (fun i => w i x / D x)
-    nonneg i := by simpa using (div_nonneg (wn i x) (dpos x).le)
+    weights := Finsupp.equivFunOnFinite.symm (fun i => φ i x)
+    nonneg i := by simpa using (φ.nonneg i x)
     total := by
       rw [Finsupp.sum_fintype _ _ (by simp)]
-      change ∑ i, w i x / D x = 1
-      simp only [div_eq_mul_inv, ← Finset.sum_mul]
-      exact mul_inv_cancel₀ (dpos x).ne' }
-  have eq (x : X) (i : Fin m) : (f x).weights i = w i x / D x := by simp [f]
+      change ∑ i, φ i x = 1
+      simpa only [finsum_eq_sum_of_fintype] using φ.sum_eq_one (mem_univ x) }
+  have eq (x : X) (i : Fin m) : (f x).weights i = φ i x := by simp [f]
   have c : Continuous f := (StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin m)).continuous_iff.mpr
     (continuous_pi (fun i => by
-      have same : (fun x => (f x).weights i) = w i / D := funext (fun x => eq x i)
+      have same : (fun x => (f x).weights i) = fun x => φ i x := funext (fun x => eq x i)
       change Continuous (fun x => (f x).weights i)
-      rw [same]; exact (wc i).div dc (fun x => (dpos x).ne')))
+      rw [same]
+      exact (φ i).continuous))
   have subV {x : X} {i : Fin m} (hi : i ∈ (f x).weights.support) : x ∈ V i := by
-    apply wsub i
     have ne := Finsupp.mem_support_iff.mp hi
     rw [eq] at ne
-    by_contra! le
-    exact ne (by simp [le_antisymm le (wn i x)])
+    exact hφ i (subset_tsupport (φ i) ne)
   have card (x : X) : (f x).weights.support.card ≤ n + 1 := by
     by_contra! gt
     let e := (Fintype.equivFin ↥(f x).weights.support).symm
@@ -853,18 +826,11 @@ theorem realize_controlled_tower [∀ i, CompleteSpace (P i)]
     apply le_of_tendsto ((qq i x).dist (tendsto_const_nhds (x := a i j x)))
     exact (eventually_ge_atTop j).mono (fun l hl => (c j hj l hl x _ (self l x)).le)
   have cq (i : ℕ) : Continuous (q i) := by
-    apply Metric.continuous_iff.mpr
-    intro x ε hε
-    have hp : 0 < ε / 3 := by linarith
-    obtain ⟨N, u⟩ := uniform i _ hp
-    obtain ⟨δ, hd, c⟩ := Metric.continuous_iff.mp (a i N).continuous x _ hp
-    refine ⟨δ, hd, fun y hy => ?_⟩
-    have xq := u N le_rfl x
-    have yq := u N le_rfl y
-    have close := c y hy
-    have tri := dist_triangle4 (q i y) (a i N y) (a i N x) (q i x)
-    rw [dist_comm (a i N x) (q i x)] at tri
-    linarith
+    have hq : TendstoUniformly (fun j x => a i j x) (q i) atTop := by
+      refine Metric.tendstoUniformly_iff.mpr (fun η hp => ?_)
+      obtain ⟨N, u⟩ := uniform i η hp
+      exact (eventually_ge_atTop N).mono (fun j hj => u j hj)
+    exact hq.continuous (Frequently.of_forall (fun j => (a i j).continuous))
   have coherence (x : X) (i : ℕ) : b i (q (i + 1) x) = q i x := by
     have lim := (b i).continuous.continuousAt.tendsto.comp (qq (i + 1) x)
     apply tendsto_nhds_unique _ (qq i x)

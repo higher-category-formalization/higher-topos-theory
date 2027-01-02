@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter2.CartesianOvercategories
 import HigherToposTheory.Chapter4.SmoothMaps
 import HigherToposTheory.Chapter4.CofinalUndercategories
 import LeanFormalizations.Quasicategories.FinalVertexRightAnodyne
+import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
 import LeanFormalizations.Quasicategories.PointOvercategoryFinal
 
 /-!
@@ -355,31 +356,12 @@ private theorem rightAnodyne_of_smooth_pullback {X' X Y' Y : SSet.{u}}
     {i : X' ⟶ X} {j : Y' ⟶ Y} {p' : X' ⟶ Y'} {p : X ⟶ Y}
     (sq : IsPullback i p' p j) (hp : IsSmooth p) (hj : IsRightAnodyne j) :
     IsRightAnodyne i := by
-  let k : Over.mk j ⟶ Over.mk (𝟙 Y) := Over.homMk j (Category.comp_id _)
-  have h := hp k hj
-  let e := sq.flip.isoPullback
-  let f := (IsPullback.of_id_snd (f := p)).isoPullback
-  have hm₀ : ((Over.pullback p).map k).left ≫ pullback.fst (𝟙 Y) p =
-      pullback.fst j p ≫ j := by
-    exact (congrArg (· ≫ pullback.fst (𝟙 Y) p)
-      (Over.pullback_map_left p (Over.mk j) (k := k))).trans (pullback.lift_fst _ _ _)
-  have hm₁ : ((Over.pullback p).map k).left ≫ pullback.snd (𝟙 Y) p =
-      pullback.snd j p := Over.w _
-  let a : Arrow.mk i ≅ Arrow.mk ((Over.pullback p).map k).left :=
-    Arrow.isoMk e f (by
-      change e.hom ≫ ((Over.pullback p).map k).left = i ≫ f.hom
-      apply pullback.hom_ext
-      · change (e.hom ≫ ((Over.pullback p).map k).left) ≫ pullback.fst (𝟙 Y) p =
-          (i ≫ f.hom) ≫ pullback.fst (𝟙 Y) p
-        rw [Category.assoc, hm₀, ← Category.assoc, sq.flip.isoPullback_hom_fst,
-          Category.assoc, (IsPullback.of_id_snd (f := p)).isoPullback_hom_fst]
-        exact sq.w.symm
-      · change (e.hom ≫ ((Over.pullback p).map k).left) ≫ pullback.snd (𝟙 Y) p =
-          (i ≫ f.hom) ≫ pullback.snd (𝟙 Y) p
-        rw [Category.assoc, hm₁, sq.flip.isoPullback_hom_snd, Category.assoc,
-          (IsPullback.of_id_snd (f := p)).isoPullback_hom_snd, Category.comp_id])
-  rw [isRightAnodyne_iff_rightAnodyneExtensions] at h ⊢
-  exact (LeanFormalizations.Quasicategories.rightFibrations.llp.arrow_mk_iso_iff a).2 h
+  let : Mono j := anodyneExtensions_le_monomorphisms _
+    (LeanFormalizations.Quasicategories.rightAnodyneExtensions_le_anodyneExtensions _
+      ((isRightAnodyne_iff_rightAnodyneExtensions j).1 hj))
+  let : Mono i := sq.mono_fst_of_mono
+  exact (isCofinal_iff_isRightAnodyne_of_mono i).1
+    (IsCofinal.of_isPullback_isSmooth sq.flip (isCofinal_of_isRightAnodyne hj) hp)
 
 /-- The actual comma inclusion is right anodyne by smooth base change. -/
 theorem isRightAnodyne_fiberCommaIn [E.Quasicategory] (P : ObjectProperty C.HomotopyCategory)

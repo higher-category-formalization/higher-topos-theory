@@ -1134,35 +1134,21 @@ private lemma isIso_lexUnitApp (F : FGAbSite.{u} ⥤ₗ E) (B : FGAbSmall.{u}) :
   -- Step 1: Every finite product `∏_{Fin n} fgAbSiteZ` has `τ` an isomorphism.
   have hProd : ∀ n : ℕ, IsIso (τ.app (∏ᶜ fun _ : Fin n ↦ fgAbSiteZ.{u})) := fun n ↦ by
     let P := ∏ᶜ fun _ : Fin n ↦ fgAbSiteZ.{u}
-    have hFlim : IsLimit (Fan.mk (F.obj.obj P) fun i ↦ F.obj.map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i)) :=
-      isLimitOfHasProductOfPreservesLimit F.obj (fun _ : Fin n ↦ fgAbSiteZ.{u})
-    have hHlim : IsLimit (Fan.mk ((abHomFunctor.{u} (evalZ.obj F)).obj P)
-        fun i ↦ (abHomFunctor.{u} (evalZ.obj F)).map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i)) :=
-      isLimitOfHasProductOfPreservesLimit (abHomFunctor.{u} (evalZ.obj F)) (fun _ : Fin n ↦ fgAbSiteZ.{u})
-    let invM : (abHomFunctor.{u} (evalZ.obj F)).obj P ⟶ F.obj.obj P :=
-      Fan.IsLimit.lift hFlim fun i ↦
-        (abHomFunctor.{u} (evalZ.obj F)).map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i) ≫
-          inv (τ.app fgAbSiteZ.{u})
-    refine ⟨⟨invM, ?_, ?_⟩⟩
-    · refine Fan.IsLimit.hom_ext hFlim _ _ fun i ↦ ?_
-      change (τ.app P ≫ invM) ≫ F.obj.map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i) =
-        𝟙 (F.obj.obj P) ≫ F.obj.map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i)
-      rw [Category.assoc, Category.id_comp]
-      have hfac : invM ≫ F.obj.map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i) =
-          (abHomFunctor.{u} (evalZ.obj F)).map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i) ≫
-            inv (τ.app fgAbSiteZ.{u}) :=
-        Fan.IsLimit.fac hFlim _ i
-      rw [hfac, ← τ.naturality_assoc, IsIso.hom_inv_id, Category.comp_id]
-    · refine Fan.IsLimit.hom_ext hHlim _ _ fun i ↦ ?_
-      change (invM ≫ τ.app P) ≫ (abHomFunctor.{u} (evalZ.obj F)).map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i) =
-        𝟙 ((abHomFunctor.{u} (evalZ.obj F)).obj P) ≫
-          (abHomFunctor.{u} (evalZ.obj F)).map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i)
-      rw [Category.assoc, Category.id_comp, ← τ.naturality]
-      have hfac : invM ≫ F.obj.map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i) =
-          (abHomFunctor.{u} (evalZ.obj F)).map (Pi.π (fun _ : Fin n ↦ fgAbSiteZ.{u}) i) ≫
-            inv (τ.app fgAbSiteZ.{u}) :=
-        Fan.IsLimit.fac hFlim _ i
-      rw [reassoc_of% hfac, IsIso.inv_hom_id, Category.comp_id]
+    let K : Discrete (Fin n) ⥤ FGAbSite.{u} := Discrete.functor (fun _ ↦ fgAbSiteZ.{u})
+    let α := Functor.whiskerLeft K τ
+    have : ∀ j, IsIso (α.app j) := fun _ ↦ hZ
+    have : IsIso α := NatIso.isIso_of_isIso_app α
+    let hF := isLimitOfPreserves F.obj (limit.isLimit K)
+    let hH := isLimitOfPreserves (abHomFunctor.{u} (evalZ.obj F)) (limit.isLimit K)
+    let e := IsLimit.conePointsIsoOfNatIso hF hH (asIso α)
+    have he : e.hom = τ.app P := by
+      apply hH.hom_ext
+      intro j
+      exact (IsLimit.conePointsIsoOfNatIso_hom_comp hF hH (asIso α) j).trans
+        (τ.naturality ((limit.cone K).π.app j))
+    change IsIso (τ.app P)
+    rw [← he]
+    infer_instance
   -- Step 2: Arbitrary `B` via finite presentation `ℤ^m → ℤ^n → M_B → 0` (equalizer in `FGAbSite`).
   let M : Type 0 := fgAbMod B
   have : Module.Finite ℤ M := inferInstanceAs (Module.Finite ℤ (fgAbSmallEquivFGModuleCat.{u}.functor.obj B))
@@ -1314,30 +1300,24 @@ private lemma isIso_lexUnitApp (F : FGAbSite.{u} ⥤ₗ E) (B : FGAbSmall.{u}) :
         rw [show (m ≫ πSite).unop = πSite.unop ≫ m.unop from rfl, fgAbMap_comp] at hhm
         exact hhm)
   -- Now transport the equalizer along `F.obj` and `abHomFunctor (evalZ.obj F)`!
-  have hFLim := isLimitMapConeForkEquiv F.obj hForkW (isLimitOfPreserves F.obj hForkLim)
-  have hHLim := isLimitMapConeForkEquiv (abHomFunctor.{u} (evalZ.obj F)) hForkW
-    (isLimitOfPreserves (abHomFunctor.{u} (evalZ.obj F)) hForkLim)
-  have : IsIso (τ.app Zn) := hProd n
-  have : IsIso (τ.app Zm) := hProd m
-  let invB : (abHomFunctor.{u} (evalZ.obj F)).obj (op B) ⟶ F.obj.obj (op B) :=
-    Fork.IsLimit.lift hFLim
-      ((abHomFunctor.{u} (evalZ.obj F)).map πSite ≫ inv (τ.app Zn))
-      (by
-        apply (cancel_mono (τ.app Zm)).1
-        simp only [Category.assoc]
-        rw [τ.naturality fSite, τ.naturality (0 : Zn ⟶ Zm),
-          IsIso.inv_hom_id_assoc, IsIso.inv_hom_id_assoc,
-          ← Functor.map_comp, hForkW, Functor.map_comp])
-  have hfac : invB ≫ F.obj.map πSite = (abHomFunctor.{u} (evalZ.obj F)).map πSite ≫ inv (τ.app Zn) :=
-    Fork.IsLimit.lift_ι hFLim
-  refine ⟨⟨invB, ?_, ?_⟩⟩
-  · refine Fork.IsLimit.hom_ext hFLim ?_
-    change (τ.app (op B) ≫ invB) ≫ F.obj.map πSite = 𝟙 (F.obj.obj (op B)) ≫ F.obj.map πSite
-    rw [Category.assoc, Category.id_comp, hfac, ← τ.naturality_assoc, IsIso.hom_inv_id, Category.comp_id]
-  · refine Fork.IsLimit.hom_ext hHLim ?_
-    change (invB ≫ τ.app (op B)) ≫ (abHomFunctor.{u} (evalZ.obj F)).map πSite =
-      𝟙 ((abHomFunctor.{u} (evalZ.obj F)).obj (op B)) ≫ (abHomFunctor.{u} (evalZ.obj F)).map πSite
-    rw [Category.assoc, Category.id_comp, ← τ.naturality, reassoc_of% hfac, IsIso.inv_hom_id, Category.comp_id]
+  let α := Functor.whiskerLeft (parallelPair fSite (0 : Zn ⟶ Zm)) τ
+  have : ∀ j, IsIso (α.app j) := by
+    intro j
+    cases j
+    · exact hProd n
+    · exact hProd m
+  have : IsIso α := NatIso.isIso_of_isIso_app α
+  let hF := isLimitOfPreserves F.obj hForkLim
+  let hH := isLimitOfPreserves (abHomFunctor.{u} (evalZ.obj F)) hForkLim
+  let e := IsLimit.conePointsIsoOfNatIso hF hH (asIso α)
+  have he : e.hom = τ.app (op B) := by
+    apply hH.hom_ext
+    intro j
+    exact (IsLimit.conePointsIsoOfNatIso_hom_comp hF hH (asIso α) j).trans
+      (τ.naturality ((Fork.ofι πSite hForkW).π.app j))
+  change IsIso (τ.app (op B))
+  rw [← he]
+  infer_instance
 
 /-- Unit isomorphism `𝟭 (FGAbSite.{u} ⥤ₗ E) ≅ evalZ ⋙ abHomLex`. -/
 private def lexCommGrpUnitIso : 𝟭 (FGAbSite.{u} ⥤ₗ E) ≅ evalZ ⋙ abHomLex.{u} :=

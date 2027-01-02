@@ -1985,65 +1985,25 @@ private theorem simplicialLeftCone_nerve_ext_of_thin {A C : Type v} [SmallCatego
     (hBase : simplicialLeftConeDiagram.app (nerve A) ≫ f =
       simplicialLeftConeDiagram.app (nerve A) ≫ g) :
     f = g := by
-  let e0 : (Δ[0] : SSet.{v}) ≅ nerve (Discrete PUnit.{v + 1}) :=
-    { hom := nervePoint ⟨PUnit.unit⟩
-      inv := stdSimplex.isTerminalObj₀.from _
-      hom_inv_id := stdSimplex.isTerminalObj₀.hom_ext _ _
-      inv_hom_id := by
-        apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x
-        exact ComposableArrows.ext (fun _ ↦ by subsingleton) (fun _ _ ↦ by subsingleton) }
-  let iso : nerve (Join (Discrete PUnit.{v + 1}) A) ≅ simplicialLeftCone (nerve A) :=
-    (nerveJoinIso (Discrete PUnit.{v + 1}) A).trans
-      (simplicialJoinBifunctor.mapIso (e0.symm.prod (Iso.refl (nerve A))))
-  apply (cancel_epi iso.hom).1
+  have hVertex (z : (simplicialLeftCone (nerve A)) _⦋0⦌) :
+      f.app (op ⦋0⦌) z = g.app (op ⦋0⦌) z := by
+    rcases HigherToposTheory.simplicialJoin_vertex_mem_range (Δ[0] : SSet.{v}) (nerve A) z with
+      ⟨a, rfl⟩ | ⟨b, rfl⟩
+    · change (simplicialLeftConePoint.app (nerve A) ≫ f).app (op ⦋0⦌) a =
+        (simplicialLeftConePoint.app (nerve A) ≫ g).app (op ⦋0⦌) a
+      rw [hPt]
+    · change (simplicialLeftConeDiagram.app (nerve A) ≫ f).app (op ⦋0⦌) b =
+        (simplicialLeftConeDiagram.app (nerve A) ≫ g).app (op ⦋0⦌) b
+      rw [hBase]
   apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x
   refine ComposableArrows.ext (fun i ↦ ?_) (fun _ _ ↦ (hThin _ _).elim _ _)
-  let v : (nerve (Join (Discrete PUnit.{v + 1}) A)) _⦋0⦌ :=
-    (nerve (Join (Discrete PUnit.{v + 1}) A)).map (SimplexCategory.const ⦋0⦌ d.unop i).op x
-  have hNat (φ : nerve (Join (Discrete PUnit.{v + 1}) A) ⟶ nerve C) :
-      (φ.app d x).obj i = (φ.app (op ⦋0⦌) v).obj 0 := by
+  let z : (simplicialLeftCone (nerve A)) _⦋0⦌ :=
+    (simplicialLeftCone (nerve A)).map (SimplexCategory.const ⦋0⦌ d.unop i).op x
+  have hNat (φ : simplicialLeftCone (nerve A) ⟶ nerve C) :
+      (φ.app d x).obj i = (φ.app (op ⦋0⦌) z).obj 0 := by
     have hn := ConcreteCategory.congr_hom (φ.naturality (SimplexCategory.const ⦋0⦌ d.unop i).op) x
     exact congrArg (fun c : ComposableArrows C 0 ↦ c.obj 0) hn.symm
-  rw [hNat (iso.hom ≫ f), hNat (iso.hom ≫ g)]
-  have hvEq : v = ComposableArrows.mk₀ (v.obj 0) :=
-    ComposableArrows.ext (fun j ↦ by fin_cases j; rfl) (fun j hj ↦ by change j < 0 at hj; omega)
-  rw [hvEq]
-  rcases hObj : v.obj 0 with (a | a)
-  · have hInl : simplicialLeftConePoint.app (nerve A) ≫ iso.inv =
-        nervePoint ⟨PUnit.unit⟩ ≫ nerveMap (Join.inclLeft (Discrete PUnit.{v + 1}) A) := by
-      change simplicialJoinInl (Δ[0] : SSet.{v}) (nerve A) ≫
-          simplicialJoinBifunctor.map (e0.hom ×ₘ 𝟙 (nerve A)) ≫
-          (nerveJoinIso (Discrete PUnit.{v + 1}) A).inv = _
-      rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc]
-      exact congrArg (e0.hom ≫ ·)
-        (LeanFormalizations.Quasicategories.nerveJoinIso_inl (Discrete PUnit.{v + 1}) A)
-    have hV : ComposableArrows.mk₀ (Join.left a) =
-        (simplicialLeftConePoint.app (nerve A) ≫ iso.inv).app (op ⦋0⦌)
-          (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{v}))) := by
-      rw [hInl]
-      exact ComposableArrows.ext (fun j ↦ by fin_cases j; cases a; rfl)
-        (fun j hj ↦ by change j < 0 at hj; omega)
-    rw [hV]
-    change (((simplicialLeftConePoint.app (nerve A) ≫ iso.inv) ≫ iso.hom ≫ f).app (op ⦋0⦌) _).obj 0 =
-      (((simplicialLeftConePoint.app (nerve A) ≫ iso.inv) ≫ iso.hom ≫ g).app (op ⦋0⦌) _).obj 0
-    rw [Category.assoc, Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id_assoc, hPt]
-  · have hInr : simplicialLeftConeDiagram.app (nerve A) ≫ iso.inv =
-        nerveMap (Join.inclRight (Discrete PUnit.{v + 1}) A) := by
-      change simplicialJoinInr (Δ[0] : SSet.{v}) (nerve A) ≫
-          simplicialJoinBifunctor.map (e0.hom ×ₘ 𝟙 (nerve A)) ≫
-          (nerveJoinIso (Discrete PUnit.{v + 1}) A).inv = _
-      rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
-      exact LeanFormalizations.Quasicategories.nerveJoinIso_inr (Discrete PUnit.{v + 1}) A
-    have hV : ComposableArrows.mk₀ (Join.right a) =
-        (simplicialLeftConeDiagram.app (nerve A) ≫ iso.inv).app (op ⦋0⦌)
-          (ComposableArrows.mk₀ a) := by
-      rw [hInr]
-      exact ComposableArrows.ext (fun j ↦ by fin_cases j; rfl)
-        (fun j hj ↦ by change j < 0 at hj; omega)
-    rw [hV]
-    change (((simplicialLeftConeDiagram.app (nerve A) ≫ iso.inv) ≫ iso.hom ≫ f).app (op ⦋0⦌) _).obj 0 =
-      (((simplicialLeftConeDiagram.app (nerve A) ≫ iso.inv) ≫ iso.hom ≫ g).app (op ⦋0⦌) _).obj 0
-    rw [Category.assoc, Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id_assoc, hBase]
+  rw [hNat f, hNat g, hVertex z]
 
 private theorem stdSimplex_δ_zero_joinStdIso_one_zero :
     stdSimplex.δ (0 : Fin 3) ≫ (simplicialJoinStdIso.{v} 1 0).inv =

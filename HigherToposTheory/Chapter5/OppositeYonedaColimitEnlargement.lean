@@ -7,6 +7,7 @@ import HigherToposTheory.Chapter2.LeftMappingSpaceFullFaithfulness
 import HigherToposTheory.Chapter2.OppositeColimitDiagrams
 import HigherToposTheory.Chapter4.SpacesLimitExistence
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
+import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter5.SmallLimitsOpposite
 import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness.OppositeAbsolutePointKan
@@ -60,43 +61,7 @@ private theorem oppositeJoinHom_naturality {X Y : SSet.{u}} (f : X ⟶ Y)
 theorem SimplicialMap.isFullyFaithful_op {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
     {f : X ⟶ Y} (hf : SimplicialMap.IsFullyFaithful f) :
     SimplicialMap.IsFullyFaithful (SSet.opFunctor.map f) := by
-  let : X.op.Quasicategory := quasicategory_op
-  let : Y.op.Quasicategory := quasicategory_op
-  apply (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap _).2
-  intro a b
-  let x := opObjEquiv b
-  let y := opObjEquiv a
-  have ha : opObjEquiv.symm y = a := Equiv.symm_apply_apply _ _
-  have hb : opObjEquiv.symm x = b := Equiv.symm_apply_apply _ _
-  rw [← ha, ← hb]
-  let h₀ := leftMappingSpaceMap f x y
-  let h₁ := LeanFormalizations.Quasicategories.rightMappingSpaceMap
-    (O.map f) (opObjEquiv.symm y) (opObjEquiv.symm x)
-  let : (leftMappingSpace x y).KanComplex := leftMappingSpace_kanComplex x y
-  let : (leftMappingSpace (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)).KanComplex :=
-    leftMappingSpace_kanComplex _ _
-  let : (LeanFormalizations.Quasicategories.rightMappingSpace (opObjEquiv.symm y)
-      (opObjEquiv.symm x)).KanComplex := LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
-  let : (LeanFormalizations.Quasicategories.rightMappingSpace
-      ((O.map f).app (op ⦋0⦌) (opObjEquiv.symm y))
-      ((O.map f).app (op ⦋0⦌) (opObjEquiv.symm x))).KanComplex :=
-    LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
-  have hleft := (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_leftMappingSpacePostcomp f).1
-    hf x y
-  rw [leftMappingSpacePostcomp_eq_leftMappingSpaceMap] at hleft
-  have hl : simplicialGeometricWeakEquivalences h₀ :=
-    (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).2
-      ((isIso_toKanHomotopyCategory_map_iff_of_kan _).2 hleft)
-  let : IsIso (oppositeJoinHom x y) := oppositeJoinHom_isIso x y
-  let : IsIso (oppositeJoinHom (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)) :=
-    oppositeJoinHom_isIso _ _
-  let e : Arrow.mk (O.map h₀) ≅ Arrow.mk h₁ :=
-    Arrow.isoMk (asIso (oppositeJoinHom x y)) (asIso (oppositeJoinHom _ _))
-      (oppositeJoinHom_naturality f x y).symm
-  have hh := (simplicialGeometricWeakEquivalences.arrow_mk_iso_iff e).1
-    ((simplicialGeometricWeakEquivalences_opFunctor_map_iff h₀).2 hl)
-  exact (isIso_toKanHomotopyCategory_map_iff_of_kan _).1
-    ((simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1 hh)
+  exact SimplicialMap.isFullyFaithful_opFunctor_map hf
 
 private abbrev Lift := SSet.uliftFunctor.{u+1,u}
 

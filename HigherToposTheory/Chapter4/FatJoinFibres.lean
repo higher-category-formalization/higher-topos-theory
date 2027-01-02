@@ -3,7 +3,7 @@ Copyright (c) 2026 The lean-formalizations contributors.
 SPDX-License-Identifier: Apache-2.0
 
 Imported through `import all` and used unchanged: the private helpers `color`, `endpoint`,
-`endpoints_ne`, `factor_of_simplices`, `mono_inl`, `mono_inr` and `color_ext` of Keima Akasaka's
+`endpoints_ne`, `factor_of_simplices`, `mono_inl` and `mono_inr` of Keima Akasaka's
 `LeanFormalizations/Quasicategories/SimplicialJoinQuasicategory.lean`, and the private
 `isPullback_of_endpoint_factorization` that ochachacha added to the same file, at revision
 add9228c0df77a23adcc9653d123929c556bdde1. The statements of `isPullback_fatJoinInl_projection`
@@ -16,6 +16,7 @@ module
 public import HigherToposTheory.Chapter4.FatJoin
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import LeanFormalizations.Quasicategories.CategoricalPushoutSpanEquivalences
+import LeanFormalizations.Quasicategories.JoinEndpointAdjunction
 import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
@@ -46,14 +47,10 @@ and the paragraph before HTT Proposition 4.2.1.2 on p. 240.
   (`isPullback_fatJoinInr_projection`). A simplex of the cylinder `X × Y × Δ¹` whose time
   coordinate is constant lies at one end, and that end is glued to `X` or to `Y`.
 * **Uniqueness.** A map `X ⋄ Y ⟶ X ⋆ Y` over `Δ¹` that restricts to the two join inclusions
-  is `fatJoinComparison X Y` (`eq_fatJoinComparison`). By the shared `color_ext`, two maps into
-  a join over the same map to `Δ¹` agree once they agree on every simplex that lies over a
-  vertex. By the fibre squares, such a simplex of `X ⋄ Y` comes from `X` or from `Y`. The
+  is `fatJoinComparison X Y` (`eq_fatJoinComparison`). The two fibre squares let us apply
+  `JoinEndpoint.hom_ext_of_endpointPullbacks` directly to these restrictions. The
   condition over `Δ¹` holds automatically (`eq_fatJoinComparison_of_inl_inr`): every vertex of
   `X ⋄ Y` comes from `X` or from `Y`, and maps to `Δ¹` are determined by their vertices.
-
-The shared adjunction for joins over `Δ¹` of hub issue #2611, whose left adjoint takes the two
-fibres, would also give the uniqueness. Once the pin includes it, it can replace this proof.
 -/
 
 public section
@@ -261,24 +258,13 @@ theorem eq_fatJoinComparison {h : fatJoin X Y ⟶ simplicialJoin X Y}
         (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom =
       fatJoinProjection X Y) :
     h = fatJoinComparison X Y := by
-  have hc : LeanFormalizations.Quasicategories.color X Y = simplicialJoinBifunctor.map
-      (SSet.stdSimplex.isTerminalObj₀.from X ×ₘ SSet.stdSimplex.isTerminalObj₀.from Y) ≫
-      (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).hom :=
-    LeanFormalizations.Quasicategories.simplicialJoinColor_eq X Y
-  have hφ := fatJoinComparison_comp_projection X Y
-  rw [← hc] at hp hφ
-  refine LeanFormalizations.Quasicategories.color_ext _ _ (hp.trans hφ.symm)
-    fun k a i ha ↦ ?_
-  replace ha : a ≫ fatJoinProjection X Y = endpoint Δ[k] i := by
-    rw [← hφ]
-    exact ha
-  fin_cases i
-  · obtain ⟨x, rfl⟩ := exists_inl a ha
-    exact (Category.assoc _ _ _).trans ((congrArg (x ≫ ·)
-      (hl.trans (fatJoinInl_comparison X Y).symm)).trans (Category.assoc _ _ _).symm)
-  · obtain ⟨y, rfl⟩ := exists_inr a ha
-    exact (Category.assoc _ _ _).trans ((congrArg (y ≫ ·)
-      (hr.trans (fatJoinInr_comparison X Y).symm)).trans (Category.assoc _ _ _).symm)
+  refine LeanFormalizations.Quasicategories.JoinEndpoint.hom_ext_of_endpointPullbacks _ _ _
+    (isPullback_fatJoinInl_projection X Y) (isPullback_fatJoinInr_projection X Y) ?_ ?_
+    (hl.trans (fatJoinInl_comparison X Y).symm) (hr.trans (fatJoinInr_comparison X Y).symm)
+  · rw [LeanFormalizations.Quasicategories.simplicialJoinColor_eq]
+    exact hp
+  · rw [LeanFormalizations.Quasicategories.simplicialJoinColor_eq]
+    exact fatJoinComparison_comp_projection X Y
 
 /-- **Uniqueness of the comparison without the condition over `Δ¹`.** A map `X ⋄ Y ⟶ X ⋆ Y`
 that restricts to the inclusions of `X` and of `Y` in the join is `fatJoinComparison X Y`. Its

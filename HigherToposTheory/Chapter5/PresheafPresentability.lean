@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter5.KappaCompactLeftFibrations
 import HigherToposTheory.Chapter5.LocallySmallFunctorQuasicategories
 import HigherToposTheory.Chapter5.PresheafSlices
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
+import LeanFormalizations.Quasicategories.FilteredUniverse
 
 /-!
 # Accessibility and presentability of spaces and presheaf ∞-categories
@@ -272,19 +273,8 @@ private theorem small_nerve_smallSubcomplex {K : SSet.{u + 1}} [FunctorToTypes.S
 
 private theorem hasCardinalLT_ulift_N_same {X : SSet.{u}} {κ : Cardinal.{u}}
     (hX : HasCardinalLT X.N κ) :
-    HasCardinalLT (SSet.uliftFunctor.{u + 1, u}.obj X).N κ := by
-  refine hX.of_injective
-    (fun x : (SSet.uliftFunctor.{u + 1, u}.obj X).N ↦ SSet.N.mk x.simplex.down (by
-      intro hdeg
-      rcases hdeg with ⟨m, hm, f, y, hy⟩
-      exact x.nonDegenerate ⟨m, hm, f, ULift.up y, congrArg ULift.up hy⟩)) ?_
-  intro x y h
-  obtain ⟨n, x, rfl⟩ := x.mk_surjective
-  obtain ⟨m, y, rfl⟩ := y.mk_surjective
-  have hdim : n = m := congrArg (fun z : X.N ↦ z.dim) h
-  subst hdim
-  have hEq : x.val.down = y.val.down := (SSet.S.ext_iff _ _).1 (congrArg SSet.N.toS h)
-  exact (SSet.N.ext_iff _ _).2 (congrArg SSet.S.mk (ULift.down_injective hEq))
+    HasCardinalLT (SSet.uliftFunctor.{u + 1, u}.obj X).N κ :=
+  (LeanFormalizations.Quasicategories.isKappaSmall_ulift_iff.{u, u + 1, u} X κ).2 hX
 
 private theorem simplicialUndercategoryProjection_app_symm {K C : SSet.{v}} (p : K ⟶ C)
     (c : { f : simplicialJoin K Δ[0] ⟶ C // simplicialJoinInl K Δ[0] ≫ f = p }) :

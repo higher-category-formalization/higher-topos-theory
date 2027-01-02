@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter5.ConeLifting
 import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import LeanFormalizations.Quasicategories.CofinalRestriction
+import LeanFormalizations.Quasicategories.SubcomplexRangePushout
 public import Mathlib.AlgebraicTopology.SimplicialSet.NerveNondegenerate
 
 /-!
@@ -57,15 +58,9 @@ private theorem isPushout_of_range_sup_inf {Z X Y T : SSet.{u}}
     [Mono a] [Mono b] [Mono (f ≫ a)] (w : CommSq f g a b)
     (hsup : range a ⊔ range b = ⊤) (hinf : range a ⊓ range b = range (f ≫ a)) :
     IsPushout f g a b := by
-  let sq : BicartSq (range (f ≫ a)) (range a) (range b) ⊤ := ⟨hsup, hinf⟩
-  refine sq.isPushout.of_iso' (asIso (toRange (f ≫ a))) (asIso (toRange a))
-    (asIso (toRange b)) (topIso T).symm ?_ ?_ ?_ ?_
-  · apply (cancel_mono (range a).ι).1
-    simp [Category.assoc]
-  · apply (cancel_mono (range b).ι).1
-    simpa [Category.assoc] using w.w
-  · rfl
-  · rfl
+  have hp := SSet.Subcomplex.isPushout_of_range_sup_inf w hsup hinf
+  exact hp.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) (SSet.Subcomplex.topIso T)
+    (by simp) (by simp) (by simp) (by simp)
 
 section
 

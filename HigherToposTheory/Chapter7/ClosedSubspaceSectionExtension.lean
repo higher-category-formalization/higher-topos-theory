@@ -848,21 +848,7 @@ def subspaceOverToOpen {Y : Set X} {U : Opens X} (hYU : Y ⊆ (U : Set X)) :
 private theorem continuous_finsum_of_locallyFinite {T : Type*} [TopologicalSpace T]
     {V : Type*} (f : V → C(T, ℝ)) (hlf : LocallyFinite fun v ↦ Function.support (f v)) :
     Continuous (fun x ↦ ∑ᶠ v, f v x) := by
-  rw [continuous_iff_continuousAt]
-  intro x₀
-  obtain ⟨N, hN, hNfin⟩ := hlf x₀
-  let S : Finset V := hNfin.toFinset
-  have hEq : (fun x ↦ ∑ᶠ v, f v x) =ᶠ[𝓝 x₀] (fun x ↦ ∑ v ∈ S, f v x) := by
-    filter_upwards [hN] with x hx
-    exact finsum_eq_sum_of_support_subset _ fun v hv ↦
-      hNfin.mem_toFinset.mpr ⟨x, hv, hx⟩
-  have hContSum : Continuous (fun x ↦ ∑ v ∈ S, f v x) := by
-    induction S using Finset.induction_on with
-    | empty => simpa using continuous_const
-    | @insert a s ha ih =>
-      simp only [Finset.sum_insert ha]
-      exact (f a).continuous.add ih
-  exact hContSum.continuousAt.congr hEq.symm
+  exact continuous_finsum (f := fun v ↦ (f v : T → ℝ)) (fun v ↦ (f v).continuous) hlf
 
 private theorem stdSimplex_weight_le_one {V : Type*} (w : StdSimplex ℝ V) (v : V) :
     w.weights v ≤ 1 := by
@@ -1221,34 +1207,8 @@ variable {X : TopCat.{u}} {B : Set (Opens X)} {V : Type u} [LinearOrder V]
 private theorem isQuotientMap_restrictPreimage_isOpen {A Z : Type*} [TopologicalSpace A]
     [TopologicalSpace Z] {f : A → Z} (hf : IsQuotientMap f) {E : Set Z} (hE : IsOpen E) :
     IsQuotientMap (fun a : f ⁻¹' E ↦ (⟨f a.1, a.2⟩ : E)) := by
-  let g : f ⁻¹' E → E := fun a ↦ ⟨f a.1, a.2⟩
-  refine (isQuotientMap_iff g).2 ⟨⟨TopologicalSpace.ext_iff.2 fun s ↦ ?_⟩, ?_⟩
-  · have hopen_iff : IsOpen s ↔ IsOpen (Subtype.val '' s : Set Z) :=
-      ⟨hE.isOpenMap_subtype_val s, fun h ↦ by
-        convert h.preimage continuous_subtype_val
-        ext ⟨z, hz⟩
-        simp⟩
-    have hpre_eq : f ⁻¹' (Subtype.val '' s) = Subtype.val '' (g ⁻¹' s) := by
-      ext a
-      constructor
-      · rintro ⟨⟨z, hz⟩, hzs, hfz⟩
-        have hfa : f a ∈ E := by rw [← hfz]; exact hz
-        exact ⟨⟨a, hfa⟩, by
-          change (⟨f a, hfa⟩ : E) ∈ s
-          convert hzs using 1
-          exact Subtype.ext hfz.symm, rfl⟩
-      · rintro ⟨⟨a', ha'⟩, ha's, rfl⟩
-        exact ⟨⟨f a', ha'⟩, ha's, rfl⟩
-    have hpre_open_iff : IsOpen (g ⁻¹' s) ↔ IsOpen (Subtype.val '' (g ⁻¹' s) : Set A) :=
-      ⟨(hE.preimage hf.continuous).isOpenMap_subtype_val _, fun h ↦ by
-        convert h.preimage continuous_subtype_val
-        ext ⟨a, ha⟩
-        simp⟩
-    change IsOpen s ↔ IsOpen (g ⁻¹' s)
-    rw [hopen_iff, ← hf.isOpen_preimage, hpre_eq, ← hpre_open_iff]
-  · intro ⟨z, hz⟩
-    obtain ⟨a, rfl⟩ := hf.surjective z
-    exact ⟨⟨a, hz⟩, rfl⟩
+  change IsQuotientMap (E.restrictPreimage f)
+  exact hf.restrictPreimage_isOpen hE
 
 private theorem fin2_weights_add (t : StdSimplex ℝ (Fin 2)) :
     t.weights 0 + t.weights 1 = 1 := by

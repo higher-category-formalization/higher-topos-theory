@@ -1351,101 +1351,11 @@ theorem isWeakEquivalence_relativeRealization_unit_of_isHomotopySheaf_openFσ
     letI := kanQuillenModelCategory.{u}
     letI := projectiveKanQuillenModelCategory (paracompactOpens X)ᵒᵖ
     WeakEquivalence ((relativeRealizationAdjunction X (paracompactOpens X)).unit.app F) := by
-  classical
-  let B := paracompactOpens X
-  let := spacesOverBaseEnrichedOrdinaryCategory X
-  let := simplicialPresheafEnrichedOrdinaryCategory B
-  let := kanQuillenModelCategory.{u}
-  let := projectiveKanQuillenModelCategory Bᵒᵖ
-  let := spacesOverBaseModelCategory X B
-  let : SemilatticeInf B := basisOpensSemilatticeInf (intersection_mem_paracompactOpens X)
-  let : Bot B := ⟨⟨⊥, empty_mem_paracompactOpenBasis⟩⟩
-  let : OrderBot B := ⟨fun W _ hx ↦ False.elim hx⟩
-  have hInter2 : ∀ W₁ W₂ : B, W₁.1 ⊓ W₂.1 ∈ B := fun W₁ W₂ ↦
-    inter_mem_paracompactOpenBasis W₁.2 W₂.2
-  have hBotWC : IsWeaklyContractible (F.obj (op (⊥ : B))) :=
-    isWeaklyContractible_bot_of_isHomotopySheaf (intersection_mem_paracompactOpens X)
-      empty_mem_paracompactOpenBasis F hSheaf
-  obtain ⟨M⟩ := exists_cellularOrderedSimplexModel F hBotWC
-  have hCofM' : IsCofibrant M.F' := by
-    rw [isCofibrant_iff, cofibration_iff, ← trivialFibrations_llp]
-    unfold trivialFibrations
-    rw [projectiveKanQuillenModelCategory_fibrations_eq_hornRlp,
-      projectiveKanQuillenModelCategory_geometricWeakEquivalences]
-    rw [show initial.to M.F' = initialIsInitial.to M.F' from initial.hom_ext _ _]
-    have h := M.projectiveCofibrant initialIsInitial
-    simpa only [projectiveCofibrations, projectiveFibrations, diagramWeakEquivalences,
-      simplicialKanQuillenModel_fibrations, simplicialKanQuillenModel_weakEquivalences] using h
-  let Q := CofibrantObject.HoCat.resolutionObj M.F''
-  let pQ : Q ⟶ M.F'' := CofibrantObject.HoCat.pResolutionObj M.F''
-  have hWeakToF' : WeakEquivalence M.toF' := by
-    rw [weakEquivalence_iff, projectiveKanQuillenModelCategory_geometricWeakEquivalences]
-    intro W
-    exact (weakEquivalence_iff _).1 ((diagramWeakEquivalences_iff _).1 M.weakEquiv_toF' W)
-  have hWeakToF : WeakEquivalence M.toF := by
-    rw [weakEquivalence_iff, projectiveKanQuillenModelCategory_geometricWeakEquivalences]
-    intro W
-    exact (weakEquivalence_iff _).1 ((diagramWeakEquivalences_iff _).1 M.weakEquiv_toF W)
-  let w₁ : Q ⟶ M.F' := pQ ≫ M.toF'
-  let w₂ : Q ⟶ F := pQ ≫ M.toF
-  have hw₁ : WeakEquivalence w₁ := inferInstance
-  have hw₂ : WeakEquivalence w₂ := inferInstance
-  have hSheafM' : IsSimplicialPresheafSheaf (basisOpensCover (B := B))
-      (M.F' ⋙ SSet.toTop ⋙ TopCat.toSSet) := by
-    rw [← isHomotopySheaf_iff_singReal]
-    have hToF : ∀ W, simplicialGeometricWeakEquivalences (M.toF.app W) :=
-      projectiveWeakEquivalence_app M.toF hWeakToF
-    have hToF' : ∀ W, simplicialGeometricWeakEquivalences (M.toF'.app W) :=
-      projectiveWeakEquivalence_app M.toF' hWeakToF'
-    have hSheafM'' : IsHomotopySheaf (basisOpensCover (B := B)) M.F'' :=
-      (isHomotopySheaf_iff_of_weakEquivalence _ M.toF hToF).2 hSheaf
-    exact (isHomotopySheaf_iff_of_weakEquivalence _ M.toF' hToF').1 hSheafM''
-  have hUnitM' : WeakEquivalence ((relativeRealizationAdjunction X B).unit.app M.F') := by
-    rw [weakEquivalence_iff, projectiveKanQuillenModelCategory_geometricWeakEquivalences]
-    intro W
-    rcases W with ⟨W⟩
-    have hCell := simplicialGeometricWeakEquivalences_singRealToRelSing_cellular_openFσ
-      M.ι M.hasSupport hSheafM' W
-    have hFac := whiskerLeft_unit_comp_singRealToRelSing M.ι (paracompactOpens_inf_mem X)
-    rw [← hFac]
-    exact simplicialGeometricWeakEquivalences.comp_mem _ _
-      (simplicialGeometricWeakEquivalences_unit (M.F'.obj (op W))) hCell
-  have hQAdj := relativeRealization_isQuillenAdjunction X B
-  have hRealW₁ : WeakEquivalence ((relativeRealizationFunctor X B).map w₁) :=
-    hQAdj.map_cofibrant_weakEquivalence w₁
-  have hRealW₂ : WeakEquivalence ((relativeRealizationFunctor X B).map w₂) :=
-    hQAdj.map_cofibrant_weakEquivalence w₂
-  have hSingRealW₁ : WeakEquivalence
-      ((enrichedUnderlying (relativeSingularOnBasisEnrichedFunctor X B)).map
-        ((relativeRealizationFunctor X B).map w₁)) := by
-    rw [weakEquivalence_iff, projectiveKanQuillenModelCategory_geometricWeakEquivalences]
-    intro W
-    rw [enrichedUnderlying_relativeSingular_map_app]
-    exact ((spacesOverBaseModelCategory_weakEquivalences X B).symm ▸
-      (weakEquivalence_iff _).1 hRealW₁) W.unop
-  have hSingRealW₂ : WeakEquivalence
-      ((enrichedUnderlying (relativeSingularOnBasisEnrichedFunctor X B)).map
-        ((relativeRealizationFunctor X B).map w₂)) := by
-    rw [weakEquivalence_iff, projectiveKanQuillenModelCategory_geometricWeakEquivalences]
-    intro W
-    rw [enrichedUnderlying_relativeSingular_map_app]
-    exact ((spacesOverBaseModelCategory_weakEquivalences X B).symm ▸
-      (weakEquivalence_iff _).1 hRealW₂) W.unop
-  have hNat₁ : w₁ ≫ (relativeRealizationAdjunction X B).unit.app M.F' =
-      (relativeRealizationAdjunction X B).unit.app Q ≫
-        (enrichedUnderlying (relativeSingularOnBasisEnrichedFunctor X B)).map
-          ((relativeRealizationFunctor X B).map w₁) :=
-    (relativeRealizationAdjunction X B).unit.naturality w₁
-  have hNat₂ : w₂ ≫ (relativeRealizationAdjunction X B).unit.app F =
-      (relativeRealizationAdjunction X B).unit.app Q ≫
-        (enrichedUnderlying (relativeSingularOnBasisEnrichedFunctor X B)).map
-          ((relativeRealizationFunctor X B).map w₂) :=
-    (relativeRealizationAdjunction X B).unit.naturality w₂
-  have hUnitQ : WeakEquivalence ((relativeRealizationAdjunction X B).unit.app Q) :=
-    (weakEquivalence_postcomp_iff ((relativeRealizationAdjunction X B).unit.app Q) _).1
-      (by rw [← hNat₁]; infer_instance)
-  exact (weakEquivalence_precomp_iff w₂ ((relativeRealizationAdjunction X B).unit.app F)).1
-    (by rw [hNat₂]; infer_instance)
+  exact isWeakEquivalence_relativeRealization_unit_of_cellularComparison
+    (intersection_mem_paracompactOpens X) empty_mem_paracompactOpenBasis
+    (paracompactOpens_inf_mem X) F hSheaf
+    (fun M hM W ↦ simplicialGeometricWeakEquivalences_singRealToRelSing_cellular_openFσ
+      M.ι M.hasSupport hM W)
 
 /-- **Arbitrary-space HTT Lemma 7.1.4.2** in the `RelativeSheafUnitWeakEquivalence` receiver
 format (strengthening `RelativeSingularSheafification.relativeSheafUnitWeakEquivalence` by

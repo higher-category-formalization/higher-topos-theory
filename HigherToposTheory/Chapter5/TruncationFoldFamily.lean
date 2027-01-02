@@ -168,16 +168,8 @@ private theorem slice_const_id {K C : SSet.{u}} (v : (Δ[0] : SSet.{u}) ⟶ K) :
   unfold slice
   have hv : (SSet.const (idVertex C) : K ⟶ functorSimplicialSet C C) =
       point K ≫ curry (fst C (Δ[0] : SSet.{u})) := by
-    let f : (Δ[0] : SSet.{u}) ⟶ functorSimplicialSet C C := curry (fst C Δ[0])
-    have hId : SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})) = stdSimplex.obj₀Equiv.symm 0 := by
-      apply SSet.yonedaEquiv.symm.injective
-      rw [Equiv.symm_apply_apply, SSet.yonedaEquiv_symm_zero]
-      exact stdSimplex.isTerminalObj₀.hom_ext _ _
-    have hf : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : K ⟶ (Δ[0] : SSet.{u})) ≫ f =
-        SSet.const (idVertex C) := by
-      rw [SSet.const_comp, ← hId, ← SSet.yonedaEquiv_comp, Category.id_comp]
-      exact congrArg (SSet.const (X := K)) (yoneda_idVertex C)
-    exact hf.symm.trans (congrArg (· ≫ f) (stdSimplex.isTerminalObj₀.hom_ext _ _))
+    exact ((point_comp (A := K) (curry (fst C (Δ[0] : SSet.{u})))).trans
+      (congrArg (SSet.const (X := K)) (yoneda_idVertex C))).symm
   rw [hv, uncurry_natural_left, uncurry_curry, whiskerLeft_fst, lift_fst]
 
 set_option backward.isDefEq.respectTransparency false in

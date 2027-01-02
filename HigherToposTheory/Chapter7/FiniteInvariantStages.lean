@@ -70,19 +70,15 @@ def restriction (s : Stage A) : SingleObj G ⥤ Type u where
 
 theorem continuous_restriction (s : Stage A) (hA : discreteContinuous G A) : discreteContinuous G (restriction A s) := by
   intro x
+  change s.val at x
   let : TopologicalSpace (Carrier A) := ⊥
   let : DiscreteTopology (Carrier A) := ⟨rfl⟩
-  apply continuous_def.mpr
-  intro V _
-  have hv := (isOpen_discrete (Subtype.val '' V)).preimage (hA x.val)
-  convert hv using 1
-  ext g
-  change (⟨act A g x.val,s.2.2 g _ x.2⟩ : s.val) ∈ V ↔ act A g x.val ∈ Subtype.val '' V
-  constructor
-  · intro hz
-    exact ⟨_,hz,rfl⟩
-  · rintro ⟨y,hy,he⟩
-    exact (Subtype.ext he : y = ⟨act A g x.val,_⟩) ▸ hy
+  have h : Continuous (fun g : G => (⟨act A g x.val, s.2.2 g _ x.2⟩ : s.val)) :=
+    (hA x.val).subtype_mk (fun g => s.2.2 g _ x.2)
+  change @Continuous G s.val _ ⊥ (fun g : G => ⟨act A g x.val, s.2.2 g _ x.2⟩)
+  exact Eq.mp (congrArg (fun t : TopologicalSpace s.val =>
+    @Continuous G s.val _ t (fun g : G => ⟨act A g x.val, s.2.2 g _ x.2⟩))
+    (inferInstance : DiscreteTopology s.val).eq_bot) h
 
 def inclusion {s t : Stage A} (h : s ≤ t) : restriction A s ⟶ restriction A t :=
   SingleObj.natTrans (↾fun x => ⟨x.val,h x.2⟩) (by intros; rfl)
