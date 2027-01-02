@@ -606,12 +606,10 @@ instance preservesFiniteProducts_phiPlus : PreservesFiniteProducts (phiPlus.{w} 
 isomorphism `θ ⋙ φ⁺_C ≅ 𝟭 C` (HTT Notation 5.5.9.4). -/
 def thetaCompPhiPlusIso : FiniteProductEnvelope.theta.{w} C ⋙ phiPlus.{w} C ≅ 𝟭 C :=
   NatIso.ofComponents
-    (fun c ↦
-      { hom := Pi.π ((FiniteProductEnvelope.theta.{w} C).obj c).component PUnit.unit
-        inv := Pi.lift (f := ((FiniteProductEnvelope.theta.{w} C).obj c).component)
-          (fun _ : PUnit.{w + 1} ↦ 𝟙 c)
-        hom_inv_id := Pi.hom_ext _ _ fun ⟨⟩ ↦ by simp
-        inv_hom_id := Pi.lift_comp_π _ PUnit.unit })
+    (fun c ↦ by
+      letI : Unique ((FiniteProductEnvelope.theta.{w} C).obj c).Index :=
+        inferInstanceAs (Unique PUnit.{w + 1})
+      exact productUniqueIso (((FiniteProductEnvelope.theta.{w} C).obj c).component))
     (fun f ↦ by
       change (phiPlus.{w} C).map ((FiniteProductEnvelope.theta.{w} C).map f) ≫
         Pi.π _ PUnit.unit = _
@@ -736,17 +734,12 @@ abbrev restrict : (FiniteProductEnvelopeSubcategory.{w} C ⥤ A) ⥤ (C ⥤ A) :
 def thetaRestrictCompEIso : EFunctor.{w} C A ⋙ restrict.{w} C A ≅ 𝟭 (C ⥤ A) :=
   NatIso.ofComponents
     (fun F ↦ NatIso.ofComponents
-      (fun c ↦
-        { hom := ePlusProjection F ((FiniteProductEnvelope.theta.{w} C).obj c) PUnit.unit
-          inv := Pi.lift (f := ((mapEnvelopePlus.{w} F).obj
-            ((FiniteProductEnvelope.theta.{w} C).obj c)).component)
-            (fun _ : PUnit.{w + 1} ↦ 𝟙 (F.obj c))
-          hom_inv_id := Pi.hom_ext
-            (f := ((mapEnvelopePlus.{w} F).obj ((FiniteProductEnvelope.theta.{w} C).obj c)).component)
-            _ _ fun ⟨⟩ ↦ by
-              rw [Category.assoc, Pi.lift_comp_π]
-              exact (Category.comp_id _).trans (Category.id_comp _).symm
-          inv_hom_id := Pi.lift_comp_π _ PUnit.unit })
+      (fun c ↦ by
+        letI : Unique ((mapEnvelopePlus.{w} F).obj
+            ((FiniteProductEnvelope.theta.{w} C).obj c)).Index :=
+          inferInstanceAs (Unique PUnit.{w + 1})
+        exact productUniqueIso (((mapEnvelopePlus.{w} F).obj
+          ((FiniteProductEnvelope.theta.{w} C).obj c)).component))
       (fun {c d} f ↦ by
         change (phiPlus.{w} A).map ((mapEnvelopePlus.{w} F).map
           ((FiniteProductEnvelope.theta.{w} C).map f)) ≫
