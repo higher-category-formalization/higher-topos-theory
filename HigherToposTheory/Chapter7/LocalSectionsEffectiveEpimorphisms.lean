@@ -92,25 +92,7 @@ variable {K C : SSet.{u}}
 theorem isColimitDiagram_of_fullSubcategory (P : ObjectProperty C.HomotopyCategory)
     (q : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}))
     (hq : IsColimitDiagram (q ≫ (fullSubcategory C P).ι)) : IsColimitDiagram q := by
-  let i := (fullSubcategory C P).ι
-  let p := simplicialJoinInl K Δ[0] ≫ q
-  let c := (simplicialUndercategoryVertexEquiv p).symm ⟨q, rfl⟩
-  let d := (simplicialUndercategoryPostcomp p i).app (op ⦋0⦌) c
-  have hc : (simplicialUndercategoryVertexEquiv p c).val = q := by
-    rw [Equiv.apply_symm_apply]
-  have hd : (simplicialUndercategoryVertexEquiv (p ≫ i) d).val = q ≫ i := by
-    have hy : SSet.yonedaEquiv.symm d =
-        SSet.yonedaEquiv.symm c ≫ simplicialUndercategoryPostcomp p i := by
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-    rw [simplicialUndercategoryVertexEquiv_apply_val, hy, simplicialUndercategoryHomEquiv_postcomp,
-      ← simplicialUndercategoryVertexEquiv_apply_val, hc]
-  rw [← hc]
-  apply (isInfinityColimit_iff_isColimitDiagram p c).1
-  apply isInfinityColimit_of_fullSubcategory P p c
-  change IsInfinityColimit (p ≫ i) d
-  rw [isInfinityColimit_iff_isColimitDiagram (p ≫ i) d, hd]
-  exact hq
+  exact HigherToposTheory.isColimitDiagram_of_fullSubcategory_inclusion P q hq
 
 /-- A full subcategory `C⁰ ⊆ C` contained in a subcomplex `A` of `C` is a full subcategory of `A`,
 so the inclusion `C⁰ ⊆ A` reflects colimit diagrams. -/

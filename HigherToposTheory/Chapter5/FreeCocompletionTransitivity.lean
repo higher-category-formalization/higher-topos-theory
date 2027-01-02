@@ -81,25 +81,7 @@ private theorem isColimitDiagram_of_fullSubcategory_trans {K C : SSet.{v}}
     (P : ObjectProperty C.HomotopyCategory)
     (q : simplicialRightCone K ⟶ (fullSubcategory C P : SSet.{v}))
     (hq : IsColimitDiagram (q ≫ (fullSubcategory C P).ι)) : IsColimitDiagram q := by
-  let i := (fullSubcategory C P).ι
-  let p := simplicialJoinInl K (Δ[0] : SSet.{v}) ≫ q
-  let c := (simplicialUndercategoryVertexEquiv p).symm ⟨q, rfl⟩
-  let d := (simplicialUndercategoryPostcomp p i).app (op ⦋0⦌) c
-  have hc : (simplicialUndercategoryVertexEquiv p c).val = q := by
-    rw [Equiv.apply_symm_apply]
-  have hd : (simplicialUndercategoryVertexEquiv (p ≫ i) d).val = q ≫ i := by
-    have hy : SSet.yonedaEquiv.symm d =
-        SSet.yonedaEquiv.symm c ≫ simplicialUndercategoryPostcomp p i := by
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-    rw [simplicialUndercategoryVertexEquiv_apply_val, hy, simplicialUndercategoryHomEquiv_postcomp,
-      ← simplicialUndercategoryVertexEquiv_apply_val, hc]
-  rw [← hc]
-  apply (isInfinityColimit_iff_isColimitDiagram p c).1
-  apply isInfinityColimit_of_fullSubcategory P p c
-  change IsInfinityColimit (p ≫ i) d
-  rw [isInfinityColimit_iff_isColimitDiagram (p ≫ i) d, hd]
-  exact hq
+  exact HigherToposTheory.isColimitDiagram_of_fullSubcategory_inclusion P q hq
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem factor_cone_into_fullSubcategory_trans {K C : SSet.{v}}

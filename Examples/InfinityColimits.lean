@@ -698,12 +698,18 @@ example (A B : Prop) :
       (simplicialUndercategoryPostcomp (pairDiagramBelow A B)
         (fullSubcategory (nerve Prop) (belowDisjunction A B)).ι).app (op ⦋0⦌) c₀ =
           disjunctionCocone A B ∧
-        IsInfinityColimit (pairDiagramBelow A B) c₀ :=
-  exists_isInfinityColimit_of_fullSubcategory _ (pairDiagramBelow A B) (disjunctionCocone A B)
-    (isInfinityColimit_disjunctionCocone A B) (by
-      change apex (pairDiagram A B) (disjunctionCocone A B) → A ∨ B
-      rw [disjunctionCocone, apex_coconeAt]
-      exact id)
+        IsInfinityColimit (pairDiagramBelow A B) c₀ ∧
+        IsColimitDiagram ((simplicialUndercategoryVertexEquiv (pairDiagramBelow A B) c₀).val) := by
+  obtain ⟨c₀, hc₀, hC⟩ :=
+    exists_isInfinityColimit_of_fullSubcategory _ (pairDiagramBelow A B) (disjunctionCocone A B)
+      (isInfinityColimit_disjunctionCocone A B) (by
+        change apex (pairDiagram A B) (disjunctionCocone A B) → A ∨ B
+        rw [disjunctionCocone, apex_coconeAt]
+        exact id)
+  refine ⟨c₀, hc₀, hC, ?_⟩
+  apply isColimitDiagram_of_fullSubcategory_inclusion _
+  rw [← simplicialUndercategoryVertexEquiv_postcomp, hc₀]
+  exact (isInfinityColimit_iff_isColimitDiagram _ _).1 (isInfinityColimit_disjunctionCocone A B)
 
 -- The pullback square of Remark 1.2.13.7 for this full subcategory.
 example (A B : Prop) :
