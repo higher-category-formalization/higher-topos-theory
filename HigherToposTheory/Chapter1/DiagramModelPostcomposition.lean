@@ -35,11 +35,8 @@ private theorem IsQuillenAdjunction.map_fibration_right (q : IsQuillenAdjunction
   exact (adj.hasLiftingProperty_iff i p).1 (hp _ (q.map_trivialCofibration i hi))
 
 private theorem IsQuillenAdjunction.map_trivialFibration_right (q : IsQuillenAdjunction adj)
-    {X Y : B} (p : X ⟶ Y) (hp : trivialFibrations B p) : trivialFibrations A (R.map p) := by
-  rw [← cofibrations_rlp]
-  intro U V i hi
-  rw [← cofibrations_rlp] at hp
-  exact (adj.hasLiftingProperty_iff i p).1 (hp _ (q.map_cofibration i hi))
+    {X Y : B} (p : X ⟶ Y) (hp : trivialFibrations B p) : trivialFibrations A (R.map p) :=
+  HigherToposTheory.IsQuillenAdjunction.map_trivialFibration q p hp
 
 private theorem isQuillenAdjunction_of_right
     (hF : ∀ ⦃X Y : B⦄ (p : X ⟶ Y), fibrations B p → fibrations A (R.map p))

@@ -8,6 +8,7 @@ open HigherToposTheory
 
 example : List Lean.Name :=
   [``IsQuillenAdjunction.derivedAdjunction,
+    ``IsQuillenAdjunction.map_trivialFibration,
     ``IsQuillenAdjunction.derived_homEquiv,
     ``IsQuillenAdjunction.left_isEquivalence_iff_right,
     ``IsQuillenAdjunction.left_isEquivalence_iff_criterion,
