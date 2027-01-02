@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Finset.Erase
+import Mathlib.Data.Finset.Basic
 
 @[expose] public section
 
@@ -24,28 +25,22 @@ theorem intervalChainSupport_erasePivot {ι : Type*} [DecidableEq ι]
   classical
   have hne : (k, j) ≠ (m, j) := fun h ↦ hmk (congrArg Prod.fst h).symm
   have hstep' : (k, j) ∈ s.erase (m, j) := Finset.mem_erase.mpr ⟨hne, hstep⟩
-  have hm' : m ∈ (s.erase (m, j)).image Prod.snd := by
-    obtain ⟨x, hx, hxm⟩ := Finset.mem_image.mp hm
-    by_cases hp : x = (m, j)
-    · subst x
-      exact Finset.mem_image.mpr ⟨(k, j), hstep', hxm⟩
-    · exact Finset.mem_image.mpr ⟨x, Finset.mem_erase.mpr ⟨hp, hx⟩, hxm⟩
-  apply Finset.Subset.antisymm
-  · exact Finset.union_subset_union (Finset.image_mono _ (Finset.erase_subset _ _))
-      (Finset.image_mono _ (Finset.erase_subset _ _))
-  · intro a ha
-    rcases Finset.mem_union.mp ha with ha | ha
-    · obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp ha
-      by_cases hp : x = (m, j)
-      · subst x
-        exact Finset.mem_union_right _ hm'
-      · exact Finset.mem_union_left _
-          (Finset.mem_image.mpr ⟨x, Finset.mem_erase.mpr ⟨hp, hx⟩, rfl⟩)
-    · obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp ha
-      apply Finset.mem_union_right
-      by_cases hp : x = (m, j)
-      · subst x
-        exact Finset.mem_image.mpr ⟨(k, j), hstep', rfl⟩
-      · exact Finset.mem_image.mpr ⟨x, Finset.mem_erase.mpr ⟨hp, hx⟩, rfl⟩
+  have hj : j ∈ intervalChainSupport (s.erase (m, j)) :=
+    Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(k, j), hstep', rfl⟩)
+  have hm' : m ∈ intervalChainSupport (s.erase (m, j)) := by
+    by_cases hmj : m = j
+    · simpa only [hmj] using hj
+    · exact Finset.mem_union_right _ ((Finset.erase_image_subset_image_erase Prod.snd s (m, j))
+        (Finset.mem_erase.mpr ⟨hmj, hm⟩))
+  by_cases hp : (m, j) ∈ s
+  · calc
+      intervalChainSupport (s.erase (m, j)) =
+          insert j (insert m (intervalChainSupport (s.erase (m, j)))) := by
+            rw [Finset.insert_eq_of_mem hm', Finset.insert_eq_of_mem hj]
+      _ = intervalChainSupport (insert (m, j) (s.erase (m, j))) := by
+        simp only [intervalChainSupport, Finset.image_insert, Finset.insert_union,
+          Finset.union_insert]
+      _ = intervalChainSupport s := congrArg intervalChainSupport (Finset.insert_erase hp)
+  · rw [Finset.erase_eq_of_notMem hp]
 
 end HigherToposTheory.AdjointFunctorCategories
