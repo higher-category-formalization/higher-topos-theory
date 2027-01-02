@@ -172,17 +172,9 @@ ordinary morphism `f : B₁ ⟶ B₂` in `A`. -/
     conicalPointDiagram (W := W) B₁ ⟶ conicalPointDiagram (W := W) B₂ :=
   homOfOrdinaryComponents (fun _ ↦ f) (fun _ _ ↦ by
     change eId W B₁ ≫ eHomWhiskerLeft W B₁ f = eId W B₂ ≫ eHomWhiskerRight W f B₂
-    have hL : eId W B₁ ≫ eHomWhiskerLeft W B₁ f = eHomEquiv W f := by
-      unfold eHomWhiskerLeft
-      rw [rightUnitor_inv_naturality_assoc, ← tensorHom_def_assoc, tensorHom_def'_assoc,
-        (Iso.inv_comp_eq _).mp (e_id_comp W B₁ B₂), Category.comp_id, leftUnitor_naturality,
-        ← unitors_inv_equal, Iso.inv_hom_id_assoc]
-    have hR : eId W B₂ ≫ eHomWhiskerRight W f B₂ = eHomEquiv W f := by
-      unfold eHomWhiskerRight
-      rw [leftUnitor_inv_naturality_assoc, ← tensorHom_def'_assoc, tensorHom_def_assoc,
-        (Iso.inv_comp_eq _).mp (e_comp_id W B₁ B₂), Category.comp_id, rightUnitor_naturality,
-        unitors_inv_equal, Iso.inv_hom_id_assoc]
-    exact hL.trans hR.symm)
+    rw [← eHomEquiv_id, ← eHomEquiv_id,
+      ← eHomEquiv_comp_eHomWhiskerLeft, ← eHomEquiv_comp_eHomWhiskerRight,
+      Category.id_comp, Category.comp_id])
 
 @[simp]
 theorem component_conicalPointDiagramMap {B₁ B₂ : A} (f : B₁ ⟶ B₂) (u : PUnit.{w + 1}) :
