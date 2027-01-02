@@ -16,7 +16,7 @@ existence assertion.
 
 open CategoryTheory HigherToposTheory Limits MonoidalCategory Opposite SSet
 open HigherToposTheory.FullInclusionKanExtension
-open HigherToposTheory.PointwiseKanExtension (inducedCommaCone)
+open HigherToposTheory.PointwiseKanExtension (inducedCommaCone linkPostcomp)
 open scoped Simplicial
 
 namespace FullInclusionKanExtensionExamples
@@ -87,6 +87,48 @@ example :
   obtain ⟨f, hf, hKan⟩ := (exists_leftKanExtensionAlong_iff initialOnly _).1
     ⟨movingCylinder, rfl, hAlong⟩
   exact ⟨f, hf, hKan _⟩
+
+/-- The original nonconstant edge 0 → 1 includes into the walking 2-simplex. -/
+private def firstTwoEdge : nerve (Fin 2) ⟶ nerve (Fin 3) :=
+  nerveMap ((show Fin 2 →o Fin 3 from
+    ⟨fun i ↦ ⟨i.val, i.isLt.trans (by decide)⟩, fun _ _ h ↦ h⟩).functor)
+
+private def firstTwoProperty : ObjectProperty (nerve (Fin 3)).HomotopyCategory :=
+  fun x ↦ HomotopyCategory.objEquiv x ∈ Set.range (firstTwoEdge.app (op ⦋0⦌))
+
+private def firstTwoInclusion :
+    nerve (Fin 2) ⟶ (fullSubcategory (nerve (Fin 3)) firstTwoProperty : SSet.{0}) :=
+  Subcomplex.lift firstTwoEdge
+    (range_le_fullSubcategory_of_vertices _ _ fun x ↦ ⟨x, rfl⟩)
+
+private theorem firstTwoInclusion_ι :
+    firstTwoInclusion ≫ (fullSubcategory (nerve (Fin 3)) firstTwoProperty).ι =
+      𝟙 (nerve (Fin 2)) ≫ firstTwoEdge := by
+  unfold firstTwoInclusion
+  rw [Subcomplex.lift_ι, Category.id_comp]
+
+private abbrev firstTwoTarget :
+    (Δ[0] : SSet.{0}) ⟶ (fullSubcategory (nerve (Fin 3)) firstTwoProperty : SSet.{0}) :=
+  SSet.const (firstTwoInclusion.app (op ⦋0⦌) (ComposableArrows.mk₀ (1 : Fin 2)))
+
+-- Test the actual link over the target vertex 1, with a moving source and a proper full subcategory.
+example :
+    IsIso (linkPostcomp (i := firstTwoInclusion) (i' := firstTwoEdge) (g₀ := 𝟙 _)
+      (σ := firstTwoTarget) (τ := firstTwoTarget ≫ (fullSubcategory (nerve (Fin 3)) firstTwoProperty).ι)
+      firstTwoInclusion_ι rfl) ∧
+      firstTwoEdge.app (op ⦋0⦌) (ComposableArrows.mk₀ (0 : Fin 2)) ≠
+        firstTwoEdge.app (op ⦋0⦌) (ComposableArrows.mk₀ (1 : Fin 2)) ∧
+      ¬ firstTwoProperty (SSet.HomotopyCategory.mk (ComposableArrows.mk₀ (2 : Fin 3))) := by
+  refine ⟨isIso_linkPostcomp_fullSubcategory firstTwoProperty firstTwoInclusion_ι rfl, ?_, ?_⟩
+  · intro h
+    have h' := congrArg (fun x : (nerve (Fin 3)) _⦋0⦌ ↦ x.obj (0 : Fin 1)) h
+    change (0 : Fin 3) = 1 at h'
+    exact (by decide : (0 : Fin 3) ≠ 1) h'
+  · change ¬ ComposableArrows.mk₀ (2 : Fin 3) ∈ Set.range (firstTwoEdge.app (op ⦋0⦌))
+    rintro ⟨x, hx⟩
+    have h := congrArg (fun y : (nerve (Fin 3)) _⦋0⦌ ↦ (y.obj (0 : Fin 1)).val) hx
+    change (x.obj (0 : Fin 1)).val = 2 at h
+    exact (ne_of_lt (x.obj (0 : Fin 1)).isLt) h
 
 end
 

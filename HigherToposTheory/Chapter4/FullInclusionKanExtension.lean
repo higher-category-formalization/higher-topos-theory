@@ -513,6 +513,65 @@ private theorem linkMap_ext {A B T S : SSet.{u}} {i : A ⟶ B} {σ : S ⟶ B}
   apply Subtype.ext
   simpa only [linkEvaluation_on_probe] using h₁
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Postcomposition with a full-subcategory inclusion gives an isomorphism of the actual links.
+This proof is adapted from Book pull request #977 by ochachacha, and is used in the
+fixed-ambient Ind and full-subcategory cocompletion comparisons. -/
+theorem isIso_linkPostcomp_fullSubcategory {A B S : SSet.{u}}
+    (P : ObjectProperty B.HomotopyCategory) {i : A ⟶ (fullSubcategory B P : SSet.{u})}
+    {σ : S ⟶ (fullSubcategory B P : SSet.{u})} {i' : A ⟶ B} {τ : S ⟶ B}
+    (w : i ≫ (fullSubcategory B P).ι = 𝟙 A ≫ i') (h : σ ≫ (fullSubcategory B P).ι = τ) :
+    IsIso (linkPostcomp w h) := by
+  have hi : i ≫ (fullSubcategory B P).ι = i' := w.trans (Category.id_comp _)
+  subst i'
+  subst τ
+  let I := (fullSubcategory B P).ι
+  let m := linkPostcomp (g₀ := 𝟙 A) (Category.id_comp (i ≫ I)).symm
+    (rfl : σ ≫ I = _)
+  let c := linkEvaluation (i ≫ I) (σ ≫ I)
+  let j := linkProjection (i ≫ I) (σ ≫ I)
+  have hr : Subcomplex.range c ≤ fullSubcategory B P := by
+    apply simplicialJoin_range_le_fullSubcategory P c
+    · rw [linkEvaluation_inl]
+      rintro d _ ⟨x, rfl⟩
+      exact (i.app d (j.app d x)).property
+    · rw [linkEvaluation_inr]
+      rintro d _ ⟨x, rfl⟩
+      exact (σ.app d x).property
+  let l := Subcomplex.lift c hr
+  have h₀ : simplicialJoinInl _ _ ≫ l = j ≫ i := by
+    apply (cancel_mono I).1
+    rw [Category.assoc, Subcomplex.lift_ι, linkEvaluation_inl, Category.assoc]
+  have h₁ : simplicialJoinInr _ _ ≫ l = σ := by
+    apply (cancel_mono I).1
+    rw [Category.assoc, Subcomplex.lift_ι, linkEvaluation_inr]
+  let n := FullInclusionKanExtension.linkMapFromCone j l h₀ h₁
+  have hm₀ : m ≫ j = linkProjection i σ := (linkPostcomp_projection _ _).trans (Category.comp_id _)
+  have hm₁ : simplicialJoinBifunctor.map (m ×ₘ 𝟙 S) ≫ c = linkEvaluation i σ ≫ I :=
+    linkPostcomp_evaluation _ _
+  have hn₀ : n ≫ linkProjection i σ = j := FullInclusionKanExtension.linkMapFromCone_projection ..
+  have hn₁ : simplicialJoinBifunctor.map (n ×ₘ 𝟙 S) ≫ linkEvaluation i σ = l :=
+    FullInclusionKanExtension.linkMapFromCone_evaluation ..
+  refine ⟨⟨n, FullInclusionKanExtension.linkMap_ext ?_ ?_, FullInclusionKanExtension.linkMap_ext ?_ ?_⟩⟩
+  · rw [Category.assoc, hn₀, hm₀, Category.id_comp]
+  · apply (cancel_mono I).1
+    have hmn : (m ≫ n) ×ₘ 𝟙 S = (m ×ₘ 𝟙 S) ≫ (n ×ₘ 𝟙 S) := by
+      rw [prod_comp, Category.comp_id]
+    change (simplicialJoinBifunctor.map ((m ≫ n) ×ₘ 𝟙 S) ≫ linkEvaluation i σ) ≫ I = _
+    rw [hmn, CategoryTheory.Functor.map_comp]
+    calc
+      _ = simplicialJoinBifunctor.map (m ×ₘ 𝟙 S) ≫
+          (simplicialJoinBifunctor.map (n ×ₘ 𝟙 S) ≫ linkEvaluation i σ) ≫ I := by
+        simp only [Category.assoc]
+      _ = linkEvaluation i σ ≫ I := by rw [hn₁, Subcomplex.lift_ι, hm₁]
+      _ = _ := by rw [← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
+  · rw [Category.assoc, hm₀, hn₀, Category.id_comp]
+  · have hnm : (n ≫ m) ×ₘ 𝟙 S = (n ×ₘ 𝟙 S) ≫ (m ×ₘ 𝟙 S) := by
+      rw [prod_comp, Category.comp_id]
+    change simplicialJoinBifunctor.map ((n ≫ m) ×ₘ 𝟙 S) ≫ c = _
+    rw [hnm, Functor.map_comp, Category.assoc, hm₁, ← Category.assoc,
+      hn₁, Subcomplex.lift_ι, ← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
+
 private abbrev ambientPoint (x : C _⦋0⦌) : Point.{u} ⟶ C := SSet.yonedaEquiv.symm x
 private abbrev mixedPoint (x : C _⦋0⦌) : Point.{u} ⟶ mixed P :=
   ambientPoint x ≫ targetIn P
