@@ -4,6 +4,8 @@ public import Mathlib.Topology.Irreducible
 public import Mathlib.Topology.UnitInterval
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.Order.UpperLower.Closure
+import Mathlib.Order.Hom.Basic
 
 /-! Finite weak-order types of tuples with the topology of genuinely open
 comparisons, not the clopen Stone topology. Closure is computed in the
@@ -102,10 +104,8 @@ theorem preimage_upper_cone (p : Pattern I) :
 theorem continuous_pattern [Finite I] : Continuous (pattern (I:=I)) := by
   apply continuous_def.mpr
   intro U hU
-  have he : U = ⋃ p ∈ U, Ici p := by
-    ext q
-    simp only [mem_iUnion,mem_Ici,exists_prop]
-    exact ⟨fun h ↦ ⟨q,h,le_rfl⟩,fun ⟨p,hp,hpq⟩ ↦ (show IsUpperSet U from hU) hpq hp⟩
+  have he : U = ⋃ p ∈ U, Ici p :=
+    (show IsUpperSet U from hU).upperClosure.symm.trans (coe_upperClosure U)
   rw [he,preimage_iUnion]
   apply isOpen_iUnion; intro p
   rw [preimage_iUnion]
@@ -189,16 +189,13 @@ theorem strict_chain_length_le [Finite I] [Nonempty I] {m : ℕ}
     (f : Fin m → Pattern I) (hf : StrictMono f) : m ≤ Nat.card I := by
   let g : Fin m → Fin (Nat.card I) := fun i ↦ ⟨blocks (f i) - 1, by
     have hp := blocks_pos (f i); have hle := blocks_le (f i); omega⟩
-  have hg : Function.Injective g := by
-    intro i j h
-    have e := congrArg Fin.val h
-    change blocks (f i) - 1 = blocks (f j) - 1 at e
+  have hg : StrictMono g := by
+    intro i j hij
+    change blocks (f i) - 1 < blocks (f j) - 1
+    have h := strictMono_blocks (hf hij)
     have hp := blocks_pos (f i)
-    have hq := blocks_pos (f j)
-    apply (strictMono_blocks.comp hf).injective
-    change blocks (f i) = blocks (f j)
     omega
-  simpa only [Nat.card_fin] using Nat.card_le_card_of_injective g hg
+  simpa only [Nat.card_fin] using Nat.card_le_card_of_injective g hg.injective
 
 def cap {n : ℕ} (k i : Fin n) : ℝ := (min i.val k.val : ℕ)
 
@@ -282,12 +279,11 @@ noncomputable def genericPatternOrderIso [Finite I] : Pattern I ≃o
       exact (mem_closure_pattern _ _).mp (hp (subset_closure (rfl : p ∈ ({p} : Set _))))
     · intro hp
       exact closure_minimal (singleton_subset_iff.mpr ((mem_closure_pattern _ _).mpr hp)) isClosed_closure
-  have hi : Function.Injective f := fun p q e ↦ le_antisymm ((hle p q).mp e.le) ((hle q p).mp e.ge)
   have hs : Function.Surjective f := by
     rintro ⟨K,hirr,hcl⟩
     obtain ⟨p,hp,_⟩ := existsUnique_genericPattern K hirr hcl
     exact ⟨p,Subtype.ext hp⟩
-  exact ⟨Equiv.ofBijective f ⟨hi,hs⟩,fun {p q} ↦ hle p q⟩
+  exact OrderIso.ofSurjective (OrderEmbedding.ofMapLEIff f hle) hs
 
 /-- Sharp maximal chain length in actual irreducible closed subsets.
 It counts vertices; the corresponding number of strict inclusions is n. -/

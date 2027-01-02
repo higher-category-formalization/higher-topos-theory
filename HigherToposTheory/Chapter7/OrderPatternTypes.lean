@@ -1,5 +1,6 @@
 module
 public import HigherToposTheory.Chapter7.WeakOrderPatterns
+import Mathlib.Data.Finset.Sort
 
 /-! Back-and-forth for finite tuples in the pure order language. Typings of
 the witnesses, including mixed old/new indices and the last de Bruijn binder,
@@ -31,33 +32,15 @@ theorem agree_iff_lt (x : I → A) (y : I → B) :
   · exact ((cmp_eq_gt_iff _ _).mpr hjl).trans ((cmp_eq_gt_iff _ _).mpr ((h j i).mp hjl)).symm
 
 /-- Every finite tuple in *any* linear order has an order-pattern representative
-in the fixed real model. The number of preceding *coordinates* works with ties. -/
+in the fixed real model: its finite value set order-embeds into the reals. -/
 theorem real_representative [Finite I] (x : I → A) : ∃ r : I → ℝ, Agree x r := by
-  classical
-  let _ := Fintype.ofFinite I
-  let lo (i : I) := Finset.univ.filter fun j ↦ x j < x i
-  have hlt {i j : I} (h : x i < x j) : (lo i).card < (lo j).card := by
-    apply Finset.card_lt_card
-    refine Finset.ssubset_iff_subset_ne.mpr ⟨?_,?_⟩
-    · intro z hz
-      simp [lo] at hz ⊢
-      exact hz.trans h
-    · intro e
-      have hi : i ∈ lo j := by simpa [lo] using h
-      rw [← e] at hi
-      simp [lo] at hi
-  refine ⟨fun i ↦ ((lo i).card : ℝ),(agree_iff_lt _ _).mpr ?_⟩
+  let : Infinite ℝ := Infinite.of_injective (fun n : ℕ => (n : ℝ)) Nat.cast_injective
+  obtain ⟨e⟩ := nonempty_orderEmbedding_of_finite_infinite (Set.range x) ℝ
+  refine ⟨e ∘ Set.rangeFactorization x, (agree_iff_lt _ _).mpr ?_⟩
   intro i j
-  change x i < x j ↔ ((lo i).card : ℝ) < ((lo j).card : ℝ)
-  rw [Nat.cast_lt]
-  constructor
-  · exact hlt
-  · intro h
-    rcases lt_trichotomy (x i) (x j) with hh|he|hh
-    · exact hh
-    · have ee : lo i = lo j := by simp [lo,he]
-      exact (False.elim ((ee ▸ h).false))
-    · exact False.elim (not_lt_of_gt (hlt hh) h)
+  change Set.rangeFactorization x i < Set.rangeFactorization x j ↔
+    e (Set.rangeFactorization x i) < e (Set.rangeFactorization x j)
+  exact e.lt_iff_lt.symm
 
 /-- Finite back-and-forth extension hypothesis in the form supplied by the
 Mathlib partial-order-isomorphism extension theorem for nonempty DLOs. -/
