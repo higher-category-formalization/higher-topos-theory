@@ -3,6 +3,7 @@ module
 public import Mathlib.Topology.Category.TopCat.Monoidal
 public import Mathlib.Topology.CompactOpen
 public import Mathlib.AlgebraicTopology.TopologicalSimplex
+import Mathlib.CategoryTheory.Limits.Types.Filtered
 
 /-!
 # Topological direct limits and products
@@ -50,33 +51,17 @@ theorem subsetTowerCocone_ι_apply (A : ℕ → Set X) (hA : Monotone A) (n : �
 private def isColimit_forget_subsetTowerCocone (A : ℕ → Set X) (hA : Monotone A)
     (hUnion : (⋃ n, A n) = univ) :
     IsColimit ((forget TopCat).mapCocone (subsetTowerCocone A hA)) := by
-  classical
-  let c := (forget TopCat).mapCocone (subsetTowerCocone A hA)
-  have hCover (x : X) : ∃ n, x ∈ A n := mem_iUnion.1 (hUnion.symm ▸ mem_univ x)
-  let chooseStage (x : X) := (hCover x).choose
-  let d (s : Cocone ((subsetTower A hA) ⋙ forget TopCat)) : c.pt ⟶ s.pt :=
-    TypeCat.ofHom fun x ↦ s.ι.app (chooseStage x) ⟨x, (hCover x).choose_spec⟩
-  have hStage (s : Cocone ((subsetTower A hA) ⋙ forget TopCat)) (n : ℕ) (a : A n) :
-      d s (a : X) = s.ι.app n a := by
-    let m := max (chooseStage (a : X)) n
-    let f : chooseStage (a : X) ⟶ m := homOfLE (le_max_left _ _)
-    let g : n ⟶ m := homOfLE (le_max_right _ _)
-    have hf := CategoryTheory.congr_fun (s.ι.naturality f)
-      (⟨(a : X), (hCover (a : X)).choose_spec⟩ : A (chooseStage (a : X)))
-    have hg := CategoryTheory.congr_fun (s.ι.naturality g) a
-    have hfg : ((subsetTower A hA).map f) ⟨(a : X), (hCover (a : X)).choose_spec⟩ =
-        ((subsetTower A hA).map g) a := Subtype.ext rfl
-    exact hf.symm.trans ((congrArg (s.ι.app m) hfg).trans hg)
-  refine ⟨d, ?_, ?_⟩
-  · intro s n
-    apply ConcreteCategory.hom_ext _ _
-    intro a
-    exact hStage s n a
-  · intro s f hf
-    apply ConcreteCategory.hom_ext _ _
-    intro x
-    obtain ⟨n, hn⟩ := hCover x
-    exact (CategoryTheory.congr_fun (hf n) (⟨x, hn⟩ : A n)).trans (hStage s n ⟨x, hn⟩).symm
+  refine Types.FilteredColimit.isColimitOf' _ _ ?_ ?_
+  · intro x
+    change X at x
+    obtain ⟨n, hn⟩ := mem_iUnion.1 (hUnion.symm ▸ mem_univ x)
+    exact ⟨n, ⟨x, hn⟩, rfl⟩
+  · intro n x y hxy
+    change ↥(A n) at x y
+    change (x : X) = (y : X) at hxy
+    have h : x = y := Subtype.ext hxy
+    subst y
+    exact ⟨n, 𝟙 n, rfl⟩
 
 /-- The union and final-topology hypotheses characterize the colimit of the
 original topological inclusions. -/
