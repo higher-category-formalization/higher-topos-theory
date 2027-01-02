@@ -29,6 +29,7 @@ import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.KanPushoutGluing
 import LeanFormalizations.Quasicategories.PrefixPointJoinHornPushout
+import Mathlib.CategoryTheory.Limits.Connected
 import all HigherToposTheory.Chapter4.DiagramSectionTransport
 import all HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import all HigherToposTheory.Chapter6.AugmentedSimplicialObjects
@@ -93,56 +94,15 @@ private theorem isPushout_twoPoints_simplicialJoin (T : SSet.{u}) :
       (simplicialJoinBifunctor.map ((coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoPoints) ×ₘ 𝟙 T)) := by
   let P : SSet.{u} := Δ[0]
   let I : SSet.{u} := ⊥_ SSet.{u}
-  have hP {A : SSet.{u}} (f : P ⟶ A) : Mono f :=
-    mono_of_mono_fac
-      (stdSimplex.isTerminalObj₀.hom_ext (f ≫ stdSimplex.isTerminalObj₀.from _) (𝟙 _))
-  have hI {A : SSet.{u}} (f : I ⟶ A) : Mono f := by
-    rw [show f = initial.to A from initialIsInitial.hom_ext _ _]
-    infer_instance
-  have := hP (coprod.inl : P ⟶ twoPoints)
-  have := hP (coprod.inr : P ⟶ twoPoints)
-  have := hI (initial.to P ≫ (coprod.inl : P ⟶ twoPoints))
-  have w : CommSq (initial.to P) (initial.to P) (coprod.inl : P ⟶ twoPoints) coprod.inr :=
-    ⟨initialIsInitial.hom_ext _ _⟩
-  have hsup : SSet.Subcomplex.range (coprod.inl : P ⟶ twoPoints) ⊔
-      SSet.Subcomplex.range (coprod.inr : P ⟶ twoPoints) = ⊤ := by
-    let W := SSet.Subcomplex.range (coprod.inl : P ⟶ twoPoints) ⊔
-      SSet.Subcomplex.range (coprod.inr : P ⟶ twoPoints)
-    let s : twoPoints ⟶ (W : SSet.{u}) := coprod.desc
-      (W.lift (coprod.inl : P ⟶ twoPoints) le_sup_left)
-      (W.lift (coprod.inr : P ⟶ twoPoints) le_sup_right)
-    have hs : s ≫ W.ι = 𝟙 _ := by
-      apply coprod.hom_ext
-      · rw [coprod.inl_desc_assoc, Subcomplex.lift_ι, Category.comp_id]
-      · rw [coprod.inr_desc_assoc, Subcomplex.lift_ι, Category.comp_id]
-    refine top_le_iff.1 fun d z _ ↦ ?_
-    have h := ConcreteCategory.congr_hom (NatTrans.congr_app hs d) z
-    have h' : (s.app d z).1 = z := h
-    exact h' ▸ (s.app d z).2
-  have hinf : SSet.Subcomplex.range (coprod.inl : P ⟶ twoPoints) ⊓
-      SSet.Subcomplex.range (coprod.inr : P ⟶ twoPoints) =
-        SSet.Subcomplex.range (initial.to P ≫ (coprod.inl : P ⟶ twoPoints)) := by
-    refine le_antisymm (fun d z hz ↦ ?_) (le_inf ?_ ?_)
-    · obtain ⟨⟨a, rfl⟩, ⟨b, hb⟩⟩ := hz
-      let f : twoPoints ⟶ (Δ[1] : SSet.{u}) := coprod.desc
-        (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (SSet.const (stdSimplex.obj₀Equiv.symm 1))
-      have h := congrArg (f.app d) hb
-      have h₀ := ConcreteCategory.congr_hom (NatTrans.congr_app (coprod.inl_desc
-        (SSet.const (stdSimplex.obj₀Equiv.symm 0) : P ⟶ (Δ[1] : SSet.{u}))
-        (SSet.const (stdSimplex.obj₀Equiv.symm 1) : P ⟶ (Δ[1] : SSet.{u}))) d) a
-      have h₁ := ConcreteCategory.congr_hom (NatTrans.congr_app (coprod.inr_desc
-        (SSet.const (stdSimplex.obj₀Equiv.symm 0) : P ⟶ (Δ[1] : SSet.{u}))
-        (SSet.const (stdSimplex.obj₀Equiv.symm 1) : P ⟶ (Δ[1] : SSet.{u}))) d) b
-      have h₂ := (h₁.symm.trans h).trans h₀
-      have h₃ := congrArg (fun x : (Δ[1] : SSet.{u}).obj d ↦ stdSimplex.objEquiv x) h₂
-      have h₄ := congrArg (fun x ↦ x.toOrderHom 0) h₃
-      exact absurd h₄ (by change ¬ ((1 : Fin 2) = 0); decide)
-    · rintro d _ ⟨a, rfl⟩
-      exact ⟨(initial.to P).app d a, rfl⟩
-    · rw [w.w]
-      rintro d _ ⟨a, rfl⟩
-      exact ⟨(initial.to P).app d a, rfl⟩
-  have hpo := isPushout_simplicialJoin_whiskerRight w hsup hinf T
+  have hpo₀ : IsPushout (initial.to P) (initial.to P) (coprod.inl : P ⟶ twoPoints) coprod.inr :=
+    IsPushout.of_hasBinaryCoproduct' P P
+  let := simplicialJoinFixedRight_preservesConnectedColimits WalkingSpan T
+  have hpo : IsPushout
+      (simplicialJoinBifunctor.map ((initial.to P : I ⟶ P) ×ₘ 𝟙 T))
+      (simplicialJoinBifunctor.map ((initial.to P : I ⟶ P) ×ₘ 𝟙 T))
+      (simplicialJoinBifunctor.map ((coprod.inl : P ⟶ twoPoints) ×ₘ 𝟙 T))
+      (simplicialJoinBifunctor.map ((coprod.inr : P ⟶ twoPoints) ×ₘ 𝟙 T)) :=
+    (simplicialJoinFixedRight T).map_isPushout hpo₀
   let e := simplicialJoinLeftUnitIso (E := I) initialIsInitial T
   have he : e.hom ≫ simplicialJoinBifunctor.map (initial.to P ×ₘ 𝟙 T) = simplicialJoinInr P T := by
     rw [simplicialJoinLeftUnitIso_hom, simplicialJoinInr_naturality, Category.id_comp]
